@@ -182,4 +182,4 @@ export const ITEM_TIPS: Record<string, MiniLine[]> = {
   ],
 };
 /** 潜水開始時に見る順番 */
-export const ITEM_ORDER = ['bait', 'spear', 'torch', 'light', 'float', 'scooter', 'sonar', 'macro', 'wide', 'speargun', 'shield'] as const;
+export const ITEM_ORDER = ['bait', 'spear', 'torch', 'light', 'scooter', 'sonar', 'macro', 'wide', 'float', 'speargun', 'shield'] as const;

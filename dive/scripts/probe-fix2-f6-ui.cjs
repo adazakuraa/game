@@ -31,7 +31,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   }
   const fake = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`fake${i}`, { photo: '', depth: 5, t: 1, score: 50 }]));
   const base = { found: {}, dives: 3, maxDepth: 5, money: 0, owned: [], earned: 0, discovered: ['lagoon'], visited: ['lagoon'], storyMain: 7, storyRead: 7, storyClaim: [], day: 1, clock: 300, tutorial: true, talked: ['nightRest', 'noLight', 'intro:0', 'intro:1', 'praise:0', 'shopOpen', 'tankUp', 'board', 'album', 'kitchen', 'bait'], p1: 1, p2: 1, talkMig: 1, airLv: 0, boardIntro: true };
-  const openShop = async (page) => { await page.evaluate(() => document.getElementById('pr-go')?.click()); await page.waitForTimeout(700); await page.evaluate(() => document.getElementById('open-shop').click()); await page.waitForTimeout(400); };
+  const openShop = async (page) => { await page.evaluate(() => document.getElementById('pr-skip')?.click()); await page.waitForTimeout(700); await page.evaluate(() => document.getElementById('open-shop').click()); await page.waitForTimeout(400); };
   const jclick = (page, sel) => page.evaluate((q) => document.querySelector(q).click(), sel);
   const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('blue-depths-save-v1')));
 
@@ -41,15 +41,15 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const order = await page.evaluate(() => [...document.querySelectorAll('#gear [data-buy]')].map((b) => ({ id: b.dataset.buy, t: b.textContent.replace(/\s+/g, ' ') })));
   const ids = order.map((o) => o.id);
   console.log(ids.join(','));
-  check('A1 ショップの商品の並び（解放順）：ロングフィン→水中ライト→海図：流氷→フロート→ドライスーツ→手銛→マクロ→海図：ブルーホール→リブリーザー→ワイド→シールド→スクーター→探知機→大気圧潜水服',
-    ids.join(',') === 'fins,torch,map_cold,float,drysuit,spear,macro,map_bluehole,rebreather,wide,shield,scooter,sonar,ads', ids.join(','));
+  check('A1 ショップの商品の並び（解放順）：ロングフィン→水中ライト→海図：流氷→ドライスーツ→手銛→マクロ→海図：ブルーホール→ワイド→リブリーザー→フロート→シールド→スクーター→探知機→大気圧潜水服',
+    ids.join(',') === 'fins,torch,map_cold,drysuit,spear,macro,map_bluehole,wide,rebreather,float,shield,scooter,sonar,ads', ids.join(','));
   const needs = order.filter((o) => /図鑑(\d+)種で入荷/.test(o.t)).map((o) => ({ id: o.id, n: +o.t.match(/図鑑(\d+)種で入荷/)[1] }));
   const need = Object.fromEntries(needs.map((o) => [o.id, o.n]));
   console.log(JSON.stringify(need));
-  check('A2 入荷の種数：10・20・25・30・35・50・60・80・85・95・110・120・135・150', JSON.stringify(Object.values(need)) === JSON.stringify([10, 20, 25, 30, 35, 50, 60, 80, 85, 95, 110, 120, 135, 150]), JSON.stringify(need));
+  check('A2 入荷の種数：10・20・25・35・50・60・80・85・95・100・110・120・135・150', JSON.stringify(Object.values(need)) === JSON.stringify([10, 20, 25, 35, 50, 60, 80, 85, 95, 100, 110, 120, 135, 150]), JSON.stringify(need));
   check('A3 海図：水中洞窟・海図：深海はショップにない', !ids.includes('map_cave') && !ids.includes('map_deep'));
   await page.close();
-  page = await boot({ ...base, found: fake(20) });
+  page = await boot({ ...base, found: fake(20), owned: ['torch'], announced: ['torch'] });
   await openShop(page);
   const a4 = await page.evaluate(() => ({ alone: !!document.querySelector('#gear > [data-buy="light"]'), inCell: !!document.querySelector('#gear > .gear-cell > [data-buy="torch"]') && !!document.querySelector('#gear > .gear-cell > [data-buy="light"]'), up: document.querySelector('#gear .gear-cell .gear-upg')?.textContent }));
   check('A4 強力ライトの独立した枠はなく、水中ライトの枠（.gear-cell）の中に「強化：強力ライト（図鑑70種で入荷・¥2,500…）」', !a4.alone && a4.inCell && /強化：強力ライト（図鑑70種で入荷・¥2,500/.test(a4.up), JSON.stringify(a4));
@@ -81,7 +81,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   page = await boot({ ...base, found: fake(70), money: 20000, owned: [], announced: [] });
   await openShop(page);
   const b5 = await page.evaluate(() => document.querySelector('#gear .gear-cell .gear-upg')?.textContent);
-  check('B5 水中ライトを持っていないと強化は買えず「水中ライトを買うと強化できる」', /水中ライトを買うと強化できる/.test(b5), b5);
+  check('B5 (F3-1 (61)) 水中ライトを持っていないと強化の行そのものを出さない', b5 === undefined, String(b5));
   await page.close();
 
   // ============ C. 旧セーブの移行

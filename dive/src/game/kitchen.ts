@@ -279,7 +279,6 @@ export class Kitchen {
     // 餌（F7 (29)：「釣具の棚」の見出しは外し、「買い物」タブに入れた。評判 Lv2 で解放。それまではタブごと出さない）。BAIT.pack 回分ずつ
     const baitOpen = lv >= BAIT_LEVEL;
     $('k-bait').classList.toggle('hidden', !baitOpen);
-    $('k-shop-empty').classList.toggle('hidden', baitOpen);
     $('k-bait').innerHTML = !baitOpen ? '' : BAIT.kinds.map((k) => {
       const have = s.bait?.[k.id] ?? 0;
       const afford = (s.money ?? 0) >= k.price;

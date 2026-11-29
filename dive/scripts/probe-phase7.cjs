@@ -23,7 +23,7 @@ const check = (name, ok, extra = '') => { results.push([name, ok]); console.log(
   const ev = (fn) => page.evaluate(fn);
   // a fresh profile boots into the prologue, which keeps the game paused;
   // dismiss it so the main loop (and missions) actually run
-  await ev(() => document.getElementById('pr-go')?.click());
+  await ev(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(800);
 
   await ev(() => {
@@ -42,7 +42,7 @@ const check = (name, ok, extra = '') => { results.push([name, ok]); console.log(
   // ---- menu spoiler: with money short of the next goal, the name stays hidden
   const spoiler = await ev(() => {
     const g = window.__THREE_GAME_TEST_HOOKS__.game;
-    const goal = g['nextGoal']();
+    const goal = typeof g['nextGoal'] === 'function' ? g['nextGoal']() : null; // F3-1 (60)：nextGoal は廃止（null なら「名前を出さない」は自明）
     g.renderTitle();
     return { name: goal?.name ?? null, text: document.getElementById('t-goal').textContent };
   });

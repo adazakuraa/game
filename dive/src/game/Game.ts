@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MISSION, Missions, type MissionCtx } from './missions';
 import { BOARD_DAY, Kitchen, type LandSave, type Morning } from './kitchen';
-import { CHAPTERS, ENDING, SCENES, TUTORIAL, type SceneId, type StoryState } from './story';
+import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, type SceneId, type StoryState } from './story';
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
@@ -322,7 +322,7 @@ export class Game {
       this.camera.add(m);
     }
     $('coach-skip').addEventListener('click', () => this.endTutorial());
-    $('pr-go').addEventListener('click', () => {
+    const prologueEnd = () => {
       this.audio.unlock();
       $('prologue').classList.add('hidden');
       this.save.storyRead = Math.max(this.save.storyRead ?? -1, 0);
@@ -330,7 +330,11 @@ export class Game {
       this.paused = false;
       this.clock.getDelta();
       this.showCoach();
-    });
+    };
+    // プロローグは 1 枚ずつ。枠のどこをタップしても次へ、最後の 1 枚だけ「潜りはじめる」、「スキップ」で全部飛ばす
+    $('pr-go').addEventListener('click', (e) => { e.stopPropagation(); this.prologueNext(prologueEnd); });
+    $('prologue').addEventListener('click', () => this.prologueNext(prologueEnd));
+    $('pr-skip').addEventListener('click', (e) => { e.stopPropagation(); prologueEnd(); });
     this.kitchen = new Kitchen({
       save: this.save,
       write: () => this.writeSave(),
@@ -603,10 +607,7 @@ export class Game {
     $('q-held').innerHTML = held.length ? held.map((q) => card(q, `<button type="button" class="btn sec" data-drop="${q.id}">やめる</button>`)).join('') : '<div class="k-empty">まだ依頼を受けていない。受けた依頼の場所は、潜ったときのマップに金色の円で出る。円に入ると始まる。</div>';
     const full = held.length >= QUEST.maxHeld;
     const board = this.save.board ?? [];
-    $('q-board').innerHTML = (board.length ? board.map((q) => card(q, `<button type="button" class="btn ${full ? 'sec' : 'pri'}" data-take="${q.id}" ${full ? 'disabled' : ''}>${full ? `同時に${QUEST.maxHeld}件まで` : '受ける'}</button>`)).join('') : '<div class="k-empty">いま貼られている依頼はない。受けている依頼を達成すると、新しい依頼が貼り出される。</div>')
-      // Phase 3 (§9-B): the diner's orders are requests too — once the spear is in hand, show them here
-      + (this.has('spear') ? `<div class="k-item q-inn"><div><div class="who">しおさい亭</div><div class="what">しおさい亭の注文 ${this.save.orders?.length ?? 0}件</div><div class="hint">銛で獲った魚で料理を作る依頼。しおさい亭で受ける</div></div><div class="acts"><button type="button" class="btn sec" id="q-to-inn">しおさい亭へ</button></div></div>` : '');
-    document.getElementById('q-to-inn')?.addEventListener('click', () => { $('quests').classList.add('hidden'); this.audio.unlock(); this.kitchen.open(); });
+    $('q-board').innerHTML = (board.length ? board.map((q) => card(q, `<button type="button" class="btn ${full ? 'sec' : 'pri'}" data-take="${q.id}" ${full ? 'disabled' : ''}>${full ? `同時に${QUEST.maxHeld}件まで` : '受ける'}</button>`)).join('') : '<div class="k-empty">いま貼られている依頼はない。受けている依頼を達成すると、新しい依頼が貼り出される。</div>');
     // NEW marks last until the board has been seen once
     if (board.some((q) => q.fresh)) { for (const q of board) delete q.fresh; this.writeSave(); }
     document.querySelectorAll<HTMLButtonElement>('[data-take]').forEach((b) => b.addEventListener('click', () => {
@@ -744,17 +745,17 @@ export class Game {
     // 夜でライトがないときは、潜れない理由と次の行き先がこのカードに出る
     const dark = this.save.tutorial && nightOf(this.save.clock ?? 0) >= 0.5 && !this.hasTorch();
     const alert = dark ? '<div class="td-alert">夜の海はライトがないと潜れない → <b>しおさい亭で休む</b></div>' : '';
-    const goal = this.nextGoal();
-    const next = goal ? `<div class="td-next">${goal.species > 0 ? `次の入荷：「？」まで図鑑あと <b>${goal.species}種</b>` : goal.need > 0 ? `次の目標：「？」まであと <b>${yen(goal.need)}</b>` : `<span class="ok">「${goal.name}」が買える！ ショップへ</span>`}</div>` : '';
+    // 修正バッチ3 (60)：「次の入荷まであと◯種」「次の目標：あと¥◯」はボートのカードに出さない（ショップの中で見られる）
     if (!ch) {
-      el.innerHTML = `<div class="td-kick"><b>今やること</b><span>写真家の評価：表紙の写真家</span></div>${alert}${cleared}<div class="sc-intro">${ENDING}</div>${next}`;
+      // (66)：全章クリア後は目標を押し付けない
+      el.innerHTML = `<div class="td-kick"><b>今やること</b></div>${alert}${cleared}<div class="sc-enjoy">海を満喫しよう</div><div class="sc-rank">写真家の評価：表紙の写真家</div>`;
       this.bindClaims(el);
       return;
     }
     const st = this.storyState();
     // F4：章カードは「第◯章 目標：… 進み具合」の短い表示。編集長の話（依頼）は吹き出しで、タップするともう一度読める
     el.innerHTML = `<div class="td-kick"><b>今やること</b><span>第${i + 1}章　${i > 0 ? `写真家の評価：${CHAPTERS[i - 1].title2}` : '駆け出しの海中写真家'}</span></div>${alert}${cleared}<div class="sc-title">${ch.title}</div>` +
-      `<div class="sc-goal">目標：${ch.goal}${ch.progress ? `　<b>${ch.progress(st)}</b>` : ''}${ch.needsLight && !this.hasTorch() ? `<small class="sc-wait">${this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0 ? 'ライトがまだない（図鑑を増やすと入荷する）' : 'ライトがない（ボートのショップで買える）'}</small>` : ''}${ch.reward ? `<span class="sc-pay">報酬 ${yen(ch.reward)}</span>` : ''}</div>${next}${ch.tips ? `<details class="sc-tips"><summary>編集長の「Sを取るコツ」</summary><ul>${ch.tips.map((t) => `<li>${t}</li>`).join('')}</ul></details>` : ''}`;
+      `<div class="sc-goal">目標：${ch.goal}${ch.progress ? `　<b>${ch.progress(st)}</b>` : ''}${ch.needsLight && !this.hasTorch() ? `<small class="sc-wait">${this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0 ? 'ライトがまだない（図鑑を増やすと入荷する）' : 'ライトがない（ボートのショップで買える）'}</small>` : ''}${ch.reward ? `<span class="sc-pay">報酬 ${yen(ch.reward)}</span>` : ''}</div>${ch.tips ? `<details class="sc-tips"><summary>編集長の「Sを取るコツ」</summary><ul>${ch.tips.map((t) => `<li>${t}</li>`).join('')}</ul></details>` : ''}`;
     el.insertAdjacentHTML('beforeend', '<small class="sc-hint">タップで編集長の話をもう一度</small>');
     this.bindClaims(el);
   }
@@ -890,13 +891,6 @@ export class Game {
     // F6：解放順の改定で入荷の種数が増えても、すでに入荷を知らせた物は引っ込めない
     if (this.save.announced?.includes(g.id)) return 0;
     return Math.max(0, g.need - this.foundCount);
-  }
-
-  /** Next gear the player can aim for, and how far away it is (the reward hanging in front of them). */
-  private nextGoal(): { name: string; need: number; species: number } | null {
-    const money = this.save.money ?? 0;
-    const g = SHOP.find((x) => !this.owns(x) && !x.rep && !x.map);
-    return g ? { name: g.name, need: Math.max(0, g.price - money), species: this.stockGap(g) } : null;
   }
 
   private buy(id: GearId): void {
@@ -1047,7 +1041,8 @@ export class Game {
   /** Stock notices go by "announced", not by dex-count deltas, so players who already met a threshold are told once too (Fix batch 1, P2-3). */
   private announceStock(): string[] {
     const ann = (this.save.announced ??= []);
-    const fresh = SHOP.filter((g) => !g.rep && !g.map && !this.has(g.id as GearId) && this.stockGap(g) === 0 && !ann.includes(g.id));
+    // 修正バッチ3 (61)：前の道具が要る物（強力ライト）は、その道具を買うまで知らせない
+    const fresh = SHOP.filter((g) => !g.rep && !g.map && !this.has(g.id as GearId) && this.stockGap(g) === 0 && !ann.includes(g.id) && (!g.req || this.has(g.req)));
     if (!fresh.length) return [];
     ann.push(...fresh.map((g) => g.id));
     this.writeSave();
@@ -1192,11 +1187,12 @@ export class Game {
       const upOn = !!up && this.has(up.id);
       const icon = upOn && u.iconUp ? u.iconUp : u.icon;
       const main = `<button type="button" class="gear-item ${on ? 'on' : ''} ${can ? 'can' : ''} ${stocked ? '' : 'locked'}${upOn ? ' upgraded' : ''}" data-buy="${u.id}" ${on || !can ? 'aria-disabled="true"' : ''}><div class="gi"><svg viewBox="0 0 24 24"${show ? '' : ' class="sil" aria-hidden="true"'}>${icon}</svg></div>${show ? u.name : '？？？'}<span class="req">${req}</span><span class="gdesc">${show ? u.desc : ''}</span></button>`;
-      if (!up || !show) return main;
+      // 修正バッチ3 (61)：強化の行は、水中ライトを買ってから出す
+      if (!up || !show || !on) return main;
       // F6：強化（強力ライト）は水中ライトの枠の中に出す。買うと水中ライトのアイコンが強化済みの印に変わる
       const upGap = this.stockGap(up);
       const upCan = !upOn && upGap === 0 && on && money >= up.price;
-      const upText = upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（図鑑${up.need}種で入荷・${yen(up.price)}・あと${upGap}種）` : !on ? `強化：${up.name}（${yen(up.price)}・水中ライトを買うと強化できる）` : upCan ? `強化する：${up.name} ${yen(up.price)}` : `強化：${up.name}（${yen(up.price)}）`;
+      const upText = upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（図鑑${up.need}種で入荷・${yen(up.price)}・あと${upGap}種）` : upCan ? `強化する：${up.name} ${yen(up.price)}` : `強化：${up.name}（${yen(up.price)}）`;
       return `<div class="gear-cell${upOn ? ' upgraded' : ''}">${main}<button type="button" class="gear-upg ${upOn ? 'on' : ''} ${upCan ? 'can' : ''}" data-buy="${up.id}" ${upOn || !upCan ? 'aria-disabled="true"' : ''}>${upText}</button></div>`;
     }).join('');
     const tg = $('treasure-gear');
@@ -1245,6 +1241,9 @@ export class Game {
     $('dex').classList.remove('hidden');
     const grid = $('dex-grid');
     grid.innerHTML = '';
+    // 見出しの右に「見つけた数 / 全種数 種（%）」（修正バッチ3 (57)。浮上前の未保存ぶんも数える）
+    const gotAll = SPECIES.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
+    $('dex-count').innerHTML = `<b>${gotAll}</b> / ${SPECIES.length} 種（${((gotAll / SPECIES.length) * 100).toFixed(1)}%）`;
     const zones = ZONE_ORDER;
     for (const z of zones) {
       const list = SPECIES.filter((s) => s.zone === z);
@@ -1252,7 +1251,7 @@ export class Game {
       const got = list.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
       const title = document.createElement('div');
       title.className = 'dz-title';
-      title.innerHTML = `${ZONE_NAMES[z]}`;
+      title.innerHTML = `${ZONE_NAMES[z]}<small class="dz-n">${got} / ${list.length}</small>`;
       grid.appendChild(title);
       const g = document.createElement('div');
       g.className = 'dz-grid';
@@ -1399,6 +1398,28 @@ export class Game {
   }
 
   /** 暗転のあいだに潜水を始める（旧 startDive の本体）。hold が終わるまで暗転を解かない */
+  private prologuePage = 0;
+  private prologueBusy = false;
+  private showProloguePage(fade: boolean): void {
+    const set = (): void => {
+      const last = this.prologuePage >= PROLOGUE.length - 1;
+      $('pr-text').textContent = PROLOGUE[this.prologuePage];
+      $('pr-go').textContent = last ? '潜りはじめる' : '次へ ▶';
+      $('pr-dots').textContent = PROLOGUE.map((_, i) => (i === this.prologuePage ? '●' : '○')).join('');
+      $('pr-skip').classList.toggle('hidden', last);
+    };
+    if (!fade) { set(); return; }
+    this.prologueBusy = true;
+    $('pr-text').classList.add('fade');
+    window.setTimeout(() => { set(); $('pr-text').classList.remove('fade'); this.prologueBusy = false; }, 200);
+  }
+  private prologueNext(end: () => void): void {
+    if (this.prologueBusy) return;
+    if (this.prologuePage >= PROLOGUE.length - 1) { end(); return; }
+    this.prologuePage++;
+    this.showProloguePage(true);
+  }
+
   private beginDive(dp: DivePoint, quick: boolean, prologue: boolean, fade: HTMLElement, hold: Promise<void>): void {
     {
       this.point = dp;
@@ -1545,7 +1566,8 @@ export class Game {
         // the opening story sits over the first view of the sea; the dive (and the tutorial) waits for a tap
         this.paused = true;
         $('coach').classList.add('hidden');
-        $('pr-text').textContent = CHAPTERS[0].intro;
+        this.prologuePage = 0;
+        this.showProloguePage(false);
         $('zone-name').textContent = ZONE_NAMES[zoneAt(dp.x, dp.z)];
         $('prologue').classList.remove('hidden');
       }
@@ -1878,14 +1900,13 @@ export class Game {
     this.missions.reset();
     if (reason === 'narcosis' && shots.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">窒素酔いで意識を失い、救助された。図鑑の記録は残ったが、救助費用で売上は${Math.round(PHOTO.blackoutKeep * 100)}%に（${yen(gross)} → ${yen(earn)}）。55mより深く長く潜りすぎないようにしよう。</div>`);
     if (reason === 'blackout' && shots.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">気絶して救助された。図鑑の記録は残ったが、救助費用で売上は${Math.round(PHOTO.blackoutKeep * 100)}%に（${yen(gross)} → ${yen(earn)}）。エアに気をつけて早めに浮上しよう。</div>`);
-    const stockedNow = SHOP.filter((g) => !this.has(g.id) && !g.rep && !this.save.stocked?.includes(g.id) && g.need > before && this.stockGap(g) === 0);
+    const stockedNow = SHOP.filter((g) => !this.has(g.id) && !g.rep && !this.save.stocked?.includes(g.id) && g.need > before && this.stockGap(g) === 0 && (!g.req || this.has(g.req)));
     if (stockedNow.length) { (this.save.announced ??= []).push(...stockedNow.map((g) => g.id)); this.writeSave(); }
-    const affordable = SHOP.filter((g) => !this.has(g.id) && this.stockGap(g) === 0 && this.save.money! >= g.price && (moneyBefore < g.price || stockedNow.includes(g)));
-    const goal = this.nextGoal();
+    const affordable = SHOP.filter((g) => !this.has(g.id) && this.stockGap(g) === 0 && (!g.req || this.has(g.req)) && this.save.money! >= g.price && (moneyBefore < g.price || stockedNow.includes(g)));
     $('res-unlock').innerHTML = [
       ...stockedNow.map((g) => `ダイブショップに「${g.name}」が入荷した！`),
       ...affordable.map((g) => `「${g.name}」が買えるようになった！ ボートのショップへ`),
-    ].join('<br>') || (goal ? `<span class="res-goal">所持金 ${yen(this.save.money!)}　次の目標${goal.species > 0 ? `「？」入荷まで図鑑あと${goal.species}種` : `「${goal.name}」まであと${yen(goal.need)}`}</span>` : '');
+    ].join('<br>');
     if (affordable.length || stockedNow.length || earn > 0) this.audio.chime(affordable.length + stockedNow.length > 0);
     if (this.quick) {
       // the diner's harvest: no result screen, straight back to the shop. After a
@@ -3590,6 +3611,8 @@ export class Game {
       baitInfo: () => this.creatures.baitInfo(),
       /** Fix batch 1 (P4-1): the diet the bait system infers for a species id */
       /** Phase 9 S4: what happens if this species is speared (protected / poison / category) */
+      /** F3-1：図鑑の全種の id（図鑑の数のプローブ用） */
+      speciesIds: () => SPECIES.map((x) => x.id),
       edible: (id: string) => { const d = SPECIES_BY_ID.get(id); return d ? edibleInfo(d) : undefined; },
       dietOf: (id: string) => { const d = SPECIES_BY_ID.get(id); return d ? dietOf(d) : undefined; },
       placeOcto: (id: string) => {

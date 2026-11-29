@@ -62,7 +62,7 @@ function check(name, ok, detail = '') {
   // ---------- boot: dismiss the prologue, go to the reef, pause ----------
   await page.evaluate(() => {
     const pr = document.getElementById('prologue');
-    if (pr && !pr.classList.contains('hidden')) document.getElementById('pr-go').click();
+    if (pr && !pr.classList.contains('hidden')) document.getElementById('pr-skip').click();
   });
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('reef'));
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 240000, polling: 1000 });

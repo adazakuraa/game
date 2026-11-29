@@ -28,7 +28,7 @@ const check = (name, ok, extra = '') => { results.push([name, ok]); console.log(
     await page.reload();
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   }
-  const dismiss = async (page) => { await page.evaluate(() => document.getElementById('pr-go')?.click()); await page.waitForTimeout(800); };
+  const dismiss = async (page) => { await page.evaluate(() => document.getElementById('pr-skip')?.click()); await page.waitForTimeout(800); };
 
   // ================= P1-1: surfacing during the tutorial dive leaves a way into the diner at night
   {

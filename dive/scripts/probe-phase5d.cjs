@@ -27,7 +27,7 @@ const EXE = process.env.PROBE_CHROME || '/tmp/probe-env/cft/chrome-headless-shel
   await page.goto(url);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 60000 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
-  await ev(() => { const b = document.getElementById('pr-go'); if (b) b.click(); });
+  await ev(() => { const b = document.getElementById('pr-skip'); if (b) b.click(); });
   await page.waitForTimeout(1200);
   await ev(() => window.__THREE_GAME_TEST_HOOKS__.setState('lagoon'));
   await page.waitForTimeout(3000);

@@ -36,7 +36,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   });
   check('start: a new game begins diving in the shallow lagoon (no boat screen first)', start.state === 'diving' && start.zone === 'lagoon' && start.y < 0 && start.title, JSON.stringify(start));
   check('start: the opening story (hobby diver scouted by the editor) sits over the first view', start.prologue && start.prText.includes('趣味'), start.prText);
-  await ev(() => document.getElementById('pr-go')?.click());
+  await ev(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(500);
   await ev(() => { window.__THREE_GAME_TEST_HOOKS__.game.paused = true; });
 
@@ -201,7 +201,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     // F6：解放順の改定で水中ライト 45→20・手銛 60→50（変数名は据え置き：torch44＝1 つ手前、torch45＝ちょうど）
     out.torch44 = stockedAt('torch', 19); out.torch45 = stockedAt('torch', 20);
     out.spear59 = stockedAt('spear', 49); out.spear60 = stockedAt('spear', 50);
-    out.float29 = stockedAt('float', 29); out.float30 = stockedAt('float', 30);
+    out.float99 = stockedAt('float', 99); out.float100 = stockedAt('float', 100);
     // locked items do not name themselves
     mk(5); g.renderShop();
     const locked = [...document.querySelectorAll('#gear .gear-item.locked')];
@@ -215,7 +215,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     out.canFound = !!can;
     return out;
   });
-  check('shop: unlock is by species count (torch 20, spear 50, float 30; F6), not a share', !shop.torch44 && shop.torch45 && !shop.spear59 && shop.spear60 && !shop.float29 && shop.float30 && !shop.hasPctText, JSON.stringify(shop));
+  check('shop: unlock is by species count (torch 20, spear 50, float 100; F6, F3-1), not a share', !shop.torch44 && shop.torch45 && !shop.spear59 && shop.spear60 && !shop.float99 && shop.float100 && !shop.hasPctText, JSON.stringify(shop));
   check('shop: locked items are shown as ？？？ (no names)', shop.lockedN > 0 && shop.lockedNames === 0, `locked=${shop.lockedN} named=${shop.lockedNames}`);
   check('shop: buyable items are bright and do not blink (no animation)', shop.canFound && (shop.canAnim === 'none' || shop.canAnim === ''), shop.canAnim);
 
@@ -274,7 +274,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     return { owned: (sv.owned || []).length, hasAds: (sv.owned || []).includes('ads'), disc: (sv.discovered || []).length, hasRiver: (sv.discovered || []).includes('river'), hasEst: (sv.discovered || []).includes('estuary'), money: sv.money, story: sv.storyMain, state: g.state };
   });
   check('debug: 全部解禁 gives every gear item, every dive point (estuary and river too) and the whole story', unlocked.owned > 20 && unlocked.hasAds && unlocked.hasRiver && unlocked.hasEst && unlocked.money >= 999999 && unlocked.story >= 7, JSON.stringify(unlocked));
-  await ev(() => document.getElementById('pr-go')?.click());
+  await ev(() => document.getElementById('pr-skip')?.click());
   await ev(() => { document.getElementById('reset-save').click(); });
   const armed = await ev(() => document.getElementById('reset-save').textContent);
   check('debug: first tap on リセット arms it (confirm text)', armed.includes('本当に'), armed);
@@ -288,7 +288,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('debug: リセット returns to a fresh game (nothing owned, no money, no dives, no dex)', reset.owned === 0 && (reset.money ?? 0) <= 0 && reset.dives === 0 && reset.found === 0, JSON.stringify(reset));
 
   // ---- 10. map edges: held at every wall with a "cannot go further" toast (the cold warning is kept quiet so it cannot hide it); the album shows only discovered maps
-  await ev(() => document.getElementById('pr-go')?.click());
+  await ev(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(600);
   const edges = await ev(() => {
     const h = window.__THREE_GAME_TEST_HOOKS__; const g = h.game; g.paused = false; const out = {};

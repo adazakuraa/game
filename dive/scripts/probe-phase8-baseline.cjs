@@ -18,7 +18,7 @@ const FILE=process.argv[2]||require('path').join(__dirname,'..','dist','artifact
  await page.goto(url);
  await page.waitForFunction(()=>window.__THREE_GAME_TEST_HOOKS__,null,{timeout:120000});
  console.log('hooks after ms',Date.now()-t0, JSON.stringify(await page.evaluate(()=>window.__BOOT_MS__)));
- await page.evaluate(()=>{const b=document.getElementById('pr-go'); if(b) b.click();});
+ await page.evaluate(()=>{const b=document.getElementById('pr-skip'); if(b) b.click();});
  await page.waitForTimeout(1500);
  await page.evaluate(()=>window.__THREE_GAME_TEST_HOOKS__.setState('title'));
  const out={};

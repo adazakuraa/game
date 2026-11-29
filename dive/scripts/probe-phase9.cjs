@@ -33,7 +33,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
-  await ev(() => document.getElementById('pr-go')?.click());
+  await ev(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1200);
   await ev(() => window.__THREE_GAME_TEST_HOOKS__.setState('lagoon'));
   await page.waitForTimeout(900);
@@ -552,7 +552,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const dx = await ev(async () => {
     const h = window.__THREE_GAME_TEST_HOOKS__;
     h.setState('dex'); await new Promise((r) => setTimeout(r, 200));
-    const titles = [...document.querySelectorAll('#dex-grid .dz-title')].map((e) => e.textContent);
+    const titles = [...document.querySelectorAll('#dex-grid .dz-title')].map((e) => e.firstChild.textContent);
     const i = titles.indexOf('河口');
     const grids = [...document.querySelectorAll('#dex-grid .dz-grid')];
     const n = i >= 0 ? grids[i].children.length : -1;
@@ -705,7 +705,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const rdx = await ev(async () => {
     const h = window.__THREE_GAME_TEST_HOOKS__;
     h.setState('dex'); await new Promise((r) => setTimeout(r, 200));
-    const titles = [...document.querySelectorAll('#dex-grid .dz-title')].map((e) => e.textContent);
+    const titles = [...document.querySelectorAll('#dex-grid .dz-title')].map((e) => e.firstChild.textContent);
     const i = titles.indexOf('川');
     const grids = [...document.querySelectorAll('#dex-grid .dz-grid')];
     const n = i >= 0 ? grids[i].children.length : -1;
