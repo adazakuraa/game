@@ -19,7 +19,7 @@ import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
 import { Waterfall } from '../world/waterfall';
 import { Flora } from '../world/flora';
-import { Creatures, CURIOUS, OCTO, type PhotoTarget, type SpeciesRuntime } from '../life/creatures';
+import { Creatures, APPROACH, CURIOUS, OCTO, type PhotoTarget, type SpeciesRuntime } from '../life/creatures';
 import { BAIT, dietOf, eatsBait, type BaitId } from './bait';
 import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
@@ -262,6 +262,8 @@ export class Game {
   private fpsSamples: number[] = [];
   private minimap: Minimap | null = null;
   private tmpDir = new THREE.Vector3();
+  /** M-0：showcaseView の個体の固定位置 */
+  private showAnchor: THREE.Vector3 | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     patchFogChunks();
@@ -1488,6 +1490,7 @@ export class Game {
   }
 
   private beginDive(dp: DivePoint, quick: boolean, prologue: boolean, fade: HTMLElement, hold: Promise<void>): void {
+    this.approachToldOnDive = false;
     {
       this.point = dp;
       this.boatAt = quick ? this.boatAt : { x: dp.x, z: dp.z };
@@ -1813,6 +1816,8 @@ export class Game {
   }
 
   /** Warnings, charges and bites from territorial triggerfish / curious sharks. */
+  /** (107) 近寄ってくる種の一言をこのダイブで出したか（ダイブの始めに戻す） */
+  private approachToldOnDive = false;
   private handleEncounters(): void {
     const ev = this.creatures.events;
     while (ev.length) {
@@ -1837,6 +1842,10 @@ export class Game {
       } else if (e.type === 'charge') {
         this.audio.warn();
         this.toast(light ? `${name}がライトめがけて突っ込んでくる！ ライトを消して！` : shark ? `${name}が突っ込んでくる！` : `${name}が突進してくる！ 離れて！`, 'danger', 2.5);
+      } else if (e.type === 'approach') {
+        // (107) そのダイブで初めて寄ってきたときだけ一言（セーブには残さない）
+        if (!this.approachToldOnDive) { this.approachToldOnDive = true; this.toast(`${name}が近寄ってきた。おとなしいヘビだ（触らなければ大丈夫）`, '', 2.5); }
+        continue;
       } else if (e.type === 'octoWarn') {
         this.toast(`${name}の腕がこちらに伸びてきた… 近づきすぎ注意（ゆっくり離れよう）`, 'warn', 3);
       } else if (e.type === 'grab') {
@@ -3636,6 +3645,38 @@ export class Game {
         this.creatures.pin = { id, p: pos, yaw: Math.atan2(f.x, f.z) + (side * Math.PI) / 2 };
         return !!rt;
       },
+      /**
+       * M-0：種 id の個体を 1 頭、開けた水中に固定し（向きは +z）、カメラをその周りに回して見る（撮影用）。
+       * az：個体の右側から見る向きを 0 とした方位（度。90＝正面、180＝左側、−90＝後ろ）。el：カメラの仰角（度。+ で上から見下ろす）。
+       * dist：個体の中心までの距離（m）。個体の位置は最初の呼び出しの「カメラの 8m 前」に固定（`fresh` で置き直し）。
+       */
+      showcaseView: (id: string, az = 0, el = 0, dist = 3, fresh = false) => {
+        const rt = this.creatures.list.find((r) => r.def.id === id);
+        if (!rt) return false;
+        rt.active = true;
+        const cam = this.camera;
+        if (fresh || !this.showAnchor) {
+          cam.updateMatrixWorld();
+          const f = new THREE.Vector3();
+          cam.getWorldDirection(f);
+          this.showAnchor = cam.position.clone().addScaledVector(f, 8);
+        }
+        const P = this.showAnchor;
+        const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
+        const off = new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)).multiplyScalar(dist);
+        cam.position.copy(P).add(off);
+        const d = P.clone().sub(cam.position);
+        this.yaw = Math.abs(el) >= 89 ? Math.PI : Math.atan2(-d.x, -d.z); // 真上・真下からは頭が画面の上になる向き
+        this.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+        cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+        cam.updateMatrixWorld();
+        this.creatures.pin = { id, p: P.clone(), yaw: 0 };
+        this.creatures.update(0, cam.position, this.vel, cam.getWorldDirection(this.tmpDir));
+        this.paused = true;
+        return true;
+      },
+      /** M-0：撮影用に HUD を隠す／戻す */
+      hudVisible: (v: boolean) => { $('hud').classList.toggle('hidden', !v); },
       seed: () => undefined,
       setState: (name: string) => {
         if (name === 'title') {
@@ -3840,6 +3881,7 @@ export class Game {
       /** Phase 10: the cutting motion's state (progress, ropes snapped, net opacity) */
       cutFx: () => this.missions.cutFx(),
       curiousConsts: () => ({ ...CURIOUS }),
+      approachConsts: () => ({ ...APPROACH }),
       callCurious: (id: string) => {
         const rt = this.creatures.list.find((r) => r.def.id === id);
         if (!rt) return false;
