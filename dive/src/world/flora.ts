@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BoatAnchor } from './anchor';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ARCH, bommieAt, CAVE_MOUTH, caveMouthArch, caveMouthFrame, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt, DIVE_POINTS } from './layout';
+import { ARCH, bommieAt, CAVE_MOUTH, caveMouthArch, caveMouthFrame, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
 import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
@@ -1468,26 +1468,6 @@ export class Flora {
     this.boat = boatGroup();
     this.boat.rotation.order = 'YXZ'; // 揺れ（x・z）は船の向き（y）の後ろに掛ける
     this.group.add(this.boat, this.anchor.group);
-    const lineMat = new THREE.MeshStandardMaterial({ color: 0xd8cfa8, roughness: 0.9 });
-    const buoyMat = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.5 });
-    for (const dp of DIVE_POINTS) {
-      if (dp.requires) continue;
-      const bottom = heightAt(dp.x + 4, dp.z + 4);
-      const len = Math.min(-bottom, 60);
-      const line = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len, 5), lineMat);
-      line.position.set(dp.x + 4, -len / 2, dp.z + 4);
-      this.group.add(line);
-      const buoy = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), buoyMat);
-      addSphere(dp.x + 4, -0.1, dp.z + 4, 0.5);
-      buoy.position.set(dp.x + 4, -0.1, dp.z + 4);
-      this.group.add(buoy);
-      if (len < 59) {
-        const block = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.8), darkMat);
-        block.position.set(dp.x + 4, bottom + 0.2, dp.z + 4);
-        addSphere(dp.x + 4, bottom + 0.2, dp.z + 4, 0.55);
-        this.group.add(block);
-      }
-    }
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && !(m as unknown as THREE.Points).isPoints) { if (m.userData.noCast !== true && m.castShadow !== false) m.castShadow = true; m.receiveShadow = true; }

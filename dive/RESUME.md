@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 新機能 S-1 (98) ブイの撤去（`claude/surface-s1`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/SURFACE-AND-TITLE-DESIGN.md` の S-1、判断は要確認事項 FW（暫定どおり採用）。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **直したこと**：`src/world/flora.ts` のブイのループ（球・ロープ・重りと当たり判定）を削除し、未使用になった `DIVE_POINTS` の import も外した。ブイを指す案内文・吹き出しは `src` にもなかった。`DIVE_POINTS`・地図のオレンジの点・錨は残した。
+- **プローブ**：新規 `scripts/probe-surface-s1.cjs`（`PROBE_OLD=<旧 artifact>` を渡すと旧との比較：オレンジの面 11→0・ブイの球 11→0・当たり判定 17241→17211・`heightAt` と `DIVE_POINTS` が同一）7/7。回帰：`probe-fix4-spots`・`probe-fix2-f8`・`probe-fix4-f4`。
+- **次の一手**：S-2（タイトル画面）／S-3（`DivePoint`→`DiveSite`）。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 S-1 (98)」。
+
 ## 修正バッチ4 (103)（`claude/fix4-spots`、2026-11-29、**実装済み**）
 - **何か**：(103) 写真スポット・光景をエントリーから 40m 以上離す。判断は要確認事項 GA・GA-1〜6。**地形（`heightAt`）・セーブ形式・ID は触っていない**。
 - **直したこと**：`game/spots.ts` に `SPOT_MIN_FROM_ENTRY = 40`。`SPOTS` の `lagoon` (-14,95)・`reef` (15,250)・`cenote` は円の中心だけ洞窟の通路の奥 (-304,884) に移し、焦点 `fx/fz` は穴のまま。`game/scenes.ts` の `SCENE_AT.spawning` を (-100,240) に、運の光景の置き場所を 40〜65m に。テストフック `spots()` に `cx/cz/point`、`sceneFixed()` を追加（足しただけ）。
