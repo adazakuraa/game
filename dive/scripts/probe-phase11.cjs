@@ -24,7 +24,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
-  console.log('booted'); await ev(() => document.getElementById('pr-go')?.click());
+  console.log('booted'); await ev(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1200);
   await ev(() => window.__THREE_GAME_TEST_HOOKS__.setState('reef'));
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 240000, polling: 1000 });

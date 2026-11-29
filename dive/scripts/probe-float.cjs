@@ -28,7 +28,7 @@ const MAX_INST = 24000;
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await page.goto(base + '/a');
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
-  await page.evaluate(() => document.getElementById('pr-go')?.click());
+  await page.evaluate(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('title'));
   const res = await page.evaluate(({ LIMIT, MAX_INST }) => {

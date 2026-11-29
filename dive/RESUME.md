@@ -1,5 +1,18 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-1（`claude/fix3-f1`、2026-11-28、**実装済み**）
+- **何か**：(50)(52)(55)(57)(58)(60)(61)(62)(66)(67)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-1、判断は要確認事項 EB・EM・EA と新規の EO〜ER。**地形は触っていない**。セーブ形式は変えていない（項目の追加もなし）。
+- **(50)** `index.html` の `#open-settings` を塗りの 8 枚歯（`fill-rule: evenodd` で中心を抜く）に。最初に 44px を 3 倍で撮って「輪郭だけで細く、他のアイコンと揃っていない」のを確認（`docs/screenshots/fix3-f1-gear.png` は直したあと）。
+- **(52)** `story.ts` の `PROLOGUE`（4 枚）。`Game.ts` の `showProloguePage`／`prologueNext`、`#pr-go`（次へ▶／最後だけ「潜りはじめる」）・枠のタップ・`#pr-skip`・`#pr-dots`。第 1 章の `intro`（編集長の吹き出しで使う）は変更なし。**「浅瀬ラグーン」のまま（EO。F3-2 で「サンゴ礁」へ）**。
+- **(55)** `TUTORIAL` 最終段の文言。判定の数値は不変。一時停止の説明（`pause-note`）の 1.6m は残した（実際の判定の説明のため）。
+- **(57)** `openDex` が `#dex-count` とエリア見出しの `<small>` を出す（`pending` も数える＝ER）。テストフックに `speciesIds` を追加。
+- **(58)** `SHOP` の `need` と並び（ワイド 85・リブリーザー 95・フロート 100）、`talks.ts` の `ITEM_ORDER`（フロートを `wide` の後ろへ）。
+- **(60)** ボートの `td-next` と結果画面の既定の文を削除（EP：「買える！」も一緒に）。`nextGoal()` は廃止。ショップ内の「あと◯種」・ボートの「買える」バッジ・「入荷した！」の知らせは残した。
+- **(61)** `renderShop` は水中ライトを持つまで強化の行を出さない。`announceStock`・結果画面の `stockedNow`/`affordable` は `req` を満たした物だけ（EQ）。
+- **(62)** `#k-shop-empty` を要素ごと削除。**(66)** `renderStory` の `!ch` 分岐（`.sc-enjoy`）。**(67)** `renderQuests` の `q-inn` の行を削除。
+- **プローブ**：新規 `scripts/probe-fix3-f1.cjs`。既存プローブは `#pr-go` ではなく `#pr-skip` でプロローグを閉じるように置き換えた（1 回の click で閉じる前提のため）。
+- **次の一手**：F3-2（チュートリアルの場所とイベントを止める）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-1」。
+
 ## 修正バッチ2 F13 仕上げ（`claude/fix2-f13`、2026-11-28、**実装済み**。修正バッチ2 はこれで完了）
 - **何か**：トラッカーの 47 項目（(1)〜(48) から取り消しの (46) を除く）に状態と根拠を記入し `[x]` に。`README.md`（S の稼ぎの数字）・`DESIGN.md`（F2・F4・F5・F9・F10・F13）・`ユーザ確認リスト.md`（F13 の節＝通しで見てほしい点）を更新。**ゲームのコードは変えていない**（新規は `scripts/probe-fix2.cjs` のみ）。
 - **プローブ**：`node scripts/probe-fix2.cjs dist/artifact.html [--only f1,f4]`（`PROBE_CHROME=/opt/pw-browsers/chromium`。全部で約 50 分、前面で 1 本ずつ）。F1〜F12b の 18 本は PASS 474・回帰 phase9 84/84・phase11-final 33/33・s8 エラー 0。**初回に落ちた f6（ゲート 3 件）・f8（C6）・f12b（nekozame の撮影判定）は再実行で通った（f8 は実行ごとに落ちる項目が違う）。ソフト描画の時間・乱数依存のゆらぎで、コードの不具合ではないと判断**。

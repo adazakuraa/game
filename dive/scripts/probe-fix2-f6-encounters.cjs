@@ -18,7 +18,7 @@ const SECS = Number(process.argv[3] || 120);
   page.setDefaultTimeout(600000);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
-  await page.evaluate(() => document.getElementById('pr-go')?.click());
+  await page.evaluate(() => document.getElementById('pr-skip')?.click());
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('offshore'));
   const sites = { bluehole: { id: 'bluehole', x: 300, z: 545, c: [300, 600], r: 50, y: -6, dive: true }, cold: { id: 'cold', x: -300, z: 130, c: [-300, 130], r: 50, y: -8 }, cave: { id: 'cave', x: -330, z: 850, c: [-330, 860], r: 30, y: -10 } };
   for (const key of (process.env.SITES || 'bluehole,cold,cave').split(',')) {

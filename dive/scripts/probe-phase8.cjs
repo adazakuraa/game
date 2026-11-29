@@ -107,7 +107,7 @@ const budget = (name, value, max, unit = '') => console.log(`${value <= max ? 'O
   // ---------- the tour: 1, 5, 6, 7
   const page = await open('/a');
   const H = 'window.__THREE_GAME_TEST_HOOKS__';
-  await page.evaluate(() => document.getElementById('pr-go')?.click());
+  await page.evaluate(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('title'));
   await page.evaluate(() => {

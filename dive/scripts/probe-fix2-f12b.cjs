@@ -35,7 +35,7 @@ if (ONLY) for (let i = SP.length - 1; i >= 0; i--) if (!ONLY.includes(SP[i][0]))
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
   await page.goto(base + '/');
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
-  await page.evaluate(() => document.getElementById('pr-go')?.click());
+  await page.evaluate(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('title'));
   await page.evaluate(() => {

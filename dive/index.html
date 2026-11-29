@@ -46,7 +46,7 @@
           <div id="catch-chip" class="glass chip hidden" aria-label="クーラーの中の獲物の重さ"><svg viewBox="0 0 24 24"><path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/></svg><b id="catch-val">0</b></div>
         </div>
         <div id="reticle"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div id="ret-label"></div></div>
-        <div id="prologue" class="hidden"><div class="pr-kicker">PROLOGUE　月刊うみなか</div><div id="pr-text"></div><button id="pr-go" type="button" class="btn pri">潜りはじめる</button></div>
+        <div id="prologue" class="hidden"><div class="pr-kicker">PROLOGUE　月刊うみなか</div><button id="pr-skip" type="button" class="pr-skip">スキップ</button><div id="pr-text"></div><div class="pr-foot"><span id="pr-dots" class="pr-dots"></span><button id="pr-go" type="button" class="btn pri">次へ ▶</button></div></div>
         <div id="coach" class="hidden"><div class="coach-head"><span id="coach-step"></span><button id="coach-skip" type="button">チュートリアルを飛ばす</button></div><div id="coach-text"></div></div>
         <div id="mission" class="hidden"><div id="ms-title"></div><div id="ms-prog"></div><div class="ms-bar"><i id="ms-bar-fill"></i></div><div id="ms-ask" class="hidden"><button id="ms-yes" type="button">受ける</button><button id="ms-no" type="button">断る</button></div></div>
         <button id="surface-btn" class="hidden" type="button">
@@ -112,7 +112,7 @@
                 <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="snd-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
               </button>
               <button id="open-settings" type="button" class="hb-ic" aria-label="設定">
-                <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 5.2l-1.9-.4a6.7 6.7 0 0 0-.5-1.2l1.1-1.6-1.8-1.8-1.6 1.1a6.7 6.7 0 0 0-1.2-.5L14.3 6h-2.6l-.4 1.9a6.7 6.7 0 0 0-1.2.5L8.5 7.3 6.7 9.1l1.1 1.6c-.2.4-.4.8-.5 1.2l-1.9.4v2.6l1.9.4c.1.4.3.8.5 1.2l-1.1 1.6 1.8 1.8 1.6-1.1c.4.2.8.4 1.2.5l.4 1.9h2.6l.4-1.9c.4-.1.8-.3 1.2-.5l1.6 1.1 1.8-1.8-1.1-1.6c.2-.4.4-.8.5-1.2l1.9-.4z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.0 4.7 L10.1 2.0 L13.9 2.0 L14.0 4.7 L15.7 5.4 L17.8 3.6 L20.4 6.2 L18.6 8.3 L19.3 10.0 L22.0 10.1 L22.0 13.9 L19.3 14.0 L18.6 15.7 L20.4 17.8 L17.8 20.4 L15.7 18.6 L14.0 19.3 L13.9 22.0 L10.1 22.0 L10.0 19.3 L8.3 18.6 L6.2 20.4 L3.6 17.8 L5.4 15.7 L4.7 14.0 L2.0 13.9 L2.0 10.1 L4.7 10.0 L5.4 8.3 L3.6 6.2 L6.2 3.6 L8.3 5.4zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>
               </button>
             </div>
             <div class="hb-stat">
@@ -276,7 +276,6 @@
             </div>
             <div class="k-pane" data-kpane="shop">
               <div id="k-bait" class="k-list k-board"></div>
-              <div id="k-shop-empty" class="k-empty hidden">餌は、しおさい亭の評判が上がると買えるようになる。</div>
             </div>
           </div>
         </div>
@@ -289,6 +288,7 @@
         <div class="dex-wrap">
           <header class="dex-head">
             <h2>海の生き物図鑑</h2>
+            <span id="dex-count" class="dex-count"></span>
             <button id="dex-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></button>
           </header>
           <div id="dex-grid"></div>

@@ -50,7 +50,7 @@ function check(name, ok, detail = '') {
   const H = () => window.__THREE_GAME_TEST_HOOKS__;
   const ev = (fn, arg) => page.evaluate(fn, arg);
   // dismiss the prologue, enter a dive
-  await ev(() => { const b = document.getElementById('pr-go'); if (b) b.click(); });
+  await ev(() => { const b = document.getElementById('pr-skip'); if (b) b.click(); });
   await page.waitForTimeout(1500);
   await ev(() => window.__THREE_GAME_TEST_HOOKS__.setState('reef'));
   await page.waitForTimeout(2500);

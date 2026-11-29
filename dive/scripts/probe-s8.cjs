@@ -25,7 +25,7 @@ const save = () => fs.writeFileSync(OUTFILE, JSON.stringify(out, null, 1));
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(base + '/a');
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
-  await page.evaluate(() => document.getElementById('pr-go')?.click());
+  await page.evaluate(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('title'));
   await page.evaluate(() => {
