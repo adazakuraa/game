@@ -1,4 +1,5 @@
 import type { FishLayout } from './models';
+import { BEAK_PATCH } from './fishParts';
 
 import { mulberry32 } from '../utils/noise';
 
@@ -360,6 +361,8 @@ export function paintLook(p: Paint, L: Look): void {
   }
   p.eye(f.shape.eyes ?? 0.1, L.iris ?? '#2a2a20');
   if (L.sheen !== undefined) p.sheen = L.sheen;
+  // (123) くちばしの部品は画像の右上隅の色見本（白）を引く
+  if (f.shape.parts?.some((q) => q.k === 'beak')) { g.fillStyle = '#ece8dc'; g.fillRect(Math.floor(p.W * (1 - BEAK_PATCH.w)), 0, Math.ceil(p.W * BEAK_PATCH.w), Math.ceil(p.H * BEAK_PATCH.h)); }
 }
 
 // --------------------------------------------------------------------------- 海生哺乳類（F12a、mammals.ts の体用）

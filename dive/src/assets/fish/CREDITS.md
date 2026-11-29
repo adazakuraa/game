@@ -5,11 +5,8 @@ Each was cut out (rembg IS-Net), colour-normalised and resized by `scripts/photo
 
 | species id | source file | author | license |
 |---|---|---|---|
-| tenguhagi | [Naso unicornis.jpg](https://commons.wikimedia.org/wiki/File:Naso_unicornis.jpg) | Mr. Mohammed Al Momany, Aqaba, Jordan | Public domain |
 | knifejaw | [Naturalis Biodiversity Center - RMNH.ART.237 - Oplegnathus fasciatus (Temminck and Schlegel) - Kawahara Keiga - 1823 - 1829 - Siebold Collection - pencil drawing - water colour.jpeg](https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.ART.237_-_Oplegnathus_fasciatus_(Temminck_and_Schlegel)_-_Kawahara_Keiga_-_1823_-_1829_-_Siebold_Collection_-_pencil_drawing_-_water_colour.jpeg) | (Temminck and Schlegel) | Public domain |
 | yogore | [Carcharhinus longimanus on deck.jpg](https://commons.wikimedia.org/wiki/File:Carcharhinus_longimanus_on_deck.jpg) | Allen Shimada, NOAA NMFS OST | Public domain |
-| basyou | [Fastest-fish.jpg](https://commons.wikimedia.org/wiki/File:Fastest-fish.jpg) | NOAA's National Ocean Service | Public domain |
-| manbou | [Ichthyologie; ou, Histoire naturelle des poissons (Plate 128) (6918388440).jpg](https://commons.wikimedia.org/wiki/File:Ichthyologie;_ou,_Histoire_naturelle_des_poissons_(Plate_128)_(6918388440).jpg) | Bloch, Marcus Elieser | Public domain |
 | silvertip | [Carcharhinus albimarginatus-shark.jpg](https://commons.wikimedia.org/wiki/File:Carcharhinus_albimarginatus-shark.jpg) | Unknown authorUnknown author | Public domain |
 | onikamasu | [Barracuda laban.jpg](https://commons.wikimedia.org/wiki/File:Barracuda_laban.jpg) | unknown | Public domain |
 | shiira | [Coryphaena hippurus.jpg](https://commons.wikimedia.org/wiki/File:Coryphaena_hippurus.jpg) | Joris Joostensz. Laerle, Wolfert Harmensz. | Public domain |
