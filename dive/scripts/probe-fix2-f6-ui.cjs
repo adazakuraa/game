@@ -126,21 +126,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   console.log(JSON.stringify(cc));
   check('E1 拾い物の海図の候補にゲートの 3 つと深海が入らない（岩礁・遺跡などは入る）', !['cold', 'bluehole', 'cave', 'deep'].some((a) => cc.includes(a)) && cc.includes('rocky') && cc.includes('ruins'), JSON.stringify(cc));
 
-  // ============ F. 地図の霧
+  // ============ F. 地図の霧（修正バッチ4 F4-5 (81)：やめた。海図がなくても地図は地形を見せる）
   const fog = await page.evaluate(() => {
     const h = window.__THREE_GAME_TEST_HOOKS__, mm = h.game.minimap;
     const px = (cv, x, z) => { const [a, b] = mm.px(x, z); const d = cv.getContext('2d').getImageData(Math.round(a), Math.round(b), 1, 1).data; return [d[0], d[1], d[2]]; };
     mm.known = new Set(['lagoon']);
-    const closed = { cold: px(mm.view, -300, 130), blue: px(mm.view, 300, 600), cave: px(mm.view, -330, 880), reef: px(mm.view, -30, 215), chartCold: px(mm.chart, -300, 130) };
-    mm.known = new Set(['lagoon', 'cold', 'bluehole', 'cave']);
-    const open = { cold: px(mm.view, -300, 130), same: mm.view === mm.chart };
-    mm.known = new Set(['lagoon']);
-    return { closed, open };
+    const same = [[-300, 130], [300, 600], [-330, 880], [-30, 215]].map(([x, z]) => px(mm.chart, x, z).join() === px(mm.chart, x, z).join());
+    return { hasView: 'view' in mm, same };
   });
   console.log(JSON.stringify(fog));
-  const lum = (c) => c[0] + c[1] + c[2];
-  check('F1 海図がないエリアは、地図で霧のような暗い塗りで隠れる（海図のあるエリア・他の場所は隠れない）', lum(fog.closed.cold) < lum(fog.closed.chartCold) * 0.6 && lum(fog.closed.cold) < 150 && lum(fog.closed.blue) < 150 && lum(fog.closed.cave) < 150, JSON.stringify(fog.closed));
-  check('F2 海図を得ると霧が晴れる（絵が元の地図に戻る）', fog.open.same, JSON.stringify(fog.open));
+  check('F1 海図がなくても地図は暗い塗りで隠れない（霧の絵を持たない）', fog.hasView === false, JSON.stringify(fog));
   await page.close();
 
   check('実行時エラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
