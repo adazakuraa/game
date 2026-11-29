@@ -1,5 +1,12 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 新規依頼 (107) B-1 エラブウミヘビの接近（`claude/impl-b1-krait`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` の B-1。判断は要確認事項 GI・GJ・GJ-1。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **直したこと**：`life/creatures.ts` に `APPROACH`（10m・10 秒・20m・90 秒・横 0.8m …）。`curiousStep` に数値の組 `C` と `baited` を渡せるようにし（`CURIOUS` と既定の動きは不変）、`def.approach`（`species.ts` の型、`species3.ts` のエラブウミヘビに `approach: {}`）の種は `{...CURIOUS, ...APPROACH, ...def.approach}` で動く。追従中は群れの速さの下限・体の追いつきの強さ・ゆらぎ停止・`collideBig` 除外。イベント `approach` で `Game.ts` が 1 ダイブ 1 回のトースト（`approachToldOnDive`）。テストフック `approachConsts()`。
+- **設計との差**：追従中の速さの下限を 0.9→2.0m/s（GJ-1。0.9 では顔の前に着く前に離れる時間になる）。
+- **プローブ**：新規 `scripts/probe-107.cjs`（`dist/play.html`、15/15）。イルカの 30 秒は `probe-phase10` の (4) が、チュートリアルの `noCurious` のまま（既存）だと FAIL する（ウミガメ救助の項目も既存の FAIL）ので、`g.creatures.noCurious = false` にして実行して PASS を確認。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「新規依頼 (107)」。残りの手順は A-1（106）・C-1（108）・M-0〜。
+
 ## 修正バッチ4 F4-105（`claude/fix4-ground`、2026-11-29、**実装済み**）
 - **何か**：(105) ナマコ・ウニが岩や地面にめり込む。判断は要確認事項 FX-1〜3。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **原因**：Playwright で計測して確認。足元の高さ `surfaceFootAt` が足の下 5 点の**最小値**で、斜面・岩の縁では中心と高い側が表面の下に沈んでいた（変更前：ウニ・ナマコの約 9 割が 0.1〜0.5m 埋没、最大 1.4m）。モデルの原点はほぼ底面（ウニ -0.03s、ナマコ +0.02s）で、ずれはなかった。遠方の這うナマコは、最初に動かされるまで配置時の高さ（地形のみ）のままだった。
