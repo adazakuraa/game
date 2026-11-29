@@ -62,6 +62,9 @@ export function splitText(text: string, max = 46): string[] {
 
 type Run = { lines: TalkLine[]; i: number; res: (r: TalkResult) => void; hooks?: TalkHooks; choice?: string; shownAt: number; missing: number };
 
+/** F3-5 (69)：小型吹き出しの 1 段の時間（秒）。2 段目以降は miniSecNext */
+export const TALK = { miniSec: 4.5, miniSecNext: 4 };
+
 export class TalkUI {
   private root: HTMLElement;
   private mini: HTMLElement;
@@ -73,7 +76,8 @@ export class TalkUI {
   private waitEvent: string | null = null;
   private miniRing: HTMLElement;
   private miniQueue: MiniLine[] = [];
-  private miniSec = 6;
+  private miniSec: number = TALK.miniSec;
+  private miniFirst = true;
   private miniRaf = 0;
 
   constructor(parent: HTMLElement) {
@@ -91,7 +95,7 @@ export class TalkUI {
     this.mini.className = 'hidden';
     this.mini.setAttribute('role', 'status');
     this.mini.setAttribute('aria-live', 'polite');
-    this.mini.innerHTML = '<span class="tk-face"></span><div><b class="tk-name"></b><p class="tk-text"></p></div>';
+    this.mini.innerHTML = '<span class="tk-face"></span><div><b class="tk-name"></b><p class="tk-text"></p></div><button type="button" class="tk-mini-skip" aria-label="説明をスキップ">スキップ ▶▶</button>';
     parent.appendChild(this.mini);
 
     const tap = (e: Event) => {
@@ -119,6 +123,8 @@ export class TalkUI {
       if ((e.key === 'Enter' || e.key === ' ') && L && !L.choices?.length && !this.waitSel && !this.waitEvent && !(document.activeElement as HTMLElement | null)?.closest('.tk-skip')) { e.preventDefault(); void this.next(); }
     });
     this.mini.addEventListener('click', () => this.advanceMini());
+    // F3-5 (69)：全部の段を飛ばして閉じる（onDone は呼ばない。一度きりの記録は呼び出し側が表示前に付けている）
+    this.mini.querySelector('.tk-mini-skip')!.addEventListener('click', (e) => { e.stopPropagation(); this.hideMini(); });
     this.miniRing = document.createElement('div');
     this.miniRing.id = 'talk-mini-ring';
     this.miniRing.className = 'hidden';
@@ -243,9 +249,10 @@ export class TalkUI {
   }
 
   /** 1〜2 段の小型吹き出し。タップか sec 秒で次の段へ、最後で閉じる。onDone は最後まで見たときだけ。 */
-  showMiniSeq(lines: MiniLine[], sec = 6, onDone?: () => void): void {
+  showMiniSeq(lines: MiniLine[], sec: number = TALK.miniSec, onDone?: () => void): void {
     this.miniQueue = lines.slice();
     this.miniSec = sec;
+    this.miniFirst = true;
     this.miniDone = onDone;
     this.showMiniNow();
   }
@@ -260,7 +267,10 @@ export class TalkUI {
     this.mini.querySelector('.tk-text')!.textContent = L.text;
     this.mini.classList.remove('hidden');
     window.clearTimeout(this.miniTimer);
-    this.miniTimer = window.setTimeout(() => this.advanceMini(), this.miniSec * 1000);
+    // 2 段目以降は前の段を読み終えた人が多いので短く
+    const sec = this.miniFirst ? this.miniSec : Math.min(this.miniSec, TALK.miniSecNext);
+    this.miniFirst = false;
+    this.miniTimer = window.setTimeout(() => this.advanceMini(), sec * 1000);
     cancelAnimationFrame(this.miniRaf);
     if (L.target) {
       const f = () => {

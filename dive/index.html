@@ -17,7 +17,9 @@
       <div id="mask" aria-hidden="true"></div>
       <div id="narc" aria-hidden="true"></div>
       <div id="flash" aria-hidden="true"></div>
+      <div id="ascent-sky" class="hidden" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="as-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4e6"/><stop offset="1" stop-color="#d6f0fa"/></linearGradient><linearGradient id="as-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9bb8"/><stop offset="1" stop-color="#0d5f86"/></linearGradient></defs><rect width="400" height="165" fill="url(#as-sky)"/><circle cx="310" cy="58" r="22" fill="#fff8d8" opacity=".9"/><rect y="165" width="400" height="135" fill="url(#as-sea)"/><path d="M0 165 H400" stroke="#e9fbff" stroke-width="2" opacity=".7"/><path d="M60 192 q20 -6 40 0 t40 0 M250 214 q24 -7 48 0 t48 0" stroke="#bfeaf5" stroke-width="2" fill="none" opacity=".6"/><g><path d="M92 300 L112 128 H400 V300Z" fill="#e8eef0"/><path d="M112 128 H400 V142 H110Z" fill="#c33"/><path d="M130 160 H190 V210 H130Z" fill="#9ab4c0"/><path d="M82 300 V196 M104 300 V196" stroke="#cfd8dc" stroke-width="5"/><path d="M82 214 H104 M82 240 H104 M82 266 H104" stroke="#cfd8dc" stroke-width="4"/></g></svg></div>
       <div id="fade" aria-hidden="true"></div>
+      <div id="ascent-tap" class="hidden" aria-label="タップで浮上を飛ばす"></div>
       <div id="diag" class="hidden" aria-hidden="true"></div>
       <div id="touch-surface"></div>
       <div id="stick" aria-hidden="true"><div id="knob"></div></div>
@@ -90,7 +92,7 @@
             <button id="disc-x" type="button" class="disc-btn" aria-label="閉じる">✕</button>
           </div>
         </div>
-        <div id="help" class="hidden">
+        <div id="help" class="hidden"><button id="help-x" type="button" aria-label="説明を閉じる">✕</button>
           <div><b>左側をドラッグ</b> 移動（見ている方向へ泳ぐ）</div>
           <div><b>右側をドラッグ</b> 見回す</div>
           <div><b>▲▼</b> 浮上・潜降　<b>📷</b> 撮影　<b>銛ボタン</b> 銛に持ち替えて魚を獲る</div>
