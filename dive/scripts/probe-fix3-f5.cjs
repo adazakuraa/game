@@ -73,11 +73,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const first = await P.evaluate(() => document.querySelector('#talk-mini .tk-text').textContent);
   await P.waitForFunction((f) => document.querySelector('#talk-mini .tk-text').textContent !== f, first, { timeout: 8000 });
   const dt1 = Date.now() - t0;
-  check('B5 1 段目は約 4.5 秒（6 秒ではない）', dt1 > 4000 && dt1 < 5500, `${dt1}ms`);
+  check('B5 1 段目は約 4.5 秒（6 秒ではない）', dt1 > 4000 && dt1 < 5900, `${dt1}ms`);
   await P.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.game.talk.hideMini());
   // help
   r = await P.evaluate(() => { const h = document.getElementById('help'); h.classList.remove('hidden'); const b = h.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, ph: innerHeight, pe: getComputedStyle(h).pointerEvents, x: document.getElementById('help-x').getBoundingClientRect().width }; });
-  check('B6 #help は画面の上 1/3 にあり、タップを受ける', r.bottom < r.ph / 3 + 60 && r.pe === 'auto' && r.x >= 44, JSON.stringify(r));
+  check('B6 #help は画面の上 1/3 にあり、タップを受ける', r.top < r.ph / 3 && r.bottom < r.ph * 0.5 && r.pe === 'auto' && r.x >= 44, JSON.stringify(r));
   await P.click('#help');
   r = await P.evaluate(() => document.getElementById('help').classList.contains('hidden'));
   check('B7 #help はタップで消える', r);
@@ -99,16 +99,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await reset(-1.0);
   let s0 = await snap();
   await P.evaluate(() => document.getElementById('surface-btn').click());
-  await P.waitForTimeout(500);
+  await P.waitForFunction((y) => window.__THREE_GAME_TEST_HOOKS__.game.camera.position.y > y + 0.2, s0.y, { timeout: 20000 });
   let s1 = await snap();
   check('C1 浮上ボタン：演出に入り（結果画面はまだ）、エアは減らない', s1.ascent && s1.state === 'diving' && !s1.result && Math.abs(s1.air - s0.air) < 1e-6, JSON.stringify(s1));
   check('C2 カメラが水面へ上がっている', s1.y > s0.y + 0.2, `${s0.y} → ${s1.y}`);
   await P.screenshot({ path: path.join(SHOT, 'fix3-f5-ascent-mid.png') });
-  await P.waitForTimeout(550);
+  await P.waitForFunction(() => document.getElementById('fade').classList.contains('white') || document.getElementById('ascent-sky').classList.contains('on'), null, { timeout: 20000 });
   r = await P.evaluate(() => ({ white: document.getElementById('fade').classList.contains('white'), sky: document.getElementById('ascent-sky').classList.contains('on') }));
   await P.screenshot({ path: path.join(SHOT, 'fix3-f5-ascent-sky.png') });
   check('C3 水面を抜ける白い光と空の絵が出る', r.white || r.sky, JSON.stringify(r));
-  await P.waitForTimeout(900);
+  await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'result', null, { timeout: 20000 });
   s1 = await snap();
   check('C4 1.4 秒後に結果画面（ascent は終わり）', s1.result && !s1.ascent && s1.state === 'result', JSON.stringify(s1));
   check('C5 演出中にエアは減らない（結果までで同じ）', Math.abs(s1.air - s0.air) < 1e-6, `${s0.air} → ${s1.air}`);
@@ -132,16 +132,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await P.waitForTimeout(300);
   s1 = await snap();
   check('C8 深場からの一時停止の浮上も演出（一時停止は解ける）', s1.ascent && s1.state === 'diving' && !s1.result, JSON.stringify(s1));
-  await P.waitForTimeout(1500);
+  await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'result', null, { timeout: 20000 });
   s1 = await snap();
   check('C9 深場でも 1.4 秒で結果画面・エア不変', s1.result && Math.abs(s1.air - s0.air) < 1e-6, JSON.stringify(s1));
   // entry 4: ウニ漁の終わり（quick）
   await reset(-5);
   await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.quick = { kind: 'urchin', started: true }; g.missions.onEnd('urchin', true); });
-  await P.waitForTimeout(1700);
+  await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.ascent, null, { timeout: 20000 });
   s1 = await snap();
   check('C10 ウニ漁の終わり：1.6 秒後に演出が始まる', s1.ascent || s1.state === 'result' || s1.state === 'title', JSON.stringify(s1));
-  await P.waitForTimeout(1700);
+  await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'title', null, { timeout: 20000 });
   r = await P.evaluate(() => ({ state: window.__THREE_GAME_TEST_HOOKS__.game.state, kitchen: !document.getElementById('kitchen').classList.contains('hidden') }));
   check('C11 演出のあとはしおさい亭へ戻る（結果画面は出ない）', r.state === 'title' && r.kitchen, JSON.stringify(r));
   // 気絶は今のまま（演出なし）

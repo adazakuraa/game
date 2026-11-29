@@ -3353,7 +3353,7 @@ export class Game {
       this.titleT += dt;
       this.titleCamera(this.titleT);
     } else if (this.state === 'diving' && !this.paused) {
-      if (this.ascent) this.updateAscent(dt);
+      if (this.ascent) this.updateAscent(Math.min(rawDt, 0.12)); // 演出は実時間に近づける（低フレームレートでも 1.4 秒前後）
       else this.updateDiver(dt);
     }
     const cp = this.camera.position;

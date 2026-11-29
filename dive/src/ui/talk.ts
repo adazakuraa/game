@@ -124,7 +124,10 @@ export class TalkUI {
     });
     this.mini.addEventListener('click', () => this.advanceMini());
     // F3-5 (69)：全部の段を飛ばして閉じる（onDone は呼ばない。一度きりの記録は呼び出し側が表示前に付けている）
-    this.mini.querySelector('.tk-mini-skip')!.addEventListener('click', (e) => { e.stopPropagation(); this.hideMini(); });
+    const skipBtn = this.mini.querySelector('.tk-mini-skip')!;
+    // 別の指でスティックを押さえたままでもすぐ効くよう、pointerup でも閉じる（マルチタッチでは click が出ないことがある）
+    skipBtn.addEventListener('pointerup', (e) => { e.stopPropagation(); this.hideMini(); });
+    skipBtn.addEventListener('click', (e) => { e.stopPropagation(); this.hideMini(); });
     this.miniRing = document.createElement('div');
     this.miniRing.id = 'talk-mini-ring';
     this.miniRing.className = 'hidden';
