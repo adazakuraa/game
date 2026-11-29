@@ -225,7 +225,7 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     let t = 0;
     const g0 = gT0 - 0.02, g1 = gT0 + gsp * ng + 0.01;
     while (t < 1) {
-      const d = t > g0 && t < g1 ? 0.0075 : t > 0.9 ? 0.016 : 0.026;
+      const d = t > g0 && t < g1 ? 0.0075 : t > 0.9 ? (spec.head === 'whale' ? 0.02 : 0.016) : 0.026;
       t = Math.min(1, t + d);
       ts.push(t);
     }
