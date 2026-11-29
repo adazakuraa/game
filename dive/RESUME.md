@@ -1,5 +1,12 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-2（`claude/fix3-f2`、2026-11-29、**実装済み**）
+- **何か**：(49)(53)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-2、判断は要確認事項 DX・DY・EO・ES。**地形は触っていない**。セーブ形式は変えていない（新しいゲームの初期値が `discovered/visited: ['lagoon','reef']` になっただけ）。
+- **(49)** `story.ts` に `TUTORIAL_POINT = 'reef'`・`TUTORIAL_AIR`（深さの項 3m で頭打ち・0.4 倍）。`Game.ts` の `fresh` 分岐・初期セーブ・エアの式。`PROLOGUE`・第 1 章の `intro`/`goal` を「サンゴ礁」へ。
+- **(53)** `Game.ts` の `tutDive`（`beginDive` で `!save.tutorial && !ads`）と `eventsAllowed()`（tutDive とウニ漁）。止めたもの：光景の抽選と章の光景・初回のウミガメ・宝箱（`Chests.clear()`）・光景の気配と円・写真スポット（`updateEvents`・`spotMarks`）・潜水中の依頼・好奇心の追従（`creatures.noCurious`）。
+- **プローブ**：新規 `scripts/probe-fix3-f2.cjs`（8 項目）。
+- **次の一手**：F3-3（夜・しおさい亭・ショップの流れと吹き出し）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-2」。
+
 ## 修正バッチ3 F3-1（`claude/fix3-f1`、2026-11-28、**実装済み**）
 - **何か**：(50)(52)(55)(57)(58)(60)(61)(62)(66)(67)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-1、判断は要確認事項 EB・EM・EA と新規の EO〜ER。**地形は触っていない**。セーブ形式は変えていない（項目の追加もなし）。
 - **(50)** `index.html` の `#open-settings` を塗りの 8 枚歯（`fill-rule: evenodd` で中心を抜く）に。最初に 44px を 3 倍で撮って「輪郭だけで細く、他のアイコンと揃っていない」のを確認（`docs/screenshots/fix3-f1-gear.png` は直したあと）。

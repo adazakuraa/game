@@ -34,7 +34,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const h = window.__THREE_GAME_TEST_HOOKS__; const g = h.game; const p = g.camera.position;
     return { state: g.state, zone: h.zoneAt(p.x, p.z), y: p.y, prologue: !document.getElementById('prologue').classList.contains('hidden'), prText: document.getElementById('pr-text').textContent.slice(0, 30), title: document.getElementById('title').classList.contains('hidden') };
   });
-  check('start: a new game begins diving in the shallow lagoon (no boat screen first)', start.state === 'diving' && start.zone === 'lagoon' && start.y < 0 && start.title, JSON.stringify(start));
+  check('start: a new game begins diving on the reef (F3-2, no boat screen first)', start.state === 'diving' && start.zone === 'reef' && start.y < 0 && start.title, JSON.stringify(start));
   check('start: the opening story (hobby diver scouted by the editor) sits over the first view', start.prologue && start.prText.includes('趣味'), start.prText);
   await ev(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(500);
@@ -307,7 +307,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const body = document.getElementById('album-body');
     return { rows: body.querySelectorAll('.al-spot').length, hasQ: body.innerText.includes('/ ？'), leaks: body.innerText.includes('未発見のマップ') };
   });
-  check('album (fresh game): only the discovered map has a row and the totals are hidden (/ ？)', album.rows === 1 && album.hasQ && !album.leaks, JSON.stringify(album));
+  check('album (fresh game): only the discovered maps (lagoon, reef) have rows and the totals are hidden (/ ？)', album.rows === 2 && album.hasQ && !album.leaks, JSON.stringify(album));
 
   // ---- 11. repel rules fixed in the final pass: no repel while a territorial animal is still posturing; the window is the tool's repelReach
   const rp = await ev(() => {

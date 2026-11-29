@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MISSION, Missions, type MissionCtx } from './missions';
 import { BOARD_DAY, Kitchen, type LandSave, type Morning } from './kitchen';
-import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, type SceneId, type StoryState } from './story';
+import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, type SceneId, type StoryState } from './story';
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
@@ -212,6 +212,8 @@ export class Game {
   private cutReady = false;
   /** Phase 5: permanent treasure chests, and the one within reach right now */
   private chests = new Chests();
+  /** F3-2 (49)(53)：チュートリアルのダイブ（潜り始めから浮上まで）。光景・写真スポット・宝箱・ウミガメの演出・同行・依頼を止める */
+  private tutDive = false;
   private chestReady: string | null = null;
   private pryIdx: number | null = null;
   private barJab = 0;
@@ -476,7 +478,7 @@ export class Game {
     } catch {
       /* storage unavailable */
     }
-    return { found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['lagoon'], visited: ['lagoon'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, talked: [], talkMig: 1 };
+    return { found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['lagoon', 'reef'], visited: ['lagoon', 'reef'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, talked: [], talkMig: 1 };
   }
 
   private writeSave(): void {
@@ -1337,11 +1339,11 @@ export class Game {
     mark('terrainPrime');
     $('loading').classList.add('hidden');
     this.state = 'title';
-    // a new game opens under water in the shallow lagoon (the test dive), without the boat screen first
+    // a new game opens under water on the coral reef (the test dive), without the boat screen first
     const fresh = this.save.dives === 0 && !this.save.tutorial;
     if (fresh) {
       $('title').classList.add('hidden');
-      this.startDive(DIVE_POINTS.find((d) => d.id === 'lagoon')!, false, true);
+      this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
     } else this.renderTitle();
     mark('firstRender');
     this.renderer.setAnimationLoop(() => this.tick());
@@ -1442,6 +1444,8 @@ export class Game {
       this.diveShots = 0;
       this.pending.clear();
       this.creatures.companion = null;
+      this.tutDive = !this.save.tutorial && !this.ads;
+      this.creatures.noCurious = this.tutDive;
       this.vel.set(0, 0, 0);
       // a few metres down after the giant-stride entry, clear of the boat's keel (~1.8 m draft)
       const startY = this.ads ? -175 : -3.2;
@@ -1470,7 +1474,7 @@ export class Game {
       this.creatures.reshuffle(this.camera.position);
       this.creatures.events.length = 0;
       this.placeCurrents();
-      if (this.save.dives === 0 && !this.ads) {
+      if (this.save.dives === 0 && !this.ads && !this.tutDive) {
         // first dive: something showy within the first minute (a sea turtle just ahead, 5-6 m down)
         const tz = dp.z + 11, tx = dp.x + 2;
         this.creatures.placeNear('turtle', new THREE.Vector3(tx, Math.max(heightAt(tx, tz) + 1.5, -6), tz));
@@ -1508,9 +1512,9 @@ export class Game {
       const ch = this.chapter;
       const nightNow = nightOf(this.save.clock ?? 0) >= 0.5;
       const sceneIds: SceneId[] = [];
-      if (!this.ads && !quick && ch?.scene && !this.save.scenes?.[ch.scene]) sceneIds.push(ch.scene);
+      if (!this.ads && !quick && !this.tutDive && ch?.scene && !this.save.scenes?.[ch.scene]) sceneIds.push(ch.scene);
       // F7 (40)：ウニ漁（しおさい亭の仕込み）の間は光景などのイベントの抽選を止める（ウニ漁に集中できるように）
-      if (!this.ads && !quick) {
+      if (!this.ads && !quick && !this.tutDive) {
         // at most one sight left to luck per dive; the story ones only after the story has shown them
         const luck = (Object.keys(SCENES) as SceneId[]).filter((id) => {
           const S = SCENES[id];
@@ -1545,7 +1549,7 @@ export class Game {
       this.coldWarned = -100;
       this.missions.reset();
       this.missions.newDive();
-      this.chests.build(new Set(this.save.chests ?? []));
+      if (this.tutDive) this.chests.clear(); else this.chests.build(new Set(this.save.chests ?? []));
       this.bonuses = [];
       $('btn-light').classList.toggle('on', this.env.lightOn);
       $('btn-light').classList.toggle('dim', !this.ads && !this.hasTorch());
@@ -2199,8 +2203,10 @@ export class Game {
       this.audio.warn();
       this.toast(this.buff === 'nitsuke' ? '水温2℃！ まかないの煮付けのおかげで少しはましだが、エアの減りが1.5倍に' : '水温2℃！ 寒さで震えてエアの減りが3倍に（ドライスーツがあれば平気）', 'danger', 3.5);
     }
-    const rate = this.ads ? 0.26 : 0.42 * (1 + d / 10) * moving * (boosting ? 1.25 : 1) * (1 + this.narc * 0.5) * (1 + this.currentF * 0.8) * this.flowAir * (this.cold ? (this.buff === 'nitsuke' ? 1.5 : 3) : 1) * (this.buff === 'sashimi' ? 0.85 : this.buff === 'fugu' ? 0.9 : 1)
-      * (1 + Math.min(PENALTY.carryAirMax, this.carryKg * PENALTY.carryAirPerKg)) * (this.tut.step >= 0 ? 0.5 : 1) * (!this.ads && this.has('oldreg') ? 0.9 : 1);
+    // F3-2 (49)：チュートリアルの間はサンゴ礁の水深でも、エアの減りを浅瀬ラグーンのころ以下に抑える（深さの項は 3m まで・減りは 0.4 倍）
+    const dAir = this.tut.step >= 0 ? Math.min(d, TUTORIAL_AIR.depthCap) : d;
+    const rate = this.ads ? 0.26 : 0.42 * (1 + dAir / 10) * moving * (boosting ? 1.25 : 1) * (1 + this.narc * 0.5) * (1 + this.currentF * 0.8) * this.flowAir * (this.cold ? (this.buff === 'nitsuke' ? 1.5 : 3) : 1) * (this.buff === 'sashimi' ? 0.85 : this.buff === 'fugu' ? 0.9 : 1)
+      * (1 + Math.min(PENALTY.carryAirMax, this.carryKg * PENALTY.carryAirPerKg)) * (this.tut.step >= 0 ? TUTORIAL_AIR.mult : 1) * (!this.ads && this.has('oldreg') ? 0.9 : 1);
     this.air = Math.max(0, this.air - rate * dt);
     this.airRate = rate;
     if (this.frame % 10 === 0) this.exploreCheck(p);
@@ -2213,9 +2219,9 @@ export class Game {
     }
     this.scenes.update(dt, this.env.night, p, this.vel.length(), this.camera.getWorldDirection(this.tmpDir), this.env.lightOn);
     // F7 (40)：ウニ漁の間は光景の気配も出さない（掲示板のウニ漁も同じ）
-    const sensed = this.frame % 15 === 0 && this.missions.active?.kind !== 'urchin' ? this.scenes.senseNear(p) : null;
+    const sensed = this.frame % 15 === 0 && this.eventsAllowed() ? this.scenes.senseNear(p) : null;
     if (sensed && (!SCENES[sensed].night || this.env.night >= 0.5)) { this.audio.chime(false); this.toast(SCENES[sensed].sense, 'warn', 4); }
-    if (this.tut.step < 0) this.updateEvents(dt, p);
+    if (this.tut.step < 0 && this.eventsAllowed()) this.updateEvents(dt, p);
     if (this.tut.step >= 0) this.updateTutorial(dt);
     // the day goes on while diving: dusk, then night
     if (!this.ads) {
@@ -2251,7 +2257,7 @@ export class Game {
     else this.airWarnings(dt);
 
     // occasional requests (mini-games), not during the tutorial
-    if (this.tut.step < 0) {
+    if (this.tut.step < 0 && !this.tutDive) {
       this.missions.update(this.missionCtx());
       this.questT -= dt;
       if (this.questT <= 0) { this.questT = 0.5; this.questCheck(p); }
@@ -2810,6 +2816,11 @@ export class Game {
     return spotOpen(s, this.weather, this.env.night);
   }
 
+  /** F3-2 (53)：光景・写真スポットの気配や円を出してよいか。チュートリアルのダイブと、ウニ漁（F7 (40)）の間は出さない */
+  private eventsAllowed(): boolean {
+    return !this.tutDive && this.missions.active?.kind !== 'urchin';
+  }
+
   private evV = new THREE.Vector3();
 
   /**
@@ -2918,7 +2929,7 @@ export class Game {
   /** Circles for the sights of this dive: the staged one from the start, lucky ones once sensed; gone once photographed. */
   private sceneMarks(): { x: number; z: number; rare: boolean; r: number }[] {
     const out: { x: number; z: number; rare: boolean; r: number }[] = [];
-    if (this.missions.active?.kind === 'urchin') return out; // F7 (40)：ウニ漁の間は光景の円も出さない
+    if (!this.eventsAllowed()) return out; // F7 (40)：ウニ漁の間・F3-2 (53)：チュートリアルのダイブは光景の円も出さない
     for (const [id, c] of this.scenes.centre) {
       if (!this.scenes.active.has(id) || this.pendingScenes.has(id)) continue;
       // F8 (4)：章の光景も、最初から円は出さない。近づいて気配の表示が出てから（章の光景が最初の 1 回は必ず出る決まりは startDive のまま）
@@ -2930,6 +2941,7 @@ export class Game {
 
   /** Aqua circles for the photo spots not yet shot, on known maps only. */
   private spotMarks(): { x: number; z: number; rare: boolean; r: number; spot: boolean }[] {
+    if (!this.eventsAllowed()) return [];
     const known = this.discovered;
     const done = new Set([...(this.save.spots ?? []), ...this.pendingSpots]);
     // F8 (4)：ヒント（「見どころが近い…」）が出たスポットだけ円を出す。撮った所・今日の時間帯と天気で撮れない所は出さない
