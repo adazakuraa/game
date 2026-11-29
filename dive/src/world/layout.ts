@@ -58,7 +58,13 @@ export const CENOTE = { x: -330, z: 850, r: 9, depth: 22 };
 export const CAVE_PATH: [number, number, number][] = [
   [-330, 850, 4], [-318, 866, 3.6], [-304, 884, 3.4], [-296, 904, 3.6], [-300, 926, 3.4], [-314, 944, 3.6],
   [-332, 956, 4.2], [-350, 962, 7.5], [-362, 970, 8],
+  // (113 追加指示) 奥の部屋の出口：細い通路でたて穴（CAVE_EXIT）へつながる。ここから後ろは heightAt に出口の通路・たて穴を彫る（範囲はここだけ）
+  [-370.3, 975.5, 4.4], [-385, 985, 3.9],
 ];
+/** 通路のもとの点の数（床の深さ t の正規化に使う。出口の延長部分は t を 1 で止めて、もとの洞窟の高さを変えない） */
+const CAVE_MAIN_N = 9;
+/** (113 追加指示) 洞窟の出口のたて穴：奥の部屋の先で、セノーテと同じ作り（浅い岩棚に開いた穴）。穴の底は通路の床（-28）にそろえる */
+export const CAVE_EXIT = { x: -385, z: 985, r: 8, depth: 28 };
 export const WRECKS_WEST: { x: number; z: number; rot: number; tilt: number }[] = [
   { x: -390, z: 560, rot: 1.9, tilt: 0.3 },
   { x: -275, z: 585, rot: -0.7, tilt: -0.18 },
@@ -121,7 +127,7 @@ export function caveDist(x: number, z: number): { d: number; w: number; t: numbe
     const u = clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1);
     const px = ax + dx * u, pz = az + dz * u;
     const d = Math.hypot(x - px, z - pz);
-    if (d < best) { best = d; bw = lerp(aw, bw2, u); bt = (i + u) / (CAVE_PATH.length - 1); }
+    if (d < best) { best = d; bw = lerp(aw, bw2, u); bt = Math.min(1, (i + u) / (CAVE_MAIN_N - 1)); }
   }
   return { d: best, w: bw, t: bt };
 }
@@ -131,56 +137,73 @@ export function caveDist(x: number, z: number): { d: number; w: number; t: numbe
  * it is drawn without the trench and the cells that lie in the opening are left out (caveMouthCut).
  * u = distance from the cenote centre along the first leg of CAVE_PATH, l = sideways.
  */
-export const CAVE_MOUTH = {
-  uStart: CENOTE.r - 0.7,   // the opening starts where the wall leaves the pit floor
-  uEnd: CENOTE.r + 3.5,     // ... and ends where the roof slab and the plateau take over
-  half: 4.9,                // half width of the arch (w + 1 m)
-  floor: -22.3,             // passage floor at the mouth
-  rise: 5.3,                // height of the arch at its middle (roof slab at about -17)
-  roof: -17,
-  /** shade the cenote wall around the mouth within this distance (plan) */
-  shadeR: 7,
-};
-const MD = (() => { const [ax, az] = CAVE_PATH[0], [bx, bz] = CAVE_PATH[1]; const L = Math.hypot(bx - ax, bz - az); return { dx: (bx - ax) / L, dz: (bz - az) / L }; })();
+export interface CaveMouthSpec {
+  /** たて穴の中心（u の原点） */
+  x: number; z: number; r: number;
+  /** 穴の中心から洞窟の中へ向かう向き */
+  dx: number; dz: number;
+  uStart: number; uEnd: number; half: number; floor: number; rise: number; roof: number; shadeR: number;
+}
+function makeMouth(c: { x: number; z: number; r: number }, toward: [number, number, number], floor: number, rise: number, roof: number): CaveMouthSpec {
+  const L = Math.hypot(toward[0] - c.x, toward[1] - c.z);
+  return {
+    x: c.x, z: c.z, r: c.r, dx: (toward[0] - c.x) / L, dz: (toward[1] - c.z) / L,
+    uStart: c.r - 0.7,   // the opening starts where the wall leaves the pit floor
+    uEnd: c.r + 3.5,     // ... and ends where the roof slab and the plateau take over
+    half: 4.9,           // half width of the arch (w + 1 m)
+    floor, rise, roof,   // passage floor at the mouth / height of the arch at its middle / roof slab
+    shadeR: 7,           // shade the wall around the mouth within this distance (plan)
+  };
+}
+export const CAVE_MOUTH = makeMouth(CENOTE, CAVE_PATH[1], -22.3, 5.3, -17);
+/** (113 追加指示) 奥の部屋の出口の口。入口（セノーテ側）と同じ作りで、床が -28 の通路に合わせて 5.7m 低い */
+export const CAVE_EXIT_MOUTH = makeMouth(CAVE_EXIT, CAVE_PATH[CAVE_PATH.length - 2], -28.3, 5.3, -23);
+export const CAVE_MOUTHS: readonly CaveMouthSpec[] = [CAVE_MOUTH, CAVE_EXIT_MOUTH];
 /** (u, l) of a point in the mouth frame */
-export function caveMouthFrame(x: number, z: number): { u: number; l: number } {
-  const px = x - CENOTE.x, pz = z - CENOTE.z;
-  return { u: px * MD.dx + pz * MD.dz, l: -px * MD.dz + pz * MD.dx };
+export function caveMouthFrame(x: number, z: number, m: CaveMouthSpec = CAVE_MOUTH): { u: number; l: number } {
+  const px = x - m.x, pz = z - m.z;
+  return { u: px * m.dx + pz * m.dz, l: -px * m.dz + pz * m.dx };
 }
 /** world position of the mouth (the middle of the opening on the floor) and the direction into the cave */
-export function caveMouthPos(): { x: number; z: number; dx: number; dz: number } {
-  const u = CAVE_MOUTH.uStart + 1.4;
-  return { x: CENOTE.x + MD.dx * u, z: CENOTE.z + MD.dz * u, dx: MD.dx, dz: MD.dz };
+export function caveMouthPos(m: CaveMouthSpec = CAVE_MOUTH): { x: number; z: number; dx: number; dz: number } {
+  const u = m.uStart + 1.4;
+  return { x: m.x + m.dx * u, z: m.z + m.dz * u, dx: m.dx, dz: m.dz };
 }
 /** height of the arch's underside at sideways offset l (below it is open) */
-export function caveMouthArch(l: number): number {
-  const q = 1 - (l / CAVE_MOUTH.half) ** 2;
-  return q <= 0 ? -99 : CAVE_MOUTH.floor + CAVE_MOUTH.rise * Math.sqrt(q);
+export function caveMouthArch(l: number, m: CaveMouthSpec = CAVE_MOUTH): number {
+  const q = 1 - (l / m.half) ** 2;
+  return q <= 0 ? -99 : m.floor + m.rise * Math.sqrt(q);
 }
-/** the same opening as GLSL: the terrain material discards the pixels inside it (a heightfield cannot hold an arch; the wall is almost vertical, so cutting mesh cells left jagged teeth) */
+/** the same openings as GLSL: the terrain material discards the pixels inside them (a heightfield cannot hold an arch; the wall is almost vertical, so cutting mesh cells left jagged teeth) */
 export function caveMouthGLSL(): string {
   const f = (v: number) => v.toFixed(4);
-  return `bool uwMouthCut( vec3 P ) {
-    vec2 q = P.xz - vec2( ${f(CENOTE.x)}, ${f(CENOTE.z)} );
-    float u = dot( q, vec2( ${f(MD.dx)}, ${f(MD.dz)} ) );
-    float l = dot( q, vec2( ${f(-MD.dz)}, ${f(MD.dx)} ) );
-    if ( u < ${f(CAVE_MOUTH.uStart)} || u > ${f(CAVE_MOUTH.uEnd)} || abs( l ) > ${f(CAVE_MOUTH.half)} ) return false;
-    float t = 1.0 - ( l / ${f(CAVE_MOUTH.half)} ) * ( l / ${f(CAVE_MOUTH.half)} );
-    float a = max( ${f(CAVE_MOUTH.floor)} + ${f(CAVE_MOUTH.rise)} * sqrt( max( t, 0.0 ) ), ${f(CAVE_MOUTH.floor + 1)} );
+  const one = (m: CaveMouthSpec, i: number) => `bool uwMouthCut${i}( vec3 P ) {
+    vec2 q = P.xz - vec2( ${f(m.x)}, ${f(m.z)} );
+    float u = dot( q, vec2( ${f(m.dx)}, ${f(m.dz)} ) );
+    float l = dot( q, vec2( ${f(-m.dz)}, ${f(m.dx)} ) );
+    if ( u < ${f(m.uStart)} || u > ${f(m.uEnd)} || abs( l ) > ${f(m.half)} ) return false;
+    float t = 1.0 - ( l / ${f(m.half)} ) * ( l / ${f(m.half)} );
+    float a = max( ${f(m.floor)} + ${f(m.rise)} * sqrt( max( t, 0.0 ) ), ${f(m.floor + 1)} );
     return P.y < a;
   }`;
+  return CAVE_MOUTHS.map(one).join('\n') + '\nbool uwMouthCut( vec3 P ) { return uwMouthCut0( P ) || uwMouthCut1( P ); }';
 }
-/** 0..1: how much the cenote wall around the mouth is darkened (baked into the terrain colours) */
+/** 0..1: how much the cenote wall around the mouths is darkened (baked into the terrain colours) */
 export function caveMouthShade(x: number, z: number): number {
-  const m = caveMouthPos();
-  const d = Math.hypot(x - m.x, z - m.z);
-  return 1 - smoothstep(CAVE_MOUTH.shadeR, 1.5, d);
+  let best = 0;
+  for (const mo of CAVE_MOUTHS) {
+    const m = caveMouthPos(mo);
+    const d = Math.hypot(x - m.x, z - m.z);
+    best = Math.max(best, 1 - smoothstep(mo.shadeR, 1.5, d));
+  }
+  return best;
 }
 
 /** Underside of the cave roof at (x,z), or null where there is no roof (open water / cenote shaft). */
 export function caveRoofAt(x: number, z: number): number | null {
   if (x > -240 || x < -425 || z < 820 || z > 1000) return null;
   if (Math.hypot(x - CENOTE.x, z - CENOTE.z) < CENOTE.r + 1.5) return null;
+  if (Math.hypot(x - CAVE_EXIT.x, z - CAVE_EXIT.z) < CAVE_EXIT.r + 1.5) return null;
   const c = caveDist(x, z);
   if (c.d > c.w + 3.2) return null;
   const floor = -(CENOTE.depth + c.t * 6);
@@ -196,7 +219,7 @@ export function caveRoofAt(x: number, z: number): number | null {
 export function caveClampRoofAt(x: number, z: number): number | null {
   const r = caveRoofAt(x, z);
   if (r === null) return null;
-  if (Math.hypot(x - CENOTE.x, z - CENOTE.z) < CENOTE.r + 3) {
+  if (Math.hypot(x - CENOTE.x, z - CENOTE.z) < CENOTE.r + 3 || Math.hypot(x - CAVE_EXIT.x, z - CAVE_EXIT.z) < CAVE_EXIT.r + 3) {
     const c = caveDist(x, z);
     if (c.d > c.w + CAVE_MOUTH_EDGE) return null;
   }
@@ -250,6 +273,8 @@ function westHeight(x: number, z: number): number {
     let hc = -2.6 + 0.6 * ridged2(x * 0.06, z * 0.06, 3);
     const rc = Math.hypot(x - CENOTE.x, z - CENOTE.z);
     hc = lerp(hc, -CENOTE.depth - 1.5 * fbm2(x * 0.2, z * 0.2, 2), smoothstep(CENOTE.r + 3, CENOTE.r - 1, rc));
+    const re = Math.hypot(x - CAVE_EXIT.x, z - CAVE_EXIT.z);
+    if (re < CAVE_EXIT.r + 3) hc = lerp(hc, -CAVE_EXIT.depth - 1.5 * fbm2(x * 0.2, z * 0.2, 2), smoothstep(CAVE_EXIT.r + 3, CAVE_EXIT.r - 1, re));
     const c = caveDist(x, z);
     const floor = -(CENOTE.depth + c.t * 6) + 0.6 * fbm2(x * 0.3, z * 0.3, 2);
     // the trench is carved only for the real floor (MODE 0); the visible surface

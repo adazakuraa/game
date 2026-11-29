@@ -1,4 +1,4 @@
-/** (113) 洞窟の奥の端：岩でふさがっていること（heightAt は terrain-dump で別途確認）と、端付近を泳いでも位置が跳ばないこと。
+/** (113) 洞窟の奥の端へ押し続けて泳いでも位置が跳ばないこと（追加指示で奥は出口になった：押し続けると出口の通路を通ってたて穴の底へ着く。出口の出入りそのものは probe-fix4-113b.cjs）。
  * Usage: node scripts/probe-fix4-113.cjs  （dist/artifact.html が必要。出口の経路そのものは probe-fix4-f5-cave-exit.cjs） */
 const path = require('path'), http = require('http'), fs = require('fs');
 let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('playwright-core')); }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BoatAnchor } from './anchor';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ARCH, bommieAt, CAVE_MOUTH, caveMouthArch, caveMouthFrame, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
+import { ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, CAVE_MOUTH, CAVE_MOUTHS, caveMouthArch, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
 import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
@@ -1251,6 +1251,7 @@ export class Flora {
       const idx: number[] = [];
       const roofCol: number[] = [];
       const pts: { x: number; z: number; nx: number; nz: number; w: number }[] = [];
+      let mainCount = 0;
       for (let i = 0; i < CAVE_PATH.length - 1; i++) {
         const [ax, az, aw] = CAVE_PATH[i], [bx, bz, bw] = CAVE_PATH[i + 1];
         const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.8);
@@ -1258,20 +1259,16 @@ export class Flora {
           const u = k / n;
           pts.push({ x: ax + (bx - ax) * u, z: az + (bz - az) * u, nx: -(bz - az) / L, nz: (bx - ax) / L, w: aw + (bw - aw) * u });
         }
+        if (i === 7) mainCount = pts.length; // もとの通路（8 区間）の点の数
       }
-      // (113) 通路の終点の先にも帯を延ばして、部屋の奥を岩でふさぐ（これまで帯が終点でぶつ切れで、奥が水のまま抜けて見えた）。
-      // 見た目の帯だけ。heightAt・当たり判定・配置に使う pts は変えない。
-      const ribPts = pts.slice();
-      {
-        const [ax, az] = CAVE_PATH[CAVE_PATH.length - 2], [bx, bz, bw] = CAVE_PATH[CAVE_PATH.length - 1];
-        const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
-        for (let k = 1; k <= 13; k++) ribPts.push({ x: bx + dx * k * 0.8, z: bz + dz * k * 0.8, nx: -dz, nz: dx, w: bw });
-      }
+      // (113 追加指示) 通路は奥の部屋の先の出口（CAVE_EXIT）まで続く。生き物の居場所・つらら（RNG を使う）は、もとの通路の点（mainPts）だけで
+      // これまでと同じ並びにし、出口の通路には別の RNG でつららだけ足す。
+      const mainPts = pts.slice(0, mainCount);
+      const ribPts = pts;
       // F3-8: shade along the passage: bright at the mouth, dark by 3 m inside, a little lighter again deeper in
-      const dark = (i: number): number => {
-        const m = i * 0.8 - (CAVE_MOUTH.uStart - 0.5);
-        return 1 - 0.85 * smoothstep(0, 3, m) + 0.2 * smoothstep(3, 14, m);
-      };
+      const darkAt = (m: number): number => 1 - 0.85 * smoothstep(0, 3, m) + 0.2 * smoothstep(3, 14, m);
+      // 入口（先頭）と出口（末尾）の両側で、口の近くは明るく 3m 奥で暗い。中ほどはどちらも同じ値（0.35）なので、もとの洞窟の見た目は変わらない
+      const dark = (i: number): number => Math.max(darkAt(i * 0.8 - (CAVE_MOUTH.uStart - 0.5)), darkAt((pts.length - 1 - i) * 0.8 - (CAVE_EXIT_MOUTH.uStart - 0.5)));
       const J = 14;
       const sheet = (top: boolean) => {
         const base = pos.length / 3;
@@ -1279,11 +1276,11 @@ export class Flora {
         for (let pi = 0; pi < ribPts.length; pi++) {
           const p = ribPts[pi];
           const rcp = Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z);
-          if (rcp < CAVE_MOUTH.uStart) continue;
+          if (rcp < CAVE_MOUTH.uStart || Math.hypot(p.x - CAVE_EXIT.x, p.z - CAVE_EXIT.z) < CAVE_EXIT_MOUTH.uStart) continue;
           for (let j = 0; j <= J; j++) {
             const sl = -1 + (2 * j) / J;
             const x = p.x + p.nx * sl * (p.w + 3.4), z = p.z + p.nz * sl * (p.w + 3.4);
-            const rf = caveRoofAt(x, z) ?? caveRoofAt(p.x, p.z) ?? (rcp < CENOTE.r + 2 ? CAVE_MOUTH.roof : -16);
+            const rf = caveRoofAt(x, z) ?? caveRoofAt(p.x, p.z) ?? (rcp < CENOTE.r + 2 ? CAVE_MOUTH.roof : Math.hypot(p.x - CAVE_EXIT.x, p.z - CAVE_EXIT.z) < CAVE_EXIT.r + 2 ? CAVE_EXIT_MOUTH.roof : -16);
             pos.push(x, top ? -2.3 : rf, z);
             const dk = dark(pi);
             roofCol.push(dk, dk, dk);
@@ -1309,7 +1306,7 @@ export class Flora {
         const col2: number[] = [];
         for (let pi = 0; pi < ribPts.length; pi++) {
           const p = ribPts[pi];
-          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r - 1.0) continue;
+          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r - 1.0 || Math.hypot(p.x - CAVE_EXIT.x, p.z - CAVE_EXIT.z) < CAVE_EXIT.r - 1.0) continue;
           for (let j = 0; j <= J2; j++) {
             const sl = -1 + (2 * j) / J2;
             const x = p.x + p.nx * sl * (p.w + 3.0), z = p.z + p.nz * sl * (p.w + 3.0);
@@ -1360,7 +1357,7 @@ export class Flora {
       stalG.rotateX(Math.PI);
       stalG.translate(0, -0.5, 0);
       const st: ScatterItem[] = [];
-      for (let pi = 0; pi < pts.length; pi++) {
+      for (let pi = 0; pi < mainPts.length; pi++) {
         const p = pts[pi];
         if (r() > 0.55) continue;
         const sl = (r() - 0.5) * 1.6;
@@ -1370,9 +1367,24 @@ export class Flora {
         const len = 0.4 + r() * r() * 2.2;
         st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.55 * (0.35 + 0.65 * dark(pi))) });
       }
+      {
+        // 出口の通路のつらら（別の RNG。もとの通路の並びは変えない）
+        const re = mulberry32(7373);
+        for (let pi = mainPts.length; pi < pts.length; pi++) {
+          const p = pts[pi];
+          if (re() > 0.55) continue;
+          const sl = (re() - 0.5) * 1.6;
+          const x = p.x + p.nx * sl * p.w, z = p.z + p.nz * sl * p.w;
+          const rf = caveRoofAt(x, z);
+          if (rf === null) continue;
+          const len = 0.4 + re() * re() * 2.2;
+          st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.55 * (0.35 + 0.65 * dark(pi))) });
+        }
+      }
       add(stalG, rockMat, st, 60, 40);
-      pts.forEach((p, i) => { if (i % 3 === 0 && caveRoofAt(p.x, p.z) !== null) this.homes.caveSpots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 1.4, p.z)); });
+      mainPts.forEach((p, i) => { if (i % 3 === 0 && caveRoofAt(p.x, p.z) !== null) this.homes.caveSpots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 1.4, p.z)); });
       for (const [x, z] of sample(40, [-425, -240, 795, 1000], (x, z) => zoneAt(x, z) === 'cave' && Math.hypot(x - CENOTE.x, z - CENOTE.z) >= CENOTE.r + 4, 10)) {
+        if (Math.hypot(x - CAVE_EXIT.x, z - CAVE_EXIT.z) < CAVE_EXIT.r + 4) continue; // 出口のたて穴には置かない（選び方の乱数は変えない）
         this.homes.caveTopSpots.push(new THREE.Vector3(x, caveTopAt(x, z) ?? heightAt(x, z), z));
       }
       // yellow guide line along the passage floor
@@ -1382,31 +1394,34 @@ export class Flora {
       void caveDist;
       // F3-8: the mouth's frame: a lintel of boulders above the arch and a few rocks on both sides (not solid;
       // the opening itself stays clear). No arrow of stones on the floor: the dark opening and the drifting snow lead the eye.
+      // (113 追加指示) 奥の出口の口にも同じ枠をつける（入口の分は乱数の並びもそのまま。出口の分はそのあとに続ける）
       {
-        const mm = caveMouthPos();
-        const at = (u: number, l: number) => ({ x: CENOTE.x + mm.dx * u - mm.dz * l, z: CENOTE.z + mm.dz * u + mm.dx * l });
         const rg = rockGeometry(41, 2, 0.8);
         const items: ScatterItem[] = [];
         const rr = mulberry32(5959);
-        // lintel: boulders sitting on the wall just above the arch
-        for (let k = 0; k < 9; k++) {
-          const l = -5.2 + k * 1.3 + (rr() - 0.5) * 0.4;
-          const u = CAVE_MOUTH.uStart + 0.5 + rr() * 0.8;
-          const { x, z } = at(u, l);
-          const sc = 0.9 + rr() * 0.8;
-          const y = Math.max(caveMouthArch(Math.max(-CAVE_MOUTH.half + 0.3, Math.min(CAVE_MOUTH.half - 0.3, l))), -21) + 0.9 + sc * 0.2;
-          const tone = 0.3 + rr() * 0.12;
-          items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(), rr() * 6, rr())), new THREE.Vector3(sc * 1.3, sc * 0.8, sc * 1.1)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
-        }
-        // side rocks standing at the foot of the wall on both sides of the opening
-        for (const sgn of [-1, 1]) {
-          for (let k = 0; k < 4; k++) {
-            const l = sgn * (CAVE_MOUTH.half + 0.5 + k * 0.9 + rr() * 0.5);
-            const u = CAVE_MOUTH.uStart - 0.2 + rr() * 2.4;
+        for (const mo of CAVE_MOUTHS) {
+          const mm = caveMouthPos(mo);
+          const at = (u: number, l: number) => ({ x: mo.x + mm.dx * u - mm.dz * l, z: mo.z + mm.dz * u + mm.dx * l });
+          // lintel: boulders sitting on the wall just above the arch
+          for (let k = 0; k < 9; k++) {
+            const l = -5.2 + k * 1.3 + (rr() - 0.5) * 0.4;
+            const u = mo.uStart + 0.5 + rr() * 0.8;
             const { x, z } = at(u, l);
-            const sc = 0.6 + rr() * 0.7;
-            const tone = 0.32 + rr() * 0.12;
-            items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, Math.max(heightAt(x, z), surfaceTopAt(x, z) - 6) + sc * 0.2, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(), rr() * 6, rr())), new THREE.Vector3(sc * 1.2, sc * 0.9, sc)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
+            const sc = 0.9 + rr() * 0.8;
+            const y = Math.max(caveMouthArch(Math.max(-mo.half + 0.3, Math.min(mo.half - 0.3, l)), mo), mo.floor + 1.3) + 0.9 + sc * 0.2;
+            const tone = 0.3 + rr() * 0.12;
+            items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(), rr() * 6, rr())), new THREE.Vector3(sc * 1.3, sc * 0.8, sc * 1.1)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
+          }
+          // side rocks standing at the foot of the wall on both sides of the opening
+          for (const sgn of [-1, 1]) {
+            for (let k = 0; k < 4; k++) {
+              const l = sgn * (mo.half + 0.5 + k * 0.9 + rr() * 0.5);
+              const u = mo.uStart - 0.2 + rr() * 2.4;
+              const { x, z } = at(u, l);
+              const sc = 0.6 + rr() * 0.7;
+              const tone = 0.32 + rr() * 0.12;
+              items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, Math.max(heightAt(x, z), surfaceTopAt(x, z) - 6) + sc * 0.2, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(), rr() * 6, rr())), new THREE.Vector3(sc * 1.2, sc * 0.9, sc)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
+            }
           }
         }
         add(rg, rockMat, items, 60, 40);
