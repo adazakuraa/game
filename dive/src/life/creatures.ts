@@ -2314,6 +2314,26 @@ export class Creatures {
     }
   }
 
+  /** F3-7 (72)：前方 reach m 以内の図鑑のウニ（`def.urchin` つき）で一番近い個体。ウニ漁の間だけ Game が呼ぶ */
+  urchinTarget(player: THREE.Vector3, fwd: THREE.Vector3, reach: number, ok?: (a: Agent) => boolean): { rt: SpeciesRuntime; agent: Agent } | null {
+    let best: { rt: SpeciesRuntime; agent: Agent } | null = null, bd = Infinity;
+    for (const rt of this.list) {
+      if (!rt.def.urchin) continue;
+      for (const a of rt.agents) {
+        if (rt.groups[a.g].absent || a.taken) continue;
+        _v.copy(a.p).sub(player);
+        const d = _v.length();
+        if (d > reach || d >= bd || _v.normalize().dot(fwd) < 0.55) continue;
+        if (ok && !ok(a)) continue;
+        bd = d; best = { rt, agent: a };
+      }
+    }
+    return best;
+  }
+
+  /** F3-7 (72)：はがした図鑑のウニはそのダイブの間だけ消える（`taken` は次のダイブの `reset` で戻る）。群れは逃げない */
+  pluck(a: Agent): void { a.taken = true; }
+
   /** Phase 11: a spear thrust drove off a charging aggro animal — it retreats at once and stays calm for `cooldown` s. */
   repel(a: Agent, cooldown: number): void {
     a.mode = 3;
