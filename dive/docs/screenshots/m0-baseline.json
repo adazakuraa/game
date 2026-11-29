@@ -1,0 +1,432 @@
+{
+ "note": "M-0（依頼 109）予算の基準値。probe-phase8-baseline を main(b1a3da6)+M-0 の dist/artifact.html で実行（SwiftShader。ms は参考値）。以後の M-1〜M-8 は reef・offshore・rocky の calls/tris(cr.tris) がこの値から予算内（生き物の呼び出し≤50・三角形≤90k・全体≤140 呼び出し/≤350k 三角形）で増えないことを比べる。",
+ "places": {
+  "lagoon": {
+   "pl": "lagoon",
+   "simMs": 8.8,
+   "withShadow": {
+    "calls": 54,
+    "tris": 106831,
+    "ms": 7
+   },
+   "noShadow": {
+    "calls": 45,
+    "tris": 81527,
+    "ms": 2
+   },
+   "draw": {
+    "creatures": 8,
+    "flora": 58,
+    "terrain": 28,
+    "other": 4,
+    "casters": 13
+   },
+   "cr": {
+    "species": 3,
+    "inst": 50,
+    "tris": 20028,
+    "built": 63,
+    "top": [
+     [
+      "gardeneel",
+      358,
+      46
+     ],
+     [
+      "togemomiji",
+      1130,
+      2
+     ],
+     [
+      "manjuhitode",
+      650,
+      2
+     ]
+    ]
+   },
+   "tex": 76,
+   "geos": 145,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "reef": {
+   "pl": "reef",
+   "simMs": 5.3,
+   "withShadow": {
+    "calls": 121,
+    "tris": 353638,
+    "ms": 6
+   },
+   "noShadow": {
+    "calls": 97,
+    "tris": 300213,
+    "ms": 2
+   },
+   "draw": {
+    "creatures": 15,
+    "flora": 229,
+    "terrain": 33,
+    "other": 4,
+    "casters": 31
+   },
+   "cr": {
+    "species": 11,
+    "inst": 18,
+    "tris": 10460,
+    "built": 126,
+    "top": [
+     [
+      "gangaze",
+      642,
+      3
+     ],
+     [
+      "nisekuronamako",
+      448,
+      4
+     ],
+     [
+      "aohitode",
+      650,
+      2
+     ],
+     [
+      "shiranami",
+      1098,
+      1
+     ],
+     [
+      "himeshako",
+      1098,
+      1
+     ],
+     [
+      "janome",
+      448,
+      2
+     ]
+    ]
+   },
+   "tex": 137,
+   "geos": 250,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "rocky": {
+   "pl": "rocky",
+   "simMs": 4.3,
+   "withShadow": {
+    "calls": 78,
+    "tris": 112344,
+    "ms": 2
+   },
+   "noShadow": {
+    "calls": 64,
+    "tris": 89390,
+    "ms": 2
+   },
+   "draw": {
+    "creatures": 16,
+    "flora": 137,
+    "terrain": 33,
+    "other": 4,
+    "casters": 19
+   },
+   "cr": {
+    "species": 11,
+    "inst": 19,
+    "tris": 12678,
+    "built": 152,
+    "top": [
+     [
+      "murasakiuni",
+      756,
+      7
+     ],
+     [
+      "yatsudehitode",
+      1040,
+      2
+     ],
+     [
+      "bafununi",
+      906,
+      2
+     ],
+     [
+      "akahitode",
+      650,
+      1
+     ],
+     [
+      "amefurashi",
+      460,
+      1
+     ],
+     [
+      "fujitaumiushi",
+      460,
+      1
+     ]
+    ]
+   },
+   "tex": 168,
+   "geos": 302,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "wall": {
+   "pl": "wall",
+   "simMs": 5.1,
+   "withShadow": {
+    "calls": 64,
+    "tris": 108837,
+    "ms": 3
+   },
+   "noShadow": {
+    "calls": 40,
+    "tris": 57942,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 6,
+    "flora": 218,
+    "terrain": 32,
+    "other": 4,
+    "casters": 30
+   },
+   "cr": {
+    "species": 2,
+    "inst": 2,
+    "tris": 3358,
+    "built": 179,
+    "top": [
+     [
+      "onihitode",
+      2910,
+      1
+     ],
+     [
+      "janome",
+      448,
+      1
+     ]
+    ]
+   },
+   "tex": 193,
+   "geos": 341,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "offshore": {
+   "pl": "offshore",
+   "simMs": 1.6,
+   "withShadow": {
+    "calls": 12,
+    "tris": 7558,
+    "ms": 1
+   },
+   "noShadow": {
+    "calls": 11,
+    "tris": 6946,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 4,
+    "flora": 9,
+    "terrain": 32,
+    "other": 4,
+    "casters": 11
+   },
+   "cr": {
+    "species": 1,
+    "inst": 3,
+    "tris": 2016,
+    "built": 170,
+    "top": [
+     [
+      "kushikurage",
+      672,
+      3
+     ]
+    ]
+   },
+   "tex": 188,
+   "geos": 308,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "kelp": {
+   "pl": "kelp",
+   "simMs": 3.6,
+   "withShadow": {
+    "calls": 64,
+    "tris": 240460,
+    "ms": 3
+   },
+   "noShadow": {
+    "calls": 48,
+    "tris": 176764,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 4,
+    "flora": 113,
+    "terrain": 30,
+    "other": 4,
+    "casters": 21
+   },
+   "cr": {
+    "species": 1,
+    "inst": 2,
+    "tris": 1300,
+    "built": 153,
+    "top": [
+     [
+      "batstar",
+      650,
+      2
+     ]
+    ]
+   },
+   "tex": 175,
+   "geos": 301,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "ruins": {
+   "pl": "ruins",
+   "simMs": 1.2,
+   "withShadow": {
+    "calls": 44,
+    "tris": 52708,
+    "ms": 2
+   },
+   "noShadow": {
+    "calls": 37,
+    "tris": 36532,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 1,
+    "flora": 54,
+    "terrain": 30,
+    "other": 4,
+    "casters": 12
+   },
+   "cr": {
+    "species": 0,
+    "inst": 0,
+    "tris": 0,
+    "built": 117,
+    "top": []
+   },
+   "tex": 140,
+   "geos": 243,
+   "progs": 103,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  },
+  "deep": {
+   "pl": "deep",
+   "simMs": 4.6,
+   "withShadow": {
+    "calls": 44,
+    "tris": 184230,
+    "ms": 543
+   },
+   "noShadow": {
+    "calls": 38,
+    "tris": 136670,
+    "ms": 2
+   },
+   "draw": {
+    "creatures": 9,
+    "flora": 51,
+    "terrain": 31,
+    "other": 3,
+    "casters": 11
+   },
+   "cr": {
+    "species": 6,
+    "inst": 39,
+    "tris": 28952,
+    "built": 96,
+    "top": [
+     [
+      "shirouri",
+      768,
+      30
+     ],
+     [
+      "ginzame",
+      2240,
+      1
+     ],
+     [
+      "senjunamako",
+      460,
+      4
+     ],
+     [
+      "yumenamako",
+      452,
+      2
+     ],
+     [
+      "ooguchiboya",
+      768,
+      1
+     ],
+     [
+      "tezurumozuru",
+      160,
+      1
+     ]
+    ]
+   },
+   "tex": 117,
+   "geos": 223,
+   "progs": 198,
+   "dpr": 0.6580181647982939,
+   "canvas": [
+    644,
+    1395
+   ]
+  }
+ },
+ "texmem": {
+  "n": 106,
+  "MB": 20.3,
+  "big": [
+   "impostors:map:2048:1024"
+  ]
+ }
+}
