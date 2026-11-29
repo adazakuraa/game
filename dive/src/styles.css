@@ -460,10 +460,10 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 .fg-label { text-align: center; font-size: 22px; font-weight: 900; padding: 2px 0 4px; }
 .fg-hot { animation: fg-pulse 0.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 @keyframes fg-pulse { from { opacity: 0.55; } to { opacity: 1; } }
-.fg-chip { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; padding: 6px 12px; border-radius: 10px; background: #ffe36a; color: #222; font-weight: 900; font-size: 15px; white-space: nowrap; }
-.fg-chip.go { opacity: 1; transition: transform 0.18s ease-in, opacity 0.18s; }
-.fg-chip.go.l { transform: translate(-190%, 120%) scale(0.5); opacity: 0.2; }
-.fg-chip.go.r { transform: translate(90%, 120%) scale(0.5); opacity: 0.2; }
+.fg-prose { display: flex; flex-direction: column; gap: 10px; }
+.fg-prose p { margin: 0; font-size: 13.5px; line-height: 1.85; }
+.fg-prose .ok { color: #6fe09a; }
+.fg-prose .ng { color: #ff8a8a; }
 .fg-yosi { position: absolute; right: 12px; top: 8px; font-weight: 900; font-size: 18px; color: var(--ok); opacity: 0; }
 .fg-yosi.pop { animation: fg-yosi 0.5s ease-out; }
 @keyframes fg-yosi { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
