@@ -6,6 +6,12 @@
 - **直したこと**：`ui/talk.ts` のみ。スキップの `pointerup` で押した位置と時刻を覚え、`TALK.swallowMs`（600ms）以内・`TALK.swallowPx`（48px）以内に来る次の `click` を `document` の捕捉フェーズで止める（`stopPropagation`＋`preventDefault`）。`pointerup` で閉じる動作は残した。本文タップで次の段へ・最後で閉じる、図鑑ボタン自体の開閉は変えていない。
 - **プローブ**：新規 `scripts/probe-fix4-bug110.cjs`（`dist/play.html` を指定。`artifact.html` は viewport 指定がなく 980px 幅で描くのでタッチの位置が合わない）。スキップと図鑑ボタンの重なりの中心を実タッチで押し、図鑑が開かないこと・本文タップで進む／閉じること・図鑑ボタンが開くことを縦横 6 サイズで確認（修正前は重なる 2 サイズで FAIL、修正後は全 PASS）。
 - **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「不具合 110」。
+## 新機能 S-1 (98) ブイの撤去（`claude/surface-s1`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/SURFACE-AND-TITLE-DESIGN.md` の S-1、判断は要確認事項 FW（暫定どおり採用）。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **直したこと**：`src/world/flora.ts` のブイのループ（球・ロープ・重りと当たり判定）を削除し、未使用になった `DIVE_POINTS` の import も外した。ブイを指す案内文・吹き出しは `src` にもなかった。`DIVE_POINTS`・地図のオレンジの点・錨は残した。
+- **プローブ**：新規 `scripts/probe-surface-s1.cjs`（`PROBE_OLD=<旧 artifact>` を渡すと旧との比較：オレンジの面 11→0・ブイの球 11→0・当たり判定 17241→17211・`heightAt` と `DIVE_POINTS` が同一）7/7。回帰：`probe-fix4-spots`・`probe-fix2-f8`・`probe-fix4-f4`。
+- **次の一手**：S-2（タイトル画面）／S-3（`DivePoint`→`DiveSite`）。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 S-1 (98)」。
+
 ## 修正バッチ4 (104)（`claude/fix4-spots` の続き、2026-11-29、**実装済み**）
 - **何か**：(104) 写真スポットの被写体・光景の主役の目印。判断は要確認事項 GB・GB-1〜5。**地形・セーブ形式・ID は触っていない**。(103) の PR #82 は先にマージ済みなので、同じブランチの続きとして新しい PR。
 - **直したこと**：新規 `game/targetMarks.ts`（`MARK`・`TargetMarks`：光の輪のスプライトと光の柱）。`Game.ts`：`updateTargetMarks()`（tick で毎コマ。ヒント済みの未撮影スポットの焦点・気配済みの光景の主役・産卵の柱）、`markLabel()`（レチクルにスポット名／粒子の光景名）、生き物の名前の行に「特別な光景『◯◯』」。テストフック `targetMarks()`・`markLabel()`。
