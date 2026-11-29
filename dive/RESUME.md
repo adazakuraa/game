@@ -7,6 +7,12 @@
 - **注意**：(106) の追い払いの段は既存の CL（手銛ではサメに効かない）に合わせた（GG）。(107) はエラブウミヘビに `curious: true` を付けず、新しい欄 `approach` で数値だけ上書きする（GI）。(109) は 1 種＝1 InstancedMesh・L0／L1 の三角形の上限・新しいシェーダ 0 を守る（GN）。`showcase` のテストフックは視線の先に置くだけで撮影に向かない（M-0 で `showcaseView` を足す）。
 - **次の一手**：C-1 か A-1 から実装。
 
+## 修正バッチ4 追修正：ふぐ試験（`claude/fix4-fugu2`、2026-11-29、**実装済み**）
+- **何か**：(100)(101)(102)（トラッカー (64) の追修正）。判断は要確認事項 EE-7〜10。**地形・セーブ形式は触っていない**（`fuguGrade` は従来どおり）。
+- **直したこと**：`fishing.ts`：`FUGU_EXAM` から `quizMiss` を外し `quizPt:10・partPt:6・timePt:22・passScore:70・gradeMult{top1.5,good1.25,ok1}` を追加、`fuguScore`（合計点）・`fuguMult`、`marketPrice` に腕前の引数。`kitchenGames.ts`：教本から試験の進め方・皿／缶の表記を削除（毒なし／毒あり）、`runFuguExam` は足切りをやめ最後まで進めて合計点で判定、`fuguBreakdown`（結果の内訳）。`kitchen.ts`：説明文・免許の欄に「腕前が高いほど売値・注文報酬が上がる」、`rewardOf`（ふぐ注文の報酬に倍率）、売値・朝の市場卸しに腕前。テストフック `fuguScore`・`fuguMarket`。
+- **プローブ**：新規 `scripts/probe-fix4-fugu2.cjs`（合計点の境界 68/69/70、倍率、注文報酬、教本と欄の文言、UI の内訳）。`probe-fix3-f9.cjs` の合否の期待値を新方式に書き換え。
+- **次の一手**：実機で配点・合格ラインの感触を確認（`ユーザ確認リスト.md` の「修正バッチ4 追修正」）。
+
 ## 修正バッチ4 (103)（`claude/fix4-spots`、2026-11-29、**実装済み**）
 - **何か**：(103) 写真スポット・光景をエントリーから 40m 以上離す。判断は要確認事項 GA・GA-1〜6。**地形（`heightAt`）・セーブ形式・ID は触っていない**。
 - **直したこと**：`game/spots.ts` に `SPOT_MIN_FROM_ENTRY = 40`。`SPOTS` の `lagoon` (-14,95)・`reef` (15,250)・`cenote` は円の中心だけ洞窟の通路の奥 (-304,884) に移し、焦点 `fx/fz` は穴のまま。`game/scenes.ts` の `SCENE_AT.spawning` を (-100,240) に、運の光景の置き場所を 40〜65m に。テストフック `spots()` に `cx/cz/point`、`sceneFixed()` を追加（足しただけ）。
