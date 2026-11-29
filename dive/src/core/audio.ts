@@ -241,6 +241,38 @@ export class Audio {
     wl.stop(t + sec + 0.05);
   }
 
+  /** F3-5 (68)：浮上の音。通常は水を抜ける上昇のざわめき→水面を抜ける「ざぶっ」。ADS はウインチのモーターとケーブルのきしみ */
+  ascent(ads: boolean): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    if (ads) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 420;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.16, t + 0.12);
+      g.gain.setValueAtTime(0.16, t + 0.9);
+      g.gain.linearRampToValueAtTime(0, t + 1.3);
+      lp.connect(g).connect(this.master);
+      for (const f of [58, 87]) {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.linearRampToValueAtTime(f * 1.25, t + 0.9);
+        o.connect(lp);
+        o.start(t);
+        o.stop(t + 1.4);
+      }
+      for (let i = 0; i < 6; i++) this.noise(t + 0.1 + i * 0.15, 0.06, 'bandpass', 1400, 4, 0.12, 0.004);
+      return;
+    }
+    this.noise(t, 0.95, 'bandpass', 500, 0.7, 0.3, 0.5);
+    this.noise(t + 0.05, 0.9, 'highpass', 2200, 0.5, 0.12, 0.6);
+    this.noise(t + 0.88, 0.5, 'highpass', 1500, 0.6, 0.38, 0.03);
+  }
+
   /** F7 (10)：夜明けのやわらかい音（小さな鐘と波） */
   dawn(): void {
     if (!this.ctx || this.ctx.state !== 'running') return;

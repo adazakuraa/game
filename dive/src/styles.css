@@ -129,7 +129,7 @@ svg { fill: currentColor; }
 #toast { position: absolute; left: 50%; top: calc(14px + var(--safe-t)); transform: translateX(-50%); padding: 7px 14px; border-radius: 10px; background: var(--panel);
   border: 1px solid var(--glass-brd); font-size: 16px; font-weight: 700; opacity: 0; transition: opacity 0.3s; max-width: min(560px, calc(100vw - 280px)); line-height: 1.5; text-align: center; z-index: 6; pointer-events: none; }
 @media (max-width: 520px) { #toast { max-width: calc(100vw - 32px); } }
-#toast.show { opacity: 1; }
+#toast.show { opacity: 1; pointer-events: auto; cursor: pointer; }
 #toast.warn { border-color: var(--warn); color: var(--warn); }
 #toast.danger { border-color: var(--danger); color: #ffd0d0; }
 
@@ -174,8 +174,25 @@ svg { fill: currentColor; }
 .disc-sci { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; color: var(--ink-dim); font-style: italic; font-family: var(--num); }
 @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-#help { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); text-align: center; font-size: 15.5px; line-height: 1.8; padding: 10px 16px; border-radius: 12px; background: rgba(2,18,28,0.6); color: var(--ink); white-space: nowrap; }
+#help { position: absolute; left: 50%; top: calc(22% + var(--safe-t)); pointer-events: auto; z-index: 6;  transform: translateX(-50%); text-align: center; font-size: 15.5px; line-height: 1.8; padding: 10px 16px; border-radius: 12px; background: rgba(2,18,28,0.6); color: var(--ink); white-space: nowrap; }
 #help b { color: var(--cyan); }
+#help.hidden { display: none; }
+#help { padding-right: 44px; }
+#help-x { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; }
+@media (max-width: 560px) { #help { white-space: normal; max-width: calc(100vw - 24px); font-size: 14px; } }
+/* F3-5 (69)：小型吹き出しの右上のスキップ。44px の当たり */
+.tk-mini-skip { flex: none; align-self: flex-start; min-width: 44px; min-height: 44px; margin: -4px -4px 0 0; padding: 0 8px; border: 0; background: transparent; color: var(--cyan); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+/* F3-5 (68)：浮上の演出。空と船尾の絵（水面を抜けた瞬間に見える）・タップで飛ばす幕・白い光 */
+#ascent-sky { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to bottom, #5fb4e6 0%, #d6f0fa 50%, #e9fbff 50.4%, #2a9bb8 51%, #0d5f86 100%); transition: opacity 0.12s; pointer-events: none; }
+#ascent-sky.on { opacity: 1; }
+#ascent-sky svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; max-height: 70%; display: block; }
+#ascent-sky.hidden, #ascent-tap.hidden { display: none; }
+#ascent-tap { position: absolute; inset: 0; z-index: 9; cursor: pointer; }
+#fade.white { background: #f2fbff; transition-duration: 0.12s; }
+#app.ascending #hud, #app.ascending #help, #app.ascending #coach, #app.ascending #mission, #app.ascending #scene-banner, #app.ascending #toast, #app.ascending #talk-mini { visibility: hidden; }
+#result:not(.hidden) { animation: resultIn var(--res-in, 0.3s) ease-out; }
+@keyframes resultIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #result:not(.hidden) { animation: none; } }
 
 /* screens */
 .screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }

@@ -17,7 +17,9 @@
       <div id="mask" aria-hidden="true"></div>
       <div id="narc" aria-hidden="true"></div>
       <div id="flash" aria-hidden="true"></div>
+      <div id="ascent-sky" class="hidden" aria-hidden="true"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax meet"><path d="M92 190 L112 22 H400 V190Z" fill="#e8eef0"/><path d="M112 22 H400 V38 H110Z" fill="#c33"/><path d="M130 58 H190 V108 H130Z" fill="#9ab4c0"/><path d="M82 190 V86 M104 190 V86" stroke="#cfd8dc" stroke-width="5"/><path d="M82 104 H104 M82 130 H104 M82 156 H104" stroke="#cfd8dc" stroke-width="4"/></svg></div>
       <div id="fade" aria-hidden="true"></div>
+      <div id="ascent-tap" class="hidden" aria-label="タップで浮上を飛ばす"></div>
       <div id="diag" class="hidden" aria-hidden="true"></div>
       <div id="touch-surface"></div>
       <div id="stick" aria-hidden="true"><div id="knob"></div></div>
@@ -90,7 +92,7 @@
             <button id="disc-x" type="button" class="disc-btn" aria-label="閉じる">✕</button>
           </div>
         </div>
-        <div id="help" class="hidden">
+        <div id="help" class="hidden"><button id="help-x" type="button" aria-label="説明を閉じる">✕</button>
           <div><b>左側をドラッグ</b> 移動（見ている方向へ泳ぐ）</div>
           <div><b>右側をドラッグ</b> 見回す</div>
           <div><b>▲▼</b> 浮上・潜降　<b>📷</b> 撮影　<b>銛ボタン</b> 銛に持ち替えて魚を獲る</div>

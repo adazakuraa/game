@@ -7,6 +7,9 @@
  */
 import type { Minimap } from './minimap';
 
+/** F3-5 (68)：浮上の演出の数値（秒）。sec=全体、rise=上がる間、flash=水面を抜ける白い光、skipOut=飛ばしたときの結果画面のフェード */
+export const ASCENT = { sec: 1.4, rise: 0.9, flash: 0.2, skipOut: 0.2 };
+
 export const DAWN = {
   /** 暗転にかかる時間 s */
   fadeIn: 0.6,

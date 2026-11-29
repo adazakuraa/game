@@ -28,10 +28,10 @@ import { BLUEHOLE, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWe
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
-import { BoatTravel, Dawn, PORT, travelSeconds } from '../ui/transit';
+import { ASCENT, BoatTravel, Dawn, PORT, travelSeconds } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
-import { TalkUI, type TalkLine } from '../ui/talk';
+import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { ITEM_ORDER, ITEM_TIPS, NIGHT_OKAMI, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
@@ -306,7 +306,7 @@ export class Game {
         // back to the diner as soon as the harvest is over
         this.quick.done = true;
         this.quick.ok = ok;
-        window.setTimeout(() => { if (this.state === 'diving' || this.state === 'paused') this.endDive('surface'); }, 1600);
+        window.setTimeout(() => { if (this.state === 'diving' || this.state === 'paused') this.beginAscent(); }, 1600);
       }
     };
     this.spearFx = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 1, 6).rotateX(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.9, roughness: 0.28 }));
@@ -807,8 +807,8 @@ export class Game {
     if (!lines || talked.includes(key) || this.state !== 'diving' || this.talk.miniOpen) return;
     talked.push(key);
     this.writeSave();
-    this.tipUntil = this.time + 6 * lines.length;
-    this.talk.showMiniSeq(lines, 6);
+    this.tipUntil = this.time + TALK.miniSec + TALK.miniSecNext * (lines.length - 1);
+    this.talk.showMiniSeq(lines);
   }
 
   /** 潜水開始直後：持っていて説明が要る道具のうち、まだ説明していない最初の 1 つ（残りは次の潜水） */
@@ -1027,7 +1027,7 @@ export class Game {
     this.input.bindButton($('btn-bait-kind'), 'baitKind');
     $('btn-pause').addEventListener('click', () => this.setPaused(true));
     $('resume').addEventListener('click', () => this.setPaused(false));
-    $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.endDive('surface'); });
+    $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
     $('open-dex').addEventListener('click', () => this.openDex());
     $('dex-close').addEventListener('click', () => this.closeDex());
@@ -1046,7 +1046,13 @@ export class Game {
       $('dex-detail').classList.add('hidden');
       if (this.dexDirect) this.closeDex();
     });
-    $('surface-btn').addEventListener('click', () => this.endDive('surface'));
+    $('surface-btn').addEventListener('click', () => this.beginAscent());
+    // F3-5 (68)：浮上の演出はタップでいつでも飛ばせる
+    $('ascent-tap').addEventListener('click', () => this.finishAscent(true));
+    // F3-5 (69)：初回の操作の説明・トーストもタップで消せる
+    $('help-x').addEventListener('click', (e) => { e.stopPropagation(); $('help').classList.add('hidden'); });
+    $('help').addEventListener('click', () => $('help').classList.add('hidden'));
+    $('toast').addEventListener('click', () => { $('toast').className = ''; this.toastTimer = 0; });
     $('res-ok').addEventListener('click', () => this.closeResult());
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
@@ -1642,7 +1648,7 @@ export class Game {
       if (!this.helpShown && this.tut.step < 0) {
         this.helpShown = true;
         $('help').classList.remove('hidden');
-        window.setTimeout(() => $('help').classList.add('hidden'), 7000);
+        window.setTimeout(() => $('help').classList.add('hidden'), 5000);
       }
       if (!prologue) window.setTimeout(() => this.itemTips(), 1800);
       this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${dp.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
@@ -1851,8 +1857,70 @@ export class Game {
     }
   }
 
+  // ------------------------------------------------------------------ F3-5 (68) 浮上の演出
+  private ascent: { t: number; y0: number; pitch0: number; ads: boolean; bubT: number; flashed: boolean; flashEnd: boolean } | null = null;
+
+  /** 浮上の入り口（浮上ボタン・▲・一時停止の浮上・ウニ漁の終わり）。1.4 秒の演出のあと endDive('surface')。気絶・窒素酔いは endDive を直接呼ぶ（今のまま） */
+  private beginAscent(): void {
+    if (this.ascent || (this.state !== 'diving' && this.state !== 'paused')) return;
+    if (this.paused) this.setPaused(false);
+    if (this.minimap?.open) this.toggleMap(false);
+    this.talk.hideMini();
+    this.toastTimer = 0;
+    $('toast').className = '';
+    this.input.reset();
+    this.vel.set(0, 0, 0);
+    this.ascent = { t: 0, y0: this.camera.position.y, pitch0: this.pitch, ads: this.ads, bubT: 0, flashed: false, flashEnd: false };
+    $('app').classList.add('ascending');
+    $('ascent-tap').classList.remove('hidden');
+    this.audio.ascent(this.ads);
+  }
+
+  private updateAscent(dt: number): void {
+    const a = this.ascent;
+    if (!a) return;
+    a.t += dt;
+    const cam = this.camera;
+    const k = Math.min(1, a.t / ASCENT.rise);
+    const e = k * k * (3 - 2 * k); // ease-in-out
+    cam.position.y = a.y0 + (0.3 - a.y0) * e;
+    // 通常は少し上を向きながら上がる。ADS はウインチ巻き上げ：向きは変えずにまっすぐ上がる
+    const pitch = a.ads ? a.pitch0 : a.pitch0 + (0.55 - a.pitch0) * e;
+    cam.rotation.set(pitch, this.yaw, 0, 'YXZ');
+    a.bubT -= dt;
+    if (!a.ads && a.t < ASCENT.rise && a.bubT <= 0) { a.bubT = 0.12; this.env.exhale(cam, 2.2); }
+    if (!a.flashed && a.t >= ASCENT.rise) {
+      // 水面を抜ける：白い光（その下で空と船尾の絵に切り替わる）
+      a.flashed = true;
+      const f = $('fade');
+      f.classList.add('white', 'on');
+      $('ascent-sky').classList.remove('hidden');
+      $('ascent-sky').classList.add('on');
+    }
+    if (a.flashed && !a.flashEnd && a.t >= ASCENT.rise + ASCENT.flash) {
+      a.flashEnd = true;
+      $('fade').classList.remove('on');
+    }
+    if (a.t >= ASCENT.sec) this.finishAscent(false);
+  }
+
+  private finishAscent(skipped: boolean): void {
+    if (!this.ascent) return;
+    this.ascent = null;
+    $('ascent-tap').classList.add('hidden');
+    $('ascent-sky').classList.remove('on');
+    $('ascent-sky').classList.add('hidden');
+    const f = $('fade');
+    f.classList.remove('on');
+    window.setTimeout(() => f.classList.remove('white'), 800);
+    $('app').classList.remove('ascending');
+    $('result').style.setProperty('--res-in', `${skipped ? ASCENT.skipOut : 0.3}s`);
+    this.endDive('surface');
+  }
+
   private endDive(reason: 'surface' | 'blackout' | 'narcosis'): void {
     if (this.state !== 'diving' && this.state !== 'paused') return;
+    if (this.ascent && reason !== 'surface') { this.ascent = null; $('ascent-tap').classList.add('hidden'); $('ascent-sky').classList.add('hidden'); $('app').classList.remove('ascending'); }
     const before = this.foundCount;
     const shots = [...this.pending.entries()];
     this.creatures.companion = null;
@@ -2092,7 +2160,7 @@ export class Game {
     if (inp.consume('dex')) this.openDex();
     if (inp.consume('map')) this.toggleMap(!this.minimap?.open);
     if (inp.consume('menu')) this.setPaused(true);
-    if (inp.consume('surface') && this.canSurface()) this.endDive('surface');
+    if (inp.consume('surface') && this.canSurface()) this.beginAscent();
     // Phase 9 S6: no spearfishing in the river (the estuary follows the sea's rules). The button hides while the diver is in the river.
     const riverNow = this.camera.position.z < -60 && zoneAt(this.camera.position.x, this.camera.position.z) === 'river';
     if (riverNow !== this.riverBan) this.riverBan = riverNow;
@@ -3285,7 +3353,8 @@ export class Game {
       this.titleT += dt;
       this.titleCamera(this.titleT);
     } else if (this.state === 'diving' && !this.paused) {
-      this.updateDiver(dt);
+      if (this.ascent) this.updateAscent(Math.min(rawDt, 0.12)); // 演出は実時間に近づける（低フレームレートでも 1.4 秒前後）
+      else this.updateDiver(dt);
     }
     const cp = this.camera.position;
     this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
@@ -3300,7 +3369,7 @@ export class Game {
     this.waterfall.update(dt, this.camera, this.time);
     // image-based fill only adds sheen near the surface; it must not flatten the sun/shade contrast
     this.scene.environmentIntensity = (0.22 * Math.exp(Math.min(0, this.camera.position.y) / 25) + 0.01) * (1 - this.env.darkness * 0.95);
-    if (this.state === 'diving' && !this.paused) this.updateHud(dt);
+    if (this.state === 'diving' && !this.paused && !this.ascent) this.updateHud(dt);
     else this.updateToasts(rawDt);
 
     // ambience
