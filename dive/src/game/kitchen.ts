@@ -93,6 +93,8 @@ type Host = {
   urchinDive: () => void;
   /** F7 (10)：朝になった（寝た）。夜明けの演出のあと、しおさい亭を閉じてボート画面へ戻る */
   dawn: (r: Morning) => void;
+  /** (128)：夜にする。朝と同じ暗転を出し、真っ暗になった時点で apply（時計の切り替え）を呼び、明けたら done を呼ぶ */
+  dusk: (apply: () => void, done?: () => void) => void;
   hasTorch: () => boolean;
   /** (73)：注文を出した直後（初回は女将さんが評判の仕組みを説明する） */
   served?: () => void;
@@ -160,12 +162,14 @@ export class Kitchen {
     const s = this.host.save;
     if (nightOf(s.clock ?? 0) >= 0.5) { this.sleep(); return; }
     if (!this.host.hasTorch()) return;
-    s.clock = FISHING.duskAt + FISHING.duskLen;
-    this.host.write();
-    this.host.toast('日が暮れた。夜の海に潜れる', '', 2.5);
-    this.say('toNight');
-    if (this.leaveOnTimeChange) { this.leaveOnTimeChange = false; this.close(); this.host.changed(); return; }
-    this.render();
+    // (128)：夜にするときも、朝にするときと同じ暗転を出す。時計の切り替えと画面の更新は、真っ暗になった時点でまとめて行う
+    this.host.dusk(() => {
+      s.clock = FISHING.duskAt + FISHING.duskLen;
+      this.host.write();
+      this.say('toNight');
+      if (this.leaveOnTimeChange) { this.leaveOnTimeChange = false; this.close(); this.host.changed(); return; }
+      this.render();
+    }, () => this.host.toast('日が暮れた。夜の海に潜れる', '', 2.5));
   }
 
   /** Species that can turn up in an order: edible and found in waters a scuba diver can reach. */

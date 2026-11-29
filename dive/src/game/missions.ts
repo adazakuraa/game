@@ -10,6 +10,9 @@ import { surfaceAt, surfaceFootAt, surfaceRestAt } from '../world/surface';
  * Occasional in-dive requests (mini-games). At most a couple per dive, never a penalty for ignoring or
  * failing one: they are a burst of tension ("ギュッと") with a clear payoff ("パッと").
  * All tuning lives in MISSION.
+ * (126)：依頼に時間制限はない（時間切れで失敗にはならない）。進捗・状態の表示（近づいている／円の中に
+ * いるかどうか）も出さない——現場に着いたことは (125) の依頼者の吹き出しで伝わる。出すのは目的と、
+ * 集めた数などの目的の進み具合だけ。
  */
 export const MISSION = {
   /** 【最初の依頼までの潜水時間】s */
@@ -23,7 +26,7 @@ export const MISSION = {
   chance: 0.3,
   /** 【ウニ漁】points needed (ムラサキウニ 1, アカウニ 2), bonus yen per high-grade アカウニ */
   urchin: {
-    need: 8, time: 150, reward: 1500, coldReward: 2200, akaBonus: 400,
+    need: 8, reward: 1500, coldReward: 2200, akaBonus: 400,
     /** 【夜の報酬】F7 (29)：夜に潜るウニ漁の報酬の倍率（昼 ¥1,500 → 夜 ¥2,250、冷たい海 ¥3,300）。掲示板のウニ漁も潜水中の達成時に同じ倍率 */
     nightMult: 1.5,
     /** 【群れ】F7 (35)：岩の割れ目に 3〜6 個ずつ。中心は依頼の場所（潜る位置の 6m 前）から radius m 以内、群れの広がり spread m（個体は潜る位置から 20m 以内に収まる）。
@@ -32,16 +35,16 @@ export const MISSION = {
     /** 【見つけやすさ】近づいたウニの縁の光（昼 glow m・夜 glowNight m、最大の強さ glowMax）と、群れの周りの白い食み跡（半径 scarR m） */
     glow: 6, glowNight: 4, glowMax: 0.55, scarR: 2.6,
   },
-  trash: { spawn: 8, need: 6, time: 80, reward: 1200 },
-  photo: { time: 90, rewardMult: 4, minGrade: ['S', 'A', 'B'] },
-  lost: { time: 100, reward: 2500, radius: 22 },
-  treasure: { time: 120, reward: 4500, radius: 30 },
+  trash: { spawn: 8, need: 6, reward: 1200 },
+  photo: { rewardMult: 4, minGrade: ['S', 'A', 'B'] },
+  lost: { reward: 2500, radius: 22 },
+  treasure: { reward: 4500, radius: 30 },
   /** 【ウミガメ救出】Phase 3: rarer (after 60 s, 5 % per check, never two dives in a row); tap within reach to cut the net (cutTime s of knife strokes) */
-  rescue: { time: 120, reward: 3500, radius: 28, after: 60, chance: 0.05, restDives: 1, reach: 2.4, cutTime: 1.8, strokes: 3 },
+  rescue: { reward: 3500, radius: 28, after: 60, chance: 0.05, restDives: 1, reach: 2.4, cutTime: 1.8, strokes: 3 },
   /** 【生き物調査】different species, grade B or better */
-  survey: { time: 100, need: 3, reward: 2200 },
+  survey: { need: 3, reward: 2200 },
   /** 【標識の読み取り】keep a large animal in the viewfinder within this distance for this long */
-  tag: { time: 100, dist: 4, hold: 2, reward: 3000, minSize: 0.8 },
+  tag: { dist: 4, hold: 2, reward: 3000, minSize: 0.8 },
   /** 【依頼の返事を待つ時間】s: ignoring an offer simply lets it lapse */
   offerTime: 15,
   /** 【銛ではがす】F7 (36)：銛（持ち替えボタン）で突く回数と届く距離 (m) */
@@ -99,14 +102,14 @@ export type MissionCtx = {
   // (114)：ウミガメ救助の操作チュートリアル（旧 rescueTip）は廃止した。潜水中には操作説明を出さない
 };
 
-type Active = { kind: Kind; t: number; time: number; need: number; got: number; reward: number; aka?: number; hold?: number; seen?: Set<string>; title: string; target?: SpeciesDef; spot?: THREE.Vector3; lastHint?: number; area?: Area; inside?: boolean; cut?: number };
+type Active = { kind: Kind; need: number; got: number; reward: number; aka?: number; hold?: number; seen?: Set<string>; title: string; target?: SpeciesDef; spot?: THREE.Vector3; area?: Area; inside?: boolean; cut?: number; hintAt?: number };
 /** a circle (world m) drawn on the map: the goal is somewhere inside it */
 export type Area = { x: number; z: number; r: number };
 
 export class Missions {
   readonly group = new THREE.Group();
   active: Active | null = null;
-  /** called when a request or happening is finished (ok) or runs out of time */
+  /** called when a request or happening is finished (ok) or given up (dive over) */
   onEnd: ((kind: string, ok: boolean) => void) | null = null;
   /** where a request taken on land takes place */
   private startAt: THREE.Vector3 | null = null;
@@ -357,7 +360,7 @@ export class Missions {
     if (!this.active && this.forceOffer) { this.forceOffer = false; this.propose(c); return; }
     if (!this.active) {
       this.answer = null;
-      // F8 (22)：［助ける］の返事が来た → 円と制限時間が始まる。［今はやめる］ならこのダイブでは出ない
+      // F8 (22)：［助ける］の返事が来た → 救出が始まる。［今はやめる］ならこのダイブでは出ない
       if (this.rescueAsk === 'yes') { this.rescueAsk = 'none'; this.start(c, 'rescue'); return; }
       if (this.rescueAsk === 'no') { this.rescueAsk = 'none'; this.rescueDeclined = true; this.lastEnd = c.time; return; }
       if (this.rescueAsk === 'asking') return;
@@ -381,9 +384,8 @@ export class Missions {
     }
     const a = this.active;
     if (a.kind === 'urchin') this.updateGlow(c);
-    // Phase 3: the clock runs (and shows) only inside the circle; outside it the diver is just on the way
+    // (125) の現場の吹き出しの判定に使う（円の中かどうか）。(126)：時間制限はないので、時計は進めない
     a.inside = !a.area || Math.hypot(c.player.x - a.area.x, c.player.z - a.area.z) <= a.area.r;
-    if (a.inside && a.cut === undefined) a.t -= c.dt;
     // collect by swimming close
     if (a.kind === 'urchin' || a.kind === 'trash') {
       for (let i = 0; i < this.items.length; i++) {
@@ -408,19 +410,16 @@ export class Missions {
       if (a.kind === 'trash') this.writeTrash(c.time);
     }
     if ((a.kind === 'lost' || a.kind === 'treasure') && a.spot) {
+      // (126)：近づいている／遠いといった状態の知らせは出さない（ミニマップの円が案内になる）
       const d = a.spot.distanceTo(c.player);
       (a.kind === 'lost' ? this.camMesh : this.chestMesh).visible = d < PROP_VIEW;
-      if ((a.lastHint ?? 0) <= c.time - 6) {
-        a.lastHint = c.time;
-        const what = a.kind === 'lost' ? 'カメラはすぐ近く！ 黄色い箱を探そう' : '宝箱はすぐ近く！ 石の陰もよく見て';
-        c.toast(d < 6 ? what : d < 14 ? '近づいている…' : 'まだ遠い。マップの金色の円の中のどこか', 'warn', 2);
-      }
       if (d < MISSION.pickR + 0.3) a.got = 1;
     }
     if (a.kind === 'rescue' && a.spot) {
       const R = MISSION.rescue;
       const d = a.spot.distanceTo(c.player);
-      // (114)：初めて助けるときの操作チュートリアルは出さない。進め方は下の距離の案内と依頼の表示で伝わる
+      // (114)：初めて助けるときの操作チュートリアルは出さない。(126)：近づいている等の状態の知らせも出さない。
+      // 残すのは、手の届く所まで来たときの「網を切ろう」の案内だけ（目的の進め方であって状態表示ではない）
       if (a.cut !== undefined) {
         // the knife strokes: each one tears the net open a little more, the last one sets the turtle free
         a.cut += c.dt;
@@ -440,10 +439,7 @@ export class Missions {
           c.companion('turtle', a.spot);
         }
       } else if (d < R.reach) {
-        if ((a.lastHint ?? 0) <= c.time - 5) { a.lastHint = c.time; c.toast('ボタンをタップして、ナイフで網を切ろう', 'warn', 2.5); }
-      } else if ((a.lastHint ?? 0) <= c.time - 7) {
-        a.lastHint = c.time;
-        c.toast(d < 8 ? '網に絡まったウミガメがいる！ すぐそばまで近づこう' : d < 18 ? '近づいている…' : 'マップの金色の円の中のどこか', 'warn', 2);
+        if ((a.hintAt ?? 0) <= c.time - 5) { a.hintAt = c.time; c.toast('ボタンをタップして、ナイフで網を切ろう', 'warn', 2.5); }
       }
     }
     if (a.kind === 'tag' && a.target) {
@@ -462,13 +458,8 @@ export class Missions {
       this.end(true);
       this.lastEnd = c.time;
       this.onEnd?.(k, true);
-    } else if (a.t <= 0) {
-      c.toast(a.kind === 'rescue' ? 'ウミガメを見失ってしまった…' : `時間切れ… 「${a.title}」はまた挑戦できる`, 'warn', 3);
-      const k = a.kind;
-      this.end(false);
-      this.lastEnd = c.time;
-      this.onEnd?.(k, false);
     }
+    // (126)：時間切れはない。終われなければ潜水が終わるまで残り、次に潜ったときにまた挑戦できる
   }
 
   /** The urchin in front of the diver within reach of the spear, if any. */
@@ -561,33 +552,33 @@ export class Missions {
     let kind = opts[Math.floor(Math.random() * opts.length)];
     if (kind === 'tag' && !c.nearbyBig()) kind = 'survey';
     let sp: SpeciesDef | undefined;
-    let text: string, time: number, reward: number;
+    let text: string, reward: number;
     if (kind === 'photo') {
       sp = c.nearbySpecies() ?? undefined;
       if (!sp) return;
-      time = MISSION.photo.time; reward = [0, 300, 900, 2400, 8000][sp.rarity] * MISSION.photo.rewardMult;
+      reward = [0, 300, 900, 2400, 8000][sp.rarity] * MISSION.photo.rewardMult;
       text = `雑誌から：${sp.name}の写真がほしい`;
     } else if (kind === 'urchin') {
-      time = MISSION.urchin.time; reward = c.zone === 'cold' ? MISSION.urchin.coldReward : MISSION.urchin.reward;
+      reward = c.zone === 'cold' ? MISSION.urchin.coldReward : MISSION.urchin.reward;
       text = `漁協から：食べられるウニを${MISSION.urchin.need}点ぶん獲って`;
     } else if (kind === 'trash') {
-      time = MISSION.trash.time; reward = MISSION.trash.reward; text = `海のごみを${MISSION.trash.need}個拾って`;
+      reward = MISSION.trash.reward; text = `海のごみを${MISSION.trash.need}個拾って`;
     } else if (kind === 'treasure') {
-      time = MISSION.treasure.time; reward = MISSION.treasure.reward; text = '遺跡に沈んだ宝箱を探して';
+      reward = MISSION.treasure.reward; text = '遺跡に沈んだ宝箱を探して';
     } else if (kind === 'rescue') {
-      time = MISSION.rescue.time; reward = MISSION.rescue.reward; text = '漁師から：網に絡まったウミガメを助けて';
+      reward = MISSION.rescue.reward; text = '漁師から：網に絡まったウミガメを助けて';
     } else if (kind === 'survey') {
-      time = MISSION.survey.time; reward = MISSION.survey.reward; text = `研究所から：ちがう生き物を${MISSION.survey.need}種類、B評価以上で撮って`;
+      reward = MISSION.survey.reward; text = `研究所から：ちがう生き物を${MISSION.survey.need}種類、B評価以上で撮って`;
     } else if (kind === 'tag' && (sp = c.nearbyBig() ?? undefined)) {
-      time = MISSION.tag.time; reward = MISSION.tag.reward; text = `研究所から：${sp.name}の標識番号を読み取って`;
+      reward = MISSION.tag.reward; text = `研究所から：${sp.name}の標識番号を読み取って`;
     } else {
-      time = MISSION.lost.time; reward = MISSION.lost.reward; text = '落とした水中カメラを探して';
+      reward = MISSION.lost.reward; text = '落とした水中カメラを探して';
     }
     this.offer = { kind, t: MISSION.offerTime, sp };
     this.answer = null;
     this.count++;
     this.el.title.textContent = `依頼が来た！ ${text}`;
-    this.el.prog.textContent = `${time}秒・報酬 ¥${reward.toLocaleString('ja-JP')}`;
+    this.el.prog.textContent = `報酬 ¥${reward.toLocaleString('ja-JP')}`;
     this.el.bar.style.width = '100%';
     (this.el.bar.parentElement as HTMLElement).style.visibility = '';
     this.el.ask.classList.remove('hidden');
@@ -605,8 +596,8 @@ export class Missions {
       const sp = sp0 ?? c.nearbySpecies();
       if (!sp) { this.end(false, true); return; }
       const base = [0, 300, 900, 2400, 8000][sp.rarity];
-      this.active = { kind, t: MISSION.photo.time, time: MISSION.photo.time, need: 1, got: 0, reward: base * MISSION.photo.rewardMult, title: `雑誌の依頼：${sp.name}をB以上で撮影`, target: sp };
-      c.toast(`【依頼】海洋雑誌から「${sp.name}の写真がほしい！」 ${MISSION.photo.time}秒以内にB評価以上で撮ろう`, 'warn', 4.5);
+      this.active = { kind, need: 1, got: 0, reward: base * MISSION.photo.rewardMult, title: `雑誌の依頼：${sp.name}をB以上で撮影`, target: sp };
+      c.toast(`【依頼】海洋雑誌から「${sp.name}の写真がほしい！」 B評価以上で撮ろう`, 'warn', 4.5);
     } else if (kind === 'urchin') {
       const U = MISSION.urchin;
       this.layUrchins(c, ahead, near);
@@ -614,8 +605,8 @@ export class Missions {
       this.glowR = night ? U.glowNight : U.glow;
       const base = c.zone === 'cold' ? U.coldReward : U.reward;
       const reward = Math.round(base * (night ? U.nightMult : 1));
-      this.active = { kind, t: U.time, time: U.time, need: U.need, got: 0, reward, aka: 0, title: 'ウニ漁（磯焼け対策）', area: this.areaOver(this.items) };
-      c.toast(`ウニ漁の場所に着いた。持ち替えボタンで銛に替えて、ウニに近づいて${MISSION.pry.hits}回突いてはがそう。白い岩の上に群れがいる。ムラサキウニ（黒紫）1点・アカウニ（赤茶）2点。トゲの長いガンガゼと桃色のラッパウニは触ると痛い！ 岩場にもともといるウニも同じように突いて取れる（食べられない種は刺さる）。${U.time}秒で${U.need}点${night ? '（夜は報酬×' + U.nightMult + '）' : ''}`, 'warn', 8);
+      this.active = { kind, need: U.need, got: 0, reward, aka: 0, title: 'ウニ漁（磯焼け対策）', area: this.areaOver(this.items) };
+      c.toast(`ウニ漁の場所に着いた。持ち替えボタンで銛に替えて、ウニに近づいて${MISSION.pry.hits}回突いてはがそう。白い岩の上に群れがいる。ムラサキウニ（黒紫）1点・アカウニ（赤茶）2点。トゲの長いガンガゼと桃色のラッパウニは触ると痛い！ 岩場にもともといるウニも同じように突いて取れる（食べられない種は刺さる）。${U.need}点とれば達成${night ? '（夜は報酬×' + U.nightMult + '）' : ''}`, 'warn', 8);
     } else if (kind === 'trash') {
       const T = MISSION.trash;
       for (let i = 0; i < T.spawn; i++) {
@@ -632,8 +623,8 @@ export class Missions {
       }
       this.writeTrash(c.time);
       this.trashMesh.visible = true;
-      this.active = { kind, t: T.time, time: T.time, need: T.need, got: 0, reward: T.reward, title: '海のごみ拾い', area: this.areaOver(this.items) };
-      c.toast(`ごみがたまっている場所に着いた。${T.time}秒で${T.need}個拾おう（近づくと拾える）`, 'warn', 4.5);
+      this.active = { kind, need: T.need, got: 0, reward: T.reward, title: '海のごみ拾い', area: this.areaOver(this.items) };
+      c.toast(`ごみがたまっている場所に着いた。${T.need}個拾おう（近づくと拾える）`, 'warn', 4.5);
     } else if (kind === 'rescue') {
       const T = MISSION.rescue;
       let spot: THREE.Vector3 | null = null;
@@ -653,18 +644,18 @@ export class Missions {
       this.placeRopes(spot);
       this.rescuedThisDive = true;
       c.stage('turtle', { p: spot.clone(), yaw: Math.random() * 6, pitch: 0.15 });
-      this.active = { kind, t: T.time, time: T.time, need: 1, got: 0, reward: T.reward, title: '網に絡まったウミガメ', spot, hold: 0, area: this.areaAround(spot) };
-      c.toast(`ウミガメの救出がはじまった。制限時間${T.time}秒　マップの金色の円の中へ`, 'warn', 4);
+      this.active = { kind, need: 1, got: 0, reward: T.reward, title: '網に絡まったウミガメ', spot, hold: 0, area: this.areaAround(spot) };
+      c.toast(`ウミガメの救出がはじまった。金色の円の中にいるウミガメを助けよう`, 'warn', 4);
     } else if (kind === 'survey') {
       const T = MISSION.survey;
-      this.active = { kind, t: T.time, time: T.time, need: T.need, got: 0, reward: T.reward, title: '生き物調査', seen: new Set() };
-      c.toast(`【依頼】研究所の生き物調査。${T.time}秒以内に、ちがう種類の生き物を${T.need}種類、B評価以上で撮ろう（撮ったことのある種でもOK）`, 'warn', 4.5);
+      this.active = { kind, need: T.need, got: 0, reward: T.reward, title: '生き物調査', seen: new Set() };
+      c.toast(`【依頼】研究所の生き物調査。ちがう種類の生き物を${T.need}種類、B評価以上で撮ろう（撮ったことのある種でもOK）`, 'warn', 4.5);
     } else if (kind === 'tag') {
       const T = MISSION.tag;
       const sp = sp0 ?? c.nearbyBig();
       if (!sp) { this.end(false, true); return; }
-      // Phase 3: a circle around the place (taken on land), so the clock shows and runs only there
-      this.active = { kind, t: T.time, time: T.time, need: 1, got: 0, reward: T.reward, title: `${sp.name}の標識読み取り`, target: sp, hold: 0, area: this.startAt ? { x: near.x, z: near.z, r: 22 } : undefined };
+      // Phase 3: a circle around the place (taken on land); (126) で時間制限はなくなったが、円は (125) の現場の吹き出しとミニマップの案内に使う
+      this.active = { kind, need: 1, got: 0, reward: T.reward, title: `${sp.name}の標識読み取り`, target: sp, hold: 0, area: this.startAt ? { x: near.x, z: near.z, r: 22 } : undefined };
       c.toast(`このあたりに標識のついた${sp.name}がいる。${T.dist}m以内まで近づいて、照準に${T.hold}秒収め続けて番号を読み取ろう`, 'warn', 4.5);
     } else if (kind === 'treasure') {
       const T = MISSION.treasure;
@@ -675,8 +666,8 @@ export class Missions {
       this.chestMesh.position.copy(spot);
       this.chestMesh.rotation.set(0.15, a, 0.1);
       this.chestMesh.visible = true;
-      this.active = { kind, t: T.time, time: T.time, need: 1, got: 0, reward: T.reward, title: '遺跡の宝探し', spot, area: this.areaAround(spot) };
-      c.toast(`このあたりに宝箱が沈んでいるはず。${T.time}秒以内に探し出そう（石の陰もよく見て）`, 'warn', 4.5);
+      this.active = { kind, need: 1, got: 0, reward: T.reward, title: '遺跡の宝探し', spot, area: this.areaAround(spot) };
+      c.toast(`このあたりに宝箱が沈んでいるはず。探し出そう（石の陰もよく見て）`, 'warn', 4.5);
     } else {
       const L = MISSION.lost;
       const a = Math.random() * Math.PI * 2, d = 4 + Math.random() * 12;
@@ -686,8 +677,8 @@ export class Missions {
       this.camMesh.position.copy(spot);
       this.camMesh.rotation.set(0.3, a, 0.2);
       this.camMesh.visible = true;
-      this.active = { kind, t: L.time, time: L.time, need: 1, got: 0, reward: L.reward, title: '落とし物のカメラ探し', spot, area: this.areaAround(spot) };
-      c.toast(`このあたりに黄色い水中カメラが落ちているはず。${L.time}秒以内に見つけよう`, 'warn', 4.5);
+      this.active = { kind, need: 1, got: 0, reward: L.reward, title: '落とし物のカメラ探し', spot, area: this.areaAround(spot) };
+      c.toast(`このあたりに黄色い水中カメラが落ちているはず。見つけよう`, 'warn', 4.5);
     }
     if (!fromOffer) this.count++;
     this.el.ask.classList.add('hidden');
@@ -864,23 +855,20 @@ export class Missions {
 
   private renderHud(): void {
     const a = this.active!;
-    // F8 (22)：ウミガメの救出は、専用の表示（ウミガメのアイコン＋残り時間）
+    // F8 (22)：ウミガメの救出は、専用の表示（ウミガメのアイコン）
     this.el.root.classList.toggle('rescue', a.kind === 'rescue');
     if (a.kind === 'rescue') this.el.title.innerHTML = `${TURTLE_ICON}<span>ウミガメを助ける</span>`;
     else this.el.title.textContent = a.title;
-    // time first: on a narrow screen the tail may be cut, the countdown never is
-    // Phase 3: the countdown (text and bar) only while inside the circle
-    const inside = a.inside ?? true;
-    const left = inside ? `残り${Math.ceil(a.t)}秒` : '金色の円の中へ';
-    (this.el.bar.parentElement as HTMLElement).style.visibility = inside ? '' : 'hidden';
+    // (126)：残り時間と「円の中へ」のような状態表示は出さない。バーは依頼の返事待ち（offer）専用にする。
+    // 出すのは目的の進み具合（集めた数・読み取りの進み）だけ
+    (this.el.bar.parentElement as HTMLElement).style.visibility = 'hidden';
     const pct = (v: number, of: number) => `${Math.min(100, Math.round((v / of) * 100))}%`;
     const detail = a.kind === 'rescue' ? (a.cut !== undefined ? `網を切っている… ${pct(a.cut, MISSION.rescue.cutTime)}` : '')
       : a.kind === 'survey' ? `${a.got} / ${a.need}種類`
       : a.kind === 'tag' ? `読み取り ${pct(a.hold ?? 0, MISSION.tag.hold)}`
       : a.kind === 'urchin' ? `${Math.min(a.got, a.need)} / ${a.need}点${a.aka ? `（アカウニ×${a.aka}）` : ''}`
       : a.kind === 'trash' ? `${a.got} / ${a.need}個` : '';
-    this.el.prog.textContent = detail ? `${left}　${detail}` : left;
-    this.el.bar.style.width = `${Math.max(0, (a.t / a.time) * 100)}%`;
+    this.el.prog.textContent = detail;
   }
 
   private end(_ok: boolean, silent = false): void {
