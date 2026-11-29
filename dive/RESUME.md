@@ -1,5 +1,12 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 F4-5（`claude/fix4-f5`、2026-11-29、**実装済み**）
+- **何か**：(81)(99)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-5、判断は要確認事項 EZ・FG-1〜4。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **(81)**：`ui/minimap.ts` の `refreshFog`・`view` を削除（地図は常に `chart`）。`life/creatures.ts` に `gate: { zone, inside }`（潜る前に Game が設定）と `gated()`。`reshuffle`・遠い群れの再配置・`nightFall`・`relocate` の置き先でゲートの内側を出さない／選ばない。`Game.ts` の `gateBlocked(x, z, w0 = GATE.edge)`（`GATE.soft` の版を `inside` に使う）。`layout.ts` の `GATE.text` →「海流が強くて、この先へは行けない」。
+- **(99)**：原因は天井の判定（`Game.ts` の天井の帯）がセノーテの穴の斜面（通路から外れた所）にも効き、1 コマで最大 16m 水深 1.8m へ飛ばしていたこと。`layout.ts` に `caveClampRoofAt` を足して Game の天井の判定だけが使う（`caveRoofAt` は不変＝置き物は同じ）。さらに、天井の中へ横から入ったときは押し出さず前の位置へ戻す（壁）。
+- **プローブ**：新規 `scripts/probe-fix4-f5.cjs`（A 海図なし／B 海図あり／C 中から潜り始め／D 地図）、`scripts/probe-fix4-f5-cave-exit.cjs`（`updateDiver` を固定 dt で直接回す再現＝描画が遅くても決まった結果。変更前は 42 件で最大 16.2m 跳んだ）。旧プローブ `probe-fix2-f6`・`probe-fix2-f6-ui` の霧・文言の項目を書き換え。回帰の結果は PR の報告を参照。
+- **次の一手**：F4-6（画面の上の文言が重ならないように）。F4-1〜F4-3 が並行で進んでいる場合は、RESUME・トラッカー・確認リストの競合を取り込んでからマージ。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-5」。
+
 ## 修正バッチ4 F4-4（`claude/fix4-f4`、2026-11-29、**実装済み**）
 - **何か**：(78)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-4、判断は要確認事項 EX。**地形・セーブ形式は触っていない**。
 - **直したこと**：`Game.ts` の `beginDive`：運の光景の抽選は `save.scenes.whalesleep` があるときだけ（章の光景は従来どおり。写真スポット・宝箱の手記は対象外。旧セーブで撮った光景は消さない）。`story.ts` に `Chapter.afterPraise`（第 5 章のみ）、`talks.ts` の `praiseLines` が褒め言葉の後・「受け取る」の前に足す。`albumLines` の 1 段目を「マッコウクジラの写真は実績に残っているよ。見てみよう。」に。テストフック `divePoint(id)` を追加。
