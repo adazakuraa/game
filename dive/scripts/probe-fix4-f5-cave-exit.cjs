@@ -30,31 +30,24 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; });
   await page.waitForTimeout(1500);
 
-  // 毎コマの y を記録するフックを入れ、洞窟の道しるべを逆にたどる（W 押しっぱなし・向きは次の点へ）
-  const run = await page.evaluate(async () => {
-    const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game;
-    const P = [[-362, 970], [-350, 962], [-332, 956], [-314, 944], [-300, 926], [-296, 904], [-304, 884], [-318, 866], [-330, 850], [-336, 838]];
-    const log = []; let last = null;
-    g.air = 9999; g.paused = false;
-    H.teleport(P[0][0] + 1, -21, P[0][1] + 1); g.vel.set(0, 0, 0);
-    const t0 = performance.now();
-    const tick = () => { const p = g.camera.position; log.push({ t: performance.now() - t0, x: p.x, y: p.y, z: p.z }); };
-    const id = setInterval(tick, 16);
-    const key = (d) => window.dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: 'KeyW', key: 'w' }));
-    key(true);
-    for (let i = 1; i < P.length; i++) {
-      for (let n = 0; n < 400; n++) {
-        const p = g.camera.position; const dx = P[i][0] - p.x, dz = P[i][1] - p.z;
-        if (Math.hypot(dx, dz) < 3) break;
-        g.yaw = Math.atan2(-dx, -dz); g.pitch = 0; g.air = 9999;
-        await new Promise((r) => setTimeout(r, 50));
-      }
-    }
-    // セノーテの中で上を向いて浮上
-    for (let n = 0; n < 200; n++) { g.pitch = 0.9; g.air = 9999; await new Promise((r) => setTimeout(r, 50)); if (g.camera.position.y > -2) break; }
-    key(false); clearInterval(id);
-    return log;
-  });
+  // 洞窟の道しるべを逆にたどる（W 押しっぱなし・向きは次の点へ）。短い evaluate に分け、毎回 y を記録する
+  const P = [[-362, 970], [-350, 962], [-332, 956], [-314, 944], [-300, 926], [-296, 904], [-304, 884], [-318, 866], [-330, 850], [-336, 838]];
+  await page.evaluate(([x, z]) => { const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game; g.air = 9999; g.paused = false; H.teleport(x + 1, -21, z + 1); g.vel.set(0, 0, 0); }, P[0]);
+  await page.keyboard.down('KeyW');
+  const run = []; let t = 0, wp = 1, phase = 'path';
+  for (let n = 0; n < 900 && phase !== 'done'; n++) {
+    const r = await page.evaluate(([tx, tz, ph]) => {
+      const g = window.__THREE_GAME_TEST_HOOKS__.game; const p = g.camera.position; g.air = 9999;
+      if (ph === 'path') { g.yaw = Math.atan2(-(tx - p.x), -(tz - p.z)); g.pitch = 0; } else g.pitch = 0.9;
+      return { x: p.x, y: p.y, z: p.z, d: Math.hypot(tx - p.x, tz - p.z) };
+    }, [...P[Math.min(wp, P.length - 1)], phase]);
+    run.push({ t: n, ...r });
+    if (phase === 'path' && r.d < 3) { wp++; if (wp >= P.length) phase = 'up'; }
+    if (phase === 'up' && r.y > -2) phase = 'done';
+    await page.waitForTimeout(60);
+  }
+  await page.keyboard.up('KeyW');
+  console.log('phase', phase, 'wp', wp, 'last', JSON.stringify(run[run.length - 1]));
   let worst = { dy: 0 }; const jumps = [];
   for (let i = 1; i < run.length; i++) { const dy = run[i].y - run[i - 1].y; if (dy > 1.5) jumps.push({ dy: +dy.toFixed(2), from: run[i - 1], to: run[i] }); if (dy > worst.dy) worst = { dy, at: run[i] }; }
   console.log('frames', run.length, 'minY', Math.min(...run.map((r) => r.y)).toFixed(1), 'jumps', JSON.stringify(jumps.slice(0, 6), (k, v) => (typeof v === 'number' ? +v.toFixed(1) : v)));
