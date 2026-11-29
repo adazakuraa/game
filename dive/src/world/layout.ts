@@ -528,7 +528,7 @@ export function bommieAt(x: number, z: number): number {
  * 壁は各エリアの重みが `edge` の線（ゾーン判定の 0.5 より手前）。`soft` から壁に向かう速度を弱める。
  * 遺跡（z 400〜650）はゲートしない：洞窟は westWeight の洞窟の帯（z > 765）だけ。
  */
-export const GATE = { edge: 0.2, soft: 0.06, toastEvery: 4, text: 'この先は流れが複雑で、海図がないと進めない', areas: ['cold', 'bluehole', 'cave'] as const };
+export const GATE = { edge: 0.2, soft: 0.06, toastEvery: 4, text: '海流が強くて、この先へは行けない', areas: ['cold', 'bluehole', 'cave'] as const };
 export type GateArea = (typeof GATE.areas)[number];
 export function gateWeight(area: GateArea, x: number, z: number): number {
   if (area === 'cold') return coldWeight(x, z);

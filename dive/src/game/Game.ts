@@ -1545,6 +1545,10 @@ export class Game {
       this.creatures.grab = null;
       this.clearBaitVisual();
       this.refreshBaitUi();
+      this.creatures.gate = {
+        zone: (z) => (GATE.areas as readonly string[]).includes(z) && !this.discovered.has(z) && !this.gateFree.has(z),
+        inside: (x, z) => this.gateBlocked(x, z, GATE.soft),
+      };
       this.creatures.reshuffle(this.camera.position);
       this.creatures.events.length = 0;
       this.placeCurrents();
@@ -2552,9 +2556,9 @@ export class Game {
    * which the next toast would overwrite).
    */
   /** F6：その地点が、海図のないゲートの内側か（依頼の置き場所の確認用） */
-  private gateBlocked(x: number, z: number): boolean {
+  private gateBlocked(x: number, z: number, w0: number = GATE.edge): boolean {
     const known = this.discovered;
-    return GATE.areas.some((a) => !known.has(a) && !this.gateFree.has(a) && gateWeight(a, x, z) >= GATE.edge);
+    return GATE.areas.some((a) => !known.has(a) && !this.gateFree.has(a) && gateWeight(a, x, z) >= w0);
   }
 
   /** F6：海図がない（discovered にない）ゲート対象のエリアに近づくと、壁に向かう速度を弱め、壁に触れたらトースト。壁の内側に入っていたら押し戻す */
