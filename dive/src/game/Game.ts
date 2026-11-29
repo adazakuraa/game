@@ -3862,6 +3862,11 @@ export class Game {
         this.paused = true;
         return t ? { id: t.rt.def.id, reason: t.reason, frac: +t.frac.toFixed(3), dist: +t.dist.toFixed(1), clear: +clear.toFixed(1) } : null;
       },
+      /** (123) P-0：撮影の判定（findTarget の結果）から点数・評価・値段を出す（前後比較プローブ用。ゲームの動作は変えない） */
+      evalShot: (t: Parameters<typeof evaluateShot>[0], clear: number, depth: number) => {
+        const ev = evaluateShot(t, clear, depth, false, false);
+        return { score: ev.score, grade: ev.grade.g, value: ev.value, parts: ev.parts };
+      },
       collisionTest: (i: number) => {
         // drop the diver onto a coral head; the solver must push it out within a few frames
         const top = this.flora.homes.coralTops[i % this.flora.homes.coralTops.length];

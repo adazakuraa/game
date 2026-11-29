@@ -1,0 +1,5971 @@
+{
+ "_doc": "(123) P-0 の基準値。取った artifact＝今の main（写真の板 30 種）。judge＝probe-123-judge.cjs の出力（P-1〜P-6 は --baseline=docs/ref/123-baseline.json で比べる）。outlineNoPhoto＝写真を外した一時ビルドでの probe-123-outline の値（作り直す前の出発点。写真の板では IoU が意味を持たない）。phase8＝probe-phase8-baseline の 8 地点（配置の乱数で近くに来る種が毎回変わるので、写真の種の負荷には使えない。judge の load が最悪の場面）。",
+ "artifactKB": 3608,
+ "artifactKBNoPhoto": 2746,
+ "judge": {
+  "tenguhagi": {
+   "place": "reef",
+   "size": 0.5,
+   "hR": 0.4924,
+   "lodFocal": 459.4,
+   "l0Dist": 0.94,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 10,
+    "nL0": 10,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 22400
+   }
+  },
+  "knifejaw": {
+   "place": "reef",
+   "size": 0.45,
+   "hR": 0.5491,
+   "lodFocal": 459.4,
+   "l0Dist": 0.95,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.54,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.9,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.54,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.9,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.54,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.9,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 12,
+    "nL0": 12,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 26880
+   }
+  },
+  "yogore": {
+   "place": "reef",
+   "size": 2.5,
+   "hR": 0.3113,
+   "lodFocal": 459.4,
+   "l0Dist": 2.98,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 3,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 390
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 5,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 8,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 76,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 3,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 46,
+     "grade": "B",
+     "value": 500
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 5,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 83,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 8,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 68,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 3,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 5,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 65,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 8,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 50,
+     "grade": "B",
+     "value": 500
+    }
+   ],
+   "load": {
+    "agents": 1,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "basyou": {
+   "place": "reef",
+   "size": 2.6,
+   "hR": 0.2192,
+   "lodFocal": 459.4,
+   "l0Dist": 2.18,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 3.12,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 390
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 5.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 8.32,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 76,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 3.12,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 46,
+     "grade": "B",
+     "value": 500
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 5.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 83,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 8.32,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 68,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 3.12,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 5.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 64,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 8.32,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 50,
+     "grade": "B",
+     "value": 500
+    }
+   ],
+   "load": {
+    "agents": 2,
+    "nL0": 2,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 4480
+   }
+  },
+  "manbou": {
+   "place": "reef",
+   "size": 2.2,
+   "hR": 0.8853,
+   "lodFocal": 459.4,
+   "l0Dist": 7.46,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 2.64,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 390
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 4.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 7.04,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 76,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 2.64,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 46,
+     "grade": "B",
+     "value": 500
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 4.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 83,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 7.04,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 68,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 2.64,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 4.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 65,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 7.04,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 50,
+     "grade": "B",
+     "value": 500
+    }
+   ],
+   "load": {
+    "agents": 1,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "silvertip": {
+   "place": "reef",
+   "size": 2.2,
+   "hR": 0.2179,
+   "lodFocal": 459.4,
+   "l0Dist": 1.84,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 2.64,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 390
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 4.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 7.04,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 76,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 2.64,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 46,
+     "grade": "B",
+     "value": 500
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 4.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 83,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 7.04,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 68,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 2.64,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 4.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 65,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 7.04,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 50,
+     "grade": "B",
+     "value": 500
+    }
+   ],
+   "load": {
+    "agents": 1,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "onikamasu": {
+   "place": "reef",
+   "size": 1.3,
+   "hR": 0.1564,
+   "lodFocal": 459.4,
+   "l0Dist": 0.78,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.56,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 2.6,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 4.16,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 77,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.56,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 2.6,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 4.16,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.56,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 2.6,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 65,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 4.16,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 51,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 7,
+    "nL0": 7,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 15680
+   }
+  },
+  "shiira": {
+   "place": "reef",
+   "size": 1.2,
+   "hR": 0.3342,
+   "lodFocal": 459.4,
+   "l0Dist": 1.54,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 2.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 3.84,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 77,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 2.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 3.84,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 2.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 3.84,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 51,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 4,
+    "nL0": 4,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 8960
+   }
+  },
+  "kasumiaji": {
+   "place": "reef",
+   "size": 0.8,
+   "hR": 0.3709,
+   "lodFocal": 459.4,
+   "l0Dist": 1.14,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.96,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 2.56,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.96,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 2.56,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.96,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 2.56,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 5,
+    "nL0": 5,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 11200
+   }
+  },
+  "ginzame": {
+   "place": "reef",
+   "size": 0.9,
+   "hR": 0.2207,
+   "lodFocal": 459.4,
+   "l0Dist": 0.76,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.08,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 2.88,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.08,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 2.88,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.08,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 2.88,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 3,
+    "nL0": 3,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 6720
+   }
+  },
+  "buri": {
+   "place": "reef",
+   "size": 1,
+   "hR": 0.2866,
+   "lodFocal": 459.4,
+   "l0Dist": 1.1,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 3.2,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 3.2,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 3.2,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 14,
+    "nL0": 14,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 31360
+   }
+  },
+  "sawara": {
+   "place": "reef",
+   "size": 0.9,
+   "hR": 0.2168,
+   "lodFocal": 459.4,
+   "l0Dist": 0.75,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.08,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 2.88,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.08,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 2.88,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.08,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 2.88,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 6,
+    "nL0": 6,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 13440
+   }
+  },
+  "barahata": {
+   "place": "reef",
+   "size": 0.6,
+   "hR": 0.3268,
+   "lodFocal": 459.4,
+   "l0Dist": 0.75,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.72,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.72,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.72,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 4,
+    "nL0": 4,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 8960
+   }
+  },
+  "hamafuefuki": {
+   "place": "reef",
+   "size": 0.6,
+   "hR": 0.4192,
+   "lodFocal": 459.4,
+   "l0Dist": 0.96,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.72,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.72,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.72,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 4,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 3,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "kanmuri": {
+   "place": "reef",
+   "size": 0.5,
+   "hR": 0.3981,
+   "lodFocal": 459.4,
+   "l0Dist": 0.76,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 3,
+    "nL0": 3,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 6720
+   }
+  },
+  "bora": {
+   "place": "reef",
+   "size": 0.5,
+   "hR": 0.2668,
+   "lodFocal": 459.4,
+   "l0Dist": 0.51,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 16,
+    "nL0": 16,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 35840
+   }
+  },
+  "ishigakidai": {
+   "place": "reef",
+   "size": 0.5,
+   "hR": 0.49,
+   "lodFocal": 459.4,
+   "l0Dist": 0.94,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 5,
+    "nL0": 5,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 11200
+   }
+  },
+  "koroda": {
+   "place": "reef",
+   "size": 0.55,
+   "hR": 0.378,
+   "lodFocal": 459.4,
+   "l0Dist": 0.8,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.66,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.76,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.66,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.76,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.66,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.76,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 3,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 2,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "madai": {
+   "place": "reef",
+   "size": 0.5,
+   "hR": 0.4431,
+   "lodFocal": 459.4,
+   "l0Dist": 0.85,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 5,
+    "nL0": 5,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 11200
+   }
+  },
+  "ira": {
+   "place": "reef",
+   "size": 0.4,
+   "hR": 0.3988,
+   "lodFocal": 459.4,
+   "l0Dist": 0.61,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 5,
+    "nL0": 5,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 11200
+   }
+  },
+  "irobudai": {
+   "place": "reef",
+   "size": 0.4,
+   "hR": 0.3181,
+   "lodFocal": 459.4,
+   "l0Dist": 0.49,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 3,
+    "nL0": 3,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 6720
+   }
+  },
+  "aonomehata": {
+   "place": "reef",
+   "size": 0.4,
+   "hR": 0.5198,
+   "lodFocal": 459.4,
+   "l0Dist": 0.8,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 4,
+    "nL0": 4,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 8960
+   }
+  },
+  "yokosimakurodai": {
+   "place": "reef",
+   "size": 0.45,
+   "hR": 0.279,
+   "lodFocal": 459.4,
+   "l0Dist": 0.48,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.54,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.9,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.54,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.9,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.54,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.9,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.44,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 8,
+    "nL0": 8,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 17920
+   }
+  },
+  "whaleshark": {
+   "place": "reef",
+   "size": 9,
+   "hR": 0.2409,
+   "lodFocal": 459.4,
+   "l0Dist": 8.3,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 10.8,
+     "reason": "hidden",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 37,
+     "grade": "C",
+     "value": 390
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 18,
+     "reason": "hidden",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 28.8,
+     "reason": "hidden",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 10.8,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 44,
+     "grade": "B",
+     "value": 500
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 18,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 77,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 28.8,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 58,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 10.8,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 18,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 59,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 28.8,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 40,
+     "grade": "B",
+     "value": 500
+    }
+   ],
+   "load": {
+    "agents": 1,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "tsumaguro": {
+   "place": "reef",
+   "size": 1.4,
+   "hR": 0.213,
+   "lodFocal": 459.4,
+   "l0Dist": 1.14,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.68,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 2.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 4.48,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 77,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.68,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 2.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 4.48,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.68,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 2.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 65,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 4.48,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 51,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 3,
+    "nL0": 3,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 6720
+   }
+  },
+  "napoleon": {
+   "place": "reef",
+   "size": 1.6,
+   "hR": 0.422,
+   "lodFocal": 459.4,
+   "l0Dist": 2.59,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 390
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 3.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 5.12,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 77,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 500
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 3.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 5.12,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 1.92,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 73,
+     "grade": "S",
+     "value": 970
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 3.2,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 65,
+     "grade": "A",
+     "value": 700
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 5.12,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 51,
+     "grade": "B",
+     "value": 500
+    }
+   ],
+   "load": {
+    "agents": 1,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "monngara": {
+   "place": "reef",
+   "size": 0.4,
+   "hR": 0.389,
+   "lodFocal": 459.4,
+   "l0Dist": 0.6,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 2,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 1,
+    "calls": 1,
+    "tris": 2240
+   }
+  },
+  "katsuo": {
+   "place": "reef",
+   "size": 0.7,
+   "hR": 0.2554,
+   "lodFocal": 459.4,
+   "l0Dist": 0.68,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.84,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 2.24,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.84,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 2.24,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 70,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.84,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1.4,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 2.24,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 30,
+    "nL0": 30,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 67200
+   }
+  },
+  "kurodai": {
+   "place": "reef",
+   "size": 0.4,
+   "hR": 0.4461,
+   "lodFocal": 459.4,
+   "l0Dist": 0.68,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 50
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 60
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 85,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.48,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 110
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 0.8,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 80
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.28,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 60
+    }
+   ],
+   "load": {
+    "agents": 8,
+    "nL0": 8,
+    "nL1": 0,
+    "nL2": 0,
+    "calls": 1,
+    "tris": 17920
+   }
+  },
+  "musujikoshoudai": {
+   "place": "reef",
+   "size": 0.5,
+   "hR": 0.5186,
+   "lodFocal": 459.4,
+   "l0Dist": 0.99,
+   "shots": [
+    {
+     "view": "side",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.7143,
+     "fill": 1.636,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 39,
+     "grade": "C",
+     "value": 150
+    },
+    {
+     "view": "side",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.9816,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 69,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "side",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.6135,
+     "side": 1,
+     "centred": 1,
+     "clear": 40,
+     "score": 78,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 0.8571,
+     "fill": 1.2668,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 47,
+     "grade": "B",
+     "value": 190
+    },
+    {
+     "view": "oblique",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.7165,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 84,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "oblique",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.4392,
+     "side": 0.7071,
+     "centred": 1,
+     "clear": 40,
+     "score": 71,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 1.2,
+     "dist": 0.6,
+     "reason": "ok",
+     "frac": 0.433,
+     "fit": 1,
+     "fill": 0.2041,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 74,
+     "grade": "S",
+     "value": 370
+    },
+    {
+     "view": "front",
+     "k": 2,
+     "dist": 1,
+     "reason": "ok",
+     "frac": 0.2657,
+     "fit": 1,
+     "fill": 0.1225,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 66,
+     "grade": "A",
+     "value": 270
+    },
+    {
+     "view": "front",
+     "k": 3.2,
+     "dist": 1.6,
+     "reason": "ok",
+     "frac": 0.1674,
+     "fit": 1,
+     "fill": 0.0765,
+     "side": 0,
+     "centred": 1,
+     "clear": 40,
+     "score": 52,
+     "grade": "B",
+     "value": 190
+    }
+   ],
+   "load": {
+    "agents": 4,
+    "nL0": 1,
+    "nL1": 0,
+    "nL2": 3,
+    "calls": 1,
+    "tris": 2240
+   }
+  }
+ },
+ "outlineNoPhoto": {
+  "tenguhagi": {
+   "size": 0.5,
+   "iouBody": 0.689,
+   "iouFull": 0.673,
+   "dy": -0.079,
+   "width": 0.131,
+   "W": 0.13,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      103,
+      119,
+      124
+     ],
+     "dE": 6.3
+    },
+    "side": {
+     "rgb": [
+      122,
+      138,
+      142
+     ],
+     "dE": 9.8
+    },
+    "belly": {
+     "rgb": [
+      149,
+      161,
+      164
+     ],
+     "dE": 16.7
+    }
+   },
+   "tri0": 1722
+  },
+  "knifejaw": {
+   "size": 0.45,
+   "iouBody": 0.567,
+   "iouFull": 0.712,
+   "dy": -0.08,
+   "width": 0.15,
+   "W": 0.15,
+   "widthRatio": 1.002,
+   "colors": {
+    "back": {
+     "rgb": [
+      138,
+      138,
+      133
+     ],
+     "dE": 11.1
+    },
+    "side": {
+     "rgb": [
+      145,
+      145,
+      140
+     ],
+     "dE": 9.3
+    },
+    "belly": {
+     "rgb": [
+      151,
+      151,
+      146
+     ],
+     "dE": 3.5
+    }
+   },
+   "tri0": 1734
+  },
+  "yogore": {
+   "size": 2.5,
+   "iouBody": 0.188,
+   "iouFull": 0.278,
+   "dy": -0.079,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.009,
+   "colors": {
+    "back": {
+     "rgb": [
+      127,
+      127,
+      117
+     ],
+     "dE": 8.5
+    },
+    "side": {
+     "rgb": [
+      135,
+      135,
+      126
+     ],
+     "dE": 8.6
+    },
+    "belly": {
+     "rgb": [
+      179,
+      179,
+      172
+     ],
+     "dE": 9.8
+    }
+   },
+   "tri0": 3036
+  },
+  "basyou": {
+   "size": 2.6,
+   "iouBody": 0,
+   "iouFull": 0.369,
+   "dy": -0.079,
+   "width": 0.12,
+   "W": 0.12,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      60,
+      85,
+      134
+     ],
+     "dE": 27.4
+    },
+    "side": {
+     "rgb": [
+      105,
+      134,
+      176
+     ],
+     "dE": 16.7
+    },
+    "belly": {
+     "rgb": [
+      164,
+      183,
+      209
+     ],
+     "dE": 22
+    }
+   },
+   "tri0": 1662
+  },
+  "manbou": {
+   "size": 2.2,
+   "iouBody": 0.626,
+   "iouFull": 0.682,
+   "dy": 0.081,
+   "width": 0.221,
+   "W": 0.22,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      153,
+      158,
+      165
+     ],
+     "dE": 26.7
+    },
+    "side": {
+     "rgb": [
+      183,
+      187,
+      190
+     ],
+     "dE": 16.9
+    },
+    "belly": {
+     "rgb": [
+      208,
+      211,
+      214
+     ],
+     "dE": 33.2
+    }
+   },
+   "tri0": 1590
+  },
+  "silvertip": {
+   "size": 2.2,
+   "iouBody": 0.723,
+   "iouFull": 0.675,
+   "dy": 0,
+   "width": 0.148,
+   "W": 0.15,
+   "widthRatio": 0.99,
+   "colors": {
+    "back": {
+     "rgb": [
+      101,
+      113,
+      122
+     ],
+     "dE": 5.1
+    },
+    "side": {
+     "rgb": [
+      118,
+      129,
+      137
+     ],
+     "dE": 8.6
+    },
+    "belly": {
+     "rgb": [
+      171,
+      179,
+      184
+     ],
+     "dE": 3.8
+    }
+   },
+   "tri0": 3036
+  },
+  "onikamasu": {
+   "size": 1.3,
+   "iouBody": 0.716,
+   "iouFull": 0.709,
+   "dy": -0.034,
+   "width": 0.12,
+   "W": 0.12,
+   "widthRatio": 1.002,
+   "colors": {
+    "back": {
+     "rgb": [
+      107,
+      120,
+      126
+     ],
+     "dE": 11.5
+    },
+    "side": {
+     "rgb": [
+      163,
+      174,
+      178
+     ],
+     "dE": 14.5
+    },
+    "belly": {
+     "rgb": [
+      188,
+      195,
+      198
+     ],
+     "dE": 16.3
+    }
+   },
+   "tri0": 1586
+  },
+  "shiira": {
+   "size": 1.2,
+   "iouBody": 0.754,
+   "iouFull": 0.691,
+   "dy": 0.051,
+   "width": 0.111,
+   "W": 0.11,
+   "widthRatio": 1.005,
+   "colors": {
+    "back": {
+     "rgb": [
+      48,
+      137,
+      112
+     ],
+     "dE": 39.4
+    },
+    "side": {
+     "rgb": [
+      78,
+      171,
+      132
+     ],
+     "dE": 36.9
+    },
+    "belly": {
+     "rgb": [
+      151,
+      196,
+      125
+     ],
+     "dE": 35.8
+    }
+   },
+   "tri0": 1770
+  },
+  "kasumiaji": {
+   "size": 0.8,
+   "iouBody": 0.675,
+   "iouFull": 0.668,
+   "dy": 0.003,
+   "width": 0.141,
+   "W": 0.14,
+   "widthRatio": 1.005,
+   "colors": {
+    "back": {
+     "rgb": [
+      104,
+      137,
+      158
+     ],
+     "dE": 23.9
+    },
+    "side": {
+     "rgb": [
+      169,
+      185,
+      193
+     ],
+     "dE": 23.9
+    },
+    "belly": {
+     "rgb": [
+      206,
+      216,
+      221
+     ],
+     "dE": 29.4
+    }
+   },
+   "tri0": 1662
+  },
+  "ginzame": {
+   "size": 0.9,
+   "iouBody": 0.521,
+   "iouFull": 0.512,
+   "dy": -0.075,
+   "width": 0.14,
+   "W": 0.14,
+   "widthRatio": 1.002,
+   "colors": {
+    "back": {
+     "rgb": [
+      156,
+      170,
+      181
+     ],
+     "dE": 24.2
+    },
+    "side": {
+     "rgb": [
+      182,
+      194,
+      202
+     ],
+     "dE": 19
+    },
+    "belly": {
+     "rgb": [
+      205,
+      213,
+      219
+     ],
+     "dE": 38.5
+    }
+   },
+   "tri0": 1594
+  },
+  "buri": {
+   "size": 1,
+   "iouBody": 0.657,
+   "iouFull": 0.607,
+   "dy": 0.069,
+   "width": 0.141,
+   "W": 0.14,
+   "widthRatio": 1.005,
+   "colors": {
+    "back": {
+     "rgb": [
+      99,
+      123,
+      144
+     ],
+     "dE": 17
+    },
+    "side": {
+     "rgb": [
+      179,
+      188,
+      175
+     ],
+     "dE": 23.8
+    },
+    "belly": {
+     "rgb": [
+      211,
+      219,
+      222
+     ],
+     "dE": 16.6
+    }
+   },
+   "tri0": 1662
+  },
+  "sawara": {
+   "size": 0.9,
+   "iouBody": 0.597,
+   "iouFull": 0.501,
+   "dy": 0.079,
+   "width": 0.12,
+   "W": 0.12,
+   "widthRatio": 1.002,
+   "colors": {
+    "back": {
+     "rgb": [
+      95,
+      117,
+      140
+     ],
+     "dE": 28.3
+    },
+    "side": {
+     "rgb": [
+      169,
+      181,
+      193
+     ],
+     "dE": 25.1
+    },
+    "belly": {
+     "rgb": [
+      210,
+      217,
+      223
+     ],
+     "dE": 15
+    }
+   },
+   "tri0": 1626
+  },
+  "barahata": {
+   "size": 0.6,
+   "iouBody": 0.682,
+   "iouFull": 0.616,
+   "dy": -0.012,
+   "width": 0.171,
+   "W": 0.17,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      207,
+      70,
+      52
+     ],
+     "dE": 46.2
+    },
+    "side": {
+     "rgb": [
+      215,
+      78,
+      55
+     ],
+     "dE": 34.2
+    },
+    "belly": {
+     "rgb": [
+      220,
+      94,
+      60
+     ],
+     "dE": 48.5
+    }
+   },
+   "tri0": 1686
+  },
+  "hamafuefuki": {
+   "size": 0.6,
+   "iouBody": 0.781,
+   "iouFull": 0.783,
+   "dy": -0.038,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      147,
+      151,
+      123
+     ],
+     "dE": 13.1
+    },
+    "side": {
+     "rgb": [
+      165,
+      168,
+      142
+     ],
+     "dE": 12.4
+    },
+    "belly": {
+     "rgb": [
+      190,
+      190,
+      169
+     ],
+     "dE": 28
+    }
+   },
+   "tri0": 1722
+  },
+  "kanmuri": {
+   "size": 0.5,
+   "iouBody": 0.695,
+   "iouFull": 0.733,
+   "dy": -0.015,
+   "width": 0.181,
+   "W": 0.18,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      39,
+      74,
+      53
+     ],
+     "dE": 33.8
+    },
+    "side": {
+     "rgb": [
+      43,
+      83,
+      59
+     ],
+     "dE": 31.9
+    },
+    "belly": {
+     "rgb": [
+      46,
+      87,
+      61
+     ],
+     "dE": 26.5
+    }
+   },
+   "tri0": 1722
+  },
+  "bora": {
+   "size": 0.5,
+   "iouBody": 0.482,
+   "iouFull": 0.524,
+   "dy": -0.081,
+   "width": 0.18,
+   "W": 0.18,
+   "widthRatio": 1.002,
+   "colors": {
+    "back": {
+     "rgb": [
+      122,
+      136,
+      147
+     ],
+     "dE": 20
+    },
+    "side": {
+     "rgb": [
+      173,
+      183,
+      191
+     ],
+     "dE": 19.6
+    },
+    "belly": {
+     "rgb": [
+      203,
+      210,
+      214
+     ],
+     "dE": 24.4
+    }
+   },
+   "tri0": 1626
+  },
+  "ishigakidai": {
+   "size": 0.5,
+   "iouBody": 0.66,
+   "iouFull": 0.662,
+   "dy": -0.021,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      177,
+      177,
+      170
+     ],
+     "dE": 11.8
+    },
+    "side": {
+     "rgb": [
+      189,
+      189,
+      182
+     ],
+     "dE": 18.3
+    },
+    "belly": {
+     "rgb": [
+      206,
+      206,
+      200
+     ],
+     "dE": 35.9
+    }
+   },
+   "tri0": 1722
+  },
+  "koroda": {
+   "size": 0.55,
+   "iouBody": 0.712,
+   "iouFull": 0.733,
+   "dy": 0.056,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      136,
+      135,
+      124
+     ],
+     "dE": 16.2
+    },
+    "side": {
+     "rgb": [
+      155,
+      154,
+      143
+     ],
+     "dE": 9.1
+    },
+    "belly": {
+     "rgb": [
+      176,
+      175,
+      165
+     ],
+     "dE": 12.8
+    }
+   },
+   "tri0": 1722
+  },
+  "madai": {
+   "size": 0.5,
+   "iouBody": 0.681,
+   "iouFull": 0.711,
+   "dy": 0.003,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      210,
+      120,
+      122
+     ],
+     "dE": 30.6
+    },
+    "side": {
+     "rgb": [
+      221,
+      140,
+      141
+     ],
+     "dE": 32
+    },
+    "belly": {
+     "rgb": [
+      234,
+      179,
+      179
+     ],
+     "dE": 32.3
+    }
+   },
+   "tri0": 1722
+  },
+  "ira": {
+   "size": 0.4,
+   "iouBody": 0.652,
+   "iouFull": 0.659,
+   "dy": -0.067,
+   "width": 0.181,
+   "W": 0.18,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      189,
+      104,
+      90
+     ],
+     "dE": 33.3
+    },
+    "side": {
+     "rgb": [
+      197,
+      116,
+      103
+     ],
+     "dE": 32
+    },
+    "belly": {
+     "rgb": [
+      206,
+      139,
+      126
+     ],
+     "dE": 40.1
+    }
+   },
+   "tri0": 1722
+  },
+  "irobudai": {
+   "size": 0.4,
+   "iouBody": 0.617,
+   "iouFull": 0.576,
+   "dy": 0.055,
+   "width": 0.181,
+   "W": 0.18,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      49,
+      132,
+      95
+     ],
+     "dE": 37.4
+    },
+    "side": {
+     "rgb": [
+      59,
+      147,
+      103
+     ],
+     "dE": 38.5
+    },
+    "belly": {
+     "rgb": [
+      146,
+      129,
+      121
+     ],
+     "dE": 38.2
+    }
+   },
+   "tri0": 1698
+  },
+  "aonomehata": {
+   "size": 0.4,
+   "iouBody": 0.64,
+   "iouFull": 0.7,
+   "dy": -0.074,
+   "width": 0.181,
+   "W": 0.18,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      68,
+      53,
+      42
+     ],
+     "dE": 33.7
+    },
+    "side": {
+     "rgb": [
+      76,
+      58,
+      45
+     ],
+     "dE": 29.7
+    },
+    "belly": {
+     "rgb": [
+      85,
+      64,
+      48
+     ],
+     "dE": 25.8
+    }
+   },
+   "tri0": 1770
+  },
+  "yokosimakurodai": {
+   "size": 0.45,
+   "iouBody": 0.544,
+   "iouFull": 0.52,
+   "dy": 0.08,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      109,
+      109,
+      114
+     ],
+     "dE": 12
+    },
+    "side": {
+     "rgb": [
+      174,
+      174,
+      178
+     ],
+     "dE": 20.2
+    },
+    "belly": {
+     "rgb": [
+      203,
+      203,
+      206
+     ],
+     "dE": 25.8
+    }
+   },
+   "tri0": 1722
+  },
+  "whaleshark": {
+   "size": 9,
+   "iouBody": 0.398,
+   "iouFull": 0.444,
+   "dy": -0.079,
+   "width": 0.27,
+   "W": 0.2,
+   "widthRatio": 1.348,
+   "colors": {
+    "back": {
+     "rgb": [
+      91,
+      104,
+      114
+     ],
+     "dE": 30.6
+    },
+    "side": {
+     "rgb": [
+      100,
+      114,
+      124
+     ],
+     "dE": 20.9
+    },
+    "belly": {
+     "rgb": [
+      145,
+      155,
+      161
+     ],
+     "dE": 17.5
+    }
+   },
+   "tri0": 3212
+  },
+  "tsumaguro": {
+   "size": 1.4,
+   "iouBody": 0.628,
+   "iouFull": 0.669,
+   "dy": -0.036,
+   "width": 0.148,
+   "W": 0.15,
+   "widthRatio": 0.99,
+   "colors": {
+    "back": {
+     "rgb": [
+      145,
+      136,
+      120
+     ],
+     "dE": 12.1
+    },
+    "side": {
+     "rgb": [
+      156,
+      148,
+      132
+     ],
+     "dE": 13.7
+    },
+    "belly": {
+     "rgb": [
+      193,
+      189,
+      179
+     ],
+     "dE": 22.5
+    }
+   },
+   "tri0": 3036
+  },
+  "napoleon": {
+   "size": 1.6,
+   "iouBody": 0.623,
+   "iouFull": 0.674,
+   "dy": -0.02,
+   "width": 0.181,
+   "W": 0.18,
+   "widthRatio": 1.003,
+   "colors": {
+    "back": {
+     "rgb": [
+      42,
+      106,
+      115
+     ],
+     "dE": 19.4
+    },
+    "side": {
+     "rgb": [
+      52,
+      125,
+      126
+     ],
+     "dE": 19.2
+    },
+    "belly": {
+     "rgb": [
+      71,
+      141,
+      138
+     ],
+     "dE": 14
+    }
+   },
+   "tri0": 1722
+  },
+  "monngara": {
+   "size": 0.4,
+   "iouBody": 0.538,
+   "iouFull": 0.526,
+   "dy": 0.044,
+   "width": 0.161,
+   "W": 0.16,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      101,
+      86,
+      26
+     ],
+     "dE": 45.4
+    },
+    "side": {
+     "rgb": [
+      28,
+      28,
+      28
+     ],
+     "dE": 43.5
+    },
+    "belly": {
+     "rgb": [
+      78,
+      78,
+      77
+     ],
+     "dE": 41.9
+    }
+   },
+   "tri0": 1650
+  },
+  "katsuo": {
+   "size": 0.7,
+   "iouBody": 0.42,
+   "iouFull": 0.381,
+   "dy": 0.079,
+   "width": 0.2,
+   "W": 0.2,
+   "widthRatio": 1.002,
+   "colors": {
+    "back": {
+     "rgb": [
+      74,
+      90,
+      128
+     ],
+     "dE": 20.9
+    },
+    "side": {
+     "rgb": [
+      132,
+      146,
+      172
+     ],
+     "dE": 11.2
+    },
+    "belly": {
+     "rgb": [
+      162,
+      171,
+      187
+     ],
+     "dE": 10.6
+    }
+   },
+   "tri0": 1626
+  },
+  "kurodai": {
+   "size": 0.4,
+   "iouBody": 0.652,
+   "iouFull": 0.741,
+   "dy": -0.08,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      77,
+      77,
+      77
+     ],
+     "dE": 17.2
+    },
+    "side": {
+     "rgb": [
+      106,
+      106,
+      106
+     ],
+     "dE": 11.2
+    },
+    "belly": {
+     "rgb": [
+      141,
+      141,
+      141
+     ],
+     "dE": 3.5
+    }
+   },
+   "tri0": 1722
+  },
+  "musujikoshoudai": {
+   "size": 0.5,
+   "iouBody": 0.563,
+   "iouFull": 0.678,
+   "dy": -0.08,
+   "width": 0.151,
+   "W": 0.15,
+   "widthRatio": 1.004,
+   "colors": {
+    "back": {
+     "rgb": [
+      169,
+      168,
+      164
+     ],
+     "dE": 13.4
+    },
+    "side": {
+     "rgb": [
+      157,
+      157,
+      154
+     ],
+     "dE": 18.6
+    },
+    "belly": {
+     "rgb": [
+      194,
+      194,
+      189
+     ],
+     "dE": 25.8
+    }
+   },
+   "tri0": 1722
+  }
+ },
+ "phase8": [
+  {
+   "pl": "lagoon",
+   "noShadow": {
+    "calls": 45,
+    "tris": 84949,
+    "ms": 2
+   },
+   "draw": {
+    "creatures": 8,
+    "flora": 58,
+    "terrain": 28,
+    "other": 4,
+    "casters": 13
+   },
+   "cr": {
+    "species": 4,
+    "inst": 55,
+    "tris": 22672,
+    "built": 72,
+    "top": [
+     [
+      "gardeneel",
+      358,
+      46
+     ],
+     [
+      "manjuhitode",
+      650,
+      4
+     ],
+     [
+      "togemomiji",
+      1130,
+      2
+     ],
+     [
+      "kuronamako",
+      448,
+      3
+     ]
+    ]
+   },
+   "tex": 78,
+   "progs": 103
+  },
+  {
+   "pl": "reef",
+   "noShadow": {
+    "calls": 97,
+    "tris": 303021,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 15,
+    "flora": 229,
+    "terrain": 33,
+    "other": 4,
+    "casters": 31
+   },
+   "cr": {
+    "species": 10,
+    "inst": 15,
+    "tris": 11538,
+    "built": 137,
+    "top": [
+     [
+      "onihitode",
+      2910,
+      1
+     ],
+     [
+      "nisekuronamako",
+      448,
+      5
+     ],
+     [
+      "jyuzuberi",
+      650,
+      2
+     ],
+     [
+      "shiranami",
+      1098,
+      1
+     ],
+     [
+      "himeshako",
+      1098,
+      1
+     ],
+     [
+      "akaumi",
+      970,
+      1
+     ]
+    ]
+   },
+   "tex": 142,
+   "progs": 103
+  },
+  {
+   "pl": "rocky",
+   "noShadow": {
+    "calls": 60,
+    "tris": 83588,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 11,
+    "flora": 137,
+    "terrain": 33,
+    "other": 4,
+    "casters": 19
+   },
+   "cr": {
+    "species": 7,
+    "inst": 10,
+    "tris": 5978,
+    "built": 167,
+    "top": [
+     [
+      "yatsudehitode",
+      1040,
+      2
+     ],
+     [
+      "manamako",
+      448,
+      3
+     ],
+     [
+      "mahitode",
+      650,
+      1
+     ],
+     [
+      "komonyadokari",
+      536,
+      1
+     ],
+     [
+      "nudibranch",
+      460,
+      1
+     ],
+     [
+      "amefurashi",
+      460,
+      1
+     ]
+    ]
+   },
+   "tex": 178,
+   "progs": 103
+  },
+  {
+   "pl": "wall",
+   "noShadow": {
+    "calls": 38,
+    "tris": 63858,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 4,
+    "flora": 218,
+    "terrain": 32,
+    "other": 4,
+    "casters": 30
+   },
+   "cr": {
+    "species": 2,
+    "inst": 2,
+    "tris": 1098,
+    "built": 190,
+    "top": [
+     [
+      "aohitode",
+      650,
+      1
+     ],
+     [
+      "janome",
+      448,
+      1
+     ]
+    ]
+   },
+   "tex": 202,
+   "progs": 103
+  },
+  {
+   "pl": "offshore",
+   "noShadow": {
+    "calls": 8,
+    "tris": 3604,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 3,
+    "flora": 9,
+    "terrain": 32,
+    "other": 4,
+    "casters": 10
+   },
+   "cr": {
+    "species": 1,
+    "inst": 1,
+    "tris": 2240,
+    "built": 184,
+    "top": [
+     [
+      "whaleshark",
+      2240,
+      1
+     ]
+    ]
+   },
+   "tex": 196,
+   "progs": 103
+  },
+  {
+   "pl": "kelp",
+   "noShadow": {
+    "calls": 47,
+    "tris": 176230,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 3,
+    "flora": 113,
+    "terrain": 30,
+    "other": 4,
+    "casters": 21
+   },
+   "cr": {
+    "species": 0,
+    "inst": 0,
+    "tris": 0,
+    "built": 164,
+    "top": []
+   },
+   "tex": 180,
+   "progs": 103
+  },
+  {
+   "pl": "ruins",
+   "noShadow": {
+    "calls": 37,
+    "tris": 38676,
+    "ms": 1
+   },
+   "draw": {
+    "creatures": 1,
+    "flora": 54,
+    "terrain": 30,
+    "other": 4,
+    "casters": 12
+   },
+   "cr": {
+    "species": 0,
+    "inst": 0,
+    "tris": 0,
+    "built": 127,
+    "top": []
+   },
+   "tex": 145,
+   "progs": 103
+  },
+  {
+   "pl": "deep",
+   "noShadow": {
+    "calls": 34,
+    "tris": 122368,
+    "ms": 2
+   },
+   "draw": {
+    "creatures": 8,
+    "flora": 51,
+    "terrain": 31,
+    "other": 3,
+    "casters": 12
+   },
+   "cr": {
+    "species": 4,
+    "inst": 27,
+    "tris": 18072,
+    "built": 100,
+    "top": [
+     [
+      "shirouri",
+      768,
+      18
+     ],
+     [
+      "ginzame",
+      2240,
+      1
+     ],
+     [
+      "umiyuri",
+      264,
+      7
+     ],
+     [
+      "tezurumozuru",
+      160,
+      1
+     ]
+    ]
+   },
+   "tex": 119,
+   "progs": 198
+  }
+ ],
+ "texmem": {
+  "n": 110,
+  "MB": 22,
+  "big": [
+   "impostors:map:2048:1024"
+  ]
+ }
+}

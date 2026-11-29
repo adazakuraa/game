@@ -32,3 +32,4 @@
 | `src/ui/transit.ts` | 夜明けの演出 `Dawn`・ボートで向かう演出 `BoatTravel`（海図の上を走る 2D。航路 `ROUTES`/`Route`。描画は `Minimap.buildRouteScene`＋`drawRouteFrame`）。数値は `DAWN`・`TRAVEL`・`PORT` |
 | `src/core/input.ts` / `audio.ts` | 入力、水中の音 |
 | `scripts/` | テクスチャや魚写真の前処理（Python）、`make-artifact.mjs` |
+| `scripts/probe-123-outline.cjs` / `probe-123-judge.cjs` / `photo-ref-123.py`・`docs/ref/` | (123) 写真の魚 30 種の作り直しの合否の道具。outline＝輪郭の重なり・上からの幅・色差（`docs/ref/photo-outline-123.json` が参照）、judge＝撮影の判定と点数が前後で同じか（`--baseline=docs/ref/123-baseline.json`、`--load` で最悪の場面）。設計は `docs/DESIGN-123.md` |
