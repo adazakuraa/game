@@ -899,5 +899,9 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 .k-rep .stars { color: var(--warn); letter-spacing: 1px; }
 .k-rep .st-new { font-style: normal; display: inline-block; animation: stnew 0.6s ease-out; }
 @keyframes stnew { 0% { transform: scale(1); filter: none; } 40% { transform: scale(1.7); filter: drop-shadow(0 0 6px #ffd070); } 100% { transform: scale(1); filter: none; } }
-#kitchen .k-go { position: sticky; bottom: 10px; z-index: 2; width: 100%; min-height: 52px; font-size: 17px; font-weight: 800; margin-top: 4px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
 #cook-pop .cp-sub { white-space: pre-line; }
+
+/* 修正バッチ4 F4-2 (79)：ボート画面（縦）のドックを画面の下へ寄せる（横画面は右の列なので変えない） */
+@media not ((orientation: landscape) and (max-height: 620px)) {
+  #title { padding-bottom: max(6px, var(--safe-b)); }
+}
