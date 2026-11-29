@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## (113) 水中洞窟の出口（`claude/fix4-caveexit`、2026-11-29、**実装済み**）
+- **何か**：(113)「水中洞窟の出口がバグる。出口を、入り口と同様の地形にしておく。」(99) は天井判定の修正（PR #85）。こちらは出口側の見た目の地形。判断は要確認事項 GU。**`heightAt`・当たり判定・セーブ形式は触っていない**（`terrain-dump` 100,003 点で `heightAt`・`surfaceTopAt`・`chartHeightAt` 全点不変）。
+- **原因（撮影で確認）**：洞窟の通路の反対側＝奥の部屋（`CAVE_PATH` の終点 -362,970）で、見た目の帯（`flora.ts` の洞内の床・壁の帯と天井の帯）が終点の点でぶつ切れだった。地形メッシュは洞窟の溝を彫らない（F3-8）ので、終点の先は岩がなく、水のまま抜けて見えていた（天井の当たり判定は効いているので行けない）。セノーテ側の口（入り口）は F3-8 でアーチ・まぐさ・暗さ・流れを入れた所で、洞内から見ても問題なし。
+- **直したこと**：`flora.ts`：帯用の `ribPts`（`pts` ＋終点の先へ 13 点・10.4m）を足し、洞内の帯と天井の帯だけに使った（`pts` 自体＝生き物の居場所・つらら・ガイド線は変更なし）。終点の先は heightAt に沿って岩の壁が立ち上がる。
+- **プローブ**：`scripts/probe-fix4-113.cjs`（奥の端へ押し続けても 1 コマ 2m 以上跳ばない。heightAt 不変は terrain-dump で確認、出口の経路は probe-fix4-f5-cave-exit.cjs）と、撮影 `scripts/shot-cave-exit.cjs`（`docs/screenshots/fix4-113-*`）。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「(113)」。
+
+
 ## 新機能 A-1 (106) 獲物を運ぶ間はどのサメも襲う（`claude/impl-a1-shark`、2026-11-29、**実装済み**）
 - **何か**：設計 `docs/DESIGN-106-109.md` §1 のとおり。判断は要確認事項 GB〜GH（設計どおり）と GR-1〜4（実装で足した）。**地形（`heightAt`）・セーブ形式は触っていない**（`talked` に `carryShark` の印だけ）。
 - **直したこと**：`life/species.ts`：`SpeciesDef.carryAggro`・`CARRY_SHARK`（式の定数・除外 id・プランクトン食・上限 2・段の境界 3.5m）・`applyCarryAggro()`（対象 23 種に自動で付ける）、`SHARKISH` をここへ移して export。`life/creatures.ts`：`carrying`／`setCarrying()`（false→true で `cAggro` を 1 回抽選）・`aggroOf()`・`carryOn()`（stage の種は対象外）・`carryBusy`（同時 2 頭）・攻撃の分岐を `aggroOf` で読む・`bloodIn` 対応・`static`／`crevice` の個体も攻撃中は泳ぐ処理へ・イベントに `carry`。`game/fishing.ts`：`repelTier(def, carrying)`。`game/Game.ts`：`carryAggroOn()`（毎フレームと突いた瞬間）・`carryTip()`（初回の吹き出し）・文言（警告・プランクトン食の体当たり）・`repelInfo`／`repelling` を `aggroOf` で読む。

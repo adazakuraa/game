@@ -1259,6 +1259,14 @@ export class Flora {
           pts.push({ x: ax + (bx - ax) * u, z: az + (bz - az) * u, nx: -(bz - az) / L, nz: (bx - ax) / L, w: aw + (bw - aw) * u });
         }
       }
+      // (113) 通路の終点の先にも帯を延ばして、部屋の奥を岩でふさぐ（これまで帯が終点でぶつ切れで、奥が水のまま抜けて見えた）。
+      // 見た目の帯だけ。heightAt・当たり判定・配置に使う pts は変えない。
+      const ribPts = pts.slice();
+      {
+        const [ax, az] = CAVE_PATH[CAVE_PATH.length - 2], [bx, bz, bw] = CAVE_PATH[CAVE_PATH.length - 1];
+        const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
+        for (let k = 1; k <= 13; k++) ribPts.push({ x: bx + dx * k * 0.8, z: bz + dz * k * 0.8, nx: -dz, nz: dx, w: bw });
+      }
       // F3-8: shade along the passage: bright at the mouth, dark by 3 m inside, a little lighter again deeper in
       const dark = (i: number): number => {
         const m = i * 0.8 - (CAVE_MOUTH.uStart - 0.5);
@@ -1268,8 +1276,8 @@ export class Flora {
       const sheet = (top: boolean) => {
         const base = pos.length / 3;
         let rows = 0;
-        for (let pi = 0; pi < pts.length; pi++) {
-          const p = pts[pi];
+        for (let pi = 0; pi < ribPts.length; pi++) {
+          const p = ribPts[pi];
           const rcp = Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z);
           if (rcp < CAVE_MOUTH.uStart) continue;
           for (let j = 0; j <= J; j++) {
@@ -1299,8 +1307,8 @@ export class Flora {
         const J2 = 16;
         let rows = 0;
         const col2: number[] = [];
-        for (let pi = 0; pi < pts.length; pi++) {
-          const p = pts[pi];
+        for (let pi = 0; pi < ribPts.length; pi++) {
+          const p = ribPts[pi];
           if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r - 1.0) continue;
           for (let j = 0; j <= J2; j++) {
             const sl = -1 + (2 * j) / J2;
