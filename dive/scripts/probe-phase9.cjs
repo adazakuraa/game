@@ -37,7 +37,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.waitForTimeout(1200);
   await ev(() => window.__THREE_GAME_TEST_HOOKS__.setState('lagoon'));
   await page.waitForTimeout(900);
-  await ev(() => { window.__THREE_GAME_TEST_HOOKS__.game.tut.step = -1; });
+  await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.save.tutorial = true; g.tutDive = false; g.chests.build(new Set(g.save.chests ?? [])); });
 
   // 1. shore block: swim south (-z) and diagonally into the beach from several x
   const shore = await ev(() => {
