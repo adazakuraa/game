@@ -1,5 +1,14 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 追加依頼 (123) 写真の魚 30 種の作り直し：P-0 下準備（`claude/modest-hawking-0rx4c1`、2026-11-29、**P-0 実装済み。P-1〜P-6 は未着手**）
+- **何か**：設計 `docs/DESIGN-123.md` の手順 P-0。作り直し（P-1〜）の前後を数字で比べる道具と基準を作った。**生き物の見た目・`heightAt`・セーブ形式は変えていない。**
+- **やったこと**：①`shot-species.cjs` は main では衝突の印が解消済み（`node --check` OK、直す作業なし）②`src/life/photoProfiles.ts` を 1 種 1 行に（内容は同じ。`photo_fish.py` の書き出しも同じ形に）③`docs/ref/photo-outline-123.json`（30 種の輪郭 40 列・aspect・背/体側/腹の平均色。`scripts/photo-ref-123.py` で生成。**写真 webp を消す前に作った参照データ**）④`scripts/probe-123-outline.cjs`（IoU 胴≥0.85・外形≥0.75、上からの幅 W±10%、色差 ΔE≤15。`--report` で測定のみ）、`scripts/probe-123-judge.cjs`（9 か所×30 種の `findTarget`＋点数が基準と完全一致か。`--baseline`、`--load`）。`Game.ts` のテストフックに `evalShot` を 1 つ追加（IC）⑤30 種の前の撮影：一覧画像 `docs/screenshots/123-{S,X,A,B,C}-before.png`（横・上・前）⑥基準 `docs/ref/123-baseline.json`（`judge`＝270 件、`outlineNoPhoto`＝写真を外した版の出発点、`phase8`・`texmem`＝今の描画の量）。
+- **わかったこと**：写真を外すだけでも撮影の判定は **270 件すべて完全一致**（設計 §5.1 のとおり）。一方、輪郭は写真を外しただけでは 30 種とも IoU の条件（胴 0.85）に届かない（胴 0〜0.78）ので、P-1〜P-5 の作り込みが要る。単一 HTML は今 3,608KB、写真を外すと 2,746KB。ラベルは設計の HA〜HK が要確認事項では HQ〜IA（P-0 の判断は IB〜IG）。
+- **使い方（P-1〜P-5）**：`npm run artifact` → `node scripts/probe-123-outline.cjs <id…>`（作り直した種が合格するまで）→ `node scripts/probe-123-judge.cjs --baseline=docs/ref/123-baseline.json`（全 30 種、`FAIL` が 0）→ `shot-species.cjs <id:reef …> --tag=after`。写真の種は **`reef` で全部出る**（8 場所を探すより早い）。撮影・プローブの重い処理は 1 回 1〜10 分かかる（SwiftShader）。
+- **次の一手**：P-1（サメ・軟骨魚 5 種）と P-2（`fishParts.ts` ＋特別な形 3 種）を並行してよい。各手順で写真の資産（webp・`photoProfiles.ts` の行・`photo_fish_picks.json` の塊・`CREDITS.md` の行）はその手順で作り直した種の分だけ消す。写真の仕組み（`photoFish.ts`・`buildPhotoFish` など）は P-6 で消す（HY）。
+- **注意**：`123-baseline.json` の `judge` は今の main（写真の板）の値。`hR`・L0 距離は作り直しで変わる（記録だけで判定ではない）。
+
+
 ## 追加依頼 (124)(125) 掲示板の説明と依頼の現場の吹き出し（`muse/fix-questboard`、2026-11-29、**実装済み**）
 - **何か**：(124)「掲示板の説明多い。黄色い円が出る、くらいでいい」。 (125)「実際に黄色い円の中に入ったら、画面がちょっと止まって依頼者からメッセージが吹き出しで来てほしい。クリア時もお礼のメッセージが吹き出しで」。判断は要確認事項 HP〜HP-4。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **(124)**：`game/talks.ts` の `boardLines` を 3 段→2 段に。第 3 段「受けた依頼の場所は、潜ったときマップに金色の円で出る。」を落とし、第 2 段を「やってみたい依頼を受けてごらん。受けた依頼の場所には、黄色い円が出るよ。」にした（円の呼び方はユーザーの言葉に合わせて「黄色い円」）。話者（女将さん）・指す先・`boardSeen` フック・解放条件は従来どおり。掲示板パネル内の案内文は台本ではないので残した。
