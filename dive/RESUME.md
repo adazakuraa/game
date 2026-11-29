@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-5（`claude/fix3-f5`、2026-11-29、**実装済み**）
+- **何か**：(68)(69)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-5、判断は要確認事項 EG・EV。**地形・セーブ形式は触っていない**。
+- **(69)** `ui/talk.ts` に `TALK = { miniSec: 4.5, miniSecNext: 4 }`、小型吹き出しの `.tk-mini-skip`（`pointerup`＋click で `hideMini`）。`#help` に ✕（`#help-x`）とタップで閉じる・5 秒・画面の上 22%。`#toast` はタップで消える（`.show` のときだけ `pointer-events: auto`）。
+- **(68)** `ui/transit.ts` の `ASCENT`。`Game.ts` の `beginAscent` / `updateAscent` / `finishAscent`（`this.ascent`）。入り口は浮上ボタン・`abort`・`consume('surface')`・ウニ漁の `missions.onEnd`。`tick` は `ascent` 中は `updateDiver`・`updateHud` を呼ばない（エア・時間が進まない）。`#ascent-tap`（タップで飛ばす）・`#ascent-sky`（空と船尾の SVG）・`#fade.white`。`core/audio.ts` の `ascent(ads)`。結果画面は `#result` のフェード（`--res-in`）。
+- **プローブ**：新規 `scripts/probe-fix3-f5.cjs`（21 項目、全通過）。回帰：`probe-fix2-f7`・`probe-fix3-f2`・`probe-fix3-f4`（結果は PR の報告を参照）。
+- **注意**：テストフック `finishUrchin` は演出なしで終える（従来どおり）。夜の浮上のあと `startDive` は夜で断られるので、プローブでは `save.clock` を戻す。
+- **次の一手**：F3-6（ボートで向かう演出の作り直し）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-5」。
+
 ## 修正バッチ3 F3-4（`claude/fix3-f4`、2026-11-29、**実装済み**）
 - **何か**：(70)(71)(74)(75)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-4、判断は要確認事項 EH・EK・EU。**地形・セーブ形式は触っていない**。
 - **(70)** `Game.ts` の `VIEW`・`viewFov(aspect)`（`resize` から）。390×844 で 85.1°（横 46.0°）、360×800 は 86° で頭打ち、768×1024 は 74°、横画面 64°。撮影の閾値は据え置き（同じ距離の fill は約 0.82 倍）。
