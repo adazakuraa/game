@@ -9,7 +9,11 @@ const WHALE_SPOT = whaleWorld(0, 0);
  * Photo spots (Phase 3): famous views of the island. Shooting one from inside its circle, with the
  * viewfinder on its focus, pays once (the first time only) when the diver surfaces, like a creature photo.
  * Places, sizes and pay are tuning values (PHASE3-DESIGN §5.2).
+ * F4-103：円の中心はどれもエントリーポイントから `SPOT_MIN_FROM_ENTRY` (m) 以上離す（潜った直後に撮れてしまわないように）。
  */
+/** F4-103：写真スポットの円の中心・光景の中心が、エントリーポイントから最低これだけ離れていること (m) */
+export const SPOT_MIN_FROM_ENTRY = 40;
+
 export const SPOT = {
   /** 【スポットの円】radius (m) drawn on the map; the shot must be taken inside it */
   r: 20,
@@ -45,15 +49,15 @@ export type SpotDef = {
 };
 
 export const SPOTS: SpotDef[] = [
-  { id: 'lagoon', name: 'ラグーンの白い砂紋', point: 'lagoon', x: -14, z: 52, h: 0.3, pay: 300, desc: '波がつくった砂の模様が、光の網目と重なる', when: { day: true, weather: ['sunny'] } },
-  { id: 'reef', name: 'サンゴの根', point: 'reef', x: -30, z: 215, h: 1.5, pay: 400, desc: '色とりどりのサンゴが積み重なった大きな根' },
+  { id: 'lagoon', name: 'ラグーンの白い砂紋', point: 'lagoon', x: -14, z: 95, h: 0.3, pay: 300, desc: '波がつくった砂の模様が、光の網目と重なる', when: { day: true, weather: ['sunny'] } },
+  { id: 'reef', name: 'サンゴの根', point: 'reef', x: 15, z: 250, h: 1.5, pay: 400, desc: '色とりどりのサンゴが積み重なった大きな根' },
   { id: 'arch', name: '岩のアーチ', point: 'rocky', x: ARCH.x, z: ARCH.z, h: 3, pay: 500, desc: '岩礁にぽっかり開いた天然のアーチ' },
   { id: 'wreck', name: '沈没船', point: 'dropoff', x: WRECK.x, z: WRECK.z, h: 2, pay: 600, desc: '傾いたまま眠る古い船。魚たちの住みかになっている' },
   { id: 'kelp', name: 'ケルプの森の光', point: 'kelp', x: KELP.x, z: KELP.z, h: 6, pay: 800, desc: '水面まで伸びる海藻のすき間から、光が差しこむ', when: { day: true, weather: ['sunny', 'cloudy'] } },
   { id: 'ruins', name: '海底遺跡の石段', point: 'ruins', x: RUINS.x, z: RUINS.z + 40, fx: RUINS.x, fz: RUINS.z + 20, y: -15, pay: 800, desc: 'ピラミッドの正面に伸びる、苔むした大階段' },
   { id: 'cold', name: '流氷の天井', point: 'cold', x: -320, z: 170, y: -1, pay: 700, desc: '水面を覆う流氷の裏側に、割れ目から光が差しこむ' },
   { id: 'bluehole', name: 'ブルーホールの縁', point: 'bluehole', x: BLUEHOLE.x, z: BLUEHOLE.z, y: -24, r: 40, pay: 900, desc: '浅瀬に開いた底なしの青い穴を、縁からのぞきこむ' },
-  { id: 'cenote', name: 'セノーテの光のカーテン', point: 'cave', x: CENOTE.x, z: CENOTE.z, y: -12, pay: 1000, desc: '天井の穴から、光がカーテンのように降りてくる', when: { day: true, weather: ['sunny'] } },
+  { id: 'cenote', name: 'セノーテの光のカーテン', point: 'cave', x: -304, z: 884, fx: CENOTE.x, fz: CENOTE.z, y: -12, pay: 1000, desc: '洞窟の奥から振り返ると、天井の穴から光がカーテンのように降りている', when: { day: true, weather: ['sunny'] } },
   { id: 'mangrove', name: 'マングローブの根の迷路', point: 'estuary', x: 262, z: -192, y: -1, pay: 600, desc: '水に浸かった根が編み目のように重なり、そのすき間を小魚がすり抜けていく' },
   { id: 'waterfall', name: '滝つぼの光の泡', point: 'river', x: 222, z: -615, y: -3, pay: 800, desc: '滝の泡が光を散らして、水の中に白いカーテンがゆれている', when: { weather: ['sunny', 'cloudy'] } },
   // 修正バッチ2 F9 (30)：鯨骨生物群集（いつ行ってもある場所なので光景にはしない）

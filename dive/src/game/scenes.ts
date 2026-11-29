@@ -7,8 +7,8 @@ import { SCENES, type SceneId } from './story';
 export const SCENE_AT: Partial<Record<SceneId, { x: number; z: number; r: number }>> = {
   // a pod resting in the blue beyond the drop-off, about 15 m down
   whalesleep: { x: 14, z: 590, r: 30 },
-  // the reef flat: coral heads release their bundles together
-  spawning: { x: -30, z: 225, r: 55 },
+  // the reef flat (F4-103: moved west so the entry point is outside the circle): coral heads release their bundles together
+  spawning: { x: -100, z: 240, r: 55 },
   // Phase 9: a driftwood pile deep in the estuary channel (night) and a riffle of the river (day)
   akameeyes: { x: 318, z: -240, r: 25 },
   ayurun: { x: 258, z: -420, r: 25 },
@@ -113,9 +113,9 @@ export class Scenes {
       const fixed = SCENE_AT[id];
       const c = fixed ? new THREE.Vector3(fixed.x, 0, fixed.z) : new THREE.Vector3(entry.x, 0, entry.z + 40);
       if (!fixed) {
-        // 30-55 m away in a random direction, over water deep enough for the animals
+        // F4-103: 40-65 m away (was 30-55) in a random direction, over water deep enough for the animals
         for (let k = 0; k < 30; k++) {
-          const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 25;
+          const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 25;
           const x = entry.x + Math.cos(a) * d, z = entry.z + Math.sin(a) * d;
           if (heightAt(x, z) < (id === 'dolphins' || id === 'noctiluca' ? -4 : -12)) { c.set(x, 0, z); break; }
         }

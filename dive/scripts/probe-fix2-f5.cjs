@@ -66,15 +66,14 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('A5 終わると talked に shopOpen（一度きり）', (await saved(page)).talked.includes('shopOpen'));
   await page.close();
 
-  // ============ B. shopOpen（お金が足りない）
+  // ============ B. shopOpen（お金が足りない）（F4-1 (84)：3 段で終わる）
   page = await boot({ ...base, found: found(10), money: 100 });
   await waitOpen(page);
   await press(page, '#open-shop');
   await waitText(page, '新しい道具が入荷'); await tap(page); await waitText(page, 'エアタンクを強化'); await tap(page);
-  await waitText(page, 'お金が貯まったら来よう');
+  await closed(page);
   const poor = await saved(page);
-  check('B1 お金が足りないと「お金が貯まったら来よう」で終わる（買わせない）', !poor.owned.includes('fins'));
-  await tap(page); await closed(page);
+  check('B1 F4-1 (84)：お金が足りなくても 3 段で終わる（「お金が貯まったら」は出ない・買わせない）', !poor.owned.includes('fins'));
   check('B2 台本は終わり、記録される', (await saved(page)).talked.includes('shopOpen'));
   await page.close();
 
@@ -135,20 +134,17 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('F5 記録される', (await saved(page)).talked.includes('kitchen'));
   await page.close();
 
-  // ============ G. bait（評判 Lv2）→ 潜水中の item:bait
+  // ============ G. bait（評判 Lv2）（F4-1 (85)：説明は買う画面の 1 段だけ・潜水中の item:bait は出さない）
   page = await boot({ ...base, found: found(2), owned: ['spear'], story: 1, rep: 200, orders: [], money: 1000, talked: [...base.talked, 'kitchen'] });
   await waitOpen(page);
   check('G1 bait：しおさい亭を指す', await ringOn(page, '#open-kitchen'), await text(page));
   await press(page, '#open-kitchen');
   await waitText(page, '買い物');
   await press(page, '[data-ktab="shop"]');
-  await waitText(page, '好きな餌');
-  check('G2 餌の購入ボタンを指す', await ringOn(page, '#k-bait [data-bait]:not([disabled])'));
-  await press(page, '#k-bait [data-bait]:not([disabled])');
-  await waitText(page, '次に潜ったとき');
-  const gv = await saved(page);
-  check('G3 餌を実際に買う', Object.values(gv.bait || {}).some((x) => x > 0), JSON.stringify(gv.bait));
+  await waitText(page, '餌の種類に応じた魚が寄ってくるよ');
+  check('G2 F4-1 (85)：3 段目は餌の並び（#k-bait）を指して「餌の種類に応じた魚が寄ってくるよ。」', await ringOn(page, '#k-bait'), await text(page));
   await tap(page); await closed(page);
+  check('G3 台本は 3 段で終わり、記録される（買わせない）', (await saved(page)).talked.includes('bait'));
   await page.close();
 
   // ============ H. item:<id> 潜水中の小型吹き出し（暗くしない・ボタンを指す・一度きり）
@@ -170,10 +166,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await dive(page);
   check('H5 spear が済みなら次の道具（ライト）を指す', /ライトボタン/.test(await miniText(page)), await miniText(page));
   await page.close();
-  // bait
+  // bait（F4-1 (85)：餌を持って潜っても小型吹き出しは出ない）
   page = await boot({ ...base, found: found(2), owned: ['spear', 'torch'], story: 1, rep: 200, bait: { krill: 3 }, talked: [...base.talked, 'kitchen', 'shopOpen', 'tankUp', 'bait', 'item:spear', 'item:torch'] });
-  await dive(page);
-  check('H6 bait：餌ボタンを指す', /餌のボタン/.test(await miniText(page)) && await page.evaluate(() => { const r = document.getElementById('talk-mini-ring').getBoundingClientRect(), t = document.getElementById('btn-bait').getBoundingClientRect(); return Math.abs(r.left - t.left) < 12; }), await miniText(page));
+  await page.click('#points .pt');
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 30000 });
+  await page.waitForTimeout(3000);
+  check('H6 F4-1 (85)：餌を持って潜っても小型吹き出し（item:bait）は出ない', !(await miniOpen(page)));
   await page.close();
 
   // ============ I. 既存プレイヤー（移行）：もう使っている機能の台本は出ない

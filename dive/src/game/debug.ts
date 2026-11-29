@@ -6,7 +6,7 @@
  * 誤操作防止は既存の流儀：ボタン内 2 タップ確認（1 回目で文言が変わり、3.5 秒以内にもう一度押すと実行）。
  * UI は index.html の DEBUG-PANEL ブロック、見た目は styles.css の DEBUG-PANEL ブロック。
  */
-import type { Save } from './Game';
+import { freshSave, type Save } from './Game';
 import { CHAPTERS } from './story';
 import { FISHING, STORY, repLevel } from './fishing';
 import { AIR_TANK, SHOP } from './photoScore';
@@ -160,7 +160,8 @@ export function installDebugPanel(host: Host): void {
       const ui = host.save.ui;
       try {
         localStorage.removeItem(DEBUG_SAVE_KEY);
-        if (ui) localStorage.setItem(DEBUG_SAVE_KEY, JSON.stringify({ found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['lagoon'], visited: ['lagoon'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, ui }));
+        // F4-1 (77)：初期値は新しいゲーム（freshSave）とそろえる（discovered/visited は lagoon・reef）
+        if (ui) localStorage.setItem(DEBUG_SAVE_KEY, JSON.stringify({ ...freshSave(), ui }));
       } catch { /* storage unavailable */ }
       window.location.reload();
     });
