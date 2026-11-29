@@ -2,6 +2,7 @@ import { BLUEHOLE, RUINS, type ZoneId } from '../world/layout';
 import type { FishShape, RayShape } from './models';
 import { MAM_LOOK, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
+import { EEL_SPEC } from './eels';
 import type { WeatherId } from '../game/weather';
 import type { APPROACH } from './creatures';
 
@@ -560,6 +561,16 @@ function applySharkBodies() {
   }
 }
 applySharkBodies();
+
+/** M-3 (109)：ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。写真テクスチャの種は creatures.ts が先に写真を選ぶので影響しない */
+function applyEelBodies() {
+  for (const d of SPECIES) {
+    const sp = EEL_SPEC[d.id];
+    if (!sp || !d.fish || d.kind !== 'fish') continue;
+    d.fish = { ...d.fish, eel: sp };
+  }
+}
+applyEelBodies();
 
 /** サメか（異尾 または 名前が「〜ザメ／サメ〜／〜ブカ」）。銛漁の食材判定（fishing.ts）と運搬中の攻撃（A-1）が共有する */
 export const SHARKISH = (def: SpeciesDef) => def.fish?.tail === 'hetero' || /ザメ|^サメ|サメ$|ブカ$/.test(def.name);
