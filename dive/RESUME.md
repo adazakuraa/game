@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 F4-105（`claude/fix4-ground`、2026-11-29、**実装済み**）
+- **何か**：(105) ナマコ・ウニが岩や地面にめり込む。判断は要確認事項 FX-1〜3。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **原因**：Playwright で計測して確認。足元の高さ `surfaceFootAt` が足の下 5 点の**最小値**で、斜面・岩の縁では中心と高い側が表面の下に沈んでいた（変更前：ウニ・ナマコの約 9 割が 0.1〜0.5m 埋没、最大 1.4m）。モデルの原点はほぼ底面（ウニ -0.03s、ナマコ +0.02s）で、ずれはなかった。遠方の這うナマコは、最初に動かされるまで配置時の高さ（地形のみ）のままだった。
+- **直したこと**：`world/surface.ts` に `surfaceRestAt`（中心＋輪＋向きの線の surfaceAt の最大値）。`life/creatures.ts` の `restY`（`inv` は最大値）・`crawlY`（体の向き q の前方で、向き 0.15rad か 10cm で置き直し）・配置時（spawn／relocate）にも這う底生を `restY` で置く。`game/missions.ts` のウニ漁の依頼用ウニも `surfaceRestAt`＋0.03。範囲：図鑑のウニ・ナマコ全種、ヒトデ・貝などの `inv`、這う底生。
+- **プローブ**：新規 `scripts/probe-fix4-f105.cjs`（14 項目：5 エリアで沈み・浮きなし、依頼用ウニ）。回帰：`probe-fix2-f11` 15/15、`probe-fix3-f7` 19/19、`probe-fix2-f7`（PR の報告）。
+- **注意**：遠方（約 40m 超）の這うナマコは、近づくまで動かされないので、probe は 40m 以内で見る。撮影の前後比較は `docs/screenshots/fix4-105-before/after-manamako.png`（修正前は地面の下で見えない）。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-105」。
+
 ## 修正バッチ4 F4-4（`claude/fix4-f4`、2026-11-29、**実装済み**）
 - **何か**：(78)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-4、判断は要確認事項 EX。**地形・セーブ形式は触っていない**。
 - **直したこと**：`Game.ts` の `beginDive`：運の光景の抽選は `save.scenes.whalesleep` があるときだけ（章の光景は従来どおり。写真スポット・宝箱の手記は対象外。旧セーブで撮った光景は消さない）。`story.ts` に `Chapter.afterPraise`（第 5 章のみ）、`talks.ts` の `praiseLines` が褒め言葉の後・「受け取る」の前に足す。`albumLines` の 1 段目を「マッコウクジラの写真は実績に残っているよ。見てみよう。」に。テストフック `divePoint(id)` を追加。
