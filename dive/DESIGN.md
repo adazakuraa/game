@@ -102,3 +102,8 @@ DPR ≤ 1.5 かつ画素数 90 万以下、ポストプロセスなし（ビネ�
 - **原則**：説明は必要になった瞬間に、その場の人の口から。機能は使える瞬間に開き、そのときに説明する。画面は情報の取捨選択。
 - **問題・直したこと**：README の同名の項と `docs/FIX-BATCH-3-DESIGN.md` の F3-3。判断は要確認事項 ET（主ボタンの文言は「潜りに行く」、評判は 6 段、`shopOn` の旧セーブの扱い）。
 - **構成**：`#k-close`（下の sticky の主ボタン）、`#k-rep`（見出しの評判）、`NIGHT_OKAMI`・`repHowLines`・`shopOpenLines`（talks.ts）、`updateShopOn`・`afterServe`（Game.ts）、`unlockNames`（kitchen.ts）。
+
+### 修正バッチ3 F3-4：視野・ミニマップ・全画面
+
+- **問題・直したこと**：README の同名の項と `docs/FIX-BATCH-3-DESIGN.md` の F3-4。縦画面 fov は `viewFov(aspect)`（`VIEW`）、ミニマップは `MINIMAP`、左上は `#hud-tl`（縦は column・横は row）、全画面は `Game.bindFullscreen`。
+- **判断**：要確認事項 EH・EK・EU。アーティファクトの iframe で全画面が使えるかは実機で要確認。

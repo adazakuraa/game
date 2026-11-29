@@ -97,6 +97,10 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const LOAN_SPEAR = { ...FISHING.tools.hand, name: '漁協のヤス' };
 
 /** 修正バッチ2 F2 (31): スティックの前後が縦にも進み始める視線の傾き（ラジアン） */
+/** F3-4 (70)：視野。縦画面は横の視野 hTarget を目標に縦の fov を決め [portraitMin, portraitMax] で止める。横画面は据え置き */
+const VIEW = { hTarget: (46 * Math.PI) / 180, portraitMin: 74, portraitMax: 86, landscape: 64 };
+export const viewFov = (aspect: number): number =>
+  aspect >= 1 ? VIEW.landscape : clamp((2 * Math.atan(Math.tan(VIEW.hTarget / 2) / aspect) * 180) / Math.PI, VIEW.portraitMin, VIEW.portraitMax);
 const STICK = { vertFrom: (50 * Math.PI) / 180, vertFull: (70 * Math.PI) / 180 };
 
 export class Game {
@@ -971,10 +975,41 @@ export class Game {
     this.renderer.setPixelRatio(this.targetDpr());
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 74 : 64;
+    this.camera.fov = viewFov(w / h);
     this.camera.updateProjectionMatrix();
     // creature LOD (§1.1): on-screen size in px at the device's top resolution (the adaptive steps do not move it)
     this.creatures.lodFocal = (h * this.dprRange().max) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
+  }
+
+  /** F3-4 (74)：全画面の切り替え。使えない環境（fullscreenEnabled が false の iPhone Safari・allow なしの iframe）では出さない */
+  private bindFullscreen(): void {
+    const d = document as Document & { webkitFullscreenEnabled?: boolean; webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+    const root = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+    const ok = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled) && !!(root.requestFullscreen || root.webkitRequestFullscreen);
+    if (!ok) return; // ボタンは hidden のまま
+    const isOn = (): boolean => !!(d.fullscreenElement || d.webkitFullscreenElement);
+    const sync = (): void => {
+      const on = isOn();
+      document.body.classList.toggle('fs-on', on);
+      $('fs-home').setAttribute('aria-label', on ? '全画面をやめる' : '全画面にする');
+      $('pause-fs').textContent = on ? '全画面をやめる' : '全画面にする';
+    };
+    const toggle = (): void => {
+      try {
+        if (isOn()) {
+          if (d.exitFullscreen) void d.exitFullscreen().catch(() => {});
+          else d.webkitExitFullscreen?.();
+        } else if (root.requestFullscreen) void root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+        else root.webkitRequestFullscreen?.();
+      } catch { /* ブラウザが拒んだら何もしない */ }
+    };
+    $('fs-home').classList.remove('hidden');
+    $('pause-fs').classList.remove('hidden');
+    $('fs-home').addEventListener('click', toggle);
+    $('pause-fs').addEventListener('click', toggle);
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    sync();
   }
 
   // ------------------------------------------------------------------ UI
@@ -1056,6 +1091,7 @@ export class Game {
       if (fromPause) $('pause').classList.add('hidden');
       $('settings').classList.remove('hidden');
     };
+    this.bindFullscreen();
     $('open-settings').addEventListener('click', () => open(false));
     $('pause-settings').addEventListener('click', () => open(true));
     $('set-close').addEventListener('click', () => {
