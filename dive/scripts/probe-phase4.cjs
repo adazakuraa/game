@@ -245,7 +245,7 @@ function check(name, ok, detail = '') {
     g.save.okami = { lore: 5, ev: 'morning' };
     g.kitchen.open();
     const line = document.getElementById('k-okami').textContent;
-    const status = document.getElementById('k-status').textContent;
+    const status = document.getElementById('k-rep').textContent;
     const shelf = document.getElementById('k-bait').textContent;
     const moneyBefore = g.save.money;
     const krillBefore = g.save.bait?.krill ?? 0;
@@ -254,7 +254,7 @@ function check(name, ok, detail = '') {
   });
   console.log('diner:', JSON.stringify(diner));
   check('朝の女将さんの一言が天候', diner.line.includes('おはよう。今日は'), diner.line.slice(0, 40));
-  check('食堂の状態行に天気', diner.status.includes('天気'), diner.status.slice(0, 60));
+  check('F3-3 (76)：食堂の見出しに評判だけ（天気は出さない）', diner.status.includes('評判') && !diner.status.includes('天気'), diner.status.slice(0, 60));
   check('餌の棚に3種並ぶ', diner.shelf.includes('オキアミ') && diner.shelf.includes('切り身') && diner.shelf.includes('海藻だんご'), '');
   check('餌を買うと3回分増えて代金が引かれる', diner.krill === diner.krillBefore + 3 && diner.moneyAfter === diner.moneyBefore - 300, `krill=${diner.krillBefore}->${diner.krill} money ${diner.moneyBefore}->${diner.moneyAfter}`);
 

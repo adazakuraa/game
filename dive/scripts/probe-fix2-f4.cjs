@@ -72,12 +72,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await tap(page);
   // 操作させる：しおさい亭へ帰る
   await page.waitForTimeout(300);
-  const ring = await page.evaluate(() => { const r = document.querySelector('#talk .tk-ring'); const t = document.querySelector('#daytime .dt-inn'); const a = r.getBoundingClientRect(), b = t.getBoundingClientRect(); return { shown: getComputedStyle(r).display !== 'none', around: a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom, acting: document.getElementById('talk').classList.contains('acting'), clip: document.querySelector('#talk .tk-dim').style.clipPath.slice(0, 20), cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; });
-  check('A7 「しおさい亭へ帰る」を指す輪が付き、そこだけ暗幕に穴が開く', ring.shown && ring.around && ring.acting && ring.clip.startsWith('polygon(evenodd'), JSON.stringify(ring));
+  const ring = await page.evaluate(() => { const r = document.querySelector('#talk .tk-ring'); const t = document.querySelector('#open-kitchen'); const a = r.getBoundingClientRect(), b = t.getBoundingClientRect(); return { shown: getComputedStyle(r).display !== 'none', around: a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom, acting: document.getElementById('talk').classList.contains('acting'), clip: document.querySelector('#talk .tk-dim').style.clipPath.slice(0, 20), cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; });
+  check('A7 ドックの「しおさい亭」を指す輪が付き、そこだけ暗幕に穴が開く', ring.shown && ring.around && ring.acting && ring.clip.startsWith('polygon(evenodd'), JSON.stringify(ring));
   await page.screenshot({ path: path.join(SHOT, 'f4-point-inn.png') });
   await page.mouse.click(195, 330); await page.waitForTimeout(300);
   const stillClosed = await page.evaluate(() => document.getElementById('kitchen').classList.contains('hidden'));
-  check('A8 指した所以外をタップしても進まない・しおさい亭は開かない', stillClosed && (await text(page)).startsWith('ここを押して'), await text(page));
+  check('A8 指した所以外をタップしても進まない・しおさい亭は開かない', stillClosed && (await text(page)).startsWith('下の「しおさい亭」を押して'), await text(page));
   await page.mouse.click(ring.cx, ring.cy); await page.waitForTimeout(600);
   const kOpen = await page.evaluate(() => !document.getElementById('kitchen').classList.contains('hidden'));
   check('A9 指した要素を押すとしおさい亭が開き、女将さんの吹き出しに進む', kOpen && (await who(page)) === '女将のハルさん' && (await text(page)).includes('おかえり'), `${await who(page)} ${await text(page)}`);

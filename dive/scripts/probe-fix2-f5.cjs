@@ -47,21 +47,22 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // 指した所を押す（暗幕の穴から）
   const press = async (page, sel) => { await page.waitForTimeout(350); await page.click(sel); await page.waitForTimeout(250); };
 
-  // ============ A. shopOpen（お金あり）
+  // ============ A. shopOpen（お金あり）（F3-3 (63) で作り直し）
   let page = await boot({ ...base, found: found(10), money: 2000 });
   await waitOpen(page);
-  check('A1 shopOpen：編集長が「新しい道具が入った」と言い、ショップのボタンを指す', /新しい道具/.test(await text(page)) && await ringOn(page, '#open-shop'), await text(page));
+  check('A1 shopOpen：編集長が「ショップが開いた」と言い、ショップのボタンを指す', /ショップが開いた/.test(await text(page)) && await ringOn(page, '#open-shop'), await text(page));
   await page.mouse.click(195, 330); await page.waitForTimeout(300);
   check('A2 指した所以外を押してもショップは開かない', await page.evaluate(() => document.getElementById('shop').classList.contains('hidden')));
   await press(page, '#open-shop');
-  await waitText(page, 'ロングフィン');
+  await waitText(page, '新しい道具が入荷');
   check('A3 ショップが開き、ロングフィンの購入ボタンを指す（暗幕はショップの上）', await ringOn(page, '[data-buy="fins"]') && !(await page.evaluate(() => document.getElementById('shop').classList.contains('hidden'))));
   await page.screenshot({ path: path.join(SHOT, 'f5-shop.png') });
+  await tap(page); await waitText(page, 'エアタンクを強化');
+  await tap(page); await waitText(page, 'ロングフィン（');
   await press(page, '[data-buy="fins"]');
-  await waitText(page, '装備は図鑑を埋めると');
+  await closed(page);
   const sv = await saved(page);
-  check('A4 購入が実際に行われ、最後に「図鑑を埋めると入荷」', sv.owned.includes('fins') && sv.money === 500, `owned=${sv.owned} money=${sv.money}`);
-  await tap(page); await closed(page);
+  check('A4 購入が実際に行われる', sv.owned.includes('fins') && sv.money === 500, `owned=${sv.owned} money=${sv.money}`);
   check('A5 終わると talked に shopOpen（一度きり）', (await saved(page)).talked.includes('shopOpen'));
   await page.close();
 
@@ -69,16 +70,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   page = await boot({ ...base, found: found(10), money: 100 });
   await waitOpen(page);
   await press(page, '#open-shop');
-  await waitText(page, 'お金が貯まったら買おう');
+  await waitText(page, '新しい道具が入荷'); await tap(page); await waitText(page, 'エアタンクを強化'); await tap(page);
+  await waitText(page, 'お金が貯まったら来よう');
   const poor = await saved(page);
-  check('B1 お金が足りないと「お金が貯まったら買おう」で終わる（買わせない）', !poor.owned.includes('fins'));
-  await tap(page); await waitText(page, '装備は図鑑');
+  check('B1 お金が足りないと「お金が貯まったら来よう」で終わる（買わせない）', !poor.owned.includes('fins'));
   await tap(page); await closed(page);
   check('B2 台本は終わり、記録される', (await saved(page)).talked.includes('shopOpen'));
   await page.close();
 
   // ============ C. tankUp
-  page = await boot({ ...base, found: found(5), money: 2500, talked: [...base.talked, 'shopOpen'] });
+  page = await boot({ ...base, found: found(5), money: 2500, talked: [...base.talked, 'shopOpen'], shopOn: true });
   await waitOpen(page);
   await press(page, '#open-shop');
   await waitText(page, 'タンクを強化');

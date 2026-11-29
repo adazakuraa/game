@@ -1,9 +1,9 @@
 import { SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../life/species';
 import { BAIT, type BaitId } from './bait';
-import { WEATHER, weatherOf, weatherMorning } from './weather';
+import { weatherMorning } from './weather';
 import { runFuguExam } from './kitchenGames';
 import { CAT_NAME, DISH, FISHING, FUGU_EXAM, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
-import { yen } from './photoScore';
+import { SHOP, yen } from './photoScore';
 import { MISSION } from './missions';
 
 /** 修正バッチ2 (33): the morning of this day (or later) is when the landlady introduces the notice board */
@@ -68,6 +68,11 @@ export type Morning = { day: number; line: string; left: number; v: number; boar
 /** F7 (29)：餌が買えるようになる評判レベル */
 export const BAIT_LEVEL = 2;
 
+/** (73)：その評判レベルで新しく開く物の名前（餌・ふぐ試験・ショップの入荷） */
+export function unlockNames(lv: number): string[] {
+  return [...(BAIT_LEVEL === lv ? ['餌'] : []), ...(FUGU_EXAM.level === lv ? ['ふぐ調理師試験'] : []), ...SHOP.filter((g) => g.rep === lv).map((g) => g.name)];
+}
+
 type Host = {
   save: LandSave;
   write: () => void;
@@ -83,6 +88,8 @@ type Host = {
   /** F7 (10)：朝になった（寝た）。夜明けの演出のあと、しおさい亭を閉じてボート画面へ戻る */
   dawn: (r: Morning) => void;
   hasTorch: () => boolean;
+  /** (73)：注文を出した直後（初回は女将さんが評判の仕組みを説明する） */
+  served?: () => void;
   progress: () => Progress;
 };
 
@@ -99,6 +106,8 @@ export class Kitchen {
 
   /** 開いているタブ（店を開くたびに「注文」から） */
   private tab: 'orders' | 'work' | 'shop' = 'orders';
+  /** 直前に表示した評判 Lv（上がったとき星を光らせる。保存しない） */
+  private lvShown = 0;
   /** 今日の店の仕事のタブをもう見たか（タブの NEW バッジ用。保存しない） */
   private seenWorkDay = -1;
 
@@ -218,9 +227,18 @@ export class Kitchen {
     if (inn) this.tab = 'shop';
     else if (this.tab === 'shop' && this.level < BAIT_LEVEL) this.tab = 'orders';
     $('k-okami').innerHTML = `<b>女将のハルさん</b><span class="k-say">${this.line}</span>`;
-    const wToday = WEATHER[weatherOf(s.day ?? 1)];
-    $('k-status').innerHTML = inn ? `<span>${s.day}日目・<b>${timeLabel(s.clock ?? 0)}</b></span><span>天気 ${wToday.icon} <b>${wToday.name}</b></span><span>所持金 <b>${yen(s.money ?? 0)}</b></span>` : `<span>評判 <span class="stars">${stars}</span> Lv<b>${lv}</b></span><span>${s.day}日目・<b>${timeLabel(s.clock ?? 0)}</b></span><span>天気 ${wToday.icon} <b>${wToday.name}</b></span><span>所持金 <b>${yen(s.money ?? 0)}</b></span>` +
-      (next !== undefined ? `<span>次のLvまで評判 <b>${next - rep}</b></span><div class="k-bar"><i style="width:${((rep - prev) / (next - prev)) * 100}%"></i></div>` : '<span>評判 最高！</span>');
+    // (76)：状態の表示は評判レベルだけ。見出し「しおさい亭」の右（手銛を持つ前は評判がまだないので何も出さない）
+    const repEl = $('k-rep');
+    if (inn) { repEl.innerHTML = ''; repEl.classList.add('hidden'); this.lvShown = 0; }
+    else {
+      repEl.classList.remove('hidden');
+      const gained = this.lvShown > 0 && lv > this.lvShown;
+      const filled = '★'.repeat(Math.max(0, lv - (gained ? 1 : 0))) + (gained ? '<i class="st-new">★</i>' : '');
+      repEl.innerHTML = `評判 <span class="stars">${filled}${'☆'.repeat(FISHING.repLevels.length - lv)}</span> Lv<b>${lv}</b>${next === undefined ? '（最高）' : ''}`;
+      this.lvShown = lv;
+    }
+    // (51)：画面の下の主ボタン。夜でライトがないときは「潜りに行く」と言わない
+    $('k-close').textContent = nightOf(s.clock ?? 0) >= 0.5 && !this.host.hasTorch() ? 'ボートに戻る' : '⚓ 潜りに行く';
 
     // story: one chapter per reputation level, shown until read
     const story = $('k-story');
@@ -406,7 +424,8 @@ export class Kitchen {
     s.rep = (s.rep ?? 0) + o.rep;
     s.orders = s.orders!.filter((x) => x !== o);
     const up = this.level > before;
-    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(o.reward)}　評判+${o.rep}${up ? `　評判Lv${this.level}に！` : ''}`, up || o.rep >= 3);
+    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(o.reward)}　評判+${o.rep}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
+    this.host.served?.();
     this.host.write();
     this.render();
   }

@@ -7,6 +7,8 @@
  *   praise:<章>  章をクリアしたボート画面。褒め言葉 →（海図があれば受け渡し）→ 「受け取る」の選ぶ段
  *   claim:<章>   報酬が未受け取りのとき、「今やること」カードのタップで出す（一度きりの記録はしない）
  *   nightRest    初回のダイブの後、ボート画面に戻った最初の 1 回（夜の休み方）
+ *   nightOkami  2 日目以降、ライトなしで夜のボート画面に戻った最初の 1 回（F3-3 (54)。話すのは女将さん）
+ *   repHow      初めて注文を出した直後（F3-3 (73)。しおさい亭の中）
  *   noLight      ライトが未入荷の間、第 4 章の開始時／夜のボート画面（チュートリアルの夜を除く）の最初の 1 回
  *
  * F5 で足す台本（接続点。F4 では動かさない）：
@@ -67,10 +69,26 @@ export function praiseLines(k: number, yen: string, mapName?: string): TalkLine[
 export const NIGHT_REST: TalkLine[] = [
   { who: 'editor', text: '今日の写真、全部買い取ったよ。お疲れさま。' },
   { who: 'editor', text: 'もう日が暮れた。夜の海はライトがないと潜れない。今日は宿で休もう。' },
-  { who: 'editor', text: 'ここを押して、しおさい亭へ帰ろう。', target: '#daytime .dt-inn', wait: 'click' },
+  { who: 'editor', text: '下の「しおさい亭」を押して、宿へ帰ろう。', target: '#open-kitchen', wait: 'click' },
   { who: 'okami', text: 'おかえり。今日はもう休んでおいき。', target: '#k-sleep', wait: 'click' },
   { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#points', wait: 'tap', pre: 'closeKitchen' },
 ];
+
+/** (54) 2 日目以降、ライトを持たずに夜のボート画面に戻った最初の 1 回。話すのは女将さん */
+export const NIGHT_OKAMI: TalkLine[] = [
+  { who: 'okami', text: 'おかえり。海は 1 回潜ると、上がるころには日が暮れちまうんだ。' },
+  { who: 'okami', text: '夜の海は、ライトがないと潜れないよ。今日はもう休みな。', target: '#open-kitchen', wait: 'click' },
+  { who: 'okami', text: 'ここで「朝にする」を押すと、次の日の朝だよ。', target: '#k-sleep', wait: 'click' },
+];
+
+/** (73) 初めて注文を出した直後（しおさい亭の中）。next は次の評判 Lv、names はその Lv で開く物の名前（空ならその段は出さない） */
+export function repHowLines(next: number, names: string[]): TalkLine[] {
+  return [
+    { who: 'okami', text: 'ありがとね！ お客さんが喜ぶと、店の評判が上がるんだ。', target: '#k-rep' },
+    { who: 'okami', text: '評判が上がると、新しい注文が来たり、島の店に新しい道具が入ったりするよ。', target: '#k-rep' },
+    ...(names.length ? [{ who: 'okami' as const, text: `次は評判 Lv${next}。${names.join('、')}も、そのころにね。`, target: '#k-rep' }] : []),
+  ];
+}
 
 /** (16) ライトがまだないとき */
 export const NO_LIGHT: TalkLine[] = [
@@ -80,15 +98,15 @@ export const NO_LIGHT: TalkLine[] = [
 // ---------------------------------------------------------------- 修正バッチ2 F5：機能解放・新アイテムの操作チュートリアル
 // 操作させる段（wait: 'click'）は、指した所を押すと次へ。pre の名前は Game.playTalk の hooks。
 
-/** shopOpen：ショップに最初の商品が入荷したとき（ロングフィン）。afford=false なら「お金が貯まったら買おう」で終わる */
+/** shopOpen：ロングフィンが入荷してダイブショップが開いたとき（F3-3 (63)）。afford=false なら「お金が貯まったら来よう」で終わる */
 export function shopOpenLines(afford: boolean, price: string): TalkLine[] {
-  const open: TalkLine = { who: 'editor', text: 'ダイブショップに新しい道具が入ったらしい。見に行ってみよう。', target: '#open-shop', wait: 'click' };
-  if (!afford) return [open, { who: 'editor', text: `これがロングフィン（${price}）。お金が貯まったら買おう。`, target: '[data-buy="fins"]' }, { who: 'editor', text: '装備は図鑑を埋めると入荷して、写真の稼ぎで買えるよ。' }];
-  return [
-    open,
-    { who: 'editor', text: `これがロングフィン。泳ぐのが速くなる。${price}だ、買ってみよう。`, target: '[data-buy="fins"]', wait: 'click' },
-    { who: 'editor', text: '装備は図鑑を埋めると入荷して、写真の稼ぎで買えるよ。' },
+  const head: TalkLine[] = [
+    { who: 'editor', text: 'ダイブショップが開いたぞ。ここで潜るための道具が買える。', target: '#open-shop', wait: 'click' },
+    { who: 'editor', text: '図鑑を埋めると新しい道具が入荷して、写真の稼ぎで買えるんだ。', target: '[data-buy="fins"]' },
+    { who: 'editor', text: 'それと、ここでエアタンクを強化できる。強化すると長く潜っていられるよ。', target: '#tk-money' },
   ];
+  if (!afford) return [...head, { who: 'editor', text: 'お金が貯まったら来よう。' }];
+  return [...head, { who: 'editor', text: `ロングフィン（${price}）を買ってみよう。`, target: '[data-buy="fins"]', wait: 'click' }];
 }
 
 /** tankUp：初めてタンクの強化ができる金額になったとき */

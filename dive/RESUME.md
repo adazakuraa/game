@@ -1,5 +1,16 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-3（`claude/fix3-f3`、2026-11-29、**実装済み**）
+- **何か**：(51)(54)(56)(63)(73)(76)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-3、判断は要確認事項 ET。**地形は触っていない**。セーブ形式は `shopOn` を 1 つ足しただけ（読み込みで旧セーブから一度だけ決める）。
+- **(51)** `index.html`：✕ を消し、`.k-body` の下に `#k-close.k-go`（sticky・下に付く）。文言は `kitchen.ts` の `render`（夜でライトなしは「ボートに戻る」）。クリック処理（朝待ちの夜明け）は `Game.ts` のまま。
+- **(54)** `renderStory` の `td-alert` を削除。`talks.ts` の `NIGHT_OKAMI`、`nextTalk` の③（nightRest の後・noLight の前、`day >= 2`、`visitRest` を立てる）。
+- **(56)** `renderDaytime` の `dt-inn` を削除。`NIGHT_REST` の 3 段目は `#open-kitchen`。ドックのバッジは夜（手銛あり＋ライトなしも）で「休む」。
+- **(63)** `updateShopOn()`・`lock('open-shop', !shopOn)`・押したときのトースト。`shopOpenLines` を作り直し。`tankUp` は `shopOn` が条件。`debug.ts` の全解禁・全装備で `shopOn`。
+- **(73)** `Kitchen` の host に `served`。`Game.afterServe()` が初回だけ `repHow`（`repHowLines`）。`unlockNames(lv)`（kitchen.ts）で開く物の名前を作り、Lv が上がった pop の 2 行目にも出す。
+- **(76)** `#k-status` を削除し、見出しに `#k-rep`（評判だけ。手銛なしは非表示。Lv が上がると最後の星 `.st-new` が 0.6 秒光る）。評判は 6 段（`FISHING.repLevels`）。
+- **プローブ**：新規 `scripts/probe-fix3-f3.cjs`（69 項目）。既存の `probe-fix2-f3`・`f4`・`f5`・`f6-ui`・`probe-phase4`（k-status → k-rep）を新しい流れに合わせて直した。`probe-phase4` は main でも別の項目（イルカ・暗所）が元から落ちる。
+- **次の一手**：F3-4（潜水中の見え方と画面の切り替え）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-3」。
+
 ## 修正バッチ3 F3-2（`claude/fix3-f2`、2026-11-29、**実装済み**）
 - **何か**：(49)(53)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-2、判断は要確認事項 DX・DY・EO・ES。**地形は触っていない**。セーブ形式は変えていない（新しいゲームの初期値が `discovered/visited: ['lagoon','reef']` になっただけ）。
 - **(49)** `story.ts` に `TUTORIAL_POINT = 'reef'`・`TUTORIAL_AIR`（深さの項 3m で頭打ち・0.4 倍）。`Game.ts` の `fresh` 分岐・初期セーブ・エアの式。`PROLOGUE`・第 1 章の `intro`/`goal` を「サンゴ礁」へ。

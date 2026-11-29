@@ -162,8 +162,8 @@ const MEASURE = (rootSel) => {
   page = await boot({ ...base, clock: 1200 });
   const N = await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.save.clock = 20 * 60; g.save.owned = []; g.toTitle(); return { night: g.save.clock }; });
   await page.waitForTimeout(400);
-  const dk = await page.evaluate(() => ({ alert: document.querySelector('#story-card .td-alert')?.textContent || '', dim: document.querySelectorAll('#points .pt.dim').length, inn: !!document.querySelector('#daytime [data-inn]') }));
-  check('(39) 夜でライトがない：今やることが「しおさい亭で休む」になり、潜る場所は暗くなる', /ライトがないと潜れない/.test(dk.alert) && dk.dim >= 1 && dk.inn, JSON.stringify(dk));
+  const dk = await page.evaluate(() => ({ alert: document.querySelector('#story-card .td-alert')?.textContent || '', dim: document.querySelectorAll('#points .pt.dim').length, inn: !!document.querySelector('#daytime [data-inn]'), badge: document.getElementById('k-badge').textContent }));
+  check('F3-3 (54)(56) 夜でライトがない：警告の帯と「帰る」ボタンは出さず、ドックのしおさい亭が「休む」・潜る場所は暗くなる', !dk.alert && dk.dim >= 1 && !dk.inn && dk.badge === '休む', JSON.stringify(dk));
   await page.screenshot({ animations: 'disabled', path: path.join(SHOT, 'f3-night-dark.png') });
   await page.close();
 
