@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { UW } from '../render/underwater';
 import { makeBubble } from '../render/textures';
 import { SHADOW } from '../game/render';
-import { heightAt, riverDist, WATERFALL, zoneAt, type ZoneId } from './layout';
+import { caveMouthPos, heightAt, riverDist, WATERFALL, zoneAt, type ZoneId } from './layout';
 import { clamp, lerp, mulberry32, smoothstep } from '../utils/noise';
 
 export const ZONE_WATER: Record<ZoneId, [number, number, number, number]> = {
@@ -267,18 +267,24 @@ export class Environment {
         uLight: { value: 0 },
         uScale: { value: 500 },
         uGlow: { value: 0 },
+        // F3-8: a weak current draws the marine snow into the cave mouth (xyz = the mouth, w = strength)
+        uMouth: { value: new THREE.Vector4(caveMouthPos().x + caveMouthPos().dx * 3, -20, caveMouthPos().z + caveMouthPos().dz * 3, 0.8) },
       },
       vertexShader: /* glsl */ `
+        uniform vec4 uMouth;
         uniform float uTime; uniform vec3 uCam; uniform vec3 uCamDir; uniform float uAmb; uniform float uLight; uniform float uScale; uniform float uGlow;
         attribute float aSize; varying float vA; varying float vG;
         void main(){
           vec3 p = position + vec3(sin(uTime*0.1+position.y)*0.6, -uTime*0.05, cos(uTime*0.13+position.x)*0.6);
           p = mod(p - uCam + 20.0, 40.0) - 20.0 + uCam;
+          float fl = 0.0;
+          { float dm = length(p - uMouth.xyz); float k = uMouth.w * (1.0 - smoothstep(3.0, 13.0, dm)); fl = k * fract(uTime * 0.12 + aSize * 5.0);
+            p = mix(p, uMouth.xyz, fl * 0.9); }
           vec4 mv = viewMatrix * vec4(p,1.0);
           float d = -mv.z;
           vec3 toP = normalize(p - uCam);
           float cone = smoothstep(0.82, 0.97, dot(toP, uCamDir)) * (1.0 - smoothstep(4.0, 16.0, d));
-          vA = (uAmb * (1.0 - smoothstep(8.0, 20.0, d)) + cone * uLight) * smoothstep(0.3, 1.2, d);
+          vA = (uAmb * (1.0 - smoothstep(8.0, 20.0, d)) + cone * uLight) * smoothstep(0.3, 1.2, d) * (1.0 - smoothstep(0.6, 0.95, fl));
           // night plankton: a third of the motes flash blue-green near the moving diver
           vG = uGlow * step(0.66, fract(aSize * 13.7 + floor(uTime * 1.3 + aSize * 7.0) * 0.37)) * (1.0 - smoothstep(1.0, 6.0, d));
           gl_PointSize = aSize * uScale / max(d, 0.5) * 0.06;

@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-8（`claude/fix3-f8`、2026-11-29、**実装済み**）
+- **何か**：(59)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-8、判断は要確認事項 EC・EC-1〜7。**`heightAt`（当たり判定）は触っていない**。見た目の地形（`surfaceTopAt`・海図）は口の周りの 11 点だけ変わった（`terrain-dump` 前後比較、それ以外 0）。セーブ形式は変えていない。
+- **原因**：Playwright で変更前を撮影して確認（`docs/screenshots/fix3-f8-orig-*.png`）。縁（rc=11）で溝を彫る範囲が切れ、口に縦の壁ができていた。
+- **直したこと**：`world/layout.ts` に `CAVE_MOUTH`・`caveMouthArch`・`caveMouthPos`・`caveMouthShade`・`caveMouthGLSL`（`MODE === 0` のときだけ溝を彫る）。`world/terrain.ts` の地形シェーダが口の内側を `discard`（メッシュのセルを抜くと壁が垂直でギザギザの歯が残ったため。EC-2）と、口の周りの色を暗く焼く。`world/flora.ts`：洞窟の床・天井を `caveMat`（頂点色＝暗さ。`render/underwater.ts` の `darkFog`）に、帯の始まりを口まで延長、まぐさ・縁の岩、鍾乳石の暗さ。`world/environment.ts`：マリンスノーの `uMouth`。
+- **プローブ**：新規 `scripts/probe-fix3-f8.cjs`（7 項目）、撮影用 `scripts/shot-cave-mouth.cjs`（`docs/screenshots/fix3-f8-before/orig/after-*.png`）。回帰：`probe-fix2-f6`・`probe-phase9`・`probe-phase5e`・`probe-phase5`（結果は PR の報告を参照）。
+- **注意**：テストの撮影は夜でなく昼のまま。セノーテのスポット「光のカーテン」の光芒が口の手前に重なって明るい台形に見えることがある（元からある演出）。
+- **次の一手**：F3-9（ふぐ調理師試験の作り直し）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-8」。
+
 ## 修正バッチ3 F3-7（`claude/fix3-f7`、2026-11-29、**実装済み**）
 - **何か**：(72)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-7（案 b）、判断は要確認事項 EI（実装中の細かい判断は EI-1〜5）。**地形・セーブ形式は触っていない**。
 - **直したこと**：`life/species.ts` に `SpeciesDef.urchin`（`{ edible, pts, sting, text }`）と印の表 `URCHIN_PICK`（ムラサキ・キタムラサキ・パープル 1 点、バフン 2 点、ガンガゼ -10・ラッパ -14・パイプ -8）。`life/creatures.ts` に `urchinTarget`（前方 reach 内で一番近い図鑑のウニ）と `pluck`（`taken` を立てる＝次のダイブの `reshuffle` で戻る）。`game/missions.ts` に `wildOk`（ウニ漁中・円の中）・`pryWild`・`wildLeft`（個体ごとの突いた回数は `wildPried`、`end` で破棄）。`game/Game.ts` に `pryWild`（依頼のウニ `pryIdx` が近くになければ判定）、ボタンの表示・突く処理・開始トーストの案内。テストフック `wildUrchins`・`faceWild`・`urchinInfo.pryWild`。
