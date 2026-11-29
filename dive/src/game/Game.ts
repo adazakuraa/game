@@ -25,7 +25,7 @@ import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
 import { SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
-import { BLUEHOLE, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
+import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
@@ -1553,6 +1553,10 @@ export class Game {
       this.creatures.grab = null;
       this.clearBaitVisual();
       this.refreshBaitUi();
+      this.creatures.gate = {
+        zone: (z) => (GATE.areas as readonly string[]).includes(z) && !this.discovered.has(z) && !this.gateFree.has(z),
+        inside: (x, z) => this.gateBlocked(x, z, GATE.soft),
+      };
       this.creatures.reshuffle(this.camera.position);
       this.creatures.events.length = 0;
       this.placeCurrents();
@@ -2205,7 +2209,7 @@ export class Game {
     // neutral buoyancy drift + breathing bob
     want.y += Math.sin(this.time * (Math.PI * 2) / 5.2) * 0.06;
     this.vel.lerp(want, 1 - Math.exp(-dt * (boosting ? 2.4 : 1.6)));
-    const prevX = cam.position.x, prevZ = cam.position.z;
+    const prevX = cam.position.x, prevZ = cam.position.z, prevY = cam.position.y;
     cam.position.addScaledVector(this.vel, dt);
     // Phase 9 S1/S2: the estuary channel's (0.15 m/s) and the river's (0.2–0.8 m/s) flow carries the diver — but only below
     // FLOW_MIN_DEPTH: at the surface nothing pushes (same rule for both). Swimming against the river costs air (flowAir).
@@ -2306,10 +2310,17 @@ export class Game {
       this.vel.y = Math.min(0, this.vel.y);
     }
     // cave roof: stay under it inside the passage, on top of it above (the rock slab is ~2.3 m deep)
-    const roof = caveRoofAt(p.x, p.z);
+    const roof = caveClampRoofAt(p.x, p.z);
     if (roof !== null && p.y > roof - 0.55 && p.y < -1.8) {
-      if (p.y - roof < -1.8 - p.y) { p.y = roof - 0.55; this.vel.y = Math.min(0, this.vel.y); }
-      else { p.y = -1.8; this.vel.y = Math.max(0, this.vel.y); }
+      const down = p.y - roof < -1.8 - p.y;
+      const toY = down ? roof - 0.55 : -1.8;
+      // 修正バッチ4 F4-5 (99)：天井の中へ横から入った（通路の外の壁の斜面・天井の上の岩）ときは、1 コマで 1m 以上も上下に飛ばさず壁として止める
+      const prevRoof = caveClampRoofAt(prevX, prevZ);
+      const prevIn = prevRoof !== null && prevY > prevRoof - 0.55 && prevY < -1.8;
+      if (Math.abs(toY - p.y) > 1 && !prevIn && (p.x !== prevX || p.z !== prevZ)) {
+        p.x = prevX; p.z = prevZ; p.y = prevY; this.vel.x = 0; this.vel.z = 0; this.vel.y = Math.min(0, this.vel.y);
+      } else if (down) { p.y = toY; this.vel.y = Math.min(0, this.vel.y); }
+      else { p.y = toY; this.vel.y = Math.max(0, this.vel.y); }
     }
     this.env.shade = roof !== null && p.y < roof ? 1 : 0;
     this.env.plankton = zoneAt(this.camera.position.x, this.camera.position.z) === 'river' ? 0 : Math.min(1, this.vel.length() / 1.5); // no night-sparkle in fresh water
@@ -2562,9 +2573,9 @@ export class Game {
    * which the next toast would overwrite).
    */
   /** F6：その地点が、海図のないゲートの内側か（依頼の置き場所の確認用） */
-  private gateBlocked(x: number, z: number): boolean {
+  private gateBlocked(x: number, z: number, w0: number = GATE.edge): boolean {
     const known = this.discovered;
-    return GATE.areas.some((a) => !known.has(a) && !this.gateFree.has(a) && gateWeight(a, x, z) >= GATE.edge);
+    return GATE.areas.some((a) => !known.has(a) && !this.gateFree.has(a) && gateWeight(a, x, z) >= w0);
   }
 
   /** F6：海図がない（discovered にない）ゲート対象のエリアに近づくと、壁に向かう速度を弱め、壁に触れたらトースト。壁の内側に入っていたら押し戻す */
