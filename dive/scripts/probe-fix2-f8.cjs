@@ -78,12 +78,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     await dive(page, 'lagoon');
     await H(page, 'setWeather', 'sunny');
     await ev(page, 'g.env.night = 0; return 1;');
-    // 入り口の近く（ラグーンの砂紋は入り口から 45m 以内）のヒントだけ。遠い所の円は出ていない
+    // 入り口の近くのヒントだけ（F4-103：ラグーンの砂紋は入り口から 55m 離れたので、潜った直後は円なし）。遠い所の円は出ていない
     const mk0 = await ev(page, 'return { marks: g.spotMarks().length, hinted: g.spotHinted.size, all: g.discovered.size };');
     check('A6 潜り始めの円は、近くでヒントが出たスポットだけ（発見済みの全部の円は出ない）', mk0.marks === mk0.hinted && mk0.marks <= 1, JSON.stringify(mk0));
     await ev(page, 'g.spotHinted.clear(); return 1;');
-    // ラグーンの白い砂紋（-14,52）から 45m 以内へ
-    await H(page, 'teleport', 20, -3, 52);
+    // ラグーンの白い砂紋（F4-103：-14,95）から 45m 以内へ
+    await H(page, 'teleport', 6, -3, 70);
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.spotHinted.size > 0, null, { timeout: 20000 });
     let info = await ev(page, 'return { hinted: [...g.spotHinted], marks: g.spotMarks().map((m) => m.spot) };');
     check('A7 45m 以内に入るとヒントが出て、その円だけが出る', info.hinted.join() === 'lagoon' && info.marks.length === 1 && info.marks[0] === true, JSON.stringify(info));
@@ -92,7 +92,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     // 雨の日は、近づいても気配も円も出ない
     await ev(page, 'g.spotHinted.clear(); return 1;');
     await H(page, 'setWeather', 'rain');
-    await H(page, 'teleport', 10, -3, 45);
+    await H(page, 'teleport', 6, -3, 70);
     await settle(page, 1800);
     info = await ev(page, 'return { hinted: [...g.spotHinted], marks: g.spotMarks().length };');
     check('A9 雨の日：ラグーンの砂紋は近づいても気配も円も出ない', info.hinted.length === 0 && info.marks === 0, JSON.stringify(info));
