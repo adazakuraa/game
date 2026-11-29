@@ -142,10 +142,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('C8 免許ありなら教本の確認なしで始まる', /ふぐ調理師試験を始めるぞ/.test(await mgText(p)));
   await click(p, '#ex-start');
   await answer(p, true); await answer(p, true); await answer(p, true); await click(p, '#ex-go');
-  await p.waitForFunction(() => { const m = /残り (\d+) 秒/.exec(document.getElementById('fg-time')?.textContent || ''); return m && +m[1] <= 9; }, null, { timeout: 30000 }); // 残り 9 秒 → 上
-  await sort(p);
+  await p.waitForFunction(() => { const m = /残り (\d+) 秒/.exec(document.getElementById('fg-time')?.textContent || ''); return m && +m[1] <= 10; }, null, { timeout: 30000 }); // 残り 9 秒 → 上
+  await p.evaluate((E) => { for (let i = 0; i < 8; i++) { const n = document.getElementById('fg-label')?.textContent; if (!n) break; document.getElementById(E[n] ? 'fg-l' : 'fg-r').click(); } }, EDIBLE); // 一気に（描画の遅さに左右されない）
+  await p.waitForTimeout(300);
   s = await sv(p);
-  check('C9 ゆっくり（残り 6〜12 秒）合格すると「上」', s.fuguGrade === 'good', s.fuguGrade);
+  check('C9 ゆっくり（残り 6〜12 秒）合格すると「上」', s.fuguGrade === 'good', s.fuguGrade + ' ' + (await mgText(p)).match(/残り [0-9.]+ 秒/));
   check('C10 免許があるときの再受験では注文は増えない', (s.orders ?? []).filter((o) => o.dish === 'fugu').length === fuguBefore);
   await p.close();
 
