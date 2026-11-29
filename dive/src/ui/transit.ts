@@ -1,6 +1,7 @@
 /**
  * 修正バッチ2 F7：場面の切り替えの演出。
  * - Dawn（(10)）：寝たとき・夜の潜水の後。0.6 秒で暗転 → 中央に「◯日目の朝」と天気のアイコンを 1.2 秒 → 明けてボート画面へ。タップで早送り。
+ *   (128)：しおさい亭で「夜にする」ときも、同じ暗転を「夜」の札で出す（Dawn.playNight）。
  * - BoatTravel（(17)(29)）：海図の上をボートが走る 2D の演出（1.2〜2.0 秒、ウニ漁は 1.0 秒）。タップで飛ばせる。
  *   潜水の準備（シェーダの事前コンパイル・生き物の生成）はこの演出の裏で進める（onPrepare）。
  * 時間は定数 TRAVEL / DAWN にまとめる。
@@ -116,12 +117,21 @@ export class Dawn {
 
   /** onBlack：真っ暗になった時点で呼ぶ（画面の切り替え：しおさい亭を閉じる・ボート画面を出す）。終わったら resolve */
   play(info: { day: number; icon: string; weather: string }, onBlack: () => void): Promise<void> {
+    return this.run(`${info.day}日目の朝`, `<span class="dw-icon">${info.icon}</span><span>${info.weather}</span>`, onBlack);
+  }
+
+  /** (128)：夜にする暗転。朝（play）と同じ流れ・同じ時間で、札は「夜」にする */
+  playNight(onBlack: () => void): Promise<void> {
+    return this.run('夜', '<span class="dw-icon">☾</span><span>夜の海に潜れる</span>', onBlack);
+  }
+
+  private run(dayText: string, weatherHtml: string, onBlack: () => void): Promise<void> {
     return new Promise((resolve) => {
       const r = this.root;
       r.style.setProperty('--dw-in', `${DAWN.fadeIn}s`);
       r.style.setProperty('--dw-out', `${DAWN.fadeOut}s`);
-      $('dw-day').textContent = `${info.day}日目の朝`;
-      $('dw-weather').innerHTML = `<span class="dw-icon">${info.icon}</span><span>${info.weather}</span>`;
+      $('dw-day').textContent = dayText;
+      $('dw-weather').innerHTML = weatherHtml;
       r.classList.remove('hidden', 'card', 'on');
       void r.offsetWidth;
       r.classList.add('on');

@@ -1,6 +1,6 @@
 /**
  * 修正バッチ2 F5 probe: 機能解放・新アイテムの操作チュートリアル。
- * shopOpen（買える／買えない）・tankUp・board・album・kitchen・bait・既存プレイヤーの移行・一度きり。
+ * shopOpen（買える／買えない）・tankUp・board・album（(129)：説明の台本は廃止）・kitchen・bait・既存プレイヤーの移行・一度きり。
  * H 節は (114) で新仕様に書き換え：item:<id>（潜水中の小型吹き出し）は廃止され、潜水中には操作説明が出ない。
  * Usage: node scripts/probe-fix2-f5.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
@@ -105,14 +105,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('D3 依頼を実際に受け、使い方カードは畳まれる', (bv.quests || []).length === 1 && bv.boardIntro === true, `quests=${(bv.quests || []).length}`);
   await page.close();
 
-  // ============ E. album
+  // ============ E. album（(129) で新仕様：編集長の実績説明の台本は廃止。アルバムの画面は従来どおり）
   page = await boot({ ...base, found: found(2), scenes: { reefglow: { photo: '', t: 1 } } });
-  await waitOpen(page);
-  check('E1 album：実績を指す', await ringOn(page, '#open-album'), await text(page));
-  await press(page, '#open-album');
-  await waitText(page, '光景と写真スポット');
-  await tap(page); await closed(page);
-  check('E2 記録される', (await saved(page)).talked.includes('album'));
+  await page.waitForTimeout(8000);
+  check('E1 (129) album：光景を撮った後でも、編集長の実績説明は出ない', !(await open(page)));
+  await page.evaluate(() => document.getElementById('open-album').click());
+  await page.waitForTimeout(500);
+  check('E2 (129) アルバムの画面自体は開ける', await page.evaluate(() => !document.getElementById('album').classList.contains('hidden')));
   await page.close();
 
   // ============ F. kitchen（手銛）

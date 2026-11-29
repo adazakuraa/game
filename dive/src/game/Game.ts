@@ -32,7 +32,8 @@ import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
-import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
+import { TOPLANE, TopLane } from '../ui/topLane';
+import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
 import { installDebugPanel } from './debug';
@@ -82,6 +83,9 @@ const SPOTZOOM = { dist: 35, inSec: 0.45, holdSec: 0.9, outSec: 0.45, fovRatio: 
 
 /** (125)：依頼の現場の円に入ったときの短い停止（秒）と、依頼者の吹き出しの表示（秒）。停止中は updateDiver が止まり、エア・潜水時間・時計も進まない（ズームインと同じ扱い） */
 const QUESTCUT = { sec: 2.6, bubbleSec: 5 };
+
+/** (130)：別系統の表示が同じ瞬間に出る経路のずらし。光景の帯（SCENE_SEE.bannerSec = 3 秒）を読んでから編集長のひとことを出す */
+const STAGGER = { sceneLineSec: 1.8 };
 
 type State = 'loading' | 'title' | 'diving' | 'paused' | 'result' | 'dex';
 
@@ -150,7 +154,10 @@ export class Game {
   private ads = false;
   private captureReq: PhotoTarget | null | undefined = undefined;
   private target: PhotoTarget | null = null;
-  private toastTimer = 0;
+  /** F4-6 (90)：トーストは上書きでなく待ち行列（表示中＋待ち）。表示の数え始めは shown、保留中は held */
+  private toastCur: { text: string; kind: '' | 'warn' | 'danger'; dur: number; shown: number; held: boolean } | null = null;
+  private toastQueue: { text: string; kind: '' | 'warn' | 'danger'; dur: number }[] = [];
+  private topLane: TopLane | null = null;
   private discoverTimer = 0;
   private time = 0;
   private frame = 0;
@@ -375,6 +382,7 @@ export class Game {
       grantMap: (id) => this.grantMap(id),
       urchinDive: () => this.quickUrchin(),
       dawn: (r) => this.playDawn(r),
+      dusk: (apply, done) => this.playDusk(apply, done),
       hasTorch: () => this.hasTorch(),
       served: () => this.afterServe(),
       progress: () => ({ found: this.foundCount, chapter: this.save.storyMain ?? 0, spear: this.has('spear') }),
@@ -387,6 +395,17 @@ export class Game {
     this.input = new Input($('touch-surface'), $('stick'), $('knob'));
     this.bindUi();
     this.talk = new TalkUI($('toast').parentElement!);
+    // F4-6 (90)：画面の上の文言は TopLane が優先度の順に上から積む（CSS の :has() のずらしは廃止）
+    this.topLane = new TopLane();
+    this.topLane.add($('mission'));
+    this.topLane.add($('coach'));
+    this.topLane.add($('scene-banner'), 'show');
+    this.topLane.add($('map-found'));
+    this.topLane.add($('talk-mini'));
+    this.topLane.add($('toast'), 'show', true);
+    this.topLane.watchAnchor($('hud-tl'));
+    this.topLane.watchAnchor($('home-bar'));
+    this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
     // しおさい亭で料理してから閉じたとき、夜に潜った後なら朝にする
@@ -695,15 +714,21 @@ export class Game {
     this.save.questsDone = (this.save.questsDone ?? 0) + 1;
     // one cleared, one new on the board (Phase 3)
     this.fillBoard();
+    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗では呼ばれない）
+    const thanks = this.state === 'diving' && !this.talk.active;
     if (label !== undefined) {
       this.bonuses.push({ label: `依頼達成：${label}`, value: q.reward });
       this.updateDexChip();
-      this.toast(`依頼達成！ ${q.title}　報酬 ${yen(q.reward)}`, '', 3.5);
-      this.audio.chime(true);
+      // (127)：お礼の吹き出しが出るときは、達成・報酬の知らせは吹き出しが閉じてから出す（同時に出すと被って読めない）。
+      // 報酬の計算・金額は従来どおりで、知らせの順序だけを変える。お礼が出ない依頼は従来どおりすぐ出す
+      if (thanks) this.questToast = `依頼達成！ ${q.title}　報酬 ${yen(q.reward)}`;
+      else {
+        this.toast(`依頼達成！ ${q.title}　報酬 ${yen(q.reward)}`, '', 3.5);
+        this.audio.chime(true);
+      }
     }
     this.writeSave();
-    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗・時間切れでは呼ばれない）
-    if (this.state === 'diving' && !this.talk.active) this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questThanksLine(q) }], QUESTCUT.bubbleSec);
+    if (thanks) this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questThanksLine(q) }], QUESTCUT.bubbleSec);
   }
 
   /** A photo may finish a magazine request or count toward a survey. */
@@ -902,7 +927,7 @@ export class Game {
     const nextTank = AIR_TANK[(this.save.airLv ?? 0) + 1];
     if (!seen('tankUp') && this.save.shopOn && nextTank && money >= nextTank.price) return { id: 'tankUp', lines: tankUpLines() };
     if (!seen('board') && this.save.boardOn && !this.save.boardIntro) return { id: 'board', lines: boardLines() };
-    if (!seen('album') && Object.keys(this.save.scenes ?? {}).length > 0) return { id: 'album', lines: albumLines() };
+    // (129)：編集長が実績（アルバム）を説明する台本は出さない。アルバムの画面と「実績解除」の知らせは従来どおり
     if (!seen('kitchen') && this.has('spear') && (this.save.story ?? 0) < 1) return { id: 'kitchen', lines: kitchenLines() };
     const baitCost = Math.min(...BAIT.kinds.map((k) => k.price));
     if (!seen('bait') && this.has('spear') && repLevel(this.save.rep ?? 0) >= 2 && this.heldBaits().length === 0) return { id: 'bait', lines: baitLines(money >= baitCost) };
@@ -1062,8 +1087,8 @@ export class Game {
     $('surface-btn').addEventListener('click', () => this.beginAscent());
     // F3-5 (68)：浮上の演出はタップでいつでも飛ばせる
     $('ascent-tap').addEventListener('click', () => this.finishAscent(true));
-    // F3-5 (69)：トーストはタップで消せる（初回の操作の説明 #help は (114) で廃止）
-    $('toast').addEventListener('click', () => { $('toast').className = ''; this.toastTimer = 0; });
+    // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
+    $('toast').addEventListener('click', () => this.advanceToast());
     $('res-ok').addEventListener('click', () => this.closeResult());
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
@@ -1307,10 +1332,49 @@ export class Game {
   }
 
   private toast(text: string, kind: '' | 'warn' | 'danger' = '', dur = 2.2): void {
+    // F4-6 (90)：上書きでなく待ち行列で順に出す。danger は待たずに割り込む。
+    // 同じ文の連続は 1 つにまとめる（表示中なら数え直し、待ち行列にあれば足さない）
+    if (kind === 'danger') {
+      this.toastQueue = this.toastQueue.filter((q) => q.text !== text);
+      this.showToast({ text, kind, dur });
+      return;
+    }
+    if (this.toastCur && this.toastCur.text === text) {
+      this.toastCur.shown = 0;
+      this.toastCur.dur = Math.max(this.toastCur.dur, dur);
+      return;
+    }
+    if (this.toastQueue.some((q) => q.text === text)) return;
+    if (!this.toastCur) {
+      this.showToast({ text, kind, dur });
+      return;
+    }
+    this.toastQueue.push({ text, kind, dur });
+    if (this.toastQueue.length > TOPLANE.toastQueue) this.toastQueue.shift(); // 古い物から捨てる
+  }
+
+  private showToast(item: { text: string; kind: '' | 'warn' | 'danger'; dur: number }): void {
     const t = $('toast');
-    t.textContent = text;
-    t.className = 'show ' + kind;
-    this.toastTimer = dur;
+    t.textContent = item.text;
+    t.className = 'show ' + item.kind;
+    this.toastCur = { ...item, shown: 0, held: false };
+    // 列に入りきらないときは TopLane が保留にする。表示時間は空いてから数える
+    this.topLane?.layout();
+    this.toastCur.held = this.topLane?.isHeld(t) ?? false;
+  }
+
+  /** 表示中のトーストを閉じて、待ち行列の次を出す */
+  private advanceToast(): void {
+    this.toastCur = null;
+    $('toast').className = '';
+    const next = this.toastQueue.shift();
+    if (next) this.showToast(next);
+  }
+
+  private clearToasts(): void {
+    this.toastCur = null;
+    this.toastQueue = [];
+    $('toast').className = '';
   }
 
   private openDex(at?: string): void {
@@ -1589,6 +1653,7 @@ export class Game {
       $('scene-banner').classList.remove('show');
       this.clueSaid = false;
       this.sceneLine = null;
+      this.questToast = null;
       this.activeQuest = null;
       this.surveySeen.clear();
       this.spearFx.visible = false;
@@ -1908,8 +1973,7 @@ export class Game {
     if (this.paused) this.setPaused(false);
     if (this.minimap?.open) this.toggleMap(false);
     this.talk.hideMini();
-    this.toastTimer = 0;
-    $('toast').className = '';
+    this.clearToasts();
     this.input.reset();
     this.vel.set(0, 0, 0);
     this.ascent = { t: 0, y0: this.camera.position.y, pitch0: this.pitch, ads: this.ads, bubT: 0 };
@@ -1975,6 +2039,7 @@ export class Game {
     // F8：光景の帯・小型吹き出しは潜水が終わったら消す（結果画面に残さない）
     this.bannerT = 0;
     this.sceneLine = null;
+    this.questToast = null;
     $('scene-banner').classList.remove('show');
     this.talk.hideMini();
     // discoveries are never lost (being rescued costs money instead: the penalty fits the mistake)
@@ -2139,6 +2204,22 @@ export class Game {
         await this.playTalk(null, [{ who: 'okami', text: r.line }]);
       }
       this.pumpTalks();
+    });
+  }
+
+  /**
+   * (128)：しおさい亭で「夜にする」ときの暗転。朝（playDawn）と同じ Dawn の暗転で、札は「夜」。
+   * 真っ暗になった時点で apply（時計の切り替え・画面の更新）を呼び、明けたら done（知らせ）を呼ぶ。
+   * 朝と違い日付も注文も変わらないので、ボート画面へは戻さず、しおさい亭は開いたままにする。
+   * 演出の間は dawning を立てて、ほかの吹き出しや潜水の開始を止める（朝と同じ）。
+   */
+  private playDusk(apply: () => void, done?: () => void): void {
+    if (this.dawning) return;
+    this.dawning = true;
+    this.audio.unlock();
+    void this.dawnUI.playNight(apply).then(() => {
+      this.dawning = false;
+      done?.();
     });
   }
 
@@ -2583,6 +2664,12 @@ export class Game {
       blocked: (x, z) => this.gateBlocked(x, z),
       nearbySpecies: () => this.creatures.randomNear(p, 25),
       toast: (t, k, d) => this.toast(t, k ?? '', d),
+      holdToast: (text) => {
+        // (127)：この出来事が掲示板の依頼で、達成のお礼の吹き出しが出る条件なら、知らせは吹き出しが閉じるまで待たせる
+        if (!this.activeQuest || this.state !== 'diving' || this.talk.active) return false;
+        this.questToast = text;
+        return true;
+      },
       chime: (big) => this.audio.chime(big),
       nearbyBig: () => this.creatures.randomNear(p, 30, 0.8),
       aim: () => (this.target && this.target.inRange ? { id: this.target.rt.def.id, dist: this.target.dist } : null),
@@ -3033,7 +3120,14 @@ export class Game {
     if (this.frame % 6 !== 0 || this.state !== 'diving') return;
     if (this.sceneLine) {
       if (this.time > this.sceneLine.until) this.sceneLine = null;
-      else if (!this.talk.active) { this.talk.showMini('editor', this.sceneLine.text, 5); this.sceneLine = null; }
+      else if (this.time >= (this.sceneLine.from ?? 0) && !this.talk.active && !this.talk.miniOpen) { this.talk.showMini('editor', this.sceneLine.text, 5); this.sceneLine = null; }
+    }
+    // (127)：お礼の吹き出しが閉じたら、待たせていた達成・報酬の知らせを出す
+    if (this.questToast && !this.talk.miniOpen && !this.talk.active) {
+      const text = this.questToast;
+      this.questToast = null;
+      this.toast(text, '', 3.5);
+      this.audio.chime(true);
     }
     const urchin = this.missions.active?.kind === 'urchin';
     // ① 章の光景は円を最初から出さない代わりに、編集長が場所の手がかりを言う（章の intro と同じ内容）
@@ -3215,13 +3309,16 @@ export class Game {
     const first = !talked.includes('sceneFirst') && !Object.keys(this.save.scenes ?? {}).length;
     if (first) { talked.push('sceneFirst'); this.writeSave(); }
     const line = first ? 'これはすごい…！ 撮影しよう' : SCENE_SEE.lines[(this.save.dives + this.sceneAnnounced.size) % SCENE_SEE.lines.length];
-    // 会話が出ている間は、それが閉じてから（12 秒以内）言う。帯とチャイムは先に出す
-    if (!this.talk.active) this.talk.showMini('editor', line, 5);
-    else this.sceneLine = { text: line, until: this.time + 12 };
+    // (130)：帯とチャイムは先に出し、編集長のひとことは帯を読んでから（STAGGER.sceneLineSec 秒後）に出す。
+    // 同時に出すとタイミングが重なって読みにくいため。会話・別の小型吹き出しが出ている間も空くまで待つ（12 秒で失効）
+    this.sceneLine = { text: line, until: this.time + 12, from: this.time + STAGGER.sceneLineSec };
   }
 
-  /** F8 (20)：先に出ている小型吹き出しがあって言えなかった編集長のひとこと */
-  private sceneLine: { text: string; until: number } | null = null;
+  /** F8 (20)：先に出ている表示があって言えなかった編集長のひとこと。from は (130) のずらし（この時刻より前には出さない） */
+  private sceneLine: { text: string; until: number; from?: number } | null = null;
+
+  /** (127)：お礼の吹き出しが閉じるまで待たせる、依頼達成・報酬の知らせ（文だけ。金額は bonuses に記録済み） */
+  private questToast: string | null = null;
 
   /** F8 (22)：ウミガメが見つかった。潜水を止めて漁師の吹き出し（選ぶ段・暗くする）。true＝助ける */
   private async askTurtle(): Promise<boolean> {
@@ -3501,7 +3598,7 @@ export class Game {
       if (t.inRange) {
         // live grade: the player sees closer / side-on / centred pays more before pressing the shutter
         const ev = evaluateShot(t, this.lastClear, -t.agent.p.y, this.currentF > 0.2, this.env.night >= 0.5);
-        const hint = t.fit < 0.99 ? 'はみ出している・少し離れる' : t.fill > PHOTO.fillMax ? '近すぎ・少し離れる' : t.side < 0.6 ? '横から狙うと↑' : t.frac < 0.2 ? '寄ると↑' : t.centred < 0.6 ? '中央で↑' : '';
+        const hint = t.fit < 0.99 && !t.tooBig ? 'はみ出している・少し離れる' : t.fill > PHOTO.fillMax ? '近すぎ・少し離れる' : t.side < 0.6 ? '横から狙うと↑' : t.frac < 0.2 ? '寄ると↑' : t.centred < 0.6 ? '中央で↑' : '';
         sub = `<span class="g${ev.grade.g}">評価 ${ev.grade.g}</span>${t.danger ? ' <span class="gS">危険手当！</span>' : ''}${hint ? '　' + hint : ''}`;
       }
       const sc = this.eventsAllowed() ? this.scenes.sceneOf(t.rt.def.id, t.rt.agents.indexOf(t.agent)) : null;
@@ -3522,9 +3619,19 @@ export class Game {
 
   private updateToasts(dt: number): void {
     this.updateMapFound(dt);
-    if (this.toastTimer > 0) {
-      this.toastTimer -= dt;
-      if (this.toastTimer <= 0) $('toast').className = '';
+    if (this.toastCur) {
+      if (this.toastCur.held) {
+        // F4-6：上の列に空きが出たら表示を始める（表示時間はそれから数える）
+        this.topLane?.layout();
+        if (!this.topLane?.isHeld($('toast'))) {
+          this.toastCur.held = false;
+          this.toastCur.shown = 0;
+        }
+      } else {
+        this.toastCur.shown += dt;
+        // 1 件は最低 TOPLANE.toastMin だけ出す（指定が長いときは指定どおり）
+        if (this.toastCur.shown >= Math.max(this.toastCur.dur, TOPLANE.toastMin)) this.advanceToast();
+      }
     }
     if (this.discoverTimer > 0) {
       this.discoverTimer -= dt;
@@ -3676,12 +3783,12 @@ export class Game {
       markLabel: () => this.markLabel()?.html ?? null,
       sceneFixed: () => Object.entries(SCENE_AT).map(([id, c]) => ({ id, x: c!.x, z: c!.z, r: c!.r })),
       startMission: (k: 'urchin' | 'trash' | 'photo' | 'lost' | 'treasure' | 'rescue' | 'survey' | 'tag') => { this.missions.force = k; },
-      /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態） */
+      /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態）。(126)：制限時間は廃止したので time は常に null */
       urchinInfo: () => {
         const m = this.missions as unknown as { items: THREE.Vector3[]; taken: boolean[]; itemType: number[] };
         const a = this.missions.active;
         return a?.kind === 'urchin' ? {
-          clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: a.t, loan: this.urchinLoan, tool: this.tool,
+          clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: null, loan: this.urchinLoan, tool: this.tool,
           pryIdx: this.pryIdx, pryWild: this.pryWild ? this.pryWild.rt.def.id : null, btnToolHidden: this.toolBtnHidden, glow: this.missions.glowNow(), clear: this.lastClear, onScreen: this.urchinOnScreen(), onScreen15: this.urchinOnScreen(15), items: m.items.map((v, i) => ({ x: v.x, y: v.y, z: v.z, type: m.itemType[i], taken: m.taken[i] })),
         } : null;
       },
@@ -4076,7 +4183,7 @@ export class Game {
         const def = SPECIES_BY_ID.get(id);
         return def ? weatherMultOf(def, w as WeatherId) : null;
       },
-      targetInfo: () => this.target ? { id: this.target.rt.def.id, reason: this.target.reason, inRange: this.target.inRange, fit: Math.round(this.target.fit * 100) / 100, dist: Math.round(this.target.dist * 10) / 10 } : null,
+      targetInfo: () => this.target ? { id: this.target.rt.def.id, reason: this.target.reason, inRange: this.target.inRange, fit: Math.round(this.target.fit * 100) / 100, fill: Math.round((this.target.fill ?? 0) * 100) / 100, tooBig: !!this.target.tooBig, dist: Math.round(this.target.dist * 10) / 10 } : null,
     };
   }
 
