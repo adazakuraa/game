@@ -7,16 +7,16 @@
  *   praise:<章>  章をクリアしたボート画面。褒め言葉 →（海図があれば受け渡し）→ 「受け取る」の選ぶ段
  *   claim:<章>   報酬が未受け取りのとき、「今やること」カードのタップで出す（一度きりの記録はしない）
  *   nightRest    初回のダイブの後、ボート画面に戻った最初の 1 回（夜の休み方）
- *   nightOkami  2 日目以降、ライトなしで夜のボート画面に戻った最初の 1 回（F3-3 (54)。話すのは女将さん）
  *   repHow      初めて注文を出した直後（F3-3 (73)。しおさい亭の中）
  *   noLight      ライトが未入荷の間、第 4 章の開始時／夜のボート画面（チュートリアルの夜を除く）の最初の 1 回
  *
  * F5 で足す台本（接続点。F4 では動かさない）：
- *   shopOpen / tankUp / board / album / kitchen / bait / item:<id>   → 条件は docs/FIX-BATCH-2-DESIGN.md の F5
+ *   shopOpen / tankUp / board / album / kitchen / bait   → 条件は docs/FIX-BATCH-2-DESIGN.md の F5
+ *   item:<id>（潜水中の道具の説明）は (114) で廃止した。潜水中には操作説明を出さない
  */
 import { CHAPTERS, ENDING } from './story';
 import { STORY } from './fishing';
-import { splitText, type MiniLine, type TalkLine, type Who } from '../ui/talk';
+import { splitText, type TalkLine, type Who } from '../ui/talk';
 
 export const TALK_F5_IDS = ['shopOpen', 'tankUp', 'board', 'album', 'kitchen', 'bait'] as const;
 
@@ -68,19 +68,14 @@ export function praiseLines(k: number, yen: string, mapName?: string): TalkLine[
 
 /** チュートリアル直後の夜（初回のダイブの後） */
 export const NIGHT_REST: TalkLine[] = [
-  { who: 'editor', text: '今日の写真、全部買い取ったよ。お疲れさま。' },
   { who: 'editor', text: 'もう日が暮れた。夜の海はライトがないと潜れない。今日は宿で休もう。' },
   { who: 'editor', text: '下の「しおさい亭」を押して、宿へ帰ろう。', target: '#open-kitchen', wait: 'click' },
   { who: 'okami', text: 'おかえり。今日はもう休んでおいき。', target: '#k-sleep', wait: 'click' },
-  { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#points', wait: 'tap', pre: 'closeKitchen' },
+  { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#points', wait: 'tap', pre: 'afterDawn' },
 ];
 
-/** (54) 2 日目以降、ライトを持たずに夜のボート画面に戻った最初の 1 回。話すのは女将さん */
-export const NIGHT_OKAMI: TalkLine[] = [
-  { who: 'okami', text: 'おかえり。海は 1 回潜ると、上がるころには日が暮れちまうんだ。' },
-  { who: 'okami', text: '夜の海は、ライトがないと潜れないよ。今日はもう休みな。', target: '#open-kitchen', wait: 'click' },
-  { who: 'okami', text: 'ここで「朝にする」を押すと、次の日の朝だよ。', target: '#k-sleep', wait: 'click' },
-];
+/** F4-3 (88)：ライトなしで夜の潜る場所を押したときの女将さんの小型吹き出し（押すたびに出す。バッチ3 (54) の nightOkami の代わり） */
+export const NIGHT_NO_LIGHT = 'ライトがないと潜れないよ。今日はしおさい亭で休みな。';
 
 /** (73) 初めて注文を出した直後（しおさい亭の中）。next は次の評判 Lv、names はその Lv で開く物の名前（空ならその段は出さない） */
 export function repHowLines(next: number, names: string[]): TalkLine[] {
@@ -99,14 +94,14 @@ export const NO_LIGHT: TalkLine[] = [
 // ---------------------------------------------------------------- 修正バッチ2 F5：機能解放・新アイテムの操作チュートリアル
 // 操作させる段（wait: 'click'）は、指した所を押すと次へ。pre の名前は Game.playTalk の hooks。
 
-/** shopOpen：ロングフィンが入荷してダイブショップが開いたとき（F3-3 (63)）。afford=false なら「お金が貯まったら来よう」で終わる */
+/** shopOpen：ロングフィンが入荷してダイブショップが開いたとき（F3-3 (63)）。F4-1 (84)：afford=false でも 3 段で終わる（「お金が貯まったら来よう」は足さない） */
 export function shopOpenLines(afford: boolean, price: string): TalkLine[] {
   const head: TalkLine[] = [
     { who: 'editor', text: 'ダイブショップが開いたぞ。ここで潜るための道具が買える。', target: '#open-shop', wait: 'click' },
     { who: 'editor', text: '図鑑を埋めると新しい道具が入荷して、写真の稼ぎで買えるんだ。', target: '[data-buy="fins"]' },
     { who: 'editor', text: 'それと、ここでエアタンクを強化できる。強化すると長く潜っていられるよ。', target: '#tk-money' },
   ];
-  if (!afford) return [...head, { who: 'editor', text: 'お金が貯まったら来よう。' }];
+  if (!afford) return head;
   return [...head, { who: 'editor', text: `ロングフィン（${price}）を買ってみよう。`, target: '[data-buy="fins"]', wait: 'click' }];
 }
 
@@ -158,47 +153,19 @@ export function deepChartLines(): TalkLine[] {
   ];
 }
 
-/** bait：餌が買えるようになったとき。潜水中の説明は item:bait */
+/** bait：餌が買えるようになったとき。F4-1 (85)：説明は買う画面で「餌の種類に応じた魚が寄ってくるよ。」の 1 段だけ（買えないときも同じ）。潜水中の説明（item:bait）は出さない */
 export function baitLines(afford: boolean): TalkLine[] {
-  const head: TalkLine[] = [
+  void afford; // 買えるかどうかで台本は変えない（F4-1 (85)）
+  return [
     { who: 'okami', text: 'しおさい亭の棚に、魚を呼ぶ餌を置いたよ。見ていくかい？', target: '#open-kitchen', wait: 'click' },
     { who: 'okami', text: '「買い物」を開いてごらん。', target: '[data-ktab="shop"]', wait: 'click' },
-  ];
-  if (!afford) return [...head, { who: 'okami', text: '餌は 1 回分 ¥300 から。お金が貯まったら買おう。', target: '#k-bait' }];
-  return [
-    ...head,
-    { who: 'okami', text: '好きな餌をひとつ買ってみな。', target: '#k-bait [data-bait]:not([disabled])', wait: 'click' },
-    { who: 'okami', text: '使い方は、次に潜ったときに教えるよ。' },
+    { who: 'okami', text: '餌の種類に応じた魚が寄ってくるよ。', target: '#k-bait' },
   ];
 }
 
-/** item:<id>：使い方の説明が要る道具を初めて持って潜るとき（潜水開始直後の小型吹き出し 1〜2 段）。説明の要らない物は載せない */
-export const ITEM_TIPS: Record<string, MiniLine[]> = {
-  spear: [
-    { who: 'okami', text: '持ち替えボタンでカメラと銛を切り替える。銛を構えたら、魚に近づいて突こう。', target: '#btn-tool' },
-    { who: 'okami', text: '獲った魚はクーラーに入る。しおさい亭で料理にしよう。' },
-  ],
-  torch: [{ who: 'editor', text: 'ライトボタンで照らせる。暗い所や夜の海で使おう。', target: '#btn-light' }],
-  light: [{ who: 'editor', text: '強力ライトに強化した。ライトボタンで、もっと遠くまで明るく照らせる。', target: '#btn-light' }],
-  float: [{ who: 'editor', text: '困ったら一時停止のメニューから浮上できる。ボートが拾ってくれるよ。', target: '#btn-pause' }],
-  scooter: [{ who: 'editor', text: '高速移動ボタンで、一気に進める。エアの減りに気をつけて。', target: '#btn-boost' }],
-  sonar: [{ who: 'editor', text: '近くの未撮影の生き物が、マップに点で出る。', target: '#minimap-btn' }],
-  macro: [{ who: 'editor', text: 'マクロレンズは自動で効く。小さな生き物に近づいて撮ろう。' }],
-  wide: [{ who: 'editor', text: 'ワイドレンズは自動で効く。大物は離れた所からでも撮れる。' }],
-  speargun: [
-    { who: 'okami', text: '水中銃は射程が長い。銛ボタンで構えて、離れた魚を狙える。', target: '#btn-tool' },
-    { who: 'okami', text: '突進してくるサメを追い払うのにも使えるよ。' },
-  ],
-  shield: [{ who: 'editor', text: 'シャークシールドは自動で効く。突進してくるサメを追い払ってくれる。' }],
-  compass: [{ who: 'editor', text: 'コンパスは自動で効く。ボートが遠いときは、ミニマップの縁に方向の矢印が出る。' }],
-  oldreg: [{ who: 'editor', text: 'この古いレギュレーターは自動で効く。エアの減りが少なくなる。' }],
-  goldfins: [{ who: 'editor', text: '黄金のフィンは自動で効く。泳ぐ速さが上がる。' }],
-  bait: [{ who: 'okami', text: '餌のボタンでまく。好きな餌に魚が寄ってくる。', target: '#btn-bait' }],
-  // F7 (36)：初めてのウニ漁。持ち替えボタンを指す（item の一種。潜水開始時ではなく、ウニ漁が始まったときに出す）
-  urchin: [
-    { who: 'gen', text: '持ち替えボタンで銛に替えよう。手銛がなくても、ウニ漁の間は漁協のヤスを貸すよ。', target: '#btn-tool' },
-    { who: 'gen', text: 'ウニに近づくと、銛のボタンが「突いてはがす」になる。3回突くと取れるぞ。' },
-  ],
-};
-/** 潜水開始時に見る順番 */
-export const ITEM_ORDER = ['bait', 'spear', 'torch', 'light', 'scooter', 'sonar', 'macro', 'wide', 'float', 'speargun', 'shield'] as const;
+/**
+ * (114)：潜水中の道具の使い方の説明（旧 ITEM_TIPS／item:<id>）は廃止した。潜水中には操作説明を出さない
+ * （チュートリアルの潜水のコーチだけが例外）。この ID 一覧は、旧セーブの移行（loadSave）が
+ * `item:<id>` の既読の印を付けるためだけに残す。印そのものはもう表示には使われない。
+ */
+export const ITEM_TIP_IDS = ['spear', 'torch', 'light', 'float', 'scooter', 'sonar', 'macro', 'wide', 'speargun', 'shield', 'compass', 'oldreg', 'goldfins', 'urchin'] as const;

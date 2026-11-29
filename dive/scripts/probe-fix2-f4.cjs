@@ -63,13 +63,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // 次の章の依頼（intro:1）
   await page.waitForFunction(() => /あの腕なら|仕事|数/.test(document.querySelector('#talk .tk-text').textContent), null, { timeout: 8000 });
   const introSteps = [await text(page)];
-  for (let n = 0; n < 5; n++) { await tap(page); const t = await text(page); if (/今日の写真/.test(t)) break; introSteps.push(t); }
+  for (let n = 0; n < 5; n++) { await tap(page); const t = await text(page); if (/日が暮れた/.test(t)) break; introSteps.push(t); }
   check('A4 次の章の依頼が吹き出しで出る（1 つに収まらない長さは 2〜3 段に自動で分かれる）', introSteps.length >= 2 && introSteps.length <= 3, `${introSteps.length} 段: ${introSteps.join(' / ')}`);
-  // nightRest
-  check('A5 nightRest の最初の 2 段（話）', (await text(page)) === '今日の写真、全部買い取ったよ。お疲れさま。', await text(page));
+  // nightRest（F4-1 (86)：「今日の写真、全部買い取ったよ」の段は削除され、全 4 段）
+  check('A5 F4-1 (86)：nightRest の 1 段目は「もう日が暮れた」（買い取ったの段はない）', (await text(page)) === 'もう日が暮れた。夜の海はライトがないと潜れない。今日は宿で休もう。', await text(page));
   await tap(page);
-  check('A6 2 段目', (await text(page)).startsWith('もう日が暮れた。夜の海はライトがないと潜れない'), await text(page));
-  await tap(page);
+  check('A6 2 段目が「下の「しおさい亭」を押して」', (await text(page)).startsWith('下の「しおさい亭」を押して'), await text(page));
   // 操作させる：しおさい亭へ帰る
   await page.waitForTimeout(300);
   const ring = await page.evaluate(() => { const r = document.querySelector('#talk .tk-ring'); const t = document.querySelector('#open-kitchen'); const a = r.getBoundingClientRect(), b = t.getBoundingClientRect(); return { shown: getComputedStyle(r).display !== 'none', around: a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom, acting: document.getElementById('talk').classList.contains('acting'), clip: document.querySelector('#talk .tk-dim').style.clipPath.slice(0, 20), cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; });
@@ -84,7 +83,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.waitForTimeout(300);
   const r2 = await page.evaluate(() => { const t = document.querySelector('#k-sleep').getBoundingClientRect(); return { cx: t.x + t.width / 2, cy: t.y + t.height / 2, on: document.querySelector('#talk .tk-ring').getBoundingClientRect().width > 20 }; });
   await page.screenshot({ path: path.join(SHOT, 'f4-point-sleep.png') });
-  await page.mouse.click(r2.cx, r2.cy); await page.waitForTimeout(700);
+  await page.mouse.click(r2.cx, r2.cy);
+  // F4-3 (87)：夜明けの演出が終わってボート画面に戻り、0.7 秒たってから「おはよう」
+  await page.waitForFunction(() => /^おはよう/.test(document.querySelector('#talk .tk-text').textContent) && !document.getElementById('talk').classList.contains('hidden'), null, { timeout: 20000 }).catch(() => {});
   const morning = await saved(page);
   check('A10 「朝にする」を押すと朝（2 日目・clock 0）になり、編集長の「おはよう」へ', r2.on && morning.day === 2 && morning.clock === 0 && (await text(page)).startsWith('おはよう'), `day=${morning.day} ${await text(page)}`);
   await page.waitForTimeout(300);
@@ -151,7 +152,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.context().close();
   page = await boot({ ...base, storyMain: 1, storyRead: 1, talked: ['praise:0', 'intro:1'] });
   await waitOpen(page);
-  check('C5 チュートリアルの夜は noLight でなく nightRest', (await text(page)).startsWith('今日の写真'), await text(page));
+  check('C5 チュートリアルの夜は noLight でなく nightRest（F4-1 (86)：1 段目は「もう日が暮れた」）', (await text(page)).startsWith('もう日が暮れた'), await text(page));
   await page.context().close();
 
   // ============ D. 受け取りを「あとで」→ カードのタップで「受け取る」の吹き出し／上限 3 本／既存プレイヤーの移行

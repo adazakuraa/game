@@ -63,7 +63,8 @@ export function splitText(text: string, max = 46): string[] {
 type Run = { lines: TalkLine[]; i: number; res: (r: TalkResult) => void; hooks?: TalkHooks; choice?: string; shownAt: number; missing: number };
 
 /** F3-5 (69)：小型吹き出しの 1 段の時間（秒）。2 段目以降は miniSecNext */
-export const TALK = { miniSec: 4.5, miniSecNext: 4 };
+/** swallowMs／swallowPx：スキップで閉じた直後の click を止める時間（ms）と範囲（px）。不具合 110 */
+export const TALK = { miniSec: 4.5, miniSecNext: 4, swallowMs: 600, swallowPx: 48 };
 
 export class TalkUI {
   private root: HTMLElement;
@@ -79,6 +80,7 @@ export class TalkUI {
   private miniSec: number = TALK.miniSec;
   private miniFirst = true;
   private miniRaf = 0;
+  private swallow: { x: number; y: number; until: number } | null = null;
 
   constructor(parent: HTMLElement) {
     this.root = document.createElement('div');
@@ -126,8 +128,19 @@ export class TalkUI {
     // F3-5 (69)：全部の段を飛ばして閉じる（onDone は呼ばない。一度きりの記録は呼び出し側が表示前に付けている）
     const skipBtn = this.mini.querySelector('.tk-mini-skip')!;
     // 別の指でスティックを押さえたままでもすぐ効くよう、pointerup でも閉じる（マルチタッチでは click が出ないことがある）
-    skipBtn.addEventListener('pointerup', (e) => { e.stopPropagation(); this.hideMini(); });
+    // 不具合 110：pointerup で消すと、そのあとブラウザが出す互換の click が、消えた吹き出しの下の要素（HUD の図鑑ボタンなど）に落ちる。
+    // 消した位置の近くで直後に来る click は捕捉フェーズで止める（スキップを押す前の通常の操作には影響しない）。
+    skipBtn.addEventListener('pointerup', (ev) => { const e = ev as PointerEvent; e.stopPropagation(); this.swallow = { x: e.clientX, y: e.clientY, until: performance.now() + TALK.swallowMs }; this.hideMini(); });
     skipBtn.addEventListener('click', (e) => { e.stopPropagation(); this.hideMini(); });
+    document.addEventListener('click', (e: MouseEvent) => {
+      const s = this.swallow;
+      if (!s) return;
+      this.swallow = null;
+      if (performance.now() > s.until || Math.hypot(e.clientX - s.x, e.clientY - s.y) > TALK.swallowPx) return;
+      if ((e.target as Element | null)?.closest('.tk-mini-skip')) return;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
     this.miniRing = document.createElement('div');
     this.miniRing.id = 'talk-mini-ring';
     this.miniRing.className = 'hidden';
@@ -162,7 +175,13 @@ export class TalkUI {
     this.waitSel = null; this.waitEvent = null;
     if (c.i >= c.lines.length) { this.end(false); return; }
     const L = c.lines[c.i];
-    if (L.pre) await c.hooks?.[L.pre]?.();
+    if (L.pre) {
+      // F4-3 (87)：フックを待つ間（夜明けの演出など）は前の段の枠を残さず隠す
+      this.root.classList.add('hidden');
+      await c.hooks?.[L.pre]?.();
+      if (this.cur !== c) return;
+      this.root.classList.remove('hidden');
+    }
     if (this.cur !== c) return;
     this.show(c, L);
   }

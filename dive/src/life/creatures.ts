@@ -608,6 +608,12 @@ export class Creatures {
 
   /** Phase 4: presence multiplier from the day's weather, set by the game at dive start (1 = no effect). */
   weatherMult: (def: SpeciesDef) => number = () => 1;
+  /** F4-5 (81)：海図のないゲートのエリア。zone＝そのエリアの種は全群れを出さない。inside＝その地点がゲートの内側（壁より少し外から）。Game が潜る前に設定 */
+  gate: { zone: (z: string) => boolean; inside: (x: number, z: number) => boolean } = { zone: () => false, inside: () => false };
+  /** ゲートの内側で出さない群れか（種のエリアが閉じている、または住みかが内側） */
+  private gated(def: SpeciesDef, g: Group): boolean {
+    return this.gate.zone(def.zone) || this.gate.inside(g.home.x, g.home.z);
+  }
   /** Phase 4: the bait cloud in the water right now, if any. */
   bait: { p: THREE.Vector3; t: number; kind: string; eats: (def: SpeciesDef) => boolean; fish: Set<Agent>; species: Set<string>; refill: number; life: number } | null = null;
   /** Phase 4: the octopus holding the diver right now, if any (the game drains the air and counts taps). */
@@ -1444,7 +1450,7 @@ export class Creatures {
     let p: THREE.Vector3 | null = null;
     const ok = (x: number, z: number) => {
       const d = Math.hypot(x - player.x, z - player.z);
-      return d > minD && d < 75;
+      return d > minD && d < 75 && !this.gate.inside(x, z);
     };
     if (typeof reg === 'string') {
       let list = this.homeList(reg);
@@ -1733,11 +1739,15 @@ export class Creatures {
         g.absent = this.rnd() > p;
         g.cur = 0; g.curT = 0; // curiosity state does not carry across dives (P4-7)
         if (!g.absent && movable) this.relocate(rt, gi, player, 4);
+        if (!g.absent && this.gated(rt.def, g)) g.absent = true; // F4-5 (81)
       });
       const ag = rt.def.aggro;
       for (const a of rt.agents) { a.aggro = !!ag && this.rnd() < ag.chance; a.mode = 0; a.modeT = 0; a.repelT = 0; a.taken = false; }
-      // always keep at least one group of common species
-      if (rt.def.rarity === 1 && rt.groups.every((g) => g.absent)) rt.groups[0].absent = false;
+      // always keep at least one group of common species（ゲートで消した群れは戻さない）
+      if (rt.def.rarity === 1 && rt.groups.every((g) => g.absent)) {
+        const keep = rt.groups.find((g) => !this.gated(rt.def, g));
+        if (keep) keep.absent = false;
+      }
     }
   }
 
@@ -1807,6 +1817,7 @@ export class Creatures {
           if (Math.hypot(g.c.x - player.x, g.c.z - player.z) > 100) {
             g.absent = this.rnd() > this.presence(rt.def) * this.nightGate(rt.def);
             if (!g.absent) this.relocate(rt, gi, player);
+            if (!g.absent && this.gated(rt.def, g)) g.absent = true;
           }
         });
       }
@@ -2390,6 +2401,7 @@ export class Creatures {
         if (!g.absent && movable) this.relocate(rt, gi, player, 4);
       });
     }
+    for (const rt of this.list) for (const g of rt.groups) if (!g.absent && this.gated(rt.def, g)) g.absent = true;
   }
 
   /** The diver bumps into large animals instead of swimming through them (capsule along the body). */

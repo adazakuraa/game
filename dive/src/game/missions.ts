@@ -96,11 +96,10 @@ export type MissionCtx = {
   companion: (id: string, from: THREE.Vector3) => void;
   /** F8 (22)：ウミガメが見つかったとき、潜水を止めて［助ける］［今はやめる］を聞く（true＝助ける）。なければ今までどおり自動で始まる */
   askRescue?: () => Promise<boolean>;
-  /** F8 (22)：初めて助けるときの操作チュートリアル（1＝円の中にいる、2＝円に入った、3＝切れた）。台本を出すかどうかは呼び出し側が決める */
-  rescueTip?: (step: 1 | 2 | 3) => void;
+  // (114)：ウミガメ救助の操作チュートリアル（旧 rescueTip）は廃止した。潜水中には操作説明を出さない
 };
 
-type Active = { kind: Kind; t: number; time: number; need: number; got: number; reward: number; aka?: number; hold?: number; seen?: Set<string>; title: string; tip?: number; tipT?: number; target?: SpeciesDef; spot?: THREE.Vector3; lastHint?: number; area?: Area; inside?: boolean; cut?: number };
+type Active = { kind: Kind; t: number; time: number; need: number; got: number; reward: number; aka?: number; hold?: number; seen?: Set<string>; title: string; target?: SpeciesDef; spot?: THREE.Vector3; lastHint?: number; area?: Area; inside?: boolean; cut?: number };
 /** a circle (world m) drawn on the map: the goal is somewhere inside it */
 export type Area = { x: number; z: number; r: number };
 
@@ -421,9 +420,7 @@ export class Missions {
     if (a.kind === 'rescue' && a.spot) {
       const R = MISSION.rescue;
       const d = a.spot.distanceTo(c.player);
-      // F8 (22)：初めて助けるときの操作チュートリアル（円の中にいる → 円に入った → 切れた）
-      if ((a.tip ?? 0) < 1) { a.tip = 1; a.tipT = c.time; c.rescueTip?.(1); }
-      else if (a.tip === 1 && a.inside && c.time - (a.tipT ?? 0) > 6) { a.tip = 2; c.rescueTip?.(2); }
+      // (114)：初めて助けるときの操作チュートリアルは出さない。進め方は下の距離の案内と依頼の表示で伝わる
       if (a.cut !== undefined) {
         // the knife strokes: each one tears the net open a little more, the last one sets the turtle free
         a.cut += c.dt;
@@ -441,7 +438,6 @@ export class Missions {
           a.got = 1;
           this.netMesh.visible = false;
           c.companion('turtle', a.spot);
-          c.rescueTip?.(3);
         }
       } else if (d < R.reach) {
         if ((a.lastHint ?? 0) <= c.time - 5) { a.lastHint = c.time; c.toast('ボタンをタップして、ナイフで網を切ろう', 'warn', 2.5); }

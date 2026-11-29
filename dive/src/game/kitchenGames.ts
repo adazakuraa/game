@@ -3,7 +3,7 @@
  * (a pop for a good urchin, a shake and lost seconds for a spiny one).
  */
 
-import { FUGU_EXAM, fuguGradeOf, type FuguGrade } from './fishing';
+import { FUGU_EXAM, fuguGradeOf, fuguScore, type FuguGrade } from './fishing';
 import { faceSvg } from '../ui/talk';
 
 export const SORT = {
@@ -139,16 +139,23 @@ function fuguSvg(markers: string): string {
 
 const bookMarks = () => PARTS.map((p, i) => `<g><circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.edible ? 'rgba(80,200,120,.5)' : 'rgba(230,70,70,.55)'}" stroke="${p.edible ? '#3fb46a' : '#e04a4a'}" stroke-width="2"/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" stroke="#1b1d18" stroke-width="2.4" paint-order="stroke">${i + 1}</text></g>`).join('');
 
-/** 教本：2 ページ。無料で何度でも読める。試験に出るのと同じ内容 */
+/** 教本：2 ページ。無料で何度でも読める。試験に出るのと同じ内容を、教科書的な文章で書く（(121)） */
 export function runFuguBook(root: HTMLElement, close: () => void): void {
   let page = 0;
   const show = () => {
     const body = page === 0
-      ? `<p class="mg-note"><b>試験の流れ</b>：学科3問（${FUGU_EXAM.quizMiss}問までは間違えてOK）→ 実技（${FUGU_EXAM.practicalSec}秒でフグの8部位を、食べられるなら左の皿・毒なら右の缶へ。1つでも間違えたら不合格）</p>
-         <ul class="fg-list">${QUIZ.map((q) => `<li><b>${q.q}</b><br>答え：${q.a[q.ok]}<br><span>${q.why}</span></li>`).join('')}</ul>`
-      : `<p class="mg-note">実技で出る8部位。<b style="color:#6fe09a">緑＝食べられる（皿）</b>　<b style="color:#ff8a8a">赤＝毒（缶）</b></p>
+      ? `<div class="fg-prose">
+           <p>フグの毒は<b>テトロドトキシン</b>といい、肝臓・卵巣・腸・目などにたまります。毒のある部位を正確に取り除くことが、何より大切です。</p>
+           <p>この毒は<b>加熱しても消えません</b>。煮ても焼いても凍らせても、毒は消えないまま残ります。「火を通せば大丈夫」という考えは通用しません。</p>
+           <p>免許を持っていても、料理してはいけないフグがいます。<b>コクテンフグ</b>は毒の強い部位が広く、さばけるフグには入っていません。さばけるのはトラフグやヒガンフグなど、決められた種類だけです。</p>
+           <p>取り除いた毒のある部位は、そのまま捨ててはいけません。人が口にしないよう、<b>鍵のかかる容器に入れて処分します</b>。</p>
+         </div>`
+      : `<p class="mg-note">フグの8部位。<b style="color:#6fe09a">緑＝毒なし</b>　<b style="color:#ff8a8a">赤＝毒あり</b></p>
          <div class="fg-stage">${fuguSvg(bookMarks())}</div>
-         <ul class="fg-list parts">${PARTS.map((p, i) => `<li class="${p.edible ? 'ok' : 'ng'}"><b>${i + 1}. ${p.name}</b>　${p.edible ? '○ 皿' : '× 毒の缶'}<br><span>${p.note}</span></li>`).join('')}</ul>`;
+         <div class="fg-prose">
+           <p>食べられるのは、図の<b class="ok">1から4</b>の部位です。1の身（筋肉）は、てっさ・てっちりになる部分です。2の皮は湯引きにして食べます。3の白子（精巣）は冬のごちそうで、4のひれは乾かしてひれ酒にします。</p>
+           <p>毒があるのは、図の<b class="ng">5から8</b>の部位です。5の肝臓（キモ）と6の卵巣（真子）は猛毒で、肝臓はどんなにおいしそうでも決して食べてはいけません。7の腸と8の目（眼球）にも毒があります。毒のある部位は、1つ残らず取り除いて処分します。</p>
+         </div>`;
     root.innerHTML = `<div class="mg-head"><b>ふぐの教本</b><span>${page + 1}/2　${page === 0 ? '学科' : '実技'}</span></div>${body}
       <div class="mg-choices two">${page === 0 ? '<button type="button" class="btn sec" id="bk-x">とじる</button><button type="button" class="btn pri" id="bk-n">次へ ▶</button>' : '<button type="button" class="btn sec" id="bk-p">◀ 前へ</button><button type="button" class="btn pri" id="bk-x">とじる</button>'}</div>`;
     root.querySelector('#bk-x')!.addEventListener('click', close);
@@ -158,47 +165,63 @@ export function runFuguBook(root: HTMLElement, close: () => void): void {
   show();
 }
 
-export type FuguResult = { passed: boolean; why: string; grade?: FuguGrade; left: number };
+export type FuguResult = {
+  passed: boolean; why: string; grade?: FuguGrade; left: number;
+  quizOk: number; quizN: number; partsOk: number; partsN: number;
+  quizPts: number; practicalPts: number; bonusPts: number; total: number;
+};
+
+/** 結果画面の内訳（学科◯点・実技◯点・合計◯点／合格ライン） */
+export function fuguBreakdown(r: FuguResult): string {
+  return `<div class="fg-score">学科 <b>${r.quizPts}</b>点（${r.quizOk}/${r.quizN}問）<br>実技 <b>${r.practicalPts + r.bonusPts}</b>点（正しい仕分け ${r.partsOk}/${r.partsN}か所 ${r.practicalPts}点＋時間 ${r.bonusPts}点）<br>合計 <b>${r.total}</b>点／合格ライン ${FUGU_EXAM.passScore}点（100点満点）</div>`;
+}
 type Fx = { knife: () => void; ng: () => void };
 
 const gen = (html: string) => `<div class="mg-say">${faceSvg('gen')}<p><b>漁協の源さん（検査員）</b><br>${html}</p></div>`;
 
-/** 学科（1 問までは間違えてよい）→ 実技「さばき」（左＝皿・右＝毒の缶、制限時間つき、1 つでも間違えたら不合格）。 */
+/** 学科 → 実技「さばき」（左＝皿・右＝毒の缶、制限時間つき）。終わったら合計点で合否（暫定：学科10点×3＋実技6点×8＋時間最大22点＝100点、70点以上で合格）。 */
 export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => void): void {
   const quiz = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 3);
   const parts = [...PARTS].sort(() => Math.random() - 0.5);
-  let qi = 0, miss = 0;
+  let qi = 0, quizOk = 0;
   const head = (right: string) => `<div class="mg-head"><b>ふぐ調理師試験</b><span>${right}</span></div>`;
-  const fail = (why: string) => done({ passed: false, why, left: 0 });
+  const finish = (partsOk: number, left: number, finished: boolean, note: string) => {
+    const sc = fuguScore(quizOk, partsOk, left, finished);
+    done({
+      passed: sc.passed, why: sc.passed ? '' : `${sc.total}点で、合格ライン${FUGU_EXAM.passScore}点に届かなかった。${note}`,
+      grade: sc.passed ? fuguGradeOf(left) : undefined, left,
+      quizOk, quizN: quiz.length, partsOk, partsN: parts.length,
+      quizPts: sc.quiz, practicalPts: sc.practical, bonusPts: sc.bonus, total: sc.total,
+    });
+  };
 
   const intro = () => {
-    root.innerHTML = `${head('受験開始')}${gen(`ふぐ調理師試験を始めるぞ。まず学科が${quiz.length}問。${FUGU_EXAM.quizMiss}問までなら間違えてもいい。そのあとの実技は、<b>1つでも間違えたら不合格</b>だ。`)}<button type="button" class="btn pri" id="ex-start">はじめる</button>`;
+    root.innerHTML = `${head('受験開始')}${gen(`ふぐ調理師試験を始めるぞ。まず学科が${quiz.length}問（1問${FUGU_EXAM.quizPt}点）。そのあと実技で、点数の合計が<b>${FUGU_EXAM.passScore}点以上</b>なら合格だ。`)}<button type="button" class="btn pri" id="ex-start">はじめる</button>`;
     root.querySelector('#ex-start')!.addEventListener('click', showQuiz);
   };
 
   const showQuiz = () => {
     const q = quiz[qi];
-    root.innerHTML = `${head(`学科 ${qi + 1}/${quiz.length}${miss ? `　ミス ${miss}/${FUGU_EXAM.quizMiss}` : ''}`)}<p class="mg-q">${q.q}</p><div class="mg-choices">${q.a.map((a, i) => `<button type="button" class="btn sec" data-i="${i}">${a}</button>`).join('')}</div>`;
+    root.innerHTML = `${head(`学科 ${qi + 1}/${quiz.length}`)}<p class="mg-q">${q.q}</p><div class="mg-choices">${q.a.map((a, i) => `<button type="button" class="btn sec" data-i="${i}">${a}</button>`).join('')}</div>`;
     root.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b) => b.addEventListener('click', () => {
-      if (Number(b.dataset.i) === q.ok) { next(); return; }
-      miss++;
-      if (miss > FUGU_EXAM.quizMiss) { fail(`学科で ${miss} 問間違えた：「${q.q}」の答えは「${q.a[q.ok]}」（${q.why}）`); return; }
+      if (Number(b.dataset.i) === q.ok) { quizOk++; next(); return; }
       fx.ng();
-      root.innerHTML = `${head(`学科 ${qi + 1}/${quiz.length}　ミス ${miss}/${FUGU_EXAM.quizMiss}`)}${gen(`惜しい。「${q.q}」の答えは<b>${q.a[q.ok]}</b>。${q.why}。<br>あと1回間違えたら不合格だぞ。`)}<button type="button" class="btn pri" id="ex-next">次へ</button>`;
+      root.innerHTML = `${head(`学科 ${qi + 1}/${quiz.length}`)}${gen(`惜しい。「${q.q}」の答えは<b>${q.a[q.ok]}</b>。${q.why}。`)}<button type="button" class="btn pri" id="ex-next">次へ</button>`;
       root.querySelector('#ex-next')!.addEventListener('click', next);
     }));
   };
   const next = () => { qi++; if (qi < quiz.length) showQuiz(); else practicalIntro(); };
 
   const practicalIntro = () => {
-    root.innerHTML = `${head('実技')}${gen(`実技だ。フグの部位が1つずつ光る。<b>食べられるなら左の皿、毒なら右の缶</b>へはじけ（スワイプか、下のボタン）。${parts.length}か所を${FUGU_EXAM.practicalSec}秒で。<br>1つでも間違えたら、そこで不合格だ。`)}<button type="button" class="btn pri" id="ex-go">はじめ！</button>`;
+    root.innerHTML = `${head('実技')}${gen(`実技だ。フグの部位が1つずつ光る。<b>食べられるなら左の皿、毒なら右の缶</b>へはじけ（スワイプか、下のボタン）。`)}<button type="button" class="btn pri" id="ex-go">はじめ！</button>`;
     root.querySelector('#ex-go')!.addEventListener('click', practical);
   };
 
   const practical = () => {
-    let pi = 0, t = FUGU_EXAM.practicalSec, over = false;
+    let pi = 0, t = FUGU_EXAM.practicalSec, over = false, partsOk = 0;
+    const wrong: string[] = [];
     root.innerHTML = `${head(`実技 <span id="fg-n">1/${parts.length}</span>`)}<div class="mg-bar"><i id="fg-bar"></i></div>
-      <div class="fg-stage" id="fg-stage"><div id="fg-svg"></div><div class="fg-label" id="fg-label"></div><div class="fg-chip" id="fg-chip"></div><div class="fg-yosi" id="fg-yosi">よし</div></div>
+      <div class="fg-stage" id="fg-stage"><div id="fg-svg"></div><div class="fg-label" id="fg-label"></div><div class="fg-yosi" id="fg-yosi">よし</div></div>
       <div class="fg-targets"><button type="button" class="fg-plate" id="fg-l">◀<b>皿</b><small>食べられる</small></button><button type="button" class="fg-can" id="fg-r"><b>毒の缶</b><small>捨てる</small>▶</button></div>
       <div class="mg-time" id="fg-time"></div>`;
     const $q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
@@ -212,21 +235,12 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
     const decide = (toPlate: boolean) => {
       if (over) return;
       const p = parts[pi];
-      if (toPlate !== p.edible) {
-        over = true; fx.ng();
-        fail(`実技で不合格：「${p.name}」は${p.edible ? '食べられる（左の皿）' : '毒がある（右の缶）'}。${p.note}`);
-        return;
-      }
-      fx.knife();
-      const chip = $q('#fg-chip')!;
-      chip.textContent = p.name;
-      chip.className = 'fg-chip';
-      void chip.offsetWidth;
-      chip.className = `fg-chip go ${toPlate ? 'l' : 'r'}`;
+      if (toPlate !== p.edible) { fx.ng(); wrong.push(p.name); }
+      else { fx.knife(); partsOk++; }
       const y = $q('#fg-yosi')!;
       y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop');
       pi++;
-      if (pi >= parts.length) { over = true; done({ passed: true, why: '', grade: fuguGradeOf(t), left: Math.max(0, t) }); return; }
+      if (pi >= parts.length) { over = true; finish(partsOk, Math.max(0, t), true, wrong.length ? `間違えた部位：${wrong.join('・')}` : ''); return; }
       show();
     };
     $q('#fg-l')!.addEventListener('click', () => decide(true));
@@ -245,7 +259,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
       bar.classList.toggle('low', t < 6);
       $q('#fg-time')!.textContent = `⏳ 残り ${Math.max(0, Math.ceil(t))} 秒`;
       if (t > 0) requestAnimationFrame(step);
-      else { over = true; fx.ng(); fail(`実技で時間切れ（${parts.length}か所のうち ${pi} か所）`); }
+      else { over = true; fx.ng(); finish(partsOk, 0, false, `実技は時間切れ（${parts.length}か所のうち ${pi} か所）。${wrong.length ? `間違えた部位：${wrong.join('・')}` : ''}`); }
     };
     requestAnimationFrame(step);
   };
