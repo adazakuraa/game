@@ -175,7 +175,13 @@ export class TalkUI {
     this.waitSel = null; this.waitEvent = null;
     if (c.i >= c.lines.length) { this.end(false); return; }
     const L = c.lines[c.i];
-    if (L.pre) await c.hooks?.[L.pre]?.();
+    if (L.pre) {
+      // F4-3 (87)：フックを待つ間（夜明けの演出など）は前の段の枠を残さず隠す
+      this.root.classList.add('hidden');
+      await c.hooks?.[L.pre]?.();
+      if (this.cur !== c) return;
+      this.root.classList.remove('hidden');
+    }
     if (this.cur !== c) return;
     this.show(c, L);
   }

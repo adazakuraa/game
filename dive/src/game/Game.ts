@@ -29,11 +29,11 @@ import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DE
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
-import { ASCENT, BoatTravel, Dawn, PORT, routeFor } from '../ui/transit';
+import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
-import { ITEM_ORDER, ITEM_TIPS, NIGHT_OKAMI, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
+import { ITEM_ORDER, ITEM_TIPS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
 import { installDebugPanel } from './debug';
@@ -588,6 +588,8 @@ export class Game {
   /** 夜に始めた潜水の後は朝にする：結果画面を閉じた時点で朝にする（(26)） */
   private diveNight = false;
   private morningDue = false;
+  /** F4-3 (87)：夜明けの演出（＋ talkDelay）が終わると解決する。演出中でなければ null */
+  private dawnDone: Promise<void> | null = null;
   private boatTalks = 0;
   /** このボート画面で夜の休み方を出した（同じ訪問では noLight を出さない） */
   private visitRest = false;
@@ -770,7 +772,6 @@ export class Game {
     const claims = (this.save.storyClaim ?? []).map((k) => `<div class="sc-claim"><span>第${k + 1}章「${CHAPTERS[k].title}」クリア！ 編集長からの報酬</span><button type="button" class="btn pri" data-claim="${k}">報酬 ${yen(CHAPTERS[k].reward)} を受け取る</button></div>`).join('');
     el.classList.toggle('glow', !!this.save.storyClaim?.length);
     const cleared = claims;
-    // (54)：夜の説明は女将さんの吹き出し（nightOkami）で。ここに警告の帯は出さない
     const alert = '';
     // 修正バッチ3 (60)：「次の入荷まであと◯種」「次の目標：あと¥◯」はボートのカードに出さない（ショップの中で見られる）
     if (!ch) {
@@ -837,6 +838,12 @@ export class Game {
     this.talking = true;
     try {
       const r = await this.talk.run(lines, { closeKitchen: () => { if (!this.dawning && this.kitchen.isOpen) this.kitchen.close(); },
+        // F4-3 (87)：夜明けの演出が終わってボート画面に戻り、さらに DAWN.talkDelay 秒たってから次の段へ
+        afterDawn: async () => {
+          if (this.dawnDone) await this.dawnDone;
+          else await new Promise<void>((res) => window.setTimeout(res, DAWN.talkDelay * 1000));
+          if (this.kitchen.isOpen) this.kitchen.close();
+        },
         // F5：女将さんの第 1 話を吹き出しで読んだので既読に（海図つきの話ならここで渡す）
         readStory: () => { const n = this.save.story ?? 0; if (n < 1) { const ch = STORY[n]; if (ch?.map) this.grantMap(ch.map); this.save.story = n + 1; this.writeSave(); this.kitchen.render(); } },
         // F5：掲示板の使い方カードは吹き出しで済んだので畳む
@@ -889,8 +896,6 @@ export class Game {
     // ③ 機能の解放：夜の休み方（初回のダイブの後）／ライトがまだないとき
     const night = nightOf(this.save.clock ?? 0) >= 0.5;
     if (night && !this.hasTorch() && !seen('nightRest')) { this.visitRest = true; return { id: 'nightRest', lines: NIGHT_REST }; }
-    // (54)：2 日目以降、ライトを持たずに夜のボート画面に戻った最初の 1 回（チュートリアルの夜は nightRest）
-    if (night && !this.hasTorch() && (this.save.day ?? 1) >= 2 && !seen('nightOkami')) { this.visitRest = true; return { id: 'nightOkami', lines: NIGHT_OKAMI }; }
     const torchGap = this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0;
     if (!seen('noLight') && torchGap && !this.hasTorch() && (night || i >= 3) && seen('nightRest') && !this.visitRest) return { id: 'noLight', lines: NO_LIGHT };
     // F5 ③機能の解放（夜の休み方と同じ訪問では重ねない）。④新アイテム（item:<id>）は潜水開始時の小型吹き出し（itemTips）
@@ -1457,7 +1462,8 @@ export class Game {
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
     if (dp.requires !== 'ads' && this.nightBlocked()) {
-      this.toast('夜の海はライトがないと潜れない。しおさい亭で休んで朝を待とう', 'warn', 3.5);
+      // F4-3 (88)：押すたびに女将さんの小型吹き出し（しおさい亭を指す）。表示中は出し直さない
+      if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen');
       return;
     }
     if (!quick) this.quick = null;
@@ -2096,11 +2102,17 @@ export class Game {
     this.audio.unlock();
     this.audio.dawn();
     const w = WEATHER[weatherOf(r.day)];
+    let done!: () => void;
+    this.dawnDone = new Promise<void>((res) => { done = res; });
     void this.dawnUI.play({ day: r.day, icon: w.icon, weather: w.name }, () => {
       $('kitchen').classList.add('hidden');
       this.toTitle();
     }).then(async () => {
+      // F4-3 (87)：明けてボート画面が見えてから DAWN.talkDelay 秒おいて話しかける（待つ間は dawning のまま＝ほかの吹き出しも出ない）
+      await new Promise<void>((res) => window.setTimeout(res, DAWN.talkDelay * 1000));
       this.dawning = false;
+      this.dawnDone = null;
+      done();
       // 吹き出しの台本の途中（初回の夜の休み方など）なら、その台本が「おはよう」を言う
       if (!this.talking && !this.talk.active && this.talkOk()) {
         await this.playTalk(null, [{ who: 'okami', text: r.line }]);

@@ -7,7 +7,6 @@
  *   praise:<章>  章をクリアしたボート画面。褒め言葉 →（海図があれば受け渡し）→ 「受け取る」の選ぶ段
  *   claim:<章>   報酬が未受け取りのとき、「今やること」カードのタップで出す（一度きりの記録はしない）
  *   nightRest    初回のダイブの後、ボート画面に戻った最初の 1 回（夜の休み方）
- *   nightOkami  2 日目以降、ライトなしで夜のボート画面に戻った最初の 1 回（F3-3 (54)。話すのは女将さん）
  *   repHow      初めて注文を出した直後（F3-3 (73)。しおさい亭の中）
  *   noLight      ライトが未入荷の間、第 4 章の開始時／夜のボート画面（チュートリアルの夜を除く）の最初の 1 回
  *
@@ -71,15 +70,11 @@ export const NIGHT_REST: TalkLine[] = [
   { who: 'editor', text: 'もう日が暮れた。夜の海はライトがないと潜れない。今日は宿で休もう。' },
   { who: 'editor', text: '下の「しおさい亭」を押して、宿へ帰ろう。', target: '#open-kitchen', wait: 'click' },
   { who: 'okami', text: 'おかえり。今日はもう休んでおいき。', target: '#k-sleep', wait: 'click' },
-  { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#points', wait: 'tap', pre: 'closeKitchen' },
+  { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#points', wait: 'tap', pre: 'afterDawn' },
 ];
 
-/** (54) 2 日目以降、ライトを持たずに夜のボート画面に戻った最初の 1 回。話すのは女将さん */
-export const NIGHT_OKAMI: TalkLine[] = [
-  { who: 'okami', text: 'おかえり。海は 1 回潜ると、上がるころには日が暮れちまうんだ。' },
-  { who: 'okami', text: '夜の海は、ライトがないと潜れないよ。今日はもう休みな。', target: '#open-kitchen', wait: 'click' },
-  { who: 'okami', text: 'ここで「朝にする」を押すと、次の日の朝だよ。', target: '#k-sleep', wait: 'click' },
-];
+/** F4-3 (88)：ライトなしで夜の潜る場所を押したときの女将さんの小型吹き出し（押すたびに出す。バッチ3 (54) の nightOkami の代わり） */
+export const NIGHT_NO_LIGHT = 'ライトがないと潜れないよ。今日はしおさい亭で休みな。';
 
 /** (73) 初めて注文を出した直後（しおさい亭の中）。next は次の評判 Lv、names はその Lv で開く物の名前（空ならその段は出さない） */
 export function repHowLines(next: number, names: string[]): TalkLine[] {
