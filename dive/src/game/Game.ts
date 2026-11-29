@@ -8,7 +8,7 @@ import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDe
 import { RENDER } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
-import { makeQuest, QUEST, type Quest } from './quests';
+import { makeQuest, QUEST, questArriveLine, questThanksLine, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
@@ -79,6 +79,9 @@ const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着
 
 /** (115)(116改)：写真スポット・光景に近づいたときのズームイン。発動距離 m（焦点・主役までの 3D 距離）・寄る／保つ／戻る秒・寄ったときの視野（元の fov × fovRatio） */
 const SPOTZOOM = { dist: 35, inSec: 0.45, holdSec: 0.9, outSec: 0.45, fovRatio: 0.45 };
+
+/** (125)：依頼の現場の円に入ったときの短い停止（秒）と、依頼者の吹き出しの表示（秒）。停止中は updateDiver が止まり、エア・潜水時間・時計も進まない（ズームインと同じ扱い） */
+const QUESTCUT = { sec: 2.6, bubbleSec: 5 };
 
 type State = 'loading' | 'title' | 'diving' | 'paused' | 'result' | 'dex';
 
@@ -204,6 +207,10 @@ export class Game {
   private spotZoom: { key: string; t: number; yaw0: number; pitch0: number; fov0: number; getPos: () => THREE.Vector3 } | null = null;
   /** (116改)：このダイブでズームインを出した対象（潜水ごとに各対象 1 回まで） */
   private zoomShown = new Set<string>();
+  /** (125)：依頼の現場に入ったときの短い停止の最中（経過秒・長さ） */
+  private questCut: { t: number; sec: number } | null = null;
+  /** (125)：入り口の吹き出しを出した依頼の id（同じ依頼では潜水ごとに 1 回まで） */
+  private questCutFor: string | null = null;
   private finds = new Finds();
   private diveFinds: FindKind[] = [];
   private pendingScenes = new Map<SceneId, { photo: string; pay: number }>();
@@ -695,6 +702,8 @@ export class Game {
       this.audio.chime(true);
     }
     this.writeSave();
+    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗・時間切れでは呼ばれない）
+    if (this.state === 'diving' && !this.talk.active) this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questThanksLine(q) }], QUESTCUT.bubbleSec);
   }
 
   /** A photo may finish a magazine request or count toward a survey. */
@@ -1573,6 +1582,8 @@ export class Game {
       this.pendingScenes.clear();
       this.spotHinted.clear();
       this.zoomShown.clear();
+      this.questCut = null;
+      this.questCutFor = null;
       this.sceneAnnounced.clear();
       this.bannerT = 0;
       $('scene-banner').classList.remove('show');
@@ -1893,6 +1904,7 @@ export class Game {
   private beginAscent(): void {
     if (this.ascent || (this.state !== 'diving' && this.state !== 'paused')) return;
     this.cancelSpotZoom(); // (116改)：ズームインより浮上の演出を優先する
+    this.cancelQuestCut(); // (125)：依頼の短い停止より浮上の演出を優先する
     if (this.paused) this.setPaused(false);
     if (this.minimap?.open) this.toggleMap(false);
     this.talk.hideMini();
@@ -1953,6 +1965,7 @@ export class Game {
     if (this.state !== 'diving' && this.state !== 'paused') return;
     if (this.ascent && reason !== 'surface') { this.ascent = null; this.stopAscentFx(); }
     this.cancelSpotZoom(); // (116改)：ズームインの最中に潜水が終わっても視野を元に戻す
+    this.cancelQuestCut(); // (125)：依頼の短い停止の最中に潜水が終わっても止めたままにしない
     const before = this.foundCount;
     const shots = [...this.pending.entries()];
     this.creatures.companion = null;
@@ -2439,6 +2452,7 @@ export class Game {
       this.missions.update(this.missionCtx());
       this.questT -= dt;
       if (this.questT <= 0) { this.questT = 0.5; this.questCheck(p); }
+      this.checkQuestCut(); // (125)：依頼の現場の円に入ったら、短く止めて依頼者の吹き出し
     }
     // (114)：初めてのウニ漁の操作説明（小型吹き出し）は出さない。やることは開始時の案内の文で伝わる
     if (this.quick && !this.quick.started && this.diveTime > 0.6) {
@@ -3143,6 +3157,41 @@ export class Game {
     this.spotZoom = null;
   }
 
+  /**
+   * (125)：陸で受けた依頼の現場の円（missions の area）に実際に入ったら、画面を短く止めて
+   * 依頼者からのメッセージを小型吹き出しで出す。判定は missions の inside（円の中か）にそろえ、
+   * 止め方はズームインと同じ（tick で updateDiver の代わりに進める。エア・潜水時間・時計は進まない）。
+   * 台本や吹き出しの表示中・攻撃を受けている間は割り込まず、空いてから出す。同じ依頼では潜水ごとに 1 回まで。
+   * 円を持たない photo／survey の依頼と、海で自動発生する出来事（ウミガメ救出など）は対象外。
+   */
+  private checkQuestCut(): void {
+    if (this.questCut || this.ascent || this.spotZoom) return;
+    const id = this.activeQuest;
+    if (!id || this.questCutFor === id) return;
+    const a = this.missions.active;
+    if (!a || !a.inside) return;
+    if (this.talk.active || this.talk.miniOpen) return; // 吹き出しが空くまで待つ（消えはしない）
+    if (this.shake > 0.05 || this.creatures.grab) return; // 危険な状況（攻撃を受けた直後・タコに掴まれている間）
+    const q = (this.save.quests ?? []).find((x) => x.id === id);
+    if (!q) return;
+    this.questCutFor = id;
+    this.input.reset();
+    this.vel.set(0, 0, 0);
+    this.questCut = { t: 0, sec: QUESTCUT.sec };
+    this.audio.chime(false);
+    this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questArriveLine(q) }], QUESTCUT.bubbleSec);
+  }
+
+  /** (125)：短い停止の進行。終わると次のコマから通常の潜水に戻る */
+  private updateQuestCut(rawDt: number): void {
+    if (!this.questCut) return;
+    this.questCut.t += rawDt;
+    if (this.questCut.t >= this.questCut.sec) this.questCut = null;
+  }
+
+  /** (125)：短い停止をやめる（浮上・潜水の終了が優先） */
+  private cancelQuestCut(): void { this.questCut = null; }
+
   /** F4-104：照準に入っている写真スポット・粒子の光景の名前（レチクルの下）。撮れる状態なら true も返す */
   private markLabel(): { html: string; ready: boolean } | null {
     const s = spotInView(this.camera, (q) => this.spotNow(q));
@@ -3500,6 +3549,7 @@ export class Game {
     } else if (this.state === 'diving' && !this.paused) {
       if (this.ascent) this.updateAscent(Math.min(rawDt, 0.12)); // 演出は実時間に近づける（低フレームレートでも ASCENT.sec 秒前後）
       else if (this.spotZoom) this.updateSpotZoom(Math.min(rawDt, 0.12)); // (116改)：ズームインも実時間に近づける
+      else if (this.questCut) this.updateQuestCut(Math.min(rawDt, 0.12)); // (125)：依頼の現場に入ったときの短い停止も実時間に近づける
       else this.updateDiver(dt);
     }
     // F3-6 (65)：ボートで向かう演出の間は、後ろの 3D の画面（不透明な海図で隠れている）を更新も描画もしない（走りが固まらないように）
@@ -3518,7 +3568,7 @@ export class Game {
     this.waterfall.update(dt, this.camera, this.time);
     // image-based fill only adds sheen near the surface; it must not flatten the sun/shade contrast
     this.scene.environmentIntensity = (0.22 * Math.exp(Math.min(0, this.camera.position.y) / 25) + 0.01) * (1 - this.env.darkness * 0.95);
-    if (this.state === 'diving' && !this.paused && !this.ascent && !this.spotZoom) this.updateHud(dt);
+    if (this.state === 'diving' && !this.paused && !this.ascent && !this.spotZoom && !this.questCut) this.updateHud(dt);
     else this.updateToasts(rawDt);
 
     // ambience
@@ -3617,6 +3667,12 @@ export class Game {
       /** (116改)：ズームインの状態と、このダイブで出した対象 */
       spotZoom: () => (this.spotZoom ? { key: this.spotZoom.key, t: +this.spotZoom.t.toFixed(2) } : null),
       zoomShown: () => [...this.zoomShown],
+      /** (124)：掲示板の台本（話者・文・指す先） */
+      boardLines: () => boardLines().map((l) => ({ who: l.who, text: l.text, target: l.target ?? null })),
+      /** (125)：依頼の短い停止の状態・出した依頼・実行中の依頼 */
+      questCut: () => (this.questCut ? { t: +this.questCut.t.toFixed(2), sec: this.questCut.sec } : null),
+      questCutFor: () => this.questCutFor,
+      activeQuestId: () => this.activeQuest,
       markLabel: () => this.markLabel()?.html ?? null,
       sceneFixed: () => Object.entries(SCENE_AT).map(([id, c]) => ({ id, x: c!.x, z: c!.z, r: c!.r })),
       startMission: (k: 'urchin' | 'trash' | 'photo' | 'lost' | 'treasure' | 'rescue' | 'survey' | 'tag') => { this.missions.force = k; },

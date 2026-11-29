@@ -114,12 +114,11 @@ export function tankUpLines(): TalkLine[] {
   ];
 }
 
-/** board：5 日目の朝（掲示板が出る） */
+/** board：5 日目の朝（掲示板が出る）。(124)：説明は最小限に（掲示板の知らせと「黄色い円が出る」だけ。話者と解放条件は従来どおり） */
 export function boardLines(): TalkLine[] {
   return [
     { who: 'okami', text: '港の掲示板に、島の人の頼みごとが貼り出されるようになったよ。', target: '#open-quests', wait: 'click' },
-    { who: 'okami', text: 'やってみたい依頼の「受ける」を押してごらん。', target: '#q-board [data-take]:not([disabled])', wait: 'click', pre: 'boardSeen' },
-    { who: 'okami', text: '受けた依頼の場所は、潜ったときマップに金色の円で出る。' },
+    { who: 'okami', text: 'やってみたい依頼を受けてごらん。受けた依頼の場所には、黄色い円が出るよ。', target: '#q-board [data-take]:not([disabled])', wait: 'click', pre: 'boardSeen' },
   ];
 }
 

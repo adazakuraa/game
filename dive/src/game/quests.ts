@@ -35,6 +35,37 @@ export const QUEST = {
   surveyNeed: 3,
 };
 
+/**
+ * (125)：現場の円に入ったときに依頼者から届くひとこと。依頼は掲示板で動的に作られるので、
+ * 文は種類（＝依頼者）と対象の生き物で変える（汎用の文の使い回しにしない）。
+ * photo／survey は円を持たないので入り口の文は使わない（お礼だけ使う）。
+ */
+export function questArriveLine(q: Quest): string {
+  const sp = q.species ? SPECIES.find((s) => s.id === q.species)?.name : undefined;
+  switch (q.kind) {
+    case 'urchin': return 'ここがウニの群れの場所だよ。食べられるウニだけ、よろしく頼むよ。';
+    case 'trash': return 'ごみはこのあたりにたまっているはずだよ。よろしく頼むね。';
+    case 'lost': return 'カメラはこのあたりで落としたはずなんだ。お願い、探してほしい。';
+    case 'treasure': return '地図の場所はここらだよ。箱が沈んでいるはずだ、頼んだよ。';
+    case 'tag': return `標識の${sp ?? '生き物'}はこのあたりにいるはずだ。番号の読み取りを頼むよ。`;
+    default: return 'このあたりが依頼の場所だよ。よろしく頼むね。';
+  }
+}
+
+/** (125)：達成したときの、依頼者からのお礼のひとこと */
+export function questThanksLine(q: Quest): string {
+  const sp = q.species ? SPECIES.find((s) => s.id === q.species)?.name : undefined;
+  switch (q.kind) {
+    case 'urchin': return 'ありがとう！ ウニが減れば、磯も元気になるよ。';
+    case 'trash': return 'ありがとう！ 海がきれいになったよ。';
+    case 'lost': return '見つけてくれたんだね！ 本当にありがとう、大事なカメラなんだ。';
+    case 'treasure': return 'おお、それだ！ よく見つけたね、ありがとう。';
+    case 'tag': return `ありがとう。${sp ?? '生き物'}の標識の記録、研究に役立てるよ。`;
+    case 'survey': return 'ありがとう。いい記録がそろったよ。';
+    case 'photo': return `ありがとう！ ${sp ?? '生き物'}の写真、誌面で使わせてもらうよ。`;
+  }
+}
+
 const pointOf = (zone: ZoneId) => DIVE_POINTS.find((d) => d.id === (zone === 'offshore' ? 'dropoff' : zone));
 
 /** A place inside a zone, near its dive point, at a diveable depth. */
