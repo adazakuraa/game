@@ -53,3 +53,22 @@ export function surfaceFootAt(x: number, z: number, r = 0.25): number {
   const d = r * 0.7;
   return Math.min(surfaceAt(x, z), surfaceAt(x + d, z + d), surfaceAt(x - d, z + d), surfaceAt(x + d, z - d), surfaceAt(x - d, z - d));
 }
+
+/**
+ * 修正バッチ4 F4-105 (105): 小さな底生生物（ウニ・ナマコ・ヒトデなど）が表面に沈まない足元の高さ。
+ * 体の下の点（中心＋半径 r の輪、細長い体は向き yaw に沿って ±half の線）の surfaceAt の**最大値**。
+ * （以前の surfaceFootAt は最小値で、斜面・岩の縁では中心と高い側が岩や地面にめり込んだ。高い側に合わせると
+ *  低い側が少し浮くが、体の大きさ分（数 cm）で、めり込みよりずっと目立たない）
+ */
+export function surfaceRestAt(x: number, z: number, r = 0.25, yaw?: number, half = 0): number {
+  let y = surfaceAt(x, z);
+  for (let k = 0; k < 6; k++) {
+    const t = (k / 6) * Math.PI * 2;
+    y = Math.max(y, surfaceAt(x + Math.cos(t) * r, z + Math.sin(t) * r));
+  }
+  if (yaw !== undefined) {
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    for (const t of [-1, -0.5, 0.5, 1]) y = Math.max(y, surfaceAt(x + fx * half * t, z + fz * half * t));
+  }
+  return y;
+}

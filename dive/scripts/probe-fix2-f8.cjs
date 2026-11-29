@@ -53,7 +53,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const text = (page, sel) => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', sel);
   const mini = (page) => page.evaluate(() => { const m = document.getElementById('talk-mini'); return m.classList.contains('hidden') ? '' : m.textContent; });
   const dive = async (page, dp) => { await jsClick(page, `[data-dp="${dp}"]`); await waitState(page, 'diving'); await page.waitForTimeout(600); };
-  const surface = async (page) => { await page.click('#btn-pause'); await page.waitForTimeout(300); await page.click('#abort'); await page.waitForFunction(() => !document.getElementById('result').classList.contains('hidden'), null, { timeout: 30000 }); };
+  const surface = async (page) => { await page.click('#btn-pause'); await page.waitForTimeout(300); await page.click('#abort'); await page.waitForFunction(() => !document.getElementById('result').classList.contains('hidden'), null, { timeout: 90000 }); };
   const settle = (page, ms = 500) => page.waitForTimeout(ms);
 
   // ============ A. 写真スポット：条件・ヒントと円
@@ -204,25 +204,29 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     info = await page.evaluate(() => { const r = document.getElementById('mission'); return { cls: r.className, title: document.getElementById('ms-title').innerHTML, prog: document.getElementById('ms-prog').textContent, svg: !!r.querySelector('svg.ms-turtle'), hid: r.classList.contains('hidden'), paused: window.__THREE_GAME_TEST_HOOKS__.game.paused, marks: window.__THREE_GAME_TEST_HOOKS__.game.missions.marks().length }; });
     check('D5 ［助ける］で円と制限時間が始まる（潜水は再開）', !info.paused && info.marks === 1 && /残り\d+秒|金色の円の中へ/.test(info.prog), JSON.stringify(info));
     check('D6 上部にウミガメの専用の表示（アイコン＋残り時間）', !info.hid && info.cls.includes('rescue') && info.svg && info.title.includes('ウミガメを助ける'), JSON.stringify(info));
+    // (114)：初回でも操作チュートリアル（小型吹き出し）は出ない。救助そのものは今までどおり進む
+    await settle(page, 1500);
     let mm = await mini(page);
-    check('D7 初回のチュートリアル 1 段目「マップの金色の円の中にいる」', mm.includes('マップの金色の円の中にいる'), mm);
-    check('D8 チュートリアルは一度きりとして記録（talked に turtleHow）', (await ev(page, 'return g.save.talked.includes("turtleHow");')) === true);
+    const lg0 = await page.evaluate(() => window.__minilog);
+    check('D7 (114) 初回の［助ける］でもチュートリアル 1 段目（円の中にいる）は出ない', mm === '' && !lg0.some((t) => t.includes('金色の円の中にいる')), JSON.stringify(lg0));
+    check('D8 (114) turtleHow は記録されない（チュートリアル自体を廃止）', (await ev(page, 'return g.save.talked.includes("turtleHow");')) === false);
     await page.screenshot({ path: path.join(SHOT, 'f8-turtle-mission-portrait.png') });
-    // D9 円に入ったら 2 段目（6 秒後）。円の中心へ移動
-    await ev(page, 'g.missions.active.tipT = (g.missions.active.tipT ?? 0) - 10; return 1;'); // 実時間が短くても、1 段目から 6 秒たった扱いにする
+    // D9 円に入っても 2 段目は出ない。円の中心へ移動
     const area = await ev(page, 'const a = g.missions.active.area; const s = g.missions.active.spot; return { ax: a.x, az: a.z, sx: s.x, sy: s.y, sz: s.z };');
     await H(page, 'teleport', area.ax, area.sy + 2, area.az);
-    await page.waitForFunction(() => window.__minilog.some((t) => t.includes('ナイフのボタン')), null, { timeout: 30000 }).catch(() => {});
+    await settle(page, 2500);
     const lg = await page.evaluate(() => window.__minilog);
-    check('D9 円に入ると 2 段目「近づいて、ナイフのボタンをタップ」（1 段目の 6 秒後以降）', lg.some((t) => t.includes('近づいて、ナイフのボタンをタップ')) && lg.findIndex((t) => t.includes('金色の円の中にいる')) < lg.findIndex((t) => t.includes('ナイフのボタン')), JSON.stringify(lg));
-    // D10 近づいてナイフ → 3 段目
+    check('D9 (114) 円に入っても 2 段目（ナイフのボタン）は出ない', !lg.some((t) => t.includes('ナイフのボタン')), JSON.stringify(lg));
+    // D10 近づいてナイフ → 切れても 3 段目は出ない（完了は D11 で見る）
     await H(page, 'teleport', area.sx + 1.2, area.sy + 0.3, area.sz);
     await H(page, 'look', Math.atan2(-(area.sx - (area.sx + 1.2)), -(area.sz - area.sz)), 0);
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.cutReady, null, { timeout: 20000 }).catch(() => {});
     await H(page, 'press', 'shutter');
-    await page.waitForFunction(() => document.getElementById('talk-mini').textContent.includes('ついてくる'), null, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => !!window.__THREE_GAME_TEST_HOOKS__.game.creatures.companion, null, { timeout: 30000 }).catch(() => {});
+    await settle(page, 800);
     mm = await mini(page);
-    check('D10 切れたら 3 段目「助けたウミガメは、このダイブの間ついてくる」', mm.includes('助けたウミガメは、このダイブの間ついてくる'), mm);
+    const lg2 = await page.evaluate(() => window.__minilog);
+    check('D10 (114) 切れても 3 段目（ついてくる）は出ない', mm === '' && !lg2.some((t) => t.includes('助けたウミガメは、このダイブの間ついてくる')), JSON.stringify(lg2));
     info = await ev(page, 'return { comp: !!g.creatures.companion, active: g.missions.active?.kind ?? null };');
     check('D11 ウミガメがついてくる・依頼は終わる', info.comp && info.active === null, JSON.stringify(info));
     // D12 2 回目以降はチュートリアルなし

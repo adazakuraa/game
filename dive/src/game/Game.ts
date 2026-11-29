@@ -29,11 +29,11 @@ import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DE
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
-import { ASCENT, BoatTravel, Dawn, PORT, routeFor } from '../ui/transit';
+import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
-import { ITEM_ORDER, ITEM_TIPS, NIGHT_OKAMI, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
+import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
 import { installDebugPanel } from './debug';
@@ -216,8 +216,6 @@ export class Game {
   private clueSaid = false;
   /** F8 (3)：浮上後に読む手記（拾った順）。結果画面を閉じたあとに 1 枚ずつ */
   private journalQueue: SceneId[] = [];
-  /** F8 (22)：初めて助けるときの操作チュートリアルを出しているか */
-  private turtleTut = false;
   /** first-person gear in hand */
   private vmHand!: THREE.Group;
   private vmGun!: THREE.Group;
@@ -259,7 +257,6 @@ export class Game {
   private diag: Diag;
   private paused = false;
   private reducedMotion = false;
-  private helpShown = false;
   private stateBeforeDex: State = 'title';
   private photoCanvas = document.createElement('canvas');
   private fpsSamples: number[] = [];
@@ -471,7 +468,7 @@ export class Game {
             if (Object.keys(sv.scenes ?? {}).length) t.add('album');
             if (own.has('spear') && (sv.orders !== undefined || (sv.story ?? 0) > 0 || (sv.rep ?? 0) > 0)) t.add('kitchen');
             if (Object.values(sv.bait ?? {}).some((n) => (n ?? 0) > 0)) { t.add('bait'); t.add('item:bait'); }
-            for (const id of Object.keys(ITEM_TIPS)) if (own.has(id)) t.add(`item:${id}`);
+            for (const id of ITEM_TIP_IDS) if (own.has(id)) t.add(`item:${id}`);
           }
           sv.talked = [...t];
           sv.talkMig = 1;
@@ -588,6 +585,8 @@ export class Game {
   /** 夜に始めた潜水の後は朝にする：結果画面を閉じた時点で朝にする（(26)） */
   private diveNight = false;
   private morningDue = false;
+  /** F4-3 (87)：夜明けの演出（＋ talkDelay）が終わると解決する。演出中でなければ null */
+  private dawnDone: Promise<void> | null = null;
   private boatTalks = 0;
   /** このボート画面で夜の休み方を出した（同じ訪問では noLight を出さない） */
   private visitRest = false;
@@ -770,7 +769,6 @@ export class Game {
     const claims = (this.save.storyClaim ?? []).map((k) => `<div class="sc-claim"><span>第${k + 1}章「${CHAPTERS[k].title}」クリア！ 編集長からの報酬</span><button type="button" class="btn pri" data-claim="${k}">報酬 ${yen(CHAPTERS[k].reward)} を受け取る</button></div>`).join('');
     el.classList.toggle('glow', !!this.save.storyClaim?.length);
     const cleared = claims;
-    // (54)：夜の説明は女将さんの吹き出し（nightOkami）で。ここに警告の帯は出さない
     const alert = '';
     // 修正バッチ3 (60)：「次の入荷まであと◯種」「次の目標：あと¥◯」はボートのカードに出さない（ショップの中で見られる）
     if (!ch) {
@@ -812,31 +810,19 @@ export class Game {
     return !$('fade').classList.contains('on') && !this.dawning && !this.traveling;
   }
 
-  /** F5 ④新アイテム：潜水中の小型吹き出し（#coach と同じ場所・暗くしない）。id の台本を一度きり */
-  private itemTip(id: string): void {
-    const talked = (this.save.talked ??= []);
-    const key = `item:${id}`;
-    const lines = ITEM_TIPS[id];
-    if (!lines || talked.includes(key) || this.state !== 'diving' || this.talk.miniOpen) return;
-    talked.push(key);
-    this.writeSave();
-    this.tipUntil = this.time + TALK.miniSec + TALK.miniSecNext * (lines.length - 1);
-    this.talk.showMiniSeq(lines);
-  }
-
-  /** 潜水開始直後：持っていて説明が要る道具のうち、まだ説明していない最初の 1 つ（残りは次の潜水） */
-  private itemTips(): void {
-    if (this.ads || !this.save.tutorial || this.tut.step >= 0) return;
-    const talked = this.save.talked ?? [];
-    const id = ITEM_ORDER.find((k) => !talked.includes(`item:${k}`) && this.has(k as GearId));
-    if (id) this.itemTip(id);
-  }
+  // (114)：潜水中の道具の説明（旧 itemTip／itemTips）は廃止した。潜水中には操作説明を出さない
 
   /** 台本を 1 本出す。id があれば一度きり（見終わる／スキップで記録）。claim は報酬の受け取り */
   private async playTalk(id: string | null, lines: TalkLine[], claimIdx?: number, after?: () => void): Promise<void> {
     this.talking = true;
     try {
       const r = await this.talk.run(lines, { closeKitchen: () => { if (!this.dawning && this.kitchen.isOpen) this.kitchen.close(); },
+        // F4-3 (87)：夜明けの演出が終わってボート画面に戻り、さらに DAWN.talkDelay 秒たってから次の段へ
+        afterDawn: async () => {
+          if (this.dawnDone) await this.dawnDone;
+          else await new Promise<void>((res) => window.setTimeout(res, DAWN.talkDelay * 1000));
+          if (this.kitchen.isOpen) this.kitchen.close();
+        },
         // F5：女将さんの第 1 話を吹き出しで読んだので既読に（海図つきの話ならここで渡す）
         readStory: () => { const n = this.save.story ?? 0; if (n < 1) { const ch = STORY[n]; if (ch?.map) this.grantMap(ch.map); this.save.story = n + 1; this.writeSave(); this.kitchen.render(); } },
         // F5：掲示板の使い方カードは吹き出しで済んだので畳む
@@ -889,11 +875,9 @@ export class Game {
     // ③ 機能の解放：夜の休み方（初回のダイブの後）／ライトがまだないとき
     const night = nightOf(this.save.clock ?? 0) >= 0.5;
     if (night && !this.hasTorch() && !seen('nightRest')) { this.visitRest = true; return { id: 'nightRest', lines: NIGHT_REST }; }
-    // (54)：2 日目以降、ライトを持たずに夜のボート画面に戻った最初の 1 回（チュートリアルの夜は nightRest）
-    if (night && !this.hasTorch() && (this.save.day ?? 1) >= 2 && !seen('nightOkami')) { this.visitRest = true; return { id: 'nightOkami', lines: NIGHT_OKAMI }; }
     const torchGap = this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0;
     if (!seen('noLight') && torchGap && !this.hasTorch() && (night || i >= 3) && seen('nightRest') && !this.visitRest) return { id: 'noLight', lines: NO_LIGHT };
-    // F5 ③機能の解放（夜の休み方と同じ訪問では重ねない）。④新アイテム（item:<id>）は潜水開始時の小型吹き出し（itemTips）
+    // F5 ③機能の解放（夜の休み方と同じ訪問では重ねない）。④新アイテム（item:<id>）の潜水中の説明は (114) で廃止
     if (this.visitRest) return null;
     if (!seen('deepChart') && this.has('ads')) return { id: 'deepChart', lines: deepChartLines() };
     const money = this.save.money ?? 0;
@@ -1062,9 +1046,7 @@ export class Game {
     $('surface-btn').addEventListener('click', () => this.beginAscent());
     // F3-5 (68)：浮上の演出はタップでいつでも飛ばせる
     $('ascent-tap').addEventListener('click', () => this.finishAscent(true));
-    // F3-5 (69)：初回の操作の説明・トーストもタップで消せる
-    $('help-x').addEventListener('click', (e) => { e.stopPropagation(); $('help').classList.add('hidden'); });
-    $('help').addEventListener('click', () => $('help').classList.add('hidden'));
+    // F3-5 (69)：トーストはタップで消せる（初回の操作の説明 #help は (114) で廃止）
     $('toast').addEventListener('click', () => { $('toast').className = ''; this.toastTimer = 0; });
     $('res-ok').addEventListener('click', () => this.closeResult());
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
@@ -1457,7 +1439,8 @@ export class Game {
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
     if (dp.requires !== 'ads' && this.nightBlocked()) {
-      this.toast('夜の海はライトがないと潜れない。しおさい亭で休んで朝を待とう', 'warn', 3.5);
+      // F4-3 (88)：押すたびに女将さんの小型吹き出し（しおさい亭を指す）。表示中は出し直さない
+      if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen');
       return;
     }
     if (!quick) this.quick = null;
@@ -1587,7 +1570,6 @@ export class Game {
       $('scene-banner').classList.remove('show');
       this.clueSaid = false;
       this.sceneLine = null;
-      this.turtleTut = false;
       this.activeQuest = null;
       this.surveySeen.clear();
       this.spearFx.visible = false;
@@ -1663,12 +1645,7 @@ export class Game {
         $('zone-name').textContent = ZONE_NAMES[zoneAt(dp.x, dp.z)];
         $('prologue').classList.remove('hidden');
       }
-      if (!this.helpShown && this.tut.step < 0) {
-        this.helpShown = true;
-        $('help').classList.remove('hidden');
-        window.setTimeout(() => $('help').classList.add('hidden'), 5000);
-      }
-      if (!prologue) window.setTimeout(() => this.itemTips(), 1800);
+      // (114)：潜水開始時の操作説明（#help の一覧・道具の説明の小型吹き出し）は出さない
       this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${dp.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
     }
   }
@@ -2103,11 +2080,17 @@ export class Game {
     this.audio.unlock();
     this.audio.dawn();
     const w = WEATHER[weatherOf(r.day)];
+    let done!: () => void;
+    this.dawnDone = new Promise<void>((res) => { done = res; });
     void this.dawnUI.play({ day: r.day, icon: w.icon, weather: w.name }, () => {
       $('kitchen').classList.add('hidden');
       this.toTitle();
     }).then(async () => {
+      // F4-3 (87)：明けてボート画面が見えてから DAWN.talkDelay 秒おいて話しかける（待つ間は dawning のまま＝ほかの吹き出しも出ない）
+      await new Promise<void>((res) => window.setTimeout(res, DAWN.talkDelay * 1000));
       this.dawning = false;
+      this.dawnDone = null;
+      done();
       // 吹き出しの台本の途中（初回の夜の休み方など）なら、その台本が「おはよう」を言う
       if (!this.talking && !this.talk.active && this.talkOk()) {
         await this.playTalk(null, [{ who: 'okami', text: r.line }]);
@@ -2427,8 +2410,7 @@ export class Game {
       this.questT -= dt;
       if (this.questT <= 0) { this.questT = 0.5; this.questCheck(p); }
     }
-    // F7 (36)：初めてのウニ漁では、持ち替えボタンを小型吹き出しで指す（一度きり）
-    if (this.missions.active?.kind === 'urchin' && this.frame % 6 === 0) this.itemTip('urchin');
+    // (114)：初めてのウニ漁の操作説明（小型吹き出し）は出さない。やることは開始時の案内の文で伝わる
     if (this.quick && !this.quick.started && this.diveTime > 0.6) {
       // diner urchin harvest: the urchins are right there when the diver arrives
       this.quick.started = true;
@@ -2562,7 +2544,6 @@ export class Game {
       aim: () => (this.target && this.target.inRange ? { id: this.target.rt.def.id, dist: this.target.dist } : null),
       stage: (id, pose) => { if (pose) this.creatures.stage.set(id, [pose]); else this.creatures.stage.delete(id); },
       askRescue: () => this.askTurtle(),
-      rescueTip: (step) => this.rescueTip(step),
       companion: (id, from) => { this.creatures.stage.delete(id); this.creatures.companion = { id, p: from.clone(), v: new THREE.Vector3(), yaw: this.yaw }; },
       sting: (bar, text) => { this.air = Math.max(1, this.air - bar); this.shake = Math.max(this.shake, 0.7); this.audio.warn(); this.toast(text, 'danger', 2.5); },
       reward: (v, label) => { this.bonuses.push({ label: label === '網に絡まったウミガメ' ? 'ウミガメを助けた（漁協からお礼）' : `依頼達成：${label}`, value: v }); this.shake = Math.max(this.shake, 0.4); this.freezeT = 0.15; this.updateDexChip(); },
@@ -3007,7 +2988,7 @@ export class Game {
     if (this.frame % 6 !== 0 || this.state !== 'diving') return;
     if (this.sceneLine) {
       if (this.time > this.sceneLine.until) this.sceneLine = null;
-      else if (this.time >= this.tipUntil && !this.talk.active) { this.talk.showMini('editor', this.sceneLine.text, 5); this.sceneLine = null; }
+      else if (!this.talk.active) { this.talk.showMini('editor', this.sceneLine.text, 5); this.sceneLine = null; }
     }
     const urchin = this.missions.active?.kind === 'urchin';
     // ① 章の光景は円を最初から出さない代わりに、編集長が場所の手がかりを言う（章の intro と同じ内容）
@@ -3089,15 +3070,13 @@ export class Game {
     const first = !talked.includes('sceneFirst') && !Object.keys(this.save.scenes ?? {}).length;
     if (first) { talked.push('sceneFirst'); this.writeSave(); }
     const line = first ? 'これはすごい…！ 撮影しよう' : SCENE_SEE.lines[(this.save.dives + this.sceneAnnounced.size) % SCENE_SEE.lines.length];
-    // 道具の説明などの小型吹き出しが出ている間は、それが閉じてから（12 秒以内）言う。帯とチャイムは先に出す
-    if (this.time >= this.tipUntil && !this.talk.active) this.talk.showMini('editor', line, 5);
+    // 会話が出ている間は、それが閉じてから（12 秒以内）言う。帯とチャイムは先に出す
+    if (!this.talk.active) this.talk.showMini('editor', line, 5);
     else this.sceneLine = { text: line, until: this.time + 12 };
   }
 
   /** F8 (20)：先に出ている小型吹き出しがあって言えなかった編集長のひとこと */
   private sceneLine: { text: string; until: number } | null = null;
-  /** 道具の説明・ウミガメの操作の説明の小型吹き出しを出している間は、そのゲーム内の時刻まで、光景のひとことで上書きしない */
-  private tipUntil = 0;
 
   /** F8 (22)：ウミガメが見つかった。潜水を止めて漁師の吹き出し（選ぶ段・暗くする）。true＝助ける */
   private async askTurtle(): Promise<boolean> {
@@ -3114,20 +3093,8 @@ export class Game {
     return ok;
   }
 
-  /** F8 (22)：初めて［助ける］を選んだときだけ、操作のチュートリアル（小型吹き出し 3 段：円の中 → ナイフのボタン → ついてくる） */
-  private rescueTip(step: 1 | 2 | 3): void {
-    const talked = (this.save.talked ??= []);
-    if (step === 1) {
-      if (talked.includes('turtleHow')) return;
-      talked.push('turtleHow');
-      this.writeSave();
-      this.turtleTut = true;
-      this.tipUntil = this.time + 7;
-      this.talk.showMini('gen', 'マップの金色の円の中にいる。そこまで泳ごう。', 7, '#minimap-btn');
-    } else if (!this.turtleTut) return;
-    else if (step === 2) { this.tipUntil = this.time + 6; this.talk.showMini('gen', '近づいて、ナイフのボタンをタップ。', 8, '#btn-shutter'); }
-    else { this.turtleTut = false; this.tipUntil = this.time + 6; this.talk.showMini('gen', '助けたウミガメは、このダイブの間ついてくる。', 6); }
-  }
+  // (114)：ウミガメ救助の操作チュートリアル（旧 rescueTip の小型吹き出し 3 段）は廃止した。
+  // 救助そのもの（選ぶ段・円・網切り・ついてくる）は missions 側の案内と依頼の表示で伝わる
 
   /** Circles for the sights of this dive: the staged one from the start, lucky ones once sensed; gone once photographed. */
   private sceneMarks(): { x: number; z: number; rare: boolean; r: number }[] {
@@ -3198,8 +3165,7 @@ export class Game {
       this.save.owned = [...new Set([...(this.save.owned ?? []), def.gear])];
       const g = CHEST_GEAR[def.gear];
       this.chestCard('宝箱で見つけた装備', g.name, g.desc, '');
-      // F5：結果カードの後に 1 段
-      window.setTimeout(() => this.itemTip(def.gear!), 5400);
+      // (114)：見つけた装備の使い方の説明（小型吹き出し）は出さない
     } else {
       // a page of an old notebook: an unphotographed sight, this map's first, unhinted first
       const unshot = (Object.keys(SCENES) as SceneId[]).filter((x) => !this.save.scenes?.[x]);
@@ -3934,7 +3900,6 @@ export class Game {
       this.env.lightPower = 1.6;
     }
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
-    $('help').classList.add('hidden');
     return { state: name };
   }
 }

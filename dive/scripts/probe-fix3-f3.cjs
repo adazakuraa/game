@@ -1,5 +1,5 @@
 /**
- * 修正バッチ3 F3-3 probe: (51)潜りに行くボタン (54)nightOkami (56)dt-inn 廃止 (63)ショップの鍵と shopOpen (73)repHow (76)k-rep
+ * 修正バッチ3 F3-3 probe: (51)潜りに行くボタン (54)nightOkami→F4-3 で削除 (56)dt-inn 廃止 (63)ショップの鍵と shopOpen (73)repHow (76)k-rep
  * Usage: node scripts/probe-fix3-f3.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
 const path = require('path');
@@ -47,29 +47,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const locked = (page, id) => page.evaluate((i) => document.getElementById(i).classList.contains('locked'), id);
   const hid = (page, id) => page.evaluate((i) => document.getElementById(i).classList.contains('hidden'), id);
 
-  // ============ A. 夜（2 日目以降・ライトなし）：nightOkami、td-alert・dt-inn なし
+  // ============ A. 夜（2 日目以降・ライトなし）：F4-3 (88) で nightOkami は削除。吹き出しは出ない・td-alert・dt-inn なし
   let page = await boot({ ...base, found: found(5), day: 2, clock: 780, talked: ['nightRest', 'intro:0', 'intro:1', 'praise:0'] });
-  const night = await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.game.save.clock);
-  console.log('clock', night);
-  await waitOpen(page).catch(() => {});
-  check('A1 夜：女将さんの吹き出し（nightOkami）が出る', (await open(page)) && /日が暮れ/.test(await text(page)), await text(page).catch(() => ''));
+  await page.waitForTimeout(2200);
+  check('A1 F4-3 (88)：夜・ライトなしでも女将さんの説明（nightOkami）は出ない', !(await open(page)), await text(page).catch(() => ''));
   check('A2 「今やること」に td-alert がなく、日付の帯に dt-inn がない', await page.evaluate(() => !document.querySelector('.td-alert') && !document.querySelector('.dt-inn')));
-  await tap(page);
-  await waitText(page, 'ライトがないと潜れない');
-  check('A3 2 段目でドックのしおさい亭を指す', await ringOn(page, '#open-kitchen'));
-  await page.mouse.click(195, 330); await page.waitForTimeout(300);
-  check('A4 指した所以外を押してもしおさい亭は開かない', await hid(page, 'kitchen'));
-  await press(page, '#open-kitchen');
-  await waitText(page, '朝にする');
-  check('A5 しおさい亭の中で「朝にする」を指す・画面下のボタンは「ボートに戻る」', await ringOn(page, '#k-sleep') && (await page.textContent('#k-close')) === 'ボートに戻る', await page.textContent('#k-close'));
-  const sv = await saved(page);
-  check('A6 nightOkami は一度きり（記録）', true);
-  await page.screenshot({ path: path.join(SHOT, 'f33-night-kitchen.png') });
-  await press(page, '#k-sleep');
-  await page.waitForFunction(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return g.save.day === 3 && g.save.clock < 100; }, null, { timeout: 30000 });
-  check('A7 「朝にする」で翌朝になる', true);
-  await page.waitForTimeout(500);
-  check('A8 nightOkami を既読に記録', (await saved(page)).talked.includes('nightOkami'));
+  check('A3 F4-3 (88)：セーブの talked に nightOkami は増えない', !(await saved(page)).talked.includes('nightOkami'));
   await page.context().close();
 
   // 同じ夜で 2 度目は出ない（既読）／day 1 は出ない

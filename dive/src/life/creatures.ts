@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SPECIES, type SpeciesDef } from './species';
 import { loadPhotoTex, photoFor } from './photoFish';
-import { surfaceAt, surfaceFootAt } from '../world/surface';
+import { surfaceAt, surfaceRestAt } from '../world/surface';
 import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildRay, buildSquid, buildTurtle, setAttr, type FishLayout } from './models';
 import { Paint, paintSharkExtras } from './paint';
 import { underwaterMaterial } from '../render/underwater';
@@ -52,7 +52,7 @@ type Agent = {
   /** octopus: seconds spent inside grab reach / grab cooldown / the arm warning was shown (Phase 4) */
   octT?: number; octCd?: number; octWarned?: boolean;
   /** cached surface under a crawler: x, z, y */
-  gx?: number; gz?: number; gy?: number;
+  gx?: number; gh?: number; gz?: number; gy?: number;
   /** swim v2 (PHASE8-DESIGN §4.2): tail-beat phase, pectoral phase, amplitude factor, beat/glide timer and state,
    *  heading of the last write, smoothed turn rate, C-start timer, inside flight distance last frame */
   swPh?: number; flPh?: number; ak?: number; gl?: number; gs?: number; pyaw?: number; tn?: number; cst?: number; fl?: boolean;
@@ -829,9 +829,9 @@ export class Creatures {
   }
 
   /** Height at which a benthic animal rests on the real surface (terrain or rock / coral top). */
-  private restY(def: SpeciesDef, x: number, z: number, s: number): number {
-    // 修正バッチ2 F2 (11): ウニなどの無脊椎は足元の 5 点の最小値の側へ（斜面・岩の縁で片側が浮かない）
-    const base = def.region === 'caveTopSpots' ? (caveTopAt(x, z) ?? surfaceAt(x, z)) : def.kind === 'inv' ? surfaceFootAt(x, z, Math.min(0.4, s * 0.5)) : surfaceAt(x, z);
+  private restY(def: SpeciesDef, x: number, z: number, s: number, yaw?: number): number {
+    // 修正バッチ4 F4-105 (105): ウニ・ナマコなどの無脊椎は体の下の点の最大値に置く（最小値だと斜面・岩の縁でめり込んだ）。這うナマコは向き yaw があれば体の幅の輪と前後の線、なければ体の長さの半分の輪
+    const base = def.region === 'caveTopSpots' ? (caveTopAt(x, z) ?? surfaceAt(x, z)) : def.kind === 'inv' ? (yaw !== undefined ? surfaceRestAt(x, z, s * 0.12, yaw, s * 0.4) : surfaceRestAt(x, z, Math.min(0.4, s * 0.4))) : surfaceAt(x, z);
     return base + (def.kind === 'fish' ? s * 0.1 : def.kind === 'octopus' ? s * 0.08 : 0.005);
   }
 
@@ -851,10 +851,12 @@ export class Creatures {
     out.set(home.x, heightFast(home.x, home.z) + 0.02, home.z);
   }
 
-  /** Same, cached per agent while it crawls (re-sampled every 20 cm). */
+  /** Same, cached per agent while it crawls (re-sampled every 10 cm or 0.15 rad of turn). */
   private crawlY(def: SpeciesDef, a: Agent): number {
-    if (a.gx === undefined || Math.abs(a.p.x - a.gx) + Math.abs(a.p.z - a.gz!) > 0.2) {
-      a.gx = a.p.x; a.gz = a.p.z; a.gy = this.restY(def, a.p.x, a.p.z, a.s);
+    const yaw = Math.atan2(2 * (a.q.x * a.q.z + a.q.w * a.q.y), 1 - 2 * (a.q.x * a.q.x + a.q.y * a.q.y)); // 今の体の前方
+    const turned = a.gh === undefined || Math.abs(Math.atan2(Math.sin(yaw - a.gh), Math.cos(yaw - a.gh))) > 0.15;
+    if (a.gx === undefined || turned || Math.abs(a.p.x - a.gx) + Math.abs(a.p.z - a.gz!) > 0.1) {
+      a.gx = a.p.x; a.gz = a.p.z; a.gh = yaw; a.gy = this.restY(def, a.p.x, a.p.z, a.s, yaw);
     }
     return a.gy!;
   }
@@ -943,6 +945,7 @@ export class Creatures {
         if (def.kind === 'none') a.p.set(VENT.x, heightFast(VENT.x, VENT.z) + 1.5, VENT.z);
       }
       if (def.instColors) a.col = new THREE.Color(def.instColors[Math.floor(r() * def.instColors.length)]);
+      if (def.behavior === 'bottom' && this.benthic(def) && !SOUTH_REGIONS.has(def.region as string)) a.p.y = this.restY(def, a.p.x, a.p.z, a.s); // F4-105 (105)
       if (SOUTH_REGIONS.has(def.region as string) && def.behavior !== 'static' && def.behavior !== 'buried' && def.behavior !== 'bottom' && def.behavior !== 'crevice') {
         // Phase 9 S4: a swimmer starts inside the water column of the estuary / river (the first update would do this, but far groups are not stepped yet)
         const fl = heightFast(a.p.x, a.p.z);
@@ -1509,6 +1512,8 @@ export class Creatures {
         const gy = heightFast(a.p.x, a.p.z) + 0.1;
         if (a.p.y > -0.4) a.p.y = -0.4; // a school's vertical spread never starts above the surface (the per-frame clamp does the same once it is updated)
         if (a.p.y < gy) a.p.y = gy;
+        // F4-105 (105): 這う底生（ナマコなど）は、まだ動かす前の位置でも表面の上に置く
+        if (def.behavior === 'bottom' && this.benthic(def) && !SOUTH_REGIONS.has(def.region as string)) { a.gx = undefined; a.p.y = this.restY(def, a.p.x, a.p.z, a.s); }
       }
     }
     return true;
