@@ -36,7 +36,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     g.tut.step = -1;
     let toasts = 0;
     const origToast = g.toast.bind(g);
-    g.toast = (t, ...r) => { if (String(t).includes('海図がないと進めない')) toasts++; return origToast(t, ...r); };
+    g.toast = (t, ...r) => { if (String(t).includes('海流が強くて、この先へは行けない')) toasts++; return origToast(t, ...r); };
     const out = {};
     const swim = (area, from, to, known) => {
       g.save.discovered = ['lagoon', 'dropoff', ...(known ? [area] : [])];
