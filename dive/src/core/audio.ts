@@ -241,6 +241,59 @@ export class Audio {
     wl.stop(t + sec + 0.05);
   }
 
+  /** F3-6 (65)：出航の汽笛（低めの「ボォー」）。短い */
+  horn(): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.13, t + 0.06);
+    g.gain.setValueAtTime(0.13, t + 0.4);
+    g.gain.linearRampToValueAtTime(0, t + 0.6);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 700;
+    lp.connect(g).connect(this.master);
+    for (const f of [196, 247]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + 0.65);
+    }
+  }
+
+  /** F3-6 (65)：到着の錨を下ろす音（鎖の「じゃらじゃら」＋着水の「ぼちゃん」） */
+  anchor(): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const n = ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2600;
+    bp.Q.value = 4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    for (let i = 0; i < 6; i++) { g.gain.linearRampToValueAtTime(0.12, t + i * 0.06 + 0.01); g.gain.linearRampToValueAtTime(0.02, t + i * 0.06 + 0.05); }
+    g.gain.linearRampToValueAtTime(0, t + 0.42);
+    n.connect(bp).connect(g).connect(this.master);
+    n.start(t);
+    n.stop(t + 0.45);
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(220, t + 0.38);
+    o.frequency.exponentialRampToValueAtTime(70, t + 0.7);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0, t + 0.38);
+    og.gain.linearRampToValueAtTime(0.2, t + 0.4);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+    o.connect(og).connect(this.master);
+    o.start(t + 0.38);
+    o.stop(t + 0.8);
+  }
+
   /** F3-5 (68)：浮上の音。通常は水を抜ける上昇のざわめき→水面を抜ける「ざぶっ」。ADS はウインチのモーターとケーブルのきしみ */
   ascent(ads: boolean): void {
     if (!this.ctx || this.ctx.state !== 'running') return;

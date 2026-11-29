@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-6（`claude/fix3-f6`、2026-11-29、**実装済み**）
+- **何か**：(65)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-6（案 A）、判断は要確認事項 EF・FG。**地形・セーブ形式は触っていない**。
+- **原因**：Playwright で計測して推定どおりと確認。走り出して約 0.7 秒で `beginDive` が同期で 530ms（CPU 4 倍遅で 2.5 秒）止まり、ボートが固まっていた（走る間のコマ数 3〜4・最長間隔 700〜880ms）。演出の間も後ろの 3D 画面を毎コマ更新・描画していた。
+- **直したこと**：`ui/transit.ts` に `ROUTES`・`Route`・`routeFor`（港から。河口・川だけ経由点）・`TRAVEL` の前後の数値・`travelEase`。`BoatTravel.play` は 暗転＋「出航」の札→明ける→走る→「到着」の札→暗転、の段階で進み、`onPrepare`（`beginDive`）は最後の真っ暗なコマの次に呼ぶ。`ui/minimap.ts` の `drawRoute` を `buildRouteScene`（背景を 1 回）と `drawRouteFrame`（毎コマはボート・航跡・輪だけ）に分割。`Game.ts` は `from` を港に、`tick` で演出中（`traveling` かつ `state !== 'diving'`）は 3D の更新と描画を止める。`core/audio.ts` に `horn`・`anchor`。`index.html` に `#tv-card`。
+- **結果**：走る間の最長コマ間隔 17ms（CPU 4 倍遅、変更前 700〜880ms）。`beginDive` の呼び出しは約 3.8 秒（到着後の暗転）。
+- **プローブ**：新規 `scripts/probe-fix3-f6.cjs`（22 項目。12 の行き先すべてで 1m 刻みの陸判定・港から出発・札・飛ばす・ウニ漁・コマ間隔）。`scripts/probe-fix3-f6-measure.cjs` は変更前後の計測用。
+- **次の一手**：修正バッチ3 は F3-7 以降（ウニ漁の図鑑のウニ、洞窟の入り口、…）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-6」。
+
 ## 修正バッチ3 F3-5（`claude/fix3-f5`、2026-11-29、**実装済み**）
 - **何か**：(68)(69)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-5、判断は要確認事項 EG・EV。**地形・セーブ形式は触っていない**。
 - **(69)** `ui/talk.ts` に `TALK = { miniSec: 4.5, miniSecNext: 4 }`、小型吹き出しの `.tk-mini-skip`（`pointerup`＋click で `hideMini`）。`#help` に ✕（`#help-x`）とタップで閉じる・5 秒・画面の上 22%。`#toast` はタップで消える（`.show` のときだけ `pointer-events: auto`）。
