@@ -3,6 +3,7 @@ import { MISSION, Missions, type MissionCtx } from './missions';
 import { BOARD_DAY, Kitchen, unlockNames, type LandSave, type Morning } from './kitchen';
 import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, type SceneId, type StoryState } from './story';
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
+import { TargetMarks, type MarkItem } from './targetMarks';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
 import { RENDER } from './render';
@@ -11,7 +12,7 @@ import { Diag } from '../ui/diag';
 import { makeQuest, QUEST, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
-import { BIG_KG, DISH, FISHING, fuguGradeOf, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
+import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
 import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
@@ -24,7 +25,7 @@ import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
 import { SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
-import { BLUEHOLE, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
+import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
@@ -196,6 +197,9 @@ export class Game {
   private buff: DishId | null = null;
   private kitchen!: Kitchen;
   private scenes!: Scenes;
+  /** F4-104：写真スポットの被写体・光景の主役の目印（光の輪・柱） */
+  private targetMarks = new TargetMarks();
+  private partView: SceneId | null = null;
   private finds = new Finds();
   private diveFinds: FindKind[] = [];
   private pendingScenes = new Map<SceneId, { photo: string; pay: number }>();
@@ -323,6 +327,7 @@ export class Game {
     this.scene.add(this.finds.group);
     this.scenes = new Scenes(this.creatures, this.flora.homes.coralTops);
     this.scene.add(this.scenes.group);
+    this.scene.add(this.targetMarks.group);
     // gear held in front of the mask (children of the camera)
     this.vmHand = buildHandSpear();
     const gun = buildSpeargun();
@@ -1554,6 +1559,10 @@ export class Game {
       this.creatures.grab = null;
       this.clearBaitVisual();
       this.refreshBaitUi();
+      this.creatures.gate = {
+        zone: (z) => (GATE.areas as readonly string[]).includes(z) && !this.discovered.has(z) && !this.gateFree.has(z),
+        inside: (x, z) => this.gateBlocked(x, z, GATE.soft),
+      };
       this.creatures.reshuffle(this.camera.position);
       this.creatures.events.length = 0;
       this.placeCurrents();
@@ -2212,7 +2221,7 @@ export class Game {
     // neutral buoyancy drift + breathing bob
     want.y += Math.sin(this.time * (Math.PI * 2) / 5.2) * 0.06;
     this.vel.lerp(want, 1 - Math.exp(-dt * (boosting ? 2.4 : 1.6)));
-    const prevX = cam.position.x, prevZ = cam.position.z;
+    const prevX = cam.position.x, prevZ = cam.position.z, prevY = cam.position.y;
     cam.position.addScaledVector(this.vel, dt);
     // Phase 9 S1/S2: the estuary channel's (0.15 m/s) and the river's (0.2–0.8 m/s) flow carries the diver — but only below
     // FLOW_MIN_DEPTH: at the surface nothing pushes (same rule for both). Swimming against the river costs air (flowAir).
@@ -2313,10 +2322,17 @@ export class Game {
       this.vel.y = Math.min(0, this.vel.y);
     }
     // cave roof: stay under it inside the passage, on top of it above (the rock slab is ~2.3 m deep)
-    const roof = caveRoofAt(p.x, p.z);
+    const roof = caveClampRoofAt(p.x, p.z);
     if (roof !== null && p.y > roof - 0.55 && p.y < -1.8) {
-      if (p.y - roof < -1.8 - p.y) { p.y = roof - 0.55; this.vel.y = Math.min(0, this.vel.y); }
-      else { p.y = -1.8; this.vel.y = Math.max(0, this.vel.y); }
+      const down = p.y - roof < -1.8 - p.y;
+      const toY = down ? roof - 0.55 : -1.8;
+      // 修正バッチ4 F4-5 (99)：天井の中へ横から入った（通路の外の壁の斜面・天井の上の岩）ときは、1 コマで 1m 以上も上下に飛ばさず壁として止める
+      const prevRoof = caveClampRoofAt(prevX, prevZ);
+      const prevIn = prevRoof !== null && prevY > prevRoof - 0.55 && prevY < -1.8;
+      if (Math.abs(toY - p.y) > 1 && !prevIn && (p.x !== prevX || p.z !== prevZ)) {
+        p.x = prevX; p.z = prevZ; p.y = prevY; this.vel.x = 0; this.vel.z = 0; this.vel.y = Math.min(0, this.vel.y);
+      } else if (down) { p.y = toY; this.vel.y = Math.min(0, this.vel.y); }
+      else { p.y = toY; this.vel.y = Math.max(0, this.vel.y); }
     }
     this.env.shade = roof !== null && p.y < roof ? 1 : 0;
     this.env.plankton = zoneAt(this.camera.position.x, this.camera.position.z) === 'river' ? 0 : Math.min(1, this.vel.length() / 1.5); // no night-sparkle in fresh water
@@ -2376,6 +2392,7 @@ export class Game {
     if (sensed && (!SCENES[sensed].night || this.env.night >= 0.5)) { this.audio.chime(false); this.toast(SCENES[sensed].sense, 'warn', 4); }
     if (this.tut.step < 0 && this.eventsAllowed()) this.updateEvents(dt, p);
     if (this.tut.step >= 0) this.updateTutorial(dt);
+    this.updateTargetMarks();
     // the day goes on while diving: dusk, then night
     if (!this.ads) {
       this.save.clock = (this.save.clock ?? 0) + dt;
@@ -2568,9 +2585,9 @@ export class Game {
    * which the next toast would overwrite).
    */
   /** F6：その地点が、海図のないゲートの内側か（依頼の置き場所の確認用） */
-  private gateBlocked(x: number, z: number): boolean {
+  private gateBlocked(x: number, z: number, w0: number = GATE.edge): boolean {
     const known = this.discovered;
-    return GATE.areas.some((a) => !known.has(a) && !this.gateFree.has(a) && gateWeight(a, x, z) >= GATE.edge);
+    return GATE.areas.some((a) => !known.has(a) && !this.gateFree.has(a) && gateWeight(a, x, z) >= w0);
   }
 
   /** F6：海図がない（discovered にない）ゲート対象のエリアに近づくと、壁に向かう速度を弱め、壁に触れたらトースト。壁の内側に入っていたら押し戻す */
@@ -3035,6 +3052,37 @@ export class Game {
     }
   }
 
+  /** F4-104：まだ撮っていない写真スポットの被写体（ヒントが出たもの）と、気配が出た光景の主役に、光の輪（粒子だけの光景は光の柱も） */
+  private updateTargetMarks(): void {
+    if (this.state !== 'diving' || this.ascent || this.tut.step >= 0 || !this.eventsAllowed()) { this.targetMarks.clear(); return; }
+    const items: MarkItem[] = [];
+    const done = new Set([...(this.save.spots ?? []), ...this.pendingSpots]);
+    for (const s of SPOTS) {
+      if (done.has(s.id) || !this.spotHinted.has(s.id) || !this.spotNow(s)) continue;
+      items.push({ key: `spot:${s.id}`, kind: 'spot', pos: spotFocus(s) });
+    }
+    for (const id of this.scenes.active) {
+      if (this.pendingScenes.has(id) || !this.scenes.sensed.has(id)) continue;
+      const S = SCENES[id];
+      if (S.night && this.env.night < 0.5) continue;
+      if (S.star) this.scenes.starPositions(id).forEach((q, i) => items.push({ key: `scene:${id}:${i}`, kind: 'scene', pos: q }));
+      else if (id === 'spawning') { const c = this.scenes.centre.get(id); if (c) items.push({ key: `scene:${id}`, kind: 'scene', pos: new THREE.Vector3(c.x, c.y + 0.5, c.z), pillar: true }); }
+    }
+    this.targetMarks.update(this.time, this.camera, items);
+  }
+
+  /** F4-104：照準に入っている写真スポット・粒子の光景の名前（レチクルの下）。撮れる状態なら true も返す */
+  private markLabel(): { html: string; ready: boolean } | null {
+    const s = spotInView(this.camera, (q) => this.spotNow(q));
+    if (s && this.eventsAllowed() && !(this.save.spots?.includes(s.id) || this.pendingSpots.has(s.id))) {
+      return { html: `${s.name}<small><span class="gA">写真スポット</span>　+${yen(s.pay)}・タップで撮る</small>`, ready: true };
+    }
+    if (this.frame % 10 === 0) this.partView = this.eventsAllowed() ? this.scenes.particlesInView(this.camera) : null;
+    const id = this.partView;
+    if (id && this.scenes.active.has(id) && !this.pendingScenes.has(id)) return { html: `${SCENES[id].name}<small><span class="gS">特別な光景</span>　タップで撮る</small>`, ready: true };
+    return null;
+  }
+
   /** F8 (20)：専用の帯（上部・金色の縁・「特別な光景 ◯◯」を 3 秒）＋チャイム＋小型吹き出しで編集長のひとこと。操作は止めない */
   private announceScene(id: SceneId): void {
     this.sceneAnnounced.add(id);
@@ -3350,8 +3398,19 @@ export class Game {
         const hint = t.fit < 0.99 ? 'はみ出している・少し離れる' : t.fill > PHOTO.fillMax ? '近すぎ・少し離れる' : t.side < 0.6 ? '横から狙うと↑' : t.frac < 0.2 ? '寄ると↑' : t.centred < 0.6 ? '中央で↑' : '';
         sub = `<span class="g${ev.grade.g}">評価 ${ev.grade.g}</span>${t.danger ? ' <span class="gS">危険手当！</span>' : ''}${hint ? '　' + hint : ''}`;
       }
-      lab.innerHTML = `${known ? t.rt.def.name : '？？？'}<small>${sub}</small>`;
-    } else lab.textContent = '';
+      const sc = this.eventsAllowed() ? this.scenes.sceneOf(t.rt.def.id, t.rt.agents.indexOf(t.agent)) : null;
+      const tag = sc && !this.pendingScenes.has(sc) && this.scenes.sensed.has(sc) ? `<span class="gS">特別な光景「${SCENES[sc].name}」</span>　` : '';
+      lab.innerHTML = `${known ? t.rt.def.name : '？？？'}<small>${tag}${sub}</small>`;
+    } else {
+      const ml = this.markLabel();
+      if (ml) {
+        ret.classList.remove('idle');
+        ret.classList.add('lock');
+        ret.classList.remove('far');
+        $('btn-shutter').classList.add('ready');
+        lab.innerHTML = ml.html;
+      } else lab.textContent = '';
+    }
     this.updateToasts(dt);
   }
 
@@ -3470,6 +3529,10 @@ export class Game {
       game: this,
       /** F3-9：腕前の判定（残り秒 → top/good/ok） */
       fuguGrade: (left: number) => fuguGradeOf(left),
+      /** F4 追修正 (101)：合計点（学科の正解数・実技の正しい部位数・残り秒） */
+      fuguScore: (q: number, p: number, left: number, finished = true) => fuguScore(q, p, left, finished),
+      /** F4 追修正 (102)：トラフグ 1kg の市場価格（免許あり・腕前指定） */
+      fuguMarket: (grade?: 'top' | 'good' | 'ok') => marketPrice(SPECIES_BY_ID.get('torafugu') ?? [...SPECIES_BY_ID.values()].find((d) => /トラフグ/.test(d.name))!, 1, true, grade),
       /** Phase 9: seabed / land height at (x, z) and its zone */
       heightAt: (x: number, z: number) => heightAt(x, z),
       /** 修正バッチ2 F2: 足元の高さ（岩・サンゴ頭の上面を含む） */
@@ -3490,7 +3553,12 @@ export class Game {
       homesList: (name: string) => ((this.flora.homes as unknown as Record<string, THREE.Vector3[] | undefined>)[name] ?? []).map((v) => [v.x, v.y, v.z]),
       offerMission: () => { this.missions.forceOffer = true; },
       /** Phase 3: photo spots with their focus points */
-      spots: () => SPOTS.map((sp) => { const f = spotFocus(sp); return { id: sp.id, x: f.x, y: f.y, z: f.z, r: sp.r ?? SPOT.r, when: sp.when ?? null, open: this.spotNow(sp) }; }),
+      spots: () => SPOTS.map((sp) => { const f = spotFocus(sp); return { id: sp.id, x: f.x, y: f.y, z: f.z, cx: sp.x, cz: sp.z, point: sp.point, r: sp.r ?? SPOT.r, when: sp.when ?? null, open: this.spotNow(sp) }; }),
+      /** F4-103：場所が決まっている光景（SCENE_AT）の中心と円 */
+      /** F4-104：出ている目印 */
+      targetMarks: () => this.targetMarks.info(),
+      markLabel: () => this.markLabel()?.html ?? null,
+      sceneFixed: () => Object.entries(SCENE_AT).map(([id, c]) => ({ id, x: c!.x, z: c!.z, r: c!.r })),
       startMission: (k: 'urchin' | 'trash' | 'photo' | 'lost' | 'treasure' | 'rescue' | 'survey' | 'tag') => { this.missions.force = k; },
       /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態） */
       urchinInfo: () => {
