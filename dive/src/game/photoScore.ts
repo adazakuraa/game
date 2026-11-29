@@ -61,13 +61,18 @@ export function gradeOf(score: number): Grade {
 /** Score 0..100 and money for one in-range shot. */
 export function evaluateShot(t: PhotoTarget, clear: number, depth: number, inCurrent: boolean, night = false): ShotEval {
   const W = PHOTO.weight;
+  // (130): a subject that cannot fit the crop even at the sharp distance (t.tooBig, e.g. a sperm whale)
+  // is never deducted for being cut off — its fit counts as whole, and its fill is capped before the
+  // "too close" falloff and the S cap, which would otherwise punish a framing the diver cannot avoid.
+  const noCut = !!t.tooBig;
+  const fillRaw = t.fill ?? 0.5;
+  const fill = noCut ? Math.min(fillRaw, PHOTO.fillMax) : fillRaw;
   let size = Math.min(1, Math.max(0, (t.frac - 0.06) / (PHOTO.sizeFull - 0.06)));
-  const fill = t.fill ?? 0.5;
   if (fill > PHOTO.fillMax) size = Math.max(0.2, 1 - (fill - PHOTO.fillMax) * 3);
   const clarity = Math.min(1, Math.max(0, 1 - t.dist / (t.clear ?? clear))) ** 0.7;
-  const fit = t.fit ?? 1;
+  const fit = noCut ? 1 : (t.fit ?? 1);
   let score = Math.round(100 * (W.size * size + W.side * t.side + W.centre * t.centred + W.clear * clarity) * (0.3 + 0.7 * fit ** 3));
-  if (fit < PHOTO.fitForS || fill > 0.92) score = Math.min(score, PHOTO.grades[0].min - 1);
+  if (fit < PHOTO.fitForS || (!noCut && fillRaw > 0.92)) score = Math.min(score, PHOTO.grades[0].min - 1);
   const grade = gradeOf(score);
   const bonus: string[] = [];
   if (fit < 0.8) bonus.push('見切れ減点');

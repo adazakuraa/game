@@ -520,6 +520,9 @@ export type PhotoTarget = {
   fit: number;
   /** how much of the crop the subject's outline spans (0..1+, by its larger side): above ~0.9 it crowds the edges */
   fill: number;
+  /** (130): the outline still overflows the crop at the sharp distance, so no framing can hold the whole
+   * body (a sperm whale and the like). Such a subject is never deducted for being cut off. */
+  tooBig?: boolean;
   /** 0..1: 1 = perfect side view (fish), always 1 for animals without a "side" */
   side: number;
   /** the individual is circling / charging the diver right now */
@@ -2328,6 +2331,11 @@ export class Creatures {
       }
       const fit = inside / total;
       if (fit < PHOTO_VIS.minFit) continue; // the body is barely in the frame: not a candidate
+      const fill = Math.max((x1 - x0) / (2 * o.cropX), (y1 - y0) / (2 * o.cropY));
+      // (130): the outline's span shrinks in proportion to distance. If it still overflows the crop at the
+      // sharp distance for this subject (c.clear, lens included), no framing at a usable distance can hold
+      // the whole body — the subject is exempt from cut-off deductions (see evaluateShot).
+      const tooBig = fill * (c.dist / Math.max(c.clear, 0.05)) > 1;
       // occlusion at head / middle / tail: fully covered means unseen; partly means "hidden"
       let blocked = 0;
       for (const s of [-0.4, 0, 0.4]) {
@@ -2337,7 +2345,7 @@ export class Creatures {
       if (blocked === 3) continue;
       let reason = c.reason;
       if (blocked > 0 && reason === 'ok') reason = 'hidden';
-      const t: PhotoTarget = { rt, agent: a, dist: c.dist, angle: c.angle, inRange: reason === 'ok', reason, frac: c.frac, centred: c.centred, fit, fill: Math.max((x1 - x0) / (2 * o.cropX), (y1 - y0) / (2 * o.cropY)), side: c.side, danger: !!a.aggro && (a.mode === 1 || a.mode === 2), clear: c.clear };
+      const t: PhotoTarget = { rt, agent: a, dist: c.dist, angle: c.angle, inRange: reason === 'ok', reason, frac: c.frac, centred: c.centred, fit, fill, tooBig, side: c.side, danger: !!a.aggro && (a.mode === 1 || a.mode === 2), clear: c.clear };
       if (t.inRange) return t;
       fallback ??= t;
     }

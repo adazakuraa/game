@@ -84,6 +84,9 @@ const SPOTZOOM = { dist: 35, inSec: 0.45, holdSec: 0.9, outSec: 0.45, fovRatio: 
 /** (125)：依頼の現場の円に入ったときの短い停止（秒）と、依頼者の吹き出しの表示（秒）。停止中は updateDiver が止まり、エア・潜水時間・時計も進まない（ズームインと同じ扱い） */
 const QUESTCUT = { sec: 2.6, bubbleSec: 5 };
 
+/** (130)：別系統の表示が同じ瞬間に出る経路のずらし。光景の帯（SCENE_SEE.bannerSec = 3 秒）を読んでから編集長のひとことを出す */
+const STAGGER = { sceneLineSec: 1.8 };
+
 type State = 'loading' | 'title' | 'diving' | 'paused' | 'result' | 'dex';
 
 const SAVE_KEY = 'blue-depths-save-v1';
@@ -711,15 +714,21 @@ export class Game {
     this.save.questsDone = (this.save.questsDone ?? 0) + 1;
     // one cleared, one new on the board (Phase 3)
     this.fillBoard();
+    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗では呼ばれない）
+    const thanks = this.state === 'diving' && !this.talk.active;
     if (label !== undefined) {
       this.bonuses.push({ label: `依頼達成：${label}`, value: q.reward });
       this.updateDexChip();
-      this.toast(`依頼達成！ ${q.title}　報酬 ${yen(q.reward)}`, '', 3.5);
-      this.audio.chime(true);
+      // (127)：お礼の吹き出しが出るときは、達成・報酬の知らせは吹き出しが閉じてから出す（同時に出すと被って読めない）。
+      // 報酬の計算・金額は従来どおりで、知らせの順序だけを変える。お礼が出ない依頼は従来どおりすぐ出す
+      if (thanks) this.questToast = `依頼達成！ ${q.title}　報酬 ${yen(q.reward)}`;
+      else {
+        this.toast(`依頼達成！ ${q.title}　報酬 ${yen(q.reward)}`, '', 3.5);
+        this.audio.chime(true);
+      }
     }
     this.writeSave();
-    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗では呼ばれない）
-    if (this.state === 'diving' && !this.talk.active) this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questThanksLine(q) }], QUESTCUT.bubbleSec);
+    if (thanks) this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questThanksLine(q) }], QUESTCUT.bubbleSec);
   }
 
   /** A photo may finish a magazine request or count toward a survey. */
@@ -1644,6 +1653,7 @@ export class Game {
       $('scene-banner').classList.remove('show');
       this.clueSaid = false;
       this.sceneLine = null;
+      this.questToast = null;
       this.activeQuest = null;
       this.surveySeen.clear();
       this.spearFx.visible = false;
@@ -2029,6 +2039,7 @@ export class Game {
     // F8：光景の帯・小型吹き出しは潜水が終わったら消す（結果画面に残さない）
     this.bannerT = 0;
     this.sceneLine = null;
+    this.questToast = null;
     $('scene-banner').classList.remove('show');
     this.talk.hideMini();
     // discoveries are never lost (being rescued costs money instead: the penalty fits the mistake)
@@ -2653,6 +2664,12 @@ export class Game {
       blocked: (x, z) => this.gateBlocked(x, z),
       nearbySpecies: () => this.creatures.randomNear(p, 25),
       toast: (t, k, d) => this.toast(t, k ?? '', d),
+      holdToast: (text) => {
+        // (127)：この出来事が掲示板の依頼で、達成のお礼の吹き出しが出る条件なら、知らせは吹き出しが閉じるまで待たせる
+        if (!this.activeQuest || this.state !== 'diving' || this.talk.active) return false;
+        this.questToast = text;
+        return true;
+      },
       chime: (big) => this.audio.chime(big),
       nearbyBig: () => this.creatures.randomNear(p, 30, 0.8),
       aim: () => (this.target && this.target.inRange ? { id: this.target.rt.def.id, dist: this.target.dist } : null),
@@ -3103,7 +3120,14 @@ export class Game {
     if (this.frame % 6 !== 0 || this.state !== 'diving') return;
     if (this.sceneLine) {
       if (this.time > this.sceneLine.until) this.sceneLine = null;
-      else if (!this.talk.active) { this.talk.showMini('editor', this.sceneLine.text, 5); this.sceneLine = null; }
+      else if (this.time >= (this.sceneLine.from ?? 0) && !this.talk.active && !this.talk.miniOpen) { this.talk.showMini('editor', this.sceneLine.text, 5); this.sceneLine = null; }
+    }
+    // (127)：お礼の吹き出しが閉じたら、待たせていた達成・報酬の知らせを出す
+    if (this.questToast && !this.talk.miniOpen && !this.talk.active) {
+      const text = this.questToast;
+      this.questToast = null;
+      this.toast(text, '', 3.5);
+      this.audio.chime(true);
     }
     const urchin = this.missions.active?.kind === 'urchin';
     // ① 章の光景は円を最初から出さない代わりに、編集長が場所の手がかりを言う（章の intro と同じ内容）
@@ -3285,13 +3309,16 @@ export class Game {
     const first = !talked.includes('sceneFirst') && !Object.keys(this.save.scenes ?? {}).length;
     if (first) { talked.push('sceneFirst'); this.writeSave(); }
     const line = first ? 'これはすごい…！ 撮影しよう' : SCENE_SEE.lines[(this.save.dives + this.sceneAnnounced.size) % SCENE_SEE.lines.length];
-    // 会話が出ている間は、それが閉じてから（12 秒以内）言う。帯とチャイムは先に出す
-    if (!this.talk.active) this.talk.showMini('editor', line, 5);
-    else this.sceneLine = { text: line, until: this.time + 12 };
+    // (130)：帯とチャイムは先に出し、編集長のひとことは帯を読んでから（STAGGER.sceneLineSec 秒後）に出す。
+    // 同時に出すとタイミングが重なって読みにくいため。会話・別の小型吹き出しが出ている間も空くまで待つ（12 秒で失効）
+    this.sceneLine = { text: line, until: this.time + 12, from: this.time + STAGGER.sceneLineSec };
   }
 
-  /** F8 (20)：先に出ている小型吹き出しがあって言えなかった編集長のひとこと */
-  private sceneLine: { text: string; until: number } | null = null;
+  /** F8 (20)：先に出ている表示があって言えなかった編集長のひとこと。from は (130) のずらし（この時刻より前には出さない） */
+  private sceneLine: { text: string; until: number; from?: number } | null = null;
+
+  /** (127)：お礼の吹き出しが閉じるまで待たせる、依頼達成・報酬の知らせ（文だけ。金額は bonuses に記録済み） */
+  private questToast: string | null = null;
 
   /** F8 (22)：ウミガメが見つかった。潜水を止めて漁師の吹き出し（選ぶ段・暗くする）。true＝助ける */
   private async askTurtle(): Promise<boolean> {
@@ -3571,7 +3598,7 @@ export class Game {
       if (t.inRange) {
         // live grade: the player sees closer / side-on / centred pays more before pressing the shutter
         const ev = evaluateShot(t, this.lastClear, -t.agent.p.y, this.currentF > 0.2, this.env.night >= 0.5);
-        const hint = t.fit < 0.99 ? 'はみ出している・少し離れる' : t.fill > PHOTO.fillMax ? '近すぎ・少し離れる' : t.side < 0.6 ? '横から狙うと↑' : t.frac < 0.2 ? '寄ると↑' : t.centred < 0.6 ? '中央で↑' : '';
+        const hint = t.fit < 0.99 && !t.tooBig ? 'はみ出している・少し離れる' : t.fill > PHOTO.fillMax ? '近すぎ・少し離れる' : t.side < 0.6 ? '横から狙うと↑' : t.frac < 0.2 ? '寄ると↑' : t.centred < 0.6 ? '中央で↑' : '';
         sub = `<span class="g${ev.grade.g}">評価 ${ev.grade.g}</span>${t.danger ? ' <span class="gS">危険手当！</span>' : ''}${hint ? '　' + hint : ''}`;
       }
       const sc = this.eventsAllowed() ? this.scenes.sceneOf(t.rt.def.id, t.rt.agents.indexOf(t.agent)) : null;
@@ -4156,7 +4183,7 @@ export class Game {
         const def = SPECIES_BY_ID.get(id);
         return def ? weatherMultOf(def, w as WeatherId) : null;
       },
-      targetInfo: () => this.target ? { id: this.target.rt.def.id, reason: this.target.reason, inRange: this.target.inRange, fit: Math.round(this.target.fit * 100) / 100, dist: Math.round(this.target.dist * 10) / 10 } : null,
+      targetInfo: () => this.target ? { id: this.target.rt.def.id, reason: this.target.reason, inRange: this.target.inRange, fit: Math.round(this.target.fit * 100) / 100, fill: Math.round((this.target.fill ?? 0) * 100) / 100, tooBig: !!this.target.tooBig, dist: Math.round(this.target.dist * 10) / 10 } : null,
     };
   }
 
