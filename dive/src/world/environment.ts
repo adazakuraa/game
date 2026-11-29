@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { UW } from '../render/underwater';
 import { makeBubble } from '../render/textures';
 import { SHADOW } from '../game/render';
-import { caveMouthPos, heightAt, riverDist, WATERFALL, zoneAt, type ZoneId } from './layout';
+import { CAVE_EXIT_MOUTH, caveMouthPos, heightAt, riverDist, WATERFALL, zoneAt, type ZoneId } from './layout';
 import { clamp, lerp, mulberry32, smoothstep } from '../utils/noise';
 
 export const ZONE_WATER: Record<ZoneId, [number, number, number, number]> = {
@@ -269,17 +269,20 @@ export class Environment {
         uGlow: { value: 0 },
         // F3-8: a weak current draws the marine snow into the cave mouth (xyz = the mouth, w = strength)
         uMouth: { value: new THREE.Vector4(caveMouthPos().x + caveMouthPos().dx * 3, -20, caveMouthPos().z + caveMouthPos().dz * 3, 0.8) },
+        // (113 追加指示) 奥の出口の口にも同じ弱い流れ
+        uMouth2: { value: new THREE.Vector4(caveMouthPos(CAVE_EXIT_MOUTH).x + CAVE_EXIT_MOUTH.dx * 3, -26, caveMouthPos(CAVE_EXIT_MOUTH).z + CAVE_EXIT_MOUTH.dz * 3, 0.8) },
       },
       vertexShader: /* glsl */ `
-        uniform vec4 uMouth;
+        uniform vec4 uMouth; uniform vec4 uMouth2;
         uniform float uTime; uniform vec3 uCam; uniform vec3 uCamDir; uniform float uAmb; uniform float uLight; uniform float uScale; uniform float uGlow;
         attribute float aSize; varying float vA; varying float vG;
         void main(){
           vec3 p = position + vec3(sin(uTime*0.1+position.y)*0.6, -uTime*0.05, cos(uTime*0.13+position.x)*0.6);
           p = mod(p - uCam + 20.0, 40.0) - 20.0 + uCam;
           float fl = 0.0;
-          { float dm = length(p - uMouth.xyz); float k = uMouth.w * (1.0 - smoothstep(3.0, 13.0, dm)); fl = k * fract(uTime * 0.12 + aSize * 5.0);
-            p = mix(p, uMouth.xyz, fl * 0.9); }
+          { float dm1 = length(p - uMouth.xyz); float dm2 = length(p - uMouth2.xyz); vec4 M = dm2 < dm1 ? uMouth2 : uMouth; float dm = min(dm1, dm2);
+            float k = M.w * (1.0 - smoothstep(3.0, 13.0, dm)); fl = k * fract(uTime * 0.12 + aSize * 5.0);
+            p = mix(p, M.xyz, fl * 0.9); }
           vec4 mv = viewMatrix * vec4(p,1.0);
           float d = -mv.z;
           vec3 toP = normalize(p - uCam);
