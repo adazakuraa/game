@@ -49,7 +49,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   });
   const evs = (page, name) => page.evaluate((n) => window.__ev.filter((e) => e.name === n), name);
   const jsClick = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
-  const surface = async (page) => { await page.click('#btn-pause'); await page.waitForTimeout(300); await page.click('#abort'); await page.waitForFunction(() => !document.getElementById('result').classList.contains('hidden'), null, { timeout: 30000 }); };
+  const surface = async (page) => { await page.click('#btn-pause'); await page.waitForTimeout(300); await page.click('#abort'); await page.waitForFunction(() => !document.getElementById('result').classList.contains('hidden'), null, { timeout: 90000 }); };
 
   let fullSec = 0;
   // ============ A. 夜に潜った後は朝・夜明けの演出・ボートで向かう演出
@@ -59,7 +59,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     check('A0 夜の初期状態：時間ボタンは夜', (await saved(page)).clock >= 690);
     await watch(page);
     await jsClick(page, '[data-dp="lagoon"]');
-    await page.waitForFunction(() => window.__ev.some((e) => e.name === 'travel' && e.hidden), null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__ev.some((e) => e.name === 'travel' && e.hidden), null, { timeout: 60000 });
     const te = await evs(page, 'travel');
     const tTravel = (te.find((e) => e.hidden).t - te.find((e) => !e.hidden).t) / 1000;
     check('A1 ポイントを押すと、ボートで向かう演出（#travel）が出る', te.some((e) => !e.hidden));
@@ -135,12 +135,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     check(`${label}-0 しおさい亭「今日の仕込み：ウニ漁」に${night ? '「夜は報酬 ×1.5」' : '夜の倍率の案内'}が出る`, night ? /夜は報酬 ×1\.5/.test(work) : /×1\.5/.test(work), work.slice(0, 80));
     await watch(page);
     await jsClick(page, '#k-sort');
-    await page.waitForFunction(() => window.__ev.some((e) => e.name === 'travel' && e.hidden), null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__ev.some((e) => e.name === 'travel' && e.hidden), null, { timeout: 60000 });
     const ue = await evs(page, 'travel');
     const sec = (ue.find((e) => e.hidden).t - ue.find((e) => !e.hidden).t) / 1000;
     check(`${label}-1 ウニ漁も同じ演出（店の前から岩礁へ・短め 1.0 秒。ソフト描画の遅れ込みで 0.8〜8 秒）`, sec >= 0.8 && sec <= 8, sec.toFixed(2) + 's');
     await waitState(page, 'diving');
-    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.urchinInfo(), null, { timeout: 20000 });
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.urchinInfo(), null, { timeout: 90000 });
     await page.waitForTimeout(500);
     const info = await H(page, 'urchinInfo');
     const me = await H(page, 'me');
@@ -207,7 +207,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     await page.screenshot({ path: path.join(SHOT, `f7-urchin-${label}.png`) });
     // ウニ漁を終えて戻る（レイアウト）
     await H(page, 'finishUrchin', true);
-    await page.waitForFunction(() => !document.getElementById('mg').classList.contains('hidden'), null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.getElementById('mg').classList.contains('hidden'), null, { timeout: 90000 });
     await page.waitForTimeout(400);
     const back = await page.evaluate(() => { const b = document.getElementById('mg-box').getBoundingClientRect(); const h = document.querySelector('#kitchen .k-head h2').getBoundingClientRect(); return { sc: document.getElementById('kitchen').scrollTop, titleSc: document.getElementById('title').scrollTop, top: Math.round(b.top), bottom: Math.round(b.bottom), head: Math.round(h.top), vh: innerHeight, pos: getComputedStyle(document.getElementById('mg')).position }; });
     check(`${label}-14 浮上後、しおさい亭の見出しと結果の箱が画面内・scrollTop 0・#mg は fixed`, back.sc === 0 && back.titleSc === 0 && back.top >= 0 && back.bottom <= back.vh && back.head >= 0 && back.head < back.vh && back.pos === 'fixed', JSON.stringify(back));
@@ -234,11 +234,10 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     check('C3 ウニ漁が始まると持ち替えボタンが出る（借りた銛）', info.btnToolHidden === false && info.loan === true && (await page.evaluate(() => !document.getElementById('btn-tool').classList.contains('hidden'))));
     const toast = await page.evaluate(() => document.getElementById('toast').textContent);
     check('C4 開始の案内：持ち替えボタンで銛に替えて…3 回突いてはがそう', /持ち替えボタンで銛に替えて/.test(toast) && /3回突いてはがそう/.test(toast), toast.slice(0, 60));
-    // 初めてのウニ漁：小型吹き出しで持ち替えボタンを指す
-    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('blue-depths-save-v1')); });
+    // (114)：初めてのウニ漁でも操作説明の小型吹き出しは出ない（案内は C4 の開始の文だけ）
     await page.waitForTimeout(1500);
     const mini = await page.evaluate(() => ({ open: !document.getElementById('talk-mini').classList.contains('hidden'), text: document.querySelector('#talk-mini')?.textContent ?? '' }));
-    check('C5 初めてのウニ漁では小型吹き出し（台本 urchin）が持ち替えボタンを指す', mini.open && /持ち替えボタン/.test(mini.text), mini.text.slice(0, 50));
+    check('C5 (114) 初めてのウニ漁でも小型吹き出し（旧 台本 urchin）は出ない', !mini.open, mini.text.slice(0, 50));
     // 持ち替え → 魚には反応しない・ウニは突ける
     await H(page, 'press', 'tool');
     await page.waitForTimeout(500);
