@@ -1,6 +1,7 @@
 /**
  * 修正バッチ2 F5 probe: 機能解放・新アイテムの操作チュートリアル。
- * shopOpen（買える／買えない）・tankUp・board・album・kitchen・bait・item:<id>（潜水中の小型吹き出し）・既存プレイヤーの移行・一度きり。
+ * shopOpen（買える／買えない）・tankUp・board・album・kitchen・bait・既存プレイヤーの移行・一度きり。
+ * H 節は (114) で新仕様に書き換え：item:<id>（潜水中の小型吹き出し）は廃止され、潜水中には操作説明が出ない。
  * Usage: node scripts/probe-fix2-f5.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
 const path = require('path');
@@ -147,31 +148,18 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('G3 台本は 3 段で終わり、記録される（買わせない）', (await saved(page)).talked.includes('bait'));
   await page.close();
 
-  // ============ H. item:<id> 潜水中の小型吹き出し（暗くしない・ボタンを指す・一度きり）
+  // ============ H. (114)：潜水中には操作説明を出さない（旧 item:<id> の小型吹き出しは廃止）
   const miniOpen = (page) => page.evaluate(() => !document.getElementById('talk-mini').classList.contains('hidden'));
-  const miniText = (page) => page.evaluate(() => document.querySelector('#talk-mini .tk-text').textContent);
-  const dive = async (page) => { await page.click('#points .pt'); await page.waitForFunction(() => !document.getElementById('talk-mini').classList.contains('hidden'), null, { timeout: 30000 }); };
+  const diveWait = async (page) => { await page.click('#points .pt'); await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 90000 }); await page.waitForTimeout(4500); };
   page = await boot({ ...base, found: found(2), owned: ['spear', 'torch'], story: 1, rep: 0, talked: [...base.talked, 'kitchen', 'shopOpen', 'tankUp'] });
-  await dive(page);
-  check('H1 spear：潜水開始直後に小型吹き出し（手銛・持ち替えボタン）', /持ち替えボタン/.test(await miniText(page)), await miniText(page));
-  const hm = await page.evaluate(() => { const m = document.getElementById('talk-mini').getBoundingClientRect(); const c = document.getElementById('coach').getBoundingClientRect(); const ring = document.getElementById('talk-mini-ring'); const t = document.getElementById('btn-tool').getBoundingClientRect(); const r = ring.getBoundingClientRect(); return { dark: !document.getElementById('talk') || document.getElementById('talk').classList.contains('hidden'), mt: m.top, ct: c.top, ringOn: !ring.classList.contains('hidden') && Math.abs(r.left - t.left) < 12 && Math.abs(r.top - t.top) < 12, pe: getComputedStyle(ring).pointerEvents }; });
-  check('H2 暗幕は出ず、輪が持ち替えボタンに重なる（押せなくしない）', hm.dark && hm.ringOn && hm.pe === 'none', JSON.stringify(hm));
-  await page.evaluate(() => document.getElementById('talk-mini').click()); await page.waitForTimeout(200);
-  check('H3 タップで 2 段目（クーラー）に進む', /クーラー/.test(await miniText(page)), await miniText(page));
-  await page.evaluate(() => document.getElementById('talk-mini').click()); await page.waitForTimeout(200);
-  check('H4 最後でタップすると閉じ、item:spear が記録される', !(await miniOpen(page)) && (await saved(page)).talked.includes('item:spear'));
+  await diveWait(page);
+  check('H1 (114) 手銛・ライトを持って潜っても、潜水開始直後に操作説明の小型吹き出しは出ない', !(await miniOpen(page)));
+  check('H2 (114) item:<id> の印も付かない（表示自体を止めたので、潜っても talked は増えない）', !(await saved(page)).talked.some((k) => k.startsWith('item:')), JSON.stringify((await saved(page)).talked));
   await page.close();
-  // 同じ道具では二度目の潜水で出ない／ライトは次の潜水で（1 回の潜水では 1 つ）
-  page = await boot({ ...base, found: found(2), owned: ['spear', 'torch'], story: 1, rep: 0, talked: [...base.talked, 'kitchen', 'shopOpen', 'tankUp', 'item:spear'] });
-  await dive(page);
-  check('H5 spear が済みなら次の道具（ライト）を指す', /ライトボタン/.test(await miniText(page)), await miniText(page));
-  await page.close();
-  // bait（F4-1 (85)：餌を持って潜っても小型吹き出しは出ない）
+  // bait（F4-1 (85) の確認を兼ねる：餌を持って潜っても出ない）
   page = await boot({ ...base, found: found(2), owned: ['spear', 'torch'], story: 1, rep: 200, bait: { krill: 3 }, talked: [...base.talked, 'kitchen', 'shopOpen', 'tankUp', 'bait', 'item:spear', 'item:torch'] });
-  await page.click('#points .pt');
-  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 30000 });
-  await page.waitForTimeout(3000);
-  check('H6 F4-1 (85)：餌を持って潜っても小型吹き出し（item:bait）は出ない', !(await miniOpen(page)));
+  await diveWait(page);
+  check('H6 (114) 餌を持って潜っても小型吹き出しは出ない', !(await miniOpen(page)));
   await page.close();
 
   // ============ I. 既存プレイヤー（移行）：もう使っている機能の台本は出ない

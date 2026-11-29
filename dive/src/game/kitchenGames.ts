@@ -139,16 +139,23 @@ function fuguSvg(markers: string): string {
 
 const bookMarks = () => PARTS.map((p, i) => `<g><circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.edible ? 'rgba(80,200,120,.5)' : 'rgba(230,70,70,.55)'}" stroke="${p.edible ? '#3fb46a' : '#e04a4a'}" stroke-width="2"/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" stroke="#1b1d18" stroke-width="2.4" paint-order="stroke">${i + 1}</text></g>`).join('');
 
-/** 教本：2 ページ。無料で何度でも読める。試験に出るのと同じ内容 */
+/** 教本：2 ページ。無料で何度でも読める。試験に出るのと同じ内容を、教科書的な文章で書く（(121)） */
 export function runFuguBook(root: HTMLElement, close: () => void): void {
   let page = 0;
   const show = () => {
     const body = page === 0
-      ? `<p class="mg-note">学科で出る問題と答え。<b>腕前（特上・上・並）が高いほど、ふぐの売値とふぐ料理の注文報酬が上がる</b>（並 ×${FUGU_EXAM.gradeMult.ok}・上 ×${FUGU_EXAM.gradeMult.good}・特上 ×${FUGU_EXAM.gradeMult.top}）</p>
-         <ul class="fg-list">${QUIZ.map((q) => `<li><b>${q.q}</b><br>答え：${q.a[q.ok]}<br><span>${q.why}</span></li>`).join('')}</ul>`
+      ? `<div class="fg-prose">
+           <p>フグの毒は<b>テトロドトキシン</b>といい、肝臓・卵巣・腸・目などにたまります。毒のある部位を正確に取り除くことが、何より大切です。</p>
+           <p>この毒は<b>加熱しても消えません</b>。煮ても焼いても凍らせても、毒は消えないまま残ります。「火を通せば大丈夫」という考えは通用しません。</p>
+           <p>免許を持っていても、料理してはいけないフグがいます。<b>コクテンフグ</b>は毒の強い部位が広く、さばけるフグには入っていません。さばけるのはトラフグやヒガンフグなど、決められた種類だけです。</p>
+           <p>取り除いた毒のある部位は、そのまま捨ててはいけません。人が口にしないよう、<b>鍵のかかる容器に入れて処分します</b>。</p>
+         </div>`
       : `<p class="mg-note">フグの8部位。<b style="color:#6fe09a">緑＝毒なし</b>　<b style="color:#ff8a8a">赤＝毒あり</b></p>
          <div class="fg-stage">${fuguSvg(bookMarks())}</div>
-         <ul class="fg-list parts">${PARTS.map((p, i) => `<li class="${p.edible ? 'ok' : 'ng'}"><b>${i + 1}. ${p.name}</b>　${p.edible ? '毒なし' : '毒あり'}<br><span>${p.note}</span></li>`).join('')}</ul>`;
+         <div class="fg-prose">
+           <p>食べられるのは、図の<b class="ok">1から4</b>の部位です。1の身（筋肉）は、てっさ・てっちりになる部分です。2の皮は湯引きにして食べます。3の白子（精巣）は冬のごちそうで、4のひれは乾かしてひれ酒にします。</p>
+           <p>毒があるのは、図の<b class="ng">5から8</b>の部位です。5の肝臓（キモ）と6の卵巣（真子）は猛毒で、肝臓はどんなにおいしそうでも決して食べてはいけません。7の腸と8の目（眼球）にも毒があります。毒のある部位は、1つ残らず取り除いて処分します。</p>
+         </div>`;
     root.innerHTML = `<div class="mg-head"><b>ふぐの教本</b><span>${page + 1}/2　${page === 0 ? '学科' : '実技'}</span></div>${body}
       <div class="mg-choices two">${page === 0 ? '<button type="button" class="btn sec" id="bk-x">とじる</button><button type="button" class="btn pri" id="bk-n">次へ ▶</button>' : '<button type="button" class="btn sec" id="bk-p">◀ 前へ</button><button type="button" class="btn pri" id="bk-x">とじる</button>'}</div>`;
     root.querySelector('#bk-x')!.addEventListener('click', close);
@@ -206,7 +213,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
   const next = () => { qi++; if (qi < quiz.length) showQuiz(); else practicalIntro(); };
 
   const practicalIntro = () => {
-    root.innerHTML = `${head('実技')}${gen(`実技だ。フグの部位が1つずつ光る。<b>食べられるなら左の皿、毒なら右の缶</b>へはじけ（スワイプか、下のボタン）。${parts.length}か所を${FUGU_EXAM.practicalSec}秒で。正しく仕分けるたびに${FUGU_EXAM.partPt}点、早く終えるほど加点だ。間違えた部位は0点（先には進める）。`)}<button type="button" class="btn pri" id="ex-go">はじめ！</button>`;
+    root.innerHTML = `${head('実技')}${gen(`実技だ。フグの部位が1つずつ光る。<b>食べられるなら左の皿、毒なら右の缶</b>へはじけ（スワイプか、下のボタン）。`)}<button type="button" class="btn pri" id="ex-go">はじめ！</button>`;
     root.querySelector('#ex-go')!.addEventListener('click', practical);
   };
 
@@ -214,7 +221,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
     let pi = 0, t = FUGU_EXAM.practicalSec, over = false, partsOk = 0;
     const wrong: string[] = [];
     root.innerHTML = `${head(`実技 <span id="fg-n">1/${parts.length}</span>`)}<div class="mg-bar"><i id="fg-bar"></i></div>
-      <div class="fg-stage" id="fg-stage"><div id="fg-svg"></div><div class="fg-label" id="fg-label"></div><div class="fg-chip" id="fg-chip"></div><div class="fg-yosi" id="fg-yosi">よし</div></div>
+      <div class="fg-stage" id="fg-stage"><div id="fg-svg"></div><div class="fg-label" id="fg-label"></div><div class="fg-yosi" id="fg-yosi">よし</div></div>
       <div class="fg-targets"><button type="button" class="fg-plate" id="fg-l">◀<b>皿</b><small>食べられる</small></button><button type="button" class="fg-can" id="fg-r"><b>毒の缶</b><small>捨てる</small>▶</button></div>
       <div class="mg-time" id="fg-time"></div>`;
     const $q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
@@ -230,11 +237,6 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
       const p = parts[pi];
       if (toPlate !== p.edible) { fx.ng(); wrong.push(p.name); }
       else { fx.knife(); partsOk++; }
-      const chip = $q('#fg-chip')!;
-      chip.textContent = p.name;
-      chip.className = 'fg-chip';
-      void chip.offsetWidth;
-      chip.className = `fg-chip go ${toPlate ? 'l' : 'r'}`;
       const y = $q('#fg-yosi')!;
       y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop');
       pi++;

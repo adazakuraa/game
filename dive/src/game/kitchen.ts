@@ -406,23 +406,20 @@ export class Kitchen {
     runFuguExam(this.mgOpen(), { knife: () => this.host.sfx?.('knife'), ng: () => this.host.sfx?.('ng') }, (r) => {
       if (r.passed && r.grade) {
         const best = betterGrade(s.fuguGrade, r.grade);
-        const up = !s.fuguGrade || best !== s.fuguGrade;
         s.fuguGrade = best;
-        let orderMsg = '';
         if (first) {
           (s.owned ??= []).push('fugulicense');
           // 合格した日のうちに、ふぐ料理の注文を 1 件（在庫に関係なく・同じ注文が無ければ）
           this.ensureOrders();
           if (!s.orders!.some((o) => o.dish === 'fugu')) s.orders!.unshift(fuguOrder(9));
-          orderMsg = '<br>さっそく旅館の板長から、<b>ふぐ料理の注文</b>が届いた！ （「注文」タブ）';
         }
         this.host.write();
         this.host.chime(true);
         const card = `<div class="fg-card"><div class="fg-card-h">ふぐ調理師免許</div><div class="fg-card-n">ダイバー</div><div class="fg-card-g">腕前　<b>${FUGU_GRADE_NAME[r.grade]}</b></div><div class="fg-card-d">${s.day ?? 1}日目　しおさい亭・漁協</div></div>`;
-        const note = first ? 'トラフグ・ヒガンフグ・クサフグなどをさばいて出せるようになった。' : up ? `腕前が<b>${FUGU_GRADE_NAME[best]}</b>に上がった！` : `今回の腕前は${FUGU_GRADE_NAME[r.grade]}（記録は${FUGU_GRADE_NAME[best]}のまま）。`;
-        this.mgResult(`合格！<br>${fuguBreakdown(r)}${card}${note}（残り ${r.left.toFixed(1)} 秒）${orderMsg}`);
+        // (120) 結果画面は点数と結果だけ：感想・注文の知らせ・残り秒・腕前の説明などの文言は置かない
+        this.mgResult(`合格！<br>${fuguBreakdown(r)}${card}`);
       } else {
-        this.mgResult(`不合格…<br>${fuguBreakdown(r)}<b>${r.why}</b><br>${first ? '受験料を払えば、また受けられる。教本で復習しよう' : '免許はなくならない。また挑戦できる'}`, true);
+        this.mgResult(`不合格<br>${fuguBreakdown(r)}`, true);
       }
     });
   }
