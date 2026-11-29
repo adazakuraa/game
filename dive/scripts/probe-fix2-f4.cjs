@@ -83,7 +83,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.waitForTimeout(300);
   const r2 = await page.evaluate(() => { const t = document.querySelector('#k-sleep').getBoundingClientRect(); return { cx: t.x + t.width / 2, cy: t.y + t.height / 2, on: document.querySelector('#talk .tk-ring').getBoundingClientRect().width > 20 }; });
   await page.screenshot({ path: path.join(SHOT, 'f4-point-sleep.png') });
-  await page.mouse.click(r2.cx, r2.cy); await page.waitForTimeout(700);
+  await page.mouse.click(r2.cx, r2.cy);
+  // F4-3 (87)：夜明けの演出が終わってボート画面に戻り、0.7 秒たってから「おはよう」
+  await page.waitForFunction(() => /^おはよう/.test(document.querySelector('#talk .tk-text').textContent) && !document.getElementById('talk').classList.contains('hidden'), null, { timeout: 20000 }).catch(() => {});
   const morning = await saved(page);
   check('A10 「朝にする」を押すと朝（2 日目・clock 0）になり、編集長の「おはよう」へ', r2.on && morning.day === 2 && morning.clock === 0 && (await text(page)).startsWith('おはよう'), `day=${morning.day} ${await text(page)}`);
   await page.waitForTimeout(300);
