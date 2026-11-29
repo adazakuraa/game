@@ -96,14 +96,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await waitOpen(page);
   check('D1 board：女将さんが掲示板を指す', /掲示板/.test(await text(page)) && await ringOn(page, '#open-quests'), await text(page));
   await press(page, '#open-quests');
-  await waitText(page, '「受ける」');
-  check('D2 依頼の「受ける」を指す', await ringOn(page, '#q-board [data-take]:not([disabled])'));
+  await waitText(page, '黄色い円');
+  check('D2 依頼の「受ける」を指し、説明は「黄色い円が出る」だけ（(124)）', await ringOn(page, '#q-board [data-take]:not([disabled])'));
   await page.screenshot({ path: path.join(SHOT, 'f5-board.png') });
   await press(page, '#q-board [data-take]:not([disabled])');
-  await waitText(page, '金色の円');
+  await closed(page); // (124)：台本は 2 段で終わる（「金色の円」の段はない）
   const bv = await saved(page);
   check('D3 依頼を実際に受け、使い方カードは畳まれる', (bv.quests || []).length === 1 && bv.boardIntro === true, `quests=${(bv.quests || []).length}`);
-  await tap(page); await closed(page);
   await page.close();
 
   // ============ E. album

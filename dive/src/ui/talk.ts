@@ -21,7 +21,7 @@ export type TalkLine = {
   pre?: string;
 };
 
-export type MiniLine = { who: Who; text: string; target?: string };
+export type MiniLine = { who: Who; text: string; target?: string; /** (125)：話者名の上書き（依頼者など、Who にない話者用。顔は who のものを使う） */ name?: string };
 
 export type TalkResult = { done: boolean; skipped: boolean; choice?: string };
 export type TalkHooks = Record<string, () => void | Promise<void>>;
@@ -285,7 +285,7 @@ export class TalkUI {
     const L = this.miniQueue[0];
     if (!L) { this.hideMini(); return; }
     this.mini.querySelector('.tk-face')!.innerHTML = faceSvg(L.who);
-    this.mini.querySelector('.tk-name')!.textContent = WHO[L.who].name;
+    this.mini.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
     this.mini.querySelector('.tk-text')!.textContent = L.text;
     this.mini.classList.remove('hidden');
     window.clearTimeout(this.miniTimer);
