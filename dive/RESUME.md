@@ -1,5 +1,12 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 F4-3（`claude/fix4-f3`、2026-11-29、**実装済み**）
+- **何か**：(87)(88)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-3、判断は要確認事項 FC・FC-1。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **(87)** `ui/transit.ts` の `DAWN.talkDelay = 0.7`。`Game.playDawn`：演出が終わってから `talkDelay` 待ち、そのあと `dawning=false`・`dawnDone` を解決（待つ間は `dawning` のままなので他の吹き出しは割り込まない）。台本フック `afterDawn`（`playTalk` の hooks）：`dawnDone` を待つ（無ければ `talkDelay` だけ待つ）。`NIGHT_REST` の最後の段は `pre: 'afterDawn'`。`ui/talk.ts` の `next()` は `pre` を待つ間、枠を隠す。
+- **(88)** `talks.ts` の `NIGHT_OKAMI` と `Game.nextTalk` の該当行・`renderStory` の古いコメントを削除（旧セーブの `talked.nightOkami` は無害）。`talks.ts` に `NIGHT_NO_LIGHT`（全文）。`Game.startDive` の夜ブロックはトーストをやめ、`talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen')`（表示中は出し直さない）。
+- **プローブ**：新規 `scripts/probe-fix4-f3.cjs`。`probe-fix3-f3.cjs` の A 節（nightOkami）を「出ないこと」に書き換え。回帰の結果は PR の報告を参照。
+- **次の一手**：F4-5（海図ゲート）→ F4-6（上の文言の重なり。ボート画面の小型吹き出し位置はそこで整える）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-3」。
+
 ## 修正バッチ4 (94)（`claude/fix4-boat`、2026-11-29、**実装済み**）
 - **何か**：(94)。エリア移動の演出（F3-6）のボートの見た目。判断は要確認事項 FX。**地形・セーブ形式は触っていない**。
 - **原因（Playwright で撮影して確認）**：ボートは 3D ではなく海図の 2D キャンバス描画。長さ約 22px の白いペンタゴン 1 つで家のマークに見えた。影・舳先波がなく、航跡は点の散らばり、走った跡の太い白線がペンの線に見えた。
