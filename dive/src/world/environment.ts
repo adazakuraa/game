@@ -44,6 +44,14 @@ export const ESTUARY_WEDGE = {
   lower: [0.04, 0.17, 0.15, 20] as [number, number, number, number],
 };
 
+/** (131): night moonlight — provisional values, to be tuned on a real device. moonSun: the moon's directional
+ * strength at the surface (the daytime sun is 3.0); amb: the hemisphere floor. Both fade with depth (m) and
+ * neither reaches into a roofed cave (scaled by 1 − shade). They lift the night from pure black to readable
+ * silhouettes; the diver's light stays the main tool. `darkness` is deliberately untouched, so the game's
+ * dark / no-light rules ((88)) and the photo "dark" checks keep their meaning. */
+export const NIGHTLIGHT = { moonSun: 0.8, moonDepth: 30, amb: 0.16, ambDepth: 45 };
+const MOON_COL = new THREE.Color(0.5, 0.66, 1.0);
+
 /** Water volume visuals: fog, lighting by depth, surface with Snell's window, god rays, marine snow, bubbles. */
 export class Environment {
   readonly group = new THREE.Group();
@@ -418,7 +426,9 @@ export class Environment {
 
     // daylight
     const day = Math.exp(-depth / 24);
-    this.sun.intensity = 3.0 * day * (1 - D) * this.weatherLight;
+    // (131): moonlight — a dim directional from above, fading with depth and kept out of roofed caves
+    const moon = this.night * Math.exp(-depth / NIGHTLIGHT.moonDepth) * (1 - this.shadeS);
+    this.sun.intensity = 3.0 * day * (1 - D) * this.weatherLight + NIGHTLIGHT.moonSun * moon * this.weatherLight;
     // sun shadows: crisp in the shallows, softer and weaker with depth, off in the deep
     const sh = this.sun.shadow;
     sh.intensity = clamp(Math.exp(-depth / 22) * 1.05, 0, 0.92) * (1 - D);
@@ -436,11 +446,15 @@ export class Environment {
     this.shadowTick++;
     renderer.shadowMap.needsUpdate = depth < 45 && (!this.mobile || this.shadowTick % 2 === 0);
     this.tmpCol.setRGB(0.45 + 0.55 * Math.exp(-depth / 6), 0.82 + 0.18 * Math.exp(-depth / 25), 1);
+    if (this.night > 0) this.tmpCol.lerp(MOON_COL, this.night * 0.6); // (131): the moon's light is bluer
     this.sun.color.copy(this.tmpCol);
     UW.uSunCol.value.copy(this.tmpCol);
     // ambient fill is low in the shallows so sunlit vs. shaded reads clearly; it takes over with depth
     this.hemi.intensity = (((0.38 + 0.25 * clamp(depth / 25, 0, 1)) * Math.exp(-depth / 40)) * (1 - D * 0.96) + 0.015 * (1 - D * 0.6)) * (0.6 + 0.4 * this.weatherLight);
+    // (131): the moonlight floor — terrain and creatures stay visible as dark silhouettes near the surface
+    this.hemi.intensity += NIGHTLIGHT.amb * this.night * Math.exp(-depth / NIGHTLIGHT.ambDepth) * (1 - this.shadeS) * (0.6 + 0.4 * this.weatherLight);
     this.hemi.color.setRGB(0.42 + 0.3 * attR, 0.78, 0.95);
+    if (this.night > 0) this.hemi.color.lerp(MOON_COL, this.night * 0.45);
     this.hemi.groundColor.setRGB(0.16 * attR + 0.03, 0.14 * att + 0.03, 0.1 * att + 0.04);
     UW.uCaustic.value = clamp(Math.exp(-depth / 18) * 1.1, 0, 1.0) * (1 - D);
 

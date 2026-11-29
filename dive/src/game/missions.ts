@@ -85,6 +85,8 @@ export type MissionCtx = {
   /** a species with an individual within ~25 m, for photo requests */
   nearbySpecies: () => SpeciesDef | null;
   toast: (text: string, kind?: '' | 'warn' | 'danger', dur?: number) => void;
+  /** (127)：達成の知らせをゲーム側が保留したいときに呼ぶ。true が返ったら toast は呼ばない（吹き出しが閉じてからゲーム側が出す） */
+  holdToast?: (text: string) => boolean;
   chime: (big: boolean) => void;
   reward: (yen: number, label: string) => void;
   /** touched something that stings: lose air, shake */
@@ -452,7 +454,10 @@ export class Missions {
     this.renderHud();
     if (a.got >= a.need) {
       c.reward(a.reward, a.title);
-      c.toast(a.kind === 'rescue' ? `ウミガメがついてくる！（このダイブの間いっしょに泳ぐ） 漁協からお礼 ¥${a.reward.toLocaleString('ja-JP')}` : `依頼達成！ ${a.title}　報酬 ¥${a.reward.toLocaleString('ja-JP')}`, '', 3.5);
+      // (127)：掲示板の依頼の達成では、この後に onEnd → completeQuest がお礼の吹き出しを出す。知らせが吹き出しと
+      // 被らないよう、ゲーム側が保留する（holdToast が true）ときはここでは出さない
+      const doneText = a.kind === 'rescue' ? `ウミガメがついてくる！（このダイブの間いっしょに泳ぐ） 漁協からお礼 ¥${a.reward.toLocaleString('ja-JP')}` : `依頼達成！ ${a.title}　報酬 ¥${a.reward.toLocaleString('ja-JP')}`;
+      if (!c.holdToast?.(doneText)) c.toast(doneText, '', 3.5);
       c.chime(true);
       const k = a.kind;
       this.end(true);
