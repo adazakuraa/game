@@ -119,7 +119,20 @@ export function edibleInfo(def: SpeciesDef): Edible {
 const FUGU_OK = /トラフグ|ヒガンフグ|クサフグ|イシガキフグ|ハリセンボン/;
 export const isFugu = (def: SpeciesDef) => FUGU_OK.test(def.name);
 /** 【ふぐ調理師免許】exam fee (yen), reputation level at which the exam can be taken */
-export const FUGU_EXAM = { fee: 5000, level: 2, marketPerKg: 3000 };
+export const FUGU_EXAM = {
+  fee: 5000, level: 2, marketPerKg: 3000,
+  /** F3-9 (64)：学科で許す間違い・実技の制限時間（秒）・腕前の境（残り秒） */
+  quizMiss: 1, practicalSec: 24, gradeTop: 12, gradeGood: 6,
+};
+export type FuguGrade = 'top' | 'good' | 'ok';
+export const FUGU_GRADE_NAME: Record<FuguGrade, string> = { top: '特上', good: '上', ok: '並' };
+const GRADE_RANK: Record<FuguGrade, number> = { ok: 0, good: 1, top: 2 };
+/** 腕前：実技の残り秒で決める */
+export const fuguGradeOf = (leftSec: number): FuguGrade => (leftSec >= FUGU_EXAM.gradeTop ? 'top' : leftSec >= FUGU_EXAM.gradeGood ? 'good' : 'ok');
+/** 良いほうの腕前を残す */
+export const betterGrade = (a: FuguGrade | undefined, b: FuguGrade): FuguGrade => (a && GRADE_RANK[a] >= GRADE_RANK[b] ? a : b);
+/** ふぐ料理の注文（旅館の板長） */
+export const fuguOrder = (i = 1): Order => ({ id: `o${i}-${Date.now()}`, guest: '旅館の板長', text: 'ふぐ料理（てっさ）を一人前', dish: 'fugu', minKg: 0, reward: 4500, rep: 2, hint: 'トラフグ・ヒガンフグは岩礁、クサフグは浅瀬ラグーン' });
 /** Is it poisonous for this cook? (a licence makes the listed fugu safe) */
 export const poisonFor = (def: SpeciesDef, licensed: boolean) => { const e = edibleInfo(def); return e.ok && !!e.poison && !(licensed && isFugu(def)); };
 
@@ -220,7 +233,7 @@ export function makeOrders(level: number, pool: SpeciesDef[], rnd: () => number 
       continue;
     }
     if (fugu && i === 1 && r < 0.7) {
-      out.push({ id: `o${i}-${Date.now()}`, guest: '旅館の板長', text: 'ふぐ料理（てっさ）を一人前', dish: 'fugu', minKg: 0, reward: 4500, rep: 2, hint: 'トラフグ・ヒガンフグは岩礁、クサフグは浅瀬ラグーン' });
+      out.push(fuguOrder(i));
       continue;
     }
     const rare = level >= 5 && r < 0.35;
