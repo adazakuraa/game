@@ -34,6 +34,8 @@ export type SharkSpec = {
   tipK?: number;
   /** シュモクザメの頭翼の幅（体長に対する比） */
   span?: number;
+  /** pect＝先の色（tip）を胸びれだけに効かせる（背びれ・尾びれの先は塗らない） */
+  tipOnly?: 'pect';
   /** 背びれの上書き（単独の背びれなど） */
   dorsal?: { a: number; b: number; h: number; sweep?: number }[];
   /** 目を画像に描き足す（シュモクザメ：頭翼の先の目） */
@@ -60,7 +62,7 @@ const W = '#f2f0e6';
 export const SHARK_SPEC: Record<string, SharkSpec> = {
   whaleshark: { head: 'whale', gills: 5, gillLen: 1.6, tail: 'crescent', pect: 'paddle', pat: 'whale' },
   ubazame: { head: 'basking', gills: 5, gillLen: 2.5, tail: 'crescent', pect: 'paddle', dorsal: [{ a: 0.5, b: 0.64, h: 0.17, sweep: 0.5 }, { a: 0.2, b: 0.26, h: 0.045 }] },
-  hammerhead: { head: 'hammer', span: 0.26, drawEye: true },
+  hammerhead: { head: 'hammer', span: 0.27, drawEye: true, pect: 'sickle', pat: 'tips', tip: '#1c1e20', tipK: 0.45, tipOnly: 'pect' },
   itachizame: { head: 'broad', pat: 'tiger', pect: 'paddle' },
   yogore: { head: 'blunt', pect: 'paddle', pat: 'tips', tip: W, tipK: 0.5 },
   silvertip: { head: 'cone', pat: 'tips', tip: W },
@@ -100,7 +102,7 @@ function headMod(spec: SharkSpec, shape: FishShape, t: number): { vh: number; hw
     case 'basking':
       return { vh: 1 + 0.14 * k(0.55, 0.78, t) * (1 - k(0.86, 1, t)), hw: 1 + 0.05 * k(0.6, 0.85, t), cy: 0.008 * k(0.9, 1, t) };
     case 'hammer':
-      return { vh: 1 - 0.1 * k(0.86, 1, t), hw: 1 - 0.4 * k(0.8, 0.95, t), cy: 0 };
+      return { vh: 1 - 0.18 * k(0.86, 1, t), hw: 1 - 0.4 * k(0.8, 0.95, t), cy: 0 };
     case 'broad':
       return { vh: 1 + 0.1 * k(0.6, 0.85, t), hw: 1 + 0.2 * k(0.55, 0.9, t), cy: 0 };
     case 'blunt':
@@ -115,7 +117,7 @@ function headMod(spec: SharkSpec, shape: FishShape, t: number): { vh: number; hw
 }
 
 /** 平らなレンズ形の板（頭翼・刃の吻）。planform(u, v)→ 前縁からの z のずれ（0..1 の v で前→後）。x = u·span/2、厚さは縁で 0 */
-function plate(o: { zF: (u: number) => number; chord: (u: number) => number; span: number; th: number; nu: number; nv: number; y: number }): Part {
+function plate(o: { zF: (u: number) => number; chord: (u: number) => number; span: number; th: number; nu: number; nv: number; y: number; edgePow?: number }): Part {
   const { nu, nv } = o;
   const pos: number[] = [];
   const idx: number[] = [];
@@ -125,7 +127,7 @@ function plate(o: { zF: (u: number) => number; chord: (u: number) => number; spa
       const au = Math.abs(u);
       for (let j = 0; j <= nv; j++) {
         const v = j / nv;
-        const th = o.th * Math.pow(Math.max(0, 1 - Math.pow(au, 1.8)), 0.6) * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, v * 0.96 + 0.02))), 0.55);
+        const th = o.th * Math.pow(Math.max(0, 1 - Math.pow(au, o.edgePow ?? 1.8)), 0.6) * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, v * 0.96 + 0.02))), 0.55);
         pos.push((u * o.span) / 2, o.y + (sg * th) / 2, o.zF(u) - v * o.chord(u));
       }
     }
@@ -142,6 +144,8 @@ function plate(o: { zF: (u: number) => number; chord: (u: number) => number; spa
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  // 頂点の前半＝上面、後半＝下面（塗りを上＝背の色・下＝腹の白に分けるのに使う）
+  g.userData.plateHalf = nvv;
   return g;
 }
 
@@ -322,12 +326,15 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   if (spec.head === 'hammer') {
     const span = spec.span ?? 0.26;
     const yc = P.cy(0.93);
-    parts.push(plate({
-      zF: (u) => 0.5 - 0.004 - 0.012 * u * u + 0.008 * Math.exp(-((u / 0.12) ** 2)), chord: (u) => 0.15 - 0.095 * Math.pow(Math.abs(u), 1.3),
-      span, th: H * 0.34, nu: detail ? 8 : 16, nv: detail ? 2 : 4, y: yc,
-    }));
+    // アカシュモクザメ：細長い頭翼。前縁は中央が浅く切れ込み、±0.45 に浅いくぼみ（scalloped）、先へ向かって後ろへ反る
+    const zF = (u: number) => {
+      const a = Math.abs(u);
+      return 0.496 - 0.036 * a - 0.008 * Math.exp(-((u / 0.12) ** 2)) - 0.006 * Math.exp(-(((a - 0.45) / 0.1) ** 2));
+    };
+    const chord = (u: number) => 0.075 - 0.045 * Math.pow(Math.abs(u), 1.3);
+    parts.push(plate({ zF, chord, span, th: H * 0.18, nu: detail ? 8 : 16, nv: detail ? 2 : 3, y: yc, edgePow: 3 }));
     if (!detail) for (const side of [-1, 1]) {
-      const e = eyeBall(side * (span / 2 * 0.93), yc + H * 0.02, 0.5 - 0.035, er, side, detail);
+      const e = eyeBall(side * (span / 2 * 0.95), yc + H * 0.01, zF(1) - chord(1) * 0.5, er, side, detail);
       eyes.push(e); parts.push(e);
     }
   } else if (spec.head === 'goblin') {
@@ -369,10 +376,13 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     const uv = new Float32Array(p.count * 2);
     const st = g.userData.strip as { x0: number; len: number } | undefined;
     const ec = g.userData.c as [number, number] | undefined;
+    const half = g.userData.plateHalf as number | undefined;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       let u: number, v: number;
-      if (st) { u = (z - zMin) / (zMax - zMin); v = sv((Math.abs(x) - st.x0) / st.len); }
+      // 頭翼の板：上面は体の背の色、下面は腹の白（画像の体の中ほどの 1 点を引く）
+      if (half !== undefined) { u = (0.05 - zMin) / (zMax - zMin); v = vOf(i < half ? 0.62 * P.top(0.5) * capK(P, 0.5) : -0.85 * P.bot(0.5) * capK(P, 0.5)); }
+      else if (st) { u = (z - zMin) / (zMax - zMin); v = sv((Math.abs(x) - st.x0) / st.len); }
       else if (ec) { u = (eT - 0.5 + (z - ec[1]) * 1.25 - zMin) / (zMax - zMin); v = vOf(eyeY + (y - ec[0]) * 1.25); }
       else { u = (z - zMin) / (zMax - zMin); v = vOf(y); }
       uv[i * 2] = u; uv[i * 2 + 1] = v;

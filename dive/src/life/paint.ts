@@ -553,7 +553,7 @@ export function paintSharkExtras(p: Paint): void {
     g.fillRect(0, Math.min(yA, yB), p.W, Math.abs(yB - yA));
   }
   // 背びれ・しりびれ・尾びれの先
-  if (sp.tip) {
+  if (sp.tip && sp.tipOnly !== 'pect') {
     const tk = sp.tipK ?? 0.4;
     g.fillStyle = sp.tip;
     for (const d of k.dorsals) {
