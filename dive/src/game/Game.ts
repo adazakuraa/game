@@ -1587,7 +1587,8 @@ export class Game {
       const sceneIds: SceneId[] = [];
       if (!this.ads && !quick && !this.tutDive && ch?.scene && !this.save.scenes?.[ch.scene]) sceneIds.push(ch.scene);
       // F7 (40)：ウニ漁（しおさい亭の仕込み）の間は光景などのイベントの抽選を止める（ウニ漁に集中できるように）
-      if (!this.ads && !quick && !this.tutDive) {
+      // F4-4 (78)：運の光景は、ストーリーでマッコウクジラ（whalesleep）を撮るまで抽選しない
+      if (!this.ads && !quick && !this.tutDive && this.save.scenes?.whalesleep) {
         // at most one sight left to luck per dive; the story ones only after the story has shown them
         const luck = (Object.keys(SCENES) as SceneId[]).filter((id) => {
           const S = SCENES[id];
@@ -3600,6 +3601,7 @@ export class Game {
         this.yaw = yaw;
         this.pitch = pitch;
       },
+      divePoint: (id: string) => DIVE_POINTS.find((d) => d.id === id),
       teleport: (x: number, y: number, z: number) => {
         this.camera.position.set(x, y, z);
         this.terrain.prime(x, z, 80);

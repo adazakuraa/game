@@ -53,6 +53,8 @@ export type Chapter = {
   reward: number;
   /** what the editor says when the chapter is cleared */
   praise?: string;
+  /** 褒め言葉の後、報酬の前に足す編集長の一言（F4-4） */
+  afterPraise?: string;
   /** a chart handed over when the chapter is finished */
   map?: string;
   /** the chapter needs a light (night sea): until one is in stock, the boat says so (Phase 2) */
@@ -111,6 +113,7 @@ export const CHAPTERS: Chapter[] = [
     intro: '編集長「漁師さんから珍しい話を聞いた。沖の大海原で、マッコウクジラが縦になって眠っているらしい。地図に印をつけておく。驚かさないように、そっと近づいて」',
     goal: '沖で縦になって眠るマッコウクジラを撮る', done: (s) => !!s.scenes.whalesleep, reward: 8000,
     praise: '編集長「眠る巨人…！ 編集部がざわついているよ」',
+    afterPraise: '編集長「これからも、珍しい光景を見つけたら写真を送ってくれ。海にはまだ、いろんな光景があるはずだ」',
   },
   {
     title: '海の満月', title2: '海の神秘を撮る写真家', scene: 'spawning',

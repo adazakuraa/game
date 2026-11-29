@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 F4-4（`claude/fix4-f4`、2026-11-29、**実装済み**）
+- **何か**：(78)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-4、判断は要確認事項 EX。**地形・セーブ形式は触っていない**。
+- **直したこと**：`Game.ts` の `beginDive`：運の光景の抽選は `save.scenes.whalesleep` があるときだけ（章の光景は従来どおり。写真スポット・宝箱の手記は対象外。旧セーブで撮った光景は消さない）。`story.ts` に `Chapter.afterPraise`（第 5 章のみ）、`talks.ts` の `praiseLines` が褒め言葉の後・「受け取る」の前に足す。`albumLines` の 1 段目を「マッコウクジラの写真は実績に残っているよ。見てみよう。」に。テストフック `divePoint(id)` を追加。
+- **プローブ**：新規 `scripts/probe-fix4-f4.cjs`（8 項目：whalesleep なし／旧セーブで 5 エリア×6 回 `Math.random=0` でも光景 0・あり／章の光景・第 5 章の一言・album・第 6 章 spawning）。回帰：`probe-fix2-f8`・`probe-fix3-f3` は FAIL なし。`probe-fix2-f6` の依頼の置き場所 2 項目（n=0）は、変更前の `main` でも同じく FAIL（今回の変更とは無関係の既存の問題）。
+- **次の一手**：F4-5（海図ゲート）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-4」。F4-1 が並行で進んでいる場合は、RESUME・トラッカー・確認リストの競合を取り込んでからマージ。
+
 ## 修正バッチ3 F3-8（`claude/fix3-f8`、2026-11-29、**実装済み**）
 - **何か**：(59)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-8、判断は要確認事項 EC・EC-1〜7。**`heightAt`（当たり判定）は触っていない**。見た目の地形（`surfaceTopAt`・海図）は口の周りの 11 点だけ変わった（`terrain-dump` 前後比較、それ以外 0）。セーブ形式は変えていない。
 - **原因**：Playwright で変更前を撮影して確認（`docs/screenshots/fix3-f8-orig-*.png`）。縁（rc=11）で溝を彫る範囲が切れ、口に縦の壁ができていた。
