@@ -1,5 +1,6 @@
 /**
  * 修正バッチ3 F3-5 probe: (69)説明のスキップ (68)浮上の演出
+ * F4-1 で (93) 浮上演出の差し替え（暗転）と (92) 浮上ボタンの出し方を新仕様に更新（C3・C4・C9・D1・D2）
  * Usage: node scripts/probe-fix3-f5.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>, SHOT_DIR=<dir>)
  */
 const path = require('path');
@@ -106,13 +107,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const airIn = s1.air;
   check('C2 カメラが水面へ上がっている', s1.y > s0.y + 0.2, `${s0.y} → ${s1.y}`);
   await P.screenshot({ path: path.join(SHOT, 'fix3-f5-ascent-mid.png') });
-  await P.waitForFunction(() => document.getElementById('fade').classList.contains('white') || document.getElementById('ascent-sky').classList.contains('on'), null, { timeout: 20000 });
-  r = await P.evaluate(() => ({ white: document.getElementById('fade').classList.contains('white'), sky: document.getElementById('ascent-sky').classList.contains('on') }));
-  await P.screenshot({ path: path.join(SHOT, 'fix3-f5-ascent-sky.png') });
-  check('C3 水面を抜ける白い光と空の絵が出る', r.white || r.sky, JSON.stringify(r));
+  await P.waitForFunction(() => parseFloat(document.getElementById('fade').style.opacity || '0') > 0.5, null, { timeout: 20000 });
+  r = await P.evaluate(() => ({ op: parseFloat(document.getElementById('fade').style.opacity || '0'), white: document.getElementById('fade').classList.contains('white'), sky: !!document.getElementById('ascent-sky'), y: window.__THREE_GAME_TEST_HOOKS__.game.camera.position.y }));
+  await P.screenshot({ path: path.join(SHOT, 'fix3-f5-ascent-fade.png') });
+  check('C3 F4-1 (93)：上がりながら暗転する（水上の 2D の絵・白い光はない）', r.op > 0.5 && !r.white && !r.sky && r.y > s0.y, JSON.stringify(r));
   await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'result', null, { timeout: 20000 });
   s1 = await snap();
-  check('C4 1.4 秒後に結果画面（ascent は終わり）', s1.result && !s1.ascent && s1.state === 'result', JSON.stringify(s1));
+  check('C4 演出のあとに結果画面（ascent は終わり）', s1.result && !s1.ascent && s1.state === 'result', JSON.stringify(s1));
   check('C5 演出中にエアは減らない（演出に入った時点と結果で同じ）', Math.abs(s1.air - airIn) < 1e-6, `${airIn} → ${s1.air}`);
   await P.screenshot({ path: path.join(SHOT, 'fix3-f5-result.png') });
   // entry 2: ▲（consume）＋タップで飛ばす
@@ -137,7 +138,15 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const airDeep = s1.air;
   await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'result', null, { timeout: 20000 });
   s1 = await snap();
-  check('C9 深場でも 1.4 秒で結果画面・エア不変', s1.result && Math.abs(s1.air - airDeep) < 1e-6, JSON.stringify(s1));
+  check('C9 深場でも演出のあとに結果画面・エア不変', s1.result && Math.abs(s1.air - airDeep) < 1e-6, JSON.stringify(s1));
+  // ===== F4-1 (92)：HUD の浮上ボタンは水面近くのみ（フロート所持でも常時は出ない）
+  await reset(-10);
+  await P.waitForFunction(() => document.getElementById('surface-btn').classList.contains('hidden'), null, { timeout: 20000 });
+  r = await P.evaluate(() => ({ btnHidden: document.getElementById('surface-btn').classList.contains('hidden'), owned: window.__THREE_GAME_TEST_HOOKS__.game.save.owned.includes('float') }));
+  check('D1 F4-1 (92)：フロートを持っていても水深 10m では浮上ボタンは出ない', r.btnHidden && r.owned, JSON.stringify(r));
+  await P.evaluate(() => { window.__THREE_GAME_TEST_HOOKS__.game.camera.position.y = -1.0; });
+  await P.waitForFunction(() => !document.getElementById('surface-btn').classList.contains('hidden'), null, { timeout: 20000 });
+  check('D2 F4-1 (92)：水面近く（1m）では浮上ボタンが出る', true);
   // entry 4: ウニ漁の終わり（quick）
   await reset(-5);
   await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.quick = { kind: 'urchin', started: true }; g.missions.onEnd('urchin', true); });

@@ -17,7 +17,6 @@
       <div id="mask" aria-hidden="true"></div>
       <div id="narc" aria-hidden="true"></div>
       <div id="flash" aria-hidden="true"></div>
-      <div id="ascent-sky" class="hidden" aria-hidden="true"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax meet"><path d="M92 190 L112 22 H400 V190Z" fill="#e8eef0"/><path d="M112 22 H400 V38 H110Z" fill="#c33"/><path d="M130 58 H190 V108 H130Z" fill="#9ab4c0"/><path d="M82 190 V86 M104 190 V86" stroke="#cfd8dc" stroke-width="5"/><path d="M82 104 H104 M82 130 H104 M82 156 H104" stroke="#cfd8dc" stroke-width="4"/></svg></div>
       <div id="fade" aria-hidden="true"></div>
       <div id="ascent-tap" class="hidden" aria-label="タップで浮上を飛ばす"></div>
       <div id="diag" class="hidden" aria-hidden="true"></div>
@@ -111,7 +110,6 @@
           <header class="home-bar" id="home-bar">
             <div class="hb-top">
               <div class="hb-brand"><b>BLUE</b><span>DEPTHS</span></div>
-              <button id="hb-bell" type="button" class="hb-ic" aria-label="お知らせ"><svg viewBox="0 0 24 24"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5V13L4.5 17h15l-2-4V8.5A5.5 5.5 0 0 0 12 3zM10 19a2 2 0 0 0 4 0z"/></svg><small id="hb-bell-n" class="bdg num"></small></button>
               <button id="toggle-sound" type="button" class="hb-ic" aria-label="サウンド">
                 <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="snd-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
               </button>
@@ -260,7 +258,6 @@
           <div class="k-head">
             <div><div class="res-kicker">港の食堂</div><h2>しおさい亭</h2></div>
             <div id="k-rep" class="k-rep" aria-label="評判"></div>
-            <button id="k-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
           </div>
           <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
           <div id="k-okami" class="k-okami"></div>
@@ -287,6 +284,7 @@
               <div id="k-bait" class="k-list k-board"></div>
             </div>
           </div>
+          <button id="k-close" type="button" class="btn pri k-go">⚓ 潜りに行く</button>
         </div>
         <div id="mg" class="hidden"><div class="mg-box" id="mg-box"></div></div>
         <div id="cook-pop" class="hidden"><div class="cp-dish" id="cp-dish"></div><div class="cp-sub" id="cp-sub"></div></div>

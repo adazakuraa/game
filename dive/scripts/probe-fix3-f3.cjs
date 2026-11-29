@@ -1,5 +1,5 @@
 /**
- * 修正バッチ3 F3-3 probe: (51)→F4-2(83)で✕に戻した (54)nightOkami (56)dt-inn 廃止 (63)ショップの鍵と shopOpen (73)repHow (76)k-rep
+ * 修正バッチ3 F3-3 probe: (51)潜りに行くボタン (54)nightOkami (56)dt-inn 廃止 (63)ショップの鍵と shopOpen (73)repHow (76)k-rep
  * Usage: node scripts/probe-fix3-f3.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
 const path = require('path');
@@ -61,7 +61,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('A4 指した所以外を押してもしおさい亭は開かない', await hid(page, 'kitchen'));
   await press(page, '#open-kitchen');
   await waitText(page, '朝にする');
-  check('A5 しおさい亭の中で「朝にする」を指す・見出し右の✕（文言なし）', await ringOn(page, '#k-sleep') && (await page.getAttribute('#k-close', 'aria-label')) === '閉じる' && !(await page.textContent('#k-close')).trim());
+  check('A5 しおさい亭の中で「朝にする」を指す・画面下のボタンは「ボートに戻る」', await ringOn(page, '#k-sleep') && (await page.textContent('#k-close')) === 'ボートに戻る', await page.textContent('#k-close'));
   const sv = await saved(page);
   check('A6 nightOkami は一度きり（記録）', true);
   await page.screenshot({ path: path.join(SHOT, 'f33-night-kitchen.png') });
@@ -79,9 +79,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.context().close();
   page = await boot({ ...base, found: found(5), day: 1, clock: 780, talked: ['noLight', 'intro:0', 'intro:1', 'praise:0'] });
   await waitOpen(page);
-  check('A10 初日の夜は編集長の nightRest（nightOkami ではない）で、3 段目がドックのしおさい亭', /写真|買い取/.test(await text(page)));
-  await tap(page); await waitText(page, '日が暮れた'); await tap(page); await waitText(page, 'しおさい亭');
-  check('A11 nightRest 3 段目：ドックのしおさい亭を指す', await ringOn(page, '#open-kitchen'), await text(page));
+  check('A10 初日の夜は編集長の nightRest（nightOkami ではない）。F4-1 (86)：1 段目は「もう日が暮れた」で「買い取った」は出ない', /日が暮れた/.test(await text(page)) && !/買い取/.test(await text(page)), await text(page));
+  await tap(page); await waitText(page, 'しおさい亭');
+  check('A11 F4-1 (86)：nightRest 2 段目：ドックのしおさい亭を指す', await ringOn(page, '#open-kitchen'), await text(page));
   check('A12 しおさい亭ドックに「休む」バッジ', (await page.textContent('#k-badge')) === '休む');
   await page.context().close();
 
@@ -93,7 +93,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const info = await p.evaluate(() => {
       const b = document.getElementById('k-close').getBoundingClientRect(), r = document.getElementById('k-rep'), h = document.querySelector('#kitchen .k-head').getBoundingClientRect(), hh = document.querySelector('#kitchen .k-head h2').getBoundingClientRect();
       const body = document.querySelector('#kitchen .k-body').textContent;
-      return { label: document.getElementById('k-close').textContent, btnBottom: b.bottom, btnH: b.height, vh: innerHeight, rep: r.hidden || r.classList.contains('hidden') ? '' : r.textContent.replace(/\s+/g, ' ').trim(), headH: h.height, headBottomH2: hh.height, body, hasStatus: !!document.getElementById('k-status'), closeInHead: !!document.querySelector('#kitchen .k-head #k-close'), closeRight: b.right, repRight: r.getBoundingClientRect().right, rect: r.getBoundingClientRect().toJSON() };
+      return { label: document.getElementById('k-close').textContent, btnBottom: b.bottom, btnH: b.height, vh: innerHeight, rep: r.hidden || r.classList.contains('hidden') ? '' : r.textContent.replace(/\s+/g, ' ').trim(), headH: h.height, headBottomH2: hh.height, body, hasStatus: !!document.getElementById('k-status'), rect: r.getBoundingClientRect().toJSON() };
     });
     return { p, info };
   };
@@ -111,7 +111,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
       check(`${name} ${vp.width}x${vp.height}：本文に日付・天気・所持金・次のLvがない／k-status 要素なし`, !/日目|天気|所持金|次のLv/.test(info.body) && !info.hasStatus);
       check(`${name} ${vp.width}x${vp.height}：見出しが 2 行以内（高さ ${Math.round(info.headH)}px）`, info.headH < 100);
       if (vp.width === 390) {
-        check(`${name}：✕が見出しの右端・画面内で 44px 以上（h ${Math.round(info.btnH)}）`, info.btnBottom <= info.vh && info.btnH >= 44 && info.closeInHead && info.closeRight >= info.repRight);
+        check(`${name}：下の主ボタンが画面内で 44px 以上（bottom ${Math.round(info.btnBottom)}/${info.vh}・h ${Math.round(info.btnH)}）`, info.btnBottom <= info.vh && info.btnH >= 44);
         if (name === 'B3 Lv2') await p.screenshot({ path: path.join(SHOT, 'f33-kitchen-lv2.png') });
       }
       await p.context().close();
@@ -130,7 +130,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // 昼：ボタンの文言と行き先
   {
     const { p, info } = await kitchenCase('d', { found: found(12), owned: ['spear', 'torch'], rep: 3, story: 2 });
-    check('B6 昼：✕は文言なし（アイコンのみ）', info.label.trim() === '', info.label);
+    check('B6 昼：「⚓ 潜りに行く」', info.label === '⚓ 潜りに行く', info.label);
     await p.click('#k-close'); await p.waitForTimeout(300);
     check('B7 押すとボート画面（しおさい亭が閉じる）', await hid(p, 'kitchen'));
     await p.context().close();
@@ -138,10 +138,10 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // 夜でライトなし：ボートに戻る。ライトあり：潜りに行く
   {
     const { p, info } = await kitchenCase('n', { found: found(12), owned: ['spear'], rep: 3, story: 2, clock: 780 });
-    check('B8 夜でライトなし：✕のまま（文言の切り替えなし）', info.label.trim() === '', info.label);
+    check('B8 夜でライトなし：「ボートに戻る」', info.label === 'ボートに戻る', info.label);
     await p.context().close();
     const q = await kitchenCase('n2', { found: found(25), owned: ['spear', 'torch'], rep: 3, story: 2, clock: 780 });
-    check('B9 夜でライトあり：✕のまま', q.info.label.trim() === '', q.info.label);
+    check('B9 夜でライトあり：「⚓ 潜りに行く」', q.info.label === '⚓ 潜りに行く', q.info.label);
     await q.p.context().close();
   }
   // 朝待ち：夜に潜った後の閉じる → 夜明けの演出
@@ -185,8 +185,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await waitOpen(page);
   await press(page, '#open-shop');
   await waitText(page, '新しい道具が入荷'); await tap(page); await waitText(page, 'エアタンクを強化'); await tap(page);
-  await waitText(page, 'お金が貯まったら来よう');
-  check('C11 お金が足りないときは「お金が貯まったら来よう」で終わる', true);
+  await closed(page);
+  check('C11 F4-1 (84)：お金が足りなくても 3 段で終わる（「お金が貯まったら」は出ない）', true);
   await page.context().close();
 
   // 旧セーブ：買い物済み／強化済み
