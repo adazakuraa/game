@@ -79,9 +79,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.context().close();
   page = await boot({ ...base, found: found(5), day: 1, clock: 780, talked: ['noLight', 'intro:0', 'intro:1', 'praise:0'] });
   await waitOpen(page);
-  check('A10 初日の夜は編集長の nightRest（nightOkami ではない）で、3 段目がドックのしおさい亭', /写真|買い取/.test(await text(page)));
-  await tap(page); await waitText(page, '日が暮れた'); await tap(page); await waitText(page, 'しおさい亭');
-  check('A11 nightRest 3 段目：ドックのしおさい亭を指す', await ringOn(page, '#open-kitchen'), await text(page));
+  check('A10 初日の夜は編集長の nightRest（nightOkami ではない）。F4-1 (86)：1 段目は「もう日が暮れた」で「買い取った」は出ない', /日が暮れた/.test(await text(page)) && !/買い取/.test(await text(page)), await text(page));
+  await tap(page); await waitText(page, 'しおさい亭');
+  check('A11 F4-1 (86)：nightRest 2 段目：ドックのしおさい亭を指す', await ringOn(page, '#open-kitchen'), await text(page));
   check('A12 しおさい亭ドックに「休む」バッジ', (await page.textContent('#k-badge')) === '休む');
   await page.context().close();
 
@@ -185,8 +185,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await waitOpen(page);
   await press(page, '#open-shop');
   await waitText(page, '新しい道具が入荷'); await tap(page); await waitText(page, 'エアタンクを強化'); await tap(page);
-  await waitText(page, 'お金が貯まったら来よう');
-  check('C11 お金が足りないときは「お金が貯まったら来よう」で終わる', true);
+  await closed(page);
+  check('C11 F4-1 (84)：お金が足りなくても 3 段で終わる（「お金が貯まったら」は出ない）', true);
   await page.context().close();
 
   // 旧セーブ：買い物済み／強化済み

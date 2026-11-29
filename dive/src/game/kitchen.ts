@@ -2,8 +2,8 @@ import { SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../life/species';
 import { BAIT, type BaitId } from './bait';
 import { weatherMorning } from './weather';
 import { faceSvg } from '../ui/talk';
-import { runFuguBook, runFuguExam } from './kitchenGames';
-import { CAT_NAME, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
+import { fuguBreakdown, runFuguBook, runFuguExam } from './kitchenGames';
+import { CAT_NAME, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguMult, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
 import { SHOP, yen } from './photoScore';
 import { MISSION } from './missions';
 
@@ -173,6 +173,11 @@ export class Kitchen {
     return SPECIES.filter((d) => isGoodCatch(d) && !d.weather && d.zone !== 'deep' && d.zone !== 'river' && d.depth[0] < 40 && (level >= FISHING.nightFreeLevel || d.when !== 'night'));
   }
 
+  /** ふぐ料理の注文の報酬は、腕前の倍率がかかる（F4 追修正 (102)） */
+  rewardOf(o: Order): number {
+    return o.dish === 'fugu' ? Math.round((o.reward * fuguMult(this.host.save.fuguGrade)) / 10) * 10 : o.reward;
+  }
+
   get licensed(): boolean {
     return !!this.host.save.owned?.includes('fugulicense');
   }
@@ -243,8 +248,6 @@ export class Kitchen {
       repEl.innerHTML = `評判 <span class="stars">${filled}${'☆'.repeat(FISHING.repLevels.length - lv)}</span> Lv<b>${lv}</b>${next === undefined ? '（最高）' : ''}`;
       this.lvShown = lv;
     }
-    // (51)：画面の下の主ボタン。夜でライトがないときは「潜りに行く」と言わない
-    $('k-close').textContent = nightOf(s.clock ?? 0) >= 0.5 && !this.host.hasTorch() ? 'ボートに戻る' : '⚓ 潜りに行く';
 
     // story: one chapter per reputation level, shown until read
     const story = $('k-story');
@@ -261,7 +264,7 @@ export class Kitchen {
     $('k-orders').innerHTML = orders.length
       ? orders.map((o) => {
           const ok = cooler.some((c) => fits(o, SPECIES_BY_ID.get(c.id)!, c.kg));
-          return `<div class="k-item ${ok ? 'ready' : ''}"><div><div class="who">${o.guest}</div><div class="what">「${o.text}」</div><div class="pay">${yen(o.reward)}・評判+${o.rep}</div></div>
+          return `<div class="k-item ${ok ? 'ready' : ''}"><div><div class="who">${o.guest}</div><div class="what">「${o.text}」</div><div class="pay">${yen(this.rewardOf(o))}${o.dish === 'fugu' && this.host.save.fuguGrade && fuguMult(this.host.save.fuguGrade) !== 1 ? `（腕前${FUGU_GRADE_NAME[this.host.save.fuguGrade]} ×${fuguMult(this.host.save.fuguGrade)}）` : ''}・評判+${o.rep}</div></div>
             <div class="acts"><button type="button" class="btn ${ok ? 'pri' : 'sec'}" data-serve="${o.id}" ${ok ? '' : 'disabled'}>${ok ? '作って出す' : '魚がない'}</button></div>
             ${!ok && o.hint ? `<div class="hint">ヒント：${o.hint}</div>` : ''}</div>`;
         }).join('')
@@ -277,7 +280,7 @@ export class Kitchen {
           void poisonFor;
           const fuguOk = this.licensed && isFugu(def);
           return `<div class="k-item ${knownPoison ? 'poison' : ''}"><div><div class="what">${this.host.known(def.id) ? def.name : '名前の分からない魚'}　${fmtKg(c.kg)}${knownPoison ? '　<span class="k-warn">毒あり</span>' : ''}${fuguOk ? '　<span class="k-ok">免許でさばける</span>' : ''}</div><div class="who">${e.ok ? CAT_NAME[e.cat] : ''} → ${dish.name}（食べると：${dish.short}）</div></div>
-            <div class="acts"><button type="button" class="btn sec" data-eat="${i}">まかないで食べる</button><button type="button" class="btn sec" data-sell="${i}">市場へ${knownPoison ? '（処分）' : ' ' + yen(marketPrice(def, c.kg, this.licensed))}</button></div></div>`;
+            <div class="acts"><button type="button" class="btn sec" data-eat="${i}">まかないで食べる</button><button type="button" class="btn sec" data-sell="${i}">市場へ${knownPoison ? '（処分）' : ' ' + yen(marketPrice(def, c.kg, this.licensed, this.host.save.fuguGrade))}</button></div></div>`;
         }).join('')
       : '<div class="k-empty">クーラーは空っぽ。ボートから潜って、銛ボタンで魚を獲ってこよう。</div>';
     $('k-buff').innerHTML = buffNow
@@ -289,8 +292,8 @@ export class Kitchen {
     const nightNow = nightOf(s.clock ?? 0) >= 0.5;
     work.push(`<div class="k-item"><div><div class="what">今日の仕込み：ウニ漁${nightNow ? ` <span class="k-ok">夜は報酬 ×${MISSION.urchin.nightMult}</span>` : ''}</div><div class="who">ウニ丼用のウニを獲りに、店の前の岩場へすぐ潜る（1日1回）。銛でウニを突いてはがす${nightNow ? '。夜は報酬が増えるかわり、ウニが見つけにくい' : '。夜に行くと報酬が ×' + MISSION.urchin.nightMult}</div></div><div class="acts"><button type="button" class="btn ${sortDone ? 'sec' : 'pri'}" id="k-sort" ${sortDone ? 'disabled' : ''}>${sortDone ? '今日は済んだ' : '海へ'}</button></div></div>`);
     const grade = s.fuguGrade;
-    if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span>${grade ? ` <span class="k-ok">腕前：${FUGU_GRADE_NAME[grade]}</span>` : ''}</div><div class="who">トラフグ・ヒガンフグ・クサフグなどをさばいて出せる（ほかの毒魚はだめ）${grade === 'top' ? '。腕前は最高の特上' : '。もう一度受けて腕前を上げられる（受験料 ' + yen(FUGU_EXAM.fee) + '・免許はなくならない）'}</div></div><div class="acts">${grade === 'top' ? '' : '<button type="button" class="btn sec" id="k-exam">腕前を上げる</button>'}<button type="button" class="btn sec" id="k-book">教本</button></div></div>`);
-    else if (lv2 >= FUGU_EXAM.level) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師試験</div><div class="who">学科3問（${FUGU_EXAM.quizMiss}問までは間違えてOK）と実技（${FUGU_EXAM.practicalSec}秒でフグの8部位を仕分け・1つでも間違えたら不合格）。受験料 ${yen(FUGU_EXAM.fee)}。教本は無料で読める</div></div><div class="acts"><button type="button" class="btn sec" id="k-book">教本を読む</button><button type="button" class="btn pri" id="k-exam">受験する</button></div></div>`);
+    if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span>${grade ? ` <span class="k-ok">腕前：${FUGU_GRADE_NAME[grade]}</span>` : ''}</div><div class="who">トラフグ・ヒガンフグ・クサフグなどをさばいて出せる（ほかの毒魚はだめ）。<b>腕前が高いほどふぐの売値とふぐ料理の注文報酬が上がる</b>（並 ×${FUGU_EXAM.gradeMult.ok}・上 ×${FUGU_EXAM.gradeMult.good}・特上 ×${FUGU_EXAM.gradeMult.top}）${grade === 'top' ? '。腕前は最高の特上' : '。もう一度受けて腕前を上げられる（受験料 ' + yen(FUGU_EXAM.fee) + '・免許はなくならない）'}</div></div><div class="acts">${grade === 'top' ? '' : '<button type="button" class="btn sec" id="k-exam">腕前を上げる</button>'}<button type="button" class="btn sec" id="k-book">教本</button></div></div>`);
+    else if (lv2 >= FUGU_EXAM.level) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師試験</div><div class="who">学科3問と実技（${FUGU_EXAM.practicalSec}秒でフグの8部位を仕分け）の合計点が${FUGU_EXAM.passScore}点以上（100点満点）で合格。合格すると腕前（特上・上・並）が付き、腕前が高いほどふぐが高く売れる。受験料 ${yen(FUGU_EXAM.fee)}。教本は無料で読める</div></div><div class="acts"><button type="button" class="btn sec" id="k-book">教本を読む</button><button type="button" class="btn pri" id="k-exam">受験する</button></div></div>`);
 
     $('k-work').innerHTML = work.join('');
     document.getElementById('k-sort')?.addEventListener('click', () => this.playSort());
@@ -417,9 +420,9 @@ export class Kitchen {
         this.host.chime(true);
         const card = `<div class="fg-card"><div class="fg-card-h">ふぐ調理師免許</div><div class="fg-card-n">ダイバー</div><div class="fg-card-g">腕前　<b>${FUGU_GRADE_NAME[r.grade]}</b></div><div class="fg-card-d">${s.day ?? 1}日目　しおさい亭・漁協</div></div>`;
         const note = first ? 'トラフグ・ヒガンフグ・クサフグなどをさばいて出せるようになった。' : up ? `腕前が<b>${FUGU_GRADE_NAME[best]}</b>に上がった！` : `今回の腕前は${FUGU_GRADE_NAME[r.grade]}（記録は${FUGU_GRADE_NAME[best]}のまま）。`;
-        this.mgResult(`合格！<br>${card}${note}（残り ${r.left.toFixed(1)} 秒）${orderMsg}`);
+        this.mgResult(`合格！<br>${fuguBreakdown(r)}${card}${note}（残り ${r.left.toFixed(1)} 秒）${orderMsg}`);
       } else {
-        this.mgResult(`不合格…<br><b>${r.why}</b><br>${first ? '受験料を払えば、また受けられる。教本で復習しよう' : '免許はなくならない。また挑戦できる'}`, true);
+        this.mgResult(`不合格…<br>${fuguBreakdown(r)}<b>${r.why}</b><br>${first ? '受験料を払えば、また受けられる。教本で復習しよう' : '免許はなくならない。また挑戦できる'}`, true);
       }
     });
   }
@@ -461,11 +464,12 @@ export class Kitchen {
       this.render();
       return;
     }
-    s.money = (s.money ?? 0) + o.reward;
+    const reward = this.rewardOf(o);
+    s.money = (s.money ?? 0) + reward;
     s.rep = (s.rep ?? 0) + o.rep;
     s.orders = s.orders!.filter((x) => x !== o);
     const up = this.level > before;
-    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(o.reward)}　評判+${o.rep}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
+    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(reward)}　評判+${o.rep}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
     this.host.served?.();
     this.host.write();
     this.render();
@@ -498,7 +502,7 @@ export class Kitchen {
     const c = s.cooler?.[i];
     if (!c) return;
     const def = SPECIES_BY_ID.get(c.id)!;
-    const v = marketPrice(def, c.kg, this.licensed);
+    const v = marketPrice(def, c.kg, this.licensed, s.fuguGrade);
     s.cooler!.splice(i, 1);
     s.money = (s.money ?? 0) + v;
     const bad = poisonFor(def, this.licensed);
@@ -521,7 +525,7 @@ export class Kitchen {
     const s = this.host.save;
     const boardNew = !s.boardOn && (s.day ?? 1) + 1 >= BOARD_DAY;
     const left = s.cooler ?? [];
-    const v = left.reduce((a, c) => a + marketPrice(SPECIES_BY_ID.get(c.id)!, c.kg), 0);
+    const v = left.reduce((a, c) => a + marketPrice(SPECIES_BY_ID.get(c.id)!, c.kg, this.licensed, s.fuguGrade), 0);
     s.money = (s.money ?? 0) + v;
     s.cooler = [];
     s.day = (s.day ?? 1) + 1;

@@ -502,33 +502,64 @@ export class Minimap {
     g.lineWidth = 2.5;
     g.beginPath(); g.arc(tx, ty, 8 + pulse * 18, 0, Math.PI * 2); g.stroke();
     const [bx, by] = at(u);
-    // 航跡（ボートの後ろに白く伸びて細くなる。航路に沿って）
-    const wake = 18, span = Math.min(u, 0.3);
-    for (let i = 0; i < wake; i++) {
-      const [px, py] = at(u - (i / wake) * span);
-      const al = (1 - i / wake) * 0.75;
-      const sp = 2 + i * 0.45;
-      g.fillStyle = `rgba(235,250,255,${al})`;
-      g.beginPath(); g.arc(px + Math.cos(i * 2.1 + u * 9) * sp * 0.5, py + Math.sin(i * 1.7 + u * 9) * sp * 0.5, 3.6 - i * 0.14, 0, Math.PI * 2); g.fill();
-    }
-    // 走った跡（折れ線）
-    g.strokeStyle = 'rgba(255,255,255,0.9)';
-    g.lineWidth = 3;
+    // 走った跡（細い淡い線。(94)：太い白線はペンの線に見えたので、航跡の泡の下に敷く程度にした）
+    g.strokeStyle = 'rgba(255,255,255,0.28)';
+    g.lineWidth = 2;
     g.lineJoin = 'round';
     g.beginPath();
     route.upTo(u).forEach((p, i) => { const [sx, sy] = P(p.x, p.z); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); });
     g.stroke();
-    // ボート（進む向きの小さな船）
+    // ボートの向き（前後 30m の点から。曲がり角でなめらかに回る）
     const d = 30 / route.len;
     const [hx, hy] = at(u + d), [kx, ky] = at(u - d);
     const ang = Math.atan2(hy - ky, hx - kx);
+    const T = performance.now() / 1000;
+    const k = 1.5; // ボートの大きさ（(94)：以前は長さ 22px で印のようだった）
+    // 航跡：航路に沿って後ろへ広がる泡の帯（ふちは白く、中は水色）。左右に V 字に開く
+    const wake = 22, span = Math.min(u, 0.32);
+    for (let i = 1; i < wake; i++) {
+      const [px, py] = at(u - (i / wake) * span);
+      const [qx, qy] = at(u - (i / wake) * span + d * 0.5);
+      const a2 = Math.atan2(qy - py, qx - px), nx = -Math.sin(a2), ny = Math.cos(a2);
+      const f = i / wake, al = (1 - f) * 0.8, spread = (3 + f * 15) * k * 0.8;
+      g.fillStyle = `rgba(235,250,255,${al * 0.28})`;
+      g.beginPath(); g.arc(px, py, spread * 0.85, 0, Math.PI * 2); g.fill();
+      for (const sg of [-1, 1]) {
+        const w = Math.sin(T * 5 + i * 1.3 + sg) * 0.8;
+        g.fillStyle = `rgba(255,255,255,${al})`;
+        g.beginPath(); g.arc(px + nx * (spread + w) * sg, py + ny * (spread + w) * sg, (2.6 - f * 1.6) * k * 0.8, 0, Math.PI * 2); g.fill();
+      }
+    }
+    // ボート（真上から見た小型クルーザー）。水面にゆらぎ（ロール）をつける
     g.save();
     g.translate(bx, by);
-    g.rotate(ang);
-    g.fillStyle = '#fff'; g.strokeStyle = '#0a3f86'; g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(13, 0); g.lineTo(-3, 7); g.lineTo(-9, 5); g.lineTo(-9, -5); g.lineTo(-3, -7); g.closePath(); g.fill(); g.stroke();
+    g.rotate(ang + Math.sin(T * 3.1) * 0.03);
+    g.scale(k, k);
+    // 影（水面に落ちる）
+    g.fillStyle = 'rgba(0,20,50,0.35)';
+    g.beginPath(); g.ellipse(1.5, 2.5, 17, 8, 0, 0, Math.PI * 2); g.fill();
+    // 船体：とがった舳先と平らな船尾
+    const hull = () => { g.beginPath(); g.moveTo(18, 0); g.bezierCurveTo(12, -5.5, 4, -7.5, -9, -7); g.lineTo(-12, -6); g.lineTo(-12, 6); g.lineTo(-9, 7); g.bezierCurveTo(4, 7.5, 12, 5.5, 18, 0); g.closePath(); };
+    hull();
+    g.fillStyle = '#f4f7fa'; g.fill();
+    g.lineWidth = 1; g.strokeStyle = '#0a3f86'; g.stroke();
+    // 舷の赤い帯（ふちどり）
+    g.save(); hull(); g.clip();
+    g.strokeStyle = '#e2563a'; g.lineWidth = 2.4; hull(); g.stroke();
+    g.restore();
+    // 甲板（木目の色）と前の小さな甲板
+    g.fillStyle = '#c99a62';
+    g.beginPath(); g.moveTo(-10, -4.6); g.lineTo(-3, -4.8); g.lineTo(-3, 4.8); g.lineTo(-10, 4.6); g.closePath(); g.fill();
+    // キャビン（屋根・窓）
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#6b7f95'; g.lineWidth = 0.7;
+    g.beginPath(); g.moveTo(8, 0); g.bezierCurveTo(6, -3, 3, -4, -2, -4); g.lineTo(-2, 4); g.bezierCurveTo(3, 4, 6, 3, 8, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#3b6f9a';
+    g.beginPath(); g.moveTo(6.4, 0); g.bezierCurveTo(5, -2.2, 3.4, -2.9, 2, -2.9); g.lineTo(2, 2.9); g.bezierCurveTo(3.4, 2.9, 5, 2.2, 6.4, 0); g.closePath(); g.fill();
     g.fillStyle = '#ff9a3c';
-    g.fillRect(-6, -3, 6, 6);
+    g.fillRect(-2, -1.1, 3.5, 2.2);
+    // 舳先の波（白いしぶき）
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(18, 0); g.quadraticCurveTo(13, -7.5, 6, -10.5); g.moveTo(18, 0); g.quadraticCurveTo(13, 7.5, 6, 10.5); g.stroke();
     g.restore();
     if (dark > 0) { g.fillStyle = `rgba(1,10,18,${Math.min(1, dark)})`; g.fillRect(0, 0, cw, ch); }
   }
