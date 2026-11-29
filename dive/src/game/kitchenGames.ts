@@ -196,7 +196,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
   };
 
   const practical = () => {
-    let pi = 0, t = FUGU_EXAM.practicalSec, over = false, busy = false;
+    let pi = 0, t = FUGU_EXAM.practicalSec, over = false;
     root.innerHTML = `${head(`実技 <span id="fg-n">1/${parts.length}</span>`)}<div class="mg-bar"><i id="fg-bar"></i></div>
       <div class="fg-stage" id="fg-stage"><div id="fg-svg"></div><div class="fg-label" id="fg-label"></div><div class="fg-chip" id="fg-chip"></div><div class="fg-yosi" id="fg-yosi">よし</div></div>
       <div class="fg-targets"><button type="button" class="fg-plate" id="fg-l">◀<b>皿</b><small>食べられる</small></button><button type="button" class="fg-can" id="fg-r"><b>毒の缶</b><small>捨てる</small>▶</button></div>
@@ -210,7 +210,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
       $q('#fg-n')!.textContent = `${pi + 1}/${parts.length}`;
     };
     const decide = (toPlate: boolean) => {
-      if (over || busy) return;
+      if (over) return;
       const p = parts[pi];
       if (toPlate !== p.edible) {
         over = true; fx.ng();
@@ -218,20 +218,16 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
         return;
       }
       fx.knife();
-      busy = true;
       const chip = $q('#fg-chip')!;
       chip.textContent = p.name;
+      chip.className = 'fg-chip';
+      void chip.offsetWidth;
       chip.className = `fg-chip go ${toPlate ? 'l' : 'r'}`;
       const y = $q('#fg-yosi')!;
       y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop');
       pi++;
-      window.setTimeout(() => {
-        chip.className = 'fg-chip';
-        busy = false;
-        if (over) return;
-        if (pi >= parts.length) { over = true; done({ passed: true, why: '', grade: fuguGradeOf(t), left: Math.max(0, t) }); return; }
-        show();
-      }, 180);
+      if (pi >= parts.length) { over = true; done({ passed: true, why: '', grade: fuguGradeOf(t), left: Math.max(0, t) }); return; }
+      show();
     };
     $q('#fg-l')!.addEventListener('click', () => decide(true));
     $q('#fg-r')!.addEventListener('click', () => decide(false));

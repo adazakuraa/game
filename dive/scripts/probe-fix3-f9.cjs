@@ -51,13 +51,14 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const EDIBLE = { '身（筋肉）': 1, '皮': 1, '白子（精巣）': 1, 'ひれ': 1, '肝臓（キモ）': 0, '卵巣（真子）': 0, '腸': 0, '目（眼球）': 0 };
   const sort = async (p, mistakeAt = -1) => {
     for (let i = 0; i < 8; i++) {
-      const name = await p.evaluate(() => document.getElementById('fg-label').textContent);
+      const name = await p.evaluate(() => document.getElementById('fg-label')?.textContent);
+      if (!name) break;
       let toPlate = !!EDIBLE[name];
       if (i === mistakeAt) toPlate = !toPlate;
-      await p.click(toPlate ? '#fg-l' : '#fg-r');
-      await p.waitForTimeout(260);
-      if (await p.evaluate(() => !document.getElementById('fg-label'))) break;
+      await p.evaluate((l) => document.getElementById(l ? 'fg-l' : 'fg-r')?.click(), toPlate);
+      await p.waitForTimeout(60);
     }
+    await p.waitForTimeout(200);
   };
 
   // ============ A. 教本・受験前の確認
