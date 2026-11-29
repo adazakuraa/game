@@ -1,8 +1,9 @@
 import { SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../life/species';
 import { BAIT, type BaitId } from './bait';
 import { weatherMorning } from './weather';
-import { runFuguExam } from './kitchenGames';
-import { CAT_NAME, DISH, FISHING, FUGU_EXAM, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
+import { faceSvg } from '../ui/talk';
+import { runFuguBook, runFuguExam } from './kitchenGames';
+import { CAT_NAME, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
 import { SHOP, yen } from './photoScore';
 import { MISSION } from './missions';
 
@@ -33,6 +34,9 @@ export type LandSave = {
   bait?: Partial<Record<BaitId, number>>;
   /** the notice board has been mentioned by the landlady */
   boardOn?: boolean;
+  /** F3-9 (64)：ふぐ試験の一番良い腕前、教本を開いたか */
+  fuguGrade?: FuguGrade;
+  fuguBook?: boolean;
 };
 
 type Progress = { found: number; chapter: number; spear: boolean };
@@ -78,6 +82,8 @@ type Host = {
   write: () => void;
   toast: (text: string, kind?: '' | 'warn' | 'danger', dur?: number) => void;
   chime: (big: boolean) => void;
+  /** F3-9：試験の効果音（包丁・まちがい） */
+  sfx?: (k: 'knife' | 'ng') => void;
   /** title screen needs a refresh (money, badges) */
   changed: () => void;
   known: (id: string) => boolean;
@@ -282,12 +288,14 @@ export class Kitchen {
     const work: string[] = [];
     const nightNow = nightOf(s.clock ?? 0) >= 0.5;
     work.push(`<div class="k-item"><div><div class="what">今日の仕込み：ウニ漁${nightNow ? ` <span class="k-ok">夜は報酬 ×${MISSION.urchin.nightMult}</span>` : ''}</div><div class="who">ウニ丼用のウニを獲りに、店の前の岩場へすぐ潜る（1日1回）。銛でウニを突いてはがす${nightNow ? '。夜は報酬が増えるかわり、ウニが見つけにくい' : '。夜に行くと報酬が ×' + MISSION.urchin.nightMult}</div></div><div class="acts"><button type="button" class="btn ${sortDone ? 'sec' : 'pri'}" id="k-sort" ${sortDone ? 'disabled' : ''}>${sortDone ? '今日は済んだ' : '海へ'}</button></div></div>`);
-    if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span></div><div class="who">トラフグ・ヒガンフグ・クサフグなどをさばいて出せる（ほかの毒魚はだめ）</div></div></div>`);
-    else if (lv2 >= FUGU_EXAM.level) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師試験</div><div class="who">学科と実技。合格するとフグ料理を出せる（受験料 ${yen(FUGU_EXAM.fee)}・1問でも間違えると不合格）</div></div><div class="acts"><button type="button" class="btn sec" id="k-exam">受験する</button></div></div>`);
+    const grade = s.fuguGrade;
+    if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span>${grade ? ` <span class="k-ok">腕前：${FUGU_GRADE_NAME[grade]}</span>` : ''}</div><div class="who">トラフグ・ヒガンフグ・クサフグなどをさばいて出せる（ほかの毒魚はだめ）${grade === 'top' ? '。腕前は最高の特上' : '。もう一度受けて腕前を上げられる（受験料 ' + yen(FUGU_EXAM.fee) + '・免許はなくならない）'}</div></div><div class="acts">${grade === 'top' ? '' : '<button type="button" class="btn sec" id="k-exam">腕前を上げる</button>'}<button type="button" class="btn sec" id="k-book">教本</button></div></div>`);
+    else if (lv2 >= FUGU_EXAM.level) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師試験</div><div class="who">学科3問（${FUGU_EXAM.quizMiss}問までは間違えてOK）と実技（${FUGU_EXAM.practicalSec}秒でフグの8部位を仕分け・1つでも間違えたら不合格）。受験料 ${yen(FUGU_EXAM.fee)}。教本は無料で読める</div></div><div class="acts"><button type="button" class="btn sec" id="k-book">教本を読む</button><button type="button" class="btn pri" id="k-exam">受験する</button></div></div>`);
 
     $('k-work').innerHTML = work.join('');
     document.getElementById('k-sort')?.addEventListener('click', () => this.playSort());
-    document.getElementById('k-exam')?.addEventListener('click', () => this.playExam());
+    document.getElementById('k-exam')?.addEventListener('click', () => this.askExam());
+    document.getElementById('k-book')?.addEventListener('click', () => this.openBook());
     // one button, by the hour: sleep till morning at night; by day, go out at night once the diver has a light
     const night = nightOf(s.clock ?? 0) >= 0.5;
     $('k-sleep').className = `btn ${night ? 'pri' : 'sec'} k-time`;
@@ -366,19 +374,52 @@ export class Kitchen {
     if (ok) this.host.chime(true);
   }
 
+  /** F3-9 (64)：教本（無料・何度でも）。開いたら fuguBook を立てる */
+  private openBook(): void {
+    const s = this.host.save;
+    if (!s.fuguBook) { s.fuguBook = true; this.host.write(); }
+    const box = this.mgOpen();
+    runFuguBook(box, () => { $('mg').classList.add('hidden'); box.innerHTML = ''; this.render(); });
+  }
+
+  /** 受験のまえ：初めてで教本をまだ開いていなければ、女将さんがひとこと */
+  private askExam(): void {
+    const s = this.host.save;
+    if ((s.money ?? 0) < FUGU_EXAM.fee) { this.host.toast(`受験料 ${yen(FUGU_EXAM.fee)} が足りない`, 'warn'); return; }
+    if (s.fuguBook || this.licensed) { this.playExam(); return; }
+    const box = this.mgOpen();
+    box.innerHTML = `<div class="mg-say">${faceSvg('okami')}<p><b>女将のハルさん</b><br>教本は読んだかい？ 落ちたら受験料は戻らないよ。</p></div><div class="mg-choices two"><button type="button" class="btn pri" id="ex-read">読む</button><button type="button" class="btn sec" id="ex-go">このまま受ける</button></div><button type="button" class="btn sec" id="ex-back">やめる</button>`;
+    $('ex-read').addEventListener('click', () => this.openBook());
+    $('ex-go').addEventListener('click', () => this.playExam());
+    $('ex-back').addEventListener('click', () => { $('mg').classList.add('hidden'); box.innerHTML = ''; });
+  }
+
   private playExam(): void {
     const s = this.host.save;
     if ((s.money ?? 0) < FUGU_EXAM.fee) { this.host.toast(`受験料 ${yen(FUGU_EXAM.fee)} が足りない`, 'warn'); return; }
     s.money = (s.money ?? 0) - FUGU_EXAM.fee;
     this.host.write();
-    runFuguExam(this.mgOpen(), (ok, why) => {
-      if (ok) {
-        (s.owned ??= []).push('fugulicense');
+    const first = !this.licensed;
+    runFuguExam(this.mgOpen(), { knife: () => this.host.sfx?.('knife'), ng: () => this.host.sfx?.('ng') }, (r) => {
+      if (r.passed && r.grade) {
+        const best = betterGrade(s.fuguGrade, r.grade);
+        const up = !s.fuguGrade || best !== s.fuguGrade;
+        s.fuguGrade = best;
+        let orderMsg = '';
+        if (first) {
+          (s.owned ??= []).push('fugulicense');
+          // 合格した日のうちに、ふぐ料理の注文を 1 件（在庫に関係なく・同じ注文が無ければ）
+          this.ensureOrders();
+          if (!s.orders!.some((o) => o.dish === 'fugu')) s.orders!.unshift(fuguOrder(9));
+          orderMsg = '<br>さっそく旅館の板長から、<b>ふぐ料理の注文</b>が届いた！ （「注文」タブ）';
+        }
         this.host.write();
         this.host.chime(true);
-        this.mgResult('合格！<br><b>ふぐ調理師免許</b>を手に入れた<br>トラフグ・ヒガンフグ・クサフグなどをさばいて出せるようになった。ふぐ料理の注文も来るようになる');
+        const card = `<div class="fg-card"><div class="fg-card-h">ふぐ調理師免許</div><div class="fg-card-n">ダイバー</div><div class="fg-card-g">腕前　<b>${FUGU_GRADE_NAME[r.grade]}</b></div><div class="fg-card-d">${s.day ?? 1}日目　しおさい亭・漁協</div></div>`;
+        const note = first ? 'トラフグ・ヒガンフグ・クサフグなどをさばいて出せるようになった。' : up ? `腕前が<b>${FUGU_GRADE_NAME[best]}</b>に上がった！` : `今回の腕前は${FUGU_GRADE_NAME[r.grade]}（記録は${FUGU_GRADE_NAME[best]}のまま）。`;
+        this.mgResult(`合格！<br>${card}${note}（残り ${r.left.toFixed(1)} 秒）${orderMsg}`);
       } else {
-        this.mgResult(`不合格…<br><b>${why}</b><br>受験料を払えば、また受けられる`, true);
+        this.mgResult(`不合格…<br><b>${r.why}</b><br>${first ? '受験料を払えば、また受けられる。教本で復習しよう' : '免許はなくならない。また挑戦できる'}`, true);
       }
     });
   }

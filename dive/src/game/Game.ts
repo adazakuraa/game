@@ -11,7 +11,7 @@ import { Diag } from '../ui/diag';
 import { makeQuest, QUEST, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
-import { BIG_KG, DISH, FISHING, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
+import { BIG_KG, DISH, FISHING, fuguGradeOf, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
 import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
@@ -350,6 +350,7 @@ export class Game {
       write: () => this.writeSave(),
       toast: (t, k, d) => this.toast(t, k ?? '', d),
       chime: (big) => this.audio.chime(big),
+      sfx: (k) => (k === 'knife' ? this.audio.knife() : this.audio.warn(false)),
       changed: () => this.renderTitle(),
       known: (id) => !!this.save.found[id],
       grantMap: (id) => this.grantMap(id),
@@ -3449,6 +3450,8 @@ export class Game {
     };
     (window as unknown as Record<string, unknown>).__THREE_GAME_TEST_HOOKS__ = {
       game: this,
+      /** F3-9：腕前の判定（残り秒 → top/good/ok） */
+      fuguGrade: (left: number) => fuguGradeOf(left),
       /** Phase 9: seabed / land height at (x, z) and its zone */
       heightAt: (x: number, z: number) => heightAt(x, z),
       /** 修正バッチ2 F2: 足元の高さ（岩・サンゴ頭の上面を含む） */

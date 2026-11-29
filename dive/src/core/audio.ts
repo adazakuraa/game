@@ -118,6 +118,14 @@ export class Audio {
     this.noise(t + 0.08, 0.06, 'bandpass', 1800, 2, 0.3, 0.003);
   }
 
+  /** F3-9：包丁の音（ふぐ試験で部位をはじいたとき） */
+  knife(): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.noise(t, 0.05, 'highpass', 4000, 0.7, 0.35, 0.002);
+    this.noise(t + 0.06, 0.05, 'bandpass', 900, 2, 0.3, 0.002);
+  }
+
   chime(big = false): void {
     if (!this.ctx) return;
     const ctx = this.ctx;
