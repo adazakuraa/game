@@ -91,7 +91,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // ===== (68)
   const snap = () => P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { state: g.state, air: g.air, ascent: !!g.ascent, result: !document.getElementById('result').classList.contains('hidden'), y: g.camera.position.y, dt: g.diveTime }; });
   const reset = async (deep) => {
-    await P.evaluate(async (d) => { const h = window.__THREE_GAME_TEST_HOOKS__; const g = h.game; g.ascent = null; g.toTitle(); await h.setState('reef'); g.tut.step = -1; g.paused = false; g.camera.position.y = d; g.pending.clear(); }, deep);
+    await P.evaluate(async (d) => { const h = window.__THREE_GAME_TEST_HOOKS__; const g = h.game; g.ascent = null; g.save.clock = 300; g.toTitle(); await h.setState('reef'); g.tut.step = -1; g.paused = false; g.camera.position.y = d; g.pending.clear(); }, deep);
     await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 60000 });
     await P.waitForTimeout(600);
     await P.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 60000 });
