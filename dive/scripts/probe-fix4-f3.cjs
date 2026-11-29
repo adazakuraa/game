@@ -47,10 +47,11 @@ const NL = 'ライトがないと潜れないよ。今日はしおさい亭で�
   check('A2 潜る場所のカードがある', pts.length > 0, String(pts.length));
   await pts[0].click();
   await p.waitForTimeout(400);
-  check('A3 場所を押すと女将さんの小型吹き出し（全文）', (await miniText(p)) === NL, String(await miniText(p)));
-  check('A4 話す人は女将さん', await p.evaluate(() => /女将/.test(document.querySelector('#talk-mini .tk-name').textContent)), await p.evaluate(() => document.querySelector('#talk-mini .tk-name').textContent));
-  await p.waitForFunction(() => !document.getElementById('talk-mini-ring').classList.contains('hidden') && document.getElementById('talk-mini-ring').getBoundingClientRect().width > 10, null, { timeout: 8000 }).catch(() => {});
-  check('A5 しおさい亭のボタンを指す輪が出る', await p.evaluate(() => { const r = document.getElementById('talk-mini-ring'); const t = document.getElementById('open-kitchen'); if (r.classList.contains('hidden')) return false; const a = r.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)) < 30 && Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) < 30; }));
+  // 1 回の取得で全部見る（ソフト描画の環境では往復が 0.7 秒ほどかかり、3.5 秒の吹き出しが先に消えるため）
+  const snap = await p.evaluate(() => { const r = document.getElementById('talk-mini-ring'); const t = document.getElementById('open-kitchen'); const a = r.getBoundingClientRect(), b = t.getBoundingClientRect(); const m = document.getElementById('talk-mini'); return { text: m.classList.contains('hidden') ? null : m.querySelector('.tk-text').textContent, name: m.querySelector('.tk-name').textContent, hidden: r.classList.contains('hidden'), dx: Math.round(a.left + a.width / 2 - (b.left + b.width / 2)), dy: Math.round(a.top + a.height / 2 - (b.top + b.height / 2)), w: Math.round(a.width) }; });
+  check('A3 場所を押すと女将さんの小型吹き出し（全文）', snap.text === NL, String(snap.text));
+  check('A4 話す人は女将さん', /女将/.test(snap.name), snap.name);
+  check('A5 しおさい亭のボタンを指す輪が出る', !snap.hidden && Math.abs(snap.dx) < 30 && Math.abs(snap.dy) < 30, JSON.stringify(snap));
   check('A6 潜水は始まらない（ボート画面のまま）', (await gstate(p)) === 'title', await gstate(p));
   const nm = await p.evaluate(() => document.querySelectorAll('#talk-mini').length);
   await pts[0].click(); await p.waitForTimeout(100);
@@ -63,6 +64,7 @@ const NL = 'ライトがないと潜れないよ。今日はしおさい亭で�
   check('A10 セーブの talked に nightOkami は増えない', !(await p.evaluate(() => JSON.parse(localStorage.getItem('blue-depths-save-v1')).talked)).includes('nightOkami'));
   await p.context().close();
 
+  if (process.env.A_ONLY) { await browser.close(); server.close(); process.exit(0); }
   // 小さい画面・横画面でも吹き出しが読める位置か（ボタンと重ならない）
   for (const [w, h] of [[360, 640], [844, 390]]) {
     const q = await boot(base, { width: w, height: h });
@@ -125,7 +127,7 @@ const NL = 'ライトがないと潜れないよ。今日はしおさい亭で�
   await p.screenshot({ path: path.join(SHOT, 'f43-ohayo.png') });
   await p.waitForTimeout(400); await p.mouse.click(195, 330);
   await p.waitForFunction(() => document.getElementById('talk').classList.contains('hidden'), null, { timeout: 8000 }).catch(() => {});
-  check('B6 タップで台本が終わる', !(await talkOpen(p)), await p.evaluate(() => document.querySelector('#talk .tk-text').textContent));
+  check('B6 タップで「おはよう」の段が終わる（次の台本が続くのは普通）', !(await talkOpen(p)) || !/おはよう/.test(await p.evaluate(() => document.querySelector('#talk .tk-text').textContent)));
   await p.context().close();
 
   // ===== (87) 2 日目以降の夜明け（普通の朝のひとこと）：夜に潜った後を模して朝にする
