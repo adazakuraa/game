@@ -541,7 +541,7 @@ function fleeDir(away: THREE.Vector3, vel: THREE.Vector3, radialW: number, out: 
   return out.normalize();
 }
 
-export type CreatureEvent = { type: 'warn' | 'charge' | 'hit' | 'repel' | 'octoWarn' | 'grab'; def: SpeciesDef; p: THREE.Vector3; agent?: Agent };
+export type CreatureEvent = { type: 'warn' | 'charge' | 'hit' | 'repel' | 'octoWarn' | 'grab' | 'approach'; def: SpeciesDef; p: THREE.Vector3; agent?: Agent };
 
 /** Night dive risk: daytime fish sleep (fewer groups show), and needlefish rush at the diver's light. */
 export const NIGHT = {
@@ -559,6 +559,15 @@ const COMPANION = { ahead: 2.2, side: 1.6, minSpeed: 1.2, warp: 25, warpBack: 4 
 export const SPREAD = { cell: 5, maxSpecies: 3, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
+/**
+ * (107) 近寄ってくる種（エラブウミヘビ）。`curiousStep` の状態機械を数値だけ変えて使う（`def.approach` で上書き可）。
+ * `sideSize` が 0 なら体長を横の距離に足さない。追従中の速さは `minSpeed` 以上にする。危害なし（aggro なし・追従中は押さない）。
+ */
+export const APPROACH = {
+  startR: 10, follow: 10, leaveR: 20, cooldown: 90, side: 0.8, away: 20,
+  sideSize: 0, ahead: 0.6, aheadVar: 0.4, below: 0.3, belowVar: 0.3, minSpeed: 2.0,
+};
+type CuriousCfg = typeof CURIOUS & Partial<typeof APPROACH>;
 /** Phase 4: octopus grab (air loss, shake free with shutter taps). */
 export const OCTO = { minSize: 0.3, grabR: 0.5, grabRSize: 0.8, dwell: 1.0, fleeSpeed: 0.9, first: 3, perSec: 1.5, big: 1.5, taps: 6, tapsBig: 9, maxHold: 6, cooldown: 20 };
 /** Phase 4: photo targeting only counts animals the diver can actually see in the frame. */
@@ -1515,33 +1524,35 @@ export class Creatures {
    * CURIOUS.follow seconds -> leaving to a point 60 m away, with a long cooldown. No more
    * endless circling around the diver.
    */
-  private curiousStep(def: SpeciesDef, g: Group, player: THREE.Vector3, playerVel: THREE.Vector3, dt: number): void {
+  private curiousStep(def: SpeciesDef, g: Group, player: THREE.Vector3, playerVel: THREE.Vector3, dt: number, C: CuriousCfg = CURIOUS, baited = false): void {
     const dist = player.distanceTo(g.c);
     g.curT = (g.curT ?? 0) - dt;
     if (!g.cur) {
-      if (!g.absent && g.curT <= 0 && dist < CURIOUS.startR && dist > def.size * 1.5 + 2) {
-        g.cur = 1; g.curT = CURIOUS.follow; g.curSide = this.rnd() < 0.5 ? -1 : 1;
+      // (107) 餌に寄せられている個体がいる群れは始めない（baited）
+      if (!g.absent && !baited && g.curT <= 0 && dist < C.startR && dist > def.size * 1.5 + 2) {
+        g.cur = 1; g.curT = C.follow; g.curSide = this.rnd() < 0.5 ? -1 : 1;
+        if (def.approach) this.events.push({ type: 'approach', def, p: g.c.clone() });
       }
       return;
     }
     if (g.cur === 1) {
-      if (g.curT <= 0 || dist > CURIOUS.leaveR || this.ads) {
-        g.cur = 2; g.curT = CURIOUS.cooldown; g.timer = CURIOUS.cooldown;
+      if (g.curT <= 0 || dist > C.leaveR || this.ads) {
+        g.cur = 2; g.curT = C.cooldown; g.timer = C.cooldown;
         _v.copy(g.c).sub(player); _v.y = 0;
         if (_v.lengthSq() < 0.01) _v.set(1, 0, 0);
         _v.normalize();
-        g.t.copy(g.c).addScaledVector(_v, CURIOUS.away);
+        g.t.copy(g.c).addScaledVector(_v, C.away);
         return;
       }
       // follow at the diver's side: heading from the swim direction, or the view when barely moving
       let fx = playerVel.x, fz = playerVel.z;
       if (Math.hypot(fx, fz) < 0.3) { fx = this.viewDir.x; fz = this.viewDir.z; }
       const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
-      const side = (CURIOUS.side + def.size) * (g.curSide ?? 1);
-      const ahead = 1.5 + Math.sin(this.time * 0.25 + g.home.x) * 2;
+      const side = (C.side + (C.sideSize ?? 1) * def.size) * (g.curSide ?? 1);
+      const ahead = (C.ahead ?? 1.5) + Math.sin(this.time * 0.25 + g.home.x) * (C.aheadVar ?? 2);
       g.t.set(
         player.x + fz * side + fx * ahead,
-        player.y - 1 + Math.sin(this.time * 0.3 + g.home.z) * 0.8,
+        player.y - (C.below ?? 1) + Math.sin(this.time * 0.3 + g.home.z) * (C.belowVar ?? 0.8),
         player.z - fx * side + fz * ahead,
       );
       g.timer = Math.max(g.timer, 1);
@@ -1863,14 +1874,18 @@ export class Creatures {
       // mostly makes them swim across the view (side-on) instead of turning tail.
       const fleeR = def.flee * (0.4 + 0.6 * pFast) * this.stealth;
       const radialW = 0.25 + 0.75 * pFast;
+      const apr = !!def.approach && !def.curious; // (107) 近寄ってくる種（数値は APPROACH を def.approach で上書き）
 
       // ---- group centers
       for (const g of rt.groups) {
         g.timer -= dt;
         const toT = _v.copy(g.t).sub(g.c);
         const dist = toT.length();
-        if (def.curious && !this.noCurious) this.curiousStep(def, g, player, playerVel, dt);
-        if (!(def.curious && g.cur) && (dist < 1.0 || g.timer <= 0)) {
+        if ((def.curious || apr) && !this.noCurious) {
+          if (apr) this.curiousStep(def, g, player, playerVel, dt, { ...CURIOUS, ...APPROACH, ...def.approach }, rt.agents.some((a) => a.lured && rt.groups[a.g] === g));
+          else this.curiousStep(def, g, player, playerVel, dt);
+        }
+        if (!((def.curious || apr) && g.cur) && (dist < 1.0 || g.timer <= 0)) {
           g.timer = (def.hab === 'coralHover' || def.hab === 'under' ? 3 : 8) + r() * 12;
           if (!this.habTarget(def, g, g.t)) {
             const rr = g.roam;
@@ -1886,7 +1901,8 @@ export class Creatures {
           g.t.y = clamp(g.t.y, Math.max(ground + this.altitude(def), -def.depth[1]), Math.min(-def.depth[0], -0.6));
         } else g.t.y = Math.min(g.t.y, -0.3);
         if (def.behavior === 'anemone') g.t.copy(g.home);
-        const spd = def.speed * (def.behavior === 'pelagic' ? 1 : 0.6);
+        let spd = def.speed * (def.behavior === 'pelagic' ? 1 : 0.6);
+        if (apr && g.cur === 1) spd = Math.max(spd, def.approach!.minSpeed ?? APPROACH.minSpeed); // (107) 追従中は通常の遅さでは追いつけない
         _v.copy(g.t).sub(g.c);
         const L = _v.length();
         if (L > 0.01) g.v.lerp(_v.multiplyScalar(Math.min(spd, L) / L), 1 - Math.exp(-dt * 0.8));
@@ -2017,7 +2033,7 @@ export class Creatures {
         }
         // Individual wander: reef residents keep finning around their home in slow loops instead of hanging
         // motionless at one point (the group target itself only moves a few decimetres).
-        if (def.kind === 'fish' && def.behavior !== 'anemone' && (def.behavior === 'solo' || def.hab === 'coralHover' || def.hab === 'under' || def.hab === 'cleaner' || def.hab === 'coralPick')) {
+        if (def.kind === 'fish' && def.behavior !== 'anemone' && !(apr && g.cur === 1) && (def.behavior === 'solo' || def.hab === 'coralHover' || def.hab === 'under' || def.hab === 'cleaner' || def.hab === 'coralPick')) {
           const hover = def.hab === 'coralHover' || def.hab === 'cleaner';
           const A = hover ? 0.3 + def.size * 2 : def.hab === 'under' ? 0.35 + def.size * 1.6 : 0.5 + def.size * 3;
           const w = 0.26 / (0.5 + def.size);
@@ -2098,7 +2114,7 @@ export class Creatures {
           tz = g.home.z + a.off.z * SPREAD.hideSpread;
         }
         _v.set(tx - a.p.x, ty - a.p.y, tz - a.p.z);
-        const k = charging ? 4 : a.lured ? 1.8 : def.behavior === 'anemone' || hiding ? 3 : def.hab === 'coralHover' || def.hab === 'under' || def.hab === 'cleaner' ? 1.6 : 0.9;
+        const k = charging ? 4 : apr && g.cur === 1 ? 2.5 : a.lured ? 1.8 : def.behavior === 'anemone' || hiding ? 3 : def.hab === 'coralHover' || def.hab === 'under' || def.hab === 'cleaner' ? 1.6 : 0.9;
         const acc = _v.multiplyScalar(k);
         const watchR = Math.max(fr * 2.6, a.lured ? 1.2 : 2.6);
         a.watch = !a.aggro && def.flee > 0 && !hiding && dPlayer < watchR && dPlayer > def.size * 0.6 && pFast < 0.6 ? (1 - pFast / 0.6) * Math.min(1, (watchR - dPlayer) / (watchR * 0.4)) : 0;
@@ -2120,7 +2136,8 @@ export class Creatures {
         a.fl = def.flee > 0 && dPlayer < fr && !hiding && !(a.aggro && a.mode);
         a.v.addScaledVector(acc, dt);
         a.v.multiplyScalar(1 - Math.min(0.9, dt * 1.2));
-        const maxV = charging ? def.aggro!.speed : a.aggro && a.mode === 1 ? Math.max(def.speed * 1.6, 1.6) : def.speed * (dPlayer < fr ? 1.6 + 1.2 * radialW : 1.6) + 0.15 + (a.lured ? 0.4 : 0);
+        let maxV = charging ? def.aggro!.speed : a.aggro && a.mode === 1 ? Math.max(def.speed * 1.6, 1.6) : def.speed * (dPlayer < fr ? 1.6 + 1.2 * radialW : 1.6) + 0.15 + (a.lured ? 0.4 : 0);
+        if (apr && g.cur === 1) maxV = Math.max(maxV, def.approach!.minSpeed ?? APPROACH.minSpeed); // (107)
         const vl = a.v.length();
         if (vl > maxV) a.v.multiplyScalar(maxV / vl);
         // keep a minimum cruising speed for pelagics so they never hover
@@ -2414,6 +2431,7 @@ export class Creatures {
         const a = rt.agents[ai];
         if (rt.groups[a.g].absent || a.taken) continue;
         if (ai === 0 && this.companion?.id === def.id) continue; // the rescued animal does not shove the diver
+        if (def.approach && rt.groups[a.g].cur === 1) continue; // (107) 寄ってきている間は体で押さない
         const reach = a.s * 0.7 + rad + 1;
         if (Math.abs(a.p.x - p.x) > reach || Math.abs(a.p.z - p.z) > reach || Math.abs(a.p.y - p.y) > reach) continue;
         fwd.set(0, 0, 1).applyQuaternion(a.q);
