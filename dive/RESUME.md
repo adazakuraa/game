@@ -1,14 +1,5 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
-## 追加依頼 (123) 写真の魚 30 種の作り直し：P-0 下準備（`claude/modest-hawking-0rx4c1`、2026-11-29、**P-0 実装済み。P-1〜P-6 は未着手**）
-- **何か**：設計 `docs/DESIGN-123.md` の手順 P-0。作り直し（P-1〜）の前後を数字で比べる道具と基準を作った。**生き物の見た目・`heightAt`・セーブ形式は変えていない。**
-- **やったこと**：①`shot-species.cjs` は main では衝突の印が解消済み（`node --check` OK、直す作業なし）②`src/life/photoProfiles.ts` を 1 種 1 行に（内容は同じ。`photo_fish.py` の書き出しも同じ形に）③`docs/ref/photo-outline-123.json`（30 種の輪郭 40 列・aspect・背/体側/腹の平均色。`scripts/photo-ref-123.py` で生成。**写真 webp を消す前に作った参照データ**）④`scripts/probe-123-outline.cjs`（IoU 胴≥0.85・外形≥0.75、上からの幅 W±10%、色差 ΔE≤15。`--report` で測定のみ）、`scripts/probe-123-judge.cjs`（9 か所×30 種の `findTarget`＋点数が基準と完全一致か。`--baseline`、`--load`）。`Game.ts` のテストフックに `evalShot` を 1 つ追加（IC）⑤30 種の前の撮影：一覧画像 `docs/screenshots/123-{S,X,A,B,C}-before.png`（横・上・前）⑥基準 `docs/ref/123-baseline.json`（`judge`＝270 件、`outlineNoPhoto`＝写真を外した版の出発点、`phase8`・`texmem`＝今の描画の量）。
-- **わかったこと**：写真を外すだけでも撮影の判定は **270 件すべて完全一致**（設計 §5.1 のとおり）。一方、輪郭は写真を外しただけでは 30 種とも IoU の条件（胴 0.85）に届かない（胴 0〜0.78）ので、P-1〜P-5 の作り込みが要る。単一 HTML は今 3,608KB、写真を外すと 2,746KB。ラベルは設計の HA〜HK が要確認事項では HQ〜IA（P-0 の判断は IB〜IG）。
-- **使い方（P-1〜P-5）**：`npm run artifact` → `node scripts/probe-123-outline.cjs <id…>`（作り直した種が合格するまで）→ `node scripts/probe-123-judge.cjs --baseline=docs/ref/123-baseline.json`（全 30 種、`FAIL` が 0）→ `shot-species.cjs <id:reef …> --tag=after`。写真の種は **`reef` で全部出る**（8 場所を探すより早い）。撮影・プローブの重い処理は 1 回 1〜10 分かかる（SwiftShader）。
-- **次の一手**：P-1（サメ・軟骨魚 5 種）と P-2（`fishParts.ts` ＋特別な形 3 種）を並行してよい。各手順で写真の資産（webp・`photoProfiles.ts` の行・`photo_fish_picks.json` の塊・`CREDITS.md` の行）はその手順で作り直した種の分だけ消す。写真の仕組み（`photoFish.ts`・`buildPhotoFish` など）は P-6 で消す（HY）。
-- **注意**：`123-baseline.json` の `judge` は今の main（写真の板）の値。`hR`・L0 距離は作り直しで変わる（記録だけで判定ではない）。
-
-
 ## 追加依頼 (124)(125) 掲示板の説明と依頼の現場の吹き出し（`muse/fix-questboard`、2026-11-29、**実装済み**）
 - **何か**：(124)「掲示板の説明多い。黄色い円が出る、くらいでいい」。 (125)「実際に黄色い円の中に入ったら、画面がちょっと止まって依頼者からメッセージが吹き出しで来てほしい。クリア時もお礼のメッセージが吹き出しで」。判断は要確認事項 HP〜HP-4。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **(124)**：`game/talks.ts` の `boardLines` を 3 段→2 段に。第 3 段「受けた依頼の場所は、潜ったときマップに金色の円で出る。」を落とし、第 2 段を「やってみたい依頼を受けてごらん。受けた依頼の場所には、黄色い円が出るよ。」にした（円の呼び方はユーザーの言葉に合わせて「黄色い円」）。話者（女将さん）・指す先・`boardSeen` フック・解放条件は従来どおり。掲示板パネル内の案内文は台本ではないので残した。
@@ -31,6 +22,13 @@
 - **直した既存の不具合**：`main` の `scripts/shot-species.cjs` に衝突マーカーが残っていて動かなかった（C-1 との統合のとき）。M-0 の版に戻した。使い方：`node scripts/shot-species.cjs turtle akaumigame --tag=m1-after`（`--artifact=` で変更前のビルドを指定）。
 - **注意**：`probe-phase10` はチュートリアルの `noCurious` やウミガメ救助の項目が変更前から FAIL（RESUME の B-1 の項に既出。変更前のビルドでも同じ結果を確認）。
 - **次の一手**：M-2（エイ `buildBatoid`・カレイ、`life/rays.ts`）。C-1・A-1・B-1 は別 PR で統合済みか確認のこと。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 M-1 (109)」。
+## 新機能 M-2 (109) エイ・カレイ／ヒラメの固有の体（`claude/admiring-cerf-qrz9c0`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-2。エイ 8 種（アカエイ・ヤッコエイ・オニイトマキエイ・マダラトビエイ・ガンギエイ・マダラエイ・ウシバナトビエイ・コウモリエイ）とカレイ・ヒラメ 2 種（ヒラメ・マガレイ）を専用の体 `buildBatoid(shape, spec, detail, size)`（`life/rays.ts` 新設、`models.ts` の `buildRay` を置き換え）に。判断は要確認事項 IB〜IB-6。**地形（`heightAt`）・セーブ形式・当たり判定は変えていない**。
+- **作ったもの**：5 型（`BatoidType`）：トビエイ（突き出た丸い頭・とがって後ろへ反った翼・長い鞭の尾と棘・尾の根元の背びれ）／マンタ（前に広い頭・頭鰭 2 枚・とがった翼）／アカエイ型（丸い円盤・尾の棘・下の襞・背の小突起）／ガンギエイ（菱形・とがった吻・尾の背びれ 2 つ）／カレイ（縁を一周する背びれ・しりびれの膜、片側に寄った 2 つの目、尾びれの扇）。円盤は「輪郭×高さ×断面の冪」の 1 つの格子（上面・下面）、尾・ひれ・目などは小部品、全部を 1 つのジオメトリに。種の指定は `BATOID_SPEC`（id → 型・円さ・割れた吻・目の側・棘）。UV・`aFlap`・`aBend` は旧と同じ割り当て。`scripts/probe-shapes.cjs` は `kind: 'ray'` も専用の体として判定。
+- **計測**（前→後）：L0 1,018〜1,170 → 1,087〜2,507（アカエイ 1,791・オニイトマキエイ 2,489・マダラトビエイ 2,477・マダラエイ 2,507・ヒラメ 1,663・マガレイ 1,087 ほか）、L1 234〜266 → 292〜325、生成 1.3〜2.5ms。`probe-shapes` 全項目 PASS（マガレイの撮影判定は変更前から出ない。ヤッコエイは配置の乱数で揺れる＝要確認事項 IB-6）。`probe-phase8-baseline`（前後）：サンゴ礁 99→97 呼び出し・311k→301k 三角形、岩場 60→61 呼び出し・83.5k→82.4k、沖・壁・ラグーンほか同等（生き物の描画呼び出しは増えず、配置の乱数の揺れの範囲）。単一 HTML 3,612KB。
+- **前後の写真**：`docs/screenshots/m2-{before,after}-{stingray,manta,madaratobiei,gangiei,ushibanatobiei,yakkoei,flounder,magarei}-{side,top,front,oblique}.png`、計測 `m2-shapes.json`、基準 `m2-baseline-{before,after}.txt`。撮り方：`node scripts/shot-species.cjs stingray manta:wall madaratobiei:wall gangiei:cold ushibanatobiei:offshore yakkoei flounder magarei:cold --tag=m2-after --size=560x420 --dist=1.35`（場所の名前は `reef lagoon rocky wall offshore kelp ruins deep cold` のいずれか）。
+- **注意**：①`main` に M-1 の RESUME・要確認事項（HL〜HO）・ユーザ確認リスト・トラッカーの追記が抜けていた（PR #103 のマージで落ちた）ので、この PR で戻した。②エイの寝ている砂地の配置は乱数で、`probe-shapes` の「出ない」が揺れる。
+- **次の一手**：M-3（ウツボ・ウナギ・ウミヘビ・リボン型 `buildEel`、`life/eels.ts`）。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 M-2 (109)」。
 ## 追加依頼 (113) の追加指示：洞窟の奥にも本物の出口（`claude/practical-euler-nitaju`、2026-11-29、**実装済み**）
 - **何か**：ユーザーの言葉「113は出口も出れるようにしてほしい。」(GU の「奥は岩でふさぐ」を覆した)。奥の部屋の先に出口を作り、洞内↔外を通り抜けられるようにした。判断は要確認事項 **HA〜HA-5**（HA に GU へのユーザーの回答と明記）。**`heightAt` を出口の範囲だけ変えた**（セーブ形式は触っていない）。
 - **直したこと**：`world/layout.ts`：`CAVE_PATH` の末尾に 2 点（[-370.3,975.5,4.4]・[-385,985,3.9]）を足して通路を出口のたて穴まで延長。`CAVE_MAIN_N = 9`（床の深さ `t` の正規化はもとの点数のまま、延長部分は t=1 で止める＝もとの洞窟の床は不変）。`CAVE_EXIT`（たて穴：中心 (-385,985)・半径 8・底 -28）を `heightCore` に彫る（セノーテと同じ式）。口を `CaveMouthSpec`/`makeMouth` に一般化し、`CAVE_MOUTH`（入口）と `CAVE_EXIT_MOUTH`（出口）の 2 か所（`CAVE_MOUTHS`）に：`caveMouthPos/Arch/Frame` は省略可の引数、`caveMouthGLSL`（地形のアーチ切り抜き）と `caveMouthShade`（壁の暗さ）は両方。`caveRoofAt`・`caveClampRoofAt` に出口のたて穴を追加（入口側と同じ扱い。(99) の入口側は不変）。`world/flora.ts`：(113) の `ribPts`（帯を終点の先へ延ばしてふさぐ）を撤去し、通路の点 `pts` が出口まで続く。居場所・つらら（乱数を使う配置）は `mainPts`（もとの点）だけでこれまでと同じ並び、出口の通路のつららは別の乱数（7373）。口の枠（まぐさ・脇の岩）は `CAVE_MOUTHS` を回して 2 か所（入口分の乱数の並びは不変）。通路の暗さは入口側・出口側の両端から当てる（`max`）。`world/environment.ts`：海の雪の流れ `uMouth2` を足し、近いほうの口へ流す。
