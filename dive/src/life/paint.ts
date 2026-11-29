@@ -570,6 +570,57 @@ export function paintSharkExtras(p: Paint): void {
     g.fillRect(p.U(lower[0] - 0.01), p.V(ly), p.U(lower[0] + tl * 0.22) - p.U(lower[0] - 0.01), p.V(lower[1] - 0.01) - p.V(ly));
   }
 
+  // 第 1 背びれの先の色の下の帯（ツマグロ：黒い先の下に白）
+  if (sp.tipBand && sp.tip && k.dorsals[0]) {
+    const d = k.dorsals[0];
+    const tk = sp.tipK ?? 0.4;
+    const dir = d.y >= 0 ? 1 : -1;
+    const yEdge = d.y + dir * d.h * (1 - tk);
+    const yLow = yEdge - dir * d.h * sp.tipBand.k;
+    g.fillStyle = sp.tipBand.color;
+    const z0 = d.a - 0.5 - 0.7 * d.h, z1 = d.b - 0.5 + 0.01;
+    g.fillRect(p.U(z0), Math.min(p.V(yEdge), p.V(yLow)), p.U(z1) - p.U(z0), Math.abs(p.V(yLow) - p.V(yEdge)));
+  }
+  // ひれの後縁の帯（ツマジロ：すべてのひれの後ろの縁が白）
+  if (sp.rearBand && sp.tip) {
+    const bw = sp.rearBand;
+    const ppu = Math.abs(p.V(1) - p.V(0)); // 画像の 1 モデル単位あたりの画素
+    g.strokeStyle = sp.tip;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = Math.max(1, bw * 2 * ppu);
+    // 背びれ：後ろへ反った後縁の曲線
+    for (const d of k.dorsals) {
+      const dir = d.y >= 0 ? 1 : -1;
+      g.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const u = d.pk + ((1 - d.pk) * i) / 8;
+        const h = d.round ? d.h * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.5) : d.h * Math.pow((1 - u) / (1 - d.pk), 1.7);
+        const z = d.a + (d.b - d.a) * u - 0.5 - d.sweep * h, y = d.y + dir * h;
+        if (i === 0) g.moveTo(p.U(z), p.V(y)); else g.lineTo(p.U(z), p.V(y));
+      }
+      g.stroke();
+    }
+    // 尾びれ：上葉の先 → 欠刻 → 下葉の先
+    const e = k.tail.edge;
+    if (e) {
+      const near = (q: [number, number]) => { let bi = 0, bd = 1e9; e.forEach((c, i) => { const dd = Math.hypot(c[0] - q[0], c[1] - q[1]); if (dd < bd) { bd = dd; bi = i; } }); return bi; };
+      const i0 = near(k.tail.upper), i1 = near(k.tail.lower);
+      g.beginPath();
+      for (let i = Math.min(i0, i1); i <= Math.max(i0, i1); i++) { if (i === Math.min(i0, i1)) g.moveTo(p.U(e[i][0]), p.V(e[i][1])); else g.lineTo(p.U(e[i][0]), p.V(e[i][1])); }
+      g.stroke();
+    }
+    // 胸びれ（水平のひれの帯）：横の距離ごとに、後ろ端から bw ぶんを塗る
+    if (k.rear && k.rear.length > 1) {
+      g.fillStyle = sp.tip;
+      for (let i = 0; i < k.rear.length - 1; i++) {
+        const a = k.rear[i], b = k.rear[i + 1];
+        const zr = Math.min(a.z, b.z);
+        g.fillRect(p.U(zr - 0.002), Math.min(p.V(sy(a.s)), p.V(sy(b.s))), p.U(zr + bw) - p.U(zr - 0.002), Math.abs(p.V(sy(b.s)) - p.V(sy(a.s))) + 1);
+      }
+    }
+  }
+
   // 鰓孔（5 本）：体の溝に合わせた暗い線
   const gl = Math.min(0.95, 0.6 * (sp.gillLen ?? 1));
   g.strokeStyle = 'rgba(8,10,12,0.5)';
