@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 (104)（`claude/fix4-spots` の続き、2026-11-29、**実装済み**）
+- **何か**：(104) 写真スポットの被写体・光景の主役の目印。判断は要確認事項 GB・GB-1〜5。**地形・セーブ形式・ID は触っていない**。(103) の PR #82 は先にマージ済みなので、同じブランチの続きとして新しい PR。
+- **直したこと**：新規 `game/targetMarks.ts`（`MARK`・`TargetMarks`：光の輪のスプライトと光の柱）。`Game.ts`：`updateTargetMarks()`（tick で毎コマ。ヒント済みの未撮影スポットの焦点・気配済みの光景の主役・産卵の柱）、`markLabel()`（レチクルにスポット名／粒子の光景名）、生き物の名前の行に「特別な光景『◯◯』」。テストフック `targetMarks()`・`markLabel()`。
+- **プローブ**：新規 `scripts/probe-fix4-marks.cjs`（9 項目）。回帰は PR の報告。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 (104)」。
+
 ## 修正バッチ4 (103)（`claude/fix4-spots`、2026-11-29、**実装済み**）
 - **何か**：(103) 写真スポット・光景をエントリーから 40m 以上離す。判断は要確認事項 GA・GA-1〜6。**地形（`heightAt`）・セーブ形式・ID は触っていない**。
 - **直したこと**：`game/spots.ts` に `SPOT_MIN_FROM_ENTRY = 40`。`SPOTS` の `lagoon` (-14,95)・`reef` (15,250)・`cenote` は円の中心だけ洞窟の通路の奥 (-304,884) に移し、焦点 `fx/fz` は穴のまま。`game/scenes.ts` の `SCENE_AT.spawning` を (-100,240) に、運の光景の置き場所を 40〜65m に。テストフック `spots()` に `cx/cz/point`、`sceneFixed()` を追加（足しただけ）。
