@@ -20,6 +20,8 @@ export const DAWN = {
   fadeOut: 0.5,
   /** タップで早送りしたときの明けるまで s */
   skipOut: 0.2,
+  /** F4-3 (87)：ボート画面に戻ってから「おはよう」の吹き出しを出すまでの間 s */
+  talkDelay: 0.7,
 };
 
 export const TRAVEL = {
