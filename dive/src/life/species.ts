@@ -3,6 +3,7 @@ import type { FishShape, RayShape } from './models';
 import { MAM_LOOK, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
 import type { WeatherId } from '../game/weather';
+import type { APPROACH } from './creatures';
 
 export type Behavior = 'school' | 'solo' | 'anemone' | 'crevice' | 'bottom' | 'drift' | 'buried' | 'static' | 'pelagic';
 export type Kind = 'fish' | 'ray' | 'jelly' | 'squid' | 'octopus' | 'dumbo' | 'turtle' | 'lobster' | 'isopod' | 'nudi' | 'gardenEel' | 'inv' | 'none';
@@ -37,6 +38,8 @@ export type SpeciesDef = {
   speed: number;
   flee: number;
   curious?: boolean;
+  /** (107) 近寄ってくる（`curiousStep` を数値だけ変えて使う。`curious` と違い、餌・置き場所には影響しない）。値は `APPROACH` を上書き */
+  approach?: Partial<typeof APPROACH>;
   swim?: [number, number, number]; // freq, amp, k
   flap?: [number, number, number];
   pulse?: [number, number];
