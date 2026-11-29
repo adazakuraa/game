@@ -67,6 +67,8 @@ export type SpeciesDef = {
   aggro?: { kind: 'territory' | 'shark' | 'light'; chance: number; range: number; bite: number; speed: number; /** one hit empties the tank (air = 0 → blackout rescue) */ lethal?: boolean };
   /** fixed body pitch (e.g. razorfish swim head-down) */
   pitch?: number;
+  /** F3-7 (72)：ウニ漁の間だけ銛で突いてはがせる図鑑のウニ（印は URCHIN_PICK から付く）。食べられない種は突くと刺さる（sting = エアの減り） */
+  urchin?: { edible: boolean; pts: number; sting: number; text: string };
 };
 
 const fins = (p: Paint, c: string) => p.fill(c);
@@ -553,6 +555,18 @@ function applySharkBodies() {
   }
 }
 applySharkBodies();
+
+/** F3-7 (72)：ウニ漁で突ける図鑑のウニ。食べられる種は点数（バフンウニは高級で 2 点）、食べられない種は刺さる（依頼のウニの値と同じ） */
+export const URCHIN_PICK: Record<string, SpeciesDef['urchin']> = {
+  murasakiuni: { edible: true, pts: 1, sting: 0, text: '' },
+  kitamurasakiuni: { edible: true, pts: 1, sting: 0, text: '' },
+  purpleurchin: { edible: true, pts: 1, sting: 0, text: '' },
+  bafununi: { edible: true, pts: 2, sting: 0, text: '' },
+  gangaze: { edible: false, pts: 0, sting: 10, text: 'ガンガゼの長いトゲが刺さった！ 痛い…（エア -10）' },
+  rappauni: { edible: false, pts: 0, sting: 14, text: 'ラッパウニの毒でしびれる！（エア -14）' },
+  paipuuni: { edible: false, pts: 0, sting: 8, text: 'パイプウニの太いトゲが刺さった！（エア -8）' },
+};
+for (const d of SPECIES) { const u = URCHIN_PICK[d.id]; if (u) d.urchin = u; }
 
 /**
  * 修正バッチ2 F11 (32)：天気限定の種（既存種から 8 種。新種は足さない）。★2 以下だけ。

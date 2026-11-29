@@ -18,7 +18,7 @@ import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
 import { Waterfall } from '../world/waterfall';
 import { Flora } from '../world/flora';
-import { Creatures, CURIOUS, OCTO, type PhotoTarget } from '../life/creatures';
+import { Creatures, CURIOUS, OCTO, type PhotoTarget, type SpeciesRuntime } from '../life/creatures';
 import { BAIT, dietOf, eatsBait, type BaitId } from './bait';
 import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
@@ -222,6 +222,8 @@ export class Game {
   private tutDive = false;
   private chestReady: string | null = null;
   private pryIdx: number | null = null;
+  /** F3-7 (72)：銛の先にある図鑑のウニ（ウニ漁の間だけ） */
+  private pryWild: { rt: SpeciesRuntime; agent: Parameters<Creatures['pluck']>[0] } | null = null;
   private barJab = 0;
   /** first-dive tutorial: current step (-1 = off) */
   private tut = { step: -1, t: 0, moved: 0, looked: 0, praise: 0, down: 0, depth0: 0, repeat: 0, from: new THREE.Vector3() };
@@ -2417,14 +2419,17 @@ export class Game {
     this.target = this.creatures.findTarget(cam, { clear, dark: d > 140 || this.env.night >= 0.5 || this.env.shade > 0, lightOn: this.env.lightOn, cropX, cropY, beam: this.has('light') ? 1.6 : 1, macro: this.has('macro'), wide: this.has('wide') });
     this.reload = Math.max(0, this.reload - dt);
     // F7 (36)：ウニを取るのは銛（持ち替えボタンで銛に替えた状態）のときだけ。前方 1.8m 以内にウニがあるとき、銛のボタンが「突いてはがす」になる
-    this.pryIdx = this.tool === 'spear' ? this.missions.pryTarget(p, this.tmpDir.set(0, 0, -1).applyQuaternion(cam.quaternion).clone()) : null;
+    const pryFwd = this.tmpDir.set(0, 0, -1).applyQuaternion(cam.quaternion).clone();
+    this.pryIdx = this.tool === 'spear' ? this.missions.pryTarget(p, pryFwd) : null;
+    // F3-7 (72)：依頼のウニが近くになければ、岩礁にもともといる図鑑のウニを突く（ウニ漁の円の中だけ）
+    this.pryWild = this.tool === 'spear' && this.pryIdx === null && this.missions.wildOk ? this.creatures.urchinTarget(p, pryFwd, MISSION.pry.reach) : null;
     this.barJab = Math.max(0, this.barJab - dt);
     this.syncToolBtn();
     // the netted turtle: within reach the shutter button cuts; the knife then makes its strokes on its own (Phase 3)
-    this.cutReady = this.tool === 'camera' && this.pryIdx === null && this.missions.cutReady(p);
+    this.cutReady = this.tool === 'camera' && this.pryIdx === null && !this.pryWild && this.missions.cutReady(p);
     // Phase 5: treasure chests — the shutter button opens one within reach
     const nearChest = this.chests.update(p, dt);
-    this.chestReady = this.tool === 'camera' && this.pryIdx === null && !this.cutReady ? nearChest : null;
+    this.chestReady = this.tool === 'camera' && this.pryIdx === null && !this.pryWild && !this.cutReady ? nearChest : null;
     const cutK = this.missions.cutProgress();
     this.vmKnife.visible = cutK !== null || this.cutReady;
     if (cutK !== null) {
@@ -2456,9 +2461,9 @@ export class Game {
       this.spearT = this.urchinLoan ? null : this.creatures.findSpearTarget(cam, this.spearTool.range);
       this.updateSpearFx(dt);
       // 突いてはがす（ウニの判定は魚を突く fireSpear より先。手銛の reload は使わない）
-      if (this.pryIdx !== null && this.spearAnim < 0 && this.barJab > 0 && this.vmHand.visible) this.vmHand.position.z = -0.28 - Math.sin((this.barJab / 0.25) * Math.PI) * 0.18;
+      if ((this.pryIdx !== null || this.pryWild) && this.spearAnim < 0 && this.barJab > 0 && this.vmHand.visible) this.vmHand.position.z = -0.28 - Math.sin((this.barJab / 0.25) * Math.PI) * 0.18;
       if (inp.consume('shutter')) {
-        if (this.pryIdx !== null) this.pryUrchin();
+        if (this.pryIdx !== null || this.pryWild) this.pryUrchin();
         else if (this.urchinLoan) this.toast('借りたヤスはウニ専用。魚は獲れない', 'warn', 1.8);
         else this.fireSpear();
       }
@@ -2495,9 +2500,11 @@ export class Game {
 
   /** F7 (36)：銛でウニを 1 回突く */
   private pryUrchin(): void {
-    if (this.pryIdx === null) return;
+    if (this.pryIdx === null && !this.pryWild) return;
     this.audio.shutter();
-    this.missions.pry(this.pryIdx, { chime: (b) => this.audio.chime(b), toast: (t, k, d) => this.toast(t, k ?? '', d), sting: (bar, text) => { this.air = Math.max(1, this.air - bar); this.shake = Math.max(this.shake, 0.7); this.audio.warn(); this.toast(text, 'danger', 2.5); } });
+    const pc = { chime: (b: boolean) => this.audio.chime(b), toast: (t: string, k?: '' | 'warn' | 'danger', d?: number) => this.toast(t, k ?? '', d), sting: (bar: number, text: string) => { this.air = Math.max(1, this.air - bar); this.shake = Math.max(this.shake, 0.7); this.audio.warn(); this.toast(text, 'danger', 2.5); } };
+    if (this.pryIdx !== null) this.missions.pry(this.pryIdx, pc);
+    else if (this.pryWild && this.missions.pryWild(this.pryWild.agent, this.pryWild.rt.def, pc)) this.creatures.pluck(this.pryWild.agent);
     this.barJab = 0.25;
     this.shake = Math.max(this.shake, 0.15);
   }
@@ -3283,10 +3290,11 @@ export class Game {
       $('btn-shutter').classList.toggle('ready', this.cutReady);
       return this.updateToasts(dt);
     }
-    if (this.pryIdx !== null) {
+    if (this.pryIdx !== null || this.pryWild) {
       ret.classList.add('lock');
       ret.classList.remove('far');
-      lab.innerHTML = `ウニ<small>銛で突いてはがす（あと${this.missions.pryLeft(this.pryIdx)}回突く）</small>`;
+      const left = this.pryIdx !== null ? this.missions.pryLeft(this.pryIdx) : this.missions.wildLeft(this.pryWild!.agent);
+      lab.innerHTML = `${this.pryWild ? this.pryWild.rt.def.name : 'ウニ'}<small>銛で突いてはがす（あと${left}回突く）</small>`;
       $('btn-shutter').classList.add('ready');
       return this.updateToasts(dt);
     }
@@ -3468,7 +3476,7 @@ export class Game {
         const a = this.missions.active;
         return a?.kind === 'urchin' ? {
           clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: a.t, loan: this.urchinLoan, tool: this.tool,
-          pryIdx: this.pryIdx, btnToolHidden: this.toolBtnHidden, glow: this.missions.glowNow(), clear: this.lastClear, onScreen: this.urchinOnScreen(), onScreen15: this.urchinOnScreen(15), items: m.items.map((v, i) => ({ x: v.x, y: v.y, z: v.z, type: m.itemType[i], taken: m.taken[i] })),
+          pryIdx: this.pryIdx, pryWild: this.pryWild ? this.pryWild.rt.def.id : null, btnToolHidden: this.toolBtnHidden, glow: this.missions.glowNow(), clear: this.lastClear, onScreen: this.urchinOnScreen(), onScreen15: this.urchinOnScreen(15), items: m.items.map((v, i) => ({ x: v.x, y: v.y, z: v.z, type: m.itemType[i], taken: m.taken[i] })),
         } : null;
       },
       /** F7：ウニ漁の最中に、カメラの正面 d m・高さそのままの位置へ（ウニの真上ではなく手前）移動して向きをウニに向ける */
@@ -3476,6 +3484,25 @@ export class Game {
         const m = this.missions as unknown as { items: THREE.Vector3[] };
         const u = m.items[i];
         this.camera.position.set(u.x, u.y + 0.45, u.z + back);
+        this.yaw = 0;
+        this.pitch = -0.3;
+        return true;
+      },
+      /** F3-7：図鑑のウニ（def.urchin つき）の個体の一覧。ウニ漁の円の中心に近い順（円がなければ潜った位置から） */
+      wildUrchins: () => {
+        const ar = this.missions.active?.area, c0 = ar ?? { x: this.camera.position.x, z: this.camera.position.z, r: 18 };
+        const out: { id: string; k: number; x: number; y: number; z: number; taken: boolean; absent: boolean; d: number; inside: boolean }[] = [];
+        for (const rt of this.creatures.list) {
+          if (!rt.def.urchin) continue;
+          rt.agents.forEach((a, k) => { const d = Math.hypot(a.p.x - c0.x, a.p.z - c0.z); out.push({ id: rt.def.id, k, x: a.p.x, y: a.p.y, z: a.p.z, taken: !!a.taken, absent: !!rt.groups[a.g].absent, d, inside: d <= c0.r }); });
+        }
+        return out.sort((a, b) => a.d - b.d);
+      },
+      /** F3-7：図鑑のウニの個体 (id, k) の 1.0m 手前（z 側）に立って向く。ウニ漁の円の外に出ないよう、呼ぶ側で円の中の個体を選ぶ */
+      faceWild: (id: string, k: number, back = 1.0) => {
+        const a = this.creatures.list.find((r) => r.def.id === id)?.agents[k];
+        if (!a) return false;
+        this.camera.position.set(a.p.x, a.p.y + 0.45, a.p.z + back);
         this.yaw = 0;
         this.pitch = -0.3;
         return true;

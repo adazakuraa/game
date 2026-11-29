@@ -491,6 +491,30 @@ export class Missions {
     return best;
   }
 
+  /** F3-7 (72)：ウニ漁の間（円の中）だけ、図鑑のウニも銛で突ける */
+  get wildOk(): boolean { const a = this.active; return a?.kind === 'urchin' && (a.inside ?? true); }
+
+  /** 図鑑のウニを突いた回数（個体ごと。ウニ漁が終わると捨てる） */
+  private wildPried = new Map<object, number>();
+
+  wildLeft(key: object): number { return MISSION.pry.hits - (this.wildPried.get(key) ?? 0); }
+
+  /** F3-7 (72)：図鑑のウニを 1 回突く。はがれたら true（呼んだ側が個体を消す）。食べられない種は刺さる */
+  pryWild(key: object, def: { name: string; urchin?: { edible: boolean; pts: number; sting: number; text: string } }, c: Pick<MissionCtx, 'chime' | 'toast' | 'sting'>): boolean {
+    const a = this.active, u = def.urchin;
+    if (a?.kind !== 'urchin' || !u) return false;
+    if (!u.edible) { c.sting(u.sting, `${def.name}は銛ではがしても食べられない… ${u.text}`); return false; }
+    const n = (this.wildPried.get(key) ?? 0) + 1;
+    this.wildPried.set(key, n);
+    if (n < MISSION.pry.hits) { c.chime(false); return false; }
+    this.wildPried.delete(key);
+    a.got += u.pts;
+    this.renderHud();
+    c.chime(u.pts >= 2);
+    c.toast(u.pts >= 2 ? `高級な${def.name}がとれた！（${u.pts}点）` : `${def.name}がとれた！（${u.pts}点）`, '', 1.4);
+    return true;
+  }
+
   /** Presses left before the urchin comes off the rock. */
   pryLeft(i: number): number {
     return MISSION.pry.hits - (this.pried[i] ?? 0);
@@ -595,7 +619,7 @@ export class Missions {
       const base = c.zone === 'cold' ? U.coldReward : U.reward;
       const reward = Math.round(base * (night ? U.nightMult : 1));
       this.active = { kind, t: U.time, time: U.time, need: U.need, got: 0, reward, aka: 0, title: 'ウニ漁（磯焼け対策）', area: this.areaOver(this.items) };
-      c.toast(`ウニ漁の場所に着いた。持ち替えボタンで銛に替えて、ウニに近づいて${MISSION.pry.hits}回突いてはがそう。白い岩の上に群れがいる。ムラサキウニ（黒紫）1点・アカウニ（赤茶）2点。トゲの長いガンガゼと桃色のラッパウニは触ると痛い！ ${U.time}秒で${U.need}点${night ? '（夜は報酬×' + U.nightMult + '）' : ''}`, 'warn', 8);
+      c.toast(`ウニ漁の場所に着いた。持ち替えボタンで銛に替えて、ウニに近づいて${MISSION.pry.hits}回突いてはがそう。白い岩の上に群れがいる。ムラサキウニ（黒紫）1点・アカウニ（赤茶）2点。トゲの長いガンガゼと桃色のラッパウニは触ると痛い！ 岩場にもともといるウニも同じように突いて取れる（食べられない種は刺さる）。${U.time}秒で${U.need}点${night ? '（夜は報酬×' + U.nightMult + '）' : ''}`, 'warn', 8);
     } else if (kind === 'trash') {
       const T = MISSION.trash;
       for (let i = 0; i < T.spawn; i++) {
@@ -865,6 +889,7 @@ export class Missions {
 
   private end(_ok: boolean, silent = false): void {
     this.active = null;
+    this.wildPried.clear();
     this.items = [];
     this.taken = [];
     for (const m of [...this.urchinMeshes, ...this.rimMeshes]) m.visible = false;
