@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bottomMaterial, surfaceTopAt, WORLD } from './layout';
+import { bottomMaterial, caveMouthGLSL, caveMouthShade, surfaceTopAt, WORLD } from './layout';
 import { PBR_FUNCS, underwaterMaterial } from '../render/underwater';
 import { baked, pbr } from '../render/baked';
 
@@ -30,9 +30,11 @@ export class Terrain {
       vertexHead: 'attribute float aSand;\nattribute vec3 aMat;\nvarying float vSand;\nvarying vec3 vMat;',
       vertexBody: 'vSand = aSand; vMat = aMat;',
       fragHead: `varying float vSand; varying vec3 vMat;
+        ${caveMouthGLSL()}
         uniform sampler2D tSandA, tSandN, tRubA, tRubN, tReefA, tReefN, tRockA, tRockN, tGrain;`,
       fragFuncs: PBR_FUNCS,
       fragDiffuse: `
+  if ( uwMouthCut( vUwPos ) ) discard; // F3-8: the cave mouth is an arch cut out of the cenote wall
   vec3 tN0 = normalize( vUwNrm );
   vec3 tW = pbrW( tN0 );
   vec3 P = vUwPos;
@@ -138,7 +140,8 @@ export class Terrain {
         bottomMaterial(x, z, slope * 2.2, m);
         // baked cavity darkening: concave spots darker
         const lap = surfaceTopAt(x + 2, z) + surfaceTopAt(x - 2, z) + surfaceTopAt(x, z + 2) + surfaceTopAt(x, z - 2) - 4 * h;
-        const ao = Math.max(0.55, Math.min(1.08, 1 - lap * 0.08));
+        // F3-8: the wall around the cave mouth is darker, so the opening reads as a hole
+        const ao = Math.max(0.55, Math.min(1.08, 1 - lap * 0.08)) * (1 - 0.65 * caveMouthShade(x, z));
         col[k * 3] = m[0] * ao;
         col[k * 3 + 1] = m[1] * ao;
         col[k * 3 + 2] = m[2] * ao;

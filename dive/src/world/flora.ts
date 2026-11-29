@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { BoatAnchor } from './anchor';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ARCH, bommieAt, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt, DIVE_POINTS } from './layout';
+import { ARCH, bommieAt, CAVE_MOUTH, caveMouthArch, caveMouthFrame, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt, DIVE_POINTS } from './layout';
+import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
 import { addSurfaceItem } from './surface';
@@ -608,6 +609,21 @@ export class Flora {
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.55, 0.3, 0.38 ), cor * 0.45 ); }`,
       },
     );
+    // F3-8: the cave interior's rock takes vertex colours so the passage goes dark a few metres past the mouth
+    const caveMat = underwaterMaterial(
+      new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95 }),
+      {
+        key: 'rockcave',
+        darkFog: true,
+        pbr: { ...pbr().rock, scale: 0.42, k: 1.8, albedo: 1.0 },
+        vertexHead: 'varying vec3 vObj;',
+        vertexBody: 'vObj = position;',
+        fragHead: 'varying vec3 vObj;',
+        fragDiffuse: `{ float n = uwNoise( vUwPos * 0.7 ) * 0.6 + uwNoise( vUwPos * 2.3 ) * 0.4;
+          // the vertex colour is the cave's darkness: it dims the fog; the rock itself only a little (a torch still shows it)
+          diffuseColor.rgb = diffuseColor.rgb / max( vColor.r, 0.01 ) * mix( 1.0, vColor.r, 0.3 ) * ( 0.75 + n * 0.5 ); }`,
+      },
+    );
     const coralMat = underwaterMaterial(
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }),
       {
@@ -670,7 +686,7 @@ export class Flora {
       },
     );
     const darkMat = underwaterMaterial(new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.95 }), { key: 'dark' });
-    this.mats.push(rockMat, coralMat, brainMat, grassMat, kelpMat, fanMat, fanMat2, anemoneMat, spongeMat, tubeMat, chimneyMat, rustMat, darkMat);
+    this.mats.push(rockMat, caveMat, coralMat, brainMat, grassMat, kelpMat, fanMat, fanMat2, anemoneMat, spongeMat, tubeMat, chimneyMat, rustMat, darkMat);
 
     // ---- scatter helpers
     const sample = (count: number, region: [number, number, number, number], ok: (x: number, z: number) => boolean, tries = 8) => {
@@ -1233,6 +1249,7 @@ export class Flora {
     {
       const pos: number[] = [];
       const idx: number[] = [];
+      const roofCol: number[] = [];
       const pts: { x: number; z: number; nx: number; nz: number; w: number }[] = [];
       for (let i = 0; i < CAVE_PATH.length - 1; i++) {
         const [ax, az, aw] = CAVE_PATH[i], [bx, bz, bw] = CAVE_PATH[i + 1];
@@ -1242,17 +1259,26 @@ export class Flora {
           pts.push({ x: ax + (bx - ax) * u, z: az + (bz - az) * u, nx: -(bz - az) / L, nz: (bx - ax) / L, w: aw + (bw - aw) * u });
         }
       }
+      // F3-8: shade along the passage: bright at the mouth, dark by 3 m inside, a little lighter again deeper in
+      const dark = (i: number): number => {
+        const m = i * 0.8 - (CAVE_MOUTH.uStart - 0.5);
+        return 1 - 0.85 * smoothstep(0, 3, m) + 0.2 * smoothstep(3, 14, m);
+      };
       const J = 14;
       const sheet = (top: boolean) => {
         const base = pos.length / 3;
         let rows = 0;
-        for (const p of pts) {
-          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r + 1.2) continue;
+        for (let pi = 0; pi < pts.length; pi++) {
+          const p = pts[pi];
+          const rcp = Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z);
+          if (rcp < CAVE_MOUTH.uStart) continue;
           for (let j = 0; j <= J; j++) {
             const sl = -1 + (2 * j) / J;
             const x = p.x + p.nx * sl * (p.w + 3.4), z = p.z + p.nz * sl * (p.w + 3.4);
-            const rf = caveRoofAt(x, z) ?? caveRoofAt(p.x, p.z) ?? -16;
+            const rf = caveRoofAt(x, z) ?? caveRoofAt(p.x, p.z) ?? (rcp < CENOTE.r + 2 ? CAVE_MOUTH.roof : -16);
             pos.push(x, top ? -2.3 : rf, z);
+            const dk = dark(pi);
+            roofCol.push(dk, dk, dk);
           }
           rows++;
         }
@@ -1272,12 +1298,16 @@ export class Flora {
         const idx2: number[] = [];
         const J2 = 16;
         let rows = 0;
-        for (const p of pts) {
-          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r + 1.2) continue;
+        const col2: number[] = [];
+        for (let pi = 0; pi < pts.length; pi++) {
+          const p = pts[pi];
+          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r - 1.0) continue;
           for (let j = 0; j <= J2; j++) {
             const sl = -1 + (2 * j) / J2;
             const x = p.x + p.nx * sl * (p.w + 3.0), z = p.z + p.nz * sl * (p.w + 3.0);
             pos2.push(x, heightAt(x, z), z);
+            const dk = dark(pi);
+            col2.push(dk, dk, dk);
           }
           rows++;
         }
@@ -1288,6 +1318,7 @@ export class Flora {
           }
         const inG = new THREE.BufferGeometry();
         inG.setAttribute('position', new THREE.Float32BufferAttribute(pos2, 3));
+        inG.setAttribute('color', new THREE.Float32BufferAttribute(col2, 3));
         inG.setIndex(idx2);
         inG.computeVertexNormals();
         const n2 = inG.attributes.normal as THREE.BufferAttribute;
@@ -1296,12 +1327,13 @@ export class Flora {
           inG.setIndex(idx2);
           inG.computeVertexNormals();
         }
-        const inner = new THREE.Mesh(inG, rockMat);
+        const inner = new THREE.Mesh(inG, caveMat);
         inner.receiveShadow = true;
         this.group.add(inner);
       }
       const roofG = new THREE.BufferGeometry();
       roofG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      roofG.setAttribute('color', new THREE.Float32BufferAttribute(roofCol, 3));
       roofG.setIndex(idx);
       roofG.computeVertexNormals();
       // make sure the underside faces down (winding depends on path direction)
@@ -1311,7 +1343,7 @@ export class Flora {
         roofG.setIndex(idx);
         roofG.computeVertexNormals();
       }
-      const roof = new THREE.Mesh(roofG, rockMat);
+      const roof = new THREE.Mesh(roofG, caveMat);
       roof.castShadow = true;
       roof.receiveShadow = true;
       this.group.add(roof);
@@ -1320,14 +1352,15 @@ export class Flora {
       stalG.rotateX(Math.PI);
       stalG.translate(0, -0.5, 0);
       const st: ScatterItem[] = [];
-      for (const p of pts) {
+      for (let pi = 0; pi < pts.length; pi++) {
+        const p = pts[pi];
         if (r() > 0.55) continue;
         const sl = (r() - 0.5) * 1.6;
         const x = p.x + p.nx * sl * p.w, z = p.z + p.nz * sl * p.w;
         const rf = caveRoofAt(x, z);
         if (rf === null) continue;
         const len = 0.4 + r() * r() * 2.2;
-        st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.55) });
+        st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.55 * (0.35 + 0.65 * dark(pi))) });
       }
       add(stalG, rockMat, st, 60, 40);
       pts.forEach((p, i) => { if (i % 3 === 0 && caveRoofAt(p.x, p.z) !== null) this.homes.caveSpots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 1.4, p.z)); });
@@ -1339,6 +1372,37 @@ export class Flora {
       const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(linePts), linePts.length * 4, 0.025, 5), new THREE.MeshStandardMaterial({ color: 0xffd23a, emissive: 0x403000, roughness: 0.6 }));
       this.group.add(line);
       void caveDist;
+      // F3-8: the mouth's frame: a lintel of boulders above the arch and a few rocks on both sides (not solid;
+      // the opening itself stays clear). No arrow of stones on the floor: the dark opening and the drifting snow lead the eye.
+      {
+        const mm = caveMouthPos();
+        const at = (u: number, l: number) => ({ x: CENOTE.x + mm.dx * u - mm.dz * l, z: CENOTE.z + mm.dz * u + mm.dx * l });
+        const rg = rockGeometry(41, 2, 0.8);
+        const items: ScatterItem[] = [];
+        const rr = mulberry32(5959);
+        // lintel: boulders sitting on the wall just above the arch
+        for (let k = 0; k < 9; k++) {
+          const l = -5.2 + k * 1.3 + (rr() - 0.5) * 0.4;
+          const u = CAVE_MOUTH.uStart + 0.5 + rr() * 0.8;
+          const { x, z } = at(u, l);
+          const sc = 0.9 + rr() * 0.8;
+          const y = Math.max(caveMouthArch(Math.max(-CAVE_MOUTH.half + 0.3, Math.min(CAVE_MOUTH.half - 0.3, l))), -21) + 0.9 + sc * 0.2;
+          const tone = 0.3 + rr() * 0.12;
+          items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(), rr() * 6, rr())), new THREE.Vector3(sc * 1.3, sc * 0.8, sc * 1.1)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
+        }
+        // side rocks standing at the foot of the wall on both sides of the opening
+        for (const sgn of [-1, 1]) {
+          for (let k = 0; k < 4; k++) {
+            const l = sgn * (CAVE_MOUTH.half + 0.5 + k * 0.9 + rr() * 0.5);
+            const u = CAVE_MOUTH.uStart - 0.2 + rr() * 2.4;
+            const { x, z } = at(u, l);
+            const sc = 0.6 + rr() * 0.7;
+            const tone = 0.32 + rr() * 0.12;
+            items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, Math.max(heightAt(x, z), surfaceTopAt(x, z) - 6) + sc * 0.2, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(), rr() * 6, rr())), new THREE.Vector3(sc * 1.2, sc * 0.9, sc)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
+          }
+        }
+        add(rg, rockMat, items, 60, 40);
+      }
     }
     const arch = new THREE.Mesh(archGeometry(), rockMat);
     arch.position.set(ARCH.x, heightAt(ARCH.x, ARCH.z) - 3, ARCH.z);

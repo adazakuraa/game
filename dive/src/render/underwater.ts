@@ -119,6 +119,8 @@ type InjectOpts = {
   fragDiffuse?: string; // runs after <color_fragment>, may modify diffuseColor
   fragEmissive?: string; // runs after <emissivemap_fragment>, may add to totalEmissiveRadiance
   fragRough?: string; // runs after <roughnessmap_fragment>, may set roughnessFactor
+  /** F3-8: the fog colour is scaled by the vertex colour's red (a cave goes black with distance, not blue) */
+  darkFog?: boolean;
   uniforms?: Record<string, { value: unknown }>;
   /** Triplanar baked detail (RGB normal + A albedo) in world space. */
   tri?: { tex: THREE.Texture; scale: number; strength: number; albedo: number; tex2?: THREE.Texture; scale2?: number; mix2?: string };
@@ -241,6 +243,7 @@ export function underwaterMaterial<T extends THREE.MeshStandardMaterial>(mat: T,
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fragEmissive ?? ''}`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.fragRough ?? ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${o.fragDiffuse ?? ''}`)
+        .replace('#include <fog_fragment>', o.darkFog ? THREE.ShaderChunk.fog_fragment.replace(/fogColor/g, '( fogColor * vColor.r )') : '#include <fog_fragment>')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.fragBeforeLights ?? ''}`)
         .replace(
           '#include <opaque_fragment>',

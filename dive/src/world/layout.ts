@@ -126,6 +126,57 @@ export function caveDist(x: number, z: number): { d: number; w: number; t: numbe
   return { d: best, w: bw, t: bt };
 }
 
+/**
+ * F3-8: the cave mouth in the cenote wall. The terrain mesh is a heightfield, so it cannot hold an arch:
+ * it is drawn without the trench and the cells that lie in the opening are left out (caveMouthCut).
+ * u = distance from the cenote centre along the first leg of CAVE_PATH, l = sideways.
+ */
+export const CAVE_MOUTH = {
+  uStart: CENOTE.r - 0.7,   // the opening starts where the wall leaves the pit floor
+  uEnd: CENOTE.r + 3.5,     // ... and ends where the roof slab and the plateau take over
+  half: 4.9,                // half width of the arch (w + 1 m)
+  floor: -22.3,             // passage floor at the mouth
+  rise: 5.3,                // height of the arch at its middle (roof slab at about -17)
+  roof: -17,
+  /** shade the cenote wall around the mouth within this distance (plan) */
+  shadeR: 7,
+};
+const MD = (() => { const [ax, az] = CAVE_PATH[0], [bx, bz] = CAVE_PATH[1]; const L = Math.hypot(bx - ax, bz - az); return { dx: (bx - ax) / L, dz: (bz - az) / L }; })();
+/** (u, l) of a point in the mouth frame */
+export function caveMouthFrame(x: number, z: number): { u: number; l: number } {
+  const px = x - CENOTE.x, pz = z - CENOTE.z;
+  return { u: px * MD.dx + pz * MD.dz, l: -px * MD.dz + pz * MD.dx };
+}
+/** world position of the mouth (the middle of the opening on the floor) and the direction into the cave */
+export function caveMouthPos(): { x: number; z: number; dx: number; dz: number } {
+  const u = CAVE_MOUTH.uStart + 1.4;
+  return { x: CENOTE.x + MD.dx * u, z: CENOTE.z + MD.dz * u, dx: MD.dx, dz: MD.dz };
+}
+/** height of the arch's underside at sideways offset l (below it is open) */
+export function caveMouthArch(l: number): number {
+  const q = 1 - (l / CAVE_MOUTH.half) ** 2;
+  return q <= 0 ? -99 : CAVE_MOUTH.floor + CAVE_MOUTH.rise * Math.sqrt(q);
+}
+/** the same opening as GLSL: the terrain material discards the pixels inside it (a heightfield cannot hold an arch; the wall is almost vertical, so cutting mesh cells left jagged teeth) */
+export function caveMouthGLSL(): string {
+  const f = (v: number) => v.toFixed(4);
+  return `bool uwMouthCut( vec3 P ) {
+    vec2 q = P.xz - vec2( ${f(CENOTE.x)}, ${f(CENOTE.z)} );
+    float u = dot( q, vec2( ${f(MD.dx)}, ${f(MD.dz)} ) );
+    float l = dot( q, vec2( ${f(-MD.dz)}, ${f(MD.dx)} ) );
+    if ( u < ${f(CAVE_MOUTH.uStart)} || u > ${f(CAVE_MOUTH.uEnd)} || abs( l ) > ${f(CAVE_MOUTH.half)} ) return false;
+    float t = 1.0 - ( l / ${f(CAVE_MOUTH.half)} ) * ( l / ${f(CAVE_MOUTH.half)} );
+    float a = max( ${f(CAVE_MOUTH.floor)} + ${f(CAVE_MOUTH.rise)} * sqrt( max( t, 0.0 ) ), ${f(CAVE_MOUTH.floor + 1)} );
+    return P.y < a;
+  }`;
+}
+/** 0..1: how much the cenote wall around the mouth is darkened (baked into the terrain colours) */
+export function caveMouthShade(x: number, z: number): number {
+  const m = caveMouthPos();
+  const d = Math.hypot(x - m.x, z - m.z);
+  return 1 - smoothstep(CAVE_MOUTH.shadeR, 1.5, d);
+}
+
 /** Underside of the cave roof at (x,z), or null where there is no roof (open water / cenote shaft). */
 export function caveRoofAt(x: number, z: number): number | null {
   if (x > -240 || x < -425 || z < 820 || z > 1000) return null;
@@ -186,8 +237,10 @@ function westHeight(x: number, z: number): number {
     const floor = -(CENOTE.depth + c.t * 6) + 0.6 * fbm2(x * 0.3, z * 0.3, 2);
     // the trench is carved only for the real floor (MODE 0); the visible surface
     // (MODE 1) and the chart (MODE 2) keep the plateau whole, except at the cenote
-    // shaft and its mouth, where the opening is real (PHASE5-DESIGN §2.3)
-    if (MODE === 0 || rc < CENOTE.r + 2) {
+    // shaft (PHASE5-DESIGN §2.3). F3-8: the mouth is no longer carved into the mesh surface
+    // (that left a vertical plug across the passage at rc = r+2); the mesh opens an arch
+    // there instead (caveMouthCut)
+    if (MODE === 0) {
       hc = Math.min(hc, lerp(floor, hc, smoothstep(c.w - 0.5, c.w + 2.5, c.d)));
     }
     h += caveW * hc;
