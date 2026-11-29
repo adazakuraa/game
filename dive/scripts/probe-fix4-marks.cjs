@@ -1,5 +1,7 @@
 /**
- * 修正バッチ4 (104) probe：写真スポットの被写体・光景の主役の目印（光の輪・柱・名前）
+ * 修正バッチ4 (104)→(115)(116改) probe：写真スポット・光景の対象の知らせ方
+ * 旧仕様（光の輪・光の柱）は (115) で廃止。残るのは照準を合わせたときの名前表示と、
+ * 近づいたときのズームイン（probe-fix4-spotzoom.cjs で確認）。
  * Usage: node scripts/probe-fix4-marks.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
 const path = require('path'), http = require('http'), fs = require('fs');
@@ -24,58 +26,19 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   await page.waitForTimeout(1200);
-  await page.evaluate(() => document.querySelector('[data-dp="reef"]').click());
-  await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__ && window.__THREE_GAME_DIAGNOSTICS__.state === 'diving');
-  await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'));
+  await page.evaluate(() => document.querySelector('[data-dp="dropoff"]').click());
+  await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__ && window.__THREE_GAME_DIAGNOSTICS__.state === 'diving', null, { timeout: 240000 });
+  await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 240000 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
-  await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; g.air = 9999; g.env.night = 0; g.pendingSpots.clear(); g.save.spots = []; g.tutDive = false; });
-  await page.waitForTimeout(800);
-  const m0 = await ev(() => window.__THREE_GAME_TEST_HOOKS__.targetMarks());
-  check('M1 潜った直後（ヒントが出る前）は目印がない', m0.length === 0, JSON.stringify(m0));
-  // サンゴの根の近くへ
-  await ev(() => { const H = window.__THREE_GAME_TEST_HOOKS__; H.teleport(15, -4, 232); H.game.vel.set(0, 0, 0); });
-  await page.waitForTimeout(1500);
-  const m1 = await ev(() => window.__THREE_GAME_TEST_HOOKS__.targetMarks());
-  check('M2 見どころが近い（ヒント）のあと、サンゴの根に水色の輪が出る', m1.some((m) => m.key === 'spot:reef' && m.alpha > 0.05), JSON.stringify(m1));
-  // 見どころを正面に捉えて名前
-  const lbl = await ev(() => { const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game; const f = H.spots().find((s) => s.id === 'reef'); g.camera.position.set(15, -5, 238); g.camera.lookAt(f.x, f.y, f.z); g.camera.updateMatrixWorld(true); return H.markLabel(); });
-  check('M3 照準に入ると「サンゴの根／写真スポット」の名前が出る', !!lbl && lbl.includes('サンゴの根') && lbl.includes('写真スポット'), String(lbl));
-  // 撮ったら消える
-  await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.spotShot('', false); });
-  await page.waitForTimeout(400);
-  const m2 = await ev(() => window.__THREE_GAME_TEST_HOOKS__.targetMarks());
-  check('M4 撮影したスポットの輪は消える', !m2.some((m) => m.key === 'spot:reef'), JSON.stringify(m2));
-  // 条件に合わないスポット（雨のラグーン）は出さない
-  await ev(() => { const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game; H.setWeather('rain'); g.spotHinted.add('lagoon'); });
-  await page.waitForTimeout(400);
-  const m3 = await ev(() => window.__THREE_GAME_TEST_HOOKS__.targetMarks());
-  check('M5 撮れない天気のスポット（雨のラグーン）には輪が出ない', !m3.some((m) => m.key === 'spot:lagoon'), JSON.stringify(m3));
-  await ev(() => window.__THREE_GAME_TEST_HOOKS__.setWeather('sunny'));
-  // 光景：気配が出る前は出ない・出たら金色の輪（主役の個体）と、粒子の光景は柱
-  const sc = await ev(async () => {
-    const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game; const out = {};
-    g.scenes.start(['humpback', 'spawning'], { x: 15, z: 250 });
-    g.save.clock = 9999; g.env.night = 1;
-    const hc = g.scenes.centre.get('humpback');
-    H.teleport(hc.x, -6, hc.z - 10);
-    await new Promise((r) => setTimeout(r, 600));
-    out.before = H.targetMarks().filter((m) => m.key.startsWith('scene:'));
-    g.scenes.sensed.add('humpback'); g.scenes.sensed.add('spawning');
-    const sp = g.scenes.centre.get('spawning');
-    H.teleport(sp.x, -6, sp.z - 12);
-    await new Promise((r) => setTimeout(r, 600));
-    out.after = H.targetMarks().filter((m) => m.key.startsWith('scene:'));
-    g.pendingScenes.set('spawning', { photo: '', pay: 0 });
-    await new Promise((r) => setTimeout(r, 400));
-    out.photographed = H.targetMarks().filter((m) => m.key === 'scene:spawning');
-    return out;
-  });
-  check('M6 気配が出る前の光景には目印がない', sc.before.length === 0, JSON.stringify(sc.before));
-  check('M7 気配が出た粒子の光景（サンゴの一斉産卵）に光の柱が出る', sc.after.some((m) => m.key === 'scene:spawning' && m.pillar && m.alpha > 0.05), JSON.stringify(sc.after));
-  check('M8 撮った光景の目印は消える', sc.photographed.length === 0, JSON.stringify(sc.photographed));
-  check('M9 ページエラーなし', errors.length === 0, errors.join(' | '));
+  await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; g.air = 9999; g.env.night = 0; g.pendingSpots.clear(); g.save.spots = []; g.tutDive = false; g.clueSaid = true; g.scenes.stop(); });
+
+  check('M1 光の輪・柱の仕組み（targetMarks）はない', (await ev(() => typeof window.__THREE_GAME_TEST_HOOKS__.targetMarks)) === 'undefined');
+  // 沈没船の焦点を照準に入れて名前（(104) の名前表示は残る）
+  const lbl = await ev(() => { const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game; const f = H.spots().find((s) => s.id === 'wreck'); g.camera.position.set(f.x, f.y + 1, f.z + 10); g.yaw = Math.PI; g.pitch = 0; g.camera.lookAt(f.x, f.y, f.z); g.camera.updateMatrixWorld(true); return H.markLabel(); });
+  check('M2 照準に入ると「沈没船／写真スポット」の名前が出る', !!lbl && lbl.includes('沈没船') && lbl.includes('写真スポット'), String(lbl));
+  check('M3 ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
+  const fails = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - fails}/${results.length} PASS`);
   await browser.close(); server.close();
-  const bad = results.filter((r) => !r.ok).length;
-  console.log(bad ? `\n${bad} FAIL` : '\nALL PASS');
-  process.exit(bad ? 1 : 0);
-})();
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

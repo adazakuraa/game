@@ -3,7 +3,6 @@ import { MISSION, Missions, type MissionCtx } from './missions';
 import { BOARD_DAY, Kitchen, unlockNames, type LandSave, type Morning } from './kitchen';
 import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, type SceneId, type StoryState } from './story';
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
-import { TargetMarks, type MarkItem } from './targetMarks';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
 import { RENDER } from './render';
@@ -77,6 +76,9 @@ export type Save = LandSave & {
 type Shot = { photo: string; depth: number; score: number; grade: string; value: number; isNew: boolean };
 /** F8 (20)：光景に出会えたときの表示。主役が画面内・dist m 以内に入った瞬間に帯を bannerSec 秒。編集長のひとこと（初回の光景だけ別の文） */
 const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着いて、フレームに収めよう。', 'めったに見られない光景だよ。逃さずに撮ろう。', 'これは撮っておきたい。いい構図を探して。'] };
+
+/** (115)(116改)：写真スポット・光景に近づいたときのズームイン。発動距離 m（焦点・主役までの 3D 距離）・寄る／保つ／戻る秒・寄ったときの視野（元の fov × fovRatio） */
+const SPOTZOOM = { dist: 35, inSec: 0.45, holdSec: 0.9, outSec: 0.45, fovRatio: 0.45 };
 
 type State = 'loading' | 'title' | 'diving' | 'paused' | 'result' | 'dex';
 
@@ -197,9 +199,11 @@ export class Game {
   private buff: DishId | null = null;
   private kitchen!: Kitchen;
   private scenes!: Scenes;
-  /** F4-104：写真スポットの被写体・光景の主役の目印（光の輪・柱） */
-  private targetMarks = new TargetMarks();
   private partView: SceneId | null = null;
+  /** (116改)：ズームインの最中（対象のキー・経過秒・元の向きと視野・寄せ先の向き・対象位置の取り直し） */
+  private spotZoom: { key: string; t: number; yaw0: number; pitch0: number; fov0: number; getPos: () => THREE.Vector3 } | null = null;
+  /** (116改)：このダイブでズームインを出した対象（潜水ごとに各対象 1 回まで） */
+  private zoomShown = new Set<string>();
   private finds = new Finds();
   private diveFinds: FindKind[] = [];
   private pendingScenes = new Map<SceneId, { photo: string; pay: number }>();
@@ -326,7 +330,6 @@ export class Game {
     this.scene.add(this.finds.group);
     this.scenes = new Scenes(this.creatures, this.flora.homes.coralTops);
     this.scene.add(this.scenes.group);
-    this.scene.add(this.targetMarks.group);
     // gear held in front of the mask (children of the camera)
     this.vmHand = buildHandSpear();
     const gun = buildSpeargun();
@@ -452,6 +455,8 @@ export class Game {
         if (!sv.journals) sv.journals = (sv.sceneHints ?? []).map((scene, i) => ({ scene, t: i }));
         // 修正バッチ2 F4：吹き出しの既読。今までのプレイヤー（もう潜った人）は夜の休み方を見たことにする
         if (!sv.talked) sv.talked = sv.dives > 0 && sv.tutorial ? ['nightRest'] : [];
+        // (117)：廃止した写真スポット（サンゴの根 'reef'）など、今は存在しないスポットの記録は読み込み時に取り除く
+        if (sv.spots) sv.spots = sv.spots.filter((id) => SPOTS.some((s) => s.id === id));
         // 修正バッチ3 F3-3 (63)：ショップはロングフィン入荷まで鍵つき。もうショップを使っている旧セーブは最初から開いていて、解放の吹き出しは出さない
         if (sv.shopOn === undefined) {
           const used = (sv.owned ?? []).some((id) => SHOP.some((g) => g.id === id)) || (sv.airLv ?? 0) > 0 || !!sv.announced?.length || !!sv.stocked?.length;
@@ -1567,6 +1572,7 @@ export class Game {
       this.diveFinds = [];
       this.pendingScenes.clear();
       this.spotHinted.clear();
+      this.zoomShown.clear();
       this.sceneAnnounced.clear();
       this.bannerT = 0;
       $('scene-banner').classList.remove('show');
@@ -1886,6 +1892,7 @@ export class Game {
   /** 浮上の入り口（浮上ボタン・▲・一時停止の浮上・ウニ漁の終わり）。演出のあと endDive('surface')。気絶・窒素酔いは endDive を直接呼ぶ（今のまま） */
   private beginAscent(): void {
     if (this.ascent || (this.state !== 'diving' && this.state !== 'paused')) return;
+    this.cancelSpotZoom(); // (116改)：ズームインより浮上の演出を優先する
     if (this.paused) this.setPaused(false);
     if (this.minimap?.open) this.toggleMap(false);
     this.talk.hideMini();
@@ -1945,6 +1952,7 @@ export class Game {
   private endDive(reason: 'surface' | 'blackout' | 'narcosis'): void {
     if (this.state !== 'diving' && this.state !== 'paused') return;
     if (this.ascent && reason !== 'surface') { this.ascent = null; this.stopAscentFx(); }
+    this.cancelSpotZoom(); // (116改)：ズームインの最中に潜水が終わっても視野を元に戻す
     const before = this.foundCount;
     const shots = [...this.pending.entries()];
     this.creatures.companion = null;
@@ -2392,7 +2400,7 @@ export class Game {
     if (sensed && (!SCENES[sensed].night || this.env.night >= 0.5)) { this.audio.chime(false); this.toast(SCENES[sensed].sense, 'warn', 4); }
     if (this.tut.step < 0 && this.eventsAllowed()) this.updateEvents(dt, p);
     if (this.tut.step >= 0) this.updateTutorial(dt);
-    this.updateTargetMarks();
+    if (this.frame % 6 === 0) this.checkSpotZoom();
     // the day goes on while diving: dusk, then night
     if (!this.ads) {
       this.save.clock = (this.save.clock ?? 0) + dt;
@@ -3051,23 +3059,88 @@ export class Game {
     }
   }
 
-  /** F4-104：まだ撮っていない写真スポットの被写体（ヒントが出たもの）と、気配が出た光景の主役に、光の輪（粒子だけの光景は光の柱も） */
-  private updateTargetMarks(): void {
-    if (this.state !== 'diving' || this.ascent || this.tut.step >= 0 || !this.eventsAllowed()) { this.targetMarks.clear(); return; }
-    const items: MarkItem[] = [];
+  /**
+   * (115)(116改)：(104) の光の輪・光の柱は廃止。代わりに、未撮影の写真スポット／出現中の光景に
+   * SPOTZOOM.dist m まで近づいたら、カメラが対象へ短くズームインして編集長の吹き出しを出し、視点が戻る。
+   * 潜水ごとに各対象 1 回まで。チュートリアル中・台本や小型吹き出しの表示中・攻撃を受けている間は出さない。
+   */
+  private checkSpotZoom(): void {
+    if (this.spotZoom || this.ascent || this.state !== 'diving' || this.paused) return;
+    if (this.tut.step >= 0 || !this.eventsAllowed()) return;
+    if (this.talk.active || this.talk.miniOpen) return;
+    if (this.shake > 0.05 || this.creatures.grab) return; // 危険な状況（攻撃を受けた直後・タコに掴まれている間）
+    const cam = this.camera.position;
+    let best: { key: string; text: string; d: number; getPos: () => THREE.Vector3 } | null = null;
     const done = new Set([...(this.save.spots ?? []), ...this.pendingSpots]);
     for (const s of SPOTS) {
-      if (done.has(s.id) || !this.spotHinted.has(s.id) || !this.spotNow(s)) continue;
-      items.push({ key: `spot:${s.id}`, kind: 'spot', pos: spotFocus(s) });
+      const key = `spot:${s.id}`;
+      if (done.has(s.id) || this.zoomShown.has(key) || !this.spotNow(s)) continue;
+      if (!(this.discovered.has(s.point) || (s.point === 'deep' && this.ads))) continue;
+      const d = spotFocus(s, this.evV).distanceTo(cam);
+      if (d > SPOTZOOM.dist) continue;
+      if (!best || d < best.d) best = { key, text: s.zoom, d, getPos: () => spotFocus(s) };
     }
     for (const id of this.scenes.active) {
-      if (this.pendingScenes.has(id) || !this.scenes.sensed.has(id)) continue;
+      const key = `scene:${id}`;
+      if (this.pendingScenes.has(id) || this.zoomShown.has(key)) continue;
       const S = SCENES[id];
       if (S.night && this.env.night < 0.5) continue;
-      if (S.star) this.scenes.starPositions(id).forEach((q, i) => items.push({ key: `scene:${id}:${i}`, kind: 'scene', pos: q }));
-      else if (id === 'spawning') { const c = this.scenes.centre.get(id); if (c) items.push({ key: `scene:${id}`, kind: 'scene', pos: new THREE.Vector3(c.x, c.y + 0.5, c.z), pillar: true }); }
+      const getPos = (): THREE.Vector3 | null => {
+        if (S.star) {
+          let near: THREE.Vector3 | null = null, nd = Infinity;
+          for (const q of this.scenes.starPositions(id)) { const dd = q.distanceTo(cam); if (dd < nd) { nd = dd; near = q; } }
+          return near;
+        }
+        const c = this.scenes.centre.get(id);
+        return c ? new THREE.Vector3(c.x, c.y + 2, c.z) : null;
+      };
+      const pos = getPos();
+      if (!pos) continue;
+      const d = pos.distanceTo(cam);
+      if (d > SPOTZOOM.dist) continue;
+      if (!best || d < best.d) best = { key, text: S.zoom, d, getPos: () => getPos() ?? pos };
     }
-    this.targetMarks.update(this.time, this.camera, items);
+    if (best) this.beginSpotZoom(best.key, best.text, best.getPos);
+  }
+
+  /** (116改)：ズームイン開始。操作は updateDiver が止まることで止まり、エアと潜水時間も浮上の演出と同じく進まない */
+  private beginSpotZoom(key: string, text: string, getPos: () => THREE.Vector3): void {
+    this.zoomShown.add(key);
+    this.input.reset();
+    this.vel.set(0, 0, 0);
+    this.spotZoom = { key, t: 0, yaw0: this.yaw, pitch0: this.pitch, fov0: this.camera.fov, getPos };
+    this.audio.chime(false);
+    this.talk.showMini('editor', text, 4);
+  }
+
+  /** (116改)：ズームインの進行（寄る→保つ→戻る）。終わると視野を元に戻し、次のコマから通常の視点に戻る */
+  private updateSpotZoom(rawDt: number): void {
+    const z = this.spotZoom;
+    if (!z) return;
+    z.t += rawDt;
+    const total = SPOTZOOM.inSec + SPOTZOOM.holdSec + SPOTZOOM.outSec;
+    if (z.t >= total) { this.cancelSpotZoom(); return; }
+    let k: number;
+    if (z.t < SPOTZOOM.inSec) { const u = z.t / SPOTZOOM.inSec; k = u * u * (3 - 2 * u); }
+    else if (z.t < SPOTZOOM.inSec + SPOTZOOM.holdSec) k = 1;
+    else { const u = (z.t - SPOTZOOM.inSec - SPOTZOOM.holdSec) / SPOTZOOM.outSec; k = 1 - u * u * (3 - 2 * u); }
+    const dir = z.getPos().clone().sub(this.camera.position);
+    const yaw1 = Math.atan2(-dir.x, -dir.z);
+    const pitch1 = clamp(Math.atan2(dir.y, Math.hypot(dir.x, dir.z)), -1.45, 1.45);
+    let dy = yaw1 - z.yaw0;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    this.camera.rotation.set(z.pitch0 + (pitch1 - z.pitch0) * k, z.yaw0 + dy * k, 0, 'YXZ');
+    this.camera.fov = z.fov0 * (1 - (1 - SPOTZOOM.fovRatio) * k);
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** (116改)：ズームインをやめる（視野だけ元に戻す。向きは通常の更新が上書きする） */
+  private cancelSpotZoom(): void {
+    if (!this.spotZoom) return;
+    this.camera.fov = this.spotZoom.fov0;
+    this.camera.updateProjectionMatrix();
+    this.spotZoom = null;
   }
 
   /** F4-104：照準に入っている写真スポット・粒子の光景の名前（レチクルの下）。撮れる状態なら true も返す */
@@ -3426,6 +3499,7 @@ export class Game {
       this.titleCamera(this.titleT);
     } else if (this.state === 'diving' && !this.paused) {
       if (this.ascent) this.updateAscent(Math.min(rawDt, 0.12)); // 演出は実時間に近づける（低フレームレートでも ASCENT.sec 秒前後）
+      else if (this.spotZoom) this.updateSpotZoom(Math.min(rawDt, 0.12)); // (116改)：ズームインも実時間に近づける
       else this.updateDiver(dt);
     }
     // F3-6 (65)：ボートで向かう演出の間は、後ろの 3D の画面（不透明な海図で隠れている）を更新も描画もしない（走りが固まらないように）
@@ -3444,7 +3518,7 @@ export class Game {
     this.waterfall.update(dt, this.camera, this.time);
     // image-based fill only adds sheen near the surface; it must not flatten the sun/shade contrast
     this.scene.environmentIntensity = (0.22 * Math.exp(Math.min(0, this.camera.position.y) / 25) + 0.01) * (1 - this.env.darkness * 0.95);
-    if (this.state === 'diving' && !this.paused && !this.ascent) this.updateHud(dt);
+    if (this.state === 'diving' && !this.paused && !this.ascent && !this.spotZoom) this.updateHud(dt);
     else this.updateToasts(rawDt);
 
     // ambience
@@ -3540,8 +3614,9 @@ export class Game {
       /** Phase 3: photo spots with their focus points */
       spots: () => SPOTS.map((sp) => { const f = spotFocus(sp); return { id: sp.id, x: f.x, y: f.y, z: f.z, cx: sp.x, cz: sp.z, point: sp.point, r: sp.r ?? SPOT.r, when: sp.when ?? null, open: this.spotNow(sp) }; }),
       /** F4-103：場所が決まっている光景（SCENE_AT）の中心と円 */
-      /** F4-104：出ている目印 */
-      targetMarks: () => this.targetMarks.info(),
+      /** (116改)：ズームインの状態と、このダイブで出した対象 */
+      spotZoom: () => (this.spotZoom ? { key: this.spotZoom.key, t: +this.spotZoom.t.toFixed(2) } : null),
+      zoomShown: () => [...this.zoomShown],
       markLabel: () => this.markLabel()?.html ?? null,
       sceneFixed: () => Object.entries(SCENE_AT).map(([id, c]) => ({ id, x: c!.x, z: c!.z, r: c!.r })),
       startMission: (k: 'urchin' | 'trash' | 'photo' | 'lost' | 'treasure' | 'rescue' | 'survey' | 'tag') => { this.missions.force = k; },
