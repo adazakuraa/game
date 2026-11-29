@@ -174,18 +174,13 @@ svg { fill: currentColor; }
 .disc-sci { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; color: var(--ink-dim); font-style: italic; font-family: var(--num); }
 @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-#help { position: absolute; left: 50%; top: calc(22% + var(--safe-t)); pointer-events: auto; z-index: 6;  transform: translateX(-50%); text-align: center; font-size: 15.5px; line-height: 1.8; padding: 10px 16px; border-radius: 12px; background: rgba(2,18,28,0.6); color: var(--ink); white-space: nowrap; }
-#help b { color: var(--cyan); }
-#help.hidden { display: none; }
-#help { padding-right: 44px; }
-#help-x { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; }
-@media (max-width: 560px) { #help { white-space: normal; max-width: calc(100vw - 24px); font-size: 14px; } }
+/* (114)：潜水開始時の操作説明（#help）の CSS は廃止にあわせて削除した */
 /* F3-5 (69)：小型吹き出しの右上のスキップ。44px の当たり */
 .tk-mini-skip { flex: none; align-self: flex-start; min-width: 44px; min-height: 44px; margin: -4px -4px 0 0; padding: 0 8px; border: 0; background: transparent; color: var(--cyan); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 /* F3-5 (68)：浮上の演出。F4-1 (93)：水上の 2D の絵と白い光はやめ、ゆっくり上がりながら #fade で暗転する。ここはタップで飛ばす幕だけ */
 #ascent-tap.hidden { display: none; }
 #ascent-tap { position: absolute; inset: 0; z-index: 9; cursor: pointer; }
-#app.ascending #hud, #app.ascending #help, #app.ascending #coach, #app.ascending #mission, #app.ascending #scene-banner, #app.ascending #toast, #app.ascending #talk-mini { visibility: hidden; }
+#app.ascending #hud, #app.ascending #coach, #app.ascending #mission, #app.ascending #scene-banner, #app.ascending #toast, #app.ascending #talk-mini { visibility: hidden; }
 #result:not(.hidden) { animation: resultIn var(--res-in, 0.3s) ease-out; }
 @keyframes resultIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #result:not(.hidden) { animation: none; } }
