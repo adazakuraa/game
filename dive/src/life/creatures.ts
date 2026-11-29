@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SPECIES, type SpeciesDef } from './species';
+import { CARRY_SHARK, SPECIES, type SpeciesDef } from './species';
 import { loadPhotoTex, photoFor } from './photoFish';
 import { surfaceAt, surfaceRestAt } from '../world/surface';
 import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildRay, buildSquid, buildTurtle, setAttr, type FishLayout } from './models';
@@ -41,6 +41,8 @@ type Agent = {
   watch?: number;
   /** aggressive individual (see SpeciesDef.aggro): 0 idle, 1 circling, 2 charging, 3 retreating */
   aggro?: boolean; mode?: number; modeT?: number;
+  /** A-1 (106)：獲物を運び始めた瞬間に 1 回だけ決まる「運搬中に襲う側か」（SpeciesDef.carryAggro）。ダイブの始めは false */
+  cAggro?: boolean;
   /** seconds left of the cooldown after being repelled by a spear thrust (no new aggro while > 0) */
   repelT?: number;
   /** speared by the diver: gone for the rest of this dive */
@@ -541,7 +543,7 @@ function fleeDir(away: THREE.Vector3, vel: THREE.Vector3, radialW: number, out: 
   return out.normalize();
 }
 
-export type CreatureEvent = { type: 'warn' | 'charge' | 'hit' | 'repel' | 'octoWarn' | 'grab' | 'approach'; def: SpeciesDef; p: THREE.Vector3; agent?: Agent };
+export type CreatureEvent = { type: 'warn' | 'charge' | 'hit' | 'repel' | 'octoWarn' | 'grab' | 'approach'; def: SpeciesDef; p: THREE.Vector3; agent?: Agent; /** A-1 (106)：運搬中の攻撃（carryAggro）によるイベント。文言を分ける */ carry?: true };
 
 /** Night dive risk: daytime fish sleep (fewer groups show), and needlefish rush at the diver's light. */
 export const NIGHT = {
@@ -593,6 +595,10 @@ export class Creatures {
   companion: { id: string; p: THREE.Vector3; v: THREE.Vector3; yaw: number } | null = null;
   /** the diver's light is on (set by the game each frame); 'light' aggro species react to it at night */
   lightOn = false;
+  /** A-1 (106)：獲物（銛で突いた魚）を運んでいる（Game が毎フレーム入れる。チュートリアル・ウニ漁・ADS・浮上中は false）。false→true で `cAggro` を決める */
+  carrying = false;
+  /** A-1：いま運搬中の攻撃で周回・突進している個体の数（毎フレームの始めに数え直す。上限は CARRY_SHARK.maxAtOnce） */
+  private carryBusy = 0;
   /** the diver is in the ADS (deep dive): curious followers turn back (set by the game, Phase 4) */
   ads = false;
   /** F3-2 (53)：チュートリアルのダイブでは、好奇心のある生き物がついてくる動きを止める（教えている最中に別の刺激を入れない） */
@@ -1740,6 +1746,27 @@ export class Creatures {
    * New dive: reseed, roll which groups are present (by rarity) and scatter every movable
    * group to fresh habitat around the diver, so no dive looks the same.
    */
+  /** A-1 (106)：運搬中かどうかを入れる。false→true の瞬間に、対象の種の各個体で「襲う側か」を 1 回だけ決める */
+  setCarrying(on: boolean): void {
+    if (on && !this.carrying) {
+      for (const rt of this.list) {
+        const c = rt.def.carryAggro;
+        if (!c || rt.def.aggro) continue;
+        for (const a of rt.agents) a.cAggro = this.rnd() < c.chance;
+      }
+    }
+    this.carrying = on;
+  }
+
+  /** この種は運搬中の攻撃の対象になれるか（運搬中で、主役にしている光景の種でない） */
+  private carryOn(def: SpeciesDef): boolean { return this.carrying && !!def.carryAggro && !def.aggro && !this.stage.has(def.id); }
+
+  /** この個体の攻撃の定義（なければ undefined）。aggro 種は今まで通り、それ以外は運搬中の攻撃（A-1） */
+  aggroOf(def: SpeciesDef, a: Agent): SpeciesDef['aggro'] {
+    if (def.aggro) return a.aggro ? def.aggro : undefined;
+    return a.cAggro && this.carryOn(def) ? def.carryAggro : undefined;
+  }
+
   reshuffle(player: THREE.Vector3, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0): void {
     this.rnd = mulberry32(seed);
     this.homeUse.clear();
@@ -1753,7 +1780,7 @@ export class Creatures {
         if (!g.absent && this.gated(rt.def, g)) g.absent = true; // F4-5 (81)
       });
       const ag = rt.def.aggro;
-      for (const a of rt.agents) { a.aggro = !!ag && this.rnd() < ag.chance; a.mode = 0; a.modeT = 0; a.repelT = 0; a.taken = false; }
+      for (const a of rt.agents) { a.aggro = !!ag && this.rnd() < ag.chance; a.mode = 0; a.modeT = 0; a.repelT = 0; a.taken = false; a.cAggro = false; }
       // always keep at least one group of common species（ゲートで消した群れは戻さない）
       if (rt.def.rarity === 1 && rt.groups.every((g) => g.absent)) {
         const keep = rt.groups.find((g) => !this.gated(rt.def, g));
@@ -1816,6 +1843,8 @@ export class Creatures {
     const dt = dt0;
     this.wdt = dt0;
     this.frameNo++;
+    this.carryBusy = 0;
+    if (this.carrying) for (const rt of this.list) if (rt.def.carryAggro && !rt.def.aggro && rt.active) for (const a of rt.agents) if (a.cAggro && (a.mode === 1 || a.mode === 2) && !a.taken && !rt.groups[a.g].absent && this.carryOn(rt.def)) this.carryBusy++;
     // re-home far groups (a few species per frame)
     this.relocT += dt;
     if (this.relocT > 0.05) {
@@ -1973,7 +2002,9 @@ export class Creatures {
         // far individuals are simulated every 2nd or 4th frame, with the skipped time added up (§6.3-⑦);
         // anything the diver is interacting with is simulated every frame
         const dPlayer = a.p.distanceTo(player);
-        const busy = a.aggro || a.alarm > 0 || a.lured || (a.watch ?? 0) > 0 || !!g.cur || a === this.focus || this.grab?.a === a
+        const agr = this.aggroOf(def, a);
+        if (!agr && a.mode && !def.aggro) { a.mode = 0; a.modeT = 0; } // 運搬中の攻撃が終わった（光景の演出など）
+        const busy = !!agr || a.alarm > 0 || a.lured || (a.watch ?? 0) > 0 || !!g.cur || a === this.focus || this.grab?.a === a
           || (def.flee > 0 && dPlayer < Math.max(fleeR * 2.6, 2.6));
         const every = busy ? 1 : dPlayer > THIN.far ? 4 : dPlayer > THIN.mid ? 2 : 1;
         a.pend = Math.min(THIN.maxDt, (a.pend ?? 0) + dt0);
@@ -1990,12 +2021,12 @@ export class Creatures {
           this.writeInstance(rt, a, i);
           continue;
         }
-        if (def.behavior === 'crevice') {
+        if (def.behavior === 'crevice' && !agr) {
           a.q.setFromEuler(_e.set(-0.25 + Math.sin(this.time * 0.5 + a.ph) * 0.05, a.yaw + Math.sin(this.time * 0.3 + a.ph) * 0.12, 0));
           this.writeInstance(rt, a, i);
           continue;
         }
-        if (def.behavior === 'static') {
+        if (def.behavior === 'static' && !agr) { // A-1：運搬中の攻撃に入った底生のサメは泳ぐ側へ
           if (this.octoStep(rt, a, player, playerVel, dt)) { this.writeInstance(rt, a, i); continue; }
           if (def.flee > 0 && dPlayer < def.flee && a.alarm <= 0 && (!this.grabber(def) || playerVel.length() > OCTO.fleeSpeed)) {
             a.alarm = 3.5;
@@ -2050,8 +2081,9 @@ export class Creatures {
           tz = this.bait.p.z + Math.sin(bt) * rr;
         }
         let charging = false;
-        if (a.aggro && def.aggro) {
-          const ag = def.aggro;
+        if (agr) {
+          const ag = agr;
+          const carry = !def.aggro; // A-1：運搬中の攻撃
           a.modeT = (a.modeT ?? 0) - dt;
           if (a.repelT) a.repelT = Math.max(0, a.repelT - dt);
           const mode = a.mode ?? 0;
@@ -2061,10 +2093,11 @@ export class Creatures {
             const trig = ag.kind === 'territory' ? dPlayer < rng && homeD < rng * 1.8
               : ag.kind === 'light' ? this.night && this.lightOn && player.y > -NIGHT.lightDepth && dPlayer < rng
               : dPlayer < rng;
-            if (trig && a.modeT <= 0 && !a.repelT) {
+            if (trig && a.modeT <= 0 && !a.repelT && (!carry || this.carryBusy < CARRY_SHARK.maxAtOnce)) {
+              if (carry) this.carryBusy++;
               a.mode = ag.kind === 'territory' ? 2 : 1;
               a.modeT = ag.kind === 'territory' ? 1.2 : ag.kind === 'light' ? NIGHT.lightWind : 5 + r() * 6;
-              this.events.push({ type: 'warn', def, p: a.p.clone() });
+              this.events.push({ type: 'warn', def, p: a.p.clone(), carry: carry || undefined });
             }
           } else if (mode === 1) {
             // shark: tightening circles around the diver, then a bumping pass
@@ -2078,7 +2111,7 @@ export class Creatures {
               const R = 3 + def.size * 1.2 + Math.max(0, a.modeT) * 0.25;
               tx = player.x + Math.cos(ang) * R; tz = player.z + Math.sin(ang) * R; ty = player.y - 0.6;
               if (dPlayer > ag.range * 1.8) { a.mode = 0; a.modeT = 10; }
-              else if (a.modeT <= 0) { a.mode = 2; a.modeT = 0; this.events.push({ type: 'charge', def, p: a.p.clone() }); }
+              else if (a.modeT <= 0) { a.mode = 2; a.modeT = 0; this.events.push({ type: 'charge', def, p: a.p.clone(), carry: carry || undefined }); }
             }
           } else if (mode === 2) {
             if (ag.kind === 'light' && !this.lightOn) { a.mode = 3; a.modeT = 5; } // light out: it loses the target
@@ -2090,10 +2123,10 @@ export class Creatures {
               tx = player.x; ty = player.y - 0.1; tz = player.z; charging = true;
               if (this.shield && dPlayer < def.size * 0.45 + 1.8) {
                 // electric shark shield: the charge veers off just short of the diver
-                this.events.push({ type: 'repel', def, p: a.p.clone() });
+                this.events.push({ type: 'repel', def, p: a.p.clone(), carry: carry || undefined });
                 a.mode = 3; a.modeT = ag.kind === 'territory' ? 3 : 6;
               } else if (dPlayer < def.size * 0.45 + 0.55) {
-                this.events.push({ type: 'hit', def, p: a.p.clone() });
+                this.events.push({ type: 'hit', def, p: a.p.clone(), carry: carry || undefined });
                 a.mode = 3; a.modeT = ag.kind === 'territory' ? 3 : 6;
               } else if (a.modeT < -3.5 || (ag.kind === 'territory' && homeD > ag.range * 2.4)) { a.mode = 3; a.modeT = 3; }
             }
@@ -2105,7 +2138,7 @@ export class Creatures {
         }
         // Phase 4: this individual's flight distance — residents flee less far, lured fish barely flee at all
         const fr = a.lured ? fleeR * LURE.fear : this.resident(def) ? fleeR * SPREAD.residentFlee : fleeR;
-        const hiding = !a.aggro && !a.lured && (def.hab === 'coralHover' || def.hab === 'under') && dPlayer < fr * 1.6;
+        const hiding = !agr && !a.lured && (def.hab === 'coralHover' || def.hab === 'under') && dPlayer < fr * 1.6;
         if (hiding) {
           // keep each fish's own offset (scaled, not collapsed) so the school hugs the coral surface spread out
           tx = g.home.x + a.off.x * SPREAD.hideSpread;
@@ -2117,8 +2150,8 @@ export class Creatures {
         const k = charging ? 4 : apr && g.cur === 1 ? 2.5 : a.lured ? 1.8 : def.behavior === 'anemone' || hiding ? 3 : def.hab === 'coralHover' || def.hab === 'under' || def.hab === 'cleaner' ? 1.6 : 0.9;
         const acc = _v.multiplyScalar(k);
         const watchR = Math.max(fr * 2.6, a.lured ? 1.2 : 2.6);
-        a.watch = !a.aggro && def.flee > 0 && !hiding && dPlayer < watchR && dPlayer > def.size * 0.6 && pFast < 0.6 ? (1 - pFast / 0.6) * Math.min(1, (watchR - dPlayer) / (watchR * 0.4)) : 0;
-        if (def.flee > 0 && dPlayer < watchR && !hiding && !(a.aggro && a.mode)) {
+        a.watch = !agr && def.flee > 0 && !hiding && dPlayer < watchR && dPlayer > def.size * 0.6 && pFast < 0.6 ? (1 - pFast / 0.6) * Math.min(1, (watchR - dPlayer) / (watchR * 0.4)) : 0;
+        if (def.flee > 0 && dPlayer < watchR && !hiding && !(agr && a.mode)) {
           // Phase 4: each fish veers to its own fixed side, so the school splits instead of bunching
           const side = (a.ph % 2) < 1 ? 1 : -1;
           if (dPlayer < fr) {
@@ -2133,10 +2166,10 @@ export class Creatures {
             acc.addScaledVector(_v, -SPREAD.linger * (1 - pFast)); // linger rather than rejoin the school's heading
           }
         }
-        a.fl = def.flee > 0 && dPlayer < fr && !hiding && !(a.aggro && a.mode);
+        a.fl = def.flee > 0 && dPlayer < fr && !hiding && !(agr && a.mode);
         a.v.addScaledVector(acc, dt);
         a.v.multiplyScalar(1 - Math.min(0.9, dt * 1.2));
-        let maxV = charging ? def.aggro!.speed : a.aggro && a.mode === 1 ? Math.max(def.speed * 1.6, 1.6) : def.speed * (dPlayer < fr ? 1.6 + 1.2 * radialW : 1.6) + 0.15 + (a.lured ? 0.4 : 0);
+        let maxV = charging ? agr!.speed : agr && a.mode === 1 ? Math.max(def.speed * 1.6, 1.6) : def.speed * (dPlayer < fr ? 1.6 + 1.2 * radialW : 1.6) + 0.15 + (a.lured ? 0.4 : 0);
         if (apr && g.cur === 1) maxV = Math.max(maxV, def.approach!.minSpeed ?? APPROACH.minSpeed); // (107)
         const vl = a.v.length();
         if (vl > maxV) a.v.multiplyScalar(maxV / vl);
@@ -2385,12 +2418,14 @@ export class Creatures {
   bloodIn(p: THREE.Vector3, range: number, chance: number): number {
     let n = 0;
     for (const rt of this.list) {
-      const ag = rt.def.aggro;
+      const carry = !rt.def.aggro && this.carryOn(rt.def); // A-1 (106)：運搬中の攻撃を持つサメも血の匂いに寄る（上限 2 頭）
+      const ag = rt.def.aggro ?? (carry ? rt.def.carryAggro : undefined);
       if (!rt.active || !ag || ag.kind !== 'shark') continue;
       for (const a of rt.agents) {
         if (rt.groups[a.g].absent || a.taken || a.repelT || a.p.distanceTo(p) > range || Math.random() > chance) continue;
-        a.aggro = true;
-        if (!a.mode) { a.mode = 1; a.modeT = 6 + Math.random() * 5; n++; this.events.push({ type: 'warn', def: rt.def, p: a.p.clone() }); }
+        if (carry && !a.mode && this.carryBusy >= CARRY_SHARK.maxAtOnce) continue;
+        if (carry) a.cAggro = true; else a.aggro = true;
+        if (!a.mode) { a.mode = 1; a.modeT = 6 + Math.random() * 5; n++; if (carry) this.carryBusy++; this.events.push({ type: 'warn', def: rt.def, p: a.p.clone(), carry: carry || undefined }); }
       }
     }
     return n;

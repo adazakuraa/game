@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 新機能 A-1 (106) 獲物を運ぶ間はどのサメも襲う（`claude/impl-a1-shark`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §1 のとおり。判断は要確認事項 GB〜GH（設計どおり）と GR-1〜4（実装で足した）。**地形（`heightAt`）・セーブ形式は触っていない**（`talked` に `carryShark` の印だけ）。
+- **直したこと**：`life/species.ts`：`SpeciesDef.carryAggro`・`CARRY_SHARK`（式の定数・除外 id・プランクトン食・上限 2・段の境界 3.5m）・`applyCarryAggro()`（対象 23 種に自動で付ける）、`SHARKISH` をここへ移して export。`life/creatures.ts`：`carrying`／`setCarrying()`（false→true で `cAggro` を 1 回抽選）・`aggroOf()`・`carryOn()`（stage の種は対象外）・`carryBusy`（同時 2 頭）・攻撃の分岐を `aggroOf` で読む・`bloodIn` 対応・`static`／`crevice` の個体も攻撃中は泳ぐ処理へ・イベントに `carry`。`game/fishing.ts`：`repelTier(def, carrying)`。`game/Game.ts`：`carryAggroOn()`（毎フレームと突いた瞬間）・`carryTip()`（初回の吹き出し）・文言（警告・プランクトン食の体当たり）・`repelInfo`／`repelling` を `aggroOf` で読む。
+- **プローブ**：新規 `scripts/probe-106.cjs`（36 項目）。回帰：`probe-phase11`・`probe-phase11-final`・`probe-fix3-f7`（結果は PR の報告）。
+- **次の一手**：B-1（107）・C-1（108）。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 A-1 (106)」。
+
 ## 新機能 M-0 (109) 共通の道具（`claude/impl-m0-tools`、2026-11-29、**実装済み**）
 - **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-0。以後の M-1〜M-8（種群ごとの固有の体）の前提になる撮影・計測・共通部品の整備。判断は要確認事項 GV・GW。**生き物の見た目・地形（`heightAt`）・セーブ形式は変えていない**。
 - **作ったもの**：①`Game.ts` のテストフック `showcaseView(id, az, el, dist, fresh)`（個体を開けた水中の 1 点に固定して向きは +z、カメラを周りに回す。az 0＝右側・90＝正面・180＝左側・−90＝後ろ、el＋で上から。真上・真下は頭が画面の上）と `hudVisible(v)`。既存の `showcase` は変えていない。②`scripts/shot-species.cjs`（横・上・前・斜め下の 4 方向、HUD なし。`id[:place]`、`--tag`・`--out`・`--views`・`--dist`）。③`scripts/probe-shapes.cjs`（L0／L1 三角形・生成時間・撮影の frac／fit を表と JSON に。専用の体だけ L0 上限＝0.4m 未満 1500／1.5m 未満 2500／以上 4500・L1 ≤ 400 かつ ≤ L0/2 を判定）。④共通部 `scripts/lib-shapes.cjs`（起動・種の出る場所の探索）。⑤`src/life/bodykit.ts`（`mammals.ts` の `tube`・`limb`・`capK`・`surfX`・`angles`・`sstep`・`pchip`・`clamp01`・`setUV`・`finishParts`・`eyeCap`・`MAM_PATCH` の再輸出のみ）。⑥予算の基準値 `docs/screenshots/m0-baseline.json`（`probe-phase8-baseline`：サンゴ礁 97 呼び出し・300k 三角形（生き物 10.5k）、岩場 64・89k、沖 11・7k ほか全 8 地点）。
