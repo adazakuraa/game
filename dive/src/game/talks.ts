@@ -59,6 +59,7 @@ export function praiseLines(k: number, yen: string, mapName?: string): TalkLine[
   const praise = ch.praise ?? ENDING;
   return [
     ...say('editor', unquote(praise)),
+    ...(ch.afterPraise ? say('editor', unquote(ch.afterPraise)) : []),
     // F6 への接続点：海図の受け渡し（文面は F6 で整える）
     ...(mapName ? say('editor', `海図「${mapName}」を渡しておくよ。ボートの潜る場所に出ているはずだ。`) : []),
     ...claimLines(k, yen),
@@ -130,7 +131,7 @@ export function boardLines(): TalkLine[] {
 /** album：初めて特別な光景を撮った後 */
 export function albumLines(): TalkLine[] {
   return [
-    { who: 'editor', text: '特別な光景を撮ったね！ 実績を見てみよう。', target: '#open-album', wait: 'click' },
+    { who: 'editor', text: 'マッコウクジラの写真は実績に残っているよ。見てみよう。', target: '#open-album', wait: 'click' },
     { who: 'editor', text: `出会った光景と写真スポットがここに残る。${ALBUM_NOTE_TEXT}` },
   ];
 }

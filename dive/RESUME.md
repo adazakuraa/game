@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 F4-4（`claude/fix4-f4`、2026-11-29、**実装済み**）
+- **何か**：(78)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-4、判断は要確認事項 EX。**地形・セーブ形式は触っていない**。
+- **直したこと**：`Game.ts` の `beginDive`：運の光景の抽選は `save.scenes.whalesleep` があるときだけ（章の光景は従来どおり。写真スポット・宝箱の手記は対象外。旧セーブで撮った光景は消さない）。`story.ts` に `Chapter.afterPraise`（第 5 章のみ）、`talks.ts` の `praiseLines` が褒め言葉の後・「受け取る」の前に足す。`albumLines` の 1 段目を「マッコウクジラの写真は実績に残っているよ。見てみよう。」に。テストフック `divePoint(id)` を追加。
+- **プローブ**：新規 `scripts/probe-fix4-f4.cjs`（8 項目：whalesleep なし／旧セーブで 5 エリア×6 回 `Math.random=0` でも光景 0・あり／章の光景・第 5 章の一言・album・第 6 章 spawning）。回帰：`probe-fix2-f8`・`probe-fix3-f3` は FAIL なし。`probe-fix2-f6` の依頼の置き場所 2 項目（n=0）は、変更前の `main` でも同じく FAIL（今回の変更とは無関係の既存の問題）。
+- **次の一手**：F4-5（海図ゲート）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-4」。F4-1 が並行で進んでいる場合は、RESUME・トラッカー・確認リストの競合を取り込んでからマージ。
+
 ## 修正バッチ3 F3-9（`claude/fix3-f9`、2026-11-29、**実装済み**）
 - **何か**：(64)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-9、判断は要確認事項 EE・EE-1〜6。**地形は触っていない**。セーブは足すだけ（`fuguGrade?: 'top'|'good'|'ok'`・`fuguBook?: true`、どちらも省略可）。
 - **直したこと**：`fishing.ts` の `FUGU_EXAM` に `quizMiss:1, practicalSec:24, gradeTop:12, gradeGood:6`、`fuguGradeOf`・`betterGrade`・`fuguOrder`・`FUGU_GRADE_NAME`。`kitchenGames.ts`：`runFuguBook`（教本 2 ページ）、`runFuguExam`（源さんの案内→学科 3 問・1 ミス可→実技：フグの絵の部位を左＝皿／右＝毒の缶へはじく・24 秒・1 ミスか時間切れで不合格→残り秒で腕前）。`kitchen.ts`：行のボタン（教本を読む／受験する／腕前を上げる）、`askExam`（未読の初回は女将さんが確認）、初合格の日にふぐの注文を足す、免許証のカード。`core/audio.ts` の `knife`。`styles.css` に `.mg-say`・`.fg-*`。テストフック `fuguGrade(left)`。
