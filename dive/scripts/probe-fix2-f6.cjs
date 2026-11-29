@@ -36,7 +36,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     g.tut.step = -1;
     let toasts = 0;
     const origToast = g.toast.bind(g);
-    g.toast = (t, ...r) => { if (String(t).includes('海図がないと進めない')) toasts++; return origToast(t, ...r); };
+    g.toast = (t, ...r) => { if (String(t).includes('海流が強くて、この先へは行けない')) toasts++; return origToast(t, ...r); };
     const out = {};
     const swim = (area, from, to, known) => {
       g.save.discovered = ['lagoon', 'dropoff', ...(known ? [area] : [])];
@@ -71,7 +71,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     check(`ゲート ${name}：海図ありでは 3 方向とも入れる`, gate[area].open.every((r) => r.inZone > 0), JSON.stringify(gate[area].open.map((r) => r.inZone)));
   }
   const closedAll = ['cold', 'bluehole', 'cave'].flatMap((a) => gate[a].closed);
-  check('ゲート：壁に触れたらトースト「この先は流れが複雑で、海図がないと進めない」（150 秒で 4 秒に 1 回まで＝最大 38 回）', closedAll.every((r) => r.toasts >= 1 && r.toasts <= 38), JSON.stringify(closedAll.map((r) => r.toasts)));
+  check('ゲート：壁に触れたらトースト「海流が強くて、この先へは行けない」（150 秒で 4 秒に 1 回まで＝最大 38 回）', closedAll.every((r) => r.toasts >= 1 && r.toasts <= 38), JSON.stringify(closedAll.map((r) => r.toasts)));
   check('ゲート：海図ありではトーストが出ない', ['cold', 'bluehole', 'cave'].flatMap((a) => gate[a].open).every((r) => r.toasts === 0), '');
 
   // ---- 遺跡と洞窟の境で遺跡側は止まらない
