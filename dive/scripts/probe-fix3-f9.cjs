@@ -69,9 +69,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('A2 初めて受験を押すと、女将さんが教本のことを聞く（受験料はまだ引かれない）', /教本は読んだかい/.test(await mgText(p)) && (await sv(p)).money === 20000);
   await click(p, '#ex-read');
   check('A3 「読む」で教本（学科）が開き、fuguBook が立つ', /ふぐの教本/.test(await mgText(p)) && /テトロドトキシン/.test(await mgText(p)) && !/試験の流れ|1つでも間違えたら/.test(await mgText(p)) && (await sv(p)).fuguBook === true);
+  check('A3b 教本に「学科で出る問題と答え」の文言と腕前の説明がない（(111)）', !/学科で出る問題と答え/.test(await mgText(p)) && !/注文報酬が上がる/.test(await mgText(p)), (await mgText(p)).slice(0, 120));
+  check('A3c 教本（学科）は設問と答えの列挙でなく文章で、知識が欠けていない（(121)）', !/答え：/.test(await mgText(p)) && /テトロドトキシン/.test(await mgText(p)) && /加熱しても消えません/.test(await mgText(p)) && /コクテンフグ/.test(await mgText(p)) && /鍵のかかる容器/.test(await mgText(p)), (await mgText(p)).slice(0, 120));
   await click(p, '#bk-n');
-  const bookP2 = await p.evaluate(() => ({ marks: document.querySelectorAll('#mg-box .fg-fish text').length, items: document.querySelectorAll('#mg-box .fg-list.parts li').length }));
-  check('A4 教本 2 ページ目：フグの絵に 8 部位の印と ○× の一覧', bookP2.marks === 8 && bookP2.items === 8 && !(await mgText(p)).match(/皿|缶/), JSON.stringify(bookP2));
+  const bookP2 = await p.evaluate(() => ({ marks: document.querySelectorAll('#mg-box .fg-fish text').length, items: document.querySelectorAll('#mg-box .fg-list li').length }));
+  const bookP2Text = await mgText(p);
+  check('A4 教本 2 ページ目：フグの絵に 8 部位の印、部位の毒の有無が文章で読める（(121)）', bookP2.marks === 8 && bookP2.items === 0 && ['身（筋肉）', '皮', '白子（精巣）', 'ひれ', '肝臓（キモ）', '卵巣（真子）', '腸', '目（眼球）'].every((n) => bookP2Text.includes(n)) && /猛毒/.test(bookP2Text) && !bookP2Text.match(/皿|缶/), JSON.stringify(bookP2));
   await p.screenshot({ path: path.join(SHOT, 'fix3-f9-book.png') });
   await click(p, '#bk-x');
   check('A5 教本を閉じて店に戻る（お金は減っていない）', await p.evaluate(() => document.getElementById('mg').classList.contains('hidden')) && (await sv(p)).money === 20000);
@@ -87,10 +90,14 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await answer(p, true);
   await answer(p, true);
   check('B2 1 問ミスのまま学科を終えると実技へ', /実技だ/.test(await mgText(p)));
+  check('B2b 実技の説明は「はじけ」までで、それ以降の説明文がない（(118)）', /はじけ/.test(await mgText(p)) && !/間違えた部位は0点/.test(await mgText(p)) && !/早く終えるほど加点/.test(await mgText(p)) && !/正しく仕分けるたびに/.test(await mgText(p)), (await mgText(p)).slice(0, 140));
   await click(p, '#ex-go');
   const prac = await p.evaluate(() => { const r = (id) => document.getElementById(id)?.getBoundingClientRect(); const f = r('fg-svg'), l = r('fg-l'), rr = r('fg-r'); return { vh: innerHeight, vw: innerWidth, f, l, rr }; });
   const inside = (b) => b && b.left >= 0 && b.right <= prac.vw && b.top >= 0 && b.bottom <= prac.vh;
   check('B3 実技：フグの絵と左右の受け皿が 390×844 に収まる', inside(prac.f) && inside(prac.l) && inside(prac.rr), JSON.stringify([prac.f && prac.f.bottom, prac.l && prac.l.bottom]));
+  await p.evaluate(() => document.getElementById('fg-l')?.click());
+  await p.waitForTimeout(200);
+  check('B3b 弾いても部位の文字が飛ぶ演出（fg-chip）がない（(119)）', await p.evaluate(() => !document.getElementById('fg-chip')));
   await p.screenshot({ path: path.join(SHOT, 'fix3-f9-practical.png') });
   await p.close();
 
@@ -113,7 +120,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await click(p, '#k-exam'); await click(p, '#ex-go'); await click(p, '#ex-start');
   await answer(p, true); await answer(p, true); await answer(p, true); await click(p, '#ex-go');
   await p.waitForTimeout(25000);
-  check('C2 実技で 24 秒たつと時間切れ（学科30点のみ→不合格）', /時間切れ/.test(await mgText(p)) && /不合格/.test(await mgText(p)) && !(await sv(p)).owned.includes('fugulicense'), (await mgText(p)).slice(0, 80));
+  check('C2 実技で 24 秒たつと時間切れで不合格（結果画面は点数と結果だけ・理由の文言なし（(120)））', /不合格/.test(await mgText(p)) && /合計 \d+点／合格ライン 70点/.test(await mgText(p)) && !/時間切れ/.test(await mgText(p)) && !(await sv(p)).owned.includes('fugulicense'), (await mgText(p)).slice(0, 80));
   await p.close();
 
   // 腕前は残り秒で決まる：速い＝特上
@@ -125,8 +132,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const t = await mgText(p);
   let s = await sv(p);
   check('C3 速く全部正しく仕分けると合格・特上（内訳つき）', /合格！/.test(t) && /学科 30点/.test(t) && /合計 \d+点／合格ライン 70点/.test(t) && s.owned.includes('fugulicense') && s.fuguGrade === 'top' && /腕前\s*特上/.test(t), t.slice(0, 120));
+  check('C3b 結果画面は点数と結果だけ：感想・注文の知らせ・残り秒・腕前の説明がない（(120)）', !/さばいて出せるようになった/.test(t) && !/注文報酬が上がる/.test(t) && !/ふぐ料理の注文が届いた/.test(t) && !/（残り/.test(t), t.slice(0, 200));
   check('C4 免許のカード（名前・腕前・日付）が出る', await p.evaluate(() => !!document.querySelector('#mg-box .fg-card .fg-card-g') && /日目/.test(document.querySelector('#mg-box .fg-card-d').textContent)));
-  check('C5 合格の日にふぐ料理の注文が 1 件届く（在庫に関係なく）', s.orders.filter((o) => o.dish === 'fugu').length === 1 && /ふぐ料理の注文が届いた/.test(t), `orders ${before} → ${s.orders.length}`);
+  check('C5 合格の日にふぐ料理の注文が 1 件届く（在庫に関係なく。知らせの文言は結果画面に出ない（(120)））', s.orders.filter((o) => o.dish === 'fugu').length === 1, `orders ${before} → ${s.orders.length}`);
   await p.screenshot({ path: path.join(SHOT, 'fix3-f9-pass.png') });
   await click(p, '#mg-ok');
   const row2 = await p.evaluate(() => document.getElementById('k-work').textContent);

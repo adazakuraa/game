@@ -48,8 +48,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const G = (page, fn, arg) => page.evaluate(fn, arg);
   const P = await boot({ width: 390, height: 844 });
   await toDive(P);
-  // ===== (69)
-  await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.save.talked = (g.save.talked || []).filter((k) => k !== 'item:urchin'); g.talk.hideMini(); g.itemTip('urchin'); });
+  // ===== (69)（(114)：小型吹き出しそのものは talk の機能として残るので、showMiniSeq で直接出して確かめる。道具の説明 itemTip は廃止）
+  await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.talk.hideMini(); g.talk.showMiniSeq([{ who: 'gen', text: 'テストの吹き出し 1 段目。' }, { who: 'gen', text: 'テストの吹き出し 2 段目。' }]); });
   await P.waitForTimeout(300);
   let r = await P.evaluate(() => { const b = document.querySelector('.tk-mini-skip').getBoundingClientRect(); const m = document.getElementById('talk-mini').getBoundingClientRect(); return { w: b.width, h: b.height, open: !document.getElementById('talk-mini').classList.contains('hidden'), right: m.right - b.right, top: b.top - m.top }; });
   check('B1 小型吹き出しに 44px 以上のスキップが出る', r.open && r.w >= 44 && r.h >= 44, JSON.stringify(r));
@@ -62,26 +62,24 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: 110, y: 660, id: 1 }] });
   await P.waitForTimeout(300);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  r = await P.evaluate(() => ({ open: !document.getElementById('talk-mini').classList.contains('hidden'), talked: window.__THREE_GAME_TEST_HOOKS__.game.save.talked.includes('item:urchin') }));
+  r = await P.evaluate(() => ({ open: !document.getElementById('talk-mini').classList.contains('hidden') }));
   check('B2 スティック操作中でもスキップが押せて、全部の段が閉じる', !r.open, JSON.stringify(r));
-  check('B3 スキップしても talked に記録される（もう出ない）', r.talked);
-  await P.waitForTimeout(5200);
-  r = await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.itemTip('urchin'); return !document.getElementById('talk-mini').classList.contains('hidden'); });
-  check('B4 同じ説明は再び出ない', !r);
-  await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.talk.hideMini(); g.save.talked = g.save.talked.filter((k) => k !== 'item:urchin'); g.itemTip('urchin'); });
+  // (114)：道具の説明の経路（itemTip）は残っていない
+  r = await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { itemTip: typeof g.itemTip, itemTips: typeof g.itemTips, rescueTip: typeof g.rescueTip }; });
+  check('B3 (114) itemTip／itemTips／rescueTip は廃止されている', r.itemTip === 'undefined' && r.itemTips === 'undefined' && r.rescueTip === 'undefined', JSON.stringify(r));
+  await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.talk.hideMini(); g.talk.showMiniSeq([{ who: 'gen', text: 'テストの吹き出し 1 段目。' }, { who: 'gen', text: 'テストの吹き出し 2 段目。' }]); });
   const t0 = Date.now();
   await P.waitForFunction(() => document.querySelector('#talk-mini .tk-text').textContent !== '' && true);
   const first = await P.evaluate(() => document.querySelector('#talk-mini .tk-text').textContent);
-  await P.waitForFunction((f) => document.querySelector('#talk-mini .tk-text').textContent !== f, first, { timeout: 8000 });
+  await P.waitForFunction((f) => document.querySelector('#talk-mini .tk-text').textContent !== f, first, { timeout: 30000 });
   const dt1 = Date.now() - t0;
   check('B5 1 段目は約 4.5 秒（6 秒ではない）', dt1 > 4000 && dt1 < 5900, `${dt1}ms`);
   await P.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.game.talk.hideMini());
-  // help
-  r = await P.evaluate(() => { const h = document.getElementById('help'); h.classList.remove('hidden'); const b = h.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, ph: innerHeight, pe: getComputedStyle(h).pointerEvents, x: document.getElementById('help-x').getBoundingClientRect().width }; });
-  check('B6 #help は画面の上 1/3 にあり、タップを受ける', r.top < r.ph / 3 && r.bottom < r.ph * 0.5 && r.pe === 'auto' && r.x >= 44, JSON.stringify(r));
-  await P.click('#help');
-  r = await P.evaluate(() => document.getElementById('help').classList.contains('hidden'));
-  check('B7 #help はタップで消える', r);
+  // help（(114)：操作説明の一覧 #help は廃止）
+  r = await P.evaluate(() => document.getElementById('help') === null && document.getElementById('help-x') === null);
+  check('B6 (114) #help の要素自体がない（操作説明の一覧は出ない）', r);
+  r = await P.evaluate(() => document.getElementById('toast').textContent);
+  check('B7 (114) 潜水開始時に出るのは場所・天気の案内だけ（操作の説明ではない）', /エントリー|降下中/.test(r) && !/ドラッグ/.test(r), r);
   await P.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.game.toast('テスト', '', 5));
   await P.waitForTimeout(400);
   await P.click('#toast');
