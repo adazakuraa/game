@@ -68,7 +68,6 @@ export function praiseLines(k: number, yen: string, mapName?: string): TalkLine[
 
 /** チュートリアル直後の夜（初回のダイブの後） */
 export const NIGHT_REST: TalkLine[] = [
-  { who: 'editor', text: '今日の写真、全部買い取ったよ。お疲れさま。' },
   { who: 'editor', text: 'もう日が暮れた。夜の海はライトがないと潜れない。今日は宿で休もう。' },
   { who: 'editor', text: '下の「しおさい亭」を押して、宿へ帰ろう。', target: '#open-kitchen', wait: 'click' },
   { who: 'okami', text: 'おかえり。今日はもう休んでおいき。', target: '#k-sleep', wait: 'click' },
@@ -99,14 +98,14 @@ export const NO_LIGHT: TalkLine[] = [
 // ---------------------------------------------------------------- 修正バッチ2 F5：機能解放・新アイテムの操作チュートリアル
 // 操作させる段（wait: 'click'）は、指した所を押すと次へ。pre の名前は Game.playTalk の hooks。
 
-/** shopOpen：ロングフィンが入荷してダイブショップが開いたとき（F3-3 (63)）。afford=false なら「お金が貯まったら来よう」で終わる */
+/** shopOpen：ロングフィンが入荷してダイブショップが開いたとき（F3-3 (63)）。F4-1 (84)：afford=false でも 3 段で終わる（「お金が貯まったら来よう」は足さない） */
 export function shopOpenLines(afford: boolean, price: string): TalkLine[] {
   const head: TalkLine[] = [
     { who: 'editor', text: 'ダイブショップが開いたぞ。ここで潜るための道具が買える。', target: '#open-shop', wait: 'click' },
     { who: 'editor', text: '図鑑を埋めると新しい道具が入荷して、写真の稼ぎで買えるんだ。', target: '[data-buy="fins"]' },
     { who: 'editor', text: 'それと、ここでエアタンクを強化できる。強化すると長く潜っていられるよ。', target: '#tk-money' },
   ];
-  if (!afford) return [...head, { who: 'editor', text: 'お金が貯まったら来よう。' }];
+  if (!afford) return head;
   return [...head, { who: 'editor', text: `ロングフィン（${price}）を買ってみよう。`, target: '[data-buy="fins"]', wait: 'click' }];
 }
 
@@ -158,17 +157,13 @@ export function deepChartLines(): TalkLine[] {
   ];
 }
 
-/** bait：餌が買えるようになったとき。潜水中の説明は item:bait */
+/** bait：餌が買えるようになったとき。F4-1 (85)：説明は買う画面で「餌の種類に応じた魚が寄ってくるよ。」の 1 段だけ（買えないときも同じ）。潜水中の説明（item:bait）は出さない */
 export function baitLines(afford: boolean): TalkLine[] {
-  const head: TalkLine[] = [
+  void afford; // 買えるかどうかで台本は変えない（F4-1 (85)）
+  return [
     { who: 'okami', text: 'しおさい亭の棚に、魚を呼ぶ餌を置いたよ。見ていくかい？', target: '#open-kitchen', wait: 'click' },
     { who: 'okami', text: '「買い物」を開いてごらん。', target: '[data-ktab="shop"]', wait: 'click' },
-  ];
-  if (!afford) return [...head, { who: 'okami', text: '餌は 1 回分 ¥300 から。お金が貯まったら買おう。', target: '#k-bait' }];
-  return [
-    ...head,
-    { who: 'okami', text: '好きな餌をひとつ買ってみな。', target: '#k-bait [data-bait]:not([disabled])', wait: 'click' },
-    { who: 'okami', text: '使い方は、次に潜ったときに教えるよ。' },
+    { who: 'okami', text: '餌の種類に応じた魚が寄ってくるよ。', target: '#k-bait' },
   ];
 }
 
@@ -193,7 +188,7 @@ export const ITEM_TIPS: Record<string, MiniLine[]> = {
   compass: [{ who: 'editor', text: 'コンパスは自動で効く。ボートが遠いときは、ミニマップの縁に方向の矢印が出る。' }],
   oldreg: [{ who: 'editor', text: 'この古いレギュレーターは自動で効く。エアの減りが少なくなる。' }],
   goldfins: [{ who: 'editor', text: '黄金のフィンは自動で効く。泳ぐ速さが上がる。' }],
-  bait: [{ who: 'okami', text: '餌のボタンでまく。好きな餌に魚が寄ってくる。', target: '#btn-bait' }],
+  // F4-1 (85)：餌の潜水中の説明（item:bait）は廃止。説明は買う画面（baitLines）で済ませる
   // F7 (36)：初めてのウニ漁。持ち替えボタンを指す（item の一種。潜水開始時ではなく、ウニ漁が始まったときに出す）
   urchin: [
     { who: 'gen', text: '持ち替えボタンで銛に替えよう。手銛がなくても、ウニ漁の間は漁協のヤスを貸すよ。', target: '#btn-tool' },
@@ -201,4 +196,4 @@ export const ITEM_TIPS: Record<string, MiniLine[]> = {
   ],
 };
 /** 潜水開始時に見る順番 */
-export const ITEM_ORDER = ['bait', 'spear', 'torch', 'light', 'scooter', 'sonar', 'macro', 'wide', 'float', 'speargun', 'shield'] as const;
+export const ITEM_ORDER = ['spear', 'torch', 'light', 'scooter', 'sonar', 'macro', 'wide', 'float', 'speargun', 'shield'] as const;
