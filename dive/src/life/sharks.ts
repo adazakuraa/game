@@ -16,8 +16,8 @@ import { angles, capK, limb, sstep, surfX, tube, type Part, type Prof, type Pts,
  * （付け根 → 先で上から下へ。paintSharkExtras がひれの色から先の色へグラデーションを塗る）。
  */
 
-export type SharkHead = 'cone' | 'whale' | 'basking' | 'hammer' | 'broad' | 'blunt' | 'flat' | 'goblin';
-export type SharkTail = 'hetero' | 'crescent' | 'long' | 'low';
+export type SharkHead = 'cone' | 'whale' | 'basking' | 'hammer' | 'broad' | 'blunt' | 'flat' | 'goblin' | 'chimaera';
+export type SharkTail = 'hetero' | 'crescent' | 'long' | 'low' | 'whip';
 export type SharkPattern = 'whale' | 'tiger' | 'tips';
 export type SharkSpec = {
   head: SharkHead;
@@ -26,7 +26,7 @@ export type SharkSpec = {
   gillLen?: number;
   tail?: SharkTail;
   /** 胸びれ：sickle＝鎌形（既定）、paddle＝丸いパドル */
-  pect?: 'sickle' | 'paddle';
+  pect?: 'sickle' | 'paddle' | 'wing';
   /** 模様。tips＝ひれの先を tip の色で縁取る */
   pat?: SharkPattern;
   tip?: string;
@@ -40,6 +40,16 @@ export type SharkSpec = {
   dorsal?: { a: number; b: number; h: number; sweep?: number }[];
   /** 目を画像に描き足す（シュモクザメ：頭翼の先の目） */
   drawEye?: boolean;
+  /** 腹側の厚み（背側に対する比。既定 0.96、flat は 0.9）。腹が平らな種を小さくする */
+  belly?: number;
+  /** 体側の稜の本数（ジンベエザメ 3）。管の断面に小さな山を体の長さの中ほどに通す（L1 では省く） */
+  ridges?: number;
+  /** 第 1 背びれの先を丸める（ヨゴレ）。省くと後ろに反った三角 */
+  dorsalRound?: boolean;
+  /** ひれの後縁の帯（tip の色。ひれの大きさに対する幅の比。ツマジロ）。胸びれ・背びれ・尾びれに効く */
+  rearBand?: number;
+  /** 第 1 背びれの先の色（tip）の下に入れる帯（ツマグロの白）。k＝帯の高さ（ひれの高さに対する比） */
+  tipBand?: { color: string; k: number };
 };
 
 export type SharkLayout = {
@@ -49,10 +59,12 @@ export type SharkLayout = {
   /** 鰓孔の位置 t */
   gills: number[];
   /** 背びれ・しりびれの付け根と高さ（先の色を塗る位置） */
-  dorsals: { a: number; b: number; h: number; y: number }[];
+  dorsals: { a: number; b: number; h: number; y: number; sweep: number; pk: number; round: boolean }[];
   /** 尾びれ：後端の z と上葉・下葉の先 */
-  tail: { tl: number; upper: [number, number]; lower: [number, number] };
+  tail: { tl: number; upper: [number, number]; lower: [number, number]; edge?: Pts };
   mouthT: number;
+  /** 胸びれの後縁：横の距離 s（0 付け根 … 1 先）ごとの後ろ端の z（rearBand の塗りに使う） */
+  rear?: { s: number; z: number }[];
 };
 
 // --------------------------------------------------------------------------- 種ごとの指定
@@ -60,13 +72,15 @@ export type SharkLayout = {
 const W = '#f2f0e6';
 /** id → 体の指定。ここに無い種は今までの魚の体のまま（写真テクスチャの種もここには入れない） */
 export const SHARK_SPEC: Record<string, SharkSpec> = {
-  whaleshark: { head: 'whale', gills: 5, gillLen: 1.6, tail: 'crescent', pect: 'paddle', pat: 'whale' },
+  whaleshark: { head: 'whale', gills: 5, gillLen: 1.6, tail: 'crescent', pect: 'paddle', pat: 'whale', ridges: 3, belly: 0.7 },
   ubazame: { head: 'basking', gills: 5, gillLen: 2.5, tail: 'crescent', pect: 'paddle', dorsal: [{ a: 0.5, b: 0.64, h: 0.17, sweep: 0.5 }, { a: 0.2, b: 0.26, h: 0.045 }] },
   hammerhead: { head: 'hammer', span: 0.27, drawEye: true, pect: 'sickle', pat: 'tips', tip: '#1c1e20', tipK: 0.45, tipOnly: 'pect' },
   itachizame: { head: 'broad', pat: 'tiger', pect: 'paddle' },
-  yogore: { head: 'blunt', pect: 'paddle', pat: 'tips', tip: W, tipK: 0.5 },
-  silvertip: { head: 'cone', pat: 'tips', tip: W },
-  tsumaguro: { head: 'cone', pat: 'tips', tip: '#1a1c1e' },
+  yogore: { head: 'blunt', pect: 'paddle', pat: 'tips', tip: W, tipK: 0.5, dorsalRound: true },
+  silvertip: { head: 'cone', pat: 'tips', tip: W, rearBand: 0.014 },
+  tsumaguro: { head: 'cone', pat: 'tips', tip: '#1a1c1e', tipBand: { color: W, k: 0.28 } },
+  // ギンザメ（軟骨魚。buildShark で作る）：うさぎのような丸い頭・翼のような胸びれ・鰓孔 1 つ・鞭のように伸びる尾
+  ginzame: { head: 'chimaera', belly: 0.75, gills: 1, gillLen: 0.8, tail: 'whip', pect: 'wing' },
   oomejirozame: { head: 'broad' },
   megalodon: { head: 'broad', gillLen: 1.3 },
   yoshikiri: { head: 'cone', pect: 'sickle' },
@@ -111,6 +125,9 @@ function headMod(spec: SharkSpec, shape: FishShape, t: number): { vh: number; hw
       return { vh: 1 - 0.3 * k(0.78, 0.97, t), hw: 1 + 0.28 * k(0.65, 0.95, t), cy: 0 };
     case 'goblin':
       return { vh: 1 - 0.1 * k(0.8, 0.95, t), hw: 1 - 0.55 * k(0.8, 0.93, t), cy: 0 };
+    case 'chimaera':
+      // うさぎのような丸い頭：額が張り、吻は短く丸い
+      return { vh: 1 + 0.1 * k(0.7, 0.88, t) * (1 - k(0.9, 1, t)), hw: 1 - 0.12 * k(0.88, 1, t), cy: 0.004 * k(0.8, 0.95, t) };
     default:
       return { vh: 1, hw: 1, cy: 0 };
   }
@@ -169,7 +186,7 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   const hm = (t: number) => headMod(spec, shape, t);
   const P: Prof = {
     top: (t) => (H / 2) * env0(t) * topK(t) * hm(t).vh,
-    bot: (t) => (H / 2) * env0(t) * hm(t).vh * (spec.head === 'flat' ? 0.9 : 0.96),
+    bot: (t) => (H / 2) * env0(t) * hm(t).vh * (spec.belly ?? (spec.head === 'flat' ? 0.9 : 0.96)),
     w: (t) => (Wd / 2) * wEnv(t) * hm(t).hw,
     cy: (t) => hm(t).cy,
     t0: 0, t1: 1, cap0: 0.03, cap1: spec.head === 'whale' ? 0.012 : spec.head === 'goblin' ? 0.03 : 0.02,
@@ -193,6 +210,11 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
       const lat = smooth(Math.PI / 2 - gLen - 0.25, Math.PI / 2 - gLen + 0.1, af) * (1 - smooth(Math.PI / 2 + gLen - 0.1, Math.PI / 2 + gLen + 0.25, af));
       if (lat > 0 && t > gT0 - 0.012 && t < gT0 + gsp * ng) for (const g of gills) r -= 0.07 * lat * Math.exp(-(((t - g) / 0.0055) ** 2));
     }
+    if (spec.ridges && !detail) {
+      // 体側の稜（ジンベエザメ）：断面の角度の標本（2π/22 刻み）に合わせた位置に小さな山を通す。胴の長さの中ほどだけ
+      const env = smooth(0.14, 0.3, t) * (1 - smooth(0.8, 0.92, t));
+      if (env > 0) for (let i = 0; i < spec.ridges; i++) r *= 1 + 0.05 * env * Math.exp(-(((af - (1.714 + (i - (spec.ridges - 1) / 2) * 0.571)) / 0.2) ** 2));
+    }
     if (keel && t < 0.2) r *= 1 + keel * Math.exp(-((Math.cos(af) / 0.28) ** 2)) * (1 - smooth(0.04, 0.2, t)) * 0.6;
     return r;
   };
@@ -203,7 +225,7 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     let t = 0;
     const g0 = gT0 - 0.02, g1 = gT0 + gsp * ng + 0.01;
     while (t < 1) {
-      const d = t > g0 && t < g1 ? 0.0075 : t > 0.9 ? 0.016 : 0.026;
+      const d = t > g0 && t < g1 ? 0.0075 : t > 0.9 ? (spec.head === 'whale' ? 0.02 : 0.016) : 0.026;
       t = Math.min(1, t + d);
       ts.push(t);
     }
@@ -221,6 +243,13 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   let upper: [number, number], lower: [number, number];
   let edge: Pts;
   switch (style) {
+    case 'whip': {
+      // 鞭（ギンザメ）：尾びれはなく、尾柄から先が細い管になって伸びる（下で管を足す）。画像の塗りの先の位置だけ決めておく
+      upper = [z0 - tl, 0.004];
+      lower = [z0 - tl, -0.004];
+      edge = [T, [z0 - tl, 0]];
+      break;
+    }
     case 'crescent': {
       // 半月形：上葉がわずかに長い。ジンベエ・ウバザメ・アオザメ
       upper = [z0 - tl, th * 0.52];
@@ -254,7 +283,18 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
       edge = [T, ...bez(T, [z0 - tl * 0.5, th * 0.5], upper), ...bez(upper, [z0 - tl * 0.88, th * 0.6], nt, 2), ...bez(nt, [z0 - tl * 0.7, th * 0.2], V), ...bez(V, [z0 - tl * 0.5, -th * 0.12], lower, 3), ...bez(lower, [z0 - tl * 0.16, -th * 0.26], Bm, 3)];
     }
   }
-  {
+  if (style === 'whip') {
+    const rr = Math.max(0.004, Math.min(P.top(0.05), P.bot(0.05)) * capK(P, 0.05) * 0.9);
+    const wr = rr * (Wd / H);
+    const WP: Prof = {
+      top: (t) => rr * (0.1 + 0.9 * (t + tl) / (tl + 0.05)), bot: (t) => rr * (0.1 + 0.9 * (t + tl) / (tl + 0.05)),
+      w: (t) => wr * (0.1 + 0.9 * (t + tl) / (tl + 0.05)), cy: () => 0, t0: -tl, t1: 0.05, cap0: 0.02, cap1: 0, box: 2,
+    };
+    const whip = tube(WP, { S: detail ? 5 : 12, ang: angles(detail ? 6 : 8) });
+    // 画像の体の側面の 1 点の色（体の外の画像は使われないため）
+    whip.userData.solid = true;
+    parts.push(whip);
+  } else {
     const cols = detail ? 5 : 9;
     const e = resample(edge, cols);
     const root = e.map((_, k) => [rz, pT - (pT + pB) * (k / cols)] as [number, number]);
@@ -266,33 +306,36 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   // ---- 背びれ（第 1・第 2）としりびれ：後ろに反った三角。先が後ろへ流れる
   const dorsalList = spec.dorsal ?? shape.dorsal ?? [];
   const finInfo: SharkLayout['dorsals'] = [];
-  const sharkFin = (a: number, b: number, h: number, sweep: number, top: boolean, pk: number) => {
-    const n = detail ? 3 : 7;
+  const sharkFin = (a: number, b: number, h: number, sweep: number, top: boolean, pk: number, round = false) => {
+    const n = detail ? 3 : round ? 9 : 7;
     const root: Pts = [], edgeP: Pts = [];
     for (let k = 0; k <= n; k++) {
       const u = k / n;
       const t = a + (b - a) * u;
       const y0 = (top ? P.top(t) : -P.bot(t)) * capK(P, t) * 0.93;
-      const hh = h * (u <= pk ? Math.pow(u / pk, 0.85) : Math.pow((1 - u) / (1 - pk), 1.7));
+      const hh = round ? h * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.5) : h * (u <= pk ? Math.pow(u / pk, 0.85) : Math.pow((1 - u) / (1 - pk), 1.7));
       root.push([t - 0.5, y0]);
       edgeP.push([t - 0.5 - sweep * hh, y0 + (top ? hh : -hh)]);
     }
     parts.push(finGrid({ root, edge: edgeP, rows: detail ? 1 : 3, map: (p, q) => [0, q, p], half: () => Math.max(0.003, h * 0.06) }));
     fins.push({ root, edge: edgeP });
-    finInfo.push({ a, b, h, y: (top ? P.top((a + b) / 2) : -P.bot((a + b) / 2)) * capK(P, (a + b) / 2) });
+    finInfo.push({ a, b, h, y: (top ? P.top((a + b) / 2) : -P.bot((a + b) / 2)) * capK(P, (a + b) / 2), sweep, pk, round });
   };
-  dorsalList.forEach((d, i) => { if (!detail || i === 0) sharkFin(d.a, d.b, d.h, d.sweep ?? 0.6, true, i === 0 ? 0.3 : 0.4); });
+  dorsalList.forEach((d, i) => { if (!detail || i === 0) sharkFin(d.a, d.b, d.h, d.sweep ?? 0.6, true, i === 0 ? 0.3 : 0.4, !!spec.dorsalRound && i === 0); });
   if (!detail) for (const d of shape.anal ?? []) sharkFin(d.a, d.b, d.h, 0.35, false, 0.4);
 
   // ---- 胸びれ：体の下側から水平に張り出す。鎌形（先がとがり後縁がえぐれる）かパドル
   const strips: Part[] = [];
+  let rearPect: { s: number; z: number }[] | undefined;
   const pk = pect0;
   const sizeK = pk.len / 0.2;
   {
     const L = pk.len, wd = pk.wid;
     const sick: Pts = [[0, 0], ...bez([0, 0], [L * 0.5, wd * 0.05], [L, -wd * 0.55], 4), ...bez([L, -wd * 0.55], [L * 0.5, -wd * 0.62], [0.012, -wd * 1.0], 5)];
     const padl: Pts = [[0, 0], ...bez([0, 0], [L * 0.55, wd * 0.08], [L * 0.96, -wd * 0.4], 4), ...bez([L * 0.96, -wd * 0.4], [L * 1.04, -wd * 0.9], [L * 0.6, -wd * 1.05], 4), ...bez([L * 0.6, -wd * 1.05], [L * 0.25, -wd * 1.05], [0.012, -wd * 0.95], 3)];
-    const outline = spec.pect === 'paddle' ? padl : sick;
+    // 翼（ギンザメ）：付け根が広く、先が丸い大きな三角
+    const wingO: Pts = [[0, 0], ...bez([0, 0], [L * 0.4, wd * 0.15], [L, -wd * 0.2], 4), ...bez([L, -wd * 0.2], [L * 0.8, -wd * 1.0], [0.012, -wd * 0.95], 5)];
+    const outline = spec.pect === 'paddle' ? padl : spec.pect === 'wing' ? wingO : sick;
     const y0 = P.cy(pk.t) - 0.42 * P.bot(pk.t) * capK(P, pk.t);
     const down = Math.min(0.42, pk.down);
     for (const side of [-1, 1]) {
@@ -302,6 +345,18 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
       g.userData.strip = { x0: Math.abs(origin[0]), len: L * Math.cos(down) };
       strips.push(g);
       parts.push(g);
+      if (side === 1 && !detail) {
+        // 後縁：横の距離（0 付け根 … 1 先）の 12 区間ごとの後ろ端の z（rearBand の塗りの範囲）
+        const pp = g.attributes.position as THREE.BufferAttribute;
+        const len = L * Math.cos(down);
+        const zs: number[] = new Array(13).fill(Infinity);
+        for (let i = 0; i < pp.count; i++) {
+          const sN = Math.min(1, Math.max(0, (pp.getX(i) - origin[0]) / len));
+          const bi = Math.round(sN * 12);
+          zs[bi] = Math.min(zs[bi], pp.getZ(i));
+        }
+        rearPect = zs.map((z, i) => ({ s: i / 12, z })).filter((q) => q.z < Infinity);
+      }
     }
     // 腹びれ（小さい）
     if (!detail) {
@@ -359,7 +414,7 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   // ---- 画像の範囲（横から見た投影）と UV
   let yTop = 0, yLow = 0, zMin = 0, zMax = 0.5;
   for (const g of parts) {
-    if (g.userData.strip) continue;
+    if (g.userData.strip || g.userData.solid) continue;
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { yTop = Math.max(yTop, p.getY(i)); yLow = Math.max(yLow, -p.getY(i)); zMin = Math.min(zMin, p.getZ(i)); zMax = Math.max(zMax, p.getZ(i)); }
   }
@@ -377,11 +432,13 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     const st = g.userData.strip as { x0: number; len: number } | undefined;
     const ec = g.userData.c as [number, number] | undefined;
     const half = g.userData.plateHalf as number | undefined;
+    const solid = g.userData.solid as boolean | undefined;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       let u: number, v: number;
       // 頭翼の板：上面は体の背の色、下面は腹の白（画像の体の中ほどの 1 点を引く）
-      if (half !== undefined) { u = (0.05 - zMin) / (zMax - zMin); v = vOf(i < half ? 0.62 * P.top(0.5) * capK(P, 0.5) : -0.85 * P.bot(0.5) * capK(P, 0.5)); }
+      if (solid) { u = (-0.12 - zMin) / (zMax - zMin); v = vOf(0.12 * P.top(0.35) * capK(P, 0.35)); }
+      else if (half !== undefined) { u = (0.05 - zMin) / (zMax - zMin); v = vOf(i < half ? 0.62 * P.top(0.5) * capK(P, 0.5) : -0.85 * P.bot(0.5) * capK(P, 0.5)); }
       else if (st) { u = (z - zMin) / (zMax - zMin); v = sv((Math.abs(x) - st.x0) / st.len); }
       else if (ec) { u = (eT - 0.5 + (z - ec[1]) * 1.25 - zMin) / (zMax - zMin); v = vOf(eyeY + (y - ec[0]) * 1.25); }
       else { u = (z - zMin) / (zMax - zMin); v = vOf(y); }
@@ -407,15 +464,16 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     strip: { y0: -yMax + 2 * yMax * sv(0), y1: -yMax + 2 * yMax * sv(1) },
     gills,
     dorsals: finInfo,
-    tail: { tl, upper, lower },
+    tail: { tl, upper, lower, edge },
     mouthT: 0.93,
+    rear: rearPect,
   };
   const eyeRel = (shape.eyes ?? 0.06) * H / Hs;
   const layout: FishLayout = {
     zMin, zMax, yMax, env, top, mid: P.cy, v2: true, fins,
     shape: { ...shape, H: Hs, belly: 0, eyes: eyeRel },
     gillT: gills[0] - 0.012,
-    mouthY: spec.head === 'whale' || spec.head === 'basking' ? -0.12 * botAt(0.97) : -0.5 * botAt(0.97),
+    mouthY: spec.head === 'whale' || spec.head === 'basking' ? -0.12 * botAt(0.97) : spec.head === 'chimaera' ? -0.6 * botAt(0.97) : -0.5 * botAt(0.97),
     shk,
   };
   return { geo, layout };
