@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 新機能 M-1 (109) ウミガメの固有の体（`claude/gracious-franklin-pk81ud`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-1。ウミガメ 4 種（アオ `turtle`・アカ `akaumigame`・タイマイ `taimai`・オサガメ `osagame`）を専用の体 `buildSeaTurtle(spec)`（`life/turtles.ts` 新設、`models.ts` の旧 `buildTurtle` は削除）に置き換えた。判断は要確認事項 HA〜HD。**地形（`heightAt`）・セーブ形式・当たり判定・撮影の判定は変えていない**。
+- **作ったもの**：断面の輪の列で作る甲羅＋腹甲の閉じた体（涙形・低いドーム・タイマイの縁の鋸歯・オサガメの縦の稜 7 本）、頭と首（種ごとのくちばし・首のしわ・目）、レンズ断面の翼形の前ひれ（`aFlap` は付け根 0→先 1）と舵形の後ひれ。種の指定は `TURTLE_SPEC`（id → `TurtleSpec`）。塗りの線は `paintTurtleMarks`（`creatures.ts` が `def.paint` の後に呼ぶ）。UV は旧と同じ割り当て。新しいシェーダ・泳ぎの型・テクスチャは足していない。
+- **計測**（`probe-shapes`、前→後）：L0 748→アオ・アカ 1,416／タイマイ 1,848／オサガメ 2,184（上限 2,500／4,500）、L1 212→392（≤400）、生成 2ms→約 2.6ms。撮影の fit は前後で同じ（0.71/1/1。タイマイ 1/1/1）。`probe-phase8-baseline`（前後を同じ VM で取り直し）：サンゴ礁 101→101 呼び出し・308k→311k 三角形、他の地点も配置の乱数の揺れの範囲（予算の内側）。前後の写真は `docs/screenshots/m1-before-*`／`m1-after-*`（4 種×横・上・前・斜め）、計測の JSON は `m1-shapes-before.json`／`m1-shapes.json`。
+- **直した既存の不具合**：`main` の `scripts/shot-species.cjs` に衝突マーカーが残っていて動かなかった（C-1 との統合のとき）。M-0 の版に戻した。使い方：`node scripts/shot-species.cjs turtle akaumigame --tag=m1-after`（`--artifact=` で変更前のビルドを指定）。
+- **注意**：`probe-phase10` はチュートリアルの `noCurious` やウミガメ救助の項目が変更前から FAIL（RESUME の B-1 の項に既出。変更前のビルドでも同じ結果を確認）。
+- **次の一手**：M-2（エイ `buildBatoid`・カレイ、`life/rays.ts`）。C-1・A-1・B-1 は別 PR で統合済みか確認のこと。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 M-1 (109)」。
+
 ## 追加依頼 (122) マッコウクジラの光景を夜限定に（`muse/fix-122`、2026-11-29、**実装済み**）
 - **何か**：(122)「マッコウクジラ寝てるのって夜だよね」。光景 whalesleep を昼の光景から夜限定に変えた。判断は要確認事項 GZ。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **直したこと**：`game/story.ts`：whalesleep に `night: true` を追加（抽選と章の出現は既存の夜判定に従う）。ヒント「沖の大海原・昼」→「沖の大海原・夜」、note の「昼のことだ」→「夜のことだ」。`game/journals.ts`：古い手記の「昼のことだ。」→「夜のことだ。」。desc・pay・chance・出現場所（dropoff）は変更なし。
