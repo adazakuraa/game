@@ -4,6 +4,9 @@ import { mulberry32 } from '../utils/noise';
 import type { SwimMode } from './swim';
 import type { CetSpec, PinSpec, MamLayout } from './mammals';
 import type { SharkSpec, SharkLayout } from './sharks';
+import type { EelSpec } from './eels';
+import { buildFishParts, beakUV } from './fishParts';
+import type { FishPart } from './fishParts';
 
 /**
  * Procedural creature geometry. Every builder returns one merged, non-indexed geometry with:
@@ -117,6 +120,10 @@ export type FishShape = {
   pin?: PinSpec;
   /** サメの専用の体（sharks.ts）。指定があれば buildFish ではなく buildShark で作る（F12b） */
   shark?: SharkSpec;
+  /** ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。指定があれば buildFish ではなく buildEel で作る（M-3） */
+  eel?: EelSpec;
+  /** (123) 種の目印の部品（吻の剣・角・舵びれ・唇・くちばし・小離鰭。fishParts.ts）。省略時は部品なし */
+  parts?: FishPart[];
 };
 
 /** One fin's grid in the texture's side view (z, y), for painting its margin and soft rays (§3.4). */
@@ -136,6 +143,8 @@ export type FishLayout = {
   mam?: MamLayout;
   /** サメの専用の体：鰓孔・ひれの帯・背びれの位置（sharks.ts、paint.ts の paintSharkExtras が使う） */
   shk?: SharkLayout;
+  /** ウツボ型などの専用の体：口の裂け目・歯の位置（eels.ts、paint.ts ではなく eels.ts の paintEelExtras が使う） */
+  eel?: { spec: EelSpec; mouthY: number; gapeT: number; teeth: boolean };
 };
 
 /** Dorsal-profile multiplier for FishShape.hump (1 = symmetric). */
@@ -594,6 +603,13 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     }
   }
 
+  // (123) 種の目印の部品：同じジオメトリに足す（描画呼び出しは増えない）
+  if (v2 && s.parts?.length) {
+    const r = buildFishParts(s.parts, { s, detail, topAt, botAt, mid, surfX, mouthY });
+    parts.push(...r.parts);
+    fins.push(...r.fins);
+  }
+
   // layout for painting: planar (z,y) side projection
   let yMax = H / 2;
   let zMin = -0.5;
@@ -627,7 +643,12 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     const n = g.index ? g.toNonIndexed() : g;
     const p = n.attributes.position as THREE.BufferAttribute;
     const uv = new Float32Array(p.count * 2);
-    for (let i = 0; i < p.count; i++) { const [u, v] = uvFn(p.getX(i), p.getY(i), p.getZ(i)); uv[i * 2] = u; uv[i * 2 + 1] = v; }
+    const um = n.userData.uvMode as string | undefined;
+    for (let i = 0; i < p.count; i++) {
+      // 吻・唇の部品は体の吻の色（z を体の中に留める）、くちばしは隅の色見本
+      const [u, v] = um === 'beak' ? beakUV() : uvFn(p.getX(i), p.getY(i), um === 'snout' ? Math.min(p.getZ(i), 0.46) : p.getZ(i));
+      uv[i * 2] = u; uv[i * 2 + 1] = v;
+    }
     n.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return n;
   }));

@@ -18,6 +18,7 @@ if (!ids.length) ids = Object.keys(REF);
 const ARTIFACT = path.resolve(arg('artifact', path.join(__dirname, '..', 'dist', 'artifact.html')));
 const OUT = arg('out', '');
 const REPORT = process.argv.includes('--report');
+const ASCII = process.argv.includes('--ascii');
 let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ? 'PASS' : REPORT ? 'FAIL(参考)' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`); };
 
@@ -26,7 +27,7 @@ const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ?
   const result = {};
   for (const id of ids) {
     if (!REF[id]) { console.log(`SKIP  ${id}: 参照データがない`); continue; }
-    result[id] = await b.page.evaluate(([id, ref]) => {
+    result[id] = await b.page.evaluate(([id, ref, ASCII]) => {
       const g = window.__THREE_GAME_TEST_HOOKS__.game, c = g.creatures;
       const rt = c.list.find((x) => x.def.id === id);
       if (!rt) return { missing: true };
@@ -138,9 +139,24 @@ const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ?
           colors[k] = { rgb: rgb.map(Math.round), dE: +Math.hypot(l1[0] - l2[0], l1[1] - l2[1], l1[2] - l2[2]).toFixed(1) };
         }
       }
+      let ascii = '';
+      if (ASCII) {
+        // 重ね図（#＝両方の胴、b＝体だけ、r＝写真の胴だけ、+＝外形の中、.＝空）
+        const rb = refMask(true, best.dy), rf = refMask(false, best.dy), cw = 6, ch = 12;
+        for (let y = GY - 1; y >= 0; y -= ch) {
+          let line = '';
+          for (let x = 0; x < GX; x += cw) {
+            let a = 0, c2 = 0, f2 = 0, r2 = 0;
+            for (let yy = y; yy > y - ch && yy >= 0; yy--) for (let xx = x; xx < x + cw; xx++) { const k = yy * GX + xx; a |= body[k]; c2 |= rb[k]; f2 |= full[k]; r2 |= rf[k]; }
+            line += a && c2 ? '#' : a ? 'b' : c2 ? 'r' : f2 && r2 ? '+' : f2 ? 'f' : r2 ? 'p' : '.';
+          }
+          ascii += line + '\n';
+        }
+      }
       const W = rt.def.fish ? rt.def.fish.W : null;
-      return { size: rt.def.size, iouBody: +best.iouBody.toFixed(3), iouFull: +iouFull.toFixed(3), dy: +(best.dy * px).toFixed(3), width: +(wMax * 2).toFixed(3), W, widthRatio: W ? +((wMax * 2) / W).toFixed(3) : null, colors, tri0: nTri };
-    }, [id, REF[id]]);
+      return { ascii, size: rt.def.size, iouBody: +best.iouBody.toFixed(3), iouFull: +iouFull.toFixed(3), dy: +(best.dy * px).toFixed(3), width: +(wMax * 2).toFixed(3), W, widthRatio: W ? +((wMax * 2) / W).toFixed(3) : null, colors, tri0: nTri };
+    }, [id, REF[id], ASCII]);
+    if (ASCII && result[id].ascii) console.log(id + '\n' + result[id].ascii + '（# 重なり / b 体の胴のみ / r 写真の胴のみ / f 体の外形のみ / p 写真の外形のみ / + 外形が重なる）');
   }
   console.log('id\t体長\tIoU胴\tIoU外形\t幅/W\tΔE 背/体側/腹');
   for (const id of ids) {
