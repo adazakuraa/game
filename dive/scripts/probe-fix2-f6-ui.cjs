@@ -30,7 +30,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     return page;
   }
   const fake = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`fake${i}`, { photo: '', depth: 5, t: 1, score: 50 }]));
-  const base = { found: {}, dives: 3, maxDepth: 5, money: 0, owned: [], earned: 0, discovered: ['lagoon'], visited: ['lagoon'], storyMain: 7, storyRead: 7, storyClaim: [], day: 1, clock: 300, tutorial: true, talked: ['nightRest', 'noLight', 'intro:0', 'intro:1', 'praise:0', 'shopOpen', 'tankUp', 'board', 'album', 'kitchen', 'bait'], p1: 1, p2: 1, talkMig: 1, airLv: 0, boardIntro: true };
+  const base = { shopOn: true, found: {}, dives: 3, maxDepth: 5, money: 0, owned: [], earned: 0, discovered: ['lagoon'], visited: ['lagoon'], storyMain: 7, storyRead: 7, storyClaim: [], day: 1, clock: 300, tutorial: true, talked: ['nightRest', 'noLight', 'intro:0', 'intro:1', 'praise:0', 'shopOpen', 'tankUp', 'board', 'album', 'kitchen', 'bait'], p1: 1, p2: 1, talkMig: 1, airLv: 0, boardIntro: true };
   const openShop = async (page) => { await page.evaluate(() => document.getElementById('pr-skip')?.click()); await page.waitForTimeout(700); await page.evaluate(() => document.getElementById('open-shop').click()); await page.waitForTimeout(400); };
   const jclick = (page, sel) => page.evaluate((q) => document.querySelector(q).click(), sel);
   const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('blue-depths-save-v1')));

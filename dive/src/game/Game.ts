@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MISSION, Missions, type MissionCtx } from './missions';
-import { BOARD_DAY, Kitchen, type LandSave, type Morning } from './kitchen';
+import { BOARD_DAY, Kitchen, unlockNames, type LandSave, type Morning } from './kitchen';
 import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, type SceneId, type StoryState } from './story';
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
 import { JOURNALS, JOURNAL_END } from './journals';
@@ -32,7 +32,7 @@ import { BoatTravel, Dawn, PORT, travelSeconds } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TalkUI, type TalkLine } from '../ui/talk';
-import { ITEM_ORDER, ITEM_TIPS, NIGHT_REST, NO_LIGHT, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
+import { ITEM_ORDER, ITEM_TIPS, NIGHT_OKAMI, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
 import { installDebugPanel } from './debug';
@@ -50,6 +50,8 @@ export type Save = LandSave & {
   talked?: string[];
   /** 修正バッチ2 F5：機能解放・新アイテムの台本の既読移行（1 で移行済み） */
   talkMig?: number;
+  /** 修正バッチ3 F3-3 (63)：ダイブショップが開いた（ロングフィン入荷、または旧セーブで利用済み）。一度開いたらずっと開く */
+  shopOn?: boolean;
   /** the night-dive hint (needlefish rush at the light) has been shown */
   nightHint?: boolean;
   /** air tank upgrade level (AIR_TANK) */
@@ -348,6 +350,7 @@ export class Game {
       urchinDive: () => this.quickUrchin(),
       dawn: (r) => this.playDawn(r),
       hasTorch: () => this.hasTorch(),
+      served: () => this.afterServe(),
       progress: () => ({ found: this.foundCount, chapter: this.save.storyMain ?? 0, spear: this.has('spear') }),
     });
     this.kitchen.ensureOrders();
@@ -372,7 +375,7 @@ export class Game {
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
     $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.renderAlbum(); });
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
-    $('open-shop').addEventListener('click', () => { this.audio.unlock(); $('shop').classList.remove('hidden'); this.renderShop(); });
+    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) { this.toast('ダイブショップは、図鑑を埋めると開く', '', 2.6); return; } $('shop').classList.remove('hidden'); this.renderShop(); });
     $('shop-close').addEventListener('click', () => { $('shop').classList.add('hidden'); this.renderTitle(); });
     $('res-kitchen').addEventListener('click', () => { this.toTitle(); this.kitchen.open(); this.flushJournals(); });
     $('jr-ok').addEventListener('click', () => this.closeJournal());
@@ -434,6 +437,12 @@ export class Game {
         if (!sv.journals) sv.journals = (sv.sceneHints ?? []).map((scene, i) => ({ scene, t: i }));
         // 修正バッチ2 F4：吹き出しの既読。今までのプレイヤー（もう潜った人）は夜の休み方を見たことにする
         if (!sv.talked) sv.talked = sv.dives > 0 && sv.tutorial ? ['nightRest'] : [];
+        // 修正バッチ3 F3-3 (63)：ショップはロングフィン入荷まで鍵つき。もうショップを使っている旧セーブは最初から開いていて、解放の吹き出しは出さない
+        if (sv.shopOn === undefined) {
+          const used = (sv.owned ?? []).some((id) => SHOP.some((g) => g.id === id)) || (sv.airLv ?? 0) > 0 || !!sv.announced?.length || !!sv.stocked?.length;
+          sv.shopOn = used;
+          if (used) sv.talked = [...new Set([...(sv.talked ?? []), 'shopOpen'])];
+        }
         if (sv.airLv === undefined) sv.airLv = sv.owned?.includes('tank') ? 4 : sv.dives > 0 ? 2 : 0;
         // 修正バッチ2 F5：もう機能を使っている人には解放の台本を出さない（読み込み時に 1 回だけ既読に）
         if ((sv.talkMig ?? 0) < 1) {
@@ -744,9 +753,8 @@ export class Game {
     const claims = (this.save.storyClaim ?? []).map((k) => `<div class="sc-claim"><span>第${k + 1}章「${CHAPTERS[k].title}」クリア！ 編集長からの報酬</span><button type="button" class="btn pri" data-claim="${k}">報酬 ${yen(CHAPTERS[k].reward)} を受け取る</button></div>`).join('');
     el.classList.toggle('glow', !!this.save.storyClaim?.length);
     const cleared = claims;
-    // 夜でライトがないときは、潜れない理由と次の行き先がこのカードに出る
-    const dark = this.save.tutorial && nightOf(this.save.clock ?? 0) >= 0.5 && !this.hasTorch();
-    const alert = dark ? '<div class="td-alert">夜の海はライトがないと潜れない → <b>しおさい亭で休む</b></div>' : '';
+    // (54)：夜の説明は女将さんの吹き出し（nightOkami）で。ここに警告の帯は出さない
+    const alert = '';
     // 修正バッチ3 (60)：「次の入荷まであと◯種」「次の目標：あと¥◯」はボートのカードに出さない（ショップの中で見られる）
     if (!ch) {
       // (66)：全章クリア後は目標を押し付けない
@@ -864,6 +872,8 @@ export class Game {
     // ③ 機能の解放：夜の休み方（初回のダイブの後）／ライトがまだないとき
     const night = nightOf(this.save.clock ?? 0) >= 0.5;
     if (night && !this.hasTorch() && !seen('nightRest')) { this.visitRest = true; return { id: 'nightRest', lines: NIGHT_REST }; }
+    // (54)：2 日目以降、ライトを持たずに夜のボート画面に戻った最初の 1 回（チュートリアルの夜は nightRest）
+    if (night && !this.hasTorch() && (this.save.day ?? 1) >= 2 && !seen('nightOkami')) { this.visitRest = true; return { id: 'nightOkami', lines: NIGHT_OKAMI }; }
     const torchGap = this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0;
     if (!seen('noLight') && torchGap && !this.hasTorch() && (night || i >= 3) && seen('nightRest') && !this.visitRest) return { id: 'noLight', lines: NO_LIGHT };
     // F5 ③機能の解放（夜の休み方と同じ訪問では重ねない）。④新アイテム（item:<id>）は潜水開始時の小型吹き出し（itemTips）
@@ -871,9 +881,9 @@ export class Game {
     if (!seen('deepChart') && this.has('ads')) return { id: 'deepChart', lines: deepChartLines() };
     const money = this.save.money ?? 0;
     const fins = SHOP.find((x) => x.id === 'fins')!;
-    if (!seen('shopOpen') && this.stockGap(fins) === 0 && !this.owns(fins)) return { id: 'shopOpen', lines: shopOpenLines(money >= fins.price, yen(fins.price)) };
+    if (!seen('shopOpen') && this.save.shopOn && !this.owns(fins)) return { id: 'shopOpen', lines: shopOpenLines(money >= fins.price, yen(fins.price)) };
     const nextTank = AIR_TANK[(this.save.airLv ?? 0) + 1];
-    if (!seen('tankUp') && nextTank && money >= nextTank.price) return { id: 'tankUp', lines: tankUpLines() };
+    if (!seen('tankUp') && this.save.shopOn && nextTank && money >= nextTank.price) return { id: 'tankUp', lines: tankUpLines() };
     if (!seen('board') && this.save.boardOn && !this.save.boardIntro) return { id: 'board', lines: boardLines() };
     if (!seen('album') && Object.keys(this.save.scenes ?? {}).length > 0) return { id: 'album', lines: albumLines() };
     if (!seen('kitchen') && this.has('spear') && (this.save.story ?? 0) < 1) return { id: 'kitchen', lines: kitchenLines() };
@@ -884,6 +894,22 @@ export class Game {
 
   private bindClaims(el: HTMLElement): void {
     el.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach((b) => b.addEventListener('click', () => { this.audio.unlock(); this.claimStory(Number(b.dataset.claim)); }));
+  }
+
+  /** (63)：ダイブショップが開く条件（ロングフィンの入荷）。一度開いたら固定して以後ずっと開く */
+  private updateShopOn(): void {
+    if (this.save.shopOn) return;
+    if (this.stockGap(SHOP.find((x) => x.id === 'fins')!) === 0) { this.save.shopOn = true; this.writeSave(); }
+  }
+
+  /** (73)：注文を出した直後。初めてなら女将さんが評判の仕組みを説明する（pop が消える頃） */
+  private afterServe(): void {
+    if ((this.save.talked ?? []).includes('repHow')) return;
+    window.setTimeout(() => {
+      if (!this.kitchen.isOpen || this.talking || this.talk.active) return;
+      const lv = repLevel(this.save.rep ?? 0);
+      void this.playTalk('repHow', repHowLines(lv + 1, unlockNames(lv + 1)));
+    }, 1700);
   }
 
   /** Species still needed before an item comes into stock (an absolute count: never divided by the dex size). */
@@ -1091,10 +1117,13 @@ export class Game {
     // ドックの施設は消さずに、まだ使えないものは鍵つきで同じ位置に置く
     const lock = (id: string, on: boolean) => { $(id).classList.toggle('locked', on); $(id).setAttribute('aria-disabled', on ? 'true' : 'false'); };
     lock('open-kitchen', !this.save.tutorial);
+    this.updateShopOn();
+    lock('open-shop', !this.save.shopOn);
     lock('open-quests', !this.save.boardOn);
     this.setBadge('quest-badge', this.save.boardOn && (!this.save.boardIntro || (this.save.board ?? []).some((q) => q.fresh)) ? 'NEW' : '', 'new');
     if (!this.save.tutorial) this.setBadge('k-badge', '');
-    else if (!spear) this.setBadge('k-badge', nightOf(this.save.clock ?? 0) >= 0.5 ? '休む' : '', 'ok');
+    else if (nightOf(this.save.clock ?? 0) >= 0.5 && (!spear || !this.hasTorch())) this.setBadge('k-badge', '休む', 'ok');
+    else if (!spear) this.setBadge('k-badge', '', 'ok');
     else {
       const ready = this.kitchen.readyCount();
       const lv = repLevel(this.save.rep ?? 0);
@@ -1222,9 +1251,8 @@ export class Game {
     const now = `<span class="hb-chip dt-now">${this.save.day ?? 1}日目・<b>${timeLabel(c)}</b>・${w.icon}${w.name}</span>`;
     const night = nightOf(c) >= 0.5;
     const buff = this.save.buff ? `<span class="hb-chip dt-buff" title="次のダイブに効く">まかない：${DISH[this.save.buff].name}</span>` : '';
-    const inn = night && this.save.tutorial ? '<button type="button" class="btn pri dt-inn" data-inn="1">しおさい亭へ帰る</button>' : '';
-    el.innerHTML = `${now}${buff}${inn}`;
-    el.querySelector<HTMLButtonElement>('[data-inn]')?.addEventListener('click', () => { this.audio.unlock(); this.kitchen.open(); });
+    // (56)：夜の「しおさい亭へ帰る」ボタンはやめた。ドックの「しおさい亭」（夜は緑の「休む」）を押す
+    el.innerHTML = `${now}${buff}`;
   }
 
   private toast(text: string, kind: '' | 'warn' | 'danger' = '', dur = 2.2): void {

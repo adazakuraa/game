@@ -62,6 +62,7 @@ const ACTIONS: Record<string, Action> = {
       sv.storyRead = CHAPTERS.length;
       sv.airLv = AIR_TANK.length - 1;
       sv.tutorial = true;
+      sv.shopOn = true;
       sv.boardOn = true; // BOARD_DAY を待たずに掲示板を出す
       sv.dives = Math.max(sv.dives, 1);
     },
@@ -95,6 +96,7 @@ const ACTIONS: Record<string, Action> = {
     run: (sv) => {
       sv.owned = [...new Set([...(sv.owned ?? []), ...SHOP.map((g) => g.id), 'fugulicense', ...Object.keys(CHEST_GEAR)])];
       sv.airLv = AIR_TANK.length - 1;
+      sv.shopOn = true;
     },
   },
   'gear-none': { armed: '本当に装備を手放す？', run: (sv) => { sv.owned = []; sv.airLv = 0; } },

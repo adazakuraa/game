@@ -250,7 +250,7 @@
           <div class="noren" aria-hidden="true"><span>し</span><span>お</span><span>さ</span><span>い</span><span>亭</span></div>
           <div class="k-head">
             <div><div class="res-kicker">港の食堂</div><h2>しおさい亭</h2></div>
-            <button id="k-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
+            <div id="k-rep" class="k-rep" aria-label="評判"></div>
           </div>
           <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
           <div id="k-okami" class="k-okami"></div>
@@ -262,7 +262,6 @@
             <button type="button" role="tab" class="k-tab" data-ktab="shop">買い物<small id="kt-shop" class="bdg empty"></small></button>
           </div>
           <div class="k-body">
-            <div id="k-status" class="k-status"></div>
             <div class="k-pane" data-kpane="orders">
               <h3 class="k-h">今日の注文（伝票）</h3>
               <div id="k-orders" class="k-list k-slips"></div>
@@ -278,6 +277,7 @@
               <div id="k-bait" class="k-list k-board"></div>
             </div>
           </div>
+          <button id="k-close" type="button" class="btn pri k-go">⚓ 潜りに行く</button>
         </div>
         <div id="mg" class="hidden"><div class="mg-box" id="mg-box"></div></div>
         <div id="cook-pop" class="hidden"><div class="cp-dish" id="cp-dish"></div><div class="cp-sub" id="cp-sub"></div></div>
