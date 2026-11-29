@@ -1,0 +1,322 @@
+{
+ "stingray": {
+  "place": "reef",
+  "size": 0.9,
+  "kind": "ray",
+  "tri0": 1791,
+  "tri1": 318,
+  "buildMs": 2.4,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.283,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 1.8,
+    "reason": "ok",
+    "frac": 0.265,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 2.9,
+    "reason": "ok",
+    "frac": 0.167,
+    "fit": 1
+   }
+  ]
+ },
+ "yakkoei": {
+  "place": "reef",
+  "size": 0.4,
+  "kind": "ray",
+  "tri0": 1773,
+  "tri1": 318,
+  "buildMs": 4.9,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "manta": {
+  "place": "wall",
+  "size": 4.2,
+  "kind": "ray",
+  "tri0": 2489,
+  "tri1": 325,
+  "buildMs": 3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 5,
+    "reason": "ok",
+    "frac": 0.411,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 8.4,
+    "reason": "ok",
+    "frac": 0.251,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 13.4,
+    "reason": "ok",
+    "frac": 0.158,
+    "fit": 1
+   }
+  ]
+ },
+ "madaratobiei": {
+  "place": "wall",
+  "size": 1.8,
+  "kind": "ray",
+  "tri0": 2477,
+  "tri1": 319,
+  "buildMs": 2.7,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 2.2,
+    "reason": "ok",
+    "frac": 0.442,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 3.6,
+    "reason": "ok",
+    "frac": 0.271,
+    "fit": 0.71
+   },
+   {
+    "k": 3.2,
+    "dist": 5.8,
+    "reason": "ok",
+    "frac": 0.171,
+    "fit": 1
+   }
+  ]
+ },
+ "gangiei": {
+  "place": "cold",
+  "size": 0.9,
+  "kind": "ray",
+  "tri0": 1784,
+  "tri1": 314,
+  "buildMs": 2,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.8,
+    "reason": "ok",
+    "frac": 0.291,
+    "fit": 0.71
+   },
+   {
+    "k": 3.2,
+    "dist": 2.9,
+    "reason": "ok",
+    "frac": 0.183,
+    "fit": 1
+   }
+  ]
+ },
+ "madaraei": {
+  "place": "reef",
+  "size": 1.6,
+  "kind": "ray",
+  "tri0": 2507,
+  "tri1": 318,
+  "buildMs": 2.5,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.9,
+    "reason": "ok",
+    "frac": 0.486,
+    "fit": 0.57
+   },
+   {
+    "k": 2,
+    "dist": 3.2,
+    "reason": "ok",
+    "frac": 0.3,
+    "fit": 0.71
+   },
+   {
+    "k": 3.2,
+    "dist": 5.1,
+    "reason": "ok",
+    "frac": 0.19,
+    "fit": 1
+   }
+  ]
+ },
+ "ushibanatobiei": {
+  "place": "offshore",
+  "size": 1.2,
+  "kind": "ray",
+  "tri0": 1845,
+  "tri1": 319,
+  "buildMs": 2.2,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 2.4,
+    "reason": "ok",
+    "frac": 0.276,
+    "fit": 0.71
+   },
+   {
+    "k": 3.2,
+    "dist": 3.8,
+    "reason": "ok",
+    "frac": 0.174,
+    "fit": 1
+   }
+  ]
+ },
+ "batray": {
+  "place": "reef",
+  "size": 1,
+  "kind": "ray",
+  "tri0": 1773,
+  "tri1": 319,
+  "buildMs": 2.3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 2,
+    "reason": "ok",
+    "frac": 0.268,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 3.2,
+    "reason": "ok",
+    "frac": 0.169,
+    "fit": 1
+   }
+  ]
+ },
+ "flounder": {
+  "place": "reef",
+  "size": 0.55,
+  "kind": "ray",
+  "tri0": 1663,
+  "tri1": 292,
+  "buildMs": 1.9,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.178,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.178,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.8,
+    "reason": "ok",
+    "frac": 0.162,
+    "fit": 1
+   }
+  ]
+ },
+ "magarei": {
+  "place": "cold",
+  "size": 0.3,
+  "kind": "ray",
+  "tri0": 1087,
+  "tri1": 292,
+  "buildMs": 1.3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ }
+}
