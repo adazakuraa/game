@@ -1,5 +1,12 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 (94)（`claude/fix4-boat`、2026-11-29、**実装済み**）
+- **何か**：(94)。エリア移動の演出（F3-6）のボートの見た目。判断は要確認事項 FX。**地形・セーブ形式は触っていない**。
+- **原因（Playwright で撮影して確認）**：ボートは 3D ではなく海図の 2D キャンバス描画。長さ約 22px の白いペンタゴン 1 つで家のマークに見えた。影・舳先波がなく、航跡は点の散らばり、走った跡の太い白線がペンの線に見えた。
+- **直したこと**：`ui/minimap.ts` の `drawRouteFrame` のみ。クルーザーの上面図（船体・赤いふちどり・甲板・キャビン・窓・橙の印）を 1.5 倍で、影・舳先のしぶき・V字に開く泡の航跡・ゆるいロール。走った跡は細く淡く。毎コマ増える描画は図形の数十個。撮影用 `scripts/shot-boat.cjs`（`docs/screenshots/fix4-boat-before.png`・`-after.png`）。
+- **プローブ**：回帰 `probe-fix3-f6`・`probe-fix2-f8`・`probe-fix3-f5`（結果は PR の報告）。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 (94)」。
+
 ## 修正バッチ4 F4-4（`claude/fix4-f4`、2026-11-29、**実装済み**）
 - **何か**：(78)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-4、判断は要確認事項 EX。**地形・セーブ形式は触っていない**。
 - **直したこと**：`Game.ts` の `beginDive`：運の光景の抽選は `save.scenes.whalesleep` があるときだけ（章の光景は従来どおり。写真スポット・宝箱の手記は対象外。旧セーブで撮った光景は消さない）。`story.ts` に `Chapter.afterPraise`（第 5 章のみ）、`talks.ts` の `praiseLines` が褒め言葉の後・「受け取る」の前に足す。`albumLines` の 1 段目を「マッコウクジラの写真は実績に残っているよ。見てみよう。」に。テストフック `divePoint(id)` を追加。
@@ -11,6 +18,16 @@
 - **直したこと**：`fishing.ts` の `FUGU_EXAM` に `quizMiss:1, practicalSec:24, gradeTop:12, gradeGood:6`、`fuguGradeOf`・`betterGrade`・`fuguOrder`・`FUGU_GRADE_NAME`。`kitchenGames.ts`：`runFuguBook`（教本 2 ページ）、`runFuguExam`（源さんの案内→学科 3 問・1 ミス可→実技：フグの絵の部位を左＝皿／右＝毒の缶へはじく・24 秒・1 ミスか時間切れで不合格→残り秒で腕前）。`kitchen.ts`：行のボタン（教本を読む／受験する／腕前を上げる）、`askExam`（未読の初回は女将さんが確認）、初合格の日にふぐの注文を足す、免許証のカード。`core/audio.ts` の `knife`。`styles.css` に `.mg-say`・`.fg-*`。テストフック `fuguGrade(left)`。
 - **プローブ**：新規 `scripts/probe-fix3-f9.cjs`。回帰は結果を PR の報告に。
 - **次の一手**：F3-10（予備）・F3-11（仕上げ：トラッカー 28 項目の状態、`probe-fix3.cjs` にまとめる、README/DESIGN）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-9」。
+## 修正バッチ4 F4-1（`muse/fix4-f1`、2026-11-29、**実装済み**）
+- **何か**：(77)(80)(82)(84)(85)(86)(89)(91)(92)＋設計外のユーザー追加指示 (93)(95)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-1、判断は要確認事項 EW・FB・FE・FF と FG（実装中の判断）。**地形・セーブ形式は触っていない**。このステップは Muse がローカルで実装した（push・マージは親側でコネクタ経由）。
+- **(77)** `Game.ts` に `freshSave()` を切り出し、`loadSave` の新規分岐と `debug.ts` の「リセット」が共用（リセットは `save.ui` だけ残す従来仕様のまま）。`exploreCheck` は `visited` に足して保存したあと、`tutDive` なら音・バナーを出さずに return（次の潜水でも出ない）。
+- **(80)(82)(89)(91)** 文言と CSS：`.sc-enjoy` は 16px・太さ 800・margin 4px 0 2px。手記タブの空表示は「まだ手記を拾っていない。」だけ。`.sc-hint`（文と CSS）を削除（カードタップで聞き直せる機能は残る）。写真スポットの見出しは `.al-sec`（上に 22px・border-top・padding-top 14px）、見出しの `<small>` と未撮影スポットの ¥ 表記を削除（報酬の支払いは不変）。
+- **(84)(85)(86)** `talks.ts`：`shopOpenLines(afford=false)` は 3 段で終わる（afford=true は不変）。`baitLines` は誘導 2 段＋`#k-bait` を指す女将さん「餌の種類に応じた魚が寄ってくるよ。」で終わる（afford は無視。買わせない）。`ITEM_ORDER` から 'bait' を外し `ITEM_TIPS.bait` を削除（潜水中の餌説明なし。買ったときのトーストは残る）。`NIGHT_REST` は 4 段（「今日の写真、全部買い取ったよ」の段を削除）。
+- **(92)** `canSurface()` は水面近く（y > -1.6）だけ（ADS の分岐も同じ条件だったので一本化。挙動不変）。一時停止の「浮上して終了」は `surfaceAnywhere()` のまま（フロート・ADS で出る）。
+- **(93)** 浮上の演出を作り替え：`ui/transit.ts` の `ASCENT = { sec: 1.9, fadeFrom: 0.35, skipOut: 0.2 }`。演出の間ずっと上がり続け、`#fade` の inline opacity で暗転する（白い光と空・船尾の 2D 絵 `#ascent-sky` は削除）。タップで飛ばせる・エアと時間が進まない性質は維持。終わりには inline の暗転を掃除する `stopAscentFx()` を使う。
+- **(95)** `#hb-bell`（index.html のボタン・Game.ts のリスナ・バッジ参照）を削除。「今やること」カードのタップ（onTodoTap）は残る。
+- **プローブ**：新規 `scripts/probe-fix4-f1.cjs`（19 項目、全通過）。既存の書き換え：`probe-fix2-f4`（A4〜A6）・`probe-fix2-f5`（B・G・H6）・`probe-fix3-f3`（A10・A11・C11）・`probe-fix3-f5`（C3・C4・C9 を新仕様に、(92) の D1・D2 を追加）。回帰の結果は PR の報告を参照。
+- **次の一手**：F4-2（ドックの下げ方と、しおさい亭の ✕ 復活）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-1」。
 
 ## 修正バッチ3 F3-8（`claude/fix3-f8`、2026-11-29、**実装済み**）
 - **何か**：(59)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-8、判断は要確認事項 EC・EC-1〜7。**`heightAt`（当たり判定）は触っていない**。見た目の地形（`surfaceTopAt`・海図）は口の周りの 11 点だけ変わった（`terrain-dump` 前後比較、それ以外 0）。セーブ形式は変えていない。

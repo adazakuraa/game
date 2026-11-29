@@ -8,8 +8,8 @@
 import type { Minimap, RouteScene, RouteView } from './minimap';
 import { estuaryCentreX } from '../world/layout';
 
-/** F3-5 (68)：浮上の演出の数値（秒）。sec=全体、rise=上がる間、flash=水面を抜ける白い光、skipOut=飛ばしたときの結果画面のフェード */
-export const ASCENT = { sec: 1.4, rise: 0.9, flash: 0.2, skipOut: 0.2 };
+/** F3-5 (68)：浮上の演出の数値（秒）。F4-1 (93)：水上の 2D の絵はやめ、ゆっくり上がりながら暗転する。sec=全体（上がる間も兼ねる）、fadeFrom=暗転し始める割合（0〜1、終わりで真っ暗）、skipOut=飛ばしたときの結果画面のフェード */
+export const ASCENT = { sec: 1.9, fadeFrom: 0.35, skipOut: 0.2 };
 
 export const DAWN = {
   /** 暗転にかかる時間 s */
