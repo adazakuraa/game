@@ -16,7 +16,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const browser = await chromium.launch({ ...(EXE ? { executablePath: EXE } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   const allTalked = ['nightRest', 'noLight', 'intro:0', 'intro:1', 'praise:0', 'kitchen', 'shopOpen', 'tankUp', 'board', 'album', 'bait', 'item:spear', 'item:float', 'item:torch', 'item:bait', 'item:urchin', 'deepChart'];
   const base = { found: {}, dives: 6, maxDepth: 20, money: 9000, owned: ['float', 'spear', 'torch'], earned: 0, discovered: ['lagoon', 'reef', 'rocky', 'cave'], visited: ['lagoon'], storyMain: 1, storyRead: 1, storyClaim: [], day: 3, clock: 100, tutorial: true, talked: allTalked, p1: 1, p2: 1, talkMig: 1, airLv: 0, boardOn: true, boardIntro: true, rep: 10, story: 3 };
-  const ctx = await browser.newContext({ viewport: { width: 844, height: 480 } });
+  const ctx = await browser.newContext({ viewport: { width: 400, height: 240 } });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   const page = await ctx.newPage(); page.setDefaultTimeout(90000);
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
@@ -41,7 +41,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
       if (ph === 'path') { g.yaw = Math.atan2(-(tx - p.x), -(tz - p.z)); g.pitch = 0; } else g.pitch = 0.9;
       return { x: p.x, y: p.y, z: p.z, d: Math.hypot(tx - p.x, tz - p.z) };
     }, [...P[Math.min(wp, P.length - 1)], phase]);
-    run.push({ t: n, ...r });
+    run.push({ t: n, ...r }); if (n % 15 === 0) console.log(n, phase, wp, r.x.toFixed(1), r.y.toFixed(1), r.z.toFixed(1), 'd=' + r.d.toFixed(1));
     if (phase === 'path' && r.d < 3) { wp++; if (wp >= P.length) phase = 'up'; }
     if (phase === 'up' && r.y > -2) phase = 'done';
     await page.waitForTimeout(60);
