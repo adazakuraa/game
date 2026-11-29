@@ -807,6 +807,10 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 #travel .tv-dest.show { opacity: 1; transform: translateX(-50%); }
 #travel .tv-name { font-size: 20px; font-weight: 900; color: #fff; }
 #travel .tv-depth { font-size: 13px; font-weight: 700; color: var(--warn); margin-top: 2px; }
+#travel .tv-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%); text-align: center; padding: 14px 28px 16px; border-radius: 16px; background: rgba(4, 22, 32, 0.82); border: 1.5px solid rgba(235, 250, 255, 0.7); opacity: 0; transition: opacity 0.25s, transform 0.3s; pointer-events: none; max-width: calc(100vw - 32px); z-index: 2; }
+#travel .tv-card.show { opacity: 1; transform: translate(-50%, -50%); }
+#travel .tv-card-t { font-size: 24px; font-weight: 900; color: #fff; letter-spacing: 0.04em; }
+#travel .tv-card-s { font-size: 14px; font-weight: 700; color: var(--warn); margin-top: 4px; }
 #travel .tv-skip { position: absolute; right: calc(14px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); font-size: 12px; color: rgba(220, 240, 248, 0.7); pointer-events: none; }
 
 

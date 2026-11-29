@@ -28,7 +28,7 @@ import { BLUEHOLE, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWe
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
-import { ASCENT, BoatTravel, Dawn, PORT, travelSeconds } from '../ui/transit';
+import { ASCENT, BoatTravel, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
@@ -366,7 +366,7 @@ export class Game {
     this.bindUi();
     this.talk = new TalkUI($('toast').parentElement!);
     this.dawnUI = new Dawn($('dawn'));
-    this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), (sec) => this.audio.travel(sec));
+    this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
     // しおさい亭で料理してから閉じたとき、夜に潜った後なら朝にする
     $('k-close').addEventListener('click', () => { if (this.morningDue && !this.dawning) this.playDawn(this.kitchen.nextMorning()); });
     $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } this.kitchen.open(); });
@@ -1460,10 +1460,11 @@ export class Game {
     if (this.traveling || this.dawning) return;
     // F7 (17)(29)：ボートで向かう演出。潜水の準備（生き物の生成・シェーダの事前コンパイル）はこの演出の裏で進める
     this.traveling = true;
-    const from = quick ? PORT : this.boatAt ?? PORT;
+    // F3-6 (65)：出発は常に港（前回の潜った場所ではない）。航路は水路に沿う折れ線（川は河口をさかのぼる）
+    const route = routeFor(dp.id, dp);
     const depth = Math.max(1, Math.round(-heightAt(dp.x, dp.z)));
     let done: Promise<void> = Promise.resolve();
-    done = this.travelUI.play({ from, to: dp, name: dp.name, depth, sec: travelSeconds(from, dp, quick), urchin: quick }, () => {
+    done = this.travelUI.play({ id: dp.id, route, name: dp.name, depth, urchin: quick }, () => {
       fade.classList.add('on');
       this.beginDive(dp, quick, prologue, fade, done);
     }).then(() => { this.traveling = false; });
@@ -3356,6 +3357,8 @@ export class Game {
       if (this.ascent) this.updateAscent(Math.min(rawDt, 0.12)); // 演出は実時間に近づける（低フレームレートでも 1.4 秒前後）
       else this.updateDiver(dt);
     }
+    // F3-6 (65)：ボートで向かう演出の間は、後ろの 3D の画面（不透明な海図で隠れている）を更新も描画もしない（走りが固まらないように）
+    if (this.traveling && this.state !== 'diving') { this.updateToasts(rawDt); return; }
     const cp = this.camera.position;
     this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
     if (!this.paused || this.state === 'title') {
@@ -3482,11 +3485,21 @@ export class Game {
       travelPreview: (id: string, e: number) => {
         const dp = DIVE_POINTS.find((d) => d.id === id) ?? DIVE_POINTS[1];
         $('travel').classList.remove('hidden');
+        $('travel').style.opacity = '1';
         $('tv-name').textContent = dp.name;
         $('tv-depth').textContent = `水深 ${Math.max(1, Math.round(-heightAt(dp.x, dp.z)))}m`;
         $('tv-name').parentElement!.classList.add('show');
-        this.ensureMinimap().drawRoute($<HTMLCanvasElement>('tv-canvas'), PORT, dp, e, { dark: 0, name: dp.name, port: true });
+        const map = this.ensureMinimap(), route = routeFor(dp.id, dp), cv = $<HTMLCanvasElement>('tv-canvas');
+        map.drawRouteFrame(cv, map.buildRouteScene(cv, route, '港'), route, e, 0);
         return true;
+      },
+      /** F3-6：行き先 id の航路（港から）の折れ線と、1m 刻みで陸（heightAt > -0.5）に掛かる点の数 */
+      routeInfo: (id: string) => {
+        const dp = DIVE_POINTS.find((d) => d.id === id)!;
+        const route = routeFor(dp.id, dp);
+        let land = 0, n = 0;
+        for (let d = 0; d <= route.len; d += 1) { const p = route.pos(d / route.len); n++; if (heightAt(p.x, p.z) > -0.5) land++; }
+        return { pts: route.pts, len: route.len, land, n };
       },
       travelPreviewOff: () => { $('travel').classList.add('hidden'); },
       /** F7：掲示板のウニ漁を、いまの位置の 8m 前で始める（報酬は掲示板の値） */

@@ -1,6 +1,11 @@
 import { ARCH, bottomMaterial, chartHeightAt, DIVE_POINTS, GATE, gateWeight, kelpWeight, VENT, WORLD, WRECK, zoneAt } from '../world/layout';
 import { simplex2 } from '../utils/noise';
 
+/** F3-6：ボートで向かう演出が使う航路（transit.ts の Route）。pts=折れ線（世界座標）、len=全長 m、pos(u)=進み具合 u(0〜1) の位置、upTo(u)=出発から u までの折れ線 */
+export interface RouteView { pts: { x: number; z: number }[]; len: number; pos(u: number): { x: number; z: number }; upTo(u: number): { x: number; z: number }[] }
+/** 演出の背景（開始時に 1 回だけ描いた絵と座標変換） */
+export interface RouteScene { bg: HTMLCanvasElement; cw: number; ch: number; dpr: number; P: (x: number, z: number) => [number, number] }
+
 const RES = 2.5; // meters per map pixel
 /** F3-4 (71): ミニマップに映す範囲（直径 m）。150 → 100 で中身を 1.5 倍に。縁の外の依頼・光景の円は縁の印で示す */
 export const MINIMAP = { span: 100, sizePortrait: 112 };
@@ -459,23 +464,26 @@ export class Minimap {
   }
 
   /**
-   * F7 (17)(29)：ボートで向かう演出。大きい地図（drawBig と同じ海図・ラベル）の上を、from から to へ航跡を引いてボートが走る。
-   * e は進み具合 0〜1（イーズ済み）。dark は 0〜1 の暗幕（出だしと終わりの暗転）。
+   * F3-6 (65)：ボートで向かう演出の背景。演出の開始時に 1 回だけ、海図・エリア名・点線の航路・港と行き先の印を
+   * 裏の canvas に描く（毎コマ描き直さない）。航路の全体が収まる拡大率にする。
    */
-  drawRoute(c: HTMLCanvasElement, from: { x: number; z: number }, to: { x: number; z: number }, e: number, o: { dark: number; name: string; port: boolean }): void {
+  buildRouteScene(c: HTMLCanvasElement, route: RouteView, portLabel: string): RouteScene {
     const dpr = Math.min(2, devicePixelRatio || 1);
     const cw = c.clientWidth, ch = c.clientHeight;
     if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
-    const g = c.getContext('2d')!;
+    const bg = document.createElement('canvas');
+    bg.width = c.width; bg.height = c.height;
+    const g = bg.getContext('2d')!;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const WW = (WORLD.maxX - WORLD.minX) / RES, WH = (WORLD.maxZ - WORLD.minZ) / RES;
-    const a = this.px(from.x, from.z), b = this.px(to.x, to.z);
     const PAD = 170 / RES;
-    const bw = Math.abs(a[0] - b[0]) + 2 * PAD, bh = Math.abs(a[1] - b[1]) + 2 * PAD;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of route.pts) { const [mx, my] = this.px(p.x, p.z); x0 = Math.min(x0, mx); x1 = Math.max(x1, mx); y0 = Math.min(y0, my); y1 = Math.max(y1, my); }
+    const bw = x1 - x0 + 2 * PAD, bh = y1 - y0 + 2 * PAD;
     // 上は行き先の札、下は「タップで飛ばす」の分をあけて、航路が札に隠れないように収める
     const top = 80, uh = Math.max(60, ch - top - 26);
     const sc = Math.min(1.6, Math.max(Math.min(cw / WW, uh / WH), Math.min(cw / bw, uh / bh)));
-    const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     const ox = cw / 2 - cx * sc, oy = top + uh / 2 - cy * sc;
     const grad = g.createLinearGradient(0, 0, 0, ch);
     grad.addColorStop(0, '#082c6a'); grad.addColorStop(0.85, '#0a3f86'); grad.addColorStop(1, '#5f8a4a');
@@ -493,40 +501,63 @@ export class Minimap {
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillText(l.label, sx + 1, sy + 1);
       g.fillStyle = 'rgba(235,250,255,0.85)'; g.fillText(l.label, sx, sy);
     }
-    const [fx, fy] = P(from.x, from.z), [tx, ty] = P(to.x, to.z);
-    // 予定の航路（点線）
+    // 予定の航路（点線の折れ線）
     g.setLineDash([6, 7]);
     g.strokeStyle = 'rgba(255,255,255,0.35)';
     g.lineWidth = 2;
-    g.beginPath(); g.moveTo(fx, fy); g.lineTo(tx, ty); g.stroke();
+    g.beginPath();
+    route.pts.forEach((p, i) => { const [sx, sy] = P(p.x, p.z); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); });
+    g.stroke();
     g.setLineDash([]);
-    // 行き先の印（脈打つ輪）
+    // 出発点（港は小さな桟橋の印）
+    const a = route.pts[0], b = route.pts[route.pts.length - 1];
+    const [fx, fy] = P(a.x, a.z), [tx, ty] = P(b.x, b.z);
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.arc(fx, fy, 4, 0, Math.PI * 2); g.fill();
+    if (portLabel) { g.font = '700 12px "Zen Kaku Gothic New", sans-serif'; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillText(portLabel, fx + 1, fy + 15); g.fillStyle = '#fff'; g.fillText(portLabel, fx, fy + 14); }
+    // 行き先の印（輪は毎コマ脈打たせる）
+    g.fillStyle = '#ff9a3c'; g.strokeStyle = '#fff'; g.lineWidth = 2;
+    g.beginPath(); g.arc(tx, ty, 6, 0, Math.PI * 2); g.fill(); g.stroke();
+    return { bg, cw, ch, dpr, P };
+  }
+
+  /**
+   * F3-6 (65)：演出の 1 コマ。背景を貼って、行き先の輪・走った跡・航跡・ボートだけを描く。
+   * u は航路の進み具合 0〜1、dark は 0〜1 の暗幕。ボートの向きは前後 30m の点から求める（曲がり角でなめらかに回る）。
+   */
+  drawRouteFrame(c: HTMLCanvasElement, s: RouteScene, route: RouteView, u: number, dark: number): void {
+    const g = c.getContext('2d')!;
+    const { cw, ch, dpr, P } = s;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(s.bg, 0, 0);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const at = (v: number): [number, number] => { const p = route.pos(Math.min(1, Math.max(0, v))); return P(p.x, p.z); };
+    const [tx, ty] = at(1);
     const pulse = (performance.now() / 700) % 1;
     g.strokeStyle = `rgba(255,154,60,${0.9 - pulse * 0.7})`;
     g.lineWidth = 2.5;
     g.beginPath(); g.arc(tx, ty, 8 + pulse * 18, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#ff9a3c'; g.strokeStyle = '#fff'; g.lineWidth = 2;
-    g.beginPath(); g.arc(tx, ty, 6, 0, Math.PI * 2); g.fill(); g.stroke();
-    // 出発点（港は小さな桟橋の印）
-    g.fillStyle = 'rgba(255,255,255,0.9)';
-    g.beginPath(); g.arc(fx, fy, 4, 0, Math.PI * 2); g.fill();
-    if (o.port) { g.font = '700 12px "Zen Kaku Gothic New", sans-serif'; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillText('港', fx + 1, fy + 15); g.fillStyle = '#fff'; g.fillText('港', fx, fy + 14); }
-    // 航跡（ボートの後ろに白く伸びて細くなる）
-    const bx = fx + (tx - fx) * e, by = fy + (ty - fy) * e;
-    const ang = Math.atan2(ty - fy, tx - fx);
-    const wake = 18;
+    const [bx, by] = at(u);
+    // 航跡（ボートの後ろに白く伸びて細くなる。航路に沿って）
+    const wake = 18, span = Math.min(u, 0.3);
     for (let i = 0; i < wake; i++) {
-      const u = Math.max(0, e - (i / wake) * Math.min(e, 0.5));
-      const px = fx + (tx - fx) * u, py = fy + (ty - fy) * u;
+      const [px, py] = at(u - (i / wake) * span);
       const al = (1 - i / wake) * 0.75;
       const sp = 2 + i * 0.45;
       g.fillStyle = `rgba(235,250,255,${al})`;
-      g.beginPath(); g.arc(px + Math.cos(i * 2.1 + e * 9) * sp * 0.5, py + Math.sin(i * 1.7 + e * 9) * sp * 0.5, 3.6 - i * 0.14, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(px + Math.cos(i * 2.1 + u * 9) * sp * 0.5, py + Math.sin(i * 1.7 + u * 9) * sp * 0.5, 3.6 - i * 0.14, 0, Math.PI * 2); g.fill();
     }
+    // 走った跡（折れ線）
     g.strokeStyle = 'rgba(255,255,255,0.9)';
     g.lineWidth = 3;
-    g.beginPath(); g.moveTo(fx, fy); g.lineTo(bx, by); g.stroke();
+    g.lineJoin = 'round';
+    g.beginPath();
+    route.upTo(u).forEach((p, i) => { const [sx, sy] = P(p.x, p.z); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); });
+    g.stroke();
     // ボート（進む向きの小さな船）
+    const d = 30 / route.len;
+    const [hx, hy] = at(u + d), [kx, ky] = at(u - d);
+    const ang = Math.atan2(hy - ky, hx - kx);
     g.save();
     g.translate(bx, by);
     g.rotate(ang);
@@ -535,6 +566,6 @@ export class Minimap {
     g.fillStyle = '#ff9a3c';
     g.fillRect(-6, -3, 6, 6);
     g.restore();
-    if (o.dark > 0) { g.fillStyle = `rgba(1,10,18,${o.dark})`; g.fillRect(0, 0, cw, ch); }
+    if (dark > 0) { g.fillStyle = `rgba(1,10,18,${Math.min(1, dark)})`; g.fillRect(0, 0, cw, ch); }
   }
 }
