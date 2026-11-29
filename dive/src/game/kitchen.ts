@@ -243,8 +243,6 @@ export class Kitchen {
       repEl.innerHTML = `評判 <span class="stars">${filled}${'☆'.repeat(FISHING.repLevels.length - lv)}</span> Lv<b>${lv}</b>${next === undefined ? '（最高）' : ''}`;
       this.lvShown = lv;
     }
-    // (51)：画面の下の主ボタン。夜でライトがないときは「潜りに行く」と言わない
-    $('k-close').textContent = nightOf(s.clock ?? 0) >= 0.5 && !this.host.hasTorch() ? 'ボートに戻る' : '⚓ 潜りに行く';
 
     // story: one chapter per reputation level, shown until read
     const story = $('k-story');
