@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 (104)（`claude/fix4-spots` の続き、2026-11-29、**実装済み**）
+- **何か**：(104) 写真スポットの被写体・光景の主役の目印。判断は要確認事項 GB・GB-1〜5。**地形・セーブ形式・ID は触っていない**。(103) の PR #82 は先にマージ済みなので、同じブランチの続きとして新しい PR。
+- **直したこと**：新規 `game/targetMarks.ts`（`MARK`・`TargetMarks`：光の輪のスプライトと光の柱）。`Game.ts`：`updateTargetMarks()`（tick で毎コマ。ヒント済みの未撮影スポットの焦点・気配済みの光景の主役・産卵の柱）、`markLabel()`（レチクルにスポット名／粒子の光景名）、生き物の名前の行に「特別な光景『◯◯』」。テストフック `targetMarks()`・`markLabel()`。
+- **プローブ**：新規 `scripts/probe-fix4-marks.cjs`（9 項目）。回帰は PR の報告。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 (104)」。
+
 ## 修正バッチ4 F4-5（`claude/fix4-f5`、2026-11-29、**実装済み**）
 - **何か**：(81)(99)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-5、判断は要確認事項 EZ・FG-1〜4。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **(81)**：`ui/minimap.ts` の `refreshFog`・`view` を削除（地図は常に `chart`）。`life/creatures.ts` に `gate: { zone, inside }`（潜る前に Game が設定）と `gated()`。`reshuffle`・遠い群れの再配置・`nightFall`・`relocate` の置き先でゲートの内側を出さない／選ばない。`Game.ts` の `gateBlocked(x, z, w0 = GATE.edge)`（`GATE.soft` の版を `inside` に使う）。`layout.ts` の `GATE.text` →「海流が強くて、この先へは行けない」。
