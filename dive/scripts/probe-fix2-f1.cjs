@@ -86,7 +86,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.paused = true; g.save.ui = { shutter: 1, ctl: 1 }; });
   await ev(() => { document.documentElement.style.setProperty('--shutter-k', '1'); document.documentElement.style.setProperty('--ctl-k', '1'); });
   const dflt = await ev(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); return { sh: r('btn-shutter').width, up: r('btn-up').width, air: r('air').width, map: r('minimap-btn').width }; });
-  check('(1) default sizes: shutter 76.8, ctl 43.5, air (F1b) 100, minimap 100 (390 wide)', Math.abs(dflt.sh - 76.8) < 1 && Math.abs(dflt.up - 43.5) < 1 && Math.abs(dflt.air - 100) < 1 && Math.abs(dflt.map - 100) < 1, JSON.stringify(dflt));
+  check('(1) default sizes: shutter 76.8, ctl 43.5, air (F1b) 100, minimap 112 (390 wide, F3-4)', Math.abs(dflt.sh - 76.8) < 1 && Math.abs(dflt.up - 43.5) < 1 && Math.abs(dflt.air - 100) < 1 && Math.abs(dflt.map - 112) < 1, JSON.stringify(dflt));
 
   // ---- (6) air number centred, two viewports
   for (const [w, h] of [[390, 844], [844, 390]]) {

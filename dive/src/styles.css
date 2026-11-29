@@ -61,7 +61,10 @@ svg { fill: currentColor; }
 
 #hud { position: absolute; inset: 0; pointer-events: none; }
 #hud button { pointer-events: auto; }
-#hud-depth { position: absolute; left: calc(12px + var(--safe-l)); top: calc(10px + var(--safe-t)); padding: 8px 14px 9px; min-width: 130px; }
+/* 左上：エリア・水深の箱とミニマップ。縦画面は縦並び、横画面は箱の右にミニマップ（F3-4 (75)） */
+#hud-tl { position: absolute; left: calc(12px + var(--safe-l)); top: calc(10px + var(--safe-t)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+@media (orientation: landscape) { #hud-tl { flex-direction: row; } #minimap-btn { width: 100px; height: 100px; } }
+#hud-depth { padding: 8px 14px 9px; min-width: 130px; }
 .depth-row { display: flex; align-items: baseline; gap: 3px; font-family: var(--num); }
 .depth-row b { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; line-height: 1; min-width: 3.2ch; }
 .depth-row .unit { font-size: 15px; color: var(--ink-dim); }
@@ -93,7 +96,7 @@ svg { fill: currentColor; }
 #btn-pause svg { width: 23px; height: 23px; }
 
 /* minimap */
-#minimap-btn { position: absolute; left: calc(12px + var(--safe-l)); top: calc(112px + var(--safe-t)); width: 100px; height: 100px; padding: 0; border: 0; border-radius: 50%;
+#minimap-btn { flex: none; width: 112px; height: 112px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; cursor: pointer; opacity: 0.88; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
 #minimap { width: 100%; height: 100%; display: block; border-radius: 50%; }
 #map { background: rgba(1, 10, 18, 0.92); padding: calc(56px + var(--safe-t)) calc(12px + var(--safe-r)) calc(44px + var(--safe-b)) calc(12px + var(--safe-l)); }
@@ -275,7 +278,7 @@ button.gear-item.can .gdesc { color: var(--ink); }
   #btn-shutter { width: calc(48px * var(--shutter-k)); height: calc(48px * var(--shutter-k)); }
   .ctl, #btn-pause { width: max(36px, calc(44px * var(--ctl-k))); height: max(36px, calc(44px * var(--ctl-k))); }
   .depth-row b { font-size: 24px; }
-  #minimap-btn { width: 64px; height: 64px; top: calc(86px + var(--safe-t)); }
+  #minimap-btn { width: 64px; height: 64px; }
 }
 @media (max-width: 520px) {
   #toast { max-width: calc(100vw - 40px); top: calc(122px + var(--safe-t)); white-space: normal; text-align: center; }
@@ -595,6 +598,9 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 .hb-ic { position: relative; width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.08); color: #d4e6ee; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .hb-ic svg { width: 22px; height: 22px; }
 .hb-ic:active { transform: translateY(1px); }
+.fs-btn .fs-exit { display: none; }
+.fs-on .fs-btn .fs-enter { display: none; }
+.fs-on .fs-btn .fs-exit { display: block; }
 .hb-ic .bdg { position: absolute; top: 1px; right: 1px; }
 .hb-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 #daytime { display: contents; }

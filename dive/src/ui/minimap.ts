@@ -2,6 +2,8 @@ import { ARCH, bottomMaterial, chartHeightAt, DIVE_POINTS, GATE, gateWeight, kel
 import { simplex2 } from '../utils/noise';
 
 const RES = 2.5; // meters per map pixel
+/** F3-4 (71): ミニマップに映す範囲（直径 m）。150 → 100 で中身を 1.5 倍に。縁の外の依頼・光景の円は縁の印で示す */
+export const MINIMAP = { span: 100, sizePortrait: 112 };
 /** chart margin (m) around the world: the sea (and the island to the south) continues,
  * so the map never shows a black edge (PHASE5-DESIGN §1.5) */
 const M = 120;
@@ -296,7 +298,7 @@ export class Minimap {
     if (!size) return;
     if (c.width !== size) { c.width = size; c.height = size; }
     const g = c.getContext('2d')!;
-    const span = 150 / RES; // map pixels shown across (150 m)
+    const span = MINIMAP.span / RES; // map pixels shown across
     const [px, py] = this.px(x, z);
     g.clearRect(0, 0, size, size);
     g.save();
@@ -339,7 +341,24 @@ export class Minimap {
     for (const b of this.blips) {
       if (!b.r) continue;
       const [lx, ly] = this.px(b.x, b.z);
-      this.area(g, (lx - px) * sc + size / 2, (ly - py) * sc + size / 2, Math.max(size * 0.07, (b.r / RES) * sc), 1.6 * dpr, t, b.spot);
+      const ax = (lx - px) * sc + size / 2, ay = (ly - py) * sc + size / 2;
+      const ar = Math.max(size * 0.07, (b.r / RES) * sc);
+      this.area(g, ax, ay, ar, 1.6 * dpr, t, b.spot);
+      if (Math.hypot(ax - size / 2, ay - size / 2) - ar > size / 2) {
+        // circle fully outside the rim: a small marker on the rim, same colour as the circle
+        const ang = Math.atan2(ay - size / 2, ax - size / 2), rr = size / 2 - size * 0.05;
+        g.save();
+        g.translate(size / 2 + Math.cos(ang) * rr, size / 2 + Math.sin(ang) * rr);
+        g.rotate(ang + Math.PI / 2);
+        g.fillStyle = b.spot ? 'rgba(120,235,255,0.95)' : 'rgba(255,205,80,0.95)';
+        g.beginPath();
+        g.moveTo(0, -size * 0.045);
+        g.lineTo(size * 0.032, size * 0.035);
+        g.lineTo(-size * 0.032, size * 0.035);
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
     }
     // fish-finder blips (sonar gear): unphotographed species nearby
     for (const b of this.blips) {

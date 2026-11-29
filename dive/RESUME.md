@@ -1,5 +1,13 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ3 F3-4（`claude/fix3-f4`、2026-11-29、**実装済み**）
+- **何か**：(70)(71)(74)(75)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-4、判断は要確認事項 EH・EK・EU。**地形・セーブ形式は触っていない**。
+- **(70)** `Game.ts` の `VIEW`・`viewFov(aspect)`（`resize` から）。390×844 で 85.1°（横 46.0°）、360×800 は 86° で頭打ち、768×1024 は 74°、横画面 64°。撮影の閾値は据え置き（同じ距離の fill は約 0.82 倍）。
+- **(71)(75)** `minimap.ts` の `MINIMAP = { span: 100, sizePortrait: 112 }`、縁の外の依頼・スポットの円は縁の三角の印。`index.html` に `#hud-tl`（`#hud-depth` と `#minimap-btn` の入れ物）。`styles.css`：縦は column・横画面は row（ミニマップ 100px、高さ 480px 以下は 64px）。
+- **(74)** `Game.bindFullscreen()`。ボタン `#fs-home`（ボート画面の上の帯・設定の左）と `#pause-fs`。`fullscreenEnabled`（と webkit 版）が false なら hidden のまま。`fullscreenchange` でアイコン・文言を切り替え。**公開版（GitHub Pages）の Chromium では fullscreenEnabled=true。claude.ai のアーティファクトの iframe 内は未確認（実機で確認してもらう）**。
+- **プローブ**：新規 `scripts/probe-fix3-f4.cjs`（19 項目）。回帰：`probe-fix2-f4`・`f5`・`probe-fix3-f2` は通過。
+- **次の一手**：F3-5（説明のスキップと浮上の演出）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ3 F3-4」。
+
 ## 修正バッチ3 F3-3（`claude/fix3-f3`、2026-11-29、**実装済み**）
 - **何か**：(51)(54)(56)(63)(73)(76)。設計は `docs/FIX-BATCH-3-DESIGN.md` の F3-3、判断は要確認事項 ET。**地形は触っていない**。セーブ形式は `shopOn` を 1 つ足しただけ（読み込みで旧セーブから一度だけ決める）。
 - **(51)** `index.html`：✕ を消し、`.k-body` の下に `#k-close.k-go`（sticky・下に付く）。文言は `kitchen.ts` の `render`（夜でライトなしは「ボートに戻る」）。クリック処理（朝待ちの夜明け）は `Game.ts` のまま。
