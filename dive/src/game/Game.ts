@@ -32,6 +32,7 @@ import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
+import { TOPLANE, TopLane } from '../ui/topLane';
 import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
@@ -150,7 +151,10 @@ export class Game {
   private ads = false;
   private captureReq: PhotoTarget | null | undefined = undefined;
   private target: PhotoTarget | null = null;
-  private toastTimer = 0;
+  /** F4-6 (90)：トーストは上書きでなく待ち行列（表示中＋待ち）。表示の数え始めは shown、保留中は held */
+  private toastCur: { text: string; kind: '' | 'warn' | 'danger'; dur: number; shown: number; held: boolean } | null = null;
+  private toastQueue: { text: string; kind: '' | 'warn' | 'danger'; dur: number }[] = [];
+  private topLane: TopLane | null = null;
   private discoverTimer = 0;
   private time = 0;
   private frame = 0;
@@ -387,6 +391,17 @@ export class Game {
     this.input = new Input($('touch-surface'), $('stick'), $('knob'));
     this.bindUi();
     this.talk = new TalkUI($('toast').parentElement!);
+    // F4-6 (90)：画面の上の文言は TopLane が優先度の順に上から積む（CSS の :has() のずらしは廃止）
+    this.topLane = new TopLane();
+    this.topLane.add($('mission'));
+    this.topLane.add($('coach'));
+    this.topLane.add($('scene-banner'), 'show');
+    this.topLane.add($('map-found'));
+    this.topLane.add($('talk-mini'));
+    this.topLane.add($('toast'), 'show', true);
+    this.topLane.watchAnchor($('hud-tl'));
+    this.topLane.watchAnchor($('home-bar'));
+    this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
     // しおさい亭で料理してから閉じたとき、夜に潜った後なら朝にする
@@ -1062,8 +1077,8 @@ export class Game {
     $('surface-btn').addEventListener('click', () => this.beginAscent());
     // F3-5 (68)：浮上の演出はタップでいつでも飛ばせる
     $('ascent-tap').addEventListener('click', () => this.finishAscent(true));
-    // F3-5 (69)：トーストはタップで消せる（初回の操作の説明 #help は (114) で廃止）
-    $('toast').addEventListener('click', () => { $('toast').className = ''; this.toastTimer = 0; });
+    // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
+    $('toast').addEventListener('click', () => this.advanceToast());
     $('res-ok').addEventListener('click', () => this.closeResult());
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
@@ -1307,10 +1322,49 @@ export class Game {
   }
 
   private toast(text: string, kind: '' | 'warn' | 'danger' = '', dur = 2.2): void {
+    // F4-6 (90)：上書きでなく待ち行列で順に出す。danger は待たずに割り込む。
+    // 同じ文の連続は 1 つにまとめる（表示中なら数え直し、待ち行列にあれば足さない）
+    if (kind === 'danger') {
+      this.toastQueue = this.toastQueue.filter((q) => q.text !== text);
+      this.showToast({ text, kind, dur });
+      return;
+    }
+    if (this.toastCur && this.toastCur.text === text) {
+      this.toastCur.shown = 0;
+      this.toastCur.dur = Math.max(this.toastCur.dur, dur);
+      return;
+    }
+    if (this.toastQueue.some((q) => q.text === text)) return;
+    if (!this.toastCur) {
+      this.showToast({ text, kind, dur });
+      return;
+    }
+    this.toastQueue.push({ text, kind, dur });
+    if (this.toastQueue.length > TOPLANE.toastQueue) this.toastQueue.shift(); // 古い物から捨てる
+  }
+
+  private showToast(item: { text: string; kind: '' | 'warn' | 'danger'; dur: number }): void {
     const t = $('toast');
-    t.textContent = text;
-    t.className = 'show ' + kind;
-    this.toastTimer = dur;
+    t.textContent = item.text;
+    t.className = 'show ' + item.kind;
+    this.toastCur = { ...item, shown: 0, held: false };
+    // 列に入りきらないときは TopLane が保留にする。表示時間は空いてから数える
+    this.topLane?.layout();
+    this.toastCur.held = this.topLane?.isHeld(t) ?? false;
+  }
+
+  /** 表示中のトーストを閉じて、待ち行列の次を出す */
+  private advanceToast(): void {
+    this.toastCur = null;
+    $('toast').className = '';
+    const next = this.toastQueue.shift();
+    if (next) this.showToast(next);
+  }
+
+  private clearToasts(): void {
+    this.toastCur = null;
+    this.toastQueue = [];
+    $('toast').className = '';
   }
 
   private openDex(at?: string): void {
@@ -1908,8 +1962,7 @@ export class Game {
     if (this.paused) this.setPaused(false);
     if (this.minimap?.open) this.toggleMap(false);
     this.talk.hideMini();
-    this.toastTimer = 0;
-    $('toast').className = '';
+    this.clearToasts();
     this.input.reset();
     this.vel.set(0, 0, 0);
     this.ascent = { t: 0, y0: this.camera.position.y, pitch0: this.pitch, ads: this.ads, bubT: 0 };
@@ -3522,9 +3575,19 @@ export class Game {
 
   private updateToasts(dt: number): void {
     this.updateMapFound(dt);
-    if (this.toastTimer > 0) {
-      this.toastTimer -= dt;
-      if (this.toastTimer <= 0) $('toast').className = '';
+    if (this.toastCur) {
+      if (this.toastCur.held) {
+        // F4-6：上の列に空きが出たら表示を始める（表示時間はそれから数える）
+        this.topLane?.layout();
+        if (!this.topLane?.isHeld($('toast'))) {
+          this.toastCur.held = false;
+          this.toastCur.shown = 0;
+        }
+      } else {
+        this.toastCur.shown += dt;
+        // 1 件は最低 TOPLANE.toastMin だけ出す（指定が長いときは指定どおり）
+        if (this.toastCur.shown >= Math.max(this.toastCur.dur, TOPLANE.toastMin)) this.advanceToast();
+      }
     }
     if (this.discoverTimer > 0) {
       this.discoverTimer -= dt;
