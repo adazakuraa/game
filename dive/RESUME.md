@@ -7,6 +7,28 @@
 - **プローブ**：`scripts/probe-fix4-113.cjs`（奥の端へ押し続けても 1 コマ 2m 以上跳ばない。heightAt 不変は terrain-dump で確認、出口の経路は probe-fix4-f5-cave-exit.cjs）と、撮影 `scripts/shot-cave-exit.cjs`（`docs/screenshots/fix4-113-*`）。
 - **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「(113)」。
 
+
+## 新機能 M-0 (109) 共通の道具（`claude/impl-m0-tools`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-0。以後の M-1〜M-8（種群ごとの固有の体）の前提になる撮影・計測・共通部品の整備。判断は要確認事項 GV・GW。**生き物の見た目・地形（`heightAt`）・セーブ形式は変えていない**。
+- **作ったもの**：①`Game.ts` のテストフック `showcaseView(id, az, el, dist, fresh)`（個体を開けた水中の 1 点に固定して向きは +z、カメラを周りに回す。az 0＝右側・90＝正面・180＝左側・−90＝後ろ、el＋で上から。真上・真下は頭が画面の上）と `hudVisible(v)`。既存の `showcase` は変えていない。②`scripts/shot-species.cjs`（横・上・前・斜め下の 4 方向、HUD なし。`id[:place]`、`--tag`・`--out`・`--views`・`--dist`）。③`scripts/probe-shapes.cjs`（L0／L1 三角形・生成時間・撮影の frac／fit を表と JSON に。専用の体だけ L0 上限＝0.4m 未満 1500／1.5m 未満 2500／以上 4500・L1 ≤ 400 かつ ≤ L0/2 を判定）。④共通部 `scripts/lib-shapes.cjs`（起動・種の出る場所の探索）。⑤`src/life/bodykit.ts`（`mammals.ts` の `tube`・`limb`・`capK`・`surfX`・`angles`・`sstep`・`pchip`・`clamp01`・`setUV`・`finishParts`・`eyeCap`・`MAM_PATCH` の再輸出のみ）。⑥予算の基準値 `docs/screenshots/m0-baseline.json`（`probe-phase8-baseline`：サンゴ礁 97 呼び出し・300k 三角形（生き物 10.5k）、岩場 64・89k、沖 11・7k ほか全 8 地点）。
+- **使い方**：`npm run artifact` のあと、変更前の artifact を別に残し `node scripts/shot-species.cjs turtle:lagoon --tag=m1-before`、変更後に `--tag=m1-after`。計測は `node scripts/probe-shapes.cjs turtle:lagoon --out=docs/screenshots/m1-shapes.json`。
+- **注意**：①`bluehole` へ移るとページ側で `isReady` の例外が出る（既存。この手順とは無関係）ので自動探索には入れていない。②生成時間 8ms は目安で、既存のサメ（イタチザメ 11ms）も超えるため WARN 表示（`--strict-ms` で FAIL）。③ウミガメの id は `turtle`（アオ）・`akaumigame` ほか。
+- **次の一手**：M-1（ウミガメ `buildSeaTurtle`、`life/turtles.ts`）。C-1（108）・A-1（106）・B-1（107）は独立で未着手。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 M-0 (109)」（見た目は変わらないことの確認）。
+
+## 新規依頼 (107) B-1 エラブウミヘビの接近（`claude/impl-b1-krait`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` の B-1。判断は要確認事項 GI・GJ・GJ-1。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **直したこと**：`life/creatures.ts` に `APPROACH`（10m・10 秒・20m・90 秒・横 0.8m …）。`curiousStep` に数値の組 `C` と `baited` を渡せるようにし（`CURIOUS` と既定の動きは不変）、`def.approach`（`species.ts` の型、`species3.ts` のエラブウミヘビに `approach: {}`）の種は `{...CURIOUS, ...APPROACH, ...def.approach}` で動く。追従中は群れの速さの下限・体の追いつきの強さ・ゆらぎ停止・`collideBig` 除外。イベント `approach` で `Game.ts` が 1 ダイブ 1 回のトースト（`approachToldOnDive`）。テストフック `approachConsts()`。
+- **設計との差**：追従中の速さの下限を 0.9→2.0m/s（GJ-1。0.9 では顔の前に着く前に離れる時間になる）。
+- **プローブ**：新規 `scripts/probe-107.cjs`（`dist/play.html`、15/15）。イルカの 30 秒は `probe-phase10` の (4) が、チュートリアルの `noCurious` のまま（既存）だと FAIL する（ウミガメ救助の項目も既存の FAIL）ので、`g.creatures.noCurious = false` にして実行して PASS を確認。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「新規依頼 (107)」。残りの手順は A-1（106）・C-1（108）・M-0〜。
+
+## 修正バッチ4 F4-105（`claude/fix4-ground`、2026-11-29、**実装済み**）
+- **何か**：(105) ナマコ・ウニが岩や地面にめり込む。判断は要確認事項 FX-1〜3。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **原因**：Playwright で計測して確認。足元の高さ `surfaceFootAt` が足の下 5 点の**最小値**で、斜面・岩の縁では中心と高い側が表面の下に沈んでいた（変更前：ウニ・ナマコの約 9 割が 0.1〜0.5m 埋没、最大 1.4m）。モデルの原点はほぼ底面（ウニ -0.03s、ナマコ +0.02s）で、ずれはなかった。遠方の這うナマコは、最初に動かされるまで配置時の高さ（地形のみ）のままだった。
+- **直したこと**：`world/surface.ts` に `surfaceRestAt`（中心＋輪＋向きの線の surfaceAt の最大値）。`life/creatures.ts` の `restY`（`inv` は最大値）・`crawlY`（体の向き q の前方で、向き 0.15rad か 10cm で置き直し）・配置時（spawn／relocate）にも這う底生を `restY` で置く。`game/missions.ts` のウニ漁の依頼用ウニも `surfaceRestAt`＋0.03。範囲：図鑑のウニ・ナマコ全種、ヒトデ・貝などの `inv`、這う底生。
+- **プローブ**：新規 `scripts/probe-fix4-f105.cjs`（14 項目：5 エリアで沈み・浮きなし、依頼用ウニ）。回帰：`probe-fix2-f11` 15/15、`probe-fix3-f7` 19/19、`probe-fix2-f7`（PR の報告）。
+- **注意**：遠方（約 40m 超）の這うナマコは、近づくまで動かされないので、probe は 40m 以内で見る。撮影の前後比較は `docs/screenshots/fix4-105-before/after-manamako.png`（修正前は地面の下で見えない）。
+- **次の一手**：実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-105」。
 ## 追加依頼 (114) 潜水中の操作説明の廃止（`muse/fix-noopsguide`、2026-11-29、**実装済み**）
 - **何か**：ユーザーの言葉「チュートリアル以外でも潜ったときの操作説明出ることあるけどいらない。」チュートリアルの潜水（tutDive）以外の潜水中に表示される「操作説明」（操作方法の案内）をすべて出さないようにした。判断は要確認事項 GS。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **洗い出して止めたもの（操作説明）**：
@@ -30,6 +52,13 @@
 - **(88)** `talks.ts` の `NIGHT_OKAMI` と `Game.nextTalk` の該当行・`renderStory` の古いコメントを削除（旧セーブの `talked.nightOkami` は無害）。`talks.ts` に `NIGHT_NO_LIGHT`（全文）。`Game.startDive` の夜ブロックはトーストをやめ、`talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen')`（表示中は出し直さない）。
 - **プローブ**：新規 `scripts/probe-fix4-f3.cjs`。`probe-fix3-f3.cjs` の A 節（nightOkami）を「出ないこと」に書き換え。回帰の結果は PR の報告を参照。
 - **次の一手**：F4-5（海図ゲート）→ F4-6（上の文言の重なり。ボート画面の小型吹き出し位置はそこで整える）。実機で見てほしい点は `ユーザ確認リスト.md` の「修正バッチ4 F4-3」。
+
+## 新規依頼 (108) C-1（`claude/impl-c1-hammer`、2026-11-29、**実装済み**）
+- **何か**：アカシュモクザメを写真なしの手続きの体で作り直し。設計は `docs/DESIGN-106-109.md` §3、判断は要確認事項 GK・GK-1〜4。**地形（`heightAt`）・セーブ形式は触っていない**。
+- **直したこと**：`hammerhead.webp`・`photoProfiles.ts` の行・picks・CREDITS の行を削除（写真 31→30 種）。`sharks.ts`：頭翼の板を作り直し（`plate` に `edgePow`・`plateHalf`、UV は上面＝背・下面＝腹）、`SharkSpec.tipOnly`。`paint.ts`：`tipOnly` を見て背びれ・尾びれの先を塗らない。`species.ts`：ひれ・色の調整。L0 3,228・L1 348、撮影の判定は前後同じ。
+- **道具**：新規 `scripts/shot-species.cjs`（4 方向の撮影。(109) M-0 はこれを引き継ぐ）。前後の写真は `docs/screenshots/108-hammerhead-{before,after}-{side,top,front,below}.png`。
+- **省いたもの**：鼻孔の溝の線（GK-2）。胸びれの上面も先が黒い（GK-3）。
+- **次の一手**：A-1（106）・B-1（107）・M-0（109）。実機で見てほしい点は `ユーザ確認リスト.md` の「新規依頼 (108) C-1」。
 
 ## 不具合 110（`claude/fix4-bug110`、2026-11-29、**実装済み**）
 - **何か**：潜水中の編集長の小型吹き出しの「スキップ ▶▶」を押すと図鑑が開く。判断は要確認事項 GR。**地形（`heightAt`）・セーブ形式は触っていない**。

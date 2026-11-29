@@ -4,7 +4,7 @@ import { PROP_VIEW } from './render';
 import { buildUrchin } from '../life/models';
 import type { SpeciesDef } from '../life/species';
 import type { ZoneId } from '../world/layout';
-import { surfaceAt, surfaceFootAt } from '../world/surface';
+import { surfaceAt, surfaceFootAt, surfaceRestAt } from '../world/surface';
 
 /**
  * Occasional in-dive requests (mini-games). At most a couple per dive, never a penalty for ignoring or
@@ -748,7 +748,7 @@ export class Missions {
           if (here.every((h) => Math.hypot(h.x - x, h.z - z) > 0.5) && !c.blocked?.(x, z)) break;
           if (tr === 29) { x = q.x; z = q.z; }
         }
-        const pos = new THREE.Vector3(x, surfaceFootAt(x, z) + 0.05, z);
+        const pos = new THREE.Vector3(x, surfaceRestAt(x, z, 0.07) + 0.03, z); // F4-105 (105): 足の下の最大値（最小値だと岩にめり込んだ）
         here.push(pos);
         const k = slotOf[ti]++;
         this.pried.push(0); this.items.push(pos); this.taken.push(false); this.itemType.push(ti); this.itemSlot.push(k); this.stingT.push(0);
