@@ -586,6 +586,8 @@ export class Creatures {
   lightOn = false;
   /** the diver is in the ADS (deep dive): curious followers turn back (set by the game, Phase 4) */
   ads = false;
+  /** F3-2 (53)：チュートリアルのダイブでは、好奇心のある生き物がついてくる動きを止める（教えている最中に別の刺激を入れない） */
+  noCurious = false;
   readonly group = new THREE.Group();
   readonly list: SpeciesRuntime[] = [];
   private rnd = mulberry32(77);
@@ -1851,7 +1853,7 @@ export class Creatures {
         g.timer -= dt;
         const toT = _v.copy(g.t).sub(g.c);
         const dist = toT.length();
-        if (def.curious) this.curiousStep(def, g, player, playerVel, dt);
+        if (def.curious && !this.noCurious) this.curiousStep(def, g, player, playerVel, dt);
         if (!(def.curious && g.cur) && (dist < 1.0 || g.timer <= 0)) {
           g.timer = (def.hab === 'coralHover' || def.hab === 'under' ? 3 : 8) + r() * 12;
           if (!this.habTarget(def, g, g.t)) {

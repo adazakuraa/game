@@ -50,6 +50,13 @@ export class Chests {
   private items: Item[] = [];
   private time = 0;
 
+  /** F3-2 (53)：チュートリアルのダイブでは宝箱を置かない */
+  clear(): void {
+    for (const it of this.items) it.mesh.geometry.dispose();
+    this.group.clear();
+    this.items = [];
+  }
+
   /** (Re)place every chest for a dive; opened ones stand open and empty. */
   build(opened: Set<string>): void {
     for (const it of this.items) it.mesh.geometry.dispose();

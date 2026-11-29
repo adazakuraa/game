@@ -78,14 +78,14 @@ export const PROLOGUE: string[] = [
   'あなたは長年、趣味で海に潜っては写真を撮ってきたダイバー。',
   'ネットに載せていたその写真が、海洋雑誌『月刊うみなか』の編集長の目に留まった。',
   '「あなたの腕を見せてほしい。島の宿は、港の食堂「しおさい亭」に頼んである」',
-  'そうして呼ばれた島の、最初の海。まずは浅瀬ラグーンで試し撮りだ。',
+  'そうして呼ばれた島の、最初の海。まずはサンゴ礁で試し撮りだ。',
 ];
 
 export const CHAPTERS: Chapter[] = [
   {
     title: 'はじめての海', title2: '腕利きの趣味ダイバー',
-    intro: 'あなたは長年、趣味で海に潜っては海の中の写真を撮ってきたダイバー。ネットに載せていたその写真が、海洋雑誌『月刊うみなか』の編集長の目に留まった。「あなたの腕を見せてほしい。島の宿は、港の食堂『しおさい亭』に頼んである」——そうして呼ばれた島の、最初の海。まずは浅瀬ラグーンで試し撮りだ。',
-    goal: '浅瀬ラグーンで試し撮りをして、生き物を撮って帰る', done: (s) => s.dives >= 1, reward: 1000,
+    intro: 'あなたは長年、趣味で海に潜っては海の中の写真を撮ってきたダイバー。ネットに載せていたその写真が、海洋雑誌『月刊うみなか』の編集長の目に留まった。「あなたの腕を見せてほしい。島の宿は、港の食堂『しおさい亭』に頼んである」——そうして呼ばれた島の、最初の海。まずはサンゴ礁で試し撮りだ。',
+    goal: 'サンゴ礁で試し撮りをして、生き物を撮って帰る', done: (s) => s.dives >= 1, reward: 1000,
     praise: '編集長「流石だな。噂どおりの腕だ。今日の写真は全部買わせてもらうよ。試し撮りのお礼も入れておいた」',
   },
   {
@@ -135,10 +135,16 @@ export const ENDING = '『月刊うみなか』の表紙に、あなたの写真
 export type TutStep = { text: string; done: (t: TutCtx) => boolean; praise: string; hl?: 'air' | 'surface' };
 export type TutCtx = { moved: number; looked: number; depth: number; depth0: number; down: number; airShown: number; shots: number; species: number; repeat: number; surfaceNear: boolean; t: number; alt: number };
 
+/** F3-2 (49)：新しいゲームが最初に潜る場所（チュートリアルのダイブ）。DIVE_POINTS の id */
+export const TUTORIAL_POINT = 'reef';
+
+/** F3-2 (49)：チュートリアル中のエアの減り（深さの項は depthCap m まで、全体に mult 倍）。約 4 分で 40% 以上残る目安 */
+export const TUTORIAL_AIR = { depthCap: 3, mult: 0.4 };
+
 export const TUTORIAL: TutStep[] = [
   { text: '画面の左側をドラッグして、前へ泳いでみよう', done: (t) => t.moved > 4, praise: 'いいね！' },
   { text: '右側をドラッグして、まわりを見回そう', done: (t) => t.looked > 1.6, praise: 'その調子！' },
-  // needs the ▼ button itself: in the shallow lagoon the floor may already be close when this step begins
+  // needs the ▼ button itself: on the shallow reef the floor may already be close when this step begins
   { text: '▼ボタンを押して、海底の近くまで潜ってみよう', done: (t) => t.down >= 0.6 && (t.alt < 1.2 || t.depth >= t.depth0 + 1.5), praise: '上手！' },
   { text: '生き物を照準の枠に入れて、カメラボタンで撮ろう。近く・真横から・全身が入ると高評価', done: (t) => t.shots >= 1, praise: 'ナイスショット！' },
   { text: '撮った写真は、浮上したときに雑誌社が買い取ってくれる。評価が高いほど高く売れる。あと2種類、ちがう生き物を撮ってみよう', done: (t) => t.species >= 3, praise: 'すばらしい！' },
