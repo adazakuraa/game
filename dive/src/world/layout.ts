@@ -188,6 +188,23 @@ export function caveRoofAt(x: number, z: number): number | null {
   return floor + tall + 0.7 * simplex2(x * 0.35, z * 0.35) - 0.8 * Math.max(0, simplex2(x * 1.1 + 4, z * 1.1)) ** 2 * 2;
 }
 
+/**
+ * 修正バッチ4 F4-5 (99)：ダイバーの「天井の判定」に使う天井の高さ。`caveRoofAt` と同じだが、セノーテの穴の斜面（縁の外 3 m まで）のうち
+ * 通路から外れた所では null。そこは地形の高さ（heightAt）がそのまま見た目の岩で、天井の判定帯（天井の下端〜-1.8m）を当てると、
+ * 斜面の上の水中にいるダイバーが 1 コマで -1.8m の浅いところへ飛ばされる（または天井の下へ押し込まれて行き来する）。通路の中・口は今までどおり。
+ */
+export function caveClampRoofAt(x: number, z: number): number | null {
+  const r = caveRoofAt(x, z);
+  if (r === null) return null;
+  if (Math.hypot(x - CENOTE.x, z - CENOTE.z) < CENOTE.r + 3) {
+    const c = caveDist(x, z);
+    if (c.d > c.w + CAVE_MOUTH_EDGE) return null;
+  }
+  return r;
+}
+/** 通路の幅（w）の外へ、口のアーチ（w + 1）より少し余裕をみた距離 */
+const CAVE_MOUTH_EDGE = 1.2;
+
 // Phase 5: the ruins become a square five-tier "pyramid of the sun" (Teotihuacan-like):
 // square base, sloping walls (talud) with flat terraces, a straight grand staircase on the
 // north face and a flat top platform. H(r) is the height above the -22 m base as a function
