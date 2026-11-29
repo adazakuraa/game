@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 新機能 A-1 (106) 獲物を運ぶ間はどのサメも襲う（`claude/impl-a1-shark`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §1 のとおり。判断は要確認事項 GB〜GH（設計どおり）と GR-1〜4（実装で足した）。**地形（`heightAt`）・セーブ形式は触っていない**（`talked` に `carryShark` の印だけ）。
+- **直したこと**：`life/species.ts`：`SpeciesDef.carryAggro`・`CARRY_SHARK`（式の定数・除外 id・プランクトン食・上限 2・段の境界 3.5m）・`applyCarryAggro()`（対象 23 種に自動で付ける）、`SHARKISH` をここへ移して export。`life/creatures.ts`：`carrying`／`setCarrying()`（false→true で `cAggro` を 1 回抽選）・`aggroOf()`・`carryOn()`（stage の種は対象外）・`carryBusy`（同時 2 頭）・攻撃の分岐を `aggroOf` で読む・`bloodIn` 対応・`static`／`crevice` の個体も攻撃中は泳ぐ処理へ・イベントに `carry`。`game/fishing.ts`：`repelTier(def, carrying)`。`game/Game.ts`：`carryAggroOn()`（毎フレームと突いた瞬間）・`carryTip()`（初回の吹き出し）・文言（警告・プランクトン食の体当たり）・`repelInfo`／`repelling` を `aggroOf` で読む。
+- **プローブ**：新規 `scripts/probe-106.cjs`（36 項目）。回帰：`probe-phase11`・`probe-phase11-final`・`probe-fix3-f7`（結果は PR の報告）。
+- **次の一手**：B-1（107）・C-1（108）。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 A-1 (106)」。
+
 ## 不具合 110（`claude/fix4-bug110`、2026-11-29、**実装済み**）
 - **何か**：潜水中の編集長の小型吹き出しの「スキップ ▶▶」を押すと図鑑が開く。判断は要確認事項 GR。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **原因（Playwright の実タッチで再現）**：`ui/talk.ts` のスキップは、マルチタッチ対策（F3-5）で `pointerup` の時点で吹き出しを消していた。消えた後にブラウザが出す互換の `click` は、指を離した位置の「下にある要素」に落ちる。縦向きでは吹き出し（top 118px〜）のスキップの右側が HUD の図鑑ボタン（`#dex-chip`）と重なるため、そこを押すと図鑑が開いた（390x844・360x640 で再現。横向きは重ならない）。

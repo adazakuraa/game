@@ -65,6 +65,8 @@ export type SpeciesDef = {
    * (triggerfish); shark: circles a diver, then makes a bumping pass. chance = share of individuals.
    */
   aggro?: { kind: 'territory' | 'shark' | 'light'; chance: number; range: number; bite: number; speed: number; /** one hit empties the tank (air = 0 → blackout rescue) */ lethal?: boolean };
+  /** A-1 (106)：獲物（銛で突いた魚）を運んでいる間だけ襲ってくる攻撃（`applyCarryAggro` が対象のサメに自動で付ける。手書きしない）。形は aggro と同じ */
+  carryAggro?: NonNullable<SpeciesDef['aggro']>;
   /** fixed body pitch (e.g. razorfish swim head-down) */
   pitch?: number;
   /** F3-7 (72)：ウニ漁の間だけ銛で突いてはがせる図鑑のウニ（印は URCHIN_PICK から付く）。食べられない種は突くと刺さる（sting = エアの減り） */
@@ -555,6 +557,43 @@ function applySharkBodies() {
   }
 }
 applySharkBodies();
+
+/** サメか（異尾 または 名前が「〜ザメ／サメ〜／〜ブカ」）。銛漁の食材判定（fishing.ts）と運搬中の攻撃（A-1）が共有する */
+export const SHARKISH = (def: SpeciesDef) => def.fish?.tail === 'hetero' || /ザメ|^サメ|サメ$|ブカ$/.test(def.name);
+
+/**
+ * A-1 (106)：獲物を運んでいる間は、どのサメも襲ってくる。対象は SHARKISH のうち、もとから aggro のある種と
+ * サメでない種（コバンザメ・ギンザメ・ダンクルオステウス）を除いたもの。数値は大きさ比例（設計 §1.2・要確認事項 GD）。
+ */
+export const CARRY_SHARK = {
+  /** サメではない種（SHARKISH に当たるが対象外）。外したい種はここに足すだけ */
+  excludeIds: ['kobanzame', 'ginzame', 'dunkleosteus'],
+  /** プランクトン食（噛まずに体当たり。要確認事項 GC）。外したいなら excludeIds へ */
+  planktonIds: ['whaleshark', 'ubazame'],
+  chance: 0.5,
+  biteBase: 6, biteK: 8, biteMin: 8, biteMax: 40, planktonBite: 15,
+  rangeBase: 8, rangeK: 2, rangeMin: 8, rangeMax: 18,
+  speedBase: 2.0, speedK: 0.4, speedMin: 2.2, speedMax: 3.4, planktonSpeed: 2.0,
+  /** 運搬中の攻撃で同時に周回・突進する数の上限（全体。要確認事項 GE） */
+  maxAtOnce: 2,
+  /** 追い払いに要る道具の段：この大きさ（m）以上は大物用水中銃（2）、未満は水中銃（1）。手銛（0）では追い払えない（要確認事項 GG） */
+  bigTierSize: 3.5,
+};
+const _clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+function applyCarryAggro() {
+  const C = CARRY_SHARK;
+  for (const d of SPECIES) {
+    if (d.aggro || C.excludeIds.includes(d.id) || !SHARKISH(d)) continue;
+    const plankton = C.planktonIds.includes(d.id);
+    d.carryAggro = {
+      kind: 'shark', chance: C.chance,
+      range: _clamp(Math.round(C.rangeBase + C.rangeK * d.size), C.rangeMin, C.rangeMax),
+      bite: plankton ? C.planktonBite : _clamp(Math.round(C.biteBase + C.biteK * d.size), C.biteMin, C.biteMax),
+      speed: plankton ? C.planktonSpeed : _clamp(C.speedBase + C.speedK * d.size, C.speedMin, C.speedMax),
+    };
+  }
+}
+applyCarryAggro();
 
 /** F3-7 (72)：ウニ漁で突ける図鑑のウニ。食べられる種は点数（バフンウニは高級で 2 点）、食べられない種は刺さる（依頼のウニの値と同じ） */
 export const URCHIN_PICK: Record<string, SpeciesDef['urchin']> = {

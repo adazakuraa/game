@@ -1,4 +1,4 @@
-import type { SpeciesDef } from '../life/species';
+import { CARRY_SHARK, SHARKISH, type SpeciesDef } from '../life/species';
 
 /**
  * Spearfishing and the seaside diner (しおさい亭).
@@ -82,13 +82,13 @@ export type Edible =
   | { ok: true; cat: Cat; poison?: boolean; protected?: boolean; shark?: boolean }
   | { ok: false; reason: string };
 
-const SHARKISH = (def: SpeciesDef) => def.fish?.tail === 'hetero' || /ザメ|^サメ|サメ$|ブカ$/.test(def.name);
 const PROTECTED_SHARK = /ジンベエ|ホホジロ|ウバザメ|メガマウス|ミツクリ|ラブカ/;
 
 /** Spear tier needed to repel this aggro species (0 hand spear, 1 gun, 2 big-game gun). */
-export function repelTier(def: SpeciesDef): number {
+export function repelTier(def: SpeciesDef, carrying = false): number {
   const ag = def.aggro;
-  if (!ag || ag.kind !== 'shark') return 0;
+  if (!ag) return carrying && def.carryAggro ? (def.size >= CARRY_SHARK.bigTierSize ? 2 : 1) : 0; // A-1 (106)：運搬中の攻撃（手銛では追い払えない）
+  if (ag.kind !== 'shark') return 0;
   return ag.lethal || def.rarity >= 4 ? 2 : 1;
 }
 

@@ -23,7 +23,7 @@ import { Creatures, CURIOUS, OCTO, type PhotoTarget, type SpeciesRuntime } from 
 import { BAIT, dietOf, eatsBait, type BaitId } from './bait';
 import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
-import { SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
+import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
 import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
@@ -1818,23 +1818,43 @@ export class Game {
     if (col && col !== this.baitColorPrev) { $('btn-bait').style.color = col; this.baitColorPrev = col; }
   }
 
+  /**
+   * A-1 (106)：獲物を運んでいる間はどのサメも襲ってくる。運搬中の攻撃を起こしてよいか。
+   * 除外：チュートリアルのダイブ・ウニ漁の依頼中・ADS・浮上の演出中（光景の演出中の個体・主役がサメの光景の種は creatures 側で除く）
+   */
+  private carryAggroOn(): boolean {
+    return this.state === 'diving' && this.diveCatch.length > 0 && !this.tutDive && !this.ads && !this.ascent && this.missions.active?.kind !== 'urchin';
+  }
+
+  /** A-1：セーブで初めて運搬中の警告が出たとき、小型吹き出しで一度だけ説明する（`talked` に印。セーブ形式は変えない） */
+  private carryTip(): void {
+    const talked = (this.save.talked ??= []);
+    if (talked.includes('carryShark') || this.talk.miniOpen) return;
+    talked.push('carryShark');
+    this.writeSave();
+    this.tipUntil = this.time + TALK.miniSec;
+    this.talk.showMiniSeq([{ who: 'editor', text: '獲物を持っていると、ふだんおとなしいサメも寄ってくる。銛で追い払うか、早めに浮上しよう' }]);
+  }
+
   /** Warnings, charges and bites from territorial triggerfish / curious sharks. */
   private handleEncounters(): void {
     const ev = this.creatures.events;
     while (ev.length) {
       const e = ev.shift()!;
       const name = e.def.name;
-      const shark = e.def.aggro?.kind === 'shark';
-      const light = e.def.aggro?.kind === 'light';
+      const eag = e.carry ? e.def.carryAggro : e.def.aggro; // A-1 (106)：運搬中の攻撃は carryAggro
+      const shark = eag?.kind === 'shark';
+      const light = eag?.kind === 'light';
       if (e.type === 'warn') {
         if (this.time - this.lastEncounter < 4) continue;
         this.lastEncounter = this.time;
-        this.toast(light ? '水面近くで何かがライトに反応した…' : shark ? `${name}がこちらの周りを回り始めた…` : `${name}の縄張りに入った！ 威嚇されている`, 'warn', 3);
+        if (e.carry) this.carryTip();
+        this.toast(e.carry ? `${name}が獲物の匂いに気づいた… こちらの周りを回り始めた` : light ? '水面近くで何かがライトに反応した…' : shark ? `${name}がこちらの周りを回り始めた…` : `${name}の縄張りに入った！ 威嚇されている`, 'warn', 3);
       } else if (e.type === 'repel') {
         this.toast(`シャークシールドが作動！ ${name}が向きを変えた`, 'warn', 2.5);
         this.shake = Math.max(this.shake, 0.3);
         continue;
-      } else if (e.type === 'charge' && e.def.aggro?.bite === 0) {
+      } else if (e.type === 'charge' && eag?.bite === 0) {
         // harmless display (the river's ayu guarding its rock): no alarm, no damage
         if (this.time - this.lastEncounter >= 4) { this.lastEncounter = this.time; this.toast(`${name}が縄張りの石から体当たりのしぐさをしている`, 'warn', 2.5); }
         continue;
@@ -1850,19 +1870,20 @@ export class Game {
         this.audio.warn();
         try { navigator.vibrate?.(160); } catch { /* not supported */ }
         this.toast(`${name}に吸盤で絡まれた！ エア −${dmg}bar　シャッター連打で振りほどこう`, 'danger', 3.5);
-      } else if (e.def.aggro?.bite === 0) {
+      } else if (eag?.bite === 0) {
         this.vel.addScaledVector(this.camera.position.clone().sub(e.p).setY(0.1).normalize(), 0.8);
         continue;
       } else {
-        const bite = e.def.aggro?.bite ?? 5;
-        const lethal = !!e.def.aggro?.lethal;
+        const bite = eag?.bite ?? 5;
+        const lethal = !!eag?.lethal;
+        const plankton = !!e.carry && CARRY_SHARK.planktonIds.includes(e.def.id);
         // Phase 11: an aggro hit may empty the tank (the 1 bar floor stays only for the octopus and the haul)
         this.air = lethal ? 0 : Math.max(0, this.air - bite);
         const push = this.camera.position.clone().sub(e.p).setY(0.3).normalize();
         this.vel.addScaledVector(push, shark ? 4.5 : 3);
         this.shake = 1;
         this.audio.warn();
-        this.toast(lethal ? `${name}の一撃！ エアが一気に抜けた…` : light ? `${name}のくちばしが刺さった！ エア −${bite}bar` : shark ? `${name}にぶつかられた！ エア −${bite}bar` : `${name}に噛まれた！ エア −${bite}bar`, 'danger', 3);
+        this.toast(lethal ? `${name}の一撃！ エアが一気に抜けた…` : light ? `${name}のくちばしが刺さった！ エア −${bite}bar` : plankton ? `${name}の巨体にぶつかられた！ エア −${bite}bar` : shark ? `${name}にぶつかられた！ エア −${bite}bar` : `${name}に噛まれた！ エア −${bite}bar`, 'danger', 3);
         const f = $('flash');
         f.classList.remove('go');
         f.classList.add('hurt');
@@ -2777,14 +2798,14 @@ export class Game {
     const def = t.rt.def;
     const hitD = def.size * 0.45 + R.hitBase;
     const d = t.agent.p.distanceTo(this.camera.position);
-    const band = Math.min(R.justBand, (def.aggro?.speed ?? 3) * R.justSec);
-    return { tierOk: T.tier >= repelTier(def), reached: d < hitD, inReach: d - def.size * 0.45 <= T.repelReach, just: d <= hitD + band };
+    const band = Math.min(R.justBand, (this.creatures.aggroOf(def, t.agent)?.speed ?? 3) * R.justSec);
+    return { tierOk: T.tier >= repelTier(def, this.creatures.carrying), reached: d < hitD, inReach: d - def.size * 0.45 <= T.repelReach, just: d <= hitD + band };
   }
 
   /** Can this target be repelled right now? (a territory animal still posturing, modeT > 0, is not charging yet) */
   private repelling(t: NonNullable<Game['spearT']>): boolean {
-    const ag = t.rt.def.aggro;
-    return !!ag && !!t.agent.aggro && t.agent.mode === 2 && !(ag.kind === 'territory' && (t.agent.modeT ?? 0) > 0);
+    const ag = this.creatures.aggroOf(t.rt.def, t.agent);
+    return !!ag && t.agent.mode === 2 && !(ag.kind === 'territory' && (t.agent.modeT ?? 0) > 0);
   }
 
   private tryRepel(t: NonNullable<Game['spearT']>): boolean {
@@ -2848,6 +2869,7 @@ export class Game {
     this.freezeT = kg >= BIG_KG ? 0.22 : 0.12;
     this.shake = Math.max(this.shake, kg >= BIG_KG ? 0.6 : 0.3);
     // blood in the water: sharks nearby may come to see
+    this.creatures.setCarrying(this.carryAggroOn()); // 突いた瞬間から運搬中（毎フレームの更新を待たない）
     if (this.creatures.bloodIn(cam.position, FISHING.bloodRange, FISHING.bloodChance) > 0) {
       window.setTimeout(() => { if (this.state === 'diving') this.toast('血の匂いでサメが寄ってきた！', 'danger', 3); }, 1200);
     }
@@ -3438,6 +3460,7 @@ export class Game {
     this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
     if (!this.paused || this.state === 'title') {
       this.creatures.lightOn = this.env.lightOn;
+      this.creatures.setCarrying(this.carryAggroOn());
       this.creatures.focus = this.state === 'diving' ? this.target?.agent ?? null : null;
       this.creatures.update(dt, cp, this.vel, this.camera.getWorldDirection(this.tmpDir));
     }
