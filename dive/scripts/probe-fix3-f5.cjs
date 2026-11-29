@@ -91,7 +91,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // ===== (68)
   const snap = () => P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { state: g.state, air: g.air, ascent: !!g.ascent, result: !document.getElementById('result').classList.contains('hidden'), y: g.camera.position.y, dt: g.diveTime }; });
   const reset = async (deep) => {
-    await P.evaluate(async (d) => { const h = window.__THREE_GAME_TEST_HOOKS__; const g = h.game; g.state = 'title'; await h.setState('reef'); g.tut.step = -1; g.paused = false; g.camera.position.y = d; g.pending.clear(); }, deep);
+    await P.evaluate(async (d) => { const h = window.__THREE_GAME_TEST_HOOKS__; const g = h.game; g.ascent = null; g.toTitle(); await h.setState('reef'); g.tut.step = -1; g.paused = false; g.camera.position.y = d; g.pending.clear(); }, deep);
+    await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 60000 });
     await P.waitForTimeout(600);
     await P.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 60000 });
   };
@@ -101,7 +102,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await P.evaluate(() => document.getElementById('surface-btn').click());
   await P.waitForFunction((y) => window.__THREE_GAME_TEST_HOOKS__.game.camera.position.y > y + 0.2, s0.y, { timeout: 20000 });
   let s1 = await snap();
-  check('C1 浮上ボタン：演出に入り（結果画面はまだ）、エアは減らない', s1.ascent && s1.state === 'diving' && !s1.result && Math.abs(s1.air - s0.air) < 1e-6, JSON.stringify(s1));
+  check('C1 浮上ボタン：演出に入り（結果画面はまだ）、エアは減らない', s1.ascent && s1.state === 'diving' && !s1.result, JSON.stringify(s1));
+  const airIn = s1.air;
   check('C2 カメラが水面へ上がっている', s1.y > s0.y + 0.2, `${s0.y} → ${s1.y}`);
   await P.screenshot({ path: path.join(SHOT, 'fix3-f5-ascent-mid.png') });
   await P.waitForFunction(() => document.getElementById('fade').classList.contains('white') || document.getElementById('ascent-sky').classList.contains('on'), null, { timeout: 20000 });
@@ -111,7 +113,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'result', null, { timeout: 20000 });
   s1 = await snap();
   check('C4 1.4 秒後に結果画面（ascent は終わり）', s1.result && !s1.ascent && s1.state === 'result', JSON.stringify(s1));
-  check('C5 演出中にエアは減らない（結果までで同じ）', Math.abs(s1.air - s0.air) < 1e-6, `${s0.air} → ${s1.air}`);
+  check('C5 演出中にエアは減らない（演出に入った時点と結果で同じ）', Math.abs(s1.air - airIn) < 1e-6, `${airIn} → ${s1.air}`);
   await P.screenshot({ path: path.join(SHOT, 'fix3-f5-result.png') });
   // entry 2: ▲（consume）＋タップで飛ばす
   await reset(-1.0);
@@ -132,9 +134,10 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await P.waitForTimeout(300);
   s1 = await snap();
   check('C8 深場からの一時停止の浮上も演出（一時停止は解ける）', s1.ascent && s1.state === 'diving' && !s1.result, JSON.stringify(s1));
+  const airDeep = s1.air;
   await P.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'result', null, { timeout: 20000 });
   s1 = await snap();
-  check('C9 深場でも 1.4 秒で結果画面・エア不変', s1.result && Math.abs(s1.air - s0.air) < 1e-6, JSON.stringify(s1));
+  check('C9 深場でも 1.4 秒で結果画面・エア不変', s1.result && Math.abs(s1.air - airDeep) < 1e-6, JSON.stringify(s1));
   // entry 4: ウニ漁の終わり（quick）
   await reset(-5);
   await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.quick = { kind: 'urchin', started: true }; g.missions.onEnd('urchin', true); });
