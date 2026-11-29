@@ -901,3 +901,5 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 @keyframes stnew { 0% { transform: scale(1); filter: none; } 40% { transform: scale(1.7); filter: drop-shadow(0 0 6px #ffd070); } 100% { transform: scale(1); filter: none; } }
 #kitchen .k-go { position: sticky; bottom: 10px; z-index: 2; width: 100%; min-height: 52px; font-size: 17px; font-weight: 800; margin-top: 4px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
 #cook-pop .cp-sub { white-space: pre-line; }
+.fg-score { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.07); font-size: 13px; line-height: 1.7; text-align: left; }
+.fg-score b { font-size: 17px; }

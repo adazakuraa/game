@@ -11,7 +11,7 @@ import { Diag } from '../ui/diag';
 import { makeQuest, QUEST, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
-import { BIG_KG, DISH, FISHING, fuguGradeOf, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
+import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
 import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
@@ -3452,6 +3452,10 @@ export class Game {
       game: this,
       /** F3-9：腕前の判定（残り秒 → top/good/ok） */
       fuguGrade: (left: number) => fuguGradeOf(left),
+      /** F4 追修正 (101)：合計点（学科の正解数・実技の正しい部位数・残り秒） */
+      fuguScore: (q: number, p: number, left: number, finished = true) => fuguScore(q, p, left, finished),
+      /** F4 追修正 (102)：トラフグ 1kg の市場価格（免許あり・腕前指定） */
+      fuguMarket: (grade?: 'top' | 'good' | 'ok') => marketPrice(SPECIES_BY_ID.get('torafugu') ?? [...SPECIES_BY_ID.values()].find((d) => /トラフグ/.test(d.name))!, 1, true, grade),
       /** Phase 9: seabed / land height at (x, z) and its zone */
       heightAt: (x: number, z: number) => heightAt(x, z),
       /** 修正バッチ2 F2: 足元の高さ（岩・サンゴ頭の上面を含む） */

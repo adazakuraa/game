@@ -1,5 +1,11 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 修正バッチ4 追修正：ふぐ試験（`claude/fix4-fugu2`、2026-11-29、**実装済み**）
+- **何か**：(100)(101)(102)（トラッカー (64) の追修正）。判断は要確認事項 EE-7〜10。**地形・セーブ形式は触っていない**（`fuguGrade` は従来どおり）。
+- **直したこと**：`fishing.ts`：`FUGU_EXAM` から `quizMiss` を外し `quizPt:10・partPt:6・timePt:22・passScore:70・gradeMult{top1.5,good1.25,ok1}` を追加、`fuguScore`（合計点）・`fuguMult`、`marketPrice` に腕前の引数。`kitchenGames.ts`：教本から試験の進め方・皿／缶の表記を削除（毒なし／毒あり）、`runFuguExam` は足切りをやめ最後まで進めて合計点で判定、`fuguBreakdown`（結果の内訳）。`kitchen.ts`：説明文・免許の欄に「腕前が高いほど売値・注文報酬が上がる」、`rewardOf`（ふぐ注文の報酬に倍率）、売値・朝の市場卸しに腕前。テストフック `fuguScore`・`fuguMarket`。
+- **プローブ**：新規 `scripts/probe-fix4-fugu2.cjs`（合計点の境界 68/69/70、倍率、注文報酬、教本と欄の文言、UI の内訳）。`probe-fix3-f9.cjs` の合否の期待値を新方式に書き換え。
+- **次の一手**：実機で配点・合格ラインの感触を確認（`ユーザ確認リスト.md` の「修正バッチ4 追修正」）。
+
 ## 修正バッチ4 F4-4（`claude/fix4-f4`、2026-11-29、**実装済み**）
 - **何か**：(78)。設計は `docs/FIX-BATCH-4-DESIGN.md` の F4-4、判断は要確認事項 EX。**地形・セーブ形式は触っていない**。
 - **直したこと**：`Game.ts` の `beginDive`：運の光景の抽選は `save.scenes.whalesleep` があるときだけ（章の光景は従来どおり。写真スポット・宝箱の手記は対象外。旧セーブで撮った光景は消さない）。`story.ts` に `Chapter.afterPraise`（第 5 章のみ）、`talks.ts` の `praiseLines` が褒め言葉の後・「受け取る」の前に足す。`albumLines` の 1 段目を「マッコウクジラの写真は実績に残っているよ。見てみよう。」に。テストフック `divePoint(id)` を追加。
