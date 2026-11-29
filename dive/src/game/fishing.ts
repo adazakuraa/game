@@ -121,9 +121,22 @@ export const isFugu = (def: SpeciesDef) => FUGU_OK.test(def.name);
 /** 【ふぐ調理師免許】exam fee (yen), reputation level at which the exam can be taken */
 export const FUGU_EXAM = {
   fee: 5000, level: 2, marketPerKg: 3000,
-  /** F3-9 (64)：学科で許す間違い・実技の制限時間（秒）・腕前の境（残り秒） */
-  quizMiss: 1, practicalSec: 24, gradeTop: 12, gradeGood: 6,
+  /** F3-9 (64)：実技の制限時間（秒）・腕前の境（残り秒） */
+  practicalSec: 24, gradeTop: 12, gradeGood: 6,
+  /** F4 追修正 (101)：合計点方式（暫定）。学科 1 問 quizPt 点・実技は正しく仕分けた 1 部位 partPt 点・残り時間の加点は最大 timePt 点。満点 100、passScore 以上で合格 */
+  quizPt: 10, partPt: 6, timePt: 22, passScore: 70,
+  /** F4 追修正 (102)：腕前によるふぐの売値・ふぐ料理の注文報酬の倍率（ユーザ決定：注文報酬にも同じ倍率。倍率の値は暫定）。腕前なしは ×1 */
+  gradeMult: { top: 1.5, good: 1.25, ok: 1 } as Record<'top' | 'good' | 'ok', number>,
 };
+export const fuguMult = (grade?: 'top' | 'good' | 'ok') => (grade ? FUGU_EXAM.gradeMult[grade] : 1);
+/** 合計点（学科の正解数・実技の正しい部位数・実技の残り秒）。実技を最後まで終えた時だけ時間加点がつく */
+export function fuguScore(quizOk: number, partsOk: number, leftSec: number, finished = true) {
+  const quiz = quizOk * FUGU_EXAM.quizPt;
+  const practical = partsOk * FUGU_EXAM.partPt;
+  const bonus = finished ? Math.round(FUGU_EXAM.timePt * Math.max(0, Math.min(1, leftSec / FUGU_EXAM.practicalSec))) : 0;
+  const total = quiz + practical + bonus;
+  return { quiz, practical, bonus, total, passed: total >= FUGU_EXAM.passScore };
+}
 export type FuguGrade = 'top' | 'good' | 'ok';
 export const FUGU_GRADE_NAME: Record<FuguGrade, string> = { top: '特上', good: '上', ok: '並' };
 const GRADE_RANK: Record<FuguGrade, number> = { ok: 0, good: 1, top: 2 };
@@ -172,8 +185,8 @@ export function dishFor(def: SpeciesDef, kg: number): DishId {
   return e.ok ? CAT_DISH[e.cat] : 'shioyaki';
 }
 
-export function marketPrice(def: SpeciesDef, kg: number, licensed = false): number {
-  if (licensed && isFugu(def)) return Math.round((FUGU_EXAM.marketPerKg * kg) / 10) * 10;
+export function marketPrice(def: SpeciesDef, kg: number, licensed = false, grade?: FuguGrade): number {
+  if (licensed && isFugu(def)) return Math.round((FUGU_EXAM.marketPerKg * kg * fuguMult(grade)) / 10) * 10;
   const e = edibleInfo(def);
   const per = e.ok && !e.poison && !e.protected ? FISHING.market[e.cat] : 0;
   return Math.round((per * kg * (1 + (def.rarity - 1) * 0.5)) / 10) * 10;
