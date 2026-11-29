@@ -1,0 +1,130 @@
+{
+ "turtle": {
+  "place": "reef",
+  "size": 1,
+  "kind": "turtle",
+  "tri0": 1416,
+  "tri1": 392,
+  "buildMs": 2.9,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.299,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 2,
+    "reason": "ok",
+    "frac": 0.241,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 3.2,
+    "reason": "ok",
+    "frac": 0.151,
+    "fit": 1
+   }
+  ]
+ },
+ "akaumigame": {
+  "place": "reef",
+  "size": 1,
+  "kind": "turtle",
+  "tri0": 1416,
+  "tri1": 392,
+  "buildMs": 5.3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.291,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 2,
+    "reason": "ok",
+    "frac": 0.234,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 3.2,
+    "reason": "ok",
+    "frac": 0.147,
+    "fit": 1
+   }
+  ]
+ },
+ "taimai": {
+  "place": "reef",
+  "size": 0.8,
+  "kind": "turtle",
+  "tri0": 1848,
+  "tri1": 392,
+  "buildMs": 2.4,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.242,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.242,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 2.6,
+    "reason": "ok",
+    "frac": 0.152,
+    "fit": 1
+   }
+  ]
+ },
+ "osagame": {
+  "place": "reef",
+  "size": 2,
+  "kind": "turtle",
+  "tri0": 2184,
+  "tri1": 392,
+  "buildMs": 3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 2.4,
+    "reason": "ok",
+    "frac": 0.39,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 4,
+    "reason": "ok",
+    "frac": 0.238,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 6.4,
+    "reason": "ok",
+    "frac": 0.15,
+    "fit": 1
+   }
+  ]
+ }
+}

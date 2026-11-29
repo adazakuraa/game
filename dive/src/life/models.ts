@@ -904,37 +904,6 @@ export function buildOctopus(opts: { dumbo?: boolean }, detail: 0 | 1 = 0): THRE
   return finalize(parts, (x, _y, z) => [x * 0.9 + 0.5, z * 0.9 + 0.5]);
 }
 
-// --------------------------------------------------------------------------- turtle
-
-export function buildTurtle(detail: 0 | 1 = 0): THREE.BufferGeometry {
-  const parts: Part[] = [];
-  const shell = new THREE.SphereGeometry(0.5, detail ? 12 : 22, detail ? 5 : 12, 0, Math.PI * 2, 0, Math.PI / 2);
-  shell.scale(0.8, 0.32, 1);
-  parts.push(shell);
-  const plastron = new THREE.CircleGeometry(0.5, detail ? 12 : 22);
-  plastron.rotateX(Math.PI / 2);
-  plastron.scale(0.78, 1, 0.98);
-  plastron.translate(0, -0.02, 0);
-  parts.push(plastron);
-  const head = new THREE.SphereGeometry(0.11, detail ? 7 : 12, detail ? 5 : 8);
-  head.scale(0.85, 0.75, 1.3);
-  head.translate(0, 0.02, 0.58);
-  parts.push(head);
-  const neck = new THREE.CylinderGeometry(0.08, 0.1, 0.16, detail ? 6 : 10);
-  neck.rotateX(Math.PI / 2);
-  neck.translate(0, 0.01, 0.47);
-  parts.push(neck);
-  for (const side of [-1, 1]) {
-    const f = flatPoly([[0, 0.05], [0.35, 0.02], [0.62, -0.12], [0.6, -0.18], [0.3, -0.1], [0, -0.06]], (a, b) => [side * (0.34 + a), -0.02, 0.26 + b]);
-    setAttr(f, 'aFlap', (x) => Math.min(1, (Math.abs(x) - 0.3) * 2.2));
-    parts.push(f);
-    const rf = flatPoly([[0, 0.04], [0.16, -0.02], [0.18, -0.1], [0, -0.06]], (a, b) => [side * (0.25 + a), -0.03, -0.38 + b]);
-    setAttr(rf, 'aFlap', (x) => Math.min(1, (Math.abs(x) - 0.24) * 1.5) * 0.4);
-    parts.push(rf);
-  }
-  return finalize(parts, (x, y, z) => [Math.min(0.98, Math.max(0.02, x * 0.8 + 0.5)), Math.min(0.99, (z * 0.8 + 0.5) * 0.5 + (y > 0.005 || Math.abs(x) > 0.36 || z > 0.42 ? 0.5 : 0))]);
-}
-
 // --------------------------------------------------------------------------- crustaceans / slugs / eels
 
 export function buildCrustacean(opts: { lobster?: boolean; shrimp?: boolean; fiddler?: boolean }, detail: 0 | 1 = 0): THREE.BufferGeometry {

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { CARRY_SHARK, SPECIES, type SpeciesDef } from './species';
 import { loadPhotoTex, photoFor } from './photoFish';
 import { surfaceAt, surfaceRestAt } from '../world/surface';
-import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildRay, buildSquid, buildTurtle, setAttr, type FishLayout } from './models';
+import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildRay, buildSquid, setAttr, type FishLayout } from './models';
+import { TURTLE_SPEC, buildSeaTurtle, paintTurtleMarks } from './turtles';
 import { Paint, paintSharkExtras } from './paint';
 import { underwaterMaterial } from '../render/underwater';
 import { makeSoftDot } from '../render/textures';
@@ -200,7 +201,7 @@ function buildGeometry(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1?: THR
     case 'dumbo':
       return { geo: buildOctopus({ dumbo: true }), geo1: buildOctopus({ dumbo: true }, 1), paint: new Paint(tw, th) };
     case 'turtle':
-      return { geo: buildTurtle(), geo1: buildTurtle(1), paint: new Paint(tw, th) };
+      { const ts = TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle; return { geo: buildSeaTurtle(ts), geo1: buildSeaTurtle(ts, 1), paint: new Paint(tw, th) }; }
     case 'lobster':
       return { geo: buildCrustacean({ lobster: true }), geo1: buildCrustacean({ lobster: true }, 1), paint: new Paint(tw, th) };
     case 'isopod':
@@ -985,6 +986,7 @@ export class Creatures {
       geo = b.geo;
       rt.geo1 = b.geo1;
       def.paint?.(b.paint);
+      if (def.kind === 'turtle') paintTurtleMarks(b.paint, TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle);
       const lay = b.paint.fish;
       if (lay?.shk) paintSharkExtras(b.paint);
       // §3.4: silver flanks and belly marked in the texture's alpha (read by the §5.2 sheen), opaque species only
