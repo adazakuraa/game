@@ -33,7 +33,7 @@ import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
-import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, albumLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
+import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
 import { installDebugPanel } from './debug';
@@ -379,6 +379,7 @@ export class Game {
       grantMap: (id) => this.grantMap(id),
       urchinDive: () => this.quickUrchin(),
       dawn: (r) => this.playDawn(r),
+      dusk: (apply, done) => this.playDusk(apply, done),
       hasTorch: () => this.hasTorch(),
       served: () => this.afterServe(),
       progress: () => ({ found: this.foundCount, chapter: this.save.storyMain ?? 0, spear: this.has('spear') }),
@@ -717,7 +718,7 @@ export class Game {
       this.audio.chime(true);
     }
     this.writeSave();
-    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗・時間切れでは呼ばれない）
+    // (125)：達成したら、依頼者からのお礼を小型吹き出しで出す（潜水中だけ。台本の最中は出さない。失敗では呼ばれない）
     if (this.state === 'diving' && !this.talk.active) this.talk.showMiniSeq([{ who: 'gen', name: q.giver, text: questThanksLine(q) }], QUESTCUT.bubbleSec);
   }
 
@@ -917,7 +918,7 @@ export class Game {
     const nextTank = AIR_TANK[(this.save.airLv ?? 0) + 1];
     if (!seen('tankUp') && this.save.shopOn && nextTank && money >= nextTank.price) return { id: 'tankUp', lines: tankUpLines() };
     if (!seen('board') && this.save.boardOn && !this.save.boardIntro) return { id: 'board', lines: boardLines() };
-    if (!seen('album') && Object.keys(this.save.scenes ?? {}).length > 0) return { id: 'album', lines: albumLines() };
+    // (129)：編集長が実績（アルバム）を説明する台本は出さない。アルバムの画面と「実績解除」の知らせは従来どおり
     if (!seen('kitchen') && this.has('spear') && (this.save.story ?? 0) < 1) return { id: 'kitchen', lines: kitchenLines() };
     const baitCost = Math.min(...BAIT.kinds.map((k) => k.price));
     if (!seen('bait') && this.has('spear') && repLevel(this.save.rep ?? 0) >= 2 && this.heldBaits().length === 0) return { id: 'bait', lines: baitLines(money >= baitCost) };
@@ -2192,6 +2193,22 @@ export class Game {
         await this.playTalk(null, [{ who: 'okami', text: r.line }]);
       }
       this.pumpTalks();
+    });
+  }
+
+  /**
+   * (128)：しおさい亭で「夜にする」ときの暗転。朝（playDawn）と同じ Dawn の暗転で、札は「夜」。
+   * 真っ暗になった時点で apply（時計の切り替え・画面の更新）を呼び、明けたら done（知らせ）を呼ぶ。
+   * 朝と違い日付も注文も変わらないので、ボート画面へは戻さず、しおさい亭は開いたままにする。
+   * 演出の間は dawning を立てて、ほかの吹き出しや潜水の開始を止める（朝と同じ）。
+   */
+  private playDusk(apply: () => void, done?: () => void): void {
+    if (this.dawning) return;
+    this.dawning = true;
+    this.audio.unlock();
+    void this.dawnUI.playNight(apply).then(() => {
+      this.dawning = false;
+      done?.();
     });
   }
 
@@ -3739,12 +3756,12 @@ export class Game {
       markLabel: () => this.markLabel()?.html ?? null,
       sceneFixed: () => Object.entries(SCENE_AT).map(([id, c]) => ({ id, x: c!.x, z: c!.z, r: c!.r })),
       startMission: (k: 'urchin' | 'trash' | 'photo' | 'lost' | 'treasure' | 'rescue' | 'survey' | 'tag') => { this.missions.force = k; },
-      /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態） */
+      /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態）。(126)：制限時間は廃止したので time は常に null */
       urchinInfo: () => {
         const m = this.missions as unknown as { items: THREE.Vector3[]; taken: boolean[]; itemType: number[] };
         const a = this.missions.active;
         return a?.kind === 'urchin' ? {
-          clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: a.t, loan: this.urchinLoan, tool: this.tool,
+          clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: null, loan: this.urchinLoan, tool: this.tool,
           pryIdx: this.pryIdx, pryWild: this.pryWild ? this.pryWild.rt.def.id : null, btnToolHidden: this.toolBtnHidden, glow: this.missions.glowNow(), clear: this.lastClear, onScreen: this.urchinOnScreen(), onScreen15: this.urchinOnScreen(15), items: m.items.map((v, i) => ({ x: v.x, y: v.y, z: v.z, type: m.itemType[i], taken: m.taken[i] })),
         } : null;
       },

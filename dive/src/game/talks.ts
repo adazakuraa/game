@@ -12,6 +12,7 @@
  *
  * F5 で足す台本（接続点。F4 では動かさない）：
  *   shopOpen / tankUp / board / album / kitchen / bait   → 条件は docs/FIX-BATCH-2-DESIGN.md の F5
+ *   album（編集長の実績の説明）は (129) で廃止した
  *   item:<id>（潜水中の道具の説明）は (114) で廃止した。潜水中には操作説明を出さない
  */
 import { CHAPTERS, ENDING } from './story';
@@ -20,8 +21,8 @@ import { splitText, type TalkLine, type Who } from '../ui/talk';
 
 export const TALK_F5_IDS = ['shopOpen', 'tankUp', 'board', 'album', 'kitchen', 'bait'] as const;
 
-/** F8 の接続点：手記を読める機能ができたら '手記もここで読める。' を入れる */
-export const ALBUM_NOTE_TEXT = '拾った手記もここで読める。';
+// (129)：編集長が実績（アルバム）を説明する台本（旧 albumLines）は廃止した。アルバムの画面そのものと、
+// 光景を撮ったときの「実績解除」の知らせは従来どおり。'album' の既読の印は旧セーブの移行のためだけに残る
 
 /** 長い本文を句点で 2〜3 段（話）に分ける */
 export function say(who: Who, text: string, extra?: Partial<TalkLine>): TalkLine[] {
@@ -119,14 +120,6 @@ export function boardLines(): TalkLine[] {
   return [
     { who: 'okami', text: '港の掲示板に、島の人の頼みごとが貼り出されるようになったよ。', target: '#open-quests', wait: 'click' },
     { who: 'okami', text: 'やってみたい依頼を受けてごらん。受けた依頼の場所には、黄色い円が出るよ。', target: '#q-board [data-take]:not([disabled])', wait: 'click', pre: 'boardSeen' },
-  ];
-}
-
-/** album：初めて特別な光景を撮った後 */
-export function albumLines(): TalkLine[] {
-  return [
-    { who: 'editor', text: 'マッコウクジラの写真は実績に残っているよ。見てみよう。', target: '#open-album', wait: 'click' },
-    { who: 'editor', text: `出会った光景と写真スポットがここに残る。${ALBUM_NOTE_TEXT}` },
   ];
 }
 
