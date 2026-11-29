@@ -1,5 +1,12 @@
 # RESUME — dive（BLUE DEPTHS）引き継ぎメモ
 
+## 新機能 M-0 (109) 共通の道具（`claude/impl-m0-tools`、2026-11-29、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-0。以後の M-1〜M-8（種群ごとの固有の体）の前提になる撮影・計測・共通部品の整備。判断は要確認事項 GS・GT。**生き物の見た目・地形（`heightAt`）・セーブ形式は変えていない**。
+- **作ったもの**：①`Game.ts` のテストフック `showcaseView(id, az, el, dist, fresh)`（個体を開けた水中の 1 点に固定して向きは +z、カメラを周りに回す。az 0＝右側・90＝正面・180＝左側・−90＝後ろ、el＋で上から。真上・真下は頭が画面の上）と `hudVisible(v)`。既存の `showcase` は変えていない。②`scripts/shot-species.cjs`（横・上・前・斜め下の 4 方向、HUD なし。`id[:place]`、`--tag`・`--out`・`--views`・`--dist`）。③`scripts/probe-shapes.cjs`（L0／L1 三角形・生成時間・撮影の frac／fit を表と JSON に。専用の体だけ L0 上限＝0.4m 未満 1500／1.5m 未満 2500／以上 4500・L1 ≤ 400 かつ ≤ L0/2 を判定）。④共通部 `scripts/lib-shapes.cjs`（起動・種の出る場所の探索）。⑤`src/life/bodykit.ts`（`mammals.ts` の `tube`・`limb`・`capK`・`surfX`・`angles`・`sstep`・`pchip`・`clamp01`・`setUV`・`finishParts`・`eyeCap`・`MAM_PATCH` の再輸出のみ）。⑥予算の基準値 `docs/screenshots/m0-baseline.json`（`probe-phase8-baseline`：サンゴ礁 97 呼び出し・300k 三角形（生き物 10.5k）、岩場 64・89k、沖 11・7k ほか全 8 地点）。
+- **使い方**：`npm run artifact` のあと、変更前の artifact を別に残し `node scripts/shot-species.cjs turtle:lagoon --tag=m1-before`、変更後に `--tag=m1-after`。計測は `node scripts/probe-shapes.cjs turtle:lagoon --out=docs/screenshots/m1-shapes.json`。
+- **注意**：①`bluehole` へ移るとページ側で `isReady` の例外が出る（既存。この手順とは無関係）ので自動探索には入れていない。②生成時間 8ms は目安で、既存のサメ（イタチザメ 11ms）も超えるため WARN 表示（`--strict-ms` で FAIL）。③ウミガメの id は `turtle`（アオ）・`akaumigame` ほか。
+- **次の一手**：M-1（ウミガメ `buildSeaTurtle`、`life/turtles.ts`）。C-1（108）・A-1（106）・B-1（107）は独立で未着手。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 M-0 (109)」（見た目は変わらないことの確認）。
+
 ## 修正バッチ4 F4-105（`claude/fix4-ground`、2026-11-29、**実装済み**）
 - **何か**：(105) ナマコ・ウニが岩や地面にめり込む。判断は要確認事項 FX-1〜3。**地形（`heightAt`）・セーブ形式は触っていない**。
 - **原因**：Playwright で計測して確認。足元の高さ `surfaceFootAt` が足の下 5 点の**最小値**で、斜面・岩の縁では中心と高い側が表面の下に沈んでいた（変更前：ウニ・ナマコの約 9 割が 0.1〜0.5m 埋没、最大 1.4m）。モデルの原点はほぼ底面（ウニ -0.03s、ナマコ +0.02s）で、ずれはなかった。遠方の這うナマコは、最初に動かされるまで配置時の高さ（地形のみ）のままだった。
