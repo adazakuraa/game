@@ -124,7 +124,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await sort(p);
   const t = await mgText(p);
   let s = await sv(p);
-  check('C3 速く全部正しく仕分けると合格・特上', /合格！/.test(t) && s.owned.includes('fugulicense') && s.fuguGrade === 'top' && /腕前　特上/.test(t), t.slice(0, 120));
+  check('C3 速く全部正しく仕分けると合格・特上', /合格！/.test(t) && s.owned.includes('fugulicense') && s.fuguGrade === 'top' && /腕前\s*特上/.test(t), t.slice(0, 120));
   check('C4 免許のカード（名前・腕前・日付）が出る', await p.evaluate(() => !!document.querySelector('#mg-box .fg-card .fg-card-g') && /日目/.test(document.querySelector('#mg-box .fg-card-d').textContent)));
   check('C5 合格の日にふぐ料理の注文が 1 件届く（在庫に関係なく）', s.orders.filter((o) => o.dish === 'fugu').length === 1 && /ふぐ料理の注文が届いた/.test(t), `orders ${before} → ${s.orders.length}`);
   await p.screenshot({ path: path.join(SHOT, 'fix3-f9-pass.png') });
@@ -137,15 +137,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   p = await boot({ ...base, owned: ['spear', 'torch', 'fugulicense'] });
   const row3 = await p.evaluate(() => document.getElementById('k-work').textContent);
   check('C7 旧セーブ（免許あり）：行が「取得済み・腕前を上げる」', /取得済み/.test(row3) && /腕前を上げる/.test(row3) && !/教本は無料/.test(row3));
+  const fuguBefore = (await sv(p)).orders?.filter((o) => o.dish === 'fugu').length ?? 0;
   await click(p, '#k-exam');
   check('C8 免許ありなら教本の確認なしで始まる', /ふぐ調理師試験を始めるぞ/.test(await mgText(p)));
   await click(p, '#ex-start');
   await answer(p, true); await answer(p, true); await answer(p, true); await click(p, '#ex-go');
-  await p.waitForTimeout(14000); // 残り約 10 秒 → 上
+  await p.waitForFunction(() => { const m = /残り (\d+) 秒/.exec(document.getElementById('fg-time')?.textContent || ''); return m && +m[1] <= 9; }, null, { timeout: 30000 }); // 残り 9 秒 → 上
   await sort(p);
   s = await sv(p);
   check('C9 ゆっくり（残り 6〜12 秒）合格すると「上」', s.fuguGrade === 'good', s.fuguGrade);
-  check('C10 免許があるときの再受験では注文は増えない', (s.orders ?? []).filter((o) => o.dish === 'fugu').length === 0);
+  check('C10 免許があるときの再受験では注文は増えない', (s.orders ?? []).filter((o) => o.dish === 'fugu').length === fuguBefore);
   await p.close();
 
   // ============ D. 腕前の判定（fishing.ts の境）
