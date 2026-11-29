@@ -346,8 +346,8 @@ export const SPECIES: SpeciesDef[] = [
     id: 'hammerhead', name: 'アカシュモクザメ', sci: 'Sphyrna lewini', zone: 'dropoff', depth: [15, 60], size: 2.6, rarity: 3,
     desc: 'T字型の頭部「頭翼」で獲物の電気を感じ取る。時には数百匹もの大群をつくることがある。',
     hint: 'ドロップオフの深め。群れで回遊している。',
-    kind: 'fish', fish: { H: 0.14, W: 0.13, peak: 0.6, nose: 0.6, ped: 0.08, tail: 'hetero', tailL: 0.26, tailH: 0.32, dorsal: [{ a: 0.5, b: 0.64, h: 0.14, sweep: 0.6 }, { a: 0.18, b: 0.24, h: 0.04 }], anal: [{ a: 0.18, b: 0.25, h: 0.04 }], pect: { t: 0.64, len: 0.18, wid: 0.08, down: 0.35, out: 0.7 }, ceph: 0.32, eyes: 0, eyeT: 0.9 },
-    paint: (p) => { fins(p, '#6a7480'); p.shade('#5a6672', '#7a8692', '#e4e8ea', 0.55); p.noise(0.1); },
+    kind: 'fish', fish: { H: 0.14, W: 0.13, peak: 0.6, nose: 0.6, ped: 0.08, tail: 'hetero', tailL: 0.28, tailH: 0.32, dorsal: [{ a: 0.5, b: 0.64, h: 0.17, sweep: 0.65 }, { a: 0.18, b: 0.24, h: 0.04 }], anal: [{ a: 0.18, b: 0.25, h: 0.04 }], pect: { t: 0.64, len: 0.17, wid: 0.08, down: 0.35, out: 0.7 }, ceph: 0.32, eyes: 0.05, eyeT: 0.9 },
+    paint: (p) => { fins(p, '#6f746d'); p.shade('#6f746d', '#868a82', '#eceee9', 0.55); p.noise(0.1); },
     count: 9, groups: 1, behavior: 'pelagic', region: [-140, 140, 360, 520], speed: 1.2, flee: 7, swim: [1.1, 0.06, 3], spread: 5, photoRange: 28,
   },
   {
