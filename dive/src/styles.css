@@ -183,9 +183,9 @@ svg { fill: currentColor; }
 /* F3-5 (69)：小型吹き出しの右上のスキップ。44px の当たり */
 .tk-mini-skip { flex: none; align-self: flex-start; min-width: 44px; min-height: 44px; margin: -4px -4px 0 0; padding: 0 8px; border: 0; background: transparent; color: var(--cyan); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 /* F3-5 (68)：浮上の演出。空と船尾の絵（水面を抜けた瞬間に見える）・タップで飛ばす幕・白い光 */
-#ascent-sky { position: absolute; inset: 0; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+#ascent-sky { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to bottom, #5fb4e6 0%, #d6f0fa 50%, #e9fbff 50.4%, #2a9bb8 51%, #0d5f86 100%); transition: opacity 0.12s; pointer-events: none; }
 #ascent-sky.on { opacity: 1; }
-#ascent-sky svg { width: 100%; height: 100%; display: block; }
+#ascent-sky svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; max-height: 70%; display: block; }
 #ascent-sky.hidden, #ascent-tap.hidden { display: none; }
 #ascent-tap { position: absolute; inset: 0; z-index: 9; cursor: pointer; }
 #fade.white { background: #f2fbff; transition-duration: 0.12s; }
