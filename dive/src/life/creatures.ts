@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { CARRY_SHARK, SPECIES, type SpeciesDef } from './species';
 import { loadPhotoTex, photoFor } from './photoFish';
 import { surfaceAt, surfaceRestAt } from '../world/surface';
-import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildRay, buildSquid, setAttr, type FishLayout } from './models';
+import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildSquid, setAttr, type FishLayout } from './models';
+import { batoidSpecOf, buildBatoid } from './rays';
 import { TURTLE_SPEC, buildSeaTurtle, paintTurtleMarks } from './turtles';
 import { Paint, paintSharkExtras } from './paint';
 import { underwaterMaterial } from '../render/underwater';
@@ -191,7 +192,7 @@ function buildGeometry(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1?: THR
     }
     // other kinds: L1 is the same builder with fewer subdivisions (§1.2; the uv mapping is the same function of position)
     case 'ray':
-      return { geo: buildRay(def.ray!).geo, geo1: buildRay(def.ray!, 1).geo, paint: new Paint(tw, th) };
+      { const bs = batoidSpecOf(def.id, def.ray!); return { geo: buildBatoid(def.ray!, bs, 0, def.size).geo, geo1: buildBatoid(def.ray!, bs, 1, def.size).geo, paint: new Paint(tw, th) }; }
     case 'jelly':
       return { geo: buildJelly(def.jelly!), geo1: buildJelly(def.jelly!, 1), paint: new Paint(tw, th) };
     case 'squid':
