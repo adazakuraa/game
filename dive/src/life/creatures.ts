@@ -905,12 +905,47 @@ export class Creatures {
       rt.groups.push(gNew);
       this.mixSet(def, gNew, home);
     }
+    // (133) formation points already placed, per group: a swimmer's target is its offset swung by
+    // its own phase, and that pattern rotates rigidly (every offset turns at the same rate), so the
+    // distance between two groupmates' formation points never changes after spawn. Keeping those
+    // points apart here keeps the bodies apart for the whole dive.
+    const formPts: { raw: THREE.Vector3; eff: THREE.Vector3 }[][] = rt.groups.map(() => []);
     for (let i = 0; i < def.count; i++) {
       const gi = i % def.groups;
       const g = rt.groups[gi];
       const spread = def.spread ?? (def.behavior === 'anemone' ? 0.45 : 0.6);
-      const off = new THREE.Vector3((r() - 0.5) * 2, (r() - 0.5) * 2 * 0.5, (r() - 0.5) * 2).multiplyScalar(spread);
-      if (def.id === 'sardine') off.setFromSphericalCoords(spread * (0.35 + 0.65 * Math.cbrt(r())), Math.acos(2 * r() - 1), r() * Math.PI * 2);
+      const ph = r() * 100;
+      // (133): the formation box grows with the body. With the old fixed ±0.6 m box, every groupmate
+      // of a big species sat on nearly the same point — three 15 m sperm whales (or eight 2 m
+      // dolphins) in a 1.2 m box — and the bodies merged into one blob for the whole dive.
+      const box = Math.max(spread, def.size * 0.9);
+      const drawOff = (b: number): THREE.Vector3 => {
+        const o = new THREE.Vector3((r() - 0.5) * 2, (r() - 0.5) * 2 * 0.5, (r() - 0.5) * 2).multiplyScalar(b);
+        if (def.id === 'sardine') o.setFromSphericalCoords(b * (0.35 + 0.65 * Math.cbrt(r())), Math.acos(2 * r() - 1), r() * Math.PI * 2);
+        return o;
+      };
+      let off = drawOff(box);
+      if (def.id !== 'sardine' && formPts[gi].length) {
+        // (133): keep this individual at least ~0.8 body lengths — horizontally — from every
+        // groupmate, both at its spawn point (the raw offset: spawn and relocate place the body
+        // there) and at its formation point (the offset swung by its phase). Widen the box a
+        // little rather than give up, and keep the best candidate if the group is truly crowded.
+        const minSep = def.size * 0.8;
+        const cp = Math.cos(ph), sp = Math.sin(ph);
+        let best = off, bestD = -1;
+        for (let k = 0; k < 40; k++) {
+          const cand = k === 0 ? off : drawOff(box * (1 + Math.floor(k / 8) * 0.5));
+          let d = Infinity;
+          for (const q of formPts[gi]) {
+            d = Math.min(d, Math.hypot(cand.x - q.raw.x, cand.z - q.raw.z)); // spawn point
+            d = Math.min(d, Math.hypot(cand.x * cp - cand.z * sp - q.eff.x, cand.x * sp + cand.z * cp - q.eff.z)); // formation point
+          }
+          if (d > bestD) { bestD = d; best = cand; }
+          if (d >= minSep) break;
+        }
+        off = best;
+      }
+      if (def.id !== 'sardine') formPts[gi].push({ raw: new THREE.Vector3(off.x, 0, off.z), eff: new THREE.Vector3(off.x * Math.cos(ph) - off.z * Math.sin(ph), 0, off.x * Math.sin(ph) + off.z * Math.cos(ph)) });
       const a: Agent = {
         p: g.c.clone().add(off),
         v: new THREE.Vector3(r() - 0.5, 0, r() - 0.5).multiplyScalar(def.speed),
@@ -918,7 +953,7 @@ export class Creatures {
         s: def.size * (0.85 + r() * 0.3),
         g: gi,
         off,
-        ph: r() * 100,
+        ph,
         retract: 0,
         alarm: 0,
         yaw: r() * Math.PI * 2,
