@@ -1,15 +1,4 @@
 {
- "knifejaw": {
-  "i": 1,
-  "flip": true,
-  "crop": [
-   0.08,
-   0.1,
-   0.95,
-   0.92
-  ],
-  "seg": "paper"
- },
  "onikamasu": {
   "i": 0,
   "crop": [
@@ -72,17 +61,6 @@
   ],
   "seg": "paper"
  },
- "hamafuefuki": {
-  "i": 0,
-  "flip": true,
-  "crop": [
-   0.0,
-   0.0,
-   1.0,
-   0.88
-  ],
-  "seg": "paper"
- },
  "kanmuri": {
   "i": 0,
   "crop": [
@@ -101,32 +79,6 @@
    0.75
   ],
   "seg": "paper"
- },
- "ishigakidai": {
-  "i": 1,
-  "crop": [
-   0.03,
-   0.3,
-   0.67,
-   0.85
-  ],
-  "flip": true
- },
- "koroda": {
-  "i": 1,
-  "crop": [
-   0.04,
-   0.22,
-   0.98,
-   0.7
-  ],
-  "flip": true
- },
- "madai": {
-  "i": 0,
-  "flip": true,
-  "seg": "hull",
-  "thr": 8
  },
  "ira": {
   "i": 1,
@@ -156,17 +108,6 @@
    0.78
   ]
  },
- "yokosimakurodai": {
-  "i": 0,
-  "flip": true,
-  "crop": [
-   0.0,
-   0.12,
-   1.0,
-   0.9
-  ],
-  "rot": -14
- },
  "napoleon": {
   "i": 3,
   "wb": 0.8,
@@ -186,21 +127,5 @@
   ],
   "seg": "paper",
   "thr": 12
- },
- "kurodai": {
-  "i": 4,
-  "flip": true,
-  "seg": "hull",
-  "thr": 7
- },
- "musujikoshoudai": {
-  "i": 5,
-  "crop": [
-   0.0,
-   0.15,
-   0.75,
-   0.75
-  ],
-  "flip": true
  }
 }
