@@ -18,6 +18,8 @@ if (!ids.length) ids = Object.keys(REF);
 const ARTIFACT = path.resolve(arg('artifact', path.join(__dirname, '..', 'dist', 'artifact.html')));
 const OUT = arg('out', '');
 const REPORT = process.argv.includes('--report');
+// --sweep=file.json：{id: [{...体の指定の上書き}, ...]}。候補ごとに def.fish へ上書きして測る（数値の調整用。結果は id#番号）
+const SWEEP = arg('sweep', '') ? JSON.parse(fs.readFileSync(path.resolve(arg('sweep', '')), 'utf8')) : null;
 const ASCII = process.argv.includes('--ascii');
 let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ? 'PASS' : REPORT ? 'FAIL(参考)' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`); };
@@ -25,13 +27,22 @@ const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ?
 (async () => {
   const b = await boot(ARTIFACT, { width: 390, height: 844, dpr: 1 });
   const result = {};
-  for (const id of ids) {
+  const jobs = [];
+  for (const id of ids) jobs.push(...(SWEEP && SWEEP[id] ? SWEEP[id].map((ov, n) => [id, `${id}#${n}`, ov]) : [[id, id, null]]));
+  for (const [id, key, ov] of jobs) {
     if (!REF[id]) { console.log(`SKIP  ${id}: 参照データがない`); continue; }
-    result[id] = await b.page.evaluate(([id, ref, ASCII]) => {
+    result[key] = await b.page.evaluate(([id, ref, ASCII, ov]) => {
       const g = window.__THREE_GAME_TEST_HOOKS__.game, c = g.creatures;
       const rt = c.list.find((x) => x.def.id === id);
       if (!rt) return { missing: true };
       if (rt.mesh) c.disposeMesh(rt);
+      if (ov) {
+        window.__origFish = window.__origFish || {};
+        if (!window.__origFish[id]) window.__origFish[id] = JSON.parse(JSON.stringify(rt.def.fish));
+        rt.def.fish = Object.assign(JSON.parse(JSON.stringify(window.__origFish[id])), ov);
+        if (rt.def.fishKey) delete rt.def.fishKey;
+        if (c.geoCache && c.geoCache.clear) c.geoCache.clear();
+      }
       c.buildMesh(rt);
       const geo = rt.mesh.geometry;
       const P = geo.attributes.position, F = geo.attributes.aFin, UV = geo.attributes.uv;
@@ -154,19 +165,19 @@ const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ?
         }
       }
       const W = rt.def.fish ? rt.def.fish.W : null;
-      return { ascii, size: rt.def.size, iouBody: +best.iouBody.toFixed(3), iouFull: +iouFull.toFixed(3), dy: +(best.dy * px).toFixed(3), width: +(wMax * 2).toFixed(3), W, widthRatio: W ? +((wMax * 2) / W).toFixed(3) : null, colors, tri0: nTri };
-    }, [id, REF[id], ASCII]);
-    if (ASCII && result[id].ascii) console.log(id + '\n' + result[id].ascii + '（# 重なり / b 体の胴のみ / r 写真の胴のみ / f 体の外形のみ / p 写真の外形のみ / + 外形が重なる）');
+      return { fish: JSON.parse(JSON.stringify(rt.def.fish)), ascii, size: rt.def.size, iouBody: +best.iouBody.toFixed(3), iouFull: +iouFull.toFixed(3), dy: +(best.dy * px).toFixed(3), width: +(wMax * 2).toFixed(3), W, widthRatio: W ? +((wMax * 2) / W).toFixed(3) : null, colors, tri0: nTri };
+    }, [id, REF[id], ASCII, ov]);
+    if (ASCII && result[key].ascii) console.log(key + '\n' + result[key].ascii + '（# 重なり / b 体の胴のみ / r 写真の胴のみ / f 体の外形のみ / p 写真の外形のみ / + 外形が重なる）');
   }
   console.log('id\t体長\tIoU胴\tIoU外形\t幅/W\tΔE 背/体側/腹');
-  for (const id of ids) {
+  for (const id of Object.keys(result)) {
     const r = result[id];
     if (!r) continue;
     if (r.missing) { console.log(`${id}\t(定義がない)`); continue; }
     const de = r.colors ? ['back', 'side', 'belly'].map((k) => (r.colors[k] ? r.colors[k].dE : '-')).join('/') : 'n/a';
     console.log([id, r.size, r.iouBody, r.iouFull, r.widthRatio ?? '-', de].join('\t'));
   }
-  for (const id of ids) {
+  for (const id of Object.keys(result)) {
     const r = result[id];
     if (!r || r.missing) continue;
     check(`${id}: 胴の IoU ${r.iouBody} ≥ 0.85`, r.iouBody >= 0.85);
