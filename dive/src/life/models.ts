@@ -111,6 +111,8 @@ export type FishShape = {
   keel?: number;
   /** 口の位置：端位・上向き・下向き（既定 'term'） */
   mouth?: 'term' | 'sup' | 'inf';
+  /** (123) 'sup' の持ち上がりの倍率（既定 1。オニカマスの突き出た下あご＝反った吻に使う） */
+  mouthLift?: number;
   /** 鱗の列数（体長 1 あたり）。0 で鱗の凹凸なし。既定 48 */
   scaleN?: number;
   /** ひげの対の数（コイ・ナマズなど、Phase 9 S5）。口の両わきの細い板。L1 では省く */
@@ -185,7 +187,7 @@ export function fishWidthEnvelope(s: FishShape) {
 
 /** Mouth offset of the body centre line (§3.3): only the last 10 % of the length (the snout) moves. */
 export function fishMid(s: FishShape): (t: number) => number {
-  const k = s.mouth === 'sup' ? 0.22 : s.mouth === 'inf' ? -0.22 : 0;
+  const k = s.mouth === 'sup' ? 0.22 * (s.mouthLift ?? 1) : s.mouth === 'inf' ? -0.22 : 0;
   if (!k) return () => 0;
   return (t: number) => {
     const q = Math.max(0, (t - 0.9) / 0.1);

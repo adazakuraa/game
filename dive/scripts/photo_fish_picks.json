@@ -10,57 +10,6 @@
   ],
   "seg": "paper"
  },
- "onikamasu": {
-  "i": 0,
-  "crop": [
-   0.0,
-   0.15,
-   1.0,
-   0.68
-  ]
- },
- "shiira": {
-  "i": 1,
-  "flip": true,
-  "crop": [
-   0.0,
-   0.05,
-   1.0,
-   0.95
-  ]
- },
- "kasumiaji": {
-  "i": 0,
-  "crop": [
-   0.0,
-   0.1,
-   1.0,
-   0.7
-  ]
- },
- "buri": {
-  "i": 1,
-  "flip": true,
-  "crop": [
-   0.02,
-   0.1,
-   1.0,
-   0.85
-  ],
-  "seg": "hull",
-  "thr": 5
- },
- "sawara": {
-  "i": 1,
-  "flip": true,
-  "crop": [
-   0.0,
-   0.1,
-   1.0,
-   0.9
-  ],
-  "seg": "paper"
- },
  "barahata": {
   "i": 0,
   "flip": true,
@@ -91,16 +40,6 @@
    1.0,
    0.72
   ]
- },
- "bora": {
-  "i": 1,
-  "crop": [
-   0.03,
-   0.18,
-   0.97,
-   0.75
-  ],
-  "seg": "paper"
  },
  "ishigakidai": {
   "i": 1,
@@ -174,18 +113,6 @@
  },
  "monngara": {
   "i": 5
- },
- "katsuo": {
-  "i": 4,
-  "flip": true,
-  "crop": [
-   0.0,
-   0.08,
-   1.0,
-   0.75
-  ],
-  "seg": "paper",
-  "thr": 12
  },
  "kurodai": {
   "i": 4,
