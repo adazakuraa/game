@@ -243,6 +243,8 @@ export type Look = {
   lateral?: boolean;
   finEdge?: string;
   sheen?: number;
+  /** (123) 牙：口の線に沿って並ぶ小さな白い三角（オニカマス）。色 */
+  fangs?: string;
 };
 
 export function paintLook(p: Paint, L: Look): void {
@@ -358,11 +360,30 @@ export function paintLook(p: Paint, L: Look): void {
     // §3.3: the gill cover edge and the mouth line
     p.gill('rgba(0,0,0,0.17)', f.gillT ?? 0.76);
     p.mouth('rgba(30,15,15,0.55)', 0.035);
+    if (L.fangs) {
+      const my = f.mouthY ?? -f.shape.H * 0.05, fh = f.shape.H * 0.07;
+      g.fillStyle = L.fangs;
+      for (let i = 0; i < 7; i++) {
+        const t = 0.5 - 0.008 - i * 0.012, w = 0.005;
+        g.beginPath();
+        g.moveTo(p.U(t + w), p.V(my));
+        g.lineTo(p.U(t - w), p.V(my));
+        g.lineTo(p.U(t), p.V(my - fh * (i % 2 ? 0.7 : 1)));
+        g.closePath(); g.fill();
+      }
+    }
   }
   p.eye(f.shape.eyes ?? 0.1, L.iris ?? '#2a2a20');
   if (L.sheen !== undefined) p.sheen = L.sheen;
   // (123) くちばしの部品は画像の右上隅の色見本（白）を引く
-  if (f.shape.parts?.some((q) => q.k === 'beak')) { g.fillStyle = '#ece8dc'; g.fillRect(Math.floor(p.W * (1 - BEAK_PATCH.w)), 0, Math.ceil(p.W * BEAK_PATCH.w), Math.ceil(p.H * BEAK_PATCH.h)); }
+  paintBeakPatch(p);
+}
+
+/** (123) くちばしの部品（`beak`）が引く、画像の右上隅の白い色見本。`paintLook` を通らない種の `paint:` からも呼ぶ */
+export function paintBeakPatch(p: Paint): void {
+  if (!p.fish?.shape.parts?.some((q) => q.k === 'beak')) return;
+  p.g.fillStyle = '#ece8dc';
+  p.g.fillRect(Math.floor(p.W * (1 - BEAK_PATCH.w)), 0, Math.ceil(p.W * BEAK_PATCH.w), Math.ceil(p.H * BEAK_PATCH.h));
 }
 
 // --------------------------------------------------------------------------- 海生哺乳類（F12a、mammals.ts の体用）
