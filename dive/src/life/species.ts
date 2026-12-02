@@ -1,5 +1,6 @@
 import { BLUEHOLE, RUINS, type ZoneId } from '../world/layout';
-import type { FishShape, RayShape } from './models';
+import type { RayShape } from './models';
+import type { GroupedShape } from './fishGroups';
 import { MAM_LOOK, paintBeakPatch, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
 import { EEL_SPEC } from './eels';
@@ -26,7 +27,7 @@ export type SpeciesDef = {
   /** 1 common .. 3 rare, 4 = legendary (prehistoric survivors: seldom present on a dive) */
   rarity: 1 | 2 | 3 | 4;
   kind: Kind;
-  fish?: FishShape;
+  fish?: GroupedShape;
   ray?: RayShape;
   jelly?: { tentacles: number; tentLen: number; oral?: boolean; flat?: number; glowRim?: boolean };
   squid?: { armLen: number; tentLen: number; finSize: number };
@@ -155,7 +156,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'clownfish', name: 'カクレクマノミ', sci: 'Amphiprion ocellaris', zone: 'reef', depth: [3, 15], size: 0.1, rarity: 1,
     desc: 'イソギンチャクと共生する小さな魚。体表の粘液で刺胞から身を守り、外敵から守ってもらう。',
     hint: 'サンゴ礁のイソギンチャクを探そう。',
-    kind: 'fish', fish: { H: 0.42, W: 0.2, peak: 0.58, nose: 0.55, ped: 0.24, tail: 'round', tailL: 0.22, tailH: 0.38, dorsal: [{ a: 0.2, b: 0.7, h: 0.13 }], anal: [{ a: 0.18, b: 0.4, h: 0.12 }], pect: { t: 0.7, len: 0.1, wid: 0.07, down: 0.4 }, pelvic: true, eyes: 0.14 },
+    kind: 'fish', fish: { grp: 'SZ', H: 0.42, W: 0.2, peak: 0.58, nose: 0.55, ped: 0.24, tail: 'round', tailL: 0.22, tailH: 0.38, dorsal: [{ a: 0.2, b: 0.7, h: 0.13 }], anal: [{ a: 0.18, b: 0.4, h: 0.12 }], pect: { t: 0.7, len: 0.1, wid: 0.07, down: 0.4 }, pelvic: true, eyes: 0.14 },
     paint: (p) => { fins(p, '#f07018'); p.g.fillStyle = '#111'; p.g.fillRect(0, 0, p.U(-0.47), p.H); p.shade('#f06010', '#f87a18', '#f89040'); p.bar(0.3, 0.07, '#fafafa', '#111'); p.bar(0.03, 0.09, '#fafafa', '#111'); p.bar(-0.38, 0.06, '#fafafa', '#111'); p.eye(0.14, '#f06010'); },
     count: 18, groups: 9, behavior: 'anemone', region: 'anemones', speed: 0.35, flee: 0, swim: [5, 0.05, 6], photoRange: 6,
   },
@@ -163,7 +164,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'bluetang', name: 'ナンヨウハギ', sci: 'Paracanthurus hepatus', zone: 'reef', depth: [2, 40], size: 0.25, rarity: 1,
     desc: '鮮やかな青に黒いパレット模様、黄色い尾が目印。尾の付け根に鋭い棘を隠している。',
     hint: '枝サンゴのまわりを群れで泳ぐ。',
-    kind: 'fish', fish: { H: 0.5, W: 0.12, peak: 0.55, nose: 0.6, ped: 0.12, tail: 'truncate', tailL: 0.2, tailH: 0.42, dorsal: [{ a: 0.12, b: 0.78, h: 0.08, sweep: 0.1 }], anal: [{ a: 0.12, b: 0.55, h: 0.07 }], pect: { t: 0.68, len: 0.12, wid: 0.06, down: 0.6 }, eyes: 0.11 },
+    kind: 'fish', fish: { grp: 'NZ', H: 0.5, W: 0.12, peak: 0.55, nose: 0.6, ped: 0.12, tail: 'truncate', tailL: 0.2, tailH: 0.42, dorsal: [{ a: 0.12, b: 0.78, h: 0.08, sweep: 0.1 }], anal: [{ a: 0.12, b: 0.55, h: 0.07 }], pect: { t: 0.68, len: 0.12, wid: 0.06, down: 0.6 }, eyes: 0.11 },
     paint: (p) => {
       fins(p, '#1a3cc0'); p.g.fillStyle = '#f8d020'; p.g.fillRect(0, 0, p.U(-0.48), p.H);
       p.shade('#1640d8', '#2050e0', '#3a70e8');
@@ -176,7 +177,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'moorishidol', name: 'ツノダシ', sci: 'Zanclus cornutus', zone: 'reef', depth: [3, 60], size: 0.2, rarity: 2,
     desc: '長く伸びた背ビレの糸と、白・黒・黄の縞模様が美しい。つがいや小さな群れで行動する。',
     hint: 'サンゴ礁の根のまわりをペアで泳ぐ。',
-    kind: 'fish', fish: { H: 0.95, W: 0.1, peak: 0.6, nose: 0.15, ped: 0.08, tail: 'truncate', tailL: 0.16, tailH: 0.3, dorsal: [{ a: 0.25, b: 0.62, h: 0.3, sweep: 0.6 }], anal: [{ a: 0.2, b: 0.5, h: 0.22, }], filament: 0.7, pect: { t: 0.65, len: 0.1, wid: 0.05, down: 0.5 }, eyes: 0.07 },
+    kind: 'fish', fish: { grp: 'CH', H: 0.95, W: 0.1, peak: 0.6, nose: 0.15, ped: 0.08, tail: 'truncate', tailL: 0.16, tailH: 0.3, dorsal: [{ a: 0.25, b: 0.62, h: 0.3, sweep: 0.6 }], anal: [{ a: 0.2, b: 0.5, h: 0.22, }], filament: 0.7, pect: { t: 0.65, len: 0.1, wid: 0.05, down: 0.5 }, eyes: 0.07 },
     paint: (p) => {
       fins(p, '#f4f2ea'); p.g.fillStyle = '#111'; p.g.fillRect(0, 0, p.U(-0.5), p.H);
       p.shade('#f6f4ee', '#f8f6f0', '#f0eee6');
@@ -192,7 +193,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'butterfly', name: 'トゲチョウチョウウオ', sci: 'Chaetodon auriga', zone: 'reef', depth: [1, 30], size: 0.18, rarity: 1,
     desc: '白い体に斜めの線、後ろ半分が黄色。背ビレの黒い眼状斑で天敵の目をあざむく。',
     hint: 'サンゴの上をついばむようにペアで泳ぐ。',
-    kind: 'fish', fish: { H: 0.72, W: 0.1, peak: 0.55, nose: 0.25, ped: 0.15, tail: 'round', tailL: 0.17, tailH: 0.4, dorsal: [{ a: 0.12, b: 0.72, h: 0.12, sweep: 0.2 }], anal: [{ a: 0.12, b: 0.45, h: 0.12 }], pect: { t: 0.66, len: 0.1, wid: 0.06, down: 0.5 }, eyes: 0.08 },
+    kind: 'fish', fish: { grp: 'CH', H: 0.72, W: 0.1, peak: 0.55, nose: 0.25, ped: 0.15, tail: 'round', tailL: 0.17, tailH: 0.4, dorsal: [{ a: 0.12, b: 0.72, h: 0.12, sweep: 0.2 }], anal: [{ a: 0.12, b: 0.45, h: 0.12 }], pect: { t: 0.66, len: 0.1, wid: 0.06, down: 0.5 }, eyes: 0.08 },
     paint: (p) => {
       fins(p, '#f2c830'); p.shade('#f8f6ee', '#fbfaf5', '#f2f0e8');
       p.clipBody(() => {
@@ -211,7 +212,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'parrotfish', name: 'ナンヨウブダイ', sci: 'Chlorurus microrhinos', zone: 'reef', depth: [2, 30], size: 0.65, rarity: 2,
     desc: 'くちばしのような歯でサンゴをかじり、消化できない骨格を白い砂として排出する。サンゴ礁の砂の多くは彼らが作る。',
     hint: 'サンゴ礁の底近くを悠々と泳ぐ。',
-    kind: 'fish', fish: { H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: { t: 0.7, len: 0.12, wid: 0.06, down: 0.4 }, pelvic: true, eyes: 0.1 },
+    kind: 'fish', fish: { grp: 'BE', H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: { t: 0.7, len: 0.12, wid: 0.06, down: 0.4 }, pelvic: true, eyes: 0.1 },
     paint: (p) => {
       fins(p, '#2aa890'); p.shade('#147a70', '#24a090', '#58c0a8'); p.scales(0.2, 5);
       p.clipBody(() => { p.g.fillStyle = 'rgba(240,120,150,0.55)'; for (let i = 0; i < 12; i++) p.g.fillRect(p.U(-0.4 + i * 0.065), p.V(0.12), 3, p.V(-0.12) - p.V(0.12)); });
@@ -224,7 +225,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'chromis', name: 'デバスズメダイ', sci: 'Chromis viridis', zone: 'reef', depth: [1, 12], size: 0.08, rarity: 1,
     desc: '青緑色に輝く小さな魚。枝サンゴの上に群れで浮かび、危険が迫るとサンゴの枝の間へ一斉に逃げ込む。',
     hint: '枝サンゴの真上に雲のように群れている。',
-    kind: 'fish', fish: { H: 0.38, W: 0.14, peak: 0.6, nose: 0.5, ped: 0.14, tail: 'fork', tailL: 0.28, tailH: 0.46, dorsal: [{ a: 0.2, b: 0.7, h: 0.1 }], anal: [{ a: 0.18, b: 0.42, h: 0.1 }], pect: { t: 0.7, len: 0.1, wid: 0.05, down: 0.4 }, eyes: 0.13, rings: 8, segs: 12 },
+    kind: 'fish', fish: { grp: 'SZ', H: 0.38, W: 0.14, peak: 0.6, nose: 0.5, ped: 0.14, tail: 'fork', tailL: 0.28, tailH: 0.46, dorsal: [{ a: 0.2, b: 0.7, h: 0.1 }], anal: [{ a: 0.18, b: 0.42, h: 0.1 }], pect: { t: 0.7, len: 0.1, wid: 0.05, down: 0.4 }, eyes: 0.13, rings: 8, segs: 12 },
     paint: (p) => { fins(p, 'rgba(140,230,220,1)'); p.shade('#40b8c0', '#78e0d8', '#c8f4ee'); p.eye(0.13, '#2a6060'); },
     hab: 'coralHover', count: 200, groups: 16, behavior: 'school', region: 'coralTops', speed: 0.5, flee: 2.5, swim: [6, 0.05, 6], spread: 1.6, mat: { metal: 0.3, rough: 0.35 }, photoRange: 8,
   },
@@ -232,7 +233,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'lionfish', name: 'ハナミノカサゴ', sci: 'Pterois volitans', zone: 'reef', depth: [2, 50], size: 0.3, rarity: 2,
     desc: '扇のように広がる胸ビレと、毒をもつ長い背ビレの棘。ゆっくりと獲物に近づき、一瞬で吸い込む。',
     hint: 'サンゴや岩の陰にふわりと浮かんでいる。',
-    kind: 'fish', fish: { H: 0.32, W: 0.16, peak: 0.6, nose: 0.5, ped: 0.15, tail: 'round', tailL: 0.2, tailH: 0.3, dorsal: [{ a: 0.35, b: 0.82, h: 0.38, jag: 0.6, sweep: 0.25 }, { a: 0.12, b: 0.32, h: 0.14 }], anal: [{ a: 0.15, b: 0.35, h: 0.12 }], pect: { t: 0.7, len: 0.42, wid: 0.32, down: 0.9, out: 0.8 }, eyes: 0.1 },
+    kind: 'fish', fish: { grp: 'KS', H: 0.32, W: 0.16, peak: 0.6, nose: 0.5, ped: 0.15, tail: 'round', tailL: 0.2, tailH: 0.3, dorsal: [{ a: 0.35, b: 0.82, h: 0.38, jag: 0.6, sweep: 0.25 }, { a: 0.12, b: 0.32, h: 0.14 }], anal: [{ a: 0.15, b: 0.35, h: 0.12 }], pect: { t: 0.7, len: 0.42, wid: 0.32, down: 0.9, out: 0.8 }, eyes: 0.1 },
     paint: (p) => {
       p.fill('#e8d0c0');
       p.g.strokeStyle = '#8a2a18'; p.g.lineWidth = 3;
@@ -274,7 +275,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'knifejaw', name: 'イシダイ', sci: 'Oplegnathus fasciatus', zone: 'rocky', depth: [3, 30], size: 0.45, rarity: 1,
     desc: '白地に7本の黒い横縞。硬いくちばし状の歯でウニや貝を噛み砕く、磯の王者。',
     hint: '岩礁の中層を小さな群れで泳ぐ。',
-    kind: 'fish', fish: { H: 0.5, W: 0.15, hump: 0.13, belly: -0.03, peak: 0.53, nose: 0.5, ped: 0.17, tail: 'truncate', tailL: 0.15, tailH: 0.33, dorsal: [{ a: 0.18, b: 0.72, h: 0.105, jag: 0.3 }], anal: [{ a: 0.15, b: 0.38, h: 0.135 }], pect: { t: 0.7, len: 0.12, wid: 0.07, down: 0.5 }, pelvic: true, eyes: 0.09, parts: [{ k: 'beak' }] },
+    kind: 'fish', fish: { grp: 'TA', H: 0.5, W: 0.15, hump: 0.13, belly: -0.03, peak: 0.53, nose: 0.5, ped: 0.17, tail: 'truncate', tailL: 0.15, tailH: 0.33, dorsal: [{ a: 0.18, b: 0.72, h: 0.105, jag: 0.3 }], anal: [{ a: 0.15, b: 0.38, h: 0.135 }], pect: { t: 0.7, len: 0.12, wid: 0.07, down: 0.5 }, pelvic: true, eyes: 0.09, parts: [{ k: 'beak' }] },
     paint: (p) => { fins(p, '#3a3a3a'); p.shade('#bab3a2', '#e8e1cd', '#e8e4db'); for (let i = 0; i < 7; i++) p.bar(0.38 - i * 0.12, 0.045, '#1c1c1c'); p.scales(0.15, 4); p.eye(0.09, '#d0b040'); paintBeakPatch(p); },
     hab: 'rockyRoam', count: 9, groups: 3, behavior: 'school', region: [60, 200, 50, 330], speed: 0.6, flee: 3.5, swim: [2.6, 0.05, 4], spread: 2,
   },
@@ -304,7 +305,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'sardine', name: 'マイワシ', sci: 'Sardinops melanostictus', zone: 'offshore', depth: [4, 30], size: 0.2, rarity: 1,
     desc: '銀色に輝く体の側面に黒い点が並ぶ。巨大な群れ「ベイトボール」をつくり、捕食者から身を守る。',
     hint: '沖の中層。キラキラ光る大群を探せ。',
-    kind: 'fish', fish: { H: 0.2, W: 0.12, peak: 0.6, nose: 0.4, ped: 0.08, tail: 'fork', tailL: 0.26, tailH: 0.3, dorsal: [{ a: 0.42, b: 0.56, h: 0.07 }], pect: { t: 0.72, len: 0.08, wid: 0.03, down: 0.6 }, eyes: 0.16, rings: 8, segs: 12 },
+    kind: 'fish', fish: { grp: 'IW', H: 0.2, W: 0.12, peak: 0.6, nose: 0.4, ped: 0.08, tail: 'fork', tailL: 0.26, tailH: 0.3, dorsal: [{ a: 0.42, b: 0.56, h: 0.07 }], pect: { t: 0.72, len: 0.08, wid: 0.03, down: 0.6 }, eyes: 0.16, rings: 8, segs: 12 },
     paint: (p) => { fins(p, 'rgba(160,180,190,1)'); p.shade('#1e4a6a', '#a8c0cc', '#eef4f6', 0.4); p.clipBody(() => { for (let i = 0; i < 9; i++) { p.g.fillStyle = '#10202a'; p.g.beginPath(); p.g.arc(p.U(0.3 - i * 0.07), p.V(0.0), 2, 0, Math.PI * 2); p.g.fill(); } }); p.eye(0.16, '#c0c8d0'); },
     count: 260, groups: 2, behavior: 'school', region: [-120, 120, 360, 700], speed: 1.6, flee: 5, swim: [7, 0.04, 6], spread: 7, mat: { metal: 0.65, rough: 0.25 }, photoRange: 20,
   },
@@ -312,7 +313,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'tuna', name: 'クロマグロ', sci: 'Thunnus orientalis', zone: 'offshore', depth: [5, 60], size: 2.0, rarity: 2,
     desc: '時速80kmにもなる海の超特急。体温を水温より高く保つ特殊な仕組みをもち、大海原を回遊する。',
     hint: '沖の群れ（イワシ）を狙って高速で現れる。',
-    kind: 'fish', fish: { H: 0.26, W: 0.2, peak: 0.55, nose: 0.3, ped: 0.04, tail: 'lunate', tailL: 0.2, tailH: 0.5, dorsal: [{ a: 0.48, b: 0.62, h: 0.1, sweep: 0.3 }, { a: 0.3, b: 0.38, h: 0.1, sweep: 0.5 }], anal: [{ a: 0.3, b: 0.38, h: 0.09 }], pect: { t: 0.7, len: 0.16, wid: 0.04, down: 0.3, out: 0.7 }, eyes: 0.1 },
+    kind: 'fish', fish: { grp: 'SB', H: 0.26, W: 0.2, peak: 0.55, nose: 0.3, ped: 0.04, tail: 'lunate', tailL: 0.2, tailH: 0.5, dorsal: [{ a: 0.48, b: 0.62, h: 0.1, sweep: 0.3 }, { a: 0.3, b: 0.38, h: 0.1, sweep: 0.5 }], anal: [{ a: 0.3, b: 0.38, h: 0.09 }], pect: { t: 0.7, len: 0.16, wid: 0.04, down: 0.3, out: 0.7 }, eyes: 0.1 },
     paint: (p) => {
       fins(p, '#2a3448'); p.shade('#0c1a38', '#506a88', '#e8eef2', 0.45); p.noise(0.08, false);
       p.clipBody(() => { for (let i = 0; i < 7; i++) { p.g.fillStyle = '#f0c020'; p.g.fillRect(p.U(-0.45 + i * 0.035), p.V(0.06), 3, 3); p.g.fillRect(p.U(-0.45 + i * 0.035), p.V(-0.06), 3, 3); } });
@@ -553,11 +554,14 @@ function applyWhaleFall() {
 applyWhaleFall();
 
 /** 修正バッチ2 F12b (18)：サメの専用の体（sharks.ts）。写真テクスチャの種は creatures.ts が先に写真を選ぶので影響しない */
+/** 専用の体（サメ・ウツボ類）は 399 種のグループに入れない：共有のプラン（blenny・gulper など）から付いた grp を外す（MF-0） */
+const withoutGrp = (f: GroupedShape): GroupedShape => { const { grp: _g, ...rest } = f; return rest; };
+
 function applySharkBodies() {
   for (const d of SPECIES) {
     const sp = SHARK_SPEC[d.id];
     if (!sp || !d.fish || d.kind !== 'fish') continue;
-    d.fish = { ...d.fish, shark: sp, ...(sp.drawEye ? { eyes: 0.05, eyeT: 0.93 } : {}) };
+    d.fish = { ...withoutGrp(d.fish), shark: sp, ...(sp.drawEye ? { eyes: 0.05, eyeT: 0.93 } : {}) };
   }
 }
 applySharkBodies();
@@ -567,7 +571,7 @@ function applyEelBodies() {
   for (const d of SPECIES) {
     const sp = EEL_SPEC[d.id];
     if (!sp || !d.fish || d.kind !== 'fish') continue;
-    d.fish = { ...d.fish, eel: sp };
+    d.fish = { ...withoutGrp(d.fish), eel: sp };
   }
 }
 applyEelBodies();

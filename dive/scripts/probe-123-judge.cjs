@@ -1,6 +1,6 @@
 /**
  * (123) 撮影の判定（findTarget）と点数（evaluateShot）が、体の作り直しの前後で変わらないことを確かめる。DESIGN-123 §5.2。
- * Usage: node scripts/probe-123-judge.cjs [id ...] [--artifact=dist/artifact.html] [--out=out.json] [--baseline=docs/ref/123-baseline.json] [--load]
+ * Usage: node scripts/probe-123-judge.cjs [id ...] [--group=KS,HA] [--plan=rockfish] [--rep] [--artifact=dist/artifact.html] [--out=out.json] [--baseline=docs/ref/123-baseline.json] [--load]
  *   各種を M-0 の showcaseView で開けた水中の 1 点に固定（個体の大きさは def.size、ほかの個体・ほかの種は外す、時間は止める）し、
  *   カメラを 3 距離（体長 × 1.2・2・3.2、下限 0.4m）× 3 方向（横 az0・斜め az45・正面 az90）の 9 か所に置いて、
  *   findTarget と evalShot（Game.ts のテストフック。photoScore の evaluateShot）の値を取る。
@@ -10,10 +10,10 @@
  *   --load：種の全個体をカメラの前 5〜25m に並べた最悪の場面の描画呼び出し・三角形（renderer.info。SwiftShader でも数は正しい）。
  * 場所は種ごとに自動で探す（出ない種は MISSING）。撮影した場所は結果に入る（前後で同じ場所になる）。
  */
-const { boot, goPlace, parseSpec, arg, path, fs } = require('./lib-shapes.cjs');
+const { boot, goPlace, expandIds, arg, path, fs } = require('./lib-shapes.cjs');
 const PLACES = ['reef', 'lagoon', 'rocky', 'wall', 'offshore', 'kelp', 'ruins', 'deep'];
 const REF = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'ref', 'photo-outline-123.json'), 'utf8')).species;
-let ids = process.argv.slice(2).filter((a) => !a.startsWith('--')).map((s) => parseSpec(s).id);
+let ids = expandIds(process.argv.slice(2).filter((a) => !a.startsWith('--'))).map((x) => x.id);
 if (!ids.length) ids = Object.keys(REF);
 const ARTIFACT = path.resolve(arg('artifact', path.join(__dirname, '..', 'dist', 'artifact.html')));
 const OUT = arg('out', '');

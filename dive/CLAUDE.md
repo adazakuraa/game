@@ -24,6 +24,7 @@
 | `src/life/sharks.ts` | サメの専用の体 `buildShark`（25 種。ジンベエザメ・ヨゴレ・ツマジロ・ツマグロ・ギンザメは (123) P-1 で追加）。種の指定は `SHARK_SPEC`（id → `SharkSpec`：頭の型・尾の型・鰓孔の数・模様）を `species.ts` の `applySharkBodies()` が `FishShape.shark` に付ける。水平のひれの色は画像の下端の「ひれの帯」。塗りの仕上げは `paint.ts` の `paintSharkExtras` |
 | `src/life/eels.ts` | ウツボ・ウナギ・ウミヘビ・リボン型の専用の体 `buildEel`（15 種）。種の指定は `EEL_SPEC`（id → `EelSpec`）を `species.ts` の `applyEelBodies()` が `FishShape.eel` に付ける。口・歯の塗りは `paintEelExtras` |
 | `src/life/bodykit.ts` | 固有の体（M-1〜M-8）が共通で使う部品の入口（`mammals.ts` の管・肢などの再輸出のみ）。撮影は `scripts/shot-species.cjs`、計測は `scripts/probe-shapes.cjs`（共通部 `lib-shapes.cjs`）、テストフック `showcaseView`・`hudVisible` |
+| `src/life/fishGroups.ts` | (109) 普通の魚 399 種のグループ（MF-0）。`FISH_GROUPS`（21 グループ：既定値と下位プランの一覧。1 グループ 1 塊）・`PLAN_GROUP`・`PLAN_COPIES`（分類のずれを直す新しい下位プラン 33 個＝元のプランの写し）・`layerBody`（`species2.ts` の `sh()` が使う：グループの既定 → プラン → 種の上書き）。体の型 `GroupedShape`（`grp` つき）。検査は `scripts/fish-geometry-hash.mts`（全種のジオメトリの要約値・L0／L1・生成時間。node）・`fish-groups-list.mts --check`・`probe-fish-groups.cjs`。`probe-shapes`・`probe-123-judge`・`shot-species` は `--group=KS --rep` でグループ単位に使える |
 | `src/life/fishParts.ts` | (123) 種の目印の部品（吻の剣 `bill`・角 `horn`・舵びれ `clavus`・唇 `lips`・くちばし `beak`・小離鰭 `finlets`）。`FishShape.parts` で数値指定し、`buildFish` v2 が同じジオメトリに足す。`beak` の色は `paint.ts` が画像の右上隅に塗る |
 | `src/life/photoFish.ts` / `photoProfiles.ts` | 写真テクスチャの仕組み（(123) P-4 までで全 30 種を手続きの体に作り直し済み。使う種は 0。P-6 で消す）（`scripts/photo_fish.py` で生成） |
 | `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など |

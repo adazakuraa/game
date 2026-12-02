@@ -1,0 +1,2504 @@
+{
+ "generated": "2026-12-02",
+ "groups": {
+  "SZ": {
+   "label": "スズメダイ・クマノミ型",
+   "species": [
+    {
+     "id": "clownfish",
+     "name": "カクレクマノミ",
+     "plan": "（個別）",
+     "size": 0.1
+    },
+    {
+     "id": "chromis",
+     "name": "デバスズメダイ",
+     "plan": "（個別）",
+     "size": 0.08
+    },
+    {
+     "id": "rurisuzu",
+     "name": "ルリスズメダイ",
+     "plan": "damsel",
+     "size": 0.07
+    },
+    {
+     "id": "misuji",
+     "name": "ミスジリュウキュウスズメダイ",
+     "plan": "damsel",
+     "size": 0.07
+    },
+    {
+     "id": "mitsuboshi",
+     "name": "ミツボシクロスズメダイ",
+     "plan": "damsel",
+     "size": 0.09
+    },
+    {
+     "id": "sorasuzu",
+     "name": "ソラスズメダイ",
+     "plan": "damsel",
+     "size": 0.07
+    },
+    {
+     "id": "nettaisuzu",
+     "name": "ネッタイスズメダイ",
+     "plan": "damsel",
+     "size": 0.07
+    },
+    {
+     "id": "yosuji",
+     "name": "フタスジリュウキュウスズメダイ",
+     "plan": "damsel",
+     "size": 0.07
+    },
+    {
+     "id": "hamakumanomi",
+     "name": "ハマクマノミ",
+     "plan": "clown",
+     "size": 0.11
+    },
+    {
+     "id": "kumanomi",
+     "name": "クマノミ",
+     "plan": "clown",
+     "size": 0.12
+    },
+    {
+     "id": "hanabirakuma",
+     "name": "ハナビラクマノミ",
+     "plan": "clown",
+     "size": 0.09
+    },
+    {
+     "id": "oyabicha",
+     "name": "オヤビッチャ",
+     "plan": "damsel",
+     "size": 0.15
+    },
+    {
+     "id": "rokusen",
+     "name": "ロクセンスズメダイ",
+     "plan": "damsel",
+     "size": 0.15
+    },
+    {
+     "id": "amamisuzu",
+     "name": "アマミスズメダイ",
+     "plan": "damsel",
+     "size": 0.12
+    },
+    {
+     "id": "kurosuzu",
+     "name": "クロスズメダイ",
+     "plan": "damsel",
+     "size": 0.12
+    },
+    {
+     "id": "kurosora",
+     "name": "クロソラスズメダイ",
+     "plan": "damsel",
+     "size": 0.12
+    },
+    {
+     "id": "shikokusuzu",
+     "name": "シコクスズメダイ",
+     "plan": "damsel",
+     "size": 0.08
+    },
+    {
+     "id": "nagasakisuzu",
+     "name": "ナガサキスズメダイ",
+     "plan": "damsel",
+     "size": 0.1
+    },
+    {
+     "id": "ishigakisuzu",
+     "name": "イシガキスズメダイ",
+     "plan": "damsel",
+     "size": 0.09
+    },
+    {
+     "id": "sedakasuzu",
+     "name": "セダカスズメダイ",
+     "plan": "damsel",
+     "size": 0.12
+    },
+    {
+     "id": "remonsuzu",
+     "name": "レモンスズメダイ",
+     "plan": "damsel",
+     "size": 0.07
+    },
+    {
+     "id": "suzumedai",
+     "name": "スズメダイ",
+     "plan": "damsel",
+     "size": 0.12
+    },
+    {
+     "id": "garibaldi",
+     "name": "ガリバルディ",
+     "plan": "damsel",
+     "size": 0.3
+    },
+    {
+     "id": "blacksmith",
+     "name": "ブラックスミス",
+     "plan": "damsel",
+     "size": 0.2
+    },
+    {
+     "id": "aobasuzu",
+     "name": "アオバスズメダイ",
+     "plan": "damsel",
+     "size": 0.09
+    },
+    {
+     "id": "nezusuzu",
+     "name": "ネズスズメダイ",
+     "plan": "damsel",
+     "size": 0.1
+    },
+    {
+     "id": "shirikiruri",
+     "name": "シリキルリスズメダイ",
+     "plan": "damsel",
+     "size": 0.06
+    },
+    {
+     "id": "hirenagasuzu",
+     "name": "ヒレナガスズメダイ",
+     "plan": "damsel",
+     "size": 0.12
+    },
+    {
+     "id": "shimasuzu",
+     "name": "シマスズメダイ",
+     "plan": "damsel",
+     "size": 0.18
+    },
+    {
+     "id": "sejirokuma",
+     "name": "セジロクマノミ",
+     "plan": "clown",
+     "size": 0.1
+    },
+    {
+     "id": "touaka",
+     "name": "トウアカクマノミ",
+     "plan": "clown",
+     "size": 0.11
+    }
+   ]
+  },
+  "NZ": {
+   "label": "ニザダイ・アイゴ型",
+   "species": [
+    {
+     "id": "bluetang",
+     "name": "ナンヨウハギ",
+     "plan": "（個別）",
+     "size": 0.25
+    },
+    {
+     "id": "hirenaga",
+     "name": "ヒレナガハギ",
+     "plan": "sailtang",
+     "size": 0.3
+    },
+    {
+     "id": "kiirohagi",
+     "name": "キイロハギ",
+     "plan": "sailtang",
+     "size": 0.18
+    },
+    {
+     "id": "nijihagi",
+     "name": "ニジハギ",
+     "plan": "tang",
+     "size": 0.3
+    },
+    {
+     "id": "shimahagi",
+     "name": "シマハギ",
+     "plan": "tang",
+     "size": 0.2
+    },
+    {
+     "id": "tenguhagi",
+     "name": "テングハギ",
+     "plan": "unicorn",
+     "size": 0.5
+    },
+    {
+     "id": "hifukiaigo",
+     "name": "ヒフキアイゴ",
+     "plan": "rabbit",
+     "size": 0.2
+    },
+    {
+     "id": "amiaigo",
+     "name": "アミアイゴ",
+     "plan": "rabbit",
+     "size": 0.2
+    },
+    {
+     "id": "nizadai",
+     "name": "ニザダイ",
+     "plan": "tang",
+     "size": 0.4
+    },
+    {
+     "id": "montsukihagi",
+     "name": "モンツキハギ",
+     "plan": "tang",
+     "size": 0.3
+    },
+    {
+     "id": "sazanamihagi",
+     "name": "サザナミハギ",
+     "plan": "tang",
+     "size": 0.22
+    },
+    {
+     "id": "tengumodoki",
+     "name": "テングハギモドキ",
+     "plan": "unicorn",
+     "size": 0.55
+    },
+    {
+     "id": "namidakurohagi",
+     "name": "ナミダクロハギ",
+     "plan": "tang",
+     "size": 0.2
+    },
+    {
+     "id": "gomahagi",
+     "name": "ゴマハギ",
+     "plan": "sailtang",
+     "size": 0.18
+    },
+    {
+     "id": "sangoaigo",
+     "name": "サンゴアイゴ",
+     "plan": "rabbit",
+     "size": 0.25
+    },
+    {
+     "id": "kinchakuhagi",
+     "name": "ミヤコテングハギ",
+     "plan": "unicorn",
+     "size": 0.4
+    },
+    {
+     "id": "sujihagi",
+     "name": "スジクロハギ",
+     "plan": "tang",
+     "size": 0.3
+    },
+    {
+     "id": "gomaaigo",
+     "name": "ゴマアイゴ",
+     "plan": "tang",
+     "size": 0.35
+    },
+    {
+     "id": "aigo",
+     "name": "アイゴ",
+     "plan": "tang",
+     "size": 0.3
+    }
+   ]
+  },
+  "CH": {
+   "label": "円盤形（チョウチョウウオ・キンチャクダイ・ツバメウオ）",
+   "species": [
+    {
+     "id": "moorishidol",
+     "name": "ツノダシ",
+     "plan": "（個別）",
+     "size": 0.2
+    },
+    {
+     "id": "butterfly",
+     "name": "トゲチョウチョウウオ",
+     "plan": "（個別）",
+     "size": 0.18
+    },
+    {
+     "id": "chouhan",
+     "name": "チョウハン",
+     "plan": "butterfly",
+     "size": 0.18
+    },
+    {
+     "id": "fuurai",
+     "name": "フウライチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.17
+    },
+    {
+     "id": "chouchouuo",
+     "name": "チョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.18
+    },
+    {
+     "id": "fueyakko",
+     "name": "フエヤッコダイ",
+     "plan": "longnose",
+     "size": 0.18
+    },
+    {
+     "id": "hatatatedai",
+     "name": "ハタタテダイ",
+     "plan": "banner",
+     "size": 0.22
+    },
+    {
+     "id": "tatejima",
+     "name": "タテジマキンチャクダイ",
+     "plan": "angel",
+     "size": 0.32
+    },
+    {
+     "id": "sazanamiyakko",
+     "name": "サザナミヤッコ",
+     "plan": "angel",
+     "size": 0.3
+    },
+    {
+     "id": "nishikiyakko",
+     "name": "ニシキヤッコ",
+     "plan": "angel",
+     "size": 0.22
+    },
+    {
+     "id": "ruriyakko",
+     "name": "ルリヤッコ",
+     "plan": "angel",
+     "size": 0.09
+    },
+    {
+     "id": "renten",
+     "name": "レンテンヤッコ",
+     "plan": "angel",
+     "size": 0.12
+    },
+    {
+     "id": "kagokakidai",
+     "name": "カゴカキダイ",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "mikazukitsubame",
+     "name": "ナンヨウツバメウオ",
+     "plan": "batfish",
+     "size": 0.45
+    },
+    {
+     "id": "akebono",
+     "name": "アケボノチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "amimecho",
+     "name": "アミメチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.13
+    },
+    {
+     "id": "kagamicho",
+     "name": "カガミチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "hanagurocho",
+     "name": "ハナグロチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.18
+    },
+    {
+     "id": "sudarecho",
+     "name": "スダレチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.18
+    },
+    {
+     "id": "segurocho",
+     "name": "セグロチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.2
+    },
+    {
+     "id": "tsukicho",
+     "name": "ツキチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.18
+    },
+    {
+     "id": "mikadocho",
+     "name": "ミカドチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.14
+    },
+    {
+     "id": "kurakakecho",
+     "name": "クラカケチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "tsunohatatate",
+     "name": "ツノハタタテダイ",
+     "plan": "banner",
+     "size": 0.18
+    },
+    {
+     "id": "kinchakudai",
+     "name": "キンチャクダイ",
+     "plan": "angel",
+     "size": 0.2
+    },
+    {
+     "id": "shitenyakko",
+     "name": "シテンヤッコ",
+     "plan": "angel",
+     "size": 0.2
+    },
+    {
+     "id": "koganeyakko",
+     "name": "ヘラルドコガネヤッコ",
+     "plan": "angel",
+     "size": 0.1
+    },
+    {
+     "id": "mizorecho",
+     "name": "ミゾレチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.13
+    },
+    {
+     "id": "shichisencho",
+     "name": "シチセンチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.12
+    },
+    {
+     "id": "amicho",
+     "name": "アミチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "gomacho",
+     "name": "ゴマチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.11
+    },
+    {
+     "id": "ittencho",
+     "name": "イッテンチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.17
+    },
+    {
+     "id": "nisefuurai",
+     "name": "ニセフウライチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.28
+    },
+    {
+     "id": "onihatatate",
+     "name": "オニハタタテダイ",
+     "plan": "banner",
+     "size": 0.22
+    },
+    {
+     "id": "minamihatatate",
+     "name": "ミナミハタタテダイ",
+     "plan": "banner",
+     "size": 0.16
+    },
+    {
+     "id": "akakukuri",
+     "name": "アカククリ",
+     "plan": "batfish",
+     "size": 0.35
+    },
+    {
+     "id": "tsubameuo",
+     "name": "ツバメウオ",
+     "plan": "batfish",
+     "size": 0.5
+    },
+    {
+     "id": "sujiyakko",
+     "name": "タテジマヤッコ",
+     "plan": "angel",
+     "size": 0.22
+    },
+    {
+     "id": "yuuzen",
+     "name": "ユウゼン",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "renten2",
+     "name": "ニシキヤッコ（幼魚）",
+     "plan": "angel",
+     "size": 0.06
+    },
+    {
+     "id": "sumitsuki",
+     "name": "スミツキトノサマダイ",
+     "plan": "butterfly",
+     "size": 0.12
+    },
+    {
+     "id": "misujicho",
+     "name": "ミスジチョウチョウウオ",
+     "plan": "butterfly",
+     "size": 0.13
+    },
+    {
+     "id": "yarikatagi",
+     "name": "ヤリカタギ",
+     "plan": "butterfly",
+     "size": 0.12
+    },
+    {
+     "id": "shirakodai",
+     "name": "シラコダイ",
+     "plan": "butterfly",
+     "size": 0.15
+    },
+    {
+     "id": "murehatatate",
+     "name": "ムレハタタテダイ",
+     "plan": "banner",
+     "size": 0.18
+    },
+    {
+     "id": "adeyakko",
+     "name": "アデヤッコ",
+     "plan": "angel",
+     "size": 0.35
+    },
+    {
+     "id": "somewakeyakko",
+     "name": "ソメワケヤッコ",
+     "plan": "angel",
+     "size": 0.1
+    },
+    {
+     "id": "nameyakko",
+     "name": "ナメラヤッコ",
+     "plan": "angel",
+     "size": 0.1
+    },
+    {
+     "id": "kurohoshimanjuu",
+     "name": "クロホシマンジュウダイ",
+     "plan": "batfish",
+     "size": 0.25
+    },
+    {
+     "id": "kinchakudai2",
+     "name": "タキゲンロクダイ",
+     "plan": "butterfly",
+     "size": 0.14
+    },
+    {
+     "id": "hiiragi",
+     "name": "ヒイラギ",
+     "plan": "batfish",
+     "size": 0.1
+    },
+    {
+     "id": "himetsubameuo",
+     "name": "ヒメツバメウオ",
+     "plan": "batfish",
+     "size": 0.15
+    }
+   ]
+  },
+  "BE": {
+   "label": "ベラ・ブダイ型",
+   "species": [
+    {
+     "id": "parrotfish",
+     "name": "ナンヨウブダイ",
+     "plan": "（個別）",
+     "size": 0.65
+    },
+    {
+     "id": "honsomewake",
+     "name": "ホンソメワケベラ",
+     "plan": "wrasse",
+     "size": 0.09
+    },
+    {
+     "id": "yamabuki",
+     "name": "ヤマブキベラ",
+     "plan": "wrasse",
+     "size": 0.22
+    },
+    {
+     "id": "nishikibera",
+     "name": "ニシキベラ",
+     "plan": "wrasse",
+     "size": 0.15
+    },
+    {
+     "id": "kanmuri",
+     "name": "カンムリベラ",
+     "plan": "bigwrasse",
+     "size": 0.5
+    },
+    {
+     "id": "napoleon",
+     "name": "メガネモチノウオ",
+     "plan": "bigwrasse",
+     "size": 1.6
+    },
+    {
+     "id": "aobudai",
+     "name": "アオブダイ",
+     "plan": "parrot",
+     "size": 0.6
+    },
+    {
+     "id": "irobudai",
+     "name": "イロブダイ",
+     "plan": "parrot",
+     "size": 0.4
+    },
+    {
+     "id": "ira",
+     "name": "イラ",
+     "plan": "bigwrasse",
+     "size": 0.4
+    },
+    {
+     "id": "gitibera",
+     "name": "ギチベラ",
+     "plan": "bigwrasse",
+     "size": 0.3
+    },
+    {
+     "id": "hokutobera",
+     "name": "セイテンベラ",
+     "plan": "wrasse",
+     "size": 0.22
+    },
+    {
+     "id": "otomebera",
+     "name": "オトメベラ",
+     "plan": "wrasse",
+     "size": 0.22
+    },
+    {
+     "id": "kamasubera",
+     "name": "カマスベラ",
+     "plan": "wrasse",
+     "size": 0.4
+    },
+    {
+     "id": "kitsunebera",
+     "name": "キツネベラ",
+     "plan": "bigwrasse",
+     "size": 0.35
+    },
+    {
+     "id": "takibera",
+     "name": "タキベラ",
+     "plan": "bigwrasse",
+     "size": 0.5
+    },
+    {
+     "id": "kyusen",
+     "name": "キュウセン",
+     "plan": "wrasse",
+     "size": 0.25
+    },
+    {
+     "id": "hoshisasanoha",
+     "name": "ホシササノハベラ",
+     "plan": "wrasse",
+     "size": 0.2
+    },
+    {
+     "id": "honbera",
+     "name": "ホンベラ",
+     "plan": "wrasse",
+     "size": 0.15
+    },
+    {
+     "id": "kobudai",
+     "name": "コブダイ",
+     "plan": "bigwrasse",
+     "size": 0.9
+    },
+    {
+     "id": "kugibera",
+     "name": "クギベラ",
+     "plan": "wrasse",
+     "size": 0.25
+    },
+    {
+     "id": "shirotasuki",
+     "name": "シロタスキベラ",
+     "plan": "wrasse",
+     "size": 0.35
+    },
+    {
+     "id": "obitensu",
+     "name": "オビテンスモドキ",
+     "plan": "wrasse",
+     "size": 0.25
+    },
+    {
+     "id": "nisemochi",
+     "name": "ニセモチノウオ",
+     "plan": "wrasse",
+     "size": 0.07
+    },
+    {
+     "id": "hohosuji",
+     "name": "ホホスジモチノウオ",
+     "plan": "bigwrasse",
+     "size": 0.4
+    },
+    {
+     "id": "hibudai",
+     "name": "ヒブダイ",
+     "plan": "parrot",
+     "size": 0.6
+    },
+    {
+     "id": "hagebudai",
+     "name": "ハゲブダイ",
+     "plan": "parrot",
+     "size": 0.35
+    },
+    {
+     "id": "teresu",
+     "name": "テンス",
+     "plan": "wrasse",
+     "size": 0.3
+    },
+    {
+     "id": "aobudai2",
+     "name": "ナガブダイ",
+     "plan": "parrot",
+     "size": 0.6
+    },
+    {
+     "id": "dekobugaraa",
+     "name": "オハグロベラ",
+     "plan": "wrasse",
+     "size": 0.15
+    },
+    {
+     "id": "aobudai-sleep",
+     "name": "ブダイ（寝袋）",
+     "plan": "parrot",
+     "size": 0.5
+    },
+    {
+     "id": "sheephead",
+     "name": "カリフォルニアシープヘッド",
+     "plan": "bigwrasse",
+     "size": 0.7
+    },
+    {
+     "id": "senasuji",
+     "name": "セナスジベラ",
+     "plan": "wrasse",
+     "size": 0.18
+    },
+    {
+     "id": "itohikibera",
+     "name": "イトヒキベラ",
+     "plan": "wrasse",
+     "size": 0.12
+    },
+    {
+     "id": "kujakubera",
+     "name": "クジャクベラ",
+     "plan": "wrasse",
+     "size": 0.08
+    },
+    {
+     "id": "akasasanoha",
+     "name": "アカササノハベラ",
+     "plan": "wrasse",
+     "size": 0.2
+    },
+    {
+     "id": "budai",
+     "name": "ブダイ",
+     "plan": "parrot",
+     "size": 0.4
+    },
+    {
+     "id": "senorita",
+     "name": "セニョリータ",
+     "plan": "wrasse",
+     "size": 0.18
+    },
+    {
+     "id": "yaitobera",
+     "name": "ヤイトベラ",
+     "plan": "bigwrasse",
+     "size": 0.7
+    }
+   ]
+  },
+  "KS": {
+   "label": "カサゴ・カジカ・コチ型",
+   "species": [
+    {
+     "id": "lionfish",
+     "name": "ハナミノカサゴ",
+     "plan": "（個別）",
+     "size": 0.3
+    },
+    {
+     "id": "kirinmino",
+     "name": "キリンミノ",
+     "plan": "lion",
+     "size": 0.2
+    },
+    {
+     "id": "onidaruma",
+     "name": "オニダルマオコゼ",
+     "plan": "stonefish",
+     "size": 0.3
+    },
+    {
+     "id": "haokoze",
+     "name": "ハオコゼ",
+     "plan": "scorp",
+     "size": 0.08
+    },
+    {
+     "id": "kasago",
+     "name": "カサゴ",
+     "plan": "scorp",
+     "size": 0.22
+    },
+    {
+     "id": "kimiokoze",
+     "name": "キミオコゼ",
+     "plan": "lion",
+     "size": 0.2
+    },
+    {
+     "id": "minokasago",
+     "name": "ミノカサゴ",
+     "plan": "lion",
+     "size": 0.3
+    },
+    {
+     "id": "houbou",
+     "name": "ホウボウ",
+     "plan": "gurnard",
+     "size": 0.35
+    },
+    {
+     "id": "magochi",
+     "name": "マゴチ",
+     "plan": "flathead",
+     "size": 0.45
+    },
+    {
+     "id": "onikasago",
+     "name": "オニカサゴ",
+     "plan": "scorp",
+     "size": 0.25
+    },
+    {
+     "id": "shinkaikusauo",
+     "name": "シンカイクサウオ",
+     "plan": "snailfish",
+     "size": 0.25
+    },
+    {
+     "id": "dangouo",
+     "name": "ダンゴウオ",
+     "plan": "lumpsucker",
+     "size": 0.03
+    },
+    {
+     "id": "fuusenuo",
+     "name": "フウセンウオ",
+     "plan": "lumpsucker",
+     "size": 0.08
+    },
+    {
+     "id": "hoteiuo",
+     "name": "ホテイウオ",
+     "plan": "lumpsucker",
+     "size": 0.3
+    },
+    {
+     "id": "kemushikajika",
+     "name": "ケムシカジカ",
+     "plan": "scorp",
+     "size": 0.35
+    },
+    {
+     "id": "gisukajika",
+     "name": "ギスカジカ",
+     "plan": "scorp",
+     "size": 0.3
+    },
+    {
+     "id": "hokke",
+     "name": "ホッケ",
+     "plan": "greenlingMullet",
+     "size": 0.35
+    },
+    {
+     "id": "kurosoi",
+     "name": "クロソイ",
+     "plan": "rockfishGrouper",
+     "size": 0.4
+    },
+    {
+     "id": "usumebaru",
+     "name": "ウスメバル",
+     "plan": "rockfish",
+     "size": 0.25
+    },
+    {
+     "id": "ainame",
+     "name": "アイナメ",
+     "plan": "greenling",
+     "size": 0.4
+    },
+    {
+     "id": "kichiji",
+     "name": "キチジ",
+     "plan": "scorp",
+     "size": 0.3
+    },
+    {
+     "id": "hatahata",
+     "name": "ハタハタ",
+     "plan": "kajikaMullet",
+     "size": 0.2
+    },
+    {
+     "id": "kusauo",
+     "name": "クサウオ",
+     "plan": "snailfishBlenny",
+     "size": 0.4
+    },
+    {
+     "id": "tokubire",
+     "name": "トクビレ",
+     "plan": "kajika",
+     "size": 0.4
+    },
+    {
+     "id": "nijikajika",
+     "name": "ニジカジカ",
+     "plan": "scorp",
+     "size": 0.25
+    },
+    {
+     "id": "isokasago",
+     "name": "イソカサゴ",
+     "plan": "scorp",
+     "size": 0.1
+    },
+    {
+     "id": "oniokoze",
+     "name": "オニオコゼ",
+     "plan": "stonefish",
+     "size": 0.2
+    },
+    {
+     "id": "mebaru",
+     "name": "メバル",
+     "plan": "rockfish",
+     "size": 0.2
+    },
+    {
+     "id": "kasagoaka",
+     "name": "ウッカリカサゴ",
+     "plan": "scorp",
+     "size": 0.3
+    },
+    {
+     "id": "ezomebaru",
+     "name": "エゾメバル",
+     "plan": "rockfish",
+     "size": 0.2
+    },
+    {
+     "id": "kelprockfish",
+     "name": "ケルプロックフィッシュ",
+     "plan": "scorp",
+     "size": 0.35
+    },
+    {
+     "id": "daitoukaji",
+     "name": "ヨコスジカジカ",
+     "plan": "scorp",
+     "size": 0.3
+    },
+    {
+     "id": "kuromaguro2",
+     "name": "ナメダンゴ",
+     "plan": "lumpsucker",
+     "size": 0.06
+    },
+    {
+     "id": "kelpgreenling",
+     "name": "ペインテッドグリーンリング",
+     "plan": "scorp",
+     "size": 0.2
+    },
+    {
+     "id": "kajika",
+     "name": "カジカ",
+     "plan": "scorp",
+     "size": 0.13
+    }
+   ]
+  },
+  "TA": {
+   "label": "タイ・イサキ・フエダイ型",
+   "species": [
+    {
+     "id": "knifejaw",
+     "name": "イシダイ",
+     "plan": "（個別）",
+     "size": 0.45
+    },
+    {
+     "id": "yosujifuedai",
+     "name": "ヨスジフエダイ",
+     "plan": "snapper",
+     "size": 0.3
+    },
+    {
+     "id": "nokogiridai",
+     "name": "ノコギリダイ",
+     "plan": "snapper",
+     "size": 0.25
+    },
+    {
+     "id": "umeiromodoki",
+     "name": "ウメイロモドキ",
+     "plan": "fusilier",
+     "size": 0.28
+    },
+    {
+     "id": "issentakasago",
+     "name": "イッセンタカサゴ",
+     "plan": "fusilier",
+     "size": 0.22
+    },
+    {
+     "id": "asiakoshoudai",
+     "name": "アジアコショウダイ",
+     "plan": "sweetlips",
+     "size": 0.6
+    },
+    {
+     "id": "ishigakidai",
+     "name": "イシガキダイ",
+     "plan": "bream",
+     "size": 0.5
+    },
+    {
+     "id": "mejina",
+     "name": "メジナ",
+     "plan": "bream",
+     "size": 0.35
+    },
+    {
+     "id": "isaki",
+     "name": "イサキ",
+     "plan": "snapper",
+     "size": 0.35
+    },
+    {
+     "id": "takanohadai",
+     "name": "タカノハダイ",
+     "plan": "sweetlips",
+     "size": 0.35
+    },
+    {
+     "id": "hamafuefuki",
+     "name": "ハマフエフキ",
+     "plan": "snapper",
+     "size": 0.6
+    },
+    {
+     "id": "ittenfuedai",
+     "name": "イッテンフエダイ",
+     "plan": "snapper",
+     "size": 0.45
+    },
+    {
+     "id": "yokosimakurodai",
+     "name": "ヨコシマクロダイ",
+     "plan": "bream",
+     "size": 0.45
+    },
+    {
+     "id": "koroda",
+     "name": "コロダイ",
+     "plan": "sweetlips",
+     "size": 0.55
+    },
+    {
+     "id": "musujikoshoudai",
+     "name": "ムスジコショウダイ",
+     "plan": "sweetlips",
+     "size": 0.5
+    },
+    {
+     "id": "madai",
+     "name": "マダイ",
+     "plan": "bream",
+     "size": 0.5
+    },
+    {
+     "id": "kurodai",
+     "name": "クロダイ",
+     "plan": "bream",
+     "size": 0.4
+    },
+    {
+     "id": "takabe",
+     "name": "タカベ",
+     "plan": "fusilier",
+     "size": 0.2
+    },
+    {
+     "id": "nodoguro",
+     "name": "アカムツ",
+     "plan": "snapper",
+     "size": 0.35
+    },
+    {
+     "id": "takasago",
+     "name": "タカサゴ",
+     "plan": "fusilier",
+     "size": 0.25
+    },
+    {
+     "id": "nisekurohoshi",
+     "name": "ニセクロホシフエダイ",
+     "plan": "snapper",
+     "size": 0.3
+    },
+    {
+     "id": "madaratarumi",
+     "name": "マダラタルミ",
+     "plan": "snapper",
+     "size": 0.6
+    },
+    {
+     "id": "ubemehamata",
+     "name": "ムツ",
+     "plan": "snapper",
+     "size": 0.6
+    },
+    {
+     "id": "ginmedai",
+     "name": "ギンメダイ",
+     "plan": "snapper",
+     "size": 0.3
+    },
+    {
+     "id": "medai",
+     "name": "メダイ",
+     "plan": "bream",
+     "size": 0.7
+    },
+    {
+     "id": "himefuedai",
+     "name": "ヒメフエダイ",
+     "plan": "snapper",
+     "size": 0.4
+    },
+    {
+     "id": "aochibiki",
+     "name": "アオチビキ",
+     "plan": "snapper",
+     "size": 0.9
+    },
+    {
+     "id": "tengudai",
+     "name": "テングダイ",
+     "plan": "bream",
+     "size": 0.5
+    },
+    {
+     "id": "minamiisuzumi",
+     "name": "ミナミイスズミ",
+     "plan": "bream",
+     "size": 0.4
+    },
+    {
+     "id": "opaleye",
+     "name": "オパールアイ",
+     "plan": "bream",
+     "size": 0.4
+    },
+    {
+     "id": "bara-fuedai",
+     "name": "バラフエダイ",
+     "plan": "snapper",
+     "size": 0.7
+    },
+    {
+     "id": "kotohiki",
+     "name": "コトヒキ",
+     "plan": "snapper",
+     "size": 0.22
+    },
+    {
+     "id": "umitanago",
+     "name": "ウミタナゴ",
+     "plan": "bream",
+     "size": 0.22
+    },
+    {
+     "id": "suzuki",
+     "name": "スズキ",
+     "plan": "snapper",
+     "size": 0.7
+    },
+    {
+     "id": "ishigakidai2",
+     "name": "コショウダイ",
+     "plan": "sweetlips",
+     "size": 0.5
+    },
+    {
+     "id": "kodai",
+     "name": "ヘダイ",
+     "plan": "bream",
+     "size": 0.35
+    },
+    {
+     "id": "halfmoon",
+     "name": "ハーフムーン",
+     "plan": "bream",
+     "size": 0.35
+    },
+    {
+     "id": "kelpsurfperch",
+     "name": "ブラックパーチ",
+     "plan": "bream",
+     "size": 0.3
+    },
+    {
+     "id": "kumasasa",
+     "name": "クマササハナムロ",
+     "plan": "fusilier",
+     "size": 0.3
+    },
+    {
+     "id": "akame",
+     "name": "アカメ",
+     "plan": "snapper",
+     "size": 1
+    },
+    {
+     "id": "teppouuo",
+     "name": "テッポウウオ",
+     "plan": "bream",
+     "size": 0.2
+    },
+    {
+     "id": "gomafuedai",
+     "name": "ゴマフエダイ",
+     "plan": "snapper",
+     "size": 0.5
+    },
+    {
+     "id": "minamikurodai",
+     "name": "ミナミクロダイ",
+     "plan": "bream",
+     "size": 0.35
+    },
+    {
+     "id": "shimaisaki",
+     "name": "シマイサキ",
+     "plan": "snapper",
+     "size": 0.25
+    }
+   ]
+  },
+  "IW": {
+   "label": "イワシ・ニシン・キュウリウオ型",
+   "species": [
+    {
+     "id": "sardine",
+     "name": "マイワシ",
+     "plan": "（個別）",
+     "size": 0.2
+    },
+    {
+     "id": "katakuchi",
+     "name": "カタクチイワシ",
+     "plan": "herring",
+     "size": 0.12
+    },
+    {
+     "id": "nishin",
+     "name": "ニシン",
+     "plan": "herring",
+     "size": 0.28
+    },
+    {
+     "id": "karafutoshishamo",
+     "name": "カラフトシシャモ",
+     "plan": "herring",
+     "size": 0.15
+    },
+    {
+     "id": "hotarujako",
+     "name": "ホタルジャコ",
+     "plan": "herring",
+     "size": 0.09
+    },
+    {
+     "id": "kyuriuo",
+     "name": "キュウリウオ",
+     "plan": "herring",
+     "size": 0.2
+    },
+    {
+     "id": "sappa",
+     "name": "サッパ",
+     "plan": "herring",
+     "size": 0.15
+    },
+    {
+     "id": "konoshiro",
+     "name": "コノシロ",
+     "plan": "herring",
+     "size": 0.25
+    }
+   ]
+  },
+  "SB": {
+   "label": "サバ・マグロ・カジキ型",
+   "species": [
+    {
+     "id": "tuna",
+     "name": "クロマグロ",
+     "plan": "（個別）",
+     "size": 2
+    },
+    {
+     "id": "katsuo",
+     "name": "カツオ",
+     "plan": "tuna",
+     "size": 0.7
+    },
+    {
+     "id": "basyou",
+     "name": "バショウカジキ",
+     "plan": "sail",
+     "size": 2.6
+    },
+    {
+     "id": "sawara",
+     "name": "サワラ",
+     "plan": "tuna",
+     "size": 0.9
+    },
+    {
+     "id": "isomaguro",
+     "name": "イソマグロ",
+     "plan": "tuna",
+     "size": 1.2
+    },
+    {
+     "id": "kihada",
+     "name": "キハダ",
+     "plan": "tuna",
+     "size": 1.6
+    },
+    {
+     "id": "mebachi",
+     "name": "メバチ",
+     "plan": "tuna",
+     "size": 1.6
+    },
+    {
+     "id": "masaba",
+     "name": "マサバ",
+     "plan": "tuna",
+     "size": 0.4
+    },
+    {
+     "id": "makajiki",
+     "name": "マカジキ",
+     "plan": "sail",
+     "size": 2.5
+    }
+   ]
+  },
+  "HA": {
+   "label": "ハタ型",
+   "species": [
+    {
+     "id": "nijihata",
+     "name": "ニジハタ",
+     "plan": "grouper",
+     "size": 0.25
+    },
+    {
+     "id": "barahata",
+     "name": "バラハタ",
+     "plan": "lyre",
+     "size": 0.6
+    },
+    {
+     "id": "aonomehata",
+     "name": "アオノメハタ",
+     "plan": "grouper",
+     "size": 0.4
+    },
+    {
+     "id": "akahata",
+     "name": "アカハタ",
+     "plan": "grouper",
+     "size": 0.3
+    },
+    {
+     "id": "kanmonhata",
+     "name": "カンモンハタ",
+     "plan": "grouper",
+     "size": 0.25
+    },
+    {
+     "id": "yukatahata",
+     "name": "ユカタハタ",
+     "plan": "grouper",
+     "size": 0.35
+    },
+    {
+     "id": "sujiara",
+     "name": "スジアラ",
+     "plan": "grouper",
+     "size": 0.7
+    },
+    {
+     "id": "yamihata",
+     "name": "ヤミハタ",
+     "plan": "grouper",
+     "size": 0.2
+    },
+    {
+     "id": "mahata",
+     "name": "マハタ",
+     "plan": "grouper",
+     "size": 0.8
+    },
+    {
+     "id": "kue",
+     "name": "クエ",
+     "plan": "grouper",
+     "size": 1.2
+    },
+    {
+     "id": "kasurihata",
+     "name": "カスリハタ",
+     "plan": "grouper",
+     "size": 1.4
+    },
+    {
+     "id": "kelpbass",
+     "name": "ケルプバス",
+     "plan": "grouper",
+     "size": 0.5
+    },
+    {
+     "id": "giantseabass",
+     "name": "ジャイアントシーバス",
+     "plan": "grouper",
+     "size": 2
+    },
+    {
+     "id": "kokuhanara",
+     "name": "コクハンアラ",
+     "plan": "grouper",
+     "size": 1
+    },
+    {
+     "id": "azahata",
+     "name": "アザハタ",
+     "plan": "grouper",
+     "size": 0.5
+    },
+    {
+     "id": "yaitohata",
+     "name": "ヤイトハタ",
+     "plan": "grouper",
+     "size": 1.2
+    }
+   ]
+  },
+  "HN": {
+   "label": "ハナダイ・ゴンベ型",
+   "species": [
+    {
+     "id": "megane-gonbe",
+     "name": "メガネゴンベ",
+     "plan": "hawk",
+     "size": 0.12
+    },
+    {
+     "id": "hoshigonbe",
+     "name": "ホシゴンベ",
+     "plan": "hawk",
+     "size": 0.18
+    },
+    {
+     "id": "kingyohanadai",
+     "name": "キンギョハナダイ",
+     "plan": "anthias",
+     "size": 0.1
+    },
+    {
+     "id": "hanagoi",
+     "name": "ハナゴイ",
+     "plan": "anthias",
+     "size": 0.12
+    },
+    {
+     "id": "akanehanagoi",
+     "name": "アカネハナゴイ",
+     "plan": "anthias",
+     "size": 0.09
+    },
+    {
+     "id": "sumirenaga",
+     "name": "スミレナガハナダイ",
+     "plan": "anthias",
+     "size": 0.15
+    },
+    {
+     "id": "kerama",
+     "name": "ケラマハナダイ",
+     "plan": "anthias",
+     "size": 0.1
+    },
+    {
+     "id": "sarasagonbe",
+     "name": "サラサゴンベ",
+     "plan": "hawk",
+     "size": 0.07
+    },
+    {
+     "id": "isogonbe",
+     "name": "イソゴンベ",
+     "plan": "hawk",
+     "size": 0.12
+    },
+    {
+     "id": "hanagonbe",
+     "name": "ハナゴンベ",
+     "plan": "anthias",
+     "size": 0.1
+    },
+    {
+     "id": "kudagonbe",
+     "name": "クダゴンベ",
+     "plan": "hawk",
+     "size": 0.1
+    },
+    {
+     "id": "nagahanadai",
+     "name": "ナガハナダイ",
+     "plan": "anthias",
+     "size": 0.12
+    },
+    {
+     "id": "blueholeanthias",
+     "name": "フタイロハナゴイ",
+     "plan": "anthias",
+     "size": 0.1
+    }
+   ]
+  },
+  "ME": {
+   "label": "テンジクダイ・イットウダイ・キンメダイ型",
+   "species": [
+    {
+     "id": "akamatsukasa",
+     "name": "アカマツカサ",
+     "plan": "soldier",
+     "size": 0.25
+    },
+    {
+     "id": "ittoudai",
+     "name": "ウケグチイットウダイ",
+     "plan": "soldier",
+     "size": 0.35
+    },
+    {
+     "id": "kinsenishimochi",
+     "name": "キンセンイシモチ",
+     "plan": "cardinal",
+     "size": 0.09
+    },
+    {
+     "id": "sukashitenjiku",
+     "name": "スカシテンジクダイ",
+     "plan": "cardinal",
+     "size": 0.06
+    },
+    {
+     "id": "hatampo",
+     "name": "ミナミハタンポ",
+     "plan": "sweeper",
+     "size": 0.18
+    },
+    {
+     "id": "kinmemodoki",
+     "name": "キンメモドキ",
+     "plan": "sweeper",
+     "size": 0.07
+    },
+    {
+     "id": "matsukasa",
+     "name": "マツカサウオ",
+     "plan": "pinecone",
+     "size": 0.15
+    },
+    {
+     "id": "kinmedai",
+     "name": "キンメダイ",
+     "plan": "soldier",
+     "size": 0.4
+    },
+    {
+     "id": "hiuchidai",
+     "name": "オレンジラフィー",
+     "plan": "soldier",
+     "size": 0.45
+    },
+    {
+     "id": "hikarikinme",
+     "name": "ヒカリキンメダイ",
+     "plan": "soldier",
+     "size": 0.2
+    },
+    {
+     "id": "kinmemodoki2",
+     "name": "キンメモドキ（深場）",
+     "plan": "sweeper",
+     "size": 0.08
+    },
+    {
+     "id": "nannyoukinme",
+     "name": "ナンヨウキンメ",
+     "plan": "soldier",
+     "size": 0.25
+    },
+    {
+     "id": "kurohoshi",
+     "name": "クロホシイシモチ",
+     "plan": "cardinal",
+     "size": 0.08
+    },
+    {
+     "id": "nishikigoi",
+     "name": "ネンブツダイ",
+     "plan": "cardinal",
+     "size": 0.1
+    },
+    {
+     "id": "akaei2",
+     "name": "ホウセキキントキ",
+     "plan": "soldier",
+     "size": 0.35
+    },
+    {
+     "id": "hikarikinme2",
+     "name": "ヒカリキンメダイ",
+     "plan": "soldier",
+     "size": 0.22
+    },
+    {
+     "id": "tsumagurohatanpo",
+     "name": "ツマグロハタンポ",
+     "plan": "sweeper",
+     "size": 0.15
+    },
+    {
+     "id": "benitenjikudai",
+     "name": "ベニテンジクダイ",
+     "plan": "cardinal",
+     "size": 0.07
+    },
+    {
+     "id": "manjuishimochi",
+     "name": "マンジュウイシモチ",
+     "plan": "cardinal",
+     "size": 0.07
+    },
+    {
+     "id": "ayameebisu",
+     "name": "アヤメエビス",
+     "plan": "soldier",
+     "size": 0.2
+    },
+    {
+     "id": "akahochibi",
+     "name": "オオスジイシモチ",
+     "plan": "cardinal",
+     "size": 0.09
+    }
+   ]
+  },
+  "KW": {
+   "label": "カワハギ・モンガラ型",
+   "species": [
+    {
+     "id": "monngara",
+     "name": "モンガラカワハギ",
+     "plan": "trigger",
+     "size": 0.4
+    },
+    {
+     "id": "gomamongara",
+     "name": "ゴマモンガラ",
+     "plan": "trigger",
+     "size": 0.6
+    },
+    {
+     "id": "murasame",
+     "name": "ムラサメモンガラ",
+     "plan": "trigger",
+     "size": 0.22
+    },
+    {
+     "id": "tengukawahagi",
+     "name": "テングカワハギ",
+     "plan": "file",
+     "size": 0.1
+    },
+    {
+     "id": "kawahagi",
+     "name": "カワハギ",
+     "plan": "file",
+     "size": 0.2
+    },
+    {
+     "id": "soushihagi",
+     "name": "ソウシハギ",
+     "plan": "file",
+     "size": 0.7
+    },
+    {
+     "id": "kumadori",
+     "name": "クマドリ",
+     "plan": "trigger",
+     "size": 0.3
+    },
+    {
+     "id": "tsumajiro",
+     "name": "ツマジロモンガラ",
+     "plan": "trigger",
+     "size": 0.22
+    },
+    {
+     "id": "akamongara",
+     "name": "アカモンガラ",
+     "plan": "trigger",
+     "size": 0.3
+    },
+    {
+     "id": "umazurahagi",
+     "name": "ウマヅラハギ",
+     "plan": "file",
+     "size": 0.3
+    },
+    {
+     "id": "amimehagi",
+     "name": "アミメハギ",
+     "plan": "file",
+     "size": 0.06
+    },
+    {
+     "id": "higehagi",
+     "name": "ヒゲハギ",
+     "plan": "file",
+     "size": 0.25
+    },
+    {
+     "id": "rockyfilefish",
+     "name": "ヨソギ",
+     "plan": "file",
+     "size": 0.2
+    }
+   ]
+  },
+  "TM": {
+   "label": "カマス・ボラ・シイラ・コバンザメ",
+   "species": [
+    {
+     "id": "bora",
+     "name": "ボラ",
+     "plan": "mullet",
+     "size": 0.5
+    },
+    {
+     "id": "onikamasu",
+     "name": "オニカマス",
+     "plan": "barracuda",
+     "size": 1.3
+    },
+    {
+     "id": "shiira",
+     "name": "シイラ",
+     "plan": "mahi",
+     "size": 1.2
+    },
+    {
+     "id": "akakamasu",
+     "name": "アカカマス",
+     "plan": "barracuda",
+     "size": 0.35
+    },
+    {
+     "id": "kobanzame",
+     "name": "コバンザメ",
+     "plan": "remora",
+     "size": 0.6
+    },
+    {
+     "id": "shiira2",
+     "name": "ツバメコノシロ",
+     "plan": "mullet",
+     "size": 0.35
+    }
+   ]
+  },
+  "DT": {
+   "label": "ダツ・トビウオ・メダカ型",
+   "species": [
+    {
+     "id": "okizayori",
+     "name": "オキザヨリ",
+     "plan": "halfbeak",
+     "size": 1.1
+    },
+    {
+     "id": "tobiuo",
+     "name": "トビウオ",
+     "plan": "flying",
+     "size": 0.3
+    },
+    {
+     "id": "offshoreflying",
+     "name": "ハマトビウオ",
+     "plan": "flying",
+     "size": 0.4
+    },
+    {
+     "id": "medaka",
+     "name": "メダカ",
+     "plan": "halfbeak",
+     "size": 0.03
+    }
+   ]
+  },
+  "SN": {
+   "label": "ヒメジ・キス・トラギス型",
+   "species": [
+    {
+     "id": "ojisan",
+     "name": "オジサン",
+     "plan": "goat",
+     "size": 0.25
+    },
+    {
+     "id": "housuzi",
+     "name": "ホウライヒメジ",
+     "plan": "goat",
+     "size": 0.3
+    },
+    {
+     "id": "ogurotoragisu",
+     "name": "オグロトラギス",
+     "plan": "sandperch",
+     "size": 0.22
+    },
+    {
+     "id": "akahimeji",
+     "name": "アカヒメジ",
+     "plan": "goat",
+     "size": 0.3
+    },
+    {
+     "id": "futasujihimeji",
+     "name": "フタスジヒメジ",
+     "plan": "goat",
+     "size": 0.3
+    },
+    {
+     "id": "shirogisu",
+     "name": "シロギス",
+     "plan": "whiting",
+     "size": 0.2
+    },
+    {
+     "id": "yomehimeji",
+     "name": "ヨメヒメジ",
+     "plan": "goat",
+     "size": 0.2
+    },
+    {
+     "id": "marukuchi",
+     "name": "マルクチヒメジ",
+     "plan": "goat",
+     "size": 0.4
+    },
+    {
+     "id": "okinahimeji",
+     "name": "オキナヒメジ",
+     "plan": "goat",
+     "size": 0.35
+    },
+    {
+     "id": "himeji",
+     "name": "ヒメジ",
+     "plan": "goat",
+     "size": 0.18
+    }
+   ]
+  },
+  "HZ": {
+   "label": "ハゼ・ギンポ・エソ型",
+   "species": [
+    {
+     "id": "minamiakaeso",
+     "name": "ミナミアカエソ",
+     "plan": "lizard",
+     "size": 0.25
+    },
+    {
+     "id": "hatatatehaze",
+     "name": "ハタタテハゼ",
+     "plan": "dartgoby",
+     "size": 0.07
+    },
+    {
+     "id": "hanahaze",
+     "name": "ハナハゼ",
+     "plan": "dartgoby",
+     "size": 0.1
+    },
+    {
+     "id": "yashahaze",
+     "name": "ヤシャハゼ",
+     "plan": "goby",
+     "size": 0.05
+    },
+    {
+     "id": "yaeyamaginpo",
+     "name": "ヤエヤマギンポ",
+     "plan": "blenny",
+     "size": 0.12
+    },
+    {
+     "id": "nisikiteguri",
+     "name": "ニシキテグリ",
+     "plan": "goby",
+     "size": 0.06
+    },
+    {
+     "id": "kuroyurihaze",
+     "name": "クロユリハゼ",
+     "plan": "dartgoby",
+     "size": 0.1
+    },
+    {
+     "id": "nejirinbou",
+     "name": "ネジリンボウ",
+     "plan": "goby",
+     "size": 0.06
+    },
+    {
+     "id": "datehaze",
+     "name": "ダテハゼ",
+     "plan": "goby",
+     "size": 0.09
+    },
+    {
+     "id": "yanodatehaze",
+     "name": "ヤノダテハゼ",
+     "plan": "goby",
+     "size": 0.1
+    },
+    {
+     "id": "akahachihaze",
+     "name": "アカハチハゼ",
+     "plan": "goby",
+     "size": 0.14
+    },
+    {
+     "id": "itohikihaze",
+     "name": "イトヒキハゼ",
+     "plan": "dartgoby",
+     "size": 0.1
+    },
+    {
+     "id": "kaeruuo",
+     "name": "カエルウオ",
+     "plan": "blenny",
+     "size": 0.1
+    },
+    {
+     "id": "futairo",
+     "name": "フタイロカエルウオ",
+     "plan": "blenny",
+     "size": 0.08
+    },
+    {
+     "id": "nijiginpo",
+     "name": "オウゴンニジギンポ",
+     "plan": "blenny",
+     "size": 0.08
+    },
+    {
+     "id": "muroranginpo",
+     "name": "ムロランギンポ",
+     "plan": "blenny",
+     "size": 0.35
+    },
+    {
+     "id": "shimofuritanabata",
+     "name": "シモフリタナバタウオ",
+     "plan": "goby",
+     "size": 0.06
+    },
+    {
+     "id": "giantkelpfish",
+     "name": "ジャイアントケルプフィッシュ",
+     "plan": "blenny",
+     "size": 0.4
+    },
+    {
+     "id": "akebonohaze",
+     "name": "アケボノハゼ",
+     "plan": "dartgoby",
+     "size": 0.08
+    },
+    {
+     "id": "nezumigochi",
+     "name": "ネズミゴチ",
+     "plan": "lizard",
+     "size": 0.15
+    },
+    {
+     "id": "dainangin",
+     "name": "ダイナンギンポ",
+     "plan": "blenny",
+     "size": 0.25
+    },
+    {
+     "id": "isoginpo",
+     "name": "イソギンポ",
+     "plan": "blenny",
+     "size": 0.07
+    },
+    {
+     "id": "hebiginpo",
+     "name": "ヘビギンポ",
+     "plan": "blenny",
+     "size": 0.05
+    },
+    {
+     "id": "dokutsubeni",
+     "name": "オキナワベニハゼ",
+     "plan": "goby",
+     "size": 0.03
+    },
+    {
+     "id": "ookamiuo2",
+     "name": "ムスジガジ",
+     "plan": "blenny",
+     "size": 0.15
+    },
+    {
+     "id": "reefdragonet",
+     "name": "コウワンテグリ",
+     "plan": "goby",
+     "size": 0.08
+    },
+    {
+     "id": "mahaze",
+     "name": "マハゼ",
+     "plan": "goby",
+     "size": 0.18
+    },
+    {
+     "id": "tobihaze",
+     "name": "トビハゼ",
+     "plan": "goby",
+     "size": 0.09
+    },
+    {
+     "id": "kawayoshinobori",
+     "name": "カワヨシノボリ",
+     "plan": "goby",
+     "size": 0.06
+    }
+   ]
+  },
+  "KO": {
+   "label": "コイ・ナマズ型",
+   "species": [
+    {
+     "id": "gonzui",
+     "name": "ゴンズイ",
+     "plan": "catfishRattail",
+     "size": 0.15
+    },
+    {
+     "id": "koi",
+     "name": "コイ",
+     "plan": "carp",
+     "size": 0.6
+    },
+    {
+     "id": "gengorobuna",
+     "name": "ゲンゴロウブナ",
+     "plan": "carp",
+     "size": 0.3
+    },
+    {
+     "id": "nigoi",
+     "name": "ニゴイ",
+     "plan": "carp",
+     "size": 0.45
+    },
+    {
+     "id": "namazu",
+     "name": "ナマズ",
+     "plan": "catfish",
+     "size": 0.6
+    },
+    {
+     "id": "gigi",
+     "name": "ギギ",
+     "plan": "catfish",
+     "size": 0.25
+    },
+    {
+     "id": "dojou",
+     "name": "ドジョウ",
+     "plan": "carp",
+     "size": 0.12
+    },
+    {
+     "id": "nipponbaratanago",
+     "name": "ニッポンバラタナゴ",
+     "plan": "carpDamsel",
+     "size": 0.05
+    },
+    {
+     "id": "oikawa",
+     "name": "オイカワ",
+     "plan": "carp",
+     "size": 0.12
+    },
+    {
+     "id": "ugui",
+     "name": "ウグイ",
+     "plan": "carp",
+     "size": 0.3
+    },
+    {
+     "id": "kawamutsu",
+     "name": "カワムツ",
+     "plan": "carp",
+     "size": 0.13
+    },
+    {
+     "id": "kamatsuka",
+     "name": "カマツカ",
+     "plan": "carpLizard",
+     "size": 0.18
+    },
+    {
+     "id": "aburahaya",
+     "name": "アブラハヤ",
+     "plan": "carp",
+     "size": 0.1
+    }
+   ]
+  },
+  "AJ": {
+   "label": "アジ型",
+   "species": [
+    {
+     "id": "kasumiaji",
+     "name": "カスミアジ",
+     "plan": "jack",
+     "size": 0.8
+    },
+    {
+     "id": "gt",
+     "name": "ロウニンアジ",
+     "plan": "jack",
+     "size": 1.4
+    },
+    {
+     "id": "tsumuburi",
+     "name": "ツムブリ",
+     "plan": "jack",
+     "size": 0.9
+    },
+    {
+     "id": "giganmeaji",
+     "name": "ギンガメアジ",
+     "plan": "jack",
+     "size": 0.7
+    },
+    {
+     "id": "maaji",
+     "name": "マアジ",
+     "plan": "jack",
+     "size": 0.25
+    },
+    {
+     "id": "buri",
+     "name": "ブリ",
+     "plan": "jack",
+     "size": 1
+    },
+    {
+     "id": "kanpachi",
+     "name": "カンパチ",
+     "plan": "jack",
+     "size": 1
+    },
+    {
+     "id": "hirenagakanpachi",
+     "name": "ヒレナガカンパチ",
+     "plan": "jack",
+     "size": 1
+    },
+    {
+     "id": "kappore",
+     "name": "カッポレ",
+     "plan": "jack",
+     "size": 0.8
+    },
+    {
+     "id": "hoshikaiwari",
+     "name": "ホシカイワリ",
+     "plan": "jack",
+     "size": 0.8
+    },
+    {
+     "id": "ikegatsuo",
+     "name": "イケカツオ",
+     "plan": "jack",
+     "size": 0.6
+    },
+    {
+     "id": "kobanaji",
+     "name": "コバンアジ",
+     "plan": "jack",
+     "size": 0.4
+    }
+   ]
+  },
+  "SH": {
+   "label": "深海魚",
+   "species": [
+    {
+     "id": "houraieso",
+     "name": "ホウライエソ",
+     "plan": "viper",
+     "size": 0.3
+    },
+    {
+     "id": "onikinme",
+     "name": "オニキンメ",
+     "plan": "fang",
+     "size": 0.16
+    },
+    {
+     "id": "demenigisu",
+     "name": "デメニギス",
+     "plan": "barreleye",
+     "size": 0.15
+    },
+    {
+     "id": "hadakaiwashi",
+     "name": "ハダカイワシ",
+     "plan": "lantern",
+     "size": 0.08
+    },
+    {
+     "id": "nagazueeso",
+     "name": "ナガヅエエソ",
+     "plan": "tripod",
+     "size": 0.25
+    },
+    {
+     "id": "fuusenunagi",
+     "name": "フウセンウナギ",
+     "plan": "gulper",
+     "size": 0.6
+    },
+    {
+     "id": "muneeso",
+     "name": "ムネエソ",
+     "plan": "hatchet",
+     "size": 0.07
+    },
+    {
+     "id": "mizuuo",
+     "name": "ミズウオ",
+     "plan": "lancet",
+     "size": 1.5
+    },
+    {
+     "id": "yokoeso",
+     "name": "ヨコエソ",
+     "plan": "lantern",
+     "size": 0.12
+    },
+    {
+     "id": "mitsumatayariuo",
+     "name": "ミツマタヤリウオ",
+     "plan": "gulper",
+     "size": 0.35
+    },
+    {
+     "id": "mehikari",
+     "name": "アオメエソ",
+     "plan": "lanternLizard",
+     "size": 0.15
+    },
+    {
+     "id": "hounenneso",
+     "name": "ホウネンエソ",
+     "plan": "hatchetBatfish",
+     "size": 0.06
+    }
+   ]
+  },
+  "TR": {
+   "label": "タラ・ギンダラ・ソコダラ型",
+   "species": [
+    {
+     "id": "sodara",
+     "name": "ソコダラ",
+     "plan": "grenadier",
+     "size": 0.5
+    },
+    {
+     "id": "noro",
+     "name": "ノロゲンゲ",
+     "plan": "eelpout",
+     "size": 0.3
+    },
+    {
+     "id": "madara",
+     "name": "マダラ",
+     "plan": "cod",
+     "size": 0.8
+    },
+    {
+     "id": "gindara",
+     "name": "ギンダラ",
+     "plan": "sablefish",
+     "size": 0.7
+    },
+    {
+     "id": "suketoudara",
+     "name": "スケトウダラ",
+     "plan": "cod",
+     "size": 0.5
+    },
+    {
+     "id": "aburabouzu",
+     "name": "アブラボウズ",
+     "plan": "sablefish",
+     "size": 1.5
+    },
+    {
+     "id": "komai",
+     "name": "コマイ",
+     "plan": "cod",
+     "size": 0.3
+    }
+   ]
+  },
+  "SK": {
+   "label": "サケ・マス型",
+   "species": [
+    {
+     "id": "shirozake",
+     "name": "シロザケ",
+     "plan": "salmonMullet",
+     "size": 0.75
+    },
+    {
+     "id": "karafutomasu",
+     "name": "カラフトマス",
+     "plan": "salmonMullet",
+     "size": 0.55
+    },
+    {
+     "id": "sakuramasu",
+     "name": "サクラマス",
+     "plan": "salmonMullet",
+     "size": 0.5
+    },
+    {
+     "id": "ginzake",
+     "name": "ギンザケ",
+     "plan": "salmonMullet",
+     "size": 0.6
+    },
+    {
+     "id": "ayu",
+     "name": "アユ",
+     "plan": "salmon",
+     "size": 0.2
+    },
+    {
+     "id": "yamame",
+     "name": "ヤマメ",
+     "plan": "salmon",
+     "size": 0.25
+    },
+    {
+     "id": "iwana",
+     "name": "イワナ",
+     "plan": "salmon",
+     "size": 0.35
+    }
+   ]
+  }
+ }
+}

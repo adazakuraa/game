@@ -1,0 +1,3800 @@
+{
+ "shapes": {
+  "clownfish": {
+   "L": 1.2177,
+   "hRatio": 0.4601
+  },
+  "chromis": {
+   "L": 1.2311,
+   "hRatio": 0.3874
+  },
+  "rurisuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "misuji": {
+   "L": 1.2052,
+   "hRatio": 0.5233
+  },
+  "mitsuboshi": {
+   "L": 1.2052,
+   "hRatio": 0.5233
+  },
+  "sorasuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "nettaisuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "yosuji": {
+   "L": 1.2049,
+   "hRatio": 0.5155
+  },
+  "oyabicha": {
+   "L": 1.2036,
+   "hRatio": 0.4759
+  },
+  "rokusen": {
+   "L": 1.2036,
+   "hRatio": 0.4759
+  },
+  "amamisuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "kurosuzu": {
+   "L": 1.2036,
+   "hRatio": 0.4759
+  },
+  "kurosora": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "shikokusuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "nagasakisuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "ishigakisuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "sedakasuzu": {
+   "L": 1.2041,
+   "hRatio": 0.4918
+  },
+  "remonsuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "suzumedai": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "garibaldi": {
+   "L": 1.2025,
+   "hRatio": 0.4491
+  },
+  "blacksmith": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "aobasuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "nezusuzu": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "shirikiruri": {
+   "L": 1.202,
+   "hRatio": 0.4368
+  },
+  "hirenagasuzu": {
+   "L": 1.2036,
+   "hRatio": 0.4759
+  },
+  "shimasuzu": {
+   "L": 1.2036,
+   "hRatio": 0.4759
+  },
+  "hamakumanomi": {
+   "L": 1.2177,
+   "hRatio": 0.4601
+  },
+  "kumanomi": {
+   "L": 1.2177,
+   "hRatio": 0.4601
+  },
+  "hanabirakuma": {
+   "L": 1.2177,
+   "hRatio": 0.4601
+  },
+  "sejirokuma": {
+   "L": 1.2177,
+   "hRatio": 0.4601
+  },
+  "touaka": {
+   "L": 1.2177,
+   "hRatio": 0.4601
+  },
+  "bluetang": {
+   "L": 1.208,
+   "hRatio": 0.4629
+  },
+  "hirenaga": {
+   "L": 1.1664,
+   "hRatio": 0.8723
+  },
+  "kiirohagi": {
+   "L": 1.1664,
+   "hRatio": 0.6974
+  },
+  "gomahagi": {
+   "L": 1.1664,
+   "hRatio": 0.6974
+  },
+  "nijihagi": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "shimahagi": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "nizadai": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "montsukihagi": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "sazanamihagi": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "namidakurohagi": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "sujihagi": {
+   "L": 1.1723,
+   "hRatio": 0.4935
+  },
+  "gomaaigo": {
+   "L": 1.17,
+   "hRatio": 0.4134
+  },
+  "aigo": {
+   "L": 1.1691,
+   "hRatio": 0.3973
+  },
+  "tenguhagi": {
+   "L": 1.1472,
+   "hRatio": 0.3923
+  },
+  "tengumodoki": {
+   "L": 1.1663,
+   "hRatio": 0.3576
+  },
+  "kinchakuhagi": {
+   "L": 1.1663,
+   "hRatio": 0.3576
+  },
+  "hifukiaigo": {
+   "L": 1.1661,
+   "hRatio": 0.4281
+  },
+  "amiaigo": {
+   "L": 1.1661,
+   "hRatio": 0.4281
+  },
+  "sangoaigo": {
+   "L": 1.1661,
+   "hRatio": 0.4281
+  },
+  "moorishidol": {
+   "L": 1.265,
+   "hRatio": 1.1375
+  },
+  "butterfly": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "chouhan": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "fuurai": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "chouchouuo": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "kagokakidai": {
+   "L": 1.1686,
+   "hRatio": 0.5874
+  },
+  "akebono": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "amimecho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "kagamicho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "hanagurocho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "sudarecho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "segurocho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "tsukicho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "mikadocho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "kurakakecho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "mizorecho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "shichisencho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "amicho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "gomacho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "ittencho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "nisefuurai": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "yuuzen": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "sumitsuki": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "misujicho": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "yarikatagi": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "shirakodai": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "kinchakudai2": {
+   "L": 1.1686,
+   "hRatio": 0.6872
+  },
+  "fueyakko": {
+   "L": 1.1456,
+   "hRatio": 0.6325
+  },
+  "hatatatedai": {
+   "L": 1.1664,
+   "hRatio": 1.074
+  },
+  "tsunohatatate": {
+   "L": 1.1664,
+   "hRatio": 0.9882
+  },
+  "onihatatate": {
+   "L": 1.1664,
+   "hRatio": 0.999
+  },
+  "minamihatatate": {
+   "L": 1.1664,
+   "hRatio": 1.0311
+  },
+  "murehatatate": {
+   "L": 1.1664,
+   "hRatio": 1.074
+  },
+  "tatejima": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "sazanamiyakko": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "nishikiyakko": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "ruriyakko": {
+   "L": 1.1785,
+   "hRatio": 0.5582
+  },
+  "renten": {
+   "L": 1.1785,
+   "hRatio": 0.5582
+  },
+  "kinchakudai": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "shitenyakko": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "koganeyakko": {
+   "L": 1.1785,
+   "hRatio": 0.5582
+  },
+  "sujiyakko": {
+   "L": 1.1685,
+   "hRatio": 0.6158
+  },
+  "renten2": {
+   "L": 1.1785,
+   "hRatio": 0.5944
+  },
+  "adeyakko": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "somewakeyakko": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "nameyakko": {
+   "L": 1.1785,
+   "hRatio": 0.6106
+  },
+  "mikazukitsubame": {
+   "L": 1.1456,
+   "hRatio": 1.2523
+  },
+  "akakukuri": {
+   "L": 1.1456,
+   "hRatio": 1.2523
+  },
+  "tsubameuo": {
+   "L": 1.1456,
+   "hRatio": 1.2523
+  },
+  "kurohoshimanjuu": {
+   "L": 1.1456,
+   "hRatio": 1.0412
+  },
+  "hiiragi": {
+   "L": 1.1456,
+   "hRatio": 0.9644
+  },
+  "himetsubameuo": {
+   "L": 1.1456,
+   "hRatio": 1.0412
+  },
+  "parrotfish": {
+   "L": 1.1678,
+   "hRatio": 0.3302
+  },
+  "honsomewake": {
+   "L": 1.1664,
+   "hRatio": 0.2164
+  },
+  "yamabuki": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "nishikibera": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "hokutobera": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "otomebera": {
+   "L": 1.1654,
+   "hRatio": 0.3163
+  },
+  "kamasubera": {
+   "L": 1.1664,
+   "hRatio": 0.2077
+  },
+  "kyusen": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "hoshisasanoha": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "honbera": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "kugibera": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "shirotasuki": {
+   "L": 1.1664,
+   "hRatio": 0.2164
+  },
+  "obitensu": {
+   "L": 1.1664,
+   "hRatio": 0.3193
+  },
+  "nisemochi": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "teresu": {
+   "L": 1.1664,
+   "hRatio": 0.3193
+  },
+  "dekobugaraa": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "senasuji": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "itohikibera": {
+   "L": 1.1664,
+   "hRatio": 0.3101
+  },
+  "kujakubera": {
+   "L": 1.1664,
+   "hRatio": 0.3382
+  },
+  "akasasanoha": {
+   "L": 1.1664,
+   "hRatio": 0.2616
+  },
+  "senorita": {
+   "L": 1.1664,
+   "hRatio": 0.2164
+  },
+  "kanmuri": {
+   "L": 1.12,
+   "hRatio": 0.3818
+  },
+  "napoleon": {
+   "L": 1.12,
+   "hRatio": 0.4168
+  },
+  "ira": {
+   "L": 1.12,
+   "hRatio": 0.4704
+  },
+  "gitibera": {
+   "L": 1.1683,
+   "hRatio": 0.3637
+  },
+  "kitsunebera": {
+   "L": 1.1683,
+   "hRatio": 0.3637
+  },
+  "takibera": {
+   "L": 1.1683,
+   "hRatio": 0.3637
+  },
+  "kobudai": {
+   "L": 1.1683,
+   "hRatio": 0.3997
+  },
+  "hohosuji": {
+   "L": 1.1683,
+   "hRatio": 0.3637
+  },
+  "sheephead": {
+   "L": 1.1682,
+   "hRatio": 0.3278
+  },
+  "yaitobera": {
+   "L": 1.1683,
+   "hRatio": 0.3637
+  },
+  "aobudai": {
+   "L": 1.1678,
+   "hRatio": 0.3448
+  },
+  "irobudai": {
+   "L": 1.12,
+   "hRatio": 0.3143
+  },
+  "hibudai": {
+   "L": 1.1678,
+   "hRatio": 0.3448
+  },
+  "hagebudai": {
+   "L": 1.1678,
+   "hRatio": 0.3448
+  },
+  "aobudai2": {
+   "L": 1.1678,
+   "hRatio": 0.3448
+  },
+  "aobudai-sleep": {
+   "L": 1.1678,
+   "hRatio": 0.3448
+  },
+  "budai": {
+   "L": 1.1678,
+   "hRatio": 0.3448
+  },
+  "lionfish": {
+   "L": 1.1974,
+   "hRatio": 0.7158
+  },
+  "kirinmino": {
+   "L": 1.1974,
+   "hRatio": 0.661
+  },
+  "kimiokoze": {
+   "L": 1.1974,
+   "hRatio": 0.7158
+  },
+  "minokasago": {
+   "L": 1.1974,
+   "hRatio": 0.7158
+  },
+  "onidaruma": {
+   "L": 1.1386,
+   "hRatio": 0.3898
+  },
+  "oniokoze": {
+   "L": 1.1386,
+   "hRatio": 0.3898
+  },
+  "haokoze": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "kasago": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "onikasago": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "kemushikajika": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "gisukajika": {
+   "L": 1.158,
+   "hRatio": 0.3105
+  },
+  "kichiji": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "nijikajika": {
+   "L": 1.158,
+   "hRatio": 0.3225
+  },
+  "isokasago": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "kasagoaka": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "kelprockfish": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "daitoukaji": {
+   "L": 1.1581,
+   "hRatio": 0.3466
+  },
+  "kelpgreenling": {
+   "L": 1.158,
+   "hRatio": 0.3105
+  },
+  "kajika": {
+   "L": 1.158,
+   "hRatio": 0.3225
+  },
+  "houbou": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "magochi": {
+   "L": 1.1221,
+   "hRatio": 0.1703
+  },
+  "shinkaikusauo": {
+   "L": 1.0023,
+   "hRatio": 0.4103
+  },
+  "dangouo": {
+   "L": 1.1979,
+   "hRatio": 0.6892
+  },
+  "fuusenuo": {
+   "L": 1.198,
+   "hRatio": 0.7322
+  },
+  "hoteiuo": {
+   "L": 1.1978,
+   "hRatio": 0.5342
+  },
+  "kuromaguro2": {
+   "L": 1.198,
+   "hRatio": 0.7322
+  },
+  "hokke": {
+   "L": 1.1599,
+   "hRatio": 0.2452
+  },
+  "kurosoi": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "usumebaru": {
+   "L": 1.1779,
+   "hRatio": 0.3325
+  },
+  "mebaru": {
+   "L": 1.1779,
+   "hRatio": 0.3325
+  },
+  "ezomebaru": {
+   "L": 1.1779,
+   "hRatio": 0.3325
+  },
+  "ainame": {
+   "L": 1.1778,
+   "hRatio": 0.2893
+  },
+  "hatahata": {
+   "L": 1.1599,
+   "hRatio": 0.2625
+  },
+  "kusauo": {
+   "L": 1.1573,
+   "hRatio": 0.2425
+  },
+  "tokubire": {
+   "L": 1.1218,
+   "hRatio": 0.5163
+  },
+  "knifejaw": {
+   "L": 1.2046,
+   "hRatio": 0.5153
+  },
+  "yosujifuedai": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "nokogiridai": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "isaki": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "hamafuefuki": {
+   "L": 1.175,
+   "hRatio": 0.3459
+  },
+  "ittenfuedai": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "nodoguro": {
+   "L": 1.1779,
+   "hRatio": 0.3242
+  },
+  "nisekurohoshi": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "madaratarumi": {
+   "L": 1.1788,
+   "hRatio": 0.3786
+  },
+  "ubemehamata": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "ginmedai": {
+   "L": 1.1792,
+   "hRatio": 0.3957
+  },
+  "himefuedai": {
+   "L": 1.1792,
+   "hRatio": 0.3957
+  },
+  "aochibiki": {
+   "L": 1.1779,
+   "hRatio": 0.2972
+  },
+  "bara-fuedai": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "kotohiki": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "suzuki": {
+   "L": 1.1779,
+   "hRatio": 0.302
+  },
+  "akame": {
+   "L": 1.1779,
+   "hRatio": 0.3131
+  },
+  "gomafuedai": {
+   "L": 1.1781,
+   "hRatio": 0.3477
+  },
+  "shimaisaki": {
+   "L": 1.1779,
+   "hRatio": 0.3242
+  },
+  "umeiromodoki": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "issentakasago": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "takabe": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "takasago": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "kumasasa": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "asiakoshoudai": {
+   "L": 1.1872,
+   "hRatio": 0.3641
+  },
+  "takanohadai": {
+   "L": 1.1486,
+   "hRatio": 0.3764
+  },
+  "koroda": {
+   "L": 1.1591,
+   "hRatio": 0.3158
+  },
+  "musujikoshoudai": {
+   "L": 1.1729,
+   "hRatio": 0.3921
+  },
+  "ishigakidai2": {
+   "L": 1.1872,
+   "hRatio": 0.3641
+  },
+  "ishigakidai": {
+   "L": 1.1895,
+   "hRatio": 0.4113
+  },
+  "mejina": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "yokosimakurodai": {
+   "L": 1.1627,
+   "hRatio": 0.4191
+  },
+  "madai": {
+   "L": 1.1811,
+   "hRatio": 0.3681
+  },
+  "kurodai": {
+   "L": 1.1657,
+   "hRatio": 0.4192
+  },
+  "medai": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "tengudai": {
+   "L": 1.181,
+   "hRatio": 0.6708
+  },
+  "minamiisuzumi": {
+   "L": 1.1782,
+   "hRatio": 0.3685
+  },
+  "opaleye": {
+   "L": 1.1792,
+   "hRatio": 0.4132
+  },
+  "umitanago": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "kodai": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "halfmoon": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "kelpsurfperch": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "teppouuo": {
+   "L": 1.181,
+   "hRatio": 0.4986
+  },
+  "minamikurodai": {
+   "L": 1.1796,
+   "hRatio": 0.4299
+  },
+  "sardine": {
+   "L": 1.2085,
+   "hRatio": 0.2422
+  },
+  "katakuchi": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "nishin": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "karafutoshishamo": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "hotarujako": {
+   "L": 1.2089,
+   "hRatio": 0.306
+  },
+  "kyuriuo": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "sappa": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "konoshiro": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "tuna": {
+   "L": 1.1698,
+   "hRatio": 0.4338
+  },
+  "katsuo": {
+   "L": 1.1004,
+   "hRatio": 0.2923
+  },
+  "sawara": {
+   "L": 1.0856,
+   "hRatio": 0.2791
+  },
+  "isomaguro": {
+   "L": 1.1698,
+   "hRatio": 0.4338
+  },
+  "kihada": {
+   "L": 1.1698,
+   "hRatio": 0.4824
+  },
+  "mebachi": {
+   "L": 1.1698,
+   "hRatio": 0.4338
+  },
+  "masaba": {
+   "L": 1.1698,
+   "hRatio": 0.4338
+  },
+  "basyou": {
+   "L": 1.3285,
+   "hRatio": 0.4331
+  },
+  "makajiki": {
+   "L": 1.1285,
+   "hRatio": 0.3632
+  },
+  "nijihata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "aonomehata": {
+   "L": 1.12,
+   "hRatio": 0.5988
+  },
+  "akahata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "kanmonhata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "yukatahata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "sujiara": {
+   "L": 1.1872,
+   "hRatio": 0.3269
+  },
+  "yamihata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "mahata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "kue": {
+   "L": 1.1779,
+   "hRatio": 0.3434
+  },
+  "kasurihata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "kelpbass": {
+   "L": 1.1779,
+   "hRatio": 0.3027
+  },
+  "giantseabass": {
+   "L": 1.1779,
+   "hRatio": 0.3161
+  },
+  "kokuhanara": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "azahata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "yaitohata": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "barahata": {
+   "L": 1.12,
+   "hRatio": 0.4285
+  },
+  "megane-gonbe": {
+   "L": 1.1872,
+   "hRatio": 0.3285
+  },
+  "hoshigonbe": {
+   "L": 1.1872,
+   "hRatio": 0.3285
+  },
+  "sarasagonbe": {
+   "L": 1.1872,
+   "hRatio": 0.3285
+  },
+  "isogonbe": {
+   "L": 1.1872,
+   "hRatio": 0.3285
+  },
+  "kudagonbe": {
+   "L": 1.1872,
+   "hRatio": 0.3285
+  },
+  "kingyohanadai": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "hanagoi": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "akanehanagoi": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "sumirenaga": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "kerama": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "hanagonbe": {
+   "L": 1.2035,
+   "hRatio": 0.4694
+  },
+  "nagahanadai": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "blueholeanthias": {
+   "L": 1.2002,
+   "hRatio": 0.3847
+  },
+  "akamatsukasa": {
+   "L": 1.1959,
+   "hRatio": 0.4275
+  },
+  "ittoudai": {
+   "L": 1.1959,
+   "hRatio": 0.4275
+  },
+  "kinmedai": {
+   "L": 1.1963,
+   "hRatio": 0.4403
+  },
+  "hiuchidai": {
+   "L": 1.1972,
+   "hRatio": 0.4722
+  },
+  "hikarikinme": {
+   "L": 1.1959,
+   "hRatio": 0.4275
+  },
+  "nannyoukinme": {
+   "L": 1.1959,
+   "hRatio": 0.4275
+  },
+  "akaei2": {
+   "L": 1.1971,
+   "hRatio": 0.4013
+  },
+  "hikarikinme2": {
+   "L": 1.1959,
+   "hRatio": 0.4275
+  },
+  "ayameebisu": {
+   "L": 1.1959,
+   "hRatio": 0.4275
+  },
+  "kinsenishimochi": {
+   "L": 1.1656,
+   "hRatio": 0.4393
+  },
+  "sukashitenjiku": {
+   "L": 1.164,
+   "hRatio": 0.3976
+  },
+  "kurohoshi": {
+   "L": 1.1656,
+   "hRatio": 0.4393
+  },
+  "nishikigoi": {
+   "L": 1.1656,
+   "hRatio": 0.4393
+  },
+  "benitenjikudai": {
+   "L": 1.1656,
+   "hRatio": 0.4393
+  },
+  "manjuishimochi": {
+   "L": 1.1656,
+   "hRatio": 0.4393
+  },
+  "akahochibi": {
+   "L": 1.1656,
+   "hRatio": 0.4393
+  },
+  "hatampo": {
+   "L": 1.1456,
+   "hRatio": 0.4658
+  },
+  "kinmemodoki": {
+   "L": 1.1456,
+   "hRatio": 0.3801
+  },
+  "kinmemodoki2": {
+   "L": 1.1456,
+   "hRatio": 0.3801
+  },
+  "tsumagurohatanpo": {
+   "L": 1.1456,
+   "hRatio": 0.4658
+  },
+  "matsukasa": {
+   "L": 1.208,
+   "hRatio": 0.5126
+  },
+  "monngara": {
+   "L": 1.12,
+   "hRatio": 0.4871
+  },
+  "gomamongara": {
+   "L": 1.1701,
+   "hRatio": 0.5196
+  },
+  "murasame": {
+   "L": 1.1701,
+   "hRatio": 0.5196
+  },
+  "kumadori": {
+   "L": 1.1701,
+   "hRatio": 0.5196
+  },
+  "tsumajiro": {
+   "L": 1.1701,
+   "hRatio": 0.5196
+  },
+  "akamongara": {
+   "L": 1.1701,
+   "hRatio": 0.5196
+  },
+  "tengukawahagi": {
+   "L": 1.1779,
+   "hRatio": 0.4724
+  },
+  "kawahagi": {
+   "L": 1.1779,
+   "hRatio": 0.4855
+  },
+  "soushihagi": {
+   "L": 1.1778,
+   "hRatio": 0.3584
+  },
+  "umazurahagi": {
+   "L": 1.1779,
+   "hRatio": 0.4855
+  },
+  "amimehagi": {
+   "L": 1.1779,
+   "hRatio": 0.4855
+  },
+  "higehagi": {
+   "L": 1.1779,
+   "hRatio": 0.4855
+  },
+  "rockyfilefish": {
+   "L": 1.1779,
+   "hRatio": 0.4855
+  },
+  "bora": {
+   "L": 1.1599,
+   "hRatio": 0.2879
+  },
+  "shiira2": {
+   "L": 1.1599,
+   "hRatio": 0.253
+  },
+  "onikamasu": {
+   "L": 1.1289,
+   "hRatio": 0.2413
+  },
+  "akakamasu": {
+   "L": 1.1439,
+   "hRatio": 0.2167
+  },
+  "shiira": {
+   "L": 1.1129,
+   "hRatio": 0.3321
+  },
+  "kobanzame": {
+   "L": 1.1599,
+   "hRatio": 0.2221
+  },
+  "okizayori": {
+   "L": 1.0818,
+   "hRatio": 0.1065
+  },
+  "medaka": {
+   "L": 1.1574,
+   "hRatio": 0.1706
+  },
+  "tobiuo": {
+   "L": 1.1911,
+   "hRatio": 0.2599
+  },
+  "offshoreflying": {
+   "L": 1.1911,
+   "hRatio": 0.2599
+  },
+  "ojisan": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "housuzi": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "akahimeji": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "futasujihimeji": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "yomehimeji": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "marukuchi": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "okinahimeji": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "himeji": {
+   "L": 1.1752,
+   "hRatio": 0.2891
+  },
+  "ogurotoragisu": {
+   "L": 1.156,
+   "hRatio": 0.2043
+  },
+  "shirogisu": {
+   "L": 1.1599,
+   "hRatio": 0.2337
+  },
+  "minamiakaeso": {
+   "L": 1.1221,
+   "hRatio": 0.193
+  },
+  "nezumigochi": {
+   "L": 1.1221,
+   "hRatio": 0.1703
+  },
+  "hatatatehaze": {
+   "L": 1.1872,
+   "hRatio": 0.4225
+  },
+  "hanahaze": {
+   "L": 1.1769,
+   "hRatio": 0.4262
+  },
+  "kuroyurihaze": {
+   "L": 1.1783,
+   "hRatio": 0.4257
+  },
+  "itohikihaze": {
+   "L": 1.1872,
+   "hRatio": 0.4225
+  },
+  "akebonohaze": {
+   "L": 1.1872,
+   "hRatio": 0.3495
+  },
+  "yashahaze": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "nisikiteguri": {
+   "L": 1.1958,
+   "hRatio": 0.2971
+  },
+  "nejirinbou": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "datehaze": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "yanodatehaze": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "akahachihaze": {
+   "L": 1.1957,
+   "hRatio": 0.2704
+  },
+  "shimofuritanabata": {
+   "L": 1.1957,
+   "hRatio": 0.2704
+  },
+  "dokutsubeni": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "reefdragonet": {
+   "L": 1.1957,
+   "hRatio": 0.2704
+  },
+  "mahaze": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "tobihaze": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "kawayoshinobori": {
+   "L": 1.1956,
+   "hRatio": 0.2438
+  },
+  "yaeyamaginpo": {
+   "L": 1.1572,
+   "hRatio": 0.1996
+  },
+  "kaeruuo": {
+   "L": 1.1572,
+   "hRatio": 0.1996
+  },
+  "futairo": {
+   "L": 1.1572,
+   "hRatio": 0.1996
+  },
+  "nijiginpo": {
+   "L": 1.1287,
+   "hRatio": 0.2046
+  },
+  "muroranginpo": {
+   "L": 1.1572,
+   "hRatio": 0.175
+  },
+  "giantkelpfish": {
+   "L": 1.1572,
+   "hRatio": 0.175
+  },
+  "dainangin": {
+   "L": 1.1571,
+   "hRatio": 0.1606
+  },
+  "isoginpo": {
+   "L": 1.1572,
+   "hRatio": 0.1996
+  },
+  "hebiginpo": {
+   "L": 1.1572,
+   "hRatio": 0.1996
+  },
+  "ookamiuo2": {
+   "L": 1.1572,
+   "hRatio": 0.175
+  },
+  "gonzui": {
+   "L": 1.0023,
+   "hRatio": 0.3124
+  },
+  "koi": {
+   "L": 1.2373,
+   "hRatio": 0.3369
+  },
+  "gengorobuna": {
+   "L": 1.1644,
+   "hRatio": 0.435
+  },
+  "nigoi": {
+   "L": 1.2019,
+   "hRatio": 0.3183
+  },
+  "dojou": {
+   "L": 1.2019,
+   "hRatio": 0.2843
+  },
+  "oikawa": {
+   "L": 1.1619,
+   "hRatio": 0.322
+  },
+  "ugui": {
+   "L": 1.1619,
+   "hRatio": 0.3293
+  },
+  "kawamutsu": {
+   "L": 1.1619,
+   "hRatio": 0.3293
+  },
+  "aburahaya": {
+   "L": 1.1619,
+   "hRatio": 0.3147
+  },
+  "namazu": {
+   "L": 1.2125,
+   "hRatio": 0.2027
+  },
+  "gigi": {
+   "L": 1.2125,
+   "hRatio": 0.1902
+  },
+  "nipponbaratanago": {
+   "L": 1.2041,
+   "hRatio": 0.4918
+  },
+  "kamatsuka": {
+   "L": 1.1221,
+   "hRatio": 0.1824
+  },
+  "kasumiaji": {
+   "L": 1.1678,
+   "hRatio": 0.4281
+  },
+  "gt": {
+   "L": 1.1678,
+   "hRatio": 0.4387
+  },
+  "tsumuburi": {
+   "L": 1.1968,
+   "hRatio": 0.3586
+  },
+  "giganmeaji": {
+   "L": 1.1678,
+   "hRatio": 0.4281
+  },
+  "maaji": {
+   "L": 1.1968,
+   "hRatio": 0.36
+  },
+  "buri": {
+   "L": 1.1152,
+   "hRatio": 0.3159
+  },
+  "kanpachi": {
+   "L": 1.1968,
+   "hRatio": 0.3683
+  },
+  "hirenagakanpachi": {
+   "L": 1.1667,
+   "hRatio": 0.3915
+  },
+  "kappore": {
+   "L": 1.1678,
+   "hRatio": 0.4281
+  },
+  "hoshikaiwari": {
+   "L": 1.1678,
+   "hRatio": 0.4281
+  },
+  "ikegatsuo": {
+   "L": 1.1678,
+   "hRatio": 0.3834
+  },
+  "kobanaji": {
+   "L": 1.1678,
+   "hRatio": 0.3834
+  },
+  "houraieso": {
+   "L": 1.0968,
+   "hRatio": 0.325
+  },
+  "onikinme": {
+   "L": 1.1654,
+   "hRatio": 0.4428
+  },
+  "demenigisu": {
+   "L": 1.1597,
+   "hRatio": 0.2556
+  },
+  "hadakaiwashi": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "yokoeso": {
+   "L": 1.2089,
+   "hRatio": 0.3049
+  },
+  "nagazueeso": {
+   "L": 1.1296,
+   "hRatio": 0.1727
+  },
+  "fuusenunagi": {
+   "L": 1.0015,
+   "hRatio": 0.108
+  },
+  "mitsumatayariuo": {
+   "L": 1.0015,
+   "hRatio": 0.0713
+  },
+  "muneeso": {
+   "L": 1.1732,
+   "hRatio": 0.6157
+  },
+  "mizuuo": {
+   "L": 1.1439,
+   "hRatio": 0.2784
+  },
+  "mehikari": {
+   "L": 1.1221,
+   "hRatio": 0.193
+  },
+  "hounenneso": {
+   "L": 1.1456,
+   "hRatio": 1.0284
+  },
+  "sodara": {
+   "L": 1.0023,
+   "hRatio": 0.312
+  },
+  "noro": {
+   "L": 1.0023,
+   "hRatio": 0.294
+  },
+  "madara": {
+   "L": 1.1778,
+   "hRatio": 0.2759
+  },
+  "suketoudara": {
+   "L": 1.1778,
+   "hRatio": 0.2575
+  },
+  "komai": {
+   "L": 1.1778,
+   "hRatio": 0.2575
+  },
+  "gindara": {
+   "L": 1.1778,
+   "hRatio": 0.2649
+  },
+  "aburabouzu": {
+   "L": 1.1779,
+   "hRatio": 0.3295
+  },
+  "shirozake": {
+   "L": 1.1599,
+   "hRatio": 0.2625
+  },
+  "karafutomasu": {
+   "L": 1.1599,
+   "hRatio": 0.2625
+  },
+  "sakuramasu": {
+   "L": 1.1599,
+   "hRatio": 0.2625
+  },
+  "ginzake": {
+   "L": 1.1599,
+   "hRatio": 0.2625
+  },
+  "ayu": {
+   "L": 1.1597,
+   "hRatio": 0.2693
+  },
+  "yamame": {
+   "L": 1.1597,
+   "hRatio": 0.2847
+  },
+  "iwana": {
+   "L": 1.1597,
+   "hRatio": 0.2924
+  }
+ },
+ "plans": {
+  "SZ/（個別）": {
+   "ref": "chromis",
+   "species": {
+    "clownfish": {
+     "body": 0.8482,
+     "full": 0.8152
+    },
+    "chromis": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.8482,
+    "a": "clownfish",
+    "b": "chromis"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "SZ/damsel": {
+   "ref": "nagasakisuzu",
+   "species": {
+    "rurisuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "misuji": {
+     "body": 0.7872,
+     "full": 0.8257
+    },
+    "mitsuboshi": {
+     "body": 0.7872,
+     "full": 0.8257
+    },
+    "sorasuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "nettaisuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "yosuji": {
+     "body": 0.8019,
+     "full": 0.8386
+    },
+    "oyabicha": {
+     "body": 0.8792,
+     "full": 0.9039
+    },
+    "rokusen": {
+     "body": 0.8792,
+     "full": 0.9039
+    },
+    "amamisuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "kurosuzu": {
+     "body": 0.8792,
+     "full": 0.9039
+    },
+    "kurosora": {
+     "body": 1,
+     "full": 1
+    },
+    "shikokusuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "nagasakisuzu": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "ishigakisuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "sedakasuzu": {
+     "body": 0.8466,
+     "full": 0.875
+    },
+    "remonsuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "suzumedai": {
+     "body": 1,
+     "full": 1
+    },
+    "garibaldi": {
+     "body": 0.9509,
+     "full": 0.9538
+    },
+    "blacksmith": {
+     "body": 1,
+     "full": 1
+    },
+    "aobasuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "nezusuzu": {
+     "body": 1,
+     "full": 1
+    },
+    "shirikiruri": {
+     "body": 1,
+     "full": 1
+    },
+    "hirenagasuzu": {
+     "body": 0.8792,
+     "full": 0.9039
+    },
+    "shimasuzu": {
+     "body": 0.8792,
+     "full": 0.9039
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "rurisuzu",
+    "b": "sorasuzu"
+   },
+   "nPairs": 276,
+   "nSame": 102,
+   "n": 24
+  },
+  "SZ/clown": {
+   "ref": "hamakumanomi",
+   "species": {
+    "hamakumanomi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "kumanomi": {
+     "body": 1,
+     "full": 1
+    },
+    "hanabirakuma": {
+     "body": 1,
+     "full": 1
+    },
+    "sejirokuma": {
+     "body": 1,
+     "full": 1
+    },
+    "touaka": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "hamakumanomi",
+    "b": "kumanomi"
+   },
+   "nPairs": 10,
+   "nSame": 10,
+   "n": 5
+  },
+  "NZ/sailtang": {
+   "ref": "gomahagi",
+   "species": {
+    "hirenaga": {
+     "body": 0.9842,
+     "full": 0.854
+    },
+    "kiirohagi": {
+     "body": 1,
+     "full": 1
+    },
+    "gomahagi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "kiirohagi",
+    "b": "gomahagi"
+   },
+   "nPairs": 3,
+   "nSame": 3,
+   "n": 3
+  },
+  "NZ/tang": {
+   "ref": "montsukihagi",
+   "species": {
+    "nijihagi": {
+     "body": 1,
+     "full": 1
+    },
+    "shimahagi": {
+     "body": 1,
+     "full": 1
+    },
+    "nizadai": {
+     "body": 0.9984,
+     "full": 0.9988
+    },
+    "montsukihagi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "sazanamihagi": {
+     "body": 1,
+     "full": 1
+    },
+    "namidakurohagi": {
+     "body": 1,
+     "full": 1
+    },
+    "sujihagi": {
+     "body": 1,
+     "full": 1
+    },
+    "gomaaigo": {
+     "body": 0.875,
+     "full": 0.8859
+    },
+    "aigo": {
+     "body": 0.803,
+     "full": 0.8232
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "nijihagi",
+    "b": "shimahagi"
+   },
+   "nPairs": 36,
+   "nSame": 21,
+   "n": 9
+  },
+  "NZ/unicorn": {
+   "ref": "tenguhagi",
+   "species": {
+    "tenguhagi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "tengumodoki": {
+     "body": 0.9367,
+     "full": 0.9284
+    },
+    "kinchakuhagi": {
+     "body": 0.9367,
+     "full": 0.9284
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "tengumodoki",
+    "b": "kinchakuhagi"
+   },
+   "nPairs": 3,
+   "nSame": 1,
+   "n": 3
+  },
+  "NZ/rabbit": {
+   "ref": "amiaigo",
+   "species": {
+    "hifukiaigo": {
+     "body": 1,
+     "full": 1
+    },
+    "amiaigo": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "sangoaigo": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "hifukiaigo",
+    "b": "amiaigo"
+   },
+   "nPairs": 3,
+   "nSame": 3,
+   "n": 3
+  },
+  "CH/（個別）": {
+   "ref": "butterfly",
+   "species": {
+    "moorishidol": {
+     "body": 0.8093,
+     "full": 0.7007
+    },
+    "butterfly": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.8093,
+    "a": "moorishidol",
+    "b": "butterfly"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "CH/butterfly": {
+   "ref": "kurakakecho",
+   "species": {
+    "chouhan": {
+     "body": 1,
+     "full": 1
+    },
+    "fuurai": {
+     "body": 1,
+     "full": 1
+    },
+    "chouchouuo": {
+     "body": 1,
+     "full": 1
+    },
+    "kagokakidai": {
+     "body": 0.8846,
+     "full": 0.9092
+    },
+    "akebono": {
+     "body": 1,
+     "full": 1
+    },
+    "amimecho": {
+     "body": 1,
+     "full": 1
+    },
+    "kagamicho": {
+     "body": 1,
+     "full": 1
+    },
+    "hanagurocho": {
+     "body": 1,
+     "full": 1
+    },
+    "sudarecho": {
+     "body": 1,
+     "full": 1
+    },
+    "segurocho": {
+     "body": 1,
+     "full": 1
+    },
+    "tsukicho": {
+     "body": 1,
+     "full": 1
+    },
+    "mikadocho": {
+     "body": 1,
+     "full": 1
+    },
+    "kurakakecho": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "mizorecho": {
+     "body": 1,
+     "full": 1
+    },
+    "shichisencho": {
+     "body": 1,
+     "full": 1
+    },
+    "amicho": {
+     "body": 1,
+     "full": 1
+    },
+    "gomacho": {
+     "body": 1,
+     "full": 1
+    },
+    "ittencho": {
+     "body": 1,
+     "full": 1
+    },
+    "nisefuurai": {
+     "body": 1,
+     "full": 1
+    },
+    "yuuzen": {
+     "body": 1,
+     "full": 1
+    },
+    "sumitsuki": {
+     "body": 1,
+     "full": 1
+    },
+    "misujicho": {
+     "body": 1,
+     "full": 1
+    },
+    "yarikatagi": {
+     "body": 1,
+     "full": 1
+    },
+    "shirakodai": {
+     "body": 1,
+     "full": 1
+    },
+    "kinchakudai2": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "chouhan",
+    "b": "fuurai"
+   },
+   "nPairs": 300,
+   "nSame": 276,
+   "n": 25
+  },
+  "CH/banner": {
+   "ref": "murehatatate",
+   "species": {
+    "hatatatedai": {
+     "body": 1,
+     "full": 1
+    },
+    "tsunohatatate": {
+     "body": 1,
+     "full": 0.9884
+    },
+    "onihatatate": {
+     "body": 1,
+     "full": 0.9883
+    },
+    "minamihatatate": {
+     "body": 1,
+     "full": 0.987
+    },
+    "murehatatate": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "hatatatedai",
+    "b": "tsunohatatate"
+   },
+   "nPairs": 10,
+   "nSame": 10,
+   "n": 5
+  },
+  "CH/angel": {
+   "ref": "kinchakudai",
+   "species": {
+    "tatejima": {
+     "body": 1,
+     "full": 1
+    },
+    "sazanamiyakko": {
+     "body": 1,
+     "full": 1
+    },
+    "nishikiyakko": {
+     "body": 1,
+     "full": 1
+    },
+    "ruriyakko": {
+     "body": 0.9139,
+     "full": 0.9397
+    },
+    "renten": {
+     "body": 0.9139,
+     "full": 0.9397
+    },
+    "kinchakudai": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "shitenyakko": {
+     "body": 1,
+     "full": 1
+    },
+    "koganeyakko": {
+     "body": 0.9139,
+     "full": 0.9397
+    },
+    "sujiyakko": {
+     "body": 0.9818,
+     "full": 0.9385
+    },
+    "renten2": {
+     "body": 0.9725,
+     "full": 0.9797
+    },
+    "adeyakko": {
+     "body": 1,
+     "full": 1
+    },
+    "somewakeyakko": {
+     "body": 1,
+     "full": 1
+    },
+    "nameyakko": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "tatejima",
+    "b": "sazanamiyakko"
+   },
+   "nPairs": 78,
+   "nSame": 39,
+   "n": 13
+  },
+  "CH/batfish": {
+   "ref": "kurohoshimanjuu",
+   "species": {
+    "mikazukitsubame": {
+     "body": 0.6537,
+     "full": 0.7717
+    },
+    "akakukuri": {
+     "body": 0.6541,
+     "full": 0.7721
+    },
+    "tsubameuo": {
+     "body": 0.6537,
+     "full": 0.7717
+    },
+    "kurohoshimanjuu": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "hiiragi": {
+     "body": 0.8067,
+     "full": 0.8796
+    },
+    "himetsubameuo": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "mikazukitsubame",
+    "b": "tsubameuo"
+   },
+   "nPairs": 15,
+   "nSame": 4,
+   "n": 6
+  },
+  "BE/wrasse": {
+   "ref": "hoshisasanoha",
+   "species": {
+    "honsomewake": {
+     "body": 0.7914,
+     "full": 0.8345
+    },
+    "yamabuki": {
+     "body": 1,
+     "full": 1
+    },
+    "nishikibera": {
+     "body": 1,
+     "full": 1
+    },
+    "hokutobera": {
+     "body": 1,
+     "full": 1
+    },
+    "otomebera": {
+     "body": 0.9442,
+     "full": 0.8716
+    },
+    "kamasubera": {
+     "body": 0.5545,
+     "full": 0.6419
+    },
+    "kyusen": {
+     "body": 1,
+     "full": 1
+    },
+    "hoshisasanoha": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "honbera": {
+     "body": 1,
+     "full": 1
+    },
+    "kugibera": {
+     "body": 0.9332,
+     "full": 0.9472
+    },
+    "shirotasuki": {
+     "body": 0.7914,
+     "full": 0.8345
+    },
+    "obitensu": {
+     "body": 0.7954,
+     "full": 0.8333
+    },
+    "nisemochi": {
+     "body": 1,
+     "full": 1
+    },
+    "teresu": {
+     "body": 0.7743,
+     "full": 0.8147
+    },
+    "dekobugaraa": {
+     "body": 1,
+     "full": 1
+    },
+    "senasuji": {
+     "body": 1,
+     "full": 1
+    },
+    "itohikibera": {
+     "body": 1,
+     "full": 0.9226
+    },
+    "kujakubera": {
+     "body": 1,
+     "full": 0.8817
+    },
+    "akasasanoha": {
+     "body": 1,
+     "full": 1
+    },
+    "senorita": {
+     "body": 0.7914,
+     "full": 0.8345
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "honsomewake",
+    "b": "shirotasuki"
+   },
+   "nPairs": 190,
+   "nSame": 69,
+   "n": 20
+  },
+  "BE/bigwrasse": {
+   "ref": "kanmuri",
+   "species": {
+    "kanmuri": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "napoleon": {
+     "body": 0.7852,
+     "full": 0.7819
+    },
+    "ira": {
+     "body": 0.7787,
+     "full": 0.7558
+    },
+    "gitibera": {
+     "body": 0.695,
+     "full": 0.7482
+    },
+    "kitsunebera": {
+     "body": 0.695,
+     "full": 0.7482
+    },
+    "takibera": {
+     "body": 0.6948,
+     "full": 0.7482
+    },
+    "kobudai": {
+     "body": 0.675,
+     "full": 0.7378
+    },
+    "hohosuji": {
+     "body": 0.6916,
+     "full": 0.7497
+    },
+    "sheephead": {
+     "body": 0.6893,
+     "full": 0.7546
+    },
+    "yaitobera": {
+     "body": 0.6916,
+     "full": 0.7497
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "gitibera",
+    "b": "kitsunebera"
+   },
+   "nPairs": 45,
+   "nSame": 4,
+   "n": 10
+  },
+  "BE/parrot": {
+   "ref": "aobudai-sleep",
+   "species": {
+    "aobudai": {
+     "body": 1,
+     "full": 1
+    },
+    "irobudai": {
+     "body": 0.6837,
+     "full": 0.7158
+    },
+    "hibudai": {
+     "body": 1,
+     "full": 1
+    },
+    "hagebudai": {
+     "body": 0.9984,
+     "full": 0.9987
+    },
+    "aobudai2": {
+     "body": 1,
+     "full": 1
+    },
+    "aobudai-sleep": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "budai": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "aobudai",
+    "b": "hibudai"
+   },
+   "nPairs": 21,
+   "nSame": 15,
+   "n": 7
+  },
+  "KS/lion": {
+   "ref": "kimiokoze",
+   "species": {
+    "kirinmino": {
+     "body": 0.954,
+     "full": 0.9465
+    },
+    "kimiokoze": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "minokasago": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "kimiokoze",
+    "b": "minokasago"
+   },
+   "nPairs": 3,
+   "nSame": 1,
+   "n": 3
+  },
+  "KS/stonefish": {
+   "ref": "oniokoze",
+   "species": {
+    "onidaruma": {
+     "body": 1,
+     "full": 1
+    },
+    "oniokoze": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "onidaruma",
+    "b": "oniokoze"
+   },
+   "nPairs": 1,
+   "nSame": 1,
+   "n": 2
+  },
+  "KS/scorp": {
+   "ref": "nijikajika",
+   "species": {
+    "haokoze": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "kasago": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "onikasago": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "kemushikajika": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "gisukajika": {
+     "body": 0.918,
+     "full": 0.9363
+    },
+    "kichiji": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "nijikajika": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "isokasago": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "kasagoaka": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "kelprockfish": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "daitoukaji": {
+     "body": 0.8666,
+     "full": 0.9003
+    },
+    "kelpgreenling": {
+     "body": 0.918,
+     "full": 0.9363
+    },
+    "kajika": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "haokoze",
+    "b": "kasago"
+   },
+   "nPairs": 78,
+   "nSame": 38,
+   "n": 13
+  },
+  "KS/lumpsucker": {
+   "ref": "kuromaguro2",
+   "species": {
+    "dangouo": {
+     "body": 0.9582,
+     "full": 0.9568
+    },
+    "fuusenuo": {
+     "body": 1,
+     "full": 1
+    },
+    "hoteiuo": {
+     "body": 0.7804,
+     "full": 0.786
+    },
+    "kuromaguro2": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "fuusenuo",
+    "b": "kuromaguro2"
+   },
+   "nPairs": 6,
+   "nSame": 1,
+   "n": 4
+  },
+  "KS/rockfish": {
+   "ref": "ezomebaru",
+   "species": {
+    "usumebaru": {
+     "body": 1,
+     "full": 1
+    },
+    "mebaru": {
+     "body": 1,
+     "full": 1
+    },
+    "ezomebaru": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "usumebaru",
+    "b": "mebaru"
+   },
+   "nPairs": 3,
+   "nSame": 3,
+   "n": 3
+  },
+  "TA/snapper": {
+   "ref": "himefuedai",
+   "species": {
+    "yosujifuedai": {
+     "body": 0.8877,
+     "full": 0.8911
+    },
+    "nokogiridai": {
+     "body": 0.8877,
+     "full": 0.8911
+    },
+    "isaki": {
+     "body": 0.8877,
+     "full": 0.8911
+    },
+    "hamafuefuki": {
+     "body": 0.8601,
+     "full": 0.8606
+    },
+    "ittenfuedai": {
+     "body": 0.8873,
+     "full": 0.8909
+    },
+    "nodoguro": {
+     "body": 0.8072,
+     "full": 0.8321
+    },
+    "nisekurohoshi": {
+     "body": 0.8877,
+     "full": 0.8911
+    },
+    "madaratarumi": {
+     "body": 0.9602,
+     "full": 0.9684
+    },
+    "ubemehamata": {
+     "body": 0.8835,
+     "full": 0.8878
+    },
+    "ginmedai": {
+     "body": 0.999,
+     "full": 0.9992
+    },
+    "himefuedai": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "aochibiki": {
+     "body": 0.6086,
+     "full": 0.6448
+    },
+    "bara-fuedai": {
+     "body": 0.8873,
+     "full": 0.8909
+    },
+    "kotohiki": {
+     "body": 0.8877,
+     "full": 0.8911
+    },
+    "suzuki": {
+     "body": 0.6596,
+     "full": 0.696
+    },
+    "akame": {
+     "body": 0.7407,
+     "full": 0.7701
+    },
+    "gomafuedai": {
+     "body": 0.8873,
+     "full": 0.8909
+    },
+    "shimaisaki": {
+     "body": 0.8072,
+     "full": 0.8321
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "yosujifuedai",
+    "b": "nokogiridai"
+   },
+   "nPairs": 153,
+   "nSame": 38,
+   "n": 18
+  },
+  "TA/fusilier": {
+   "ref": "takasago",
+   "species": {
+    "umeiromodoki": {
+     "body": 1,
+     "full": 1
+    },
+    "issentakasago": {
+     "body": 1,
+     "full": 1
+    },
+    "takabe": {
+     "body": 1,
+     "full": 1
+    },
+    "takasago": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "kumasasa": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "umeiromodoki",
+    "b": "issentakasago"
+   },
+   "nPairs": 10,
+   "nSame": 10,
+   "n": 5
+  },
+  "TA/sweetlips": {
+   "ref": "ishigakidai2",
+   "species": {
+    "asiakoshoudai": {
+     "body": 1,
+     "full": 1
+    },
+    "takanohadai": {
+     "body": 0.9327,
+     "full": 0.9007
+    },
+    "koroda": {
+     "body": 0.8244,
+     "full": 0.8312
+    },
+    "musujikoshoudai": {
+     "body": 0.9037,
+     "full": 0.9104
+    },
+    "ishigakidai2": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "asiakoshoudai",
+    "b": "ishigakidai2"
+   },
+   "nPairs": 10,
+   "nSame": 1,
+   "n": 5
+  },
+  "TA/bream": {
+   "ref": "kurodai",
+   "species": {
+    "ishigakidai": {
+     "body": 0.9353,
+     "full": 0.9057
+    },
+    "mejina": {
+     "body": 0.8988,
+     "full": 0.8915
+    },
+    "yokosimakurodai": {
+     "body": 0.9438,
+     "full": 0.9364
+    },
+    "madai": {
+     "body": 0.8563,
+     "full": 0.8671
+    },
+    "kurodai": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "medai": {
+     "body": 0.8837,
+     "full": 0.8792
+    },
+    "tengudai": {
+     "body": 0.7895,
+     "full": 0.7099
+    },
+    "minamiisuzumi": {
+     "body": 0.8701,
+     "full": 0.8958
+    },
+    "opaleye": {
+     "body": 0.9115,
+     "full": 0.9043
+    },
+    "umitanago": {
+     "body": 0.8988,
+     "full": 0.8915
+    },
+    "kodai": {
+     "body": 0.8988,
+     "full": 0.8915
+    },
+    "halfmoon": {
+     "body": 0.8988,
+     "full": 0.8915
+    },
+    "kelpsurfperch": {
+     "body": 0.8988,
+     "full": 0.8915
+    },
+    "teppouuo": {
+     "body": 0.7897,
+     "full": 0.8103
+    },
+    "minamikurodai": {
+     "body": 0.8988,
+     "full": 0.8915
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "mejina",
+    "b": "umitanago"
+   },
+   "nPairs": 105,
+   "nSame": 22,
+   "n": 15
+  },
+  "IW/herring": {
+   "ref": "sappa",
+   "species": {
+    "katakuchi": {
+     "body": 0.8484,
+     "full": 0.8956
+    },
+    "nishin": {
+     "body": 1,
+     "full": 1
+    },
+    "karafutoshishamo": {
+     "body": 0.8943,
+     "full": 0.9298
+    },
+    "hotarujako": {
+     "body": 0.6666,
+     "full": 0.7468
+    },
+    "kyuriuo": {
+     "body": 0.8042,
+     "full": 0.8662
+    },
+    "sappa": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "konoshiro": {
+     "body": 0.7706,
+     "full": 0.8331
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "nishin",
+    "b": "sappa"
+   },
+   "nPairs": 21,
+   "nSame": 1,
+   "n": 7
+  },
+  "SB/tuna": {
+   "ref": "sawara",
+   "species": {
+    "katsuo": {
+     "body": 0.6904,
+     "full": 0.729
+    },
+    "sawara": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "isomaguro": {
+     "body": 0.7114,
+     "full": 0.5859
+    },
+    "kihada": {
+     "body": 0.7114,
+     "full": 0.5613
+    },
+    "mebachi": {
+     "body": 0.628,
+     "full": 0.5492
+    },
+    "masaba": {
+     "body": 0.825,
+     "full": 0.6255
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "isomaguro",
+    "b": "kihada"
+   },
+   "nPairs": 15,
+   "nSame": 1,
+   "n": 6
+  },
+  "SB/sail": {
+   "ref": "makajiki",
+   "species": {
+    "basyou": {
+     "body": 0.7218,
+     "full": 0.5108
+    },
+    "makajiki": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.7218,
+    "a": "basyou",
+    "b": "makajiki"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "HA/grouper": {
+   "ref": "azahata",
+   "species": {
+    "nijihata": {
+     "body": 0.9984,
+     "full": 0.9988
+    },
+    "aonomehata": {
+     "body": 0.5098,
+     "full": 0.5072
+    },
+    "akahata": {
+     "body": 0.9984,
+     "full": 0.9988
+    },
+    "kanmonhata": {
+     "body": 0.9984,
+     "full": 0.9988
+    },
+    "yukatahata": {
+     "body": 0.9984,
+     "full": 0.9988
+    },
+    "sujiara": {
+     "body": 0.9837,
+     "full": 0.9742
+    },
+    "yamihata": {
+     "body": 0.9984,
+     "full": 0.9988
+    },
+    "mahata": {
+     "body": 1,
+     "full": 1
+    },
+    "kue": {
+     "body": 0.9424,
+     "full": 0.9504
+    },
+    "kasurihata": {
+     "body": 1,
+     "full": 1
+    },
+    "kelpbass": {
+     "body": 0.8915,
+     "full": 0.9136
+    },
+    "giantseabass": {
+     "body": 0.9388,
+     "full": 0.9511
+    },
+    "kokuhanara": {
+     "body": 1,
+     "full": 1
+    },
+    "azahata": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "yaitohata": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "nijihata",
+    "b": "akahata"
+   },
+   "nPairs": 105,
+   "nSame": 55,
+   "n": 15
+  },
+  "HN/hawk": {
+   "ref": "megane-gonbe",
+   "species": {
+    "megane-gonbe": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "hoshigonbe": {
+     "body": 1,
+     "full": 1
+    },
+    "sarasagonbe": {
+     "body": 1,
+     "full": 1
+    },
+    "isogonbe": {
+     "body": 1,
+     "full": 1
+    },
+    "kudagonbe": {
+     "body": 0.9577,
+     "full": 0.9669
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "megane-gonbe",
+    "b": "hoshigonbe"
+   },
+   "nPairs": 10,
+   "nSame": 6,
+   "n": 5
+  },
+  "HN/anthias": {
+   "ref": "hanagonbe",
+   "species": {
+    "kingyohanadai": {
+     "body": 0.7756,
+     "full": 0.8032
+    },
+    "hanagoi": {
+     "body": 0.7756,
+     "full": 0.8032
+    },
+    "akanehanagoi": {
+     "body": 0.7756,
+     "full": 0.8032
+    },
+    "sumirenaga": {
+     "body": 0.7756,
+     "full": 0.8032
+    },
+    "kerama": {
+     "body": 0.7756,
+     "full": 0.8032
+    },
+    "hanagonbe": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "nagahanadai": {
+     "body": 0.7756,
+     "full": 0.8032
+    },
+    "blueholeanthias": {
+     "body": 0.7756,
+     "full": 0.8032
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "kingyohanadai",
+    "b": "hanagoi"
+   },
+   "nPairs": 28,
+   "nSame": 21,
+   "n": 8
+  },
+  "ME/soldier": {
+   "ref": "nannyoukinme",
+   "species": {
+    "akamatsukasa": {
+     "body": 1,
+     "full": 1
+    },
+    "ittoudai": {
+     "body": 1,
+     "full": 1
+    },
+    "kinmedai": {
+     "body": 0.9441,
+     "full": 0.9506
+    },
+    "hiuchidai": {
+     "body": 0.8208,
+     "full": 0.8571
+    },
+    "hikarikinme": {
+     "body": 1,
+     "full": 1
+    },
+    "nannyoukinme": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "akaei2": {
+     "body": 0.8951,
+     "full": 0.8945
+    },
+    "hikarikinme2": {
+     "body": 1,
+     "full": 1
+    },
+    "ayameebisu": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "akamatsukasa",
+    "b": "ittoudai"
+   },
+   "nPairs": 36,
+   "nSame": 15,
+   "n": 9
+  },
+  "ME/cardinal": {
+   "ref": "kurohoshi",
+   "species": {
+    "kinsenishimochi": {
+     "body": 1,
+     "full": 1
+    },
+    "sukashitenjiku": {
+     "body": 0.8348,
+     "full": 0.8684
+    },
+    "kurohoshi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "nishikigoi": {
+     "body": 1,
+     "full": 1
+    },
+    "benitenjikudai": {
+     "body": 1,
+     "full": 1
+    },
+    "manjuishimochi": {
+     "body": 1,
+     "full": 1
+    },
+    "akahochibi": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "kinsenishimochi",
+    "b": "kurohoshi"
+   },
+   "nPairs": 21,
+   "nSame": 15,
+   "n": 7
+  },
+  "ME/sweeper": {
+   "ref": "kinmemodoki2",
+   "species": {
+    "hatampo": {
+     "body": 0.7619,
+     "full": 0.7979
+    },
+    "kinmemodoki": {
+     "body": 1,
+     "full": 1
+    },
+    "kinmemodoki2": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "tsumagurohatanpo": {
+     "body": 0.7619,
+     "full": 0.7979
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "hatampo",
+    "b": "tsumagurohatanpo"
+   },
+   "nPairs": 6,
+   "nSame": 2,
+   "n": 4
+  },
+  "KW/trigger": {
+   "ref": "kumadori",
+   "species": {
+    "monngara": {
+     "body": 0.5338,
+     "full": 0.5723
+    },
+    "gomamongara": {
+     "body": 0.9985,
+     "full": 0.9988
+    },
+    "murasame": {
+     "body": 1,
+     "full": 1
+    },
+    "kumadori": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "tsumajiro": {
+     "body": 1,
+     "full": 1
+    },
+    "akamongara": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "murasame",
+    "b": "kumadori"
+   },
+   "nPairs": 15,
+   "nSame": 10,
+   "n": 6
+  },
+  "KW/file": {
+   "ref": "rockyfilefish",
+   "species": {
+    "tengukawahagi": {
+     "body": 0.9649,
+     "full": 0.968
+    },
+    "kawahagi": {
+     "body": 1,
+     "full": 0.9986
+    },
+    "soushihagi": {
+     "body": 0.7686,
+     "full": 0.8166
+    },
+    "umazurahagi": {
+     "body": 1,
+     "full": 0.9986
+    },
+    "amimehagi": {
+     "body": 1,
+     "full": 0.9986
+    },
+    "higehagi": {
+     "body": 1,
+     "full": 0.9986
+    },
+    "rockyfilefish": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "kawahagi",
+    "b": "umazurahagi"
+   },
+   "nPairs": 21,
+   "nSame": 10,
+   "n": 7
+  },
+  "TM/mullet": {
+   "ref": "shiira2",
+   "species": {
+    "bora": {
+     "body": 0.8148,
+     "full": 0.8343
+    },
+    "shiira2": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.8148,
+    "a": "bora",
+    "b": "shiira2"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "TM/barracuda": {
+   "ref": "akakamasu",
+   "species": {
+    "onikamasu": {
+     "body": 0.966,
+     "full": 0.9282
+    },
+    "akakamasu": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.966,
+    "a": "onikamasu",
+    "b": "akakamasu"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "DT/halfbeak": {
+   "ref": "medaka",
+   "species": {
+    "okizayori": {
+     "body": 0.7305,
+     "full": 0.6558
+    },
+    "medaka": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.7305,
+    "a": "okizayori",
+    "b": "medaka"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "DT/flying": {
+   "ref": "tobiuo",
+   "species": {
+    "tobiuo": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "offshoreflying": {
+     "body": 0.9976,
+     "full": 0.9983
+    }
+   },
+   "maxPair": {
+    "v": 0.9976,
+    "a": "tobiuo",
+    "b": "offshoreflying"
+   },
+   "nPairs": 1,
+   "nSame": 1,
+   "n": 2
+  },
+  "SN/goat": {
+   "ref": "housuzi",
+   "species": {
+    "ojisan": {
+     "body": 1,
+     "full": 1
+    },
+    "housuzi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "akahimeji": {
+     "body": 1,
+     "full": 1
+    },
+    "futasujihimeji": {
+     "body": 1,
+     "full": 1
+    },
+    "yomehimeji": {
+     "body": 1,
+     "full": 1
+    },
+    "marukuchi": {
+     "body": 0.9979,
+     "full": 0.9985
+    },
+    "okinahimeji": {
+     "body": 1,
+     "full": 1
+    },
+    "himeji": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "ojisan",
+    "b": "housuzi"
+   },
+   "nPairs": 28,
+   "nSame": 28,
+   "n": 8
+  },
+  "HZ/lizard": {
+   "ref": "nezumigochi",
+   "species": {
+    "minamiakaeso": {
+     "body": 0.6705,
+     "full": 0.7126
+    },
+    "nezumigochi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.6705,
+    "a": "minamiakaeso",
+    "b": "nezumigochi"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "HZ/dartgoby": {
+   "ref": "hanahaze",
+   "species": {
+    "hatatatehaze": {
+     "body": 0.9755,
+     "full": 0.9652
+    },
+    "hanahaze": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "kuroyurihaze": {
+     "body": 0.998,
+     "full": 0.9603
+    },
+    "itohikihaze": {
+     "body": 0.9755,
+     "full": 0.9652
+    },
+    "akebonohaze": {
+     "body": 0.9755,
+     "full": 0.7854
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "hatatatehaze",
+    "b": "itohikihaze"
+   },
+   "nPairs": 10,
+   "nSame": 4,
+   "n": 5
+  },
+  "HZ/goby": {
+   "ref": "kawayoshinobori",
+   "species": {
+    "yashahaze": {
+     "body": 1,
+     "full": 1
+    },
+    "nisikiteguri": {
+     "body": 0.6707,
+     "full": 0.7473
+    },
+    "nejirinbou": {
+     "body": 1,
+     "full": 1
+    },
+    "datehaze": {
+     "body": 1,
+     "full": 1
+    },
+    "yanodatehaze": {
+     "body": 1,
+     "full": 1
+    },
+    "akahachihaze": {
+     "body": 0.8058,
+     "full": 0.8566
+    },
+    "shimofuritanabata": {
+     "body": 0.8058,
+     "full": 0.8566
+    },
+    "dokutsubeni": {
+     "body": 1,
+     "full": 1
+    },
+    "reefdragonet": {
+     "body": 0.8058,
+     "full": 0.8566
+    },
+    "mahaze": {
+     "body": 1,
+     "full": 1
+    },
+    "tobihaze": {
+     "body": 1,
+     "full": 1
+    },
+    "kawayoshinobori": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "yashahaze",
+    "b": "nejirinbou"
+   },
+   "nPairs": 66,
+   "nSame": 31,
+   "n": 12
+  },
+  "HZ/blenny": {
+   "ref": "kaeruuo",
+   "species": {
+    "yaeyamaginpo": {
+     "body": 1,
+     "full": 1
+    },
+    "kaeruuo": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "futairo": {
+     "body": 1,
+     "full": 1
+    },
+    "nijiginpo": {
+     "body": 0.9478,
+     "full": 0.924
+    },
+    "muroranginpo": {
+     "body": 0.8111,
+     "full": 0.8896
+    },
+    "giantkelpfish": {
+     "body": 0.8108,
+     "full": 0.8896
+    },
+    "dainangin": {
+     "body": 0.6058,
+     "full": 0.7637
+    },
+    "isoginpo": {
+     "body": 1,
+     "full": 1
+    },
+    "hebiginpo": {
+     "body": 1,
+     "full": 1
+    },
+    "ookamiuo2": {
+     "body": 0.8111,
+     "full": 0.8896
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "yaeyamaginpo",
+    "b": "kaeruuo"
+   },
+   "nPairs": 45,
+   "nSame": 13,
+   "n": 10
+  },
+  "KO/carp": {
+   "ref": "kawamutsu",
+   "species": {
+    "koi": {
+     "body": 0.7435,
+     "full": 0.8201
+    },
+    "gengorobuna": {
+     "body": 0.551,
+     "full": 0.6445
+    },
+    "nigoi": {
+     "body": 0.9,
+     "full": 0.8952
+    },
+    "dojou": {
+     "body": 0.5097,
+     "full": 0.6549
+    },
+    "oikawa": {
+     "body": 0.9109,
+     "full": 0.9404
+    },
+    "ugui": {
+     "body": 1,
+     "full": 1
+    },
+    "kawamutsu": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "aburahaya": {
+     "body": 0.8197,
+     "full": 0.8816
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "ugui",
+    "b": "kawamutsu"
+   },
+   "nPairs": 28,
+   "nSame": 1,
+   "n": 8
+  },
+  "KO/catfish": {
+   "ref": "gigi",
+   "species": {
+    "namazu": {
+     "body": 0.8758,
+     "full": 0.8937
+    },
+    "gigi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.8758,
+    "a": "namazu",
+    "b": "gigi"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "AJ/jack": {
+   "ref": "kappore",
+   "species": {
+    "kasumiaji": {
+     "body": 0.9778,
+     "full": 0.9814
+    },
+    "gt": {
+     "body": 0.9843,
+     "full": 0.9866
+    },
+    "tsumuburi": {
+     "body": 0.5981,
+     "full": 0.6239
+    },
+    "giganmeaji": {
+     "body": 0.9778,
+     "full": 0.9814
+    },
+    "maaji": {
+     "body": 0.6458,
+     "full": 0.6622
+    },
+    "buri": {
+     "body": 0.7286,
+     "full": 0.6954
+    },
+    "kanpachi": {
+     "body": 0.6945,
+     "full": 0.7097
+    },
+    "hirenagakanpachi": {
+     "body": 0.7737,
+     "full": 0.7775
+    },
+    "kappore": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "hoshikaiwari": {
+     "body": 0.9778,
+     "full": 0.9814
+    },
+    "ikegatsuo": {
+     "body": 0.6179,
+     "full": 0.6896
+    },
+    "kobanaji": {
+     "body": 0.6179,
+     "full": 0.6896
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "kasumiaji",
+    "b": "giganmeaji"
+   },
+   "nPairs": 66,
+   "nSame": 5,
+   "n": 12
+  },
+  "SH/lantern": {
+   "ref": "hadakaiwashi",
+   "species": {
+    "hadakaiwashi": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "yokoeso": {
+     "body": 0.637,
+     "full": 0.7485
+    }
+   },
+   "maxPair": {
+    "v": 0.637,
+    "a": "hadakaiwashi",
+    "b": "yokoeso"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "SH/gulper": {
+   "ref": "mitsumatayariuo",
+   "species": {
+    "fuusenunagi": {
+     "body": 0.5983,
+     "full": 0.6375
+    },
+    "mitsumatayariuo": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    }
+   },
+   "maxPair": {
+    "v": 0.5983,
+    "a": "fuusenunagi",
+    "b": "mitsumatayariuo"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "TR/cod": {
+   "ref": "suketoudara",
+   "species": {
+    "madara": {
+     "body": 0.8337,
+     "full": 0.8773
+    },
+    "suketoudara": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "komai": {
+     "body": 0.9985,
+     "full": 0.9991
+    }
+   },
+   "maxPair": {
+    "v": 0.9985,
+    "a": "suketoudara",
+    "b": "komai"
+   },
+   "nPairs": 3,
+   "nSame": 1,
+   "n": 3
+  },
+  "TR/sablefish": {
+   "ref": "gindara",
+   "species": {
+    "gindara": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "aburabouzu": {
+     "body": 0.6871,
+     "full": 0.7563
+    }
+   },
+   "maxPair": {
+    "v": 0.7483,
+    "a": "gindara",
+    "b": "aburabouzu"
+   },
+   "nPairs": 1,
+   "nSame": 0,
+   "n": 2
+  },
+  "SK/salmonMullet": {
+   "ref": "karafutomasu",
+   "species": {
+    "shirozake": {
+     "body": 1,
+     "full": 1
+    },
+    "karafutomasu": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "sakuramasu": {
+     "body": 1,
+     "full": 1
+    },
+    "ginzake": {
+     "body": 1,
+     "full": 1
+    }
+   },
+   "maxPair": {
+    "v": 1,
+    "a": "shirozake",
+    "b": "karafutomasu"
+   },
+   "nPairs": 6,
+   "nSame": 6,
+   "n": 4
+  },
+  "SK/salmon": {
+   "ref": "yamame",
+   "species": {
+    "ayu": {
+     "body": 0.8168,
+     "full": 0.8577
+    },
+    "yamame": {
+     "body": 1,
+     "full": 1,
+     "isRef": true
+    },
+    "iwana": {
+     "body": 0.9149,
+     "full": 0.9335
+    }
+   },
+   "maxPair": {
+    "v": 0.9149,
+    "a": "yamame",
+    "b": "iwana"
+   },
+   "nPairs": 3,
+   "nSame": 0,
+   "n": 3
+  }
+ }
+}

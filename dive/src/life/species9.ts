@@ -142,7 +142,7 @@ export const SITE_SPECIES: SpeciesDef[] = [
     look: { c: ['#a82a6a', '#c8408a', '#e890b8'], fin: '#d04a8a', bars: [[0.2, 0.08, '#f0e0a0'], [-0.05, 0.08, '#f0e0a0'], [-0.3, 0.07, '#f0e0a0']], iris: '#111' }, desc: '紫がかった体に細い横帯をもつ、手のひらよりずっと小さなタナバタウオの仲間。夜になると岩棚の下から出てくる。' })),
   night(F({ id: 'isokasago', name: 'イソカサゴ', sci: 'Scorpaenodes littoralis', zone: 'rocky', d: [1, 20], size: 0.1, r: 2, body: sh('scorp'), hab: 'perch', region: 'rockSpots', n: 5, g: 5,
     look: { c: ['#7a4a3a', '#a06a50', '#d8b090'], fin: '#7a4a3a', spots: [[12, 0.01, 0.025, '#e8d8c0'], [8, 0.01, 0.02, '#3a2218']] }, desc: '岩に溶け込む小さなカサゴ。夜になると岩の上でじっと待ち伏せ、通りかかった小魚や甲殻類を丸のみにする。ヒレの棘に注意。' })),
-  night(F({ id: 'hotarujako', name: 'ホタルジャコ', sci: 'Acropoma japonicum', zone: 'dropoff', d: [8, 80], size: 0.09, r: 2, body: sh('fusilier', { H: 0.3 }), hab: 'wall', n: 24, g: 3, spread: 3,
+  night(F({ id: 'hotarujako', name: 'ホタルジャコ', sci: 'Acropoma japonicum', zone: 'dropoff', d: [8, 80], size: 0.09, r: 2, body: sh('herring', { H: 0.3 }), hab: 'wall', n: 24, g: 3, spread: 3,
     look: { c: ['#c0807a', '#d8a8a0', '#f0e0d8'], fin: '#c0807a', iris: '#111' }, desc: '体の中に発光器をもつ小さな魚。昼は深場の壁に隠れ、夜に群れで浮上してくる。' })),
   night(F({ id: 'minamiisuzumi', name: 'ミナミイスズミ', sci: 'Kyphosus cinerascens', zone: 'rocky', d: [1, 15], size: 0.4, r: 3, body: sh('bream', { H: 0.34 }), hab: 'rockyRoam', n: 3, g: 1, speed: 0.4,
     look: { c: ['#5a6a70', '#8a9aa0', '#d8e0e0'], fin: '#5a6a70', lines: { n: 6, color: 'rgba(240,230,160,0.55)', ang: 0 }, iris: '#111' }, desc: '昼は岩礁で海藻を食べているイスズミの仲間。夜は群れがばらけ、岩陰で銀色に光りながらじっと眠る。めったに見られない。' })),

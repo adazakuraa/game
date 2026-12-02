@@ -1,13 +1,13 @@
 /**
  * M-0：種の体の撮影。指定した種を開けた水中に 1 頭だけ固定し、横・上・前・斜め下の 4 方向から撮る（HUD なし）。
- * Usage: node scripts/shot-species.cjs <id[:place]> [<id[:place]> ...] [--tag=before] [--out=docs/screenshots] [--artifact=dist/artifact.html] [--views=side,top,front,oblique] [--size=640x480] [--dist=2.2]
+ * Usage: node scripts/shot-species.cjs <id[:place]> [<id[:place]> ...] [--group=KS,HA] [--plan=rockfish] [--rep] [--tag=before] [--out=docs/screenshots] [--artifact=dist/artifact.html] [--views=side,top,front,oblique] [--size=640x480] [--dist=2.2]
  *   出力: <out>/<tag 接頭辞>-<id>-<view>.png   例: --tag=m1-before → m1-before-umigame-side.png
  *   --dist は体長に対する倍率（既定 2.2）。種が出ない場所なら他の場所を順に探す。PROBE_CHROME で Chromium を指定。
  * 方向は Game.ts のテストフック showcaseView(id, az, el, dist) を使う（az：個体の右側＝0°・正面＝90°、el：+ で上から）。
  */
-const { boot, findSpecies, parseSpec, arg, path, fs } = require('./lib-shapes.cjs');
-const ids = process.argv.slice(2).filter((a) => !a.startsWith('--')).map(parseSpec);
-if (!ids.length) { console.error('種 id を指定してください（例: node scripts/shot-species.cjs umigame:reef）'); process.exit(2); }
+const { boot, findSpecies, expandIds, arg, path, fs } = require('./lib-shapes.cjs');
+const ids = expandIds(process.argv.slice(2).filter((a) => !a.startsWith('--')));
+if (!ids.length) { console.error('種 id か --group／--plan を指定してください（例: node scripts/shot-species.cjs umigame:reef、node scripts/shot-species.cjs --group=KS --rep）'); process.exit(2); }
 const ARTIFACT = path.resolve(arg('artifact', path.join(__dirname, '..', 'dist', 'artifact.html')));
 const OUT = path.resolve(arg('out', path.join(__dirname, '..', 'docs', 'screenshots')));
 const TAG = arg('tag', 'shot');
