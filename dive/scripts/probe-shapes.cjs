@@ -1,14 +1,15 @@
 /**
  * M-0：種の体の計測。L0／L1 の三角形数・生成時間（1 種）・撮影の判定（frac・fit）を表にして JSON に保存する。
- * Usage: node scripts/probe-shapes.cjs <id[:place]> [...] [--artifact=dist/artifact.html] [--out=out.json] [--l0=4500] [--l1=400] [--ms=8]
+ * Usage: node scripts/probe-shapes.cjs <id[:place]> [...] [--group=KS,HA] [--plan=rockfish] [--rep] [--artifact=dist/artifact.html] [--out=out.json] [--l0=4500] [--l1=400] [--ms=8]
+ *   --group／--plan／--rep は魚のグループ単位の指定（(109) MF-0。lib-shapes.cjs の expandIds。下位プランごとの代表種だけなら --group=KS --rep）。
  *   --l0 は L0 の上限（既定は体長で決まる：0.4m 未満 1500／1.5m 未満 2500／それ以上 4500）。--l1 は L1 の上限（既定 400）。
  *   体が「専用」（サメ・哺乳類。M-1 以降は新しい体）のときだけ L0／L1／生成時間を判定に入れる。写真・共通の魚は表示のみ（NOTE）。
  *   生成時間は（暖機のあと 1 回測る）SwiftShader の VM での値（1 種 8ms 以下が目安）。撮影の判定は変更前後で frac・fit の分布が変わらないことを比べる。
  * 変更前後を比べるときは、同じ id・同じ場所で、--artifact を変えて 2 回流し、--out の JSON を見比べる（配置の乱数で「出ない」が揺れる）。
  */
-const { boot, findSpecies, parseSpec, arg, path, fs } = require('./lib-shapes.cjs');
-const ids = process.argv.slice(2).filter((a) => !a.startsWith('--')).map(parseSpec);
-if (!ids.length) { console.error('種 id を指定してください（例: node scripts/probe-shapes.cjs hammerhead:wall）'); process.exit(2); }
+const { boot, findSpecies, expandIds, arg, path, fs } = require('./lib-shapes.cjs');
+const ids = expandIds(process.argv.slice(2).filter((a) => !a.startsWith('--')));
+if (!ids.length) { console.error('種 id か --group／--plan を指定してください（例: node scripts/probe-shapes.cjs hammerhead:wall、node scripts/probe-shapes.cjs --group=KS --rep）'); process.exit(2); }
 const ARTIFACT = path.resolve(arg('artifact', path.join(__dirname, '..', 'dist', 'artifact.html')));
 const OUT = arg('out', '');
 const L1MAX = parseInt(arg('l1', '400'), 10);

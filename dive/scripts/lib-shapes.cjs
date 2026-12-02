@@ -67,4 +67,37 @@ async function findSpecies(page, id, hint) {
 const parseSpec = (s) => { const [id, place] = s.split(':'); return { id, place }; };
 const arg = (name, def) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : def; };
 
-module.exports = { boot, goPlace, findSpecies, parseSpec, arg, path, fs };
+/**
+ * (109) MF-0：魚のグループ単位の指定。docs/ref/fish-groups.json（scripts/fish-groups-list.mts が書く）から種 id を展開する。
+ *   --group=KS,HA   グループの記号（DESIGN-FISH-GROUPS §2）の全種
+ *   --plan=rockfish 下位プラン（species2.ts の B のキー）の全種
+ *   --rep           上の指定を、下位プランごとに体長が中央の 1 種だけにする（代表種。前後の撮影・計測を短くする）
+ * 位置引数の id（"id" か "id:place"）と合わせて使える。重複は除く。
+ */
+function expandIds(positional) {
+  const out = positional.map(parseSpec);
+  const gArg = arg('group', ''), pArg = arg('plan', '');
+  if (gArg || pArg) {
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'ref', 'fish-groups.json'), 'utf8')).groups;
+    const gs = gArg ? gArg.split(',') : null, ps = pArg ? pArg.split(',') : null;
+    const byPlan = new Map();
+    for (const [g, v] of Object.entries(data)) {
+      if (gs && !gs.includes(g)) continue;
+      for (const r of v.species) {
+        if (ps && !ps.includes(r.plan)) continue;
+        const k = g + '/' + r.plan;
+        if (!byPlan.has(k)) byPlan.set(k, []);
+        byPlan.get(k).push(r);
+      }
+    }
+    if (gs && !gs.every((g) => data[g])) { console.error(`--group に未知の記号があります（${Object.keys(data).join(' ')}）`); process.exit(2); }
+    for (const rows of byPlan.values()) {
+      const sel = process.argv.includes('--rep') ? [[...rows].sort((a, b) => a.size - b.size)[Math.floor((rows.length - 1) / 2)]] : rows;
+      for (const r of sel) out.push({ id: r.id, place: undefined });
+    }
+  }
+  const seen = new Set();
+  return out.filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true)));
+}
+
+module.exports = { boot, goPlace, findSpecies, parseSpec, expandIds, arg, path, fs };

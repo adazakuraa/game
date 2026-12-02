@@ -1,10 +1,11 @@
 import type { FishShape } from './models';
+import { PLAN_COPIES, PLAN_GROUP, layerBody, type GroupedShape } from './fishGroups';
 import { paintLook, type Look, type Paint } from './paint';
 import type { Habitat, Region, SpeciesDef } from './species';
 import type { ZoneId } from '../world/layout';
 
 // ----------------------------------------------------------------------------- body plans
-type Sh = FishShape;
+type Sh = GroupedShape;
 const pect = (t = 0.7, len = 0.1, wid = 0.05, down = 0.4) => ({ t, len, wid, down });
 const B: Record<string, Sh> = {
   damsel: { swimMode: 'subcarangiform', xs: 2.5, wPeak: 0.62, scaleN: 38, H: 0.44, W: 0.16, peak: 0.58, nose: 0.5, ped: 0.16, tail: 'fork', tailL: 0.24, tailH: 0.42, dorsal: [{ a: 0.18, b: 0.72, h: 0.1 }], anal: [{ a: 0.16, b: 0.42, h: 0.11 }], pect: pect(), pelvic: true, eyes: 0.13, rings: 10, segs: 14 },
@@ -69,7 +70,15 @@ const B: Record<string, Sh> = {
   gulper: { swimMode: 'anguilliform', xs: 2, mouth: 'sup', scaleN: 0, H: 0.1, W: 0.08, peak: 0.95, nose: 0.98, ped: 0.6, tail: 'none', dorsal: [{ a: 0.0, b: 0.6, h: 0.02 }], eyes: 0.1, eyeT: 0.96, segs: 30, rings: 8 },
   frilled: { swimMode: 'anguilliform', xs: 2, scaleN: 0, H: 0.08, W: 0.08, peak: 0.6, nose: 0.85, ped: 0.4, tail: 'hetero', tailL: 0.18, tailH: 0.12, dorsal: [{ a: 0.18, b: 0.26, h: 0.04 }], anal: [{ a: 0.15, b: 0.3, h: 0.04 }], pect: pect(0.8, 0.08, 0.05, 0.3), eyes: 0.12, eyeT: 0.95, segs: 30, rings: 8 },
 };
-export const sh = (k: string, o: Partial<Sh> = {}): Sh => ({ ...B[k], ...o });
+// (109) MF-0：分類のずれを直すための新しい下位プラン。数値は元のプランの写し（見た目は変えない。fishGroups.ts の PLAN_COPIES）
+for (const [to, from] of Object.entries(PLAN_COPIES)) {
+  if (!B[from]) throw new Error(`species2: プラン ${to} の元 ${from} がない`);
+  if (B[to]) throw new Error(`species2: プラン ${to} はすでにある`);
+  B[to] = { ...B[from] };
+}
+for (const g of Object.keys(PLAN_GROUP)) if (!B[g]) throw new Error(`fishGroups: プラン ${g}（${PLAN_GROUP[g]}）が species2.ts の B にない`);
+/** 体：グループの既定 → プラン → 種の上書き。グループに入るプランなら `grp` が付く（fishGroups.ts）。 */
+export const sh = (k: string, o: Partial<Sh> = {}): Sh => layerBody(k, B[k], o);
 
 // ----------------------------------------------------------------------------- regions
 const REEF: Region = [-190, 190, 135, 335];
@@ -247,7 +256,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#8a6a3a', '#a08048', '#b89060'], fin: '#a08048', lines: { n: 6, color: 'rgba(240,220,180,0.4)', ang: 0 } }, desc: '笛のような細長い体。サンゴや大きな魚に寄り添い、体を立てて獲物を待ち伏せる。' }),
   F({ id: 'kirinmino', name: 'キリンミノ', sci: 'Dendrochirus zebra', zone: 'reef', d: [2, 70], size: 0.2, r: 2, body: sh('lion', { pect: { t: 0.7, len: 0.32, wid: 0.36, down: 0.9, out: 0.8 } }), hab: 'under', n: 4, g: 4,
     look: { c: ['#8a3a2a', '#c86a50', '#f0d0c0'], fin: '#e8d0c0', bars: [[0.3, 0.04, '#5a1a10'], [0.15, 0.05, '#5a1a10'], [0.0, 0.05, '#5a1a10'], [-0.15, 0.05, '#5a1a10'], [-0.3, 0.04, '#5a1a10']] }, desc: '扇形の胸ビレをもつ小型のミノカサゴ。夜に狩りをして、昼は岩陰で休む。' }),
-  F({ id: 'onidaruma', name: 'オニダルマオコゼ', sci: 'Synanceia verrucosa', zone: 'reef', d: [0.5, 30], size: 0.3, r: 3, body: sh('stone'), hab: 'perch', region: 'sandSpots', n: 3, g: 3, flee: 0,
+  F({ id: 'onidaruma', name: 'オニダルマオコゼ', sci: 'Synanceia verrucosa', zone: 'reef', d: [0.5, 30], size: 0.3, r: 3, body: sh('stonefish'), hab: 'perch', region: 'sandSpots', n: 3, g: 3, flee: 0,
     look: { c: ['#6a5a4a', '#7a6a58', '#8a7a64'], fin: '#6a5a4a', blotch: [60, ['rgba(140,90,70,0.6)', 'rgba(60,50,40,0.6)', 'rgba(180,160,120,0.4)']], noise: 0.3 }, desc: '世界最強クラスの毒棘をもつ。岩そっくりに擬態し、ほとんど見分けがつかない。' }),
   F({ id: 'hanabirautsubo', name: 'ハナビラウツボ', sci: 'Gymnothorax meleagris', zone: 'reef', d: [1, 40], size: 0.9, r: 2, body: sh('rattail', { H: 0.09, W: 0.08, tail: 'none', dorsal: [{ a: 0, b: 0.82, h: 0.025, sweep: 0 }], anal: [{ a: 0, b: 0.5, h: 0.02 }], pect: undefined, eyes: 0.18, eyeT: 0.93, segs: 30, rings: 8, peak: 0.6, nose: 0.6 }), hab: 'perch', behavior: 'crevice', region: 'crevices', n: 3, g: 3, swim: [0.8, 0.015, 8],
     look: { c: ['#3a2418', '#4a2c1c', '#5a3420'], fin: '#3a2418', spots: [[200, 0.004, 0.007, '#f0ece0']], iris: '#f0e0a0' }, desc: '茶色の体に白い花びらのような斑点。口の中まで白い。岩の隙間から顔を出す。' }),
@@ -256,7 +265,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#6a6a4a', '#8a8a6a', '#b8b8a0'], fin: '#8a8a6a', net: 'rgba(240,240,220,0.35)' }, desc: '網目模様のアイゴ。海草を食べる。稚魚の群れは沖縄で「スク」と呼ばれる。' }),
   F({ id: 'bora', name: 'ボラ', sci: 'Mugil cephalus', zone: 'lagoon', d: [0.3, 5], size: 0.5, body: sh('mullet', { H: 0.27, anal: [{ a: 0.24, b: 0.32, h: 0.04 }], xsTop: 2.6 }), hab: 'surface', region: [-160, 160, -50, 150], n: 16, g: 2, spread: 3,
     look: { c: ['#2a2e2c', '#8c8e84', '#a69c96'], mid: 0.4, fin: '#8a98a2', lines: { n: 7, color: 'rgba(60,70,80,0.35)', ang: 0 } }, desc: '出世魚。水面近くを群れで泳ぎ、ときどき水面から跳ねる。', metal: 0.5 }),
-  F({ id: 'okizayori', aggro: { kind: 'light', chance: 1, range: 12, bite: 8, speed: 7 }, name: 'オキザヨリ', sci: 'Tylosurus crocodilus', zone: 'lagoon', d: [0.2, 3], size: 1.1, r: 2, body: sh('needle'), hab: 'surface', n: 6, g: 2, speed: 1.4, spread: 3,
+  F({ id: 'okizayori', aggro: { kind: 'light', chance: 1, range: 12, bite: 8, speed: 7 }, name: 'オキザヨリ', sci: 'Tylosurus crocodilus', zone: 'lagoon', d: [0.2, 3], size: 1.1, r: 2, body: sh('halfbeak'), hab: 'surface', n: 6, g: 2, speed: 1.4, spread: 3,
     look: { c: ['#2a5a6a', '#8ab8c4', '#e8f0f2'], mid: 0.4, fin: '#5a8a98', hl: [[0.0, 0.18, '#3a7a9a']] }, desc: 'ダツの仲間。槍のような長いくちばし。水面直下を素早く泳ぐ。光に向かって突進することがある。', metal: 0.5 }),
   F({ id: 'ojisan', name: 'オジサン', sci: 'Parupeneus multifasciatus', zone: 'lagoon', d: [1, 40], size: 0.25, body: sh('goat'), hab: 'sandForage', n: 12, g: 4,
     look: { c: ['#c86a8a', '#e09aa8', '#f0d0d0'], fin: '#e8b0b8', bars: [[0.1, 0.06, '#2a1a1a'], [-0.1, 0.04, '#2a1a1a'], [-0.3, 0.05, '#2a1a1a']] }, desc: 'あごの2本のひげで砂の中の餌を探る。この「ひげ」が名前の由来。' }),
@@ -264,7 +273,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#a86a5a', '#c88a7a', '#e8c8c0'], fin: '#d0a090', hl: [[0.15, 0.08, WH, 0.0, 0.5], [-0.05, 0.08, '#6a3a3a', -0.1, 0.45]], ocel: [[-0.36, 0.15, 3, '#3a1a1a']] }, desc: 'ひげで砂を掘り返しながら移動する。後ろにはおこぼれを狙う魚がついてくる。' }),
   F({ id: 'minamiakaeso', name: 'ミナミアカエソ', sci: 'Synodus variegatus', zone: 'lagoon', d: [2, 50], size: 0.25, body: sh('lizard'), hab: 'perch', region: 'sandSpots', n: 6, g: 6,
     look: { c: ['#a86a5a', '#c89a88', '#f0e8e0'], mid: 0.45, fin: '#d0b0a0', saddle: [[0.25, 0.05, '#8a2a2a'], [0.05, 0.05, '#8a2a2a'], [-0.15, 0.05, '#8a2a2a'], [-0.32, 0.05, '#8a2a2a']] }, desc: 'トカゲのような顔の待ち伏せ型ハンター。砂の上でじっと獲物を待つ。' }),
-  F({ id: 'ogurotoragisu', name: 'オグロトラギス', sci: 'Parapercis sp.', zone: 'lagoon', d: [2, 25], size: 0.22, body: sh('lizard', { H: 0.17, tail: 'truncate' }), hab: 'perch', region: 'sandSpots', n: 6, g: 6,
+  F({ id: 'ogurotoragisu', name: 'オグロトラギス', sci: 'Parapercis sp.', zone: 'lagoon', d: [2, 25], size: 0.22, body: sh('sandperch', { H: 0.17, tail: 'truncate' }), hab: 'perch', region: 'sandSpots', n: 6, g: 6,
     look: { c: ['#c8b8a0', '#e0d4c0', '#f2ece2'], fin: '#e0d0b0', spots: [[30, 0.004, 0.008, '#6a5a4a']], ocel: [[-0.48, 0.0, 4, BK, WH]] }, desc: '砂地に腹ビレで体を支えて座る。尾の黒い眼状斑が目印。' }),
   F({ id: 'hatatatehaze', name: 'ハタタテハゼ', sci: 'Nemateleotris magnifica', zone: 'reef', d: [6, 60], size: 0.07, body: sh('dartgoby'), hab: 'burrow', n: 12, g: 6, flee: 3.5,
     look: { c: [WH, '#f6f0e8', '#f8f4ee'], front: [0.3, '#f0d070'], rear: [-0.15, '#e8502a'], fin: '#e8502a', dorsal: '#f0c0a0' }, desc: '長い背ビレを旗のように立ててホバリング。近づくとすぐ巣穴に隠れてしまう。' }),
@@ -285,7 +294,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: [Y, '#f8d828', '#f8e050'], fin: Y, lines: { n: 5, color: '#1a1a1a', w: 3.2, ang: 15 } }, desc: '黄色に黒い斜めの縞。駕籠をかつぐ人の姿に見立てた名前。' }),
   F({ id: 'nizadai', name: 'ニザダイ', sci: 'Prionurus scalprum', zone: 'rocky', d: [1, 20], size: 0.4, body: sh('tang'), hab: 'rockyRoam', n: 24, g: 3, spread: 3,
     look: { c: ['#4a4a44', '#5a5a52', '#7a7a70'], fin: '#3a3a34', tail: '#3a3a34', spots: [[5, 0.008, 0.01, '#1a1a1a', [-0.45, -0.3, -0.05, 0.05]]] }, desc: '尾の付け根に黒い骨質板が並ぶ。群れで岩の藻を食べる。' }),
-  F({ id: 'gonzui', name: 'ゴンズイ', sci: 'Plotosus japonicus', zone: 'rocky', d: [1, 20], size: 0.15, body: sh('rattail', { H: 0.16, W: 0.12, peak: 0.8, nose: 0.85, ped: 0.4, eyes: 0.12 }), hab: 'sandForage', region: [40, 200, 40, 320], n: 60, g: 2, spread: 1.0, speed: 0.4,
+  F({ id: 'gonzui', name: 'ゴンズイ', sci: 'Plotosus japonicus', zone: 'rocky', d: [1, 20], size: 0.15, body: sh('catfishRattail', { H: 0.16, W: 0.12, peak: 0.8, nose: 0.85, ped: 0.4, eyes: 0.12 }), hab: 'sandForage', region: [40, 200, 40, 320], n: 60, g: 2, spread: 1.0, speed: 0.4,
     look: { c: ['#3a2a1e', '#4a3424', '#6a5a48'], fin: '#3a2a1e', hl: [[0.12, 0.07, '#f0d040'], [-0.08, 0.07, '#f0d040']] }, desc: '黄色い2本線のナマズの仲間。幼魚は「ゴンズイ玉」と呼ばれる団子状の群れをつくる。毒棘あり。' }),
   F({ id: 'haokoze', name: 'ハオコゼ', sci: 'Paracentropogon rubripinnis', zone: 'rocky', d: [1, 15], size: 0.08, body: sh('scorp'), hab: 'perch', region: 'rockSpots', n: 8, g: 8,
     look: { c: ['#8a4a3a', '#a85a48', '#c88a7a'], fin: '#c84a3a', blotch: [40, ['rgba(60,20,10,0.5)', 'rgba(240,200,180,0.4)']] }, desc: '小さいが背ビレに毒棘をもつ。藻場の岩の上でじっとしている。' }),
@@ -345,7 +354,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#1a1410', '#2a201a', '#3a2c22'], fin: '#1a1410', noise: 0.3, snout: '#e8e0d0' }, desc: '体の大きさに比べて世界一長い牙をもつ魚。真っ黒な体で光を反射しない。' }),
   F({ id: 'demenigisu', name: 'デメニギス', sci: 'Macropinna microstoma', zone: 'deep', d: [200, 430], size: 0.15, r: 3, body: sh('barreleye'), hab: 'midwater', region: DEEP, n: 3, g: 3, speed: 0.1, flee: 0, glow: 0x50f0a0,
     look: { c: ['#2a2a2a', '#3a3a38', '#4a4a46'], fin: '#5a5a58', front: [0.3, 'rgba(160,220,200,0.6)'], ocel: [[0.38, 0.25, 4, '#3af0a0']] }, desc: '頭が透明なドームになっていて、中の緑色の目が上を向いている不思議な魚。' }),
-  F({ id: 'hadakaiwashi', name: 'ハダカイワシ', sci: 'Myctophidae', zone: 'deep', d: [150, 400], size: 0.08, body: sh('fusilier', { H: 0.22 }), hab: 'midwater', region: [-150, 150, 700, 950], n: 80, g: 3, speed: 0.4, flee: 3, spread: 5,
+  F({ id: 'hadakaiwashi', name: 'ハダカイワシ', sci: 'Myctophidae', zone: 'deep', d: [150, 400], size: 0.08, body: sh('lantern', { H: 0.22 }), hab: 'midwater', region: [-150, 150, 700, 950], n: 80, g: 3, speed: 0.4, flee: 3, spread: 5,
     look: { c: ['#2a3a48', '#6a7a88', '#a8b4bc'], fin: '#4a5a68', spots: [[16, 0.004, 0.006, '#80e0ff', [-0.4, 0.4, -0.4, -0.2]]] }, desc: '体中に発光器をもつ小魚。夜になると数百mも浮上する「日周鉛直移動」を行う。', metal: 0.5, glow: 0x60c0ff }),
   F({ id: 'mitsukurizame', name: 'ミツクリザメ', sci: 'Mitsukurina owstoni', zone: 'deep', d: [250, 430], size: 3.0, r: 3, body: sh('shark', { nose: 0.1, H: 0.13, tail: 'hetero', tailL: 0.3, tailH: 0.22 }), hab: 'midwater', region: DEEP, n: 1, g: 1, speed: 0.6, flee: 0,
     look: { c: ['#c89090', '#d8a8a8', '#e8c8c8'], fin: '#c88a8a', noise: 0.1 }, desc: '「ゴブリンシャーク」。長く突き出た鼻と、獲物に向かって飛び出すあごをもつ。' }),
@@ -353,7 +362,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#3a3430', '#4a443e', '#5a524a'], fin: '#3a3430', bars: [[0.4, 0.015, '#8a4040'], [0.37, 0.015, '#8a4040'], [0.34, 0.015, '#8a4040']] }, desc: '「生きた化石」と呼ばれる原始的なサメ。ウナギのような体とフリル状のえらをもつ。' }),
   F({ id: 'ginzame', name: 'ギンザメ', sci: 'Chimaera phantasma', zone: 'deep', d: [150, 430], size: 0.9, r: 2, body: sh('chimaera', { H: 0.172, peak: 0.7, nose: 0.3, ped: 0.1, tailL: 0.357 }), hab: 'sandForage', region: DEEP, n: 3, g: 3, speed: 0.3, flee: 0,
     look: { c: ['#6c6a68', '#8a8e8c', '#a8a094'], fin: '#7a7c7c', noise: 0.08 }, desc: 'サメやエイに近い軟骨魚。大きな胸ビレをはばたかせて海底近くを泳ぐ。', metal: 0.4 }),
-  F({ id: 'sodara', name: 'ソコダラ', sci: 'Coryphaenoides sp.', zone: 'deep', d: [250, 430], size: 0.5, body: sh('rattail'), hab: 'sandForage', region: DEEP, n: 6, g: 3, speed: 0.25, flee: 0,
+  F({ id: 'sodara', name: 'ソコダラ', sci: 'Coryphaenoides sp.', zone: 'deep', d: [250, 430], size: 0.5, body: sh('grenadier'), hab: 'sandForage', region: DEEP, n: 6, g: 3, speed: 0.25, flee: 0,
     look: { c: ['#6a6058', '#8a8078', '#a8a098'], fin: '#6a6058', scales: 0.2 }, desc: 'ネズミのしっぽのように細く伸びた尾をもつ。深海底で最もよく見られる魚のひとつ。' }),
   F({ id: 'nagazueeso', name: 'ナガヅエエソ', sci: 'Bathypterois guentheri', zone: 'deep', d: [300, 430], size: 0.25, r: 2, body: sh('tripod'), hab: 'perch', region: [-150, 150, 850, 1060], n: 5, g: 5, flee: 0,
     look: { c: ['#3a3a3a', '#4a4a48', '#5a5a58'], fin: '#2a2a2a' }, desc: '長いヒレを三脚のように使って海底に立ち、流れてくる餌を待つ。' }),
