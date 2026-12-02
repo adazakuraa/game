@@ -277,8 +277,8 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'ira', name: 'イラ', sci: 'Choerodon azurio', zone: 'rocky', d: [5, 30], size: 0.4, body: sh('bigwrasse'), hab: 'rockyRoam', n: 4, g: 2,
     look: { c: ['#c86a5a', '#d88070', '#e8b0a0'], fin: '#d08070', bars: [[0.12, 0.06, '#5a2a2a']], hl: [[0.25, 0.04, '#5a8ae0', 0.3, 0.5]] }, desc: '額が張り出した大型のベラ。体の中央に黒い斜めの帯がある。' }),
   // ============================== 岩礁
-  F({ id: 'ishigakidai', name: 'イシガキダイ', sci: 'Oplegnathus punctatus', zone: 'rocky', d: [3, 30], size: 0.5, body: sh('bream', { H: 0.48 }), hab: 'rockyRoam', n: 4, g: 2,
-    look: { c: ['#b8b8b0', '#d0d0c8', '#e8e8e2'], fin: '#3a3a3a', spots: [[90, 0.006, 0.012, '#1a1a1a']] }, desc: '石垣のような黒い斑点。イシダイと同じく硬い歯でウニやサザエを噛み砕く。' }),
+  F({ id: 'ishigakidai', name: 'イシガキダイ', sci: 'Oplegnathus punctatus', zone: 'rocky', d: [3, 30], size: 0.5, body: sh('bream', { H: 0.41, hump: 0.09, peak: 0.51, nose: 0.4, ped: 0.12, tailL: 0.19, tailH: 0.3, belly: -0.03, dorsal: [{ a: 0.2, b: 0.74, h: 0.08, jag: 0.4 }], anal: [{ a: 0.16, b: 0.36, h: 0.095 }], parts: [{ k: 'beak' }] }), hab: 'rockyRoam', n: 4, g: 2,
+    look: { c: ['#97a8a3', '#a0aba9', '#92999d'], fin: '#3a3a3a', spots: [[90, 0.006, 0.012, '#1a1a1a']] }, desc: '石垣のような黒い斑点。イシダイと同じく硬い歯でウニやサザエを噛み砕く。' }),
   F({ id: 'mejina', name: 'メジナ', sci: 'Girella punctata', zone: 'rocky', d: [1, 20], size: 0.35, body: sh('bream'), hab: 'rockyRoam', n: 20, g: 3, spread: 3,
     look: { c: ['#2a3a3a', '#3a4848', '#5a6868'], fin: '#2a3434', scales: 0.25, iris: '#3a8ab0' }, desc: '黒っぽい体に青い目。磯釣りで人気の「グレ」。群れで岩礁を泳ぐ。' }),
   F({ id: 'kagokakidai', name: 'カゴカキダイ', sci: 'Microcanthus strigatus', zone: 'rocky', d: [1, 20], size: 0.15, body: sh('butterfly', { H: 0.6 }), hab: 'rockyRoam', n: 16, g: 3,
