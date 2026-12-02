@@ -25,7 +25,7 @@
 | `src/life/eels.ts` | ウツボ・ウナギ・ウミヘビ・リボン型の専用の体 `buildEel`（15 種）。種の指定は `EEL_SPEC`（id → `EelSpec`）を `species.ts` の `applyEelBodies()` が `FishShape.eel` に付ける。口・歯の塗りは `paintEelExtras` |
 | `src/life/bodykit.ts` | 固有の体（M-1〜M-8）が共通で使う部品の入口（`mammals.ts` の管・肢などの再輸出のみ）。撮影は `scripts/shot-species.cjs`、計測は `scripts/probe-shapes.cjs`（共通部 `lib-shapes.cjs`）、テストフック `showcaseView`・`hudVisible` |
 | `src/life/fishParts.ts` | (123) 種の目印の部品（吻の剣 `bill`・角 `horn`・舵びれ `clavus`・唇 `lips`・くちばし `beak`・小離鰭 `finlets`）。`FishShape.parts` で数値指定し、`buildFish` v2 が同じジオメトリに足す。`beak` の色は `paint.ts` が画像の右上隅に塗る |
-| `src/life/photoFish.ts` / `photoProfiles.ts` | 写真テクスチャを使う 7 種（(123) で作り直し中）（`scripts/photo_fish.py` で生成） |
+| `src/life/photoFish.ts` / `photoProfiles.ts` | 写真テクスチャの仕組み（(123) P-4 までで全 30 種を手続きの体に作り直し済み。使う種は 0。P-6 で消す）（`scripts/photo_fish.py` で生成） |
 | `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など |
 | `src/world/terrain.ts` / `flora.ts` / `scatter.ts` / `colliders.ts` / `surface.ts` | 地形チャンク、サンゴ・海藻、インスタンス配置、当たり判定、足元の高さ |
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
