@@ -35,11 +35,11 @@ const VIEWS = { side: [0, 0], top: [0, 90], front: [90, 0] };
         const hf = 2 * Math.atan(Math.tan(vf / 2) * aspect);
         // 横・上：体長が幅の 80%。前：鼻先から、体の幅（体長の約 0.3）が画面の高さの 60% になる距離（個体の中心が基準なので体長の半分を足す）
         const dist = v === 'front' ? size * 0.5 + (size * 0.3) / 0.8 / (2 * Math.tan(vf / 2)) : (size / 0.8) / (2 * Math.tan(v === 'top' ? Math.min(hf, vf) / 2 : hf / 2));
-        h.showcaseView(id, az, el, Math.max(0.8, dist), fresh);
+        h.showcaseView(id, az, el, Math.max(0.25, dist), fresh);
         if (fresh && g.showAnchor) g.showAnchor.y = -Math.max(7, (size / 0.8) / (2 * Math.tan(Math.min(hf, vf) / 2)) + 3); // 上から撮るとき、カメラが水面より下に収まる深さに固定（種の大きさに応じて）
-        h.showcaseView(id, az, el, Math.max(0.8, dist), false);
+        h.showcaseView(id, az, el, Math.max(0.25, dist), false);
         window.__step(2, 0.01);
-        h.showcaseView(id, az, el, Math.max(0.8, dist), false);
+        h.showcaseView(id, az, el, Math.max(0.25, dist), false);
         g.renderer.render(g.scene, g.camera);
       }, [id, az, el, size, v, i === 0]);
       await b.page.screenshot({ path: path.join(OUT, `${TAG}-${id}-${v}.png`) });
