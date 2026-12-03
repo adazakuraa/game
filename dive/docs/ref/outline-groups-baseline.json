@@ -2439,34 +2439,34 @@
    "from": "groups",
    "side": {
     "L": 0.996,
-    "iouBody": 0.836,
-    "iouFull": 0.755,
-    "iouBodyTrue": 0.836,
-    "iouFullTrue": 0.755,
-    "dy": 0,
-    "hRatio": 0.224,
+    "iouBody": 0.833,
+    "iouFull": 0.747,
+    "iouBodyTrue": 0.834,
+    "iouFullTrue": 0.748,
+    "dy": -0.035,
+    "hRatio": 0.217,
     "hRatioRef": 0.25,
-    "hErr": -0.104,
-    "iouHead": 0.803,
-    "fin_tail": 0.002,
+    "hErr": -0.132,
+    "iouHead": 0.788,
+    "fin_tail": 0,
     "finArea_tail": [
-     3,
-     1307
+     0,
+     1288
     ],
     "fin_dorsal": 0,
     "finArea_dorsal": [
      0,
-     1048
+     1317
     ],
     "fin_pect": 0,
     "finArea_pect": [
      0,
-     371
+     139
     ],
     "eye": {
-     "x": 0.874,
+     "x": 0.915,
      "d": 0.017,
-     "dx": -0.016,
+     "dx": 0.025,
      "dRatio": 0.57
     },
     "mouth": {
@@ -2477,7 +2477,7 @@
    "width": {
     "w": 0.335,
     "W": 0.18,
-    "ratio": 1.863
+    "ratio": 1.862
    }
   },
   "aozame": {
@@ -2540,11 +2540,11 @@
     "iouBody": 0.716,
     "iouFull": 0.703,
     "iouBodyTrue": 0.717,
-    "iouFullTrue": 0.702,
+    "iouFullTrue": 0.703,
     "dy": -0.025,
-    "hRatio": 0.224,
+    "hRatio": 0.227,
     "hRatioRef": 0.253,
-    "hErr": -0.115,
+    "hErr": -0.103,
     "iouHead": 0.481,
     "fin_tail": 0.003,
     "finArea_tail": [
@@ -2573,9 +2573,9 @@
     }
    },
    "width": {
-    "w": 0.288,
+    "w": 0.299,
     "W": 0.2,
-    "ratio": 1.442
+    "ratio": 1.494
    }
   },
   "shironagasu": {
@@ -2586,29 +2586,29 @@
    "from": "groups",
    "side": {
     "L": 0.996,
-    "iouBody": 0.692,
-    "iouFull": 0.701,
-    "iouBodyTrue": 0.687,
-    "iouFullTrue": 0.696,
-    "dy": 0.02,
-    "hRatio": 0.182,
+    "iouBody": 0.902,
+    "iouFull": 0.883,
+    "iouBodyTrue": 0.906,
+    "iouFullTrue": 0.885,
+    "dy": 0,
+    "hRatio": 0.125,
     "hRatioRef": 0.12,
-    "hErr": 0.517,
-    "iouHead": 0.496,
-    "fin_tail": 0.051,
+    "hErr": 0.042,
+    "iouHead": 0.862,
+    "fin_tail": 0.052,
     "finArea_tail": [
      9,
-     177
+     173
     ],
     "fin_dorsal": 0,
     "finArea_dorsal": [
      0,
-     274
+     276
     ],
-    "fin_pect": 0,
+    "fin_pect": 0.265,
     "finArea_pect": [
-     0,
-     44
+     13,
+     49
     ],
     "eye": {
      "x": 0.885,

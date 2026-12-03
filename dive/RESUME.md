@@ -1,3 +1,8 @@
+## (109) MF-R：参照の輪郭と判定プローブ（`claude/mf-r`、2026-12-03、**実装済み。見た目の変化なし**）
+- **何か**：設計 `docs/DESIGN-FISH-GROUPS.md` の手順 MF-R。魚のグループ（MF-1〜MF-13）と再チェック（RC-1〜RC-4）の物差しを作った。`src/` は触っていない（`play.html` の作り直しは無し。ビルドは main と同じ）。
+- **作ったもの**：①`docs/ref/outline-groups.json`（42 種：真横の輪郭 41 点・目・口角・頭の終わり・尾の付け根。うち 4 種は真上だけ、ほか 6 種は真上も）②`docs/ref/CREDITS-outline.md`（出典：Wikimedia Commons のページ・PD／CC0）③`scripts/probe-fish-groups.cjs --refs [--out=…] [--group=…] [id…]`（§7.3 の 8 項目：①胴 IoU ②外形 IoU ③頭 ④ひれ 3 領域 ⑤体高比 ⑥口 ⑦目 ⑧上からの幅／真上 IoU）④基準値 `docs/ref/outline-groups-baseline.json`（現在の main の値）⑤`docs/ref/outline-groups-missing.md`（作れなかった 86 種と理由）。(123) の 24 種は `photo-outline-123.json` のまま。
+- **注意**：参照は 42 種だけ（設計の約 60＋49 には届かない）。足りない種は、使う手順で写真を足すこと。要確認事項 NM〜NO。
+- **次の一手**：MF-E → MF-F → MF-1〜。参照が要る種は `outline-groups-missing.md` を見て足す。
 ## 新機能 M-5 (109) イカ・タコの型ごとの体（`claude/m-5`、2026-12-03、**実装済み**）
 - **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-5。旧 `buildSquid`（筒＋ひれ＋腕）・`buildOctopus`（頭＋8 本の腕）で作っていたイカ 7 種・タコ 5 種・メンダコ型 2 種の計 14 種を、新規 `life/cephalopods.ts` の型ごとの体に作り直した。種の指定は `CEPH_SPEC`（id → 型と数値）。`creatures.ts` の `buildGeometry`（kind `squid`／`octopus`／`dumbo`）が `buildCephalopod(id, kind, detail)` を呼び、`buildMesh` が `paintCephMarks`（目の小片）を塗る。`models.ts` の旧ビルダーは削除。判断は要確認事項 NG〜NL。**地形（`heightAt`）・セーブ形式・当たり判定（`kind`・`size`）は変えていない**。
 - **作ったもの**：イカ `buildSquid`＝頭〜外套膜を 1 本の管（`bodykit.tube`）・ひれは外套膜の縁に沿う 1 枚の板（`finGrid`。`fin.v0〜v1`・`fin.span` で全周／楕円／三角／丸／菱形）・腕 8 本・触腕 2 本（先の掌）・漏斗・目。タコ `buildOctopus`＝起き上がった体（外套膜のしわ）・地面を這う 8 本の腕・付け根の膜（極座標の 1 枚の板、縁は腕ごとにえぐれる）・目。メンダコ型（`spec.dumbo`）＝膜が丸いドームを作る（`aPulse`）・耳状のひれ（`aFlap`）。体長 1 の約束：イカは腕・触腕の先 z −0.5〜外套膜の先 +0.5、タコは腕の先が半径 0.47〜0.5 の円。UV：イカは横、タコは上からの投影。`species.ts` のダイオウイカの画像の白い目の丸は消した（要確認事項 NI）。種の `squid: {armLen, tentLen, finSize}` は使われなくなった（型だけ残した）。
