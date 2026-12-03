@@ -125,7 +125,7 @@ export const MORE_FISH: SpeciesDef[] = [
   F({ id: 'tsumaguro', name: 'ツマグロ', sci: 'Carcharhinus melanopterus', zone: 'lagoon', d: [0.5, 20], size: 1.4, r: 2, body: sh('shark', { H: 0.178, peak: 0.615, nose: 0.65, ped: 0.15, tailL: 0.21, tailH: 0.27 }), hab: 'reefRoam', region: [-180, 180, 0, 200], n: 2, g: 2, speed: 0.8, flee: 4, photoRange: 18,
     look: { c: ['#8a8070', '#a09888', '#ecece8'], mid: 0.55, fin: '#8a8070' }, desc: 'ヒレの先が黒いサンゴ礁のサメ。浅いラグーンを群れで回遊する。おとなしい。' }),
   F({ id: 'torafuzame', name: 'トラフザメ', sci: 'Stegostoma tigrinum', zone: 'lagoon', d: [2, 60], size: 2.0, r: 3, body: sh('nurse', { tailL: 0.5, tailH: 0.14 }), hab: 'perch', region: 'sandSpots', n: 1, flee: 0, photoRange: 18,
-    look: { c: ['#c8b890', '#d8ccaa', '#ece4cc'], fin: '#c8b890', spots: [[160, 0.005, 0.01, '#3a2a1a']] }, desc: '「ゼブラシャーク」。成魚は茶色の斑点、とても長い尾をもつ。砂地で休む。' }),
+    look: { c: ['#b89460', '#cdb078', '#ece0c4'], fin: '#b89460', spots: [[230, 0.005, 0.011, '#3a2a1a']] }, desc: '「ゼブラシャーク」。成魚は茶色の斑点、とても長い尾をもつ。砂地で休む。' }),
   // ============================== 沖・ドロップオフ
   F({ id: 'giganmeaji', name: 'ギンガメアジ', sci: 'Caranx sexfasciatus', zone: 'dropoff', d: [3, 100], size: 0.7, r: 2, body: sh('jack'), hab: 'midwater', region: DROP, n: 60, g: 1, speed: 0.7, spread: 7,
     look: { c: ['#4a5a6a', '#a8b4bc', '#e8ecee'], mid: 0.4, fin: '#5a6a7a', tail: '#3a4a5a' }, desc: '大きな目をもつアジ。数百匹が渦を巻く「トルネード」はダイバーの憧れ。', metal: 0.6 }),
@@ -135,10 +135,10 @@ export const MORE_FISH: SpeciesDef[] = [
     look: { c: ['#4e503d', '#66748d', '#ded2bf'], mid: 0.45, fin: '#c0b860', hl: [[0.05, 0.05, '#e0c840']] }, desc: '体側に黄色い線が走る出世魚。群れで小魚を追う。', metal: 0.5 }),
   F({ id: 'sawara', name: 'サワラ', sci: 'Scomberomorus niphonius', zone: 'offshore', d: [5, 60], size: 0.9, body: sh('tuna', { H: 0.17, W: 0.12, tailL: 0.1, tailH: 0.26, anal: [{ a: 0.3, b: 0.38, h: 0.04 }], parts: [{ k: 'finlets', n: 7 }] }), hab: 'midwater', region: OFF, n: 6, g: 1, speed: 2.4,
     look: { c: ['#14181e', '#607286', '#ded8cc'], mid: 0.45, fin: '#3a4a5a', spots: [[50, 0.004, 0.007, '#2a3a4a', [-0.4, 0.4, 0.0, 0.3]]] }, desc: '細長い体に鋭い歯をもつサバの仲間。春に沿岸へやってくる。', metal: 0.5 }),
-  F({ id: 'nitari', name: 'ニタリ', sci: 'Alopias pelagicus', zone: 'dropoff', d: [10, 150], size: 3.0, r: 3, body: sh('shark', { tailL: 0.7, tailH: 0.6 }), hab: 'midwater', region: DROP, n: 1, g: 1, speed: 0.9, flee: 0, photoRange: 30,
-    look: { c: ['#3a4a6a', '#6a7a9a', '#e8ecf0'], mid: 0.55, fin: '#3a4a6a' }, desc: '体と同じくらい長い尾ビレをもつオナガザメ。尾をむちのように振って小魚を気絶させる。' }),
-  F({ id: 'ubazame', name: 'ウバザメ', sci: 'Cetorhinus maximus', zone: 'offshore', d: [2, 40], size: 8, r: 3, body: sh('shark', { H: 0.16, W: 0.17, nose: 0.4 }), hab: 'midwater', region: OFF, n: 1, g: 1, speed: 0.7, flee: 0, photoRange: 45,
-    look: { c: ['#3a3e44', '#50565c', '#9aa0a4'], mid: 0.6, fin: '#3a3e44' }, desc: 'ジンベエザメに次ぐ巨大なサメ。大きな口を開けてプランクトンをこしとる。' }),
+  F({ id: 'nitari', name: 'ニタリ', sci: 'Alopias pelagicus', zone: 'dropoff', d: [10, 150], size: 3.0, r: 3, body: sh('shark', { H: 0.13, nose: 0.75, tailL: 0.7, tailH: 0.6, eyes: 0.09, pect: { t: 0.64, len: 0.25, wid: 0.08, down: 0.35, out: 0.7 } }), hab: 'midwater', region: DROP, n: 1, g: 1, speed: 0.9, flee: 0, photoRange: 30,
+    look: { c: ['#3e506e', '#6c7e98', '#eef0f2'], mid: 0.55, fin: '#3e506e' }, desc: '体と同じくらい長い尾ビレをもつオナガザメ。尾をむちのように振って小魚を気絶させる。' }),
+  F({ id: 'ubazame', name: 'ウバザメ', sci: 'Cetorhinus maximus', zone: 'offshore', d: [2, 40], size: 8, r: 3, body: sh('shark', { H: 0.15, W: 0.16, nose: 0.2, tailH: 0.34 }), hab: 'midwater', region: OFF, n: 1, g: 1, speed: 0.7, flee: 0, photoRange: 45,
+    look: { c: ['#4a4642', '#625c56', '#a29c94'], mid: 0.6, fin: '#4a4642' }, desc: 'ジンベエザメに次ぐ巨大なサメ。大きな口を開けてプランクトンをこしとる。' }),
   // ============================== 深海
   F({ id: 'kinmedai', name: 'キンメダイ', sci: 'Beryx splendens', zone: 'deep', d: [150, 430], size: 0.4, body: sh('soldier', { H: 0.4 }), hab: 'midwater', region: DEEP, n: 12, g: 2, speed: 0.4, flee: 0,
     look: { c: ['#c82a1a', '#e04a30', '#f07a5a'], fin: '#e04a30', iris: '#f0e060' }, desc: '大きな金色の目をもつ真っ赤な深海魚。目の奥の反射層が光を跳ね返して金色に光る。' }),
@@ -152,6 +152,6 @@ export const MORE_FISH: SpeciesDef[] = [
     look: { c: ['#e06a30', '#f0884a', '#f4b080'], fin: '#e06a30' }, desc: 'ヒウチダイの仲間。150年以上生きる長寿の深海魚として知られる。' }),
   F({ id: 'anko', name: 'アンコウ', sci: 'Lophiomus setigerus', zone: 'deep', d: [100, 430], size: 0.6, r: 2, body: sh('stone', { H: 0.28, W: 0.5, nose: 0.95, lure: true }), hab: 'perch', region: DEEP, n: 3, flee: 0,
     look: { c: ['#4a3a2a', '#5a4834', '#8a7a64'], fin: '#4a3a2a', blotch: [60, ['rgba(30,20,10,0.6)', 'rgba(160,140,110,0.4)']] }, desc: '大きな口と頭の「釣り竿」をもつ。海底でじっと獲物を待ち、一瞬で丸のみにする。' }),
-  F({ id: 'yoroizame', name: 'ヨロイザメ', sci: 'Dalatias licha', zone: 'deep', d: [200, 430], size: 1.3, r: 2, body: sh('shark', { dorsal: [{ a: 0.42, b: 0.52, h: 0.06, sweep: 0.3 }, { a: 0.18, b: 0.26, h: 0.06 }] }), hab: 'midwater', region: DEEP, n: 2, g: 2, speed: 0.4, flee: 0,
-    look: { c: ['#2a2420', '#3a3430', '#4a443e'], fin: '#2a2420' }, desc: '暗い褐色の深海ザメ。鋭い歯で自分より大きな獲物の肉を食いちぎる。' }),
+  F({ id: 'yoroizame', name: 'ヨロイザメ', sci: 'Dalatias licha', zone: 'deep', d: [200, 430], size: 1.3, r: 2, body: sh('shark', { H: 0.16, nose: 0.8, dorsal: [{ a: 0.42, b: 0.52, h: 0.06, sweep: 0.3 }, { a: 0.18, b: 0.26, h: 0.06 }] }), hab: 'midwater', region: DEEP, n: 2, g: 2, speed: 0.4, flee: 0,
+    look: { c: ['#4a423c', '#5a524a', '#6e665e'], mid: 0.55, fin: '#4a423c' }, desc: '暗い褐色の深海ザメ。鋭い歯で自分より大きな獲物の肉を食いちぎる。' }),
 ];
