@@ -1,6 +1,6 @@
 import { SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../life/species';
 import { BAIT, type BaitId } from './bait';
-import { weatherMorning } from './weather';
+import { weatherMorning, weatherOf, type WeatherId } from './weather';
 import { faceSvg } from '../ui/talk';
 import { fuguBreakdown, runFuguBook, runFuguExam } from './kitchenGames';
 import { CAT_NAME, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguMult, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
@@ -30,6 +30,8 @@ export type LandSave = {
   uniDay?: number;
   /** the landlady: how far her talk about the island has got, and what just happened (back from a dive / a new morning) */
   okami?: { lore: number; ev?: 'back' | 'morning' };
+  /** (146)：女将さんの天気の話をもう聞いた天気。天気の話は天気ごとに初回だけ（無いセーブは全天気未聞き扱い） */
+  weatherTold?: WeatherId[];
   /** bait in stock, in uses (Phase 4) */
   bait?: Partial<Record<BaitId, number>>;
   /** the notice board has been mentioned by the landlady */
@@ -121,6 +123,8 @@ export class Kitchen {
 
   /** what the landlady said on this visit (kept while the diner stays open) */
   private line = '';
+  /** (146)：直近の朝の「天気の話（初回でなければ通常の挨拶）」の部分だけ。掲示板の紹介の朝に、夜明けの吹き出しで使う */
+  private morningHead = '';
   /** Phase 6: set right after an urchin harvest — using the time button then
       leaves the diner and returns to the menu, as the tracker asks. */
   leaveOnTimeChange = false;
@@ -132,15 +136,25 @@ export class Kitchen {
     const p = this.host.progress();
     if (ev === 'morning') {
       // Phase 4: the morning word is the day's weather (the island talk waits for the next visit);
-      // on the morning the notice board is introduced, the two are told together
-      const w = { morning: weatherMorning(s.day ?? 1) };
-      if (!s.boardOn && (s.day ?? 1) >= BOARD_DAY) {
+      // on the morning the notice board is introduced, the two are told together.
+      // (146)：天気の話（天気へのコメント＋その天気で出やすい生き物のヒント）は、天気ごとに
+      // そのセーブで初めてその天気になった朝だけ。2 回目以降の同じ天気の朝は、通常の朝の挨拶
+      // （LINES.morning）に差し替える。天気の決まり方と出現には触れない。
+      const day = s.day ?? 1;
+      const w = weatherOf(day);
+      const told = (s.weatherTold ??= []);
+      const first = !told.includes(w);
+      if (first) told.push(w);
+      const wLine = first ? weatherMorning(day) : pick(LINES.morning);
+      this.morningHead = wLine;
+      if (!s.boardOn && day >= BOARD_DAY) {
         s.boardOn = true;
-        this.line = w.morning + LINES.board[0].replace(/^おはよう。/, ' ');
+        this.line = first ? wLine + LINES.board[0].replace(/^おはよう。/, ' ') : LINES.board[0];
         this.host.write();
         return;
       }
-      this.line = w.morning;
+      this.line = wLine;
+      if (first) this.host.write();
       return;
     }
     const L = LORE[o.lore];
@@ -294,10 +308,11 @@ export class Kitchen {
     const sortDone = s.uniDay === s.day;
     const work: string[] = [];
     const nightNow = nightOf(s.clock ?? 0) >= 0.5;
-    work.push(`<div class="k-item"><div><div class="what">今日の仕込み：ウニ漁${nightNow ? ` <span class="k-ok">夜は報酬 ×${MISSION.urchin.nightMult}</span>` : ''}</div><div class="who">ウニ丼用のウニを獲りに、店の前の岩場へすぐ潜る（1日1回）。銛でウニを突いてはがす${nightNow ? '。夜は報酬が増えるかわり、ウニが見つけにくい' : '。夜に行くと報酬が ×' + MISSION.urchin.nightMult}</div></div><div class="acts"><button type="button" class="btn ${sortDone ? 'sec' : 'pri'}" id="k-sort" ${sortDone ? 'disabled' : ''}>${sortDone ? '今日は済んだ' : '海へ'}</button></div></div>`);
+    work.push(`<div class="k-item"><div><div class="what">今日の仕込み：ウニ漁${nightNow ? ` <span class="k-ok">夜は報酬 ×${MISSION.urchin.nightMult}</span>` : ''}</div><div class="who">女将さんにウニ漁を頼まれている。店の前の岩場へすぐ潜る（1日1回）${nightNow ? '。夜は報酬が増えるかわり、ウニが見つけにくい' : '。夜に行くと報酬が ×' + MISSION.urchin.nightMult}</div></div><div class="acts"><button type="button" class="btn ${sortDone ? 'sec' : 'pri'}" id="k-sort" ${sortDone ? 'disabled' : ''}>${sortDone ? '今日は済んだ' : '海へ'}</button></div></div>`);
     const grade = s.fuguGrade;
-    if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span>${grade ? ` <span class="k-ok">腕前：${FUGU_GRADE_NAME[grade]}</span>` : ''}</div><div class="who">トラフグ・ヒガンフグ・クサフグなどをさばいて出せる（ほかの毒魚はだめ）。<b>腕前が高いほどふぐの売値とふぐ料理の注文報酬が上がる</b>（並 ×${FUGU_EXAM.gradeMult.ok}・上 ×${FUGU_EXAM.gradeMult.good}・特上 ×${FUGU_EXAM.gradeMult.top}）${grade === 'top' ? '。腕前は最高の特上' : '。もう一度受けて腕前を上げられる（受験料 ' + yen(FUGU_EXAM.fee) + '・免許はなくならない）'}</div></div><div class="acts">${grade === 'top' ? '' : '<button type="button" class="btn sec" id="k-exam">腕前を上げる</button>'}<button type="button" class="btn sec" id="k-book">教本</button></div></div>`);
-    else if (lv2 >= FUGU_EXAM.level) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師試験</div><div class="who">学科3問と実技（${FUGU_EXAM.practicalSec}秒でフグの8部位を仕分け）の合計点が${FUGU_EXAM.passScore}点以上（100点満点）で合格。合格すると腕前（特上・上・並）が付き、腕前が高いほどふぐが高く売れる。受験料 ${yen(FUGU_EXAM.fee)}。教本は無料で読める</div></div><div class="acts"><button type="button" class="btn sec" id="k-book">教本を読む</button><button type="button" class="btn pri" id="k-exam">受験する</button></div></div>`);
+    // (134)：試験・免許の説明文は置かない。要点は「ふぐを扱えるようになる」だけ。再受験料だけは金額の情報として残す
+    if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span>${grade ? ` <span class="k-ok">腕前：${FUGU_GRADE_NAME[grade]}</span>` : ''}</div>${grade === 'top' ? '' : `<div class="who">再受験料 ${yen(FUGU_EXAM.fee)}</div>`}</div><div class="acts">${grade === 'top' ? '' : '<button type="button" class="btn sec" id="k-exam">腕前を上げる</button>'}<button type="button" class="btn sec" id="k-book">教本</button></div></div>`);
+    else if (lv2 >= FUGU_EXAM.level) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師試験</div><div class="who">合格すると、ふぐを扱えるようになる。受験料 ${yen(FUGU_EXAM.fee)}</div></div><div class="acts"><button type="button" class="btn sec" id="k-book">教本を読む</button><button type="button" class="btn pri" id="k-exam">受験する</button></div></div>`);
 
     $('k-work').innerHTML = work.join('');
     document.getElementById('k-sort')?.addEventListener('click', () => this.playSort());
@@ -536,7 +551,8 @@ export class Kitchen {
     this.say('morning');
     this.leaveOnTimeChange = false;
     // 掲示板の紹介の朝は、その話を台本 board（F5）が言うので、ひとことは天気だけ
-    const head = boardNew ? weatherMorning(s.day) : this.line;
+    // (146)：天気の話が初回でない朝は、say('morning') が差し替えた通常の挨拶のほうを使う
+    const head = boardNew ? this.morningHead : this.line;
     return { day: s.day, line: head + (left.length ? `　クーラーに残っていた魚は、市場に卸しておいたよ（+${yen(v)}）。` : ''), left: left.length, v, boardNew };
   }
 }

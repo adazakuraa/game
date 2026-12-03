@@ -97,8 +97,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     step(3);
     out.luredCur = gr0.cur;
     a1.lured = false;
-    // --- F: the toast fires once per dive
-    g.approachToldOnDive = false;
+    // --- F: (141) no explanation toast on approach any more (was: one line per dive under (107))
     const toasts = [];
     const orig = g.toast.bind(g); g.toast = (t, k, d) => { toasts.push(t); };
     g.creatures.events.push({ type: 'approach', def: rt.def, p: pos.clone() }, { type: 'approach', def: rt.def, p: pos.clone() });
@@ -123,7 +122,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('20 m より遠くへ離れると追わない', R.startedC === 1 && R.afterFar === 2, `start=${R.startedC} far=${R.afterFar}`);
   check('チュートリアル（noCurious）では近寄らない', R.noCuriousCur === 0, `cur=${R.noCuriousCur}`);
   check('餌に寄せられている間は始めない', R.luredCur === 0, `cur=${R.luredCur}`);
-  check('初回の一言はダイブ中 1 回だけ', R.toasts.length === 1 && /おとなしい/.test(R.toasts[0]), JSON.stringify(R.toasts));
+  check('(141) 接近しても説明のトーストは出ない', R.toasts.length === 0, JSON.stringify(R.toasts));
   check('CURIOUS は変わっていない（イルカ 30 秒）', R.curious.follow === 30 && R.curious.startR === 25 && R.curious.leaveR === 45 && R.curious.cooldown === 120 && R.curious.side === 5 && R.curious.away === 60, JSON.stringify(R.curious));
   check('ページエラーなし', errors.length === 0, errors.join(' | '));
   await browser.close(); server.close();

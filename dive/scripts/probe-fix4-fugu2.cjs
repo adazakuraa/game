@@ -1,5 +1,6 @@
 /**
  * F4 追修正 probe: (100)(101)(102) ふぐ試験の合計点方式・教本の文言・腕前の売値倍率
+ * （B4・B5 は (134) で説明文を削った後の文言に更新済み。倍率の仕組みの確認は B1〜B3 のまま）
  * Usage: node scripts/probe-fix4-fugu2.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
 const path = require('path');
@@ -91,12 +92,13 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await p.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.game.kitchen.sell(0));
   check('B3 特上で売ると 4500（ふぐ1kg）', (await sv(p)).money - m1 === 4500);
   await p.close();
-  // 店の欄・教本の文言
+  // 店の欄・教本の文言（(134)：説明文は置かない。倍率の仕組み自体は B1〜B3 のまま）
   p = await boot({ ...base, owned: ['spear', 'torch', 'fugulicense'], fuguGrade: 'good' });
   const row = await p.evaluate(() => document.getElementById('k-work').textContent);
-  check('B4 免許の欄に「腕前が高いほど売値・注文報酬が上がる」と倍率', /腕前が高いほどふぐの売値とふぐ料理の注文報酬が上がる/.test(row) && /特上 ×1.5/.test(row), row.slice(0, 160));
+  check('B4 免許の欄は「取得済み・腕前・再受験料」だけ（等級の効果の説明文はない・(134)）', /取得済み/.test(row) && /腕前：上/.test(row) && /再受験料/.test(row) && !/腕前が高いほど/.test(row) && !/特上 ×/.test(row), row.slice(0, 160));
   await click(p, '#k-book');
-  check('B5 教本にも売値の説明がある', /腕前（特上・上・並）が高いほど/.test(await mgText(p)));
+  const bookTxt = await mgText(p);
+  check('B5 教本は部位の図と毒の有無だけ（売値・学科の説明文はない・(134)）', /毒なし：/.test(bookTxt) && /毒あり：/.test(bookTxt) && !/腕前/.test(bookTxt) && !/加熱しても/.test(bookTxt), bookTxt.slice(0, 160));
   await p.close();
   // ============ C. UI：学科0＋実技8/8（速い）→ 合格ライン・学科満点＋実技7/8 → 内訳
   const answer2 = async (pg, right) => { const q = await pg.evaluate(() => document.querySelector('#mg-box .mg-q').textContent); await click(pg, `[data-i="${right ? ANS[q] : (ANS[q] + 1) % 3}"]`); if (!right) await click(pg, '#ex-next'); };

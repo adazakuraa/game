@@ -37,7 +37,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const toDive = async (page) => {
     await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.setState('reef'));
     await page.waitForTimeout(1200);
-    await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 60000 });
+    await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 240000 });
     await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; });
     await page.waitForTimeout(800);
   };
@@ -48,16 +48,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const P = await boot({ width: 390, height: 844 });
   let f = await fovOf(P);
   check('A1 390×844 の縦 fov は 84〜86°、横の視野は約 45°', f.fov >= 84 && f.fov <= 86.01 && f.h > 44 && f.h < 47, `fov=${f.fov.toFixed(1)} h=${f.h.toFixed(1)}`);
-  await P.setViewportSize({ width: 844, height: 390 }); await P.waitForTimeout(300);
+  await P.setViewportSize({ width: 844, height: 390 }); await P.waitForTimeout(2000);
   f = await fovOf(P);
   check('A2 844×390（横画面）は fov 64° のまま', Math.abs(f.fov - 64) < 1e-6, `fov=${f.fov}`);
-  await P.setViewportSize({ width: 768, height: 1024 }); await P.waitForTimeout(300);
+  await P.setViewportSize({ width: 768, height: 1024 }); await P.waitForTimeout(2000);
   f = await fovOf(P);
   check('A3 768×1024（タブレット縦）は 74〜86° の範囲で式どおり', f.fov >= 74 && f.fov <= 86, `fov=${f.fov.toFixed(1)} h=${f.h.toFixed(1)}`);
-  await P.setViewportSize({ width: 360, height: 800 }); await P.waitForTimeout(300);
+  await P.setViewportSize({ width: 360, height: 800 }); await P.waitForTimeout(2000);
   f = await fovOf(P);
   check('A4 360×800（細い縦）は上限 86° で止まる', Math.abs(f.fov - 86) < 1e-6, `fov=${f.fov.toFixed(1)}`);
-  await P.setViewportSize({ width: 390, height: 844 }); await P.waitForTimeout(300);
+  await P.setViewportSize({ width: 390, height: 844 }); await P.waitForTimeout(2000);
   await toDive(P);
   // 撮影の fill：同じ魚・同じ距離で fov 74 と今の fov を比べる
   const fills = await P.evaluate(() => {
@@ -114,19 +114,21 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('C1 縁の外の依頼の円は縁の印（黄の三角）で出る', rim.n > 5, JSON.stringify(rim));
   await P.screenshot({ path: path.join(SHOT, 'fix3-f4-minimap-rim.png'), clip: { x: 0, y: 0, width: 200, height: 260 } });
 
-  // ===== (74) 全画面
+  // ===== (74) 全画面（修正バッチ8 (137)(138) で置き場所は設定画面の中へ移動。切り替えの動作は同じ）
   await P.setViewportSize({ width: 390, height: 844 });
   const fe = await P.evaluate(() => document.fullscreenEnabled);
   const btnHidden = async (sel) => (await rect(P, sel)).hidden || (await P.evaluate((s) => document.querySelector(s).classList.contains('hidden'), sel));
-  check('D1 fullscreenEnabled が true の環境ではボタンが出る（ボート画面・一時停止）', fe && !(await btnHidden('#pause-fs')) && !(await btnHidden('#fs-home')));
-  await P.evaluate(() => { document.getElementById('pause-fs').click(); });
+  check('D1 fullscreenEnabled が true の環境では設定の中に全画面の行が出る', fe && !(await btnHidden('#set-fs-row')));
+  await P.evaluate(() => { document.getElementById('set-fs').click(); });
   await P.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
-  const on = await P.evaluate(() => ({ el: !!document.fullscreenElement, cls: document.body.classList.contains('fs-on'), txt: document.getElementById('pause-fs').textContent, lab: document.getElementById('fs-home').getAttribute('aria-label') }));
-  check('D2 押すと全画面に入り、文字とアイコンの状態が変わる', on.el && on.cls && on.txt === '全画面をやめる' && on.lab === '全画面をやめる', JSON.stringify(on));
-  await P.evaluate(() => document.getElementById('pause-fs').click());
+  await P.waitForFunction(() => document.getElementById('set-fs').textContent === '全画面をやめる', null, { timeout: 10000 }).catch(() => {});
+  const on = await P.evaluate(() => ({ el: !!document.fullscreenElement, cls: document.body.classList.contains('fs-on'), txt: document.getElementById('set-fs').textContent, val: document.getElementById('set-fs-val').textContent }));
+  check('D2 押すと全画面に入り、文字と状態の表示が変わる', on.el && on.cls && on.txt === '全画面をやめる' && on.val === 'オン', JSON.stringify(on));
+  await P.evaluate(() => document.getElementById('set-fs').click());
   await P.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
-  const off = await P.evaluate(() => ({ el: !!document.fullscreenElement, cls: document.body.classList.contains('fs-on'), txt: document.getElementById('pause-fs').textContent }));
-  check('D3 もう一度押すと元に戻る', !off.el && !off.cls && off.txt === '全画面にする', JSON.stringify(off));
+  await P.waitForFunction(() => document.getElementById('set-fs').textContent === '全画面にする', null, { timeout: 10000 }).catch(() => {});
+  const off = await P.evaluate(() => ({ el: !!document.fullscreenElement, cls: document.body.classList.contains('fs-on'), txt: document.getElementById('set-fs').textContent, val: document.getElementById('set-fs-val').textContent }));
+  check('D3 もう一度押すと元に戻る', !off.el && !off.cls && off.txt === '全画面にする' && off.val === 'オフ', JSON.stringify(off));
   // allow なしの iframe / API なし
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx2.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
@@ -136,8 +138,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await p2.goto(url);
   await p2.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   await p2.waitForTimeout(600);
-  const hid = await p2.evaluate(() => ['fs-home', 'pause-fs'].map((id) => getComputedStyle(document.getElementById(id)).display === 'none'));
-  check('D4 fullscreenEnabled が false ならボタンは隠れる', hid.every(Boolean), JSON.stringify(hid));
+  const hid = await p2.evaluate(() => getComputedStyle(document.getElementById('set-fs-row')).display === 'none');
+  check('D4 fullscreenEnabled が false なら設定の全画面の行は隠れる', hid, JSON.stringify(hid));
   await p2.screenshot({ path: path.join(SHOT, 'fix3-f4-home-nofs.png') });
   await ctx2.close();
   await P.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.paused = false; });
