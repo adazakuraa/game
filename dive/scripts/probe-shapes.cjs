@@ -38,7 +38,7 @@ const check = (name, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ?
       c.buildMesh(rt);
       const buildMs = performance.now() - t0;
       const f = rt.def.fish;
-      const out = { size: rt.def.size, kind: rt.def.kind, tri0: tri(rt.mesh.geometry), tri1: rt.geo1 ? tri(rt.geo1) : 0, buildMs: +buildMs.toFixed(1), special: !!(f && (f.shark || f.cet || f.pin || f.eel)) || rt.def.kind === 'turtle' || rt.def.kind === 'ray', shots: [] };
+      const out = { size: rt.def.size, kind: rt.def.kind, tri0: tri(rt.mesh.geometry), tri1: rt.geo1 ? tri(rt.geo1) : 0, buildMs: +buildMs.toFixed(1), special: !!(f && (f.shark || f.cet || f.pin || f.eel)) || ['turtle', 'ray', 'lobster', 'isopod', 'squid', 'octopus', 'dumbo'].includes(rt.def.kind), shots: [] };
       const clear = 0.83 / g.env.fog.density;
       for (const k of [1.2, 2, 3.2]) {
         const dist = Math.max(1.6, rt.def.size * k);
