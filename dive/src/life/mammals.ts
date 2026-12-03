@@ -13,7 +13,24 @@ import { bez, finGrid, finalize, resample, setAttr, spow, type FishLayout, type 
 
 export type CetKind = 'dolphin' | 'orca' | 'humpback' | 'minke' | 'blue' | 'sperm' | 'dugong';
 /** beak：イルカのくちばしの長さ 0..1（既定 0.6）、melon：メロン（額）の膨らみの倍率（既定 1） */
-export type CetSpec = { kind: CetKind; beak?: number; melon?: number };
+export type CetSpec = {
+  kind: CetKind; beak?: number; melon?: number;
+  /** R-1：種ごとの上書き。slim＝体の高さ・幅の倍率（尾びれ・ひれは変えない）。ほかは種の既定（cetPreset）の値を部分的に置き換える */
+  slim?: number;
+  /** 体の後ろ半分の細り：1＝既定、小さいほど尾に向かって強く細る（最大胴回りの前〜尾柄にかけて滑らかにかける） */
+  tail?: number;
+  ov?: CetOv;
+};
+export type CetOv = {
+  top?: Pts; bot?: Pts; w?: Pts; cy?: Pts;
+  dorsal?: Partial<NonNullable<CetPre['dorsal']>>;
+  pect?: Partial<CetPre['pect']>;
+  fluke?: Partial<CetPre['fluke']>;
+  eye?: Partial<CetPre['eye']>;
+  mouth?: Partial<CetPre['mouth']>;
+  blow?: Partial<CetPre['blow']>;
+  groove?: Partial<NonNullable<CetPre['groove']>>;
+};
 export type PinKind = 'seal' | 'sealion' | 'furseal' | 'steller' | 'otter';
 export type PinSpec = { kind: PinKind };
 
@@ -145,9 +162,10 @@ export function tube(P: Prof, o: TubeOpts): Part {
 }
 
 /** ひれの輪郭（パドル）。a = 付け根から先へ、b = 前縁から後ろへ（後ろは負）。最後の点が付け根の後縁 */
-function paddle(len: number, wid: number, base: number, lean: number, n = 4): Pts {
+function paddle(len: number, wid: number, base: number, lean: number, n = 4, fal = 0): Pts {
   const tip: [number, number] = [len, -wid * lean];
-  return [[0, 0], ...bez([0, 0], [len * 0.45, wid * 0.18], tip, n), ...bez(tip, [len * 0.8, -wid * 1.05], [len * 0.45, -wid * 0.95], n), ...bez([len * 0.45, -wid * 0.95], [len * 0.2, -wid * 0.85], [0.01, -base], n)];
+  // fal（R-1）：後縁のへこみ 0..1。大きいほど鎌形（先がとがって後ろへ反る）
+  return [[0, 0], ...bez([0, 0], [len * 0.45, wid * 0.18], tip, n), ...bez(tip, [len * (0.8 - 0.25 * fal), -wid * (1.05 - 0.75 * fal)], [len * 0.45, -wid * 0.95], n), ...bez([len * 0.45, -wid * 0.95], [len * 0.2, -wid * 0.85], [0.01, -base], n)];
 }
 
 /** 後肢（水かきのある扇）：先がつま先の数だけ波打つ。外側が +b、内側が −b */
@@ -178,11 +196,12 @@ export function limb(origin: V3, d: V3, outline: Pts, cols: number, rows: number
   const e0 = resample(outline, cols);
   const rEnd = outline[outline.length - 1];
   const root = e0.map((_, k) => [(rEnd[0] * k) / cols, (rEnd[1] * k) / cols] as [number, number]);
-  return finGrid({
+  const g = finGrid({
     root, edge: e0, rows, flap: flapSign,
     map: (a, b) => [origin[0] + dd[0] * a + e[0] * b, origin[1] + dd[1] * a + e[1] * b, origin[2] + dd[2] * a + e[2] * b],
     half: thick > 0 ? () => thick : undefined, axis,
   });
+  return g;
 }
 
 /** 細い板（ひげ・耳の先など）：2 三角形 */
@@ -230,8 +249,8 @@ export function eyeCap(P: Prof, t: number, y: number, r: number, side: number, d
 
 type CetPre = {
   top: Pts; bot: Pts; w: Pts; cy?: Pts; box?: number; t0: number; cap0: number; cap1: number;
-  dorsal?: { a: number; b: number; h: number; pk: number; conc: number; sweep: number };
-  pect: { t: number; len: number; wid: number; base: number; down: number; sw: number; lean: number; yk?: number };
+  dorsal?: { a: number; b: number; h: number; pk: number; conc: number; sweep: number; curve?: number };
+  pect: { t: number; len: number; wid: number; base: number; down: number; sw: number; lean: number; yk?: number; fal?: number };
   fluke: { span: number; notch: number; root: number };
   groove?: { tA: number; tB: number; ng: number; amp: number };
   eye: { t: number; k: number; r: number };
@@ -252,10 +271,10 @@ function cetPreset(spec: CetSpec): CetPre {
         bot: [[0.08, 0.026], [0.18, 0.04], [0.32, 0.064], [0.48, 0.084], [0.62, 0.092], [0.72, 0.09], [0.8, 0.08], [tm, t2[0]], [tq, t2[1]], [tr, t2[2]], [1 - lb * 0.5, t2[3]], [1, t2[4]]],
         w: [[0.08, 0.013], [0.18, 0.026], [0.32, 0.048], [0.48, 0.068], [0.62, 0.078], [0.72, 0.076], [0.8, 0.068], [tm, 0.05], [tq, 0.034], [tr, 0.02], [1 - lb * 0.5, 0.016], [1, 0.012]],
         cy: [[0.08, 0], [tm, 0], [tr, -0.012], [1, -0.016]], t0: 0.08, cap0: 0.035, cap1: 0.012,
-        dorsal: { a: 0.46, b: 0.6, h: 0.075, pk: 0.5, conc: 1.5, sweep: 0.9 },
-        pect: { t: 0.7, len: 0.17, wid: 0.055, base: 0.025, down: 0.9, sw: 0.35, lean: 0.5 },
+        dorsal: { a: 0.46, b: 0.6, h: 0.078, pk: 0.5, conc: 1.5, sweep: 0.9, curve: 0.5 },
+        pect: { t: 0.7, len: 0.14, wid: 0.042, base: 0.025, down: 0.6, sw: 1.2, lean: 0.8, fal: 0.5 },
         fluke: { span: 0.23, notch: 0.04, root: 0.012 },
-        eye: { t: tr - 0.09, k: 0.12, r: 0.0085 }, mouth: { t1: tr - 0.075, k0: -0.3, k1: -0.2 }, blow: { t: tr - 0.12, dep: 0.1 },
+        eye: { t: tr - 0.03, k: 0.12, r: 0.0085 }, mouth: { t1: tr - 0.035, k0: -0.3, k1: -0.2 }, blow: { t: tr - 0.1, dep: 0.1 },
       };
     }
     case 'orca':
@@ -264,8 +283,8 @@ function cetPreset(spec: CetSpec): CetPre {
         bot: [[0.08, 0.028], [0.18, 0.046], [0.32, 0.078], [0.46, 0.098], [0.56, 0.102], [0.7, 0.092], [0.82, 0.074], [0.92, 0.048], [0.975, 0.024], [1, 0.01]],
         w: [[0.08, 0.014], [0.18, 0.03], [0.32, 0.06], [0.46, 0.082], [0.56, 0.088], [0.7, 0.082], [0.82, 0.068], [0.92, 0.046], [0.975, 0.026], [1, 0.014]],
         t0: 0.08, cap0: 0.035, cap1: 0.02,
-        dorsal: { a: 0.4, b: 0.55, h: 0.15, pk: 0.42, conc: 1.2, sweep: 0.35 },
-        pect: { t: 0.68, len: 0.16, wid: 0.085, base: 0.04, down: 1.0, sw: 0.25, lean: 0.1 },
+        dorsal: { a: 0.4, b: 0.53, h: 0.2, pk: 0.45, conc: 1.0, sweep: 0.3 },
+        pect: { t: 0.68, len: 0.16, wid: 0.1, base: 0.045, down: 0.95, sw: 0.7, lean: 0.15 },
         fluke: { span: 0.25, notch: 0.04, root: 0.014 },
         eye: { t: 0.905, k: 0.1, r: 0.0085 }, mouth: { t1: 0.885, k0: -0.3, k1: -0.2 }, blow: { t: 0.8, dep: 0.1 },
       };
@@ -275,8 +294,8 @@ function cetPreset(spec: CetSpec): CetPre {
         bot: [[0.08, 0.028], [0.18, 0.046], [0.3, 0.075], [0.45, 0.1], [0.55, 0.108], [0.68, 0.104], [0.8, 0.092], [0.9, 0.074], [0.97, 0.048], [1, 0.026]],
         w: [[0.08, 0.014], [0.18, 0.032], [0.3, 0.065], [0.45, 0.092], [0.55, 0.1], [0.68, 0.1], [0.8, 0.095], [0.9, 0.09], [0.97, 0.07], [1, 0.035]],
         t0: 0.08, cap0: 0.035, cap1: 0.02,
-        dorsal: { a: 0.3, b: 0.4, h: 0.035, pk: 0.5, conc: 1.4, sweep: 0.5 },
-        pect: { t: 0.7, len: 0.3, wid: 0.045, base: 0.03, down: 0.9, sw: 0.55, lean: 0.4 },
+        dorsal: { a: 0.3, b: 0.4, h: 0.035, pk: 0.5, conc: 1.4, sweep: 0.5, curve: 0.6 },
+        pect: { t: 0.7, len: 0.3, wid: 0.045, base: 0.03, down: 0.95, sw: 1.0, lean: 0.5, fal: 0.3 },
         fluke: { span: 0.3, notch: 0.05, root: 0.016 },
         groove: { tA: 0.5, tB: 0.95, ng: 12, amp: 0.05 },
         eye: { t: 0.865, k: -0.1, r: 0.0065 }, mouth: { t1: 0.85, k0: -0.3, k1: 0.05 }, blow: { t: 0.8, dep: 0.1 }, tub: 14,
@@ -287,20 +306,21 @@ function cetPreset(spec: CetSpec): CetPre {
         bot: [[0.08, 0.024], [0.18, 0.037], [0.3, 0.058], [0.45, 0.074], [0.58, 0.08], [0.72, 0.076], [0.84, 0.06], [0.93, 0.034], [1, 0.01]],
         w: [[0.08, 0.013], [0.2, 0.03], [0.35, 0.052], [0.5, 0.068], [0.62, 0.072], [0.74, 0.068], [0.86, 0.052], [0.95, 0.026], [1, 0.008]],
         t0: 0.08, cap0: 0.035, cap1: 0.012,
-        dorsal: { a: 0.3, b: 0.38, h: 0.05, pk: 0.4, conc: 1.6, sweep: 0.8 },
-        pect: { t: 0.74, len: 0.13, wid: 0.035, base: 0.02, down: 0.9, sw: 0.4, lean: 0.45 },
+        dorsal: { a: 0.28, b: 0.38, h: 0.055, pk: 0.4, conc: 1.7, sweep: 0.8, curve: 0.6 },
+        pect: { t: 0.74, len: 0.13, wid: 0.032, base: 0.02, down: 0.9, sw: 1.0, lean: 0.8, fal: 0.5 },
         fluke: { span: 0.24, notch: 0.04, root: 0.012 },
         groove: { tA: 0.55, tB: 0.92, ng: 9, amp: 0.04 },
         eye: { t: 0.87, k: -0.08, r: 0.0055 }, mouth: { t1: 0.86, k0: -0.25, k1: 0 }, blow: { t: 0.8, dep: 0.1 },
       };
     case 'blue':
       return {
-        top: [[0.08, 0.02], [0.18, 0.036], [0.3, 0.06], [0.45, 0.08], [0.55, 0.085], [0.68, 0.083], [0.8, 0.076], [0.9, 0.062], [0.97, 0.04], [1, 0.016]],
-        bot: [[0.08, 0.019], [0.18, 0.034], [0.3, 0.056], [0.45, 0.074], [0.55, 0.079], [0.68, 0.077], [0.8, 0.07], [0.9, 0.058], [0.97, 0.04], [1, 0.02]],
-        w: [[0.08, 0.012], [0.18, 0.026], [0.3, 0.048], [0.45, 0.066], [0.55, 0.072], [0.68, 0.072], [0.8, 0.07], [0.9, 0.066], [0.97, 0.05], [1, 0.03]],
+        // R-1: NOAA の側面図の輪郭に合わせて細くした（最大の深さ 0.164→0.114、全長比）
+        top: [[0.08, 0.019], [0.18, 0.036], [0.3, 0.054], [0.45, 0.056], [0.55, 0.057], [0.68, 0.055], [0.8, 0.048], [0.9, 0.033], [0.97, 0.019], [1, 0.011]],
+        bot: [[0.08, 0.018], [0.18, 0.032], [0.3, 0.05], [0.45, 0.056], [0.55, 0.057], [0.68, 0.053], [0.8, 0.043], [0.9, 0.028], [0.97, 0.014], [1, 0.01]],
+        w: [[0.08, 0.011], [0.18, 0.022], [0.3, 0.038], [0.45, 0.05], [0.55, 0.054], [0.68, 0.054], [0.8, 0.05], [0.9, 0.04], [0.97, 0.026], [1, 0.016]],
         t0: 0.08, cap0: 0.035, cap1: 0.018,
         dorsal: { a: 0.2, b: 0.27, h: 0.016, pk: 0.4, conc: 1.8, sweep: 0.6 },
-        pect: { t: 0.74, len: 0.11, wid: 0.025, base: 0.016, down: 0.95, sw: 0.45, lean: 0.4 },
+        pect: { t: 0.74, len: 0.12, wid: 0.025, base: 0.016, down: 0.95, sw: 1.0, lean: 0.8, fal: 0.5 },
         fluke: { span: 0.27, notch: 0.035, root: 0.012 },
         groove: { tA: 0.52, tB: 0.93, ng: 12, amp: 0.04 },
         eye: { t: 0.885, k: -0.05, r: 0.005 }, mouth: { t1: 0.87, k0: -0.2, k1: 0 }, blow: { t: 0.82, dep: 0.1 },
@@ -312,7 +332,7 @@ function cetPreset(spec: CetSpec): CetPre {
         w: [[0.08, 0.013], [0.18, 0.026], [0.3, 0.05], [0.42, 0.066], [0.55, 0.076], [0.66, 0.082], [0.78, 0.086], [0.9, 0.086], [0.975, 0.074], [1, 0.052]],
         box: 2.4, t0: 0.08, cap0: 0.035, cap1: 0.03,
         dorsal: { a: 0.3, b: 0.4, h: 0.028, pk: 0.35, conc: 2.0, sweep: 0.2 },
-        pect: { t: 0.68, len: 0.07, wid: 0.05, base: 0.035, down: 1.1, sw: 0.1, lean: 0.1, yk: -0.5 },
+        pect: { t: 0.68, len: 0.08, wid: 0.05, base: 0.035, down: 1.1, sw: 0.6, lean: 0.2, yk: -0.5 },
         fluke: { span: 0.25, notch: 0.02, root: 0.014 },
         eye: { t: 0.84, k: -0.5, r: 0.0055 }, mouth: { t1: 0.8, k0: -1, k1: -0.5 }, blow: { t: 0.95, dep: 0.1 },
       };
@@ -322,15 +342,36 @@ function cetPreset(spec: CetSpec): CetPre {
         bot: [[0.08, 0.024], [0.18, 0.046], [0.32, 0.082], [0.48, 0.102], [0.62, 0.105], [0.76, 0.1], [0.86, 0.094], [0.94, 0.085], [0.985, 0.07], [1, 0.05]],
         w: [[0.08, 0.014], [0.18, 0.034], [0.32, 0.068], [0.48, 0.092], [0.62, 0.098], [0.76, 0.092], [0.86, 0.08], [0.94, 0.068], [0.985, 0.056], [1, 0.048]],
         cy: [[0.08, 0], [0.62, 0], [0.8, -0.012], [0.92, -0.04], [1, -0.075]], t0: 0.08, cap0: 0.035, cap1: 0.02,
-        pect: { t: 0.78, len: 0.1, wid: 0.035, base: 0.025, down: 0.8, sw: 0.5, lean: 0.3 },
+        pect: { t: 0.78, len: 0.12, wid: 0.04, base: 0.028, down: 0.8, sw: 0.9, lean: 0.3 },
         fluke: { span: 0.27, notch: 0.065, root: 0.014 },
         eye: { t: 0.9, k: 0.2, r: 0.0055 }, mouth: { t1: 0.94, k0: -0.7, k1: -0.5 }, blow: { t: 0.965, dep: 0.1 },
       };
   }
 }
 
+/** 種の指定（slim・ov）を既定の preset に重ねる */
+function withOv(pre: CetPre, spec: CetSpec): CetPre {
+  const o = spec.ov, sl = spec.slim ?? 1, tl = spec.tail ?? 1;
+  if (!o && sl === 1 && tl === 1) return pre;
+  const k = (a: Pts): Pts => a.map(([t, v]) => [t, v * sl * (tl + (1 - tl) * sstep(0.1, 0.62, t))] as [number, number]);
+  const out: CetPre = { ...pre };
+  const mod = sl !== 1 || tl !== 1;
+  out.top = o?.top ?? (mod ? k(pre.top) : pre.top);
+  out.bot = o?.bot ?? (mod ? k(pre.bot) : pre.bot);
+  out.w = o?.w ?? (mod ? k(pre.w) : pre.w);
+  if (o?.cy) out.cy = o.cy;
+  if (o?.dorsal && pre.dorsal) out.dorsal = { ...pre.dorsal, ...o.dorsal };
+  if (o?.pect) out.pect = { ...pre.pect, ...o.pect };
+  if (o?.fluke) out.fluke = { ...pre.fluke, ...o.fluke };
+  if (o?.eye) out.eye = { ...pre.eye, ...o.eye };
+  if (o?.mouth) out.mouth = { ...pre.mouth, ...o.mouth };
+  if (o?.blow) out.blow = { ...pre.blow, ...o.blow };
+  if (o?.groove && pre.groove) out.groove = { ...pre.groove, ...o.groove };
+  return out;
+}
+
 export function buildCetacean(spec: CetSpec, shape: FishShape, detail: 0 | 1 = 0, fixed?: FishLayout): { geo: THREE.BufferGeometry; layout: FishLayout } {
-  const pre = cetPreset(spec);
+  const pre = withOv(cetPreset(spec), spec);
   const P: Prof = {
     top: pchip(pre.top), bot: pchip(pre.bot), w: pchip(pre.w), cy: pre.cy ? pchip(pre.cy) : () => 0,
     t0: pre.t0, t1: 1, cap0: pre.cap0, cap1: pre.cap1, box: pre.box ?? 2,
@@ -387,7 +428,7 @@ export function buildCetacean(spec: CetSpec, shape: FishShape, detail: 0 | 1 = 0
       const y0 = P.cy(t) + P.top(t) * capK(P, t) * 0.96;
       const h = dz.h * (u <= dz.pk ? Math.pow(u / dz.pk, 0.9) : Math.pow((1 - u) / (1 - dz.pk), dz.conc));
       rootP.push([t - 0.5, y0]);
-      edgeP.push([t - 0.5 - dz.sweep * h, y0 + h]);
+      edgeP.push([t - 0.5 - dz.sweep * h * (1 + (dz.curve ?? 0) * (h / dz.h)), y0 + h]);
     }
     parts.push(finGrid({ root: rootP, edge: edgeP, rows: detail ? 1 : 3, map: (p, q) => [0, q, p], half: detail ? undefined : (u) => P.w(dz.a + (dz.b - dz.a) * u) * 0.1 }));
   }
@@ -399,7 +440,7 @@ export function buildCetacean(spec: CetSpec, shape: FishShape, detail: 0 | 1 = 0
     for (const side of [-1, 1]) {
       const origin: V3 = [side * surfX(P, p.t, y) * 0.95, y, p.t - 0.5];
       const d: V3 = [side * Math.cos(p.down), -Math.sin(p.down), -Math.sin(p.down) * 0 - p.sw * 0.6];
-      const g = limb(origin, d, paddle(p.len, p.wid, p.base, p.lean, detail ? 2 : 4), detail ? 3 : 6, detail ? 1 : 2, side);
+      const g = limb(origin, d, paddle(p.len, p.wid, p.base, p.lean, detail ? 2 : 4, p.fal ?? 0), detail ? 3 : 6, detail ? 1 : 2, side);
       g.userData.patch = 'limb';
       noUV.push(g);
       parts.push(g);
@@ -445,6 +486,8 @@ type PinPre = {
   eye: { t: number; k: number; r: number };
   mouth: { t1: number; k0: number; k1: number };
   ear: boolean;
+  /** 耳の大きさの倍率（既定 1。キタオットセイは長い耳介） */
+  earS?: number;
   whisk: number;
   supine?: boolean;
 };
@@ -463,9 +506,9 @@ function pinPreset(kind: PinKind): PinPre {
       };
     case 'sealion':
       return {
-        top: [[0.14, 0.016], [0.24, 0.048], [0.36, 0.078], [0.5, 0.094], [0.62, 0.098], [0.7, 0.094], [0.77, 0.078], [0.82, 0.064], [0.87, 0.062], [0.92, 0.066], [0.965, 0.04], [1, 0.018]],
-        bot: [[0.14, 0.014], [0.24, 0.044], [0.36, 0.074], [0.5, 0.088], [0.62, 0.09], [0.7, 0.08], [0.77, 0.064], [0.82, 0.054], [0.87, 0.05], [0.92, 0.044], [0.965, 0.03], [1, 0.014]],
-        w: [[0.14, 0.022], [0.24, 0.05], [0.36, 0.072], [0.5, 0.084], [0.62, 0.088], [0.7, 0.08], [0.77, 0.062], [0.82, 0.05], [0.87, 0.048], [0.92, 0.044], [0.965, 0.03], [1, 0.02]],
+        top: [[0.14, 0.016], [0.24, 0.048], [0.36, 0.076], [0.5, 0.09], [0.62, 0.094], [0.7, 0.088], [0.77, 0.074], [0.82, 0.062], [0.86, 0.058], [0.9, 0.066], [0.945, 0.058], [0.975, 0.036], [1, 0.014]],
+        bot: [[0.14, 0.014], [0.24, 0.044], [0.36, 0.07], [0.5, 0.084], [0.62, 0.086], [0.7, 0.076], [0.77, 0.062], [0.82, 0.052], [0.86, 0.046], [0.9, 0.04], [0.945, 0.03], [0.975, 0.02], [1, 0.01]],
+        w: [[0.14, 0.022], [0.24, 0.05], [0.36, 0.072], [0.5, 0.084], [0.62, 0.088], [0.7, 0.078], [0.77, 0.06], [0.82, 0.05], [0.86, 0.046], [0.9, 0.05], [0.945, 0.04], [0.975, 0.024], [1, 0.012]],
         cy: [[0.14, 0], [0.7, 0], [0.9, 0.008], [1, -0.002]], t0: 0.14, cap0: 0.04, cap1: 0.018,
         fore: { t: 0.74, len: 0.22, wid: 0.055, base: 0.035, down: 0.7, sw: 0.7, lean: 0.5, claws: 0 },
         hind: { t: 0.17, len: 0.15, wid: 0.06, toes: 4, phi: 1.9, yk: 0 },
@@ -473,19 +516,19 @@ function pinPreset(kind: PinKind): PinPre {
       };
     case 'furseal':
       return {
-        top: [[0.14, 0.018], [0.24, 0.054], [0.36, 0.084], [0.5, 0.098], [0.62, 0.1], [0.7, 0.096], [0.77, 0.082], [0.83, 0.07], [0.88, 0.068], [0.93, 0.062], [0.97, 0.042], [1, 0.02]],
-        bot: [[0.14, 0.016], [0.24, 0.05], [0.36, 0.08], [0.5, 0.092], [0.62, 0.092], [0.7, 0.084], [0.77, 0.068], [0.83, 0.058], [0.88, 0.054], [0.93, 0.048], [0.97, 0.032], [1, 0.016]],
-        w: [[0.14, 0.024], [0.24, 0.056], [0.36, 0.078], [0.5, 0.09], [0.62, 0.092], [0.7, 0.084], [0.77, 0.066], [0.83, 0.056], [0.88, 0.054], [0.93, 0.048], [0.97, 0.034], [1, 0.022]],
+        top: [[0.14, 0.018], [0.24, 0.054], [0.36, 0.086], [0.5, 0.1], [0.62, 0.102], [0.7, 0.098], [0.77, 0.086], [0.83, 0.076], [0.88, 0.07], [0.93, 0.068], [0.97, 0.046], [1, 0.02]],
+        bot: [[0.14, 0.016], [0.24, 0.05], [0.36, 0.082], [0.5, 0.094], [0.62, 0.094], [0.7, 0.086], [0.77, 0.072], [0.83, 0.062], [0.88, 0.056], [0.93, 0.05], [0.97, 0.032], [1, 0.014]],
+        w: [[0.14, 0.024], [0.24, 0.056], [0.36, 0.08], [0.5, 0.092], [0.62, 0.094], [0.7, 0.088], [0.77, 0.074], [0.83, 0.066], [0.88, 0.064], [0.93, 0.058], [0.97, 0.036], [1, 0.018]],
         cy: [[0.14, 0], [0.7, 0], [0.9, 0.006], [1, -0.004]], t0: 0.14, cap0: 0.04, cap1: 0.02,
         fore: { t: 0.74, len: 0.26, wid: 0.06, base: 0.035, down: 0.75, sw: 0.6, lean: 0.5, claws: 0 },
         hind: { t: 0.17, len: 0.14, wid: 0.06, toes: 4, phi: 1.9, yk: 0 },
-        eye: { t: 0.92, k: 0.2, r: 0.014 }, mouth: { t1: 0.91, k0: -0.3, k1: -0.2 }, ear: true, whisk: 6,
+        eye: { t: 0.935, k: 0.2, r: 0.016 }, mouth: { t1: 0.93, k0: -0.3, k1: -0.2 }, ear: true, earS: 1.6, whisk: 6,
       };
     case 'steller':
       return {
-        top: [[0.14, 0.022], [0.24, 0.06], [0.36, 0.098], [0.5, 0.118], [0.62, 0.126], [0.7, 0.122], [0.78, 0.106], [0.84, 0.094], [0.9, 0.09], [0.95, 0.07], [0.985, 0.044], [1, 0.024]],
-        bot: [[0.14, 0.02], [0.24, 0.056], [0.36, 0.092], [0.5, 0.11], [0.62, 0.116], [0.7, 0.11], [0.78, 0.092], [0.84, 0.078], [0.9, 0.07], [0.95, 0.056], [0.985, 0.034], [1, 0.018]],
-        w: [[0.14, 0.026], [0.24, 0.064], [0.36, 0.1], [0.5, 0.118], [0.62, 0.124], [0.7, 0.116], [0.78, 0.098], [0.84, 0.086], [0.9, 0.08], [0.95, 0.064], [0.985, 0.044], [1, 0.03]],
+        top: [[0.14, 0.022], [0.24, 0.06], [0.36, 0.1], [0.5, 0.122], [0.62, 0.128], [0.7, 0.126], [0.78, 0.112], [0.84, 0.1], [0.9, 0.096], [0.95, 0.08], [0.985, 0.056], [1, 0.034]],
+        bot: [[0.14, 0.02], [0.24, 0.056], [0.36, 0.092], [0.5, 0.112], [0.62, 0.118], [0.7, 0.112], [0.78, 0.098], [0.84, 0.086], [0.9, 0.074], [0.95, 0.058], [0.985, 0.04], [1, 0.026]],
+        w: [[0.14, 0.026], [0.24, 0.064], [0.36, 0.1], [0.5, 0.118], [0.62, 0.124], [0.7, 0.12], [0.78, 0.106], [0.84, 0.098], [0.9, 0.09], [0.95, 0.072], [0.985, 0.052], [1, 0.038]],
         cy: [[0.14, 0], [0.7, 0], [0.9, 0.006], [1, -0.004]], t0: 0.14, cap0: 0.04, cap1: 0.02,
         fore: { t: 0.74, len: 0.2, wid: 0.06, base: 0.04, down: 0.7, sw: 0.7, lean: 0.5, claws: 0 },
         hind: { t: 0.17, len: 0.15, wid: 0.065, toes: 4, phi: 1.9, yk: 0 },
@@ -493,10 +536,10 @@ function pinPreset(kind: PinKind): PinPre {
       };
     case 'otter':
       return {
-        top: [[0.1, 0.018], [0.18, 0.03], [0.26, 0.05], [0.34, 0.068], [0.46, 0.082], [0.6, 0.084], [0.72, 0.078], [0.8, 0.072], [0.86, 0.074], [0.92, 0.074], [0.97, 0.06], [1, 0.034]],
-        bot: [[0.1, 0.016], [0.18, 0.026], [0.26, 0.044], [0.34, 0.062], [0.46, 0.078], [0.6, 0.08], [0.72, 0.074], [0.8, 0.066], [0.86, 0.066], [0.92, 0.064], [0.97, 0.05], [1, 0.028]],
-        w: [[0.1, 0.034], [0.18, 0.04], [0.26, 0.056], [0.34, 0.07], [0.46, 0.084], [0.6, 0.088], [0.72, 0.08], [0.8, 0.07], [0.86, 0.07], [0.92, 0.07], [0.97, 0.056], [1, 0.036]],
-        t0: 0.1, cap0: 0.03, cap1: 0.02,
+        top: [[0.05, 0.006], [0.12, 0.011], [0.2, 0.03], [0.28, 0.056], [0.36, 0.07], [0.46, 0.082], [0.6, 0.084], [0.72, 0.078], [0.8, 0.072], [0.86, 0.074], [0.92, 0.074], [0.97, 0.06], [1, 0.034]],
+        bot: [[0.05, 0.005], [0.12, 0.009], [0.2, 0.026], [0.28, 0.05], [0.36, 0.064], [0.46, 0.078], [0.6, 0.08], [0.72, 0.074], [0.8, 0.066], [0.86, 0.066], [0.92, 0.064], [0.97, 0.05], [1, 0.028]],
+        w: [[0.05, 0.016], [0.12, 0.03], [0.2, 0.046], [0.28, 0.06], [0.36, 0.072], [0.46, 0.084], [0.6, 0.088], [0.72, 0.08], [0.8, 0.07], [0.86, 0.07], [0.92, 0.07], [0.97, 0.056], [1, 0.036]],
+        t0: 0.05, cap0: 0.02, cap1: 0.02,
         fore: { t: 0.78, len: 0.07, wid: 0.035, base: 0.025, down: 0.5, sw: -1, lean: 0.3, claws: 0 },
         hind: { t: 0.3, len: 0.14, wid: 0.07, toes: 4, phi: 0.5, yk: 0 },
         eye: { t: 0.925, k: 0.2, r: 0.0095 }, mouth: { t1: 0.94, k0: -0.3, k1: -0.2 }, ear: false, whisk: 5, supine: true,
@@ -576,7 +619,8 @@ export function buildPinniped(spec: PinSpec, shape: FishShape, detail: 0 | 1 = 0
       const t = pre.eye.t - 0.045;
       for (const side of [-1, 1]) {
         const [sx, y, z] = surfPt(t, 0.55);
-        const c = new THREE.ConeGeometry(0.008, 0.028, 5);
+        const es = pre.earS ?? 1;
+        const c = new THREE.ConeGeometry(0.008 * es, 0.028 * es, 5);
         const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...norm3([side * 0.6, 0.6, -0.6])));
         c.applyQuaternion(q);
         c.translate(side * sx * 0.97, y, z);

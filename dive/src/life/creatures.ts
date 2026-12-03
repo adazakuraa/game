@@ -300,7 +300,8 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       uGlowAmt: { value: 1 },
       // Phase 9 S4: eye-only emissive (the estuary's guardian Akame: red eyes caught in the light); 0 for everything else
       uEyeGlow: { value: new THREE.Color(m.emissive ?? 0x000000) },
-      uSheen: { value: m.metal ?? 0.05 },
+      // R-1：海生哺乳類は sheen なし（板状のひれ全体に水面の反射が乗って、黒いひれが白っぽく浮くため。体の光沢は PBR の鏡面のまま）
+      uSheen: { value: mam ? 0 : (m.metal ?? 0.05) },
       uUvAspect: { value: uvAspect },
       uFishSize: { value: def.size },
       // swim v2: A(q) coefficients (A(1) = 1) and s0; wave number 2π/λ, tail amplitude, pectoral flap, C-bend κ
