@@ -1,3 +1,9 @@
+## 追加依頼 (123) 写真の魚 30 種の作り直し：P-6 写真の仕組みの撤去（`claude/p-6`、2026-12-03、**P-6 実装済み。(123) は全手順完了**）
+- **何か**：設計 `docs/DESIGN-123.md` の手順 P-6（HI）。写真テクスチャの仕組みを全部消した。
+- **消したもの**：`src/life/photoFish.ts`・`photoProfiles.ts`・`buildPhotoFish`（`models.ts`）・`SpeciesDef.photoWidth`・`makeMaterial` の写真の分岐（キー `-p`・`PHOTO_FISH`・アルファテスト・凹凸）・事前コンパイルの写真の分岐・`allocCell`／`Impostors.alloc` の写真の引数（`alphaTest`。アルファ用の `cellMatA` と `warm` のもう 1 周も）・`SWIM.photoTail`／`swimUniforms` の写真の引数・`scripts/photo_fish.py`・`photo_fish_picks.json`・`photo-ref-123.py`（写真の元画像を読むので一緒に消した。要確認事項 LH）・`src/assets/fish/`（`CREDITS.md` ごと）・`probe-phase8.cjs` の `PHOTO_FISH` 除外。
+- **文書**：ルート `CLAUDE.md` の「例外は dive の CC0 画像」を「例外は Poly Haven CC0 の PBR テクスチャ」に、`dive/CLAUDE.md` の表と `README.md`（写真の説明）を実態に直した。
+- **確かめたこと**：①`probe-123-judge --baseline`：30 種 × 9 か所 = 270 件中 0 件が違う（P-1〜P-5 で写真は先に消えていたので、基準値との一致は 5 手順の合算の確認）②`probe-phase8-baseline`：生き物の描画呼び出し 最大 18（≤50）・全体 最大 124（≤140）・生き物の三角形 最大 19,144（≤90k）・プログラム数 100〜102（新しいシェーダなし）・エラーなし③単一 HTML 2,813,110 → 2,810,860 バイト（2,745KB。≤4,500KB。見込みの約 −900KB は P-3〜P-5 で写真を消した時点でほぼ済んでいて、P-6 単独では −2KB。要確認事項 LG）④既存のセーブの写真が図鑑に出る（`found` に dataURL 入りのセーブを入れて図鑑を開き、カードに絵が出ることを確認）⑤写真への参照の grep は、履歴の文書（RESUME・ユーザ確認リスト・設計書・README の過去の項）にだけ残る。コードには 0。
+- **次の一手**：(123) は完了。MF-R → MF-E → MF-F → MF-1〜（魚のグループ）。実機で見てほしい点は `ユーザ確認リスト.md` の「追加依頼 (123) P-6」。
 ## (109) MF-0：魚のグループの仕組み（`claude/mf-0`、2026-12-02、**MF-0 実装済み**）
 - **何か**：設計 `docs/DESIGN-FISH-GROUPS.md` の手順 MF-0。普通の魚 399 種に 21 グループの記号を付ける仕組みだけを入れた。**見た目の変化なし**。新しい builder なし・`models.ts` は触っていない（判断 KE）。
 - **やったこと**：新規 `src/life/fishGroups.ts`（`FishGroupId`・`FISH_GROUPS`＝1 グループ 1 塊・`PLAN_GROUP`・`PLAN_COPIES`・`layerBody`・`planOf`）。`species2.ts` の `sh()` が「グループの既定 → プラン → 種の上書き」で重ねて `grp` を付ける。`sh()` を使わない 10 種は `species.ts` の体に `grp` を直に書いた。分類のずれた 54 種を新しい下位プラン 33 個（元のプランの写し）へ移した（`species2/4/5/7/8/9/11/13.ts`。付録 A とのずれは要確認事項 KF）。専用の体（サメ・ウツボ類）は `grp` なし（KG）。

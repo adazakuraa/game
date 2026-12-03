@@ -26,7 +26,6 @@
 | `src/life/bodykit.ts` | 固有の体（M-1〜M-8）が共通で使う部品の入口（`mammals.ts` の管・肢などの再輸出のみ）。撮影は `scripts/shot-species.cjs`、計測は `scripts/probe-shapes.cjs`（共通部 `lib-shapes.cjs`）、テストフック `showcaseView`・`hudVisible` |
 | `src/life/fishGroups.ts` | (109) 普通の魚 399 種のグループ（MF-0）。`FISH_GROUPS`（21 グループ：既定値と下位プランの一覧。1 グループ 1 塊）・`PLAN_GROUP`・`PLAN_COPIES`（分類のずれを直す新しい下位プラン 33 個＝元のプランの写し）・`layerBody`（`species2.ts` の `sh()` が使う：グループの既定 → プラン → 種の上書き）。体の型 `GroupedShape`（`grp` つき）。検査は `scripts/fish-geometry-hash.mts`（全種のジオメトリの要約値・L0／L1・生成時間。node）・`fish-groups-list.mts --check`・`probe-fish-groups.cjs`。`probe-shapes`・`probe-123-judge`・`shot-species` は `--group=KS --rep` でグループ単位に使える |
 | `src/life/fishParts.ts` | (123) 種の目印の部品（吻の剣 `bill`・角 `horn`・舵びれ `clavus`・唇 `lips`・くちばし `beak`・小離鰭 `finlets`）。`FishShape.parts` で数値指定し、`buildFish` v2 が同じジオメトリに足す。`beak` の色は `paint.ts` が画像の右上隅に塗る |
-| `src/life/photoFish.ts` / `photoProfiles.ts` | 写真テクスチャの仕組み（(123) P-4 までで全 30 種を手続きの体に作り直し済み。使う種は 0。P-6 で消す）（`scripts/photo_fish.py` で生成） |
 | `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など |
 | `src/world/terrain.ts` / `flora.ts` / `scatter.ts` / `colliders.ts` / `surface.ts` | 地形チャンク、サンゴ・海藻、インスタンス配置、当たり判定、足元の高さ |
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
@@ -34,5 +33,5 @@
 | `src/ui/minimap.ts` | ミニマップと海図 |
 | `src/ui/transit.ts` | 夜明けの演出 `Dawn`・ボートで向かう演出 `BoatTravel`（海図の上を走る 2D。航路 `ROUTES`/`Route`。描画は `Minimap.buildRouteScene`＋`drawRouteFrame`）。数値は `DAWN`・`TRAVEL`・`PORT` |
 | `src/core/input.ts` / `audio.ts` | 入力、水中の音 |
-| `scripts/` | テクスチャや魚写真の前処理（Python）、`make-artifact.mjs` |
-| `scripts/probe-123-outline.cjs` / `probe-123-judge.cjs` / `photo-ref-123.py`・`docs/ref/` | (123) 写真の魚 30 種の作り直しの合否の道具。outline＝輪郭の重なり・上からの幅・色差（`docs/ref/photo-outline-123.json` が参照）、judge＝撮影の判定と点数が前後で同じか（`--baseline=docs/ref/123-baseline.json`、`--load` で最悪の場面）。設計は `docs/DESIGN-123.md` |
+| `scripts/` | テクスチャの前処理（Python）、`make-artifact.mjs`。魚の写真の仕組みは (123) P-6 で撤去済み（生き物はすべて手続きの体） |
+| `scripts/probe-123-outline.cjs` / `probe-123-judge.cjs` ・`docs/ref/` | (123) 写真の魚 30 種の作り直しの合否の道具（写真の元画像を読む `photo-ref-123.py` は P-6 で画像ごと消した。輪郭のデータは `docs/ref/photo-outline-123.json` に残る）。outline＝輪郭の重なり・上からの幅・色差（`docs/ref/photo-outline-123.json` が参照）、judge＝撮影の判定と点数が前後で同じか（`--baseline=docs/ref/123-baseline.json`、`--load` で最悪の場面）。設計は `docs/DESIGN-123.md` |

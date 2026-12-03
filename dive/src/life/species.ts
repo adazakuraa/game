@@ -63,8 +63,6 @@ export type SpeciesDef = {
   weather?: WeatherId[];
   /** 修正バッチ2 F9 (30)：最初のこの数の群れは、ふだんの region ではなく鯨骨（whalefall.ts）に住む */
   whale?: number;
-  /** lateral thickness / core height for photo-based models */
-  photoWidth?: number;
   /**
    * Some individuals are aggressive. territory: guards its nest and charges a diver who comes close
    * (triggerfish); shark: circles a diver, then makes a bumping pass. chance = share of individuals.
@@ -553,7 +551,7 @@ function applyWhaleFall() {
 }
 applyWhaleFall();
 
-/** 修正バッチ2 F12b (18)：サメの専用の体（sharks.ts）。写真テクスチャの種は creatures.ts が先に写真を選ぶので影響しない */
+/** 修正バッチ2 F12b (18)：サメの専用の体（sharks.ts）。 */
 /** 専用の体（サメ・ウツボ類）は 399 種のグループに入れない：共有のプラン（blenny・gulper など）から付いた grp を外す（MF-0） */
 const withoutGrp = (f: GroupedShape): GroupedShape => { const { grp: _g, ...rest } = f; return rest; };
 
@@ -566,7 +564,7 @@ function applySharkBodies() {
 }
 applySharkBodies();
 
-/** M-3 (109)：ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。写真テクスチャの種は creatures.ts が先に写真を選ぶので影響しない */
+/** M-3 (109)：ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。 */
 function applyEelBodies() {
   for (const d of SPECIES) {
     const sp = EEL_SPEC[d.id];

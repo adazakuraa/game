@@ -411,7 +411,6 @@ const budget = (name, value, max, unit = '') => console.log(`${value <= max ? 'O
       c.buildMesh(rt);
       const ms = performance.now() - t0;
       const m = rt.mesh.material;
-      if ('PHOTO_FISH' in (m.defines || {})) continue;
       out.gen++; out.ms.push(ms);
       if ('FISH_V2' in (m.defines || {})) out.v2++;
       const t = n(rt.mesh.geometry), big = rt.def.size >= 0.4;

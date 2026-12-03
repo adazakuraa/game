@@ -24,7 +24,6 @@ export type ImpostorCell = {
   /** what the cell is drawn from (dropped once drawn) */
   geo?: THREE.BufferGeometry;
   map?: THREE.Texture;
-  alphaTest?: boolean;
 };
 
 const CARD_VARY = /* glsl */ `varying vec3 vImpCol; varying float vImpFlat; varying vec3 vImpC; varying vec3 vImpU; varying float vImpR;`;
@@ -128,7 +127,6 @@ export class Impostors {
   private readonly cellScene = new THREE.Scene();
   private readonly cellMesh: THREE.Mesh;
   private readonly cellMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  private readonly cellMatA = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
   private readonly cellCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 40);
   private readonly copyScene = new THREE.Scene();
   private readonly copyCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -215,7 +213,7 @@ export class Impostors {
   }
 
   /** Reserve a cell for a species; it is drawn by a later `flush`. null when the atlas is full. */
-  alloc(geo: THREE.BufferGeometry, map: THREE.Texture, o: { flat: boolean; alphaTest: boolean }): ImpostorCell | null {
+  alloc(geo: THREE.BufferGeometry, map: THREE.Texture, o: { flat: boolean }): ImpostorCell | null {
     const index = this.free.pop();
     if (index === undefined) return null;
     if (!geo.boundingBox) geo.computeBoundingBox();
@@ -224,7 +222,7 @@ export class Impostors {
     const zl = b.max.z - b.min.z, yl = o.flat ? b.max.x - b.min.x : b.max.y - b.min.y;
     const yc0 = o.flat ? b.min.x : b.min.y;
     const cell: ImpostorCell = {
-      index, flat: o.flat, ready: false, geo, map, alphaTest: o.alphaTest,
+      index, flat: o.flat, ready: false, geo, map,
       z0: b.min.z - zl * m, z1: b.max.z + zl * m, y0: yc0 - yl * m - zl * 0.01, y1: yc0 + yl * (1 + m) + zl * 0.01,
     };
     this.pending.push(cell);
@@ -273,7 +271,7 @@ export class Impostors {
     cam.left = c.z0; cam.right = c.z1; cam.bottom = c.y0; cam.top = c.y1;
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    const mat = c.alphaTest ? this.cellMatA : this.cellMat;
+    const mat = this.cellMat;
     mat.map = c.map ?? null;
     this.cellMesh.material = mat;
     this.cellMesh.geometry = c.geo!;
@@ -310,10 +308,8 @@ export class Impostors {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     const last = IMPOSTOR.cols * IMPOSTOR.rows - 1;
-    for (const alphaTest of [false, true]) {
-      const c: ImpostorCell = { index: last, flat: false, ready: false, geo: g, map: tex, alphaTest, z0: -0.5, z1: 0.5, y0: -0.5, y1: 0.5 };
-      this.drawCell(renderer, c);
-    }
+    const c: ImpostorCell = { index: last, flat: false, ready: false, geo: g, map: tex, z0: -0.5, z1: 0.5, y0: -0.5, y1: 0.5 };
+    this.drawCell(renderer, c);
     // the stand-in left nothing in that cell (degenerate triangle); it is overwritten when the cell is used
     g.dispose();
     tex.dispose();
