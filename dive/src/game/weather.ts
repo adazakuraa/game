@@ -5,7 +5,7 @@ import { SPECIES, type SpeciesDef } from '../life/species';
  * cannot re-roll it). It mildly shifts which species show up, dims the light, thickens the
  * haze (visibility: sunny = cloudy > rain > storm) and the landlady announces it in the morning.
  * 修正バッチ2 F11 (32)：天気限定の種が 8 種いる（`SpeciesDef.weather`）。章・依頼の対象にはせず、
- * 雨・荒天は 7 日以内に必ず来るように `weatherOf` が調整する。
+ * 雨・荒天は 60 日以内に必ず来るように `weatherOf` が調整する。
  */
 export type WeatherId = 'sunny' | 'cloudy' | 'rain' | 'storm';
 
@@ -19,8 +19,11 @@ export const WEATHER: Record<WeatherId, { name: string; icon: string; light: num
   storm: { name: '荒天', icon: '🌀', light: 0.7, fog: FOG.storm, morning: 'おはよう。今日は海が荒れてるよ。深い所の大物は元気だけど、無理はしないでおくれ' },
 };
 
-/** cumulative shares: sunny 40 %, cloudy 30 %, rain 20 %, storm 10 % */
-const SHARES: [WeatherId, number][] = [['sunny', 0.4], ['cloudy', 0.7], ['rain', 0.9], ['storm', 1]];
+/**
+ * cumulative shares: sunny 37.5 %, cloudy 37.5 %, rain 20 %, storm 5 %
+ * 修正バッチ8 (147)：晴れ＝曇り＞雨＞荒天 の順に変更（従来は晴れ40・曇り30・雨20・荒天10）。
+ */
+const SHARES: [WeatherId, number][] = [['sunny', 0.375], ['cloudy', 0.75], ['rain', 0.95], ['storm', 1]];
 
 function hash01(n: number): number {
   let x = (n * 2654435761) >>> 0;
@@ -37,17 +40,18 @@ function rawOf(day: number): WeatherId {
 }
 
 /**
- * 天気限定の種がいる天気（雨・荒天）は、どの連続 7 日にも必ず 1 回来る。直近でその天気から WEATHER_GAP 日あいたら、その日をその天気にする。
- * 荒天を先に決めるので、同じ日に両方が必要なら雨は翌日にずれる。その分、雨だけ 1 日早めに（6）決める。
+ * 天気限定の種がいる天気（雨・荒天）は、どの連続 60 日にも必ず 1 回来る。直近でその天気から WEATHER_GAP 日あいたら、その日をその天気にする。
+ * 荒天を先に決めるので、同じ日に両方が必要なら雨は翌日にずれる。その分、雨だけ 1 日早めに（59）決める。
+ * 修正バッチ8 (147) 補足（2026-11-30 ユーザー決定）：保証間隔を荒天 7 日・雨 6 日から荒天 60 日・雨 59 日へ延ばした。7 日保証では実測の荒天が 15.9% と原料 5% から大きく外れていたため。60 日保証での 20000 日実測は 晴37.2%・曇38.0%・雨19.8%・荒天5.0%（LV-3）。
  */
-export const WEATHER_GAP: Partial<Record<WeatherId, number>> = { storm: 7, rain: 6 };
+export const WEATHER_GAP: Partial<Record<WeatherId, number>> = { storm: 60, rain: 59 };
 const WEATHER_FORCED: WeatherId[] = ['storm', 'rain'];
 const days: WeatherId[] = [];
 const last: Partial<Record<WeatherId, number>> = {};
 
 /**
  * Day 1 (the tutorial) is always sunny; two stormy days never follow each other.
- * F11：雨と荒天は、どの連続 7 日にも必ず 1 回ある（来ない期間が 6 日を超えない。同じ日に両方必要なら荒天を先に、雨は翌日）。
+ * F11：雨と荒天は、どの連続 60 日にも必ず 1 回ある（来ない期間が荒天 59 日・雨 58 日を超えない。同じ日に両方必要なら荒天を先に、雨は翌日）。
  */
 export function weatherOf(day: number): WeatherId {
   if (day <= 1) return 'sunny';
@@ -76,9 +80,27 @@ export function weatherMorning(day: number): string {
 
 const clampM = (v: number) => Math.max(0.75, Math.min(1.35, v));
 
-/** Presence multiplier for a species under a weather (0.75..1.35; 0 only for a weather-only species on another weather). */
+/**
+ * 天気限定の種の、その天気での出現の重み。修正バッチ8 (147)：その天気の出現確率が低いほど大きくする
+ * （晴れ・曇り ×1.35 は従来どおり、雨 ×1.8、荒天 ×2.5）。自分の天気以外では 0（出ない）。
+ */
+const ONLY_MULT: Record<WeatherId, number> = { sunny: 1.35, cloudy: 1.35, rain: 1.8, storm: 2.5 };
+
+/**
+ * ★3 の種全般の重み（修正バッチ8 (147) 補足）：天気限定かどうかによらず、出現確率が低い天気ほど大きくする。
+ * 晴れ・曇り ×1.0（変更なし）、雨 ×1.25、荒天 ×1.5。ONLY_MULT とは別の軸で、両方に当てはまる種では掛け合わせる。
+ * 対象はレア度 3 のみ（★4 は含まない）。
+ */
+const RARE3_MULT: Record<WeatherId, number> = { sunny: 1, cloudy: 1, rain: 1.25, storm: 1.5 };
+
+/** Presence multiplier for a species under a weather (0.75..1.35 for ordinary species; a weather-only species gets ONLY_MULT on its own weather and 0 on any other; ★3 species are further multiplied by RARE3_MULT). */
 export function weatherMult(def: SpeciesDef, w: WeatherId): number {
-  if (def.weather) return def.weather.includes(w) ? 1.35 : 0;
+  const base = weatherBaseMult(def, w);
+  return def.rarity === 3 ? base * RARE3_MULT[w] : base;
+}
+
+function weatherBaseMult(def: SpeciesDef, w: WeatherId): number {
+  if (def.weather) return def.weather.includes(w) ? ONLY_MULT[w] : 0;
   const surface = def.hab === 'surface';
   const shallow = def.depth[1] < 5;
   const big = def.size >= 1;

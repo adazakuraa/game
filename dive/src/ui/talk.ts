@@ -3,6 +3,8 @@
  * - 大きい版：画面下寄りに話し手の顔・名前・本文。吹き出し以外は半透明の黒。指す先がある段では、その要素の周りだけ穴を開けて明るく見せ、脈打つ輪を重ねる。
  *   段の種類：話（どこをタップしても次へ）／選ぶ（吹き出しの中のボタン。結果を Promise で返す）／操作させる（指した要素だけ押せる。押したら次の段へ）。
  * - 小型版（mini）：暗くしない。上部（#coach と同じ場所）、タップで閉じる・数秒で消える。潜水中用。
+ * - (142)：説明・セリフは同時に 1 つだけ。小型吹き出しは待ち行列で順に出し、会話（大きい版）と
+ *   危険の警告（Game の warn／danger トースト、setMiniHold）が来たら中断して座を譲り、終わったら出し直す。
  * 台本は game/talks.ts。ここは見た目と進行だけ。
  */
 
@@ -62,6 +64,9 @@ export function splitText(text: string, max = 46): string[] {
 
 type Run = { lines: TalkLine[]; i: number; res: (r: TalkResult) => void; hooks?: TalkHooks; choice?: string; shownAt: number; missing: number };
 
+/** (142)：小型吹き出しの 1 まとまり（待ち行列の単位） */
+type MiniSeq = { lines: MiniLine[]; sec: number; onDone?: () => void };
+
 /** F3-5 (69)：小型吹き出しの 1 段の時間（秒）。2 段目以降は miniSecNext */
 /** swallowMs／swallowPx：スキップで閉じた直後の click を止める時間（ms）と範囲（px）。不具合 110 */
 export const TALK = { miniSec: 4.5, miniSecNext: 4, swallowMs: 600, swallowPx: 48 };
@@ -77,6 +82,10 @@ export class TalkUI {
   private waitEvent: string | null = null;
   private miniRing: HTMLElement;
   private miniQueue: MiniLine[] = [];
+  /** (142)：小型吹き出しの待ち行列。表示中・会話中・警告の表示中に出番が来たものは、内容を落とさずここで待つ */
+  private miniWait: MiniSeq[] = [];
+  /** (142)：危険の警告が出ている間は true。小型吹き出しは座を譲り、警告が消えたら出し直す */
+  private miniHold = false;
   private miniSec: number = TALK.miniSec;
   private miniFirst = true;
   private miniRaf = 0;
@@ -152,6 +161,8 @@ export class TalkUI {
   /** 台本を最初から出す。終わる（またはスキップされる）と解決する。 */
   run(lines: TalkLine[], hooks?: TalkHooks): Promise<TalkResult> {
     if (this.cur) this.end(true);
+    // (142)：会話の間は小型吹き出しを中断し（内容は待ち行列の先頭に戻す）、会話が終わったら出し直す
+    this.suspendMini();
     return new Promise((res) => {
       this.cur = { lines, i: -1, res, hooks, shownAt: 0, missing: 0 };
       this.root.classList.remove('hidden');
@@ -219,6 +230,8 @@ export class TalkUI {
     this.root.classList.add('hidden');
     cancelAnimationFrame(this.raf);
     c.res({ done: !skipped, skipped, choice: c.choice });
+    // (142)：会話で中断・待機していた小型吹き出しを出し直す
+    this.pumpMini();
   }
 
   private loop(): void {
@@ -270,20 +283,63 @@ export class TalkUI {
     this.showMiniSeq([{ who, text, target }], sec);
   }
 
-  /** 1〜2 段の小型吹き出し。タップか sec 秒で次の段へ、最後で閉じる。onDone は最後まで見たときだけ。 */
+  /**
+   * 1〜2 段の小型吹き出し。タップか sec 秒で次の段へ、最後で閉じる。onDone は最後まで見たときだけ。
+   * (142)：説明・セリフは同時に 1 つだけ。表示中・会話中・危険の警告の表示中は待ち行列に入り、
+   * 前のものが閉じてから順に出る（以前は表示中の吹き出しを上書きして内容が落ちていた）。
+   */
   showMiniSeq(lines: MiniLine[], sec: number = TALK.miniSec, onDone?: () => void): void {
-    this.miniQueue = lines.slice();
-    this.miniSec = sec;
+    const seq: MiniSeq = { lines: lines.slice(), sec, onDone };
+    if (this.cur || this.miniHold || this.miniQueue.length) { this.miniWait.push(seq); return; }
+    this.startMiniSeq(seq);
+  }
+
+  private startMiniSeq(seq: MiniSeq): void {
+    this.miniQueue = seq.lines.slice();
+    this.miniSec = seq.sec;
     this.miniFirst = true;
-    this.miniDone = onDone;
+    this.miniDone = seq.onDone;
     this.showMiniNow();
+  }
+
+  /** (142)：待ち行列の先頭を出す（会話中・警告中・表示中は出さない） */
+  private pumpMini(): void {
+    if (this.cur || this.miniHold || this.miniQueue.length) return;
+    const next = this.miniWait.shift();
+    if (next) this.startMiniSeq(next);
+  }
+
+  /**
+   * (142)：表示中の小型吹き出しを中断し、残り（今の段から）を待ち行列の先頭に戻す。
+   * 会話と危険の警告に座を譲るためのもの。出直すときは今の段を最初から（表示時間は数え直し）。
+   */
+  private suspendMini(): void {
+    if (!this.miniQueue.length) return;
+    const rest: MiniSeq = { lines: this.miniQueue.slice(), sec: this.miniSec, onDone: this.miniDone };
+    window.clearTimeout(this.miniTimer);
+    cancelAnimationFrame(this.miniRaf);
+    this.miniQueue = [];
+    this.miniDone = undefined;
+    this.mini.classList.add('hidden');
+    this.miniRing.classList.add('hidden');
+    this.miniWait.unshift(rest);
+  }
+
+  /**
+   * (142)：危険の警告の表示に合わせて Game から毎フレーム呼ばれる。
+   * 警告が出たら表示中の小型吹き出しを中断して座を譲り、警告が消えたら中断していた吹き出しを出し直す。
+   */
+  setMiniHold(on: boolean): void {
+    this.miniHold = on;
+    if (on) this.suspendMini();
+    else this.pumpMini();
   }
 
   private miniDone?: () => void;
 
   private showMiniNow(): void {
     const L = this.miniQueue[0];
-    if (!L) { this.hideMini(); return; }
+    if (!L) { this.hideMiniEl(); this.pumpMini(); return; }
     this.mini.querySelector('.tk-face')!.innerHTML = faceSvg(L.who);
     this.mini.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
     this.mini.querySelector('.tk-text')!.textContent = L.text;
@@ -315,17 +371,26 @@ export class TalkUI {
     if (this.miniQueue.length) { this.showMiniNow(); return; }
     const d = this.miniDone;
     this.miniDone = undefined;
-    this.hideMini();
+    this.hideMiniEl();
     d?.();
+    // (142)：待っている次の吹き出しを出す
+    this.pumpMini();
   }
 
-  hideMini(): void {
+  /** 小型吹き出しの見た目とタイマーだけを消す（待ち行列は残す） */
+  private hideMiniEl(): void {
     window.clearTimeout(this.miniTimer);
     cancelAnimationFrame(this.miniRaf);
-    this.miniQueue = [];
-    this.miniDone = undefined;
     this.mini.classList.add('hidden');
     this.miniRing.classList.add('hidden');
+  }
+
+  /** 小型吹き出しを完全に消す（浮上・潜水の終了など。待ち行列も捨てる） */
+  hideMini(): void {
+    this.hideMiniEl();
+    this.miniQueue = [];
+    this.miniWait = [];
+    this.miniDone = undefined;
   }
 
   get miniOpen(): boolean { return !this.mini.classList.contains('hidden'); }

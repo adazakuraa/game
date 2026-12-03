@@ -198,6 +198,16 @@ export class Scenes {
           case 'humpback': // mother with the calf at her side
             R = 22 - i * 3.5; a = T * 0.035; y = -8 + i * 2.5; break;
           case 'dolphins': { // circling the diver, curious
+            if (!this.sensed.has(id)) {
+              // (140): until the diver comes near the circle, the pod stays at the centre —
+              // the sight must not happen around the diver far from its circle (e.g. right at the entry point)
+              R = 6 + k[0] * 3; a = T * (0.3 + k[1] * 0.15) + i * 1.25;
+              const yyC = Math.min(-1.2, Math.max(c.y + 1.5, -4.5 + Math.sin(T * 0.8 + i) * 1.2 + (k[2] - 0.5) * 1.6));
+              p.p.set(c.x + Math.cos(a) * R, yyC, c.z + Math.sin(a) * R);
+              p.yaw = -a;
+              p.pitch = -Math.cos(T * 0.8 + i) * 0.25;
+              return;
+            }
             R = 4 + k[0] * 2.5; a = T * (0.45 + k[1] * 0.2) + i * 1.25;
             const yy = player.y + Math.sin(T * 0.8 + i) * 1.5 + (k[2] - 0.5) * 2;
             p.p.set(player.x + Math.cos(a) * R, Math.min(-0.8, Math.max(heightAt(player.x, player.z) + 1, yy)), player.z + Math.sin(a) * R);
@@ -282,7 +292,8 @@ export class Scenes {
       pos.needsUpdate = true;
     }
     // glowing plankton around the diver at night: brighter the more the water is stirred
-    const nOn = this.active.has('noctiluca') && night >= 0.5;
+    // (140): like the dolphins, the cloud only appears once the diver has come near its circle (sensed)
+    const nOn = this.active.has('noctiluca') && night >= 0.5 && this.sensed.has('noctiluca');
     this.noct.visible = nOn;
     if (nOn) {
       const pos = this.noct.geometry.attributes.position as THREE.BufferAttribute;
@@ -297,7 +308,11 @@ export class Scenes {
     }
   }
 
-  /** A sight announces itself once when the diver comes near. */
+  /**
+   * A sight announces itself once when the diver comes near.
+   * (140): this is also the release for the sights that gather around the diver (dolphins, noctiluca):
+   * until sensed, they stay at their centre, so a sight only ever happens in or near its circle.
+   */
   senseNear(player: THREE.Vector3): SceneId | null {
     for (const [id, c] of this.centre) {
       if (this.sensed.has(id)) continue;

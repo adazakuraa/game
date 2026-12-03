@@ -315,9 +315,11 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 #ms-ask button { min-width: 84px; min-height: 40px; border-radius: 10px; border: 1px solid var(--warn); font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; }
 #ms-yes { background: var(--warn); color: #1a1206; }
 #ms-no { background: transparent; color: var(--warn); }
-/* portrait: between the minimap and the right-hand chips（F4-6：top は TopLane が左上 HUD の下から積む） */
+/* portrait: (135) 横幅はほかの上の表示（#coach・#talk-mini・#scene-banner）とそろえて画面幅いっぱいに広げる。
+   左右のミニマップ・エア残量との重なりはユーザーが了承済み（#mission は pointer-events:none で、
+   触れるのは中央の受ける／断るボタンだけ）。top は TopLane が水深の箱の下から積む */
 @media (width <= 520px) {
-  #mission { min-width: 0; max-width: calc(100vw - 212px); padding: 4px 10px 5px; }
+  #mission { min-width: 0; max-width: calc(100vw - 24px); padding: 4px 10px 5px; }
   #ms-prog { font-size: 12.5px; }
 }
 
@@ -452,10 +454,6 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 .fg-label { text-align: center; font-size: 22px; font-weight: 900; padding: 2px 0 4px; }
 .fg-hot { animation: fg-pulse 0.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 @keyframes fg-pulse { from { opacity: 0.55; } to { opacity: 1; } }
-.fg-prose { display: flex; flex-direction: column; gap: 10px; }
-.fg-prose p { margin: 0; font-size: 13.5px; line-height: 1.85; }
-.fg-prose .ok { color: #6fe09a; }
-.fg-prose .ng { color: #ff8a8a; }
 .fg-yosi { position: absolute; right: 12px; top: 8px; font-weight: 900; font-size: 18px; color: var(--ok); opacity: 0; }
 .fg-yosi.pop { animation: fg-yosi 0.5s ease-out; }
 @keyframes fg-yosi { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
@@ -612,6 +610,7 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 .pv-ctl { width: max(36px, calc(43.5px * var(--ctl-k))); height: max(36px, calc(43.5px * var(--ctl-k))); border-radius: 14px; border: 1px solid var(--glass-brd); background: var(--glass); display: grid; place-items: center; color: var(--ink); }
 .pv-ctl svg { width: 28px; height: 28px; }
 #settings .modal { max-height: 100%; overflow-y: auto; }
+#release-list { display: flex; flex-direction: column; gap: 8px; }
 @media (max-height: 480px) { .set-pv { min-height: 0; padding: 6px 0; } }
 
 /* =====================================================================
@@ -634,16 +633,12 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 .hb-ic { position: relative; width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.08); color: #d4e6ee; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .hb-ic svg { width: 22px; height: 22px; }
 .hb-ic:active { transform: translateY(1px); }
-.fs-btn .fs-exit { display: none; }
-.fs-on .fs-btn .fs-enter { display: none; }
-.fs-on .fs-btn .fs-exit { display: block; }
 .hb-ic .bdg { position: absolute; top: 1px; right: 1px; }
 .hb-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 #daytime { display: contents; }
 .hb-chip { display: inline-flex; align-items: center; gap: 0; min-height: 30px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .hb-chip b { font-family: var(--num); color: var(--warn); font-weight: 700; }
 .hb-chip .t-goal b { color: var(--warn); }
-.hb-dex b { color: var(--cyan); }
 .hb-chip.dt-now b { color: var(--warn); }
 .hb-chip.dt-buff { color: var(--ok); }
 .dt-inn { min-height: 44px; padding: 6px 14px; font-size: 14px; flex: 1 1 100%; }

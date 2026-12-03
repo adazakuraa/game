@@ -13,6 +13,8 @@ import { surfaceAt, surfaceFootAt, surfaceRestAt } from '../world/surface';
  * (126)：依頼に時間制限はない（時間切れで失敗にはならない）。進捗・状態の表示（近づいている／円の中に
  * いるかどうか）も出さない——現場に着いたことは (125) の依頼者の吹き出しで伝わる。出すのは目的と、
  * 集めた数などの目的の進み具合だけ。
+ * (136)：ウニ漁だけは制限時間を復活させた（ユーザーの指示「今まで通りあってよい」）。秒数・減り方・
+ * 時間切れの挙動・表示の形は (126) 以前のとおり。ほかの依頼には制限時間はないまま。
  */
 export const MISSION = {
   /** 【最初の依頼までの潜水時間】s */
@@ -27,6 +29,8 @@ export const MISSION = {
   /** 【ウニ漁】points needed (ムラサキウニ 1, アカウニ 2), bonus yen per high-grade アカウニ */
   urchin: {
     need: 8, reward: 1500, coldReward: 2200, akaBonus: 400,
+    /** 【制限時間】s。(136)：(126) で全廃した制限時間をウニ漁だけ復活。値は (126) 以前と同じ 150。円の中にいる間だけ減り、時間切れで失敗扱い（また挑戦できる） */
+    time: 150,
     /** 【夜の報酬】F7 (29)：夜に潜るウニ漁の報酬の倍率（昼 ¥1,500 → 夜 ¥2,250、冷たい海 ¥3,300）。掲示板のウニ漁も潜水中の達成時に同じ倍率 */
     nightMult: 1.5,
     /** 【群れ】F7 (35)：岩の割れ目に 3〜6 個ずつ。中心は依頼の場所（潜る位置の 6m 前）から radius m 以内、群れの広がり spread m（個体は潜る位置から 20m 以内に収まる）。
@@ -101,10 +105,14 @@ export type MissionCtx = {
   companion: (id: string, from: THREE.Vector3) => void;
   /** F8 (22)：ウミガメが見つかったとき、潜水を止めて［助ける］［今はやめる］を聞く（true＝助ける）。なければ今までどおり自動で始まる */
   askRescue?: () => Promise<boolean>;
+  /** (136)：ウニ漁の初回チュートリアルを行う潜水か（ゲーム側がセーブの実施済みフラグを見て入れる）。true なら開始時にムラサキウニを 1 個、目の前へ移す */
+  urchinTutorial?: boolean;
+  /** (136)：制限時間を止める（ウニ漁のチュートリアル中）。true の間はウニ漁の残り時間が減らない */
+  freezeTime?: boolean;
   // (114)：ウミガメ救助の操作チュートリアル（旧 rescueTip）は廃止した。潜水中には操作説明を出さない
 };
 
-type Active = { kind: Kind; need: number; got: number; reward: number; aka?: number; hold?: number; seen?: Set<string>; title: string; target?: SpeciesDef; spot?: THREE.Vector3; area?: Area; inside?: boolean; cut?: number; hintAt?: number };
+type Active = { kind: Kind; need: number; got: number; reward: number; aka?: number; hold?: number; seen?: Set<string>; title: string; target?: SpeciesDef; spot?: THREE.Vector3; area?: Area; inside?: boolean; cut?: number; hintAt?: number; /** (136)：ウニ漁だけが持つ制限時間（残り t／全体 time、秒） */ t?: number; time?: number };
 /** a circle (world m) drawn on the map: the goal is somewhere inside it */
 export type Area = { x: number; z: number; r: number };
 
@@ -116,14 +124,19 @@ export class Missions {
   /** where a request taken on land takes place */
   private startAt: THREE.Vector3 | null = null;
 
-  /** Begin a request at its place (the diver has just arrived there). */
-  begin(kind: Kind, c: MissionCtx, at: THREE.Vector3, sp?: SpeciesDef, reward?: number): void {
-    if (this.active) return;
+  /**
+   * Begin a request at its place (the diver has just arrived there).
+   * Returns whether a mission actually started: start() can decline (e.g. a tag request whose
+   * species cannot be resolved), and the caller must not treat the request as running then (143).
+   */
+  begin(kind: Kind, c: MissionCtx, at: THREE.Vector3, sp?: SpeciesDef, reward?: number): boolean {
+    if (this.active) return false;
     this.startAt = at.clone();
     this.start(c, kind, sp, true);
     this.startAt = null;
     const act = this.active as Active | null;
     if (act && reward) { act.reward = kind === 'urchin' && c.night ? Math.round(reward * MISSION.urchin.nightMult) : reward; this.renderHud(); }
+    return !!act;
   }
 
   /** called when a staged animal must be let go (mission ended) */
@@ -157,6 +170,29 @@ export class Missions {
   private glowT = 0;
   /** 群れの中心（テストと食み跡用） */
   clusters: { x: number; z: number; n: number }[] = [];
+  /** (136)：ウニ漁チュートリアル用に目の前へ移したムラサキウニの items の番号（なければ -1） */
+  tutIdx = -1;
+
+  /** (136)：チュートリアル用のウニをはがし終えたか */
+  tutTaken(): boolean { return this.tutIdx >= 0 && !!this.taken[this.tutIdx]; }
+
+  /** (136)：ムラサキウニを 1 個だけ、プレイヤーの目の前（前方 2.5m の岩の上）へ移す。総数・種類の内訳・点数の数え方は変えない（移した 1 個も通常どおり銛ではがして点になる） */
+  private placeTutUrchin(c: MissionCtx): void {
+    const i = this.itemType.indexOf(0); // ムラサキウニ
+    if (i < 0) return;
+    const f = c.forward.clone().setY(0);
+    if (f.lengthSq() < 0.01) f.set(0, 0, -1); else f.normalize();
+    let x = c.player.x + f.x * 2.5, z = c.player.z + f.z * 2.5;
+    if (c.blocked?.(x, z)) { x = c.player.x; z = c.player.z; }
+    const pos = new THREE.Vector3(x, surfaceRestAt(x, z, 0.07) + 0.03, z);
+    this.items[i].copy(pos);
+    const m = this._m.compose(pos, this._q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(f.x, f.z)), new THREE.Vector3(1, 1, 1));
+    this.urchinMeshes[0].setMatrixAt(this.itemSlot[i], m);
+    this.urchinMeshes[0].instanceMatrix.needsUpdate = true;
+    this.rimMeshes[0].setMatrixAt(this.itemSlot[i], m);
+    this.rimMeshes[0].instanceMatrix.needsUpdate = true;
+    this.tutIdx = i;
+  }
   /** per collected item: urchin type, instance slot, sting cooldown */
   private itemType: number[] = [];
   private itemSlot: number[] = [];
@@ -386,8 +422,10 @@ export class Missions {
     }
     const a = this.active;
     if (a.kind === 'urchin') this.updateGlow(c);
-    // (125) の現場の吹き出しの判定に使う（円の中かどうか）。(126)：時間制限はないので、時計は進めない
+    // (125) の現場の吹き出しの判定に使う（円の中かどうか）
     a.inside = !a.area || Math.hypot(c.player.x - a.area.x, c.player.z - a.area.z) <= a.area.r;
+    // (136)：ウニ漁だけ制限時間を復活。(126) 以前と同じく、円の中にいる間だけ減る。チュートリアル中（freezeTime）は止める
+    if (a.kind === 'urchin' && a.t !== undefined && a.inside && !c.freezeTime) a.t -= c.dt;
     // collect by swimming close
     if (a.kind === 'urchin' || a.kind === 'trash') {
       for (let i = 0; i < this.items.length; i++) {
@@ -463,8 +501,15 @@ export class Missions {
       this.end(true);
       this.lastEnd = c.time;
       this.onEnd?.(k, true);
+    } else if (a.kind === 'urchin' && a.t !== undefined && a.t <= 0) {
+      // (136)：ウニ漁の時間切れ。(126) 以前の挙動の復元：失敗扱いで終わり、また挑戦できる（ほかの依頼は (126) のまま時間切れなし）
+      c.toast(`時間切れ… 「${a.title}」はまた挑戦できる`, 'warn', 3);
+      const k = a.kind;
+      this.end(false);
+      this.lastEnd = c.time;
+      this.onEnd?.(k, false);
     }
-    // (126)：時間切れはない。終われなければ潜水が終わるまで残り、次に潜ったときにまた挑戦できる
+    // (126)：ウニ漁以外は時間切れはない。終われなければ潜水が終わるまで残り、次に潜ったときにまた挑戦できる
   }
 
   /** The urchin in front of the diver within reach of the spear, if any. */
@@ -583,7 +628,8 @@ export class Missions {
     this.answer = null;
     this.count++;
     this.el.title.textContent = `依頼が来た！ ${text}`;
-    this.el.prog.textContent = `報酬 ¥${reward.toLocaleString('ja-JP')}`;
+    // (136)：ウニ漁だけ制限時間が戻ったので、誘いの表示も (126) 以前と同じく秒数を出す（ほかの依頼は報酬だけ）
+    this.el.prog.textContent = kind === 'urchin' ? `${MISSION.urchin.time}秒・報酬 ¥${reward.toLocaleString('ja-JP')}` : `報酬 ¥${reward.toLocaleString('ja-JP')}`;
     this.el.bar.style.width = '100%';
     (this.el.bar.parentElement as HTMLElement).style.visibility = '';
     this.el.ask.classList.remove('hidden');
@@ -606,12 +652,16 @@ export class Missions {
     } else if (kind === 'urchin') {
       const U = MISSION.urchin;
       this.layUrchins(c, ahead, near);
+      // (136)：初回チュートリアルの潜水では、ムラサキウニを 1 個だけ目の前へ移す（総数・内訳は変えない）
+      this.tutIdx = -1;
+      if (c.urchinTutorial) this.placeTutUrchin(c);
       const night = !!c.night;
       this.glowR = night ? U.glowNight : U.glow;
       const base = c.zone === 'cold' ? U.coldReward : U.reward;
       const reward = Math.round(base * (night ? U.nightMult : 1));
-      this.active = { kind, need: U.need, got: 0, reward, aka: 0, title: 'ウニ漁（磯焼け対策）', area: this.areaOver(this.items) };
-      c.toast(`ウニ漁の場所に着いた。持ち替えボタンで銛に替えて、ウニに近づいて${MISSION.pry.hits}回突いてはがそう。白い岩の上に群れがいる。ムラサキウニ（黒紫）1点・アカウニ（赤茶）2点。トゲの長いガンガゼと桃色のラッパウニは触ると痛い！ 岩場にもともといるウニも同じように突いて取れる（食べられない種は刺さる）。${U.need}点とれば達成${night ? '（夜は報酬×' + U.nightMult + '）' : ''}`, 'warn', 8);
+      this.active = { kind, t: U.time, time: U.time, need: U.need, got: 0, reward, aka: 0, title: 'ウニ漁（磯焼け対策）', area: this.areaOver(this.items) };
+      // (136)：やり方の説明は初回チュートリアルに寄せ、開始の文は目的と制限時間だけに縮めた
+      c.toast(`ウニ漁の場所に着いた。${U.time}秒で${U.need}点とれば達成${night ? '（夜は報酬×' + U.nightMult + '）' : ''}`, 'warn', 5);
     } else if (kind === 'trash') {
       const T = MISSION.trash;
       for (let i = 0; i < T.spawn; i++) {
@@ -866,18 +916,29 @@ export class Missions {
     else this.el.title.textContent = a.title;
     // (126)：残り時間と「円の中へ」のような状態表示は出さない。バーは依頼の返事待ち（offer）専用にする。
     // 出すのは目的の進み具合（集めた数・読み取りの進み）だけ
-    (this.el.bar.parentElement as HTMLElement).style.visibility = 'hidden';
+    // (136)：ウニ漁だけは制限時間の表示を (126) 以前の形に戻す（残り秒＋バー。バーは円の中だけ、文は「金色の円の中へ」）。
+    // 表示の位置（CSS）は触らない
     const pct = (v: number, of: number) => `${Math.min(100, Math.round((v / of) * 100))}%`;
     const detail = a.kind === 'rescue' ? (a.cut !== undefined ? `網を切っている… ${pct(a.cut, MISSION.rescue.cutTime)}` : '')
       : a.kind === 'survey' ? `${a.got} / ${a.need}種類`
       : a.kind === 'tag' ? `読み取り ${pct(a.hold ?? 0, MISSION.tag.hold)}`
       : a.kind === 'urchin' ? `${Math.min(a.got, a.need)} / ${a.need}点${a.aka ? `（アカウニ×${a.aka}）` : ''}`
       : a.kind === 'trash' ? `${a.got} / ${a.need}個` : '';
-    this.el.prog.textContent = detail;
+    if (a.kind === 'urchin' && a.t !== undefined && a.time !== undefined) {
+      const inside = a.inside ?? true;
+      const left = inside ? `残り${Math.ceil(a.t)}秒` : '金色の円の中へ';
+      (this.el.bar.parentElement as HTMLElement).style.visibility = inside ? '' : 'hidden';
+      this.el.bar.style.width = `${Math.max(0, (a.t / a.time) * 100)}%`;
+      this.el.prog.textContent = detail ? `${left}　${detail}` : left;
+    } else {
+      (this.el.bar.parentElement as HTMLElement).style.visibility = 'hidden';
+      this.el.prog.textContent = detail;
+    }
   }
 
   private end(_ok: boolean, silent = false): void {
     this.active = null;
+    this.tutIdx = -1;
     this.wildPried.clear();
     this.items = [];
     this.taken = [];

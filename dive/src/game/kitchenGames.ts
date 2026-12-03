@@ -103,24 +103,25 @@ export function runUrchinSort(root: HTMLElement, done: (points: number, aka: num
 
 // ------------------------------------------------------------------ fugu licence
 
-const QUIZ: { q: string; a: string[]; ok: number; why: string }[] = [
-  { q: 'フグの毒の名前は？', a: ['テトロドトキシン', 'シガトキシン', 'ヒスタミン'], ok: 0, why: 'フグの毒はテトロドトキシン。肝臓・卵巣・腸・目などにたまる' },
-  { q: 'フグ毒は加熱するとどうなる？', a: ['よく煮れば消える', '加熱しても消えない', '冷凍すれば消える'], ok: 1, why: '煮ても焼いても凍らせても、毒は消えない' },
-  { q: '免許があっても料理してはいけないフグは？', a: ['トラフグ', 'ヒガンフグ', 'コクテンフグ'], ok: 2, why: 'コクテンフグは毒の強い部位が広く、さばけるフグに入っていない' },
-  { q: '取り除いた毒のある部位はどうする？', a: ['鍵のかかる容器に入れて処分する', '海に捨てる', '市場に売る'], ok: 0, why: '毒の部位は、人が食べないように鍵つきの容器で処分する' },
+// (134)：学科の答えの理由づけ（why）は説明文として置かない。間違えたときは正解だけを示す
+const QUIZ: { q: string; a: string[]; ok: number }[] = [
+  { q: 'フグの毒の名前は？', a: ['テトロドトキシン', 'シガトキシン', 'ヒスタミン'], ok: 0 },
+  { q: 'フグ毒は加熱するとどうなる？', a: ['よく煮れば消える', '加熱しても消えない', '冷凍すれば消える'], ok: 1 },
+  { q: '免許があっても料理してはいけないフグは？', a: ['トラフグ', 'ヒガンフグ', 'コクテンフグ'], ok: 2 },
+  { q: '取り除いた毒のある部位はどうする？', a: ['鍵のかかる容器に入れて処分する', '海に捨てる', '市場に売る'], ok: 0 },
 ];
 
-type Part = { name: string; edible: boolean; note: string; x: number; y: number; r: number };
+type Part = { name: string; edible: boolean; x: number; y: number; r: number };
 /** フグの絵（左向き・viewBox 320×190）の上の位置。実技と教本で同じものを使う */
 const PARTS: Part[] = [
-  { name: '身（筋肉）', edible: true, note: 'てっさ・てっちりになる', x: 190, y: 80, r: 19 },
-  { name: '皮', edible: true, note: 'トラフグの皮は湯引きにする', x: 150, y: 40, r: 11 },
-  { name: '白子（精巣）', edible: true, note: '冬のごちそう', x: 226, y: 104, r: 11 },
-  { name: 'ひれ', edible: true, note: '乾かしてひれ酒に', x: 118, y: 106, r: 11 },
-  { name: '肝臓（キモ）', edible: false, note: '猛毒。どんなにおいしそうでも食べない', x: 120, y: 132, r: 12 },
-  { name: '卵巣（真子）', edible: false, note: '猛毒', x: 164, y: 122, r: 12 },
-  { name: '腸', edible: false, note: '毒がある', x: 200, y: 142, r: 11 },
-  { name: '目（眼球）', edible: false, note: '毒がある', x: 86, y: 78, r: 9 },
+  { name: '身（筋肉）', edible: true, x: 190, y: 80, r: 19 },
+  { name: '皮', edible: true, x: 150, y: 40, r: 11 },
+  { name: '白子（精巣）', edible: true, x: 226, y: 104, r: 11 },
+  { name: 'ひれ', edible: true, x: 118, y: 106, r: 11 },
+  { name: '肝臓（キモ）', edible: false, x: 120, y: 132, r: 12 },
+  { name: '卵巣（真子）', edible: false, x: 164, y: 122, r: 12 },
+  { name: '腸', edible: false, x: 200, y: 142, r: 11 },
+  { name: '目（眼球）', edible: false, x: 86, y: 78, r: 9 },
 ];
 
 /** トラフグの絵（手続き生成）。markers で部位の印を足す */
@@ -139,30 +140,17 @@ function fuguSvg(markers: string): string {
 
 const bookMarks = () => PARTS.map((p, i) => `<g><circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.edible ? 'rgba(80,200,120,.5)' : 'rgba(230,70,70,.55)'}" stroke="${p.edible ? '#3fb46a' : '#e04a4a'}" stroke-width="2"/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" stroke="#1b1d18" stroke-width="2.4" paint-order="stroke">${i + 1}</text></g>`).join('');
 
-/** 教本：2 ページ。無料で何度でも読める。試験に出るのと同じ内容を、教科書的な文章で書く（(121)） */
+/** 教本：無料で何度でも読める。(134) で説明文（学科の文章・部位の解説文）は全て削り、
+ * 実技に必要な「どの部位に毒があるか」の図だけにした（(121) の文章形式は (134) で上書き）。
+ * 部位の番号と名前の対応は、図を読むための最小限の情報として色分けの一覧で出す */
 export function runFuguBook(root: HTMLElement, close: () => void): void {
-  let page = 0;
-  const show = () => {
-    const body = page === 0
-      ? `<div class="fg-prose">
-           <p>フグの毒は<b>テトロドトキシン</b>といい、肝臓・卵巣・腸・目などにたまります。毒のある部位を正確に取り除くことが、何より大切です。</p>
-           <p>この毒は<b>加熱しても消えません</b>。煮ても焼いても凍らせても、毒は消えないまま残ります。「火を通せば大丈夫」という考えは通用しません。</p>
-           <p>免許を持っていても、料理してはいけないフグがいます。<b>コクテンフグ</b>は毒の強い部位が広く、さばけるフグには入っていません。さばけるのはトラフグやヒガンフグなど、決められた種類だけです。</p>
-           <p>取り除いた毒のある部位は、そのまま捨ててはいけません。人が口にしないよう、<b>鍵のかかる容器に入れて処分します</b>。</p>
-         </div>`
-      : `<p class="mg-note">フグの8部位。<b style="color:#6fe09a">緑＝毒なし</b>　<b style="color:#ff8a8a">赤＝毒あり</b></p>
-         <div class="fg-stage">${fuguSvg(bookMarks())}</div>
-         <div class="fg-prose">
-           <p>食べられるのは、図の<b class="ok">1から4</b>の部位です。1の身（筋肉）は、てっさ・てっちりになる部分です。2の皮は湯引きにして食べます。3の白子（精巣）は冬のごちそうで、4のひれは乾かしてひれ酒にします。</p>
-           <p>毒があるのは、図の<b class="ng">5から8</b>の部位です。5の肝臓（キモ）と6の卵巣（真子）は猛毒で、肝臓はどんなにおいしそうでも決して食べてはいけません。7の腸と8の目（眼球）にも毒があります。毒のある部位は、1つ残らず取り除いて処分します。</p>
-         </div>`;
-    root.innerHTML = `<div class="mg-head"><b>ふぐの教本</b><span>${page + 1}/2　${page === 0 ? '学科' : '実技'}</span></div>${body}
-      <div class="mg-choices two">${page === 0 ? '<button type="button" class="btn sec" id="bk-x">とじる</button><button type="button" class="btn pri" id="bk-n">次へ ▶</button>' : '<button type="button" class="btn sec" id="bk-p">◀ 前へ</button><button type="button" class="btn pri" id="bk-x">とじる</button>'}</div>`;
-    root.querySelector('#bk-x')!.addEventListener('click', close);
-    root.querySelector('#bk-n')?.addEventListener('click', () => { page = 1; show(); root.scrollTop = 0; });
-    root.querySelector('#bk-p')?.addEventListener('click', () => { page = 0; show(); root.scrollTop = 0; });
-  };
-  show();
+  const names = (edible: boolean) => PARTS.map((p, i) => ({ p, n: i + 1 })).filter(({ p }) => p.edible === edible).map(({ p, n }) => `${n} ${p.name}`).join('　');
+  root.innerHTML = `<div class="mg-head"><b>ふぐの教本</b><span>部位と毒</span></div>
+    <p class="mg-note">フグの8部位。<b style="color:#6fe09a">緑＝毒なし</b>　<b style="color:#ff8a8a">赤＝毒あり</b></p>
+    <div class="fg-stage">${fuguSvg(bookMarks())}</div>
+    <p class="mg-note"><span style="color:#6fe09a">毒なし：${names(true)}</span><br><span style="color:#ff8a8a">毒あり：${names(false)}</span></p>
+    <div class="mg-choices"><button type="button" class="btn pri" id="bk-x">とじる</button></div>`;
+  root.querySelector('#bk-x')!.addEventListener('click', close);
 }
 
 export type FuguResult = {
@@ -196,7 +184,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
   };
 
   const intro = () => {
-    root.innerHTML = `${head('受験開始')}${gen(`ふぐ調理師試験を始めるぞ。まず学科が${quiz.length}問（1問${FUGU_EXAM.quizPt}点）。そのあと実技で、点数の合計が<b>${FUGU_EXAM.passScore}点以上</b>なら合格だ。`)}<button type="button" class="btn pri" id="ex-start">はじめる</button>`;
+    root.innerHTML = `${head('受験開始')}${gen(`ふぐ調理師試験を始めるぞ。合格すれば、ふぐを扱えるようになる。`)}<button type="button" class="btn pri" id="ex-start">はじめる</button>`;
     root.querySelector('#ex-start')!.addEventListener('click', showQuiz);
   };
 
@@ -206,7 +194,7 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
     root.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b) => b.addEventListener('click', () => {
       if (Number(b.dataset.i) === q.ok) { quizOk++; next(); return; }
       fx.ng();
-      root.innerHTML = `${head(`学科 ${qi + 1}/${quiz.length}`)}${gen(`惜しい。「${q.q}」の答えは<b>${q.a[q.ok]}</b>。${q.why}。`)}<button type="button" class="btn pri" id="ex-next">次へ</button>`;
+      root.innerHTML = `${head(`学科 ${qi + 1}/${quiz.length}`)}${gen(`惜しい。「${q.q}」の答えは<b>${q.a[q.ok]}</b>。`)}<button type="button" class="btn pri" id="ex-next">次へ</button>`;
       root.querySelector('#ex-next')!.addEventListener('click', next);
     }));
   };

@@ -233,7 +233,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     check('C2 掲示板のウニ漁（夜）は、潜水中の達成時に ×1.5：¥1,500 → ¥2,250', info && info.reward === 2250, String(info && info.reward));
     check('C3 ウニ漁が始まると持ち替えボタンが出る（借りた銛）', info.btnToolHidden === false && info.loan === true && (await page.evaluate(() => !document.getElementById('btn-tool').classList.contains('hidden'))));
     const toast = await page.evaluate(() => document.getElementById('toast').textContent);
-    check('C4 開始の案内：持ち替えボタンで銛に替えて…3 回突いてはがそう', /持ち替えボタンで銛に替えて/.test(toast) && /3回突いてはがそう/.test(toast), toast.slice(0, 60));
+    // (136)：開始の案内は最小化され、やり方の説明は初回チュートリアルへ。文には目的と制限時間（復活）だけが残る
+    check('C4 (136) 開始の案内は目的と制限時間だけ（150秒で8点）', /ウニ漁の場所に着いた/.test(toast) && /150秒で8点/.test(toast) && !/持ち替えボタンで銛に替えて/.test(toast), toast.slice(0, 60));
     // (114)：初めてのウニ漁でも操作説明の小型吹き出しは出ない（案内は C4 の開始の文だけ）
     await page.waitForTimeout(1500);
     const mini = await page.evaluate(() => ({ open: !document.getElementById('talk-mini').classList.contains('hidden'), text: document.querySelector('#talk-mini')?.textContent ?? '' }));

@@ -1,5 +1,5 @@
 /**
- * 修正バッチ2 F11 probe: 天気限定の生き物（出現・依頼から除外・★2 以下・7 日以内に必ず来る天気・図鑑のヒント・朝のひとこと）と
+ * 修正バッチ2 F11 probe: 天気限定の生き物（出現・依頼から除外・★2 以下・60 日以内に必ず来る天気・図鑑のヒント・朝のひとこと）と
  * 天気別の視程（晴れ＝曇り＞雨＞荒天）。
  * Usage: node scripts/probe-fix2-f11.cjs [dist/artifact.html]
  */
@@ -76,7 +76,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   });
   check('撮影・標識の依頼・食堂の注文に天気限定の種が出ない', q.withSp > 100 && q.hits === 0 && q.inPool === 0, JSON.stringify(q));
 
-  // ---- (4) 天気の決め方：雨・荒天はどの連続 7 日にも 1 回、荒天は連続しない
+  // ---- (4) 天気の決め方：雨・荒天はどの連続 60 日にも 1 回、荒天は連続しない
   const wd = await page.evaluate(() => {
     const h = window.__THREE_GAME_TEST_HOOKS__;
     const w = (d) => h.weatherOfDay(d);
@@ -84,12 +84,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     for (let d = 1; d <= 3000; d++) {
       cnt[w(d)] = (cnt[w(d)] || 0) + 1;
       if (w(d) === 'storm' && w(d + 1) === 'storm') stormStorm++;
-      for (const k of ['rain', 'storm']) { let ok = false; for (let j = 0; j < 7; j++) if (w(d + j) === k) ok = true; if (!ok) miss++; }
+      for (const k of ['rain', 'storm']) { let ok = false; for (let j = 0; j < 60; j++) if (w(d + j) === k) ok = true; if (!ok) miss++; }
     }
     return { miss, stormStorm, day1: w(1), cnt };
   });
   console.log(JSON.stringify(wd));
-  check('どの連続 7 日にも 雨と荒天が 1 回以上', wd.miss === 0, `miss=${wd.miss}`);
+  check('どの連続 60 日にも 雨と荒天が 1 回以上', wd.miss === 0, `miss=${wd.miss}`);
   check('荒天は連続しない・1 日目は晴れ', wd.stormStorm === 0 && wd.day1 === 'sunny');
 
   // ---- (5) 朝のひとこと
