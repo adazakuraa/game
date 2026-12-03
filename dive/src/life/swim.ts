@@ -61,7 +61,6 @@ export const SWIM = {
   /** 型の表の振幅に掛ける全体の倍率（目視で調整：表の値そのままでは尾が大きく振れすぎて見えた） */
   ampScale: 0.8,
   /** 写真魚は板に近いので尾の振幅を下げる */
-  photoTail: 0.8,
   /** def.swim の振幅（旧値）を倍率に読み替えるときの基準（F() の既定値）と範囲 */
   ampRef: [0.05, 0.04] as [number, number],
   ampMul: [0.3, 1.6] as [number, number],
@@ -103,7 +102,7 @@ export function swimModeOf(def: SpeciesDef): SwimMode | null {
 }
 
 /** シェーダの uniform 用：A(1)＝1 に正規化した係数 */
-export function swimUniforms(mode: SwimMode, def: SpeciesDef, photo: boolean) {
+export function swimUniforms(mode: SwimMode, def: SpeciesDef) {
   const m = SWIM_MODES[mode];
   const a1 = m.a[0] + m.a[1] + m.a[2];
   const sw = def.swim;
@@ -112,7 +111,7 @@ export function swimUniforms(mode: SwimMode, def: SpeciesDef, photo: boolean) {
   return {
     a: [m.a[0] / a1, m.a[1] / a1, m.a[2] / a1, m.s0] as [number, number, number, number],
     k: (2 * Math.PI) / m.lambda,
-    tail: m.tail * SWIM.ampScale * mul * (photo ? SWIM.photoTail : 1),
+    tail: m.tail * SWIM.ampScale * mul,
     flap: m.flap,
   };
 }

@@ -70,7 +70,7 @@ export type SharkLayout = {
 // --------------------------------------------------------------------------- 種ごとの指定
 
 const W = '#f2f0e6';
-/** id → 体の指定。ここに無い種は今までの魚の体のまま（写真テクスチャの種もここには入れない） */
+/** id → 体の指定。ここに無い種は今までの魚の体のまま */
 export const SHARK_SPEC: Record<string, SharkSpec> = {
   whaleshark: { head: 'whale', gills: 5, gillLen: 1.6, tail: 'crescent', pect: 'paddle', pat: 'whale', ridges: 3, belly: 0.7 },
   ubazame: { head: 'basking', gills: 5, gillLen: 2.5, tail: 'crescent', pect: 'paddle', dorsal: [{ a: 0.5, b: 0.64, h: 0.17, sweep: 0.5 }, { a: 0.2, b: 0.26, h: 0.045 }] },

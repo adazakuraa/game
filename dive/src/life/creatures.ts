@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { CARRY_SHARK, SPECIES, type SpeciesDef } from './species';
-import { loadPhotoTex, photoFor } from './photoFish';
 import { surfaceAt, surfaceRestAt } from '../world/surface';
-import { buildCrustacean, buildFish, buildPhotoFish, buildJelly, buildNudibranch, buildOctopus, buildSquid, setAttr, type FishLayout } from './models';
+import { buildCrustacean, buildFish, buildJelly, buildNudibranch, buildOctopus, buildSquid, setAttr, type FishLayout } from './models';
 import { batoidSpecOf, buildBatoid } from './rays';
 import { TURTLE_SPEC, buildSeaTurtle, paintTurtleMarks } from './turtles';
 import { Paint, paintSharkExtras } from './paint';
@@ -240,11 +239,11 @@ function envSamples(lay: FishLayout): number[] {
 
 /**
  * Creature material. `lod1`: the L1 variant (§6.3-③): the same texture and look without the caustic pattern (its
- * average light stays) and without the scale / photo relief (CR_LOD1), which only reads up close.
+ * average light stays) and without the scale relief (CR_LOD1), which only reads up close.
  */
-function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, photo = false, lay?: FishLayout, lod1 = false): THREE.MeshStandardMaterial {
+function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?: FishLayout, lod1 = false): THREE.MeshStandardMaterial {
   const m = def.mat ?? {};
-  const v2 = !photo && !(def.fish?.cet || def.fish?.pin) && (lay ? !!lay.v2 : fishV2(def));
+  const v2 = !(def.fish?.cet || def.fish?.pin) && (lay ? !!lay.v2 : fishV2(def));
   const mode: SwimMode | null = swimModeOf(def);
   const translucent = m.translucent !== undefined;
   const mat = new THREE.MeshStandardMaterial({
@@ -272,21 +271,15 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, photo
   // §5.2: v2 fish carry their sheen strength in the texture alpha (§3.4 sheenMask).
   // Keyed on the same v2 the cache key uses (lay when built, fishV2(def) otherwise) so the
   // §6.3-⑧ warm-up builds the same program the first real fish would (S8 review fix).
-  const sheenMap = !photo && v2 && !translucent;
+  const sheenMap = v2 && !translucent;
   if (sheenMap) mat.defines = { ...(mat.defines ?? {}), SHEEN_MAP: '' };
-  const su = mode ? swimUniforms(mode, def, photo) : { a: [0, 0, 0, 0] as [number, number, number, number], k: 0, tail: 0, flap: 0 };
+  const su = mode ? swimUniforms(mode, def) : { a: [0, 0, 0, 0] as [number, number, number, number], k: 0, tail: 0, flap: 0 };
   const mam = !!(def.fish?.cet || def.fish?.pin);
-  const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
+  const scaly = !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
   if (mam) {
     mat.defines = { ...(mat.defines ?? {}), MAMMAL: '' };
     // 濡れた滑らかな肌（うろこの模様・ひれの透け感は使わない）
     mat.roughness = Math.min(mat.roughness, 0.42);
-  }
-  if (photo) {
-    // photographed skin already carries scales / pattern; the outline comes from alpha
-    mat.alphaTest = 0.5;
-    mat.defines = { ...(mat.defines ?? {}), PHOTO_FISH: '' };
-    mat.roughness = Math.min(mat.roughness, (m.metal ?? 0) > 0.3 ? 0.3 : 0.42);
   }
   if (scaly) {
     mat.defines = { ...(mat.defines ?? {}), FISH_SCALES: '' };
@@ -295,7 +288,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, photo
     mat.roughness = Math.min(mat.roughness, (m.metal ?? 0) > 0.3 ? 0.28 : 0.38);
   }
   return underwaterMaterial(mat, {
-    key: 'cr-' + def.kind + (translucent ? '-t' : '') + (photo ? '-p' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : ''),
+    key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : ''),
     caustic: 0.9,
     noCaustic: lod1,
     uniforms: {
@@ -455,10 +448,6 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, photo
       #endif`,
     fragBeforeLights: `
       #ifndef CR_LOD1
-      #if defined( PHOTO_FISH ) && defined( USE_MAP )
-        // photographed relief: luminance detail as a faint bump so scales and gill plates catch the light
-        normal = uwBump( normal, dot( texture2D( map, vMapUv ).rgb, vec3( 0.3, 0.59, 0.11 ) ) * uFishSize * 0.004 );
-      #endif
       #if defined( FISH_SCALES ) && defined( USE_MAP )
       {
         // relief fades with size: on big animals a texture-space pattern turns into coarse banding
@@ -1017,45 +1006,38 @@ export class Creatures {
    */
   private buildMesh(rt: SpeciesRuntime): void {
     const def = rt.def;
-    const photo = def.kind === 'fish' ? photoFor(def.id) : null;
     let geo: THREE.BufferGeometry;
     let mat: THREE.MeshStandardMaterial;
     let mat1: THREE.MeshStandardMaterial | undefined;
-    if (photo) {
-      geo = buildPhotoFish(photo.prof, photo.aspect, def.photoWidth ?? (def.fish ? Math.min(0.7, def.fish.W / def.fish.H) : 0.42));
-      mat = makeMaterial(def, loadPhotoTex(photo.url), 1 / photo.aspect, true);
-      // body height on screen: the tallest fin-less column of the silhouette (the geometry is 1.12 long)
-      rt.hR = (Math.max(...photo.prof.map((r) => r[2] - r[3])) * 1.12) / photo.aspect;
-    } else {
-      const b = buildGeometry(def);
-      geo = b.geo;
-      rt.geo1 = b.geo1;
-      def.paint?.(b.paint);
-      if (def.kind === 'turtle') paintTurtleMarks(b.paint, TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle);
-      const lay = b.paint.fish;
-      if (lay?.shk) paintSharkExtras(b.paint);
-      if (lay?.eel) paintEelExtras(b.paint);
-      // §3.4: silver flanks and belly marked in the texture's alpha (read by the §5.2 sheen), opaque species only
-      if (lay?.v2 && def.mat?.translucent === undefined) b.paint.sheenMask(b.paint.sheen ?? Math.min(1, (def.mat?.metal ?? 0.05) * 1.4));
-      const tex = new THREE.CanvasTexture(b.paint.c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      // S8 texture budget (§6.1): painted maps get no mipmaps. L0 is near-only by the LOD
-      // rules, so minification is mild; the saving is a quarter of every painted map.
-      tex.generateMipmaps = false;
-      tex.minFilter = THREE.LinearFilter;
-      const uvA = lay ? (2 * lay.yMax) / (lay.zMax - lay.zMin) : 0.3;
-      mat = makeMaterial(def, tex, uvA, false, lay);
-      if (rt.geo1) mat1 = makeMaterial(def, tex, uvA, false, lay, true);
-      if (def.fish && def.kind === 'fish') rt.hR = def.fish.H;
-      else {
-        // seen from above (rays, turtles: the span), from the side (squid: the height), else the larger of the two
-        geo.computeBoundingBox();
-        const bb = geo.boundingBox!;
-        const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y;
-        rt.hR = clamp(FLAT_CARD.has(def.kind) ? sx : def.kind === 'squid' ? sy : Math.max(sx, sy), 0.05, 1.2);
-      }
+    const b = buildGeometry(def);
+    geo = b.geo;
+    rt.geo1 = b.geo1;
+    def.paint?.(b.paint);
+    if (def.kind === 'turtle') paintTurtleMarks(b.paint, TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle);
+    const lay = b.paint.fish;
+    if (lay?.shk) paintSharkExtras(b.paint);
+    if (lay?.eel) paintEelExtras(b.paint);
+    // §3.4: silver flanks and belly marked in the texture's alpha (read by the §5.2 sheen), opaque species only
+    if (lay?.v2 && def.mat?.translucent === undefined) b.paint.sheenMask(b.paint.sheen ?? Math.min(1, (def.mat?.metal ?? 0.05) * 1.4));
+    const tex = new THREE.CanvasTexture(b.paint.c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    // S8 texture budget (§6.1): painted maps get no mipmaps. L0 is near-only by the LOD
+    // rules, so minification is mild; the saving is a quarter of every painted map.
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    const uvA = lay ? (2 * lay.yMax) / (lay.zMax - lay.zMin) : 0.3;
+    mat = makeMaterial(def, tex, uvA, lay);
+    if (rt.geo1) mat1 = makeMaterial(def, tex, uvA, lay, true);
+    if (def.fish && def.kind === 'fish') rt.hR = def.fish.H;
+    else {
+      // seen from above (rays, turtles: the span), from the side (squid: the height), else the larger of the two
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox!;
+      const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y;
+      rt.hR = clamp(FLAT_CARD.has(def.kind) ? sx : def.kind === 'squid' ? sy : Math.max(sx, sy), 0.05, 1.2);
     }
+  
     const mode = swimModeOf(def);
     const swimAttr = () => new THREE.InstancedBufferAttribute(new Float32Array(def.count * 4), 4).setUsage(THREE.DynamicDrawUsage);
     if (mode) {
@@ -1065,7 +1047,7 @@ export class Creatures {
       rt.swimF0 = swimF0(def);
       rt.swimGlide = mode === 'labriform';
       rt.swimFMin = mode === 'cetacean' || mode === 'pinniped' ? SWIM.fMinMam : undefined;
-      const su = swimUniforms(mode, def, !!photo);
+      const su = swimUniforms(mode, def);
       rt.swimK = su.k;
       rt.swimTail = su.tail;
     }
@@ -1090,7 +1072,7 @@ export class Creatures {
     }
     // L2 (§1.2): fish and squid from the side, rays and turtles from above; the other kinds have no card
     const card = def.kind === 'fish' || def.kind === 'ray' || def.kind === 'squid' || def.kind === 'turtle';
-    if (card) this.allocCell(rt, geo, mat.map!, FLAT_CARD.has(def.kind), !!photo);
+    if (card) this.allocCell(rt, geo, mat.map!, FLAT_CARD.has(def.kind));
     if (def.mat?.glow) {
       rt.haloPos = new Float32Array(def.count * 3);
       const hg = new THREE.BufferGeometry();
@@ -1114,15 +1096,15 @@ export class Creatures {
   lodFocal = (844 * 1.5) / (2 * Math.tan((74 * Math.PI) / 360));
 
   /** Reserve the species' atlas cell; a full atlas gives up the cell of the species away the longest. */
-  private allocCell(rt: SpeciesRuntime, geo: THREE.BufferGeometry, map: THREE.Texture, flat: boolean, alphaTest: boolean): void {
-    let cell = this.imp.alloc(geo, map, { flat, alphaTest });
+  private allocCell(rt: SpeciesRuntime, geo: THREE.BufferGeometry, map: THREE.Texture, flat: boolean): void {
+    let cell = this.imp.alloc(geo, map, { flat });
     if (!cell) {
       let victim: SpeciesRuntime | null = null;
       for (const o of this.held) if (o !== rt && o.cell && (!victim || (o.lastNear ?? 0) < (victim.lastNear ?? 0))) victim = o;
       if (victim) {
         this.imp.release(victim.cell);
         victim.cell = undefined;
-        cell = this.imp.alloc(geo, map, { flat, alphaTest });
+        cell = this.imp.alloc(geo, map, { flat });
       }
     }
     rt.cell = cell ?? undefined;
@@ -1137,7 +1119,7 @@ export class Creatures {
     if (!mesh) return;
     this.group.remove(mesh);
     const mat = mesh.material as THREE.MeshStandardMaterial;
-    mat.map?.dispose(); // painted or photo texture, one per species (shared by L1)
+    mat.map?.dispose(); // painted texture, one per species (shared by L1)
     mat.dispose();
     mesh.geometry.dispose();
     mesh.dispose(); // instance matrices and colours
@@ -1232,13 +1214,12 @@ export class Creatures {
     let halo = false;
     for (const def of SPECIES) {
       if (def.kind === 'none') continue;
-      const photo = def.kind === 'fish' && !!photoFor(def.id);
-      const sig = [def.kind, def.mat?.translucent !== undefined, photo, def.id.startsWith('hikarikinme'), def.id === 'atolla', !!def.rainbow, !!def.fish?.bendY, !!(def.fish?.cet || def.fish?.pin), !!def.instColors, !!swimModeOf(def), !photo && fishV2(def)].join('|');
+      const sig = [def.kind, def.mat?.translucent !== undefined, def.id.startsWith('hikarikinme'), def.id === 'atolla', !!def.rainbow, !!def.fish?.bendY, !!(def.fish?.cet || def.fish?.pin), !!def.instColors, !!swimModeOf(def), fishV2(def)].join('|');
       if (!seen.has(sig)) {
         seen.add(sig);
         // L0, and the L1 variant for the kinds that have one (§6.3-③)
-        for (const lod1 of photo || !L1_KINDS.has(def.kind) ? [false] : [false, true]) {
-          const mesh = new THREE.InstancedMesh(geo, makeMaterial(def, map, 0.3, photo, undefined, lod1), 1);
+        for (const lod1 of !L1_KINDS.has(def.kind) ? [false] : [false, true]) {
+          const mesh = new THREE.InstancedMesh(geo, makeMaterial(def, map, 0.3, undefined, lod1), 1);
           if (def.instColors) mesh.setColorAt(0, new THREE.Color(1, 1, 1));
           mesh.castShadow = def.kind !== 'jelly';
           mesh.receiveShadow = true;
