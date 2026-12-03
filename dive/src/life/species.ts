@@ -402,7 +402,7 @@ export const SPECIES: SpeciesDef[] = [
     desc: '全長10mを超える伝説の巨大イカ。直径30cmにもなる巨大な目で、暗闇の中の天敵マッコウクジラを見張る。',
     hint: '深海の中層の奥深く。めったに出会えない。',
     kind: 'squid', squid: { armLen: 0.35, tentLen: 0.8, finSize: 0.12 },
-    paint: (p) => { p.fill('#8a2818'); p.blotch(200, 2, 6, ['rgba(220,100,70,0.5)', 'rgba(60,10,5,0.4)']); p.g.fillStyle = '#c8d0d8'; p.g.beginPath(); p.g.arc(p.W * 0.62, p.H * 0.52, 7, 0, Math.PI * 2); p.g.fill(); },
+    paint: (p) => { p.fill('#8a2818'); p.blotch(200, 2, 6, ['rgba(220,100,70,0.5)', 'rgba(60,10,5,0.4)']); },
     tex: [256, 128],
     count: 1, groups: 1, behavior: 'solo', region: [-100, 120, 820, 1050], speed: 0.6, flee: 0, swim: [0.4, 0.06, 4], flap: [0.5, 0.1, 1], photoRange: 36,
   },

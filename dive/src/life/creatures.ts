@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { CARRY_SHARK, SPECIES, type SpeciesDef } from './species';
 import { surfaceAt, surfaceRestAt } from '../world/surface';
-import { buildFish, buildJelly, buildNudibranch, buildOctopus, buildSquid, setAttr, type FishLayout } from './models';
+import { buildFish, buildJelly, buildNudibranch, setAttr, type FishLayout } from './models';
+import { buildCephalopod, paintCephMarks } from './cephalopods';
 import { batoidSpecOf, buildBatoid } from './rays';
 import { buildCrust, paintCrustMarks } from './crustaceans';
 import { TURTLE_SPEC, buildSeaTurtle, paintTurtleMarks } from './turtles';
@@ -202,11 +203,10 @@ function buildGeometry(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1?: THR
     case 'jelly':
       return { geo: buildJelly(def.jelly!), geo1: buildJelly(def.jelly!, 1), paint: new Paint(tw, th) };
     case 'squid':
-      return { geo: buildSquid(def.squid!), geo1: buildSquid(def.squid!, 1), paint: new Paint(tw, th) };
     case 'octopus':
-      return { geo: buildOctopus({}), geo1: buildOctopus({}, 1), paint: new Paint(tw, th) };
     case 'dumbo':
-      return { geo: buildOctopus({ dumbo: true }), geo1: buildOctopus({ dumbo: true }, 1), paint: new Paint(tw, th) };
+      // M-5：イカ・タコは型ごとの体。種ごとの数値は cephalopods.ts の CEPH_SPEC
+      return { geo: buildCephalopod(def.id, def.kind, 0), geo1: buildCephalopod(def.id, def.kind, 1), paint: new Paint(tw, th) };
     case 'turtle':
       { const ts = TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle; return { geo: buildSeaTurtle(ts), geo1: buildSeaTurtle(ts, 1), paint: new Paint(tw, th) }; }
     case 'lobster':
@@ -1016,6 +1016,7 @@ export class Creatures {
     rt.geo1 = b.geo1;
     def.paint?.(b.paint);
     if (def.kind === 'lobster' || def.kind === 'isopod') paintCrustMarks(b.paint);
+    if (def.kind === 'squid' || def.kind === 'octopus' || def.kind === 'dumbo') paintCephMarks(b.paint);
     if (def.kind === 'turtle') paintTurtleMarks(b.paint, TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle);
     const lay = b.paint.fish;
     if (lay?.shk) paintSharkExtras(b.paint);
