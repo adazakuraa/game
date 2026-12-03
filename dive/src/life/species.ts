@@ -355,7 +355,7 @@ export const SPECIES: SpeciesDef[] = [
     desc: '高い知能と好奇心をもつ海の哺乳類。群れで暮らし、ダイバーに近づいて遊ぶこともある。息継ぎのため水面へ。',
     hint: '沖の水面近く。好奇心旺盛でこちらに寄ってくる。',
     kind: 'fish', fish: { H: 0.2, W: 0.16, peak: 0.55, nose: 0.2, ped: 0.06, tail: 'flukes', eyes: 0.06, eyeT: 0.85, bendY: true, cet: { kind: 'dolphin', beak: 0.6 } },
-    paint: (p) => paintMammal(p, MAM_LOOK.dolphin),
+    paint: (p) => paintMammal(p, { ...MAM_LOOK.dolphin, bellySpots: [120, 0.0028, 'rgba(60,66,74,0.55)', 0.3, 0.8] }),
     count: 5, groups: 1, behavior: 'pelagic', region: [-150, 150, 380, 700], speed: 2.6, flee: 0, curious: true, swim: [1.5, 0.08, 2], spread: 4, mat: { rough: 0.3 }, photoRange: 26,
   },
   {
