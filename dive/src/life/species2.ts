@@ -387,7 +387,9 @@ export const MORE_SPECIES: SpeciesDef[] = [
     id: 'akaumigame', name: 'アカウミガメ', sci: 'Caretta caretta', zone: 'offshore', depth: [1, 40], size: 1.0, rarity: 3, hab: 'midwater', habLabel: HAB.midwater.label,
     desc: '大きな頭をもつウミガメ。日本の砂浜で産卵する。硬い貝やカニも噛み砕く。', hint: '沖の浅い中層をゆったり泳ぐ。',
     kind: 'turtle', tex: [256, 256],
-    paint: (p) => { p.fill('#d8b890'); const g = p.g; g.fillStyle = '#8a4a20'; g.fillRect(0, 0, p.W, p.H / 2); for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#a05a28' : '#7a3a18'; g.beginPath(); g.ellipse(p.W * (0.3 + (i % 4) * 0.14), p.H * (0.08 + Math.floor(i / 4) * 0.1), 17, 13, 0, 0, Math.PI * 2); g.fill(); } p.blotch(40, 1, 4, ['rgba(60,30,10,0.4)']); g.fillStyle = '#f0d8a8'; g.fillRect(0, p.H / 2, p.W, p.H / 2); },
+    mat: { rough: 0.85 }, // R-3：平らなひれが水面を映して白く浮くのを抑える
+    // R-3：地色だけ（模様は paintTurtleMarks）
+    paint: (p) => { p.fill('#e4c88e'); p.g.fillStyle = '#86461f'; p.g.fillRect(0, 0, p.W, p.H / 2); },
     count: 1, groups: 1, behavior: 'pelagic', region: [-120, 120, 380, 650], speed: 0.6, flee: 0, curious: true, flap: [0.5, 0.22, 0.5], photoRange: 18,
   },
   {

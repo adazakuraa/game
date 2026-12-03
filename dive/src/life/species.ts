@@ -133,20 +133,9 @@ export const SPECIES: SpeciesDef[] = [
     desc: '海草を主食とする大型のウミガメ。前脚を翼のように羽ばたかせ、ゆったりと泳ぐ。息継ぎのため時々水面へ。',
     hint: '海草藻場やサンゴ礁をゆったりと回遊している。',
     kind: 'turtle',
-    paint: (p) => {
-      p.fill('#d8cdb0');
-      const g = p.g;
-      g.fillStyle = '#5a4a2a'; g.fillRect(0, 0, p.W, p.H / 2);
-      for (let i = 0; i < 16; i++) {
-        const cx = p.W * (0.3 + (i % 4) * 0.14), cy = p.H * (0.08 + Math.floor(i / 4) * 0.1);
-        const gr = g.createRadialGradient(cx, cy, 2, cx, cy, 22);
-        gr.addColorStop(0, '#9a7a40'); gr.addColorStop(0.6, '#6e5428'); gr.addColorStop(1, '#3a2c16');
-        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, 18, 14, 0, 0, Math.PI * 2); g.fill();
-      }
-      g.fillStyle = '#7a6a4a'; g.fillRect(0, 0, p.W * 0.22, p.H / 2); g.fillRect(p.W * 0.78, 0, p.W * 0.22, p.H / 2);
-      p.blotch(60, 1, 4, ['rgba(220,210,180,0.4)', 'rgba(40,30,20,0.4)']);
-      g.fillStyle = '#e8dcc0'; g.fillRect(0, p.H / 2, p.W, p.H / 2);
-    },
+    mat: { rough: 0.85 }, // R-3：平らなひれが水面を映して白く浮くのを抑える
+    // R-3：地色だけ（甲板の筋・縁・皮膚は life/turtles.ts の paintTurtleMarks が TURTLE_SPEC.look で塗る）
+    paint: (p) => { p.fill('#e6d9a8'); p.g.fillStyle = '#6a5428'; p.g.fillRect(0, 0, p.W, p.H / 2); },
     tex: [256, 256],
     count: 3, groups: 3, behavior: 'solo', region: [-150, 150, -20, 300], speed: 0.6, flee: 2, curious: true, flap: [0.55, 0.22, 0.5], photoRange: 18,
   },

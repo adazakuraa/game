@@ -14,7 +14,7 @@ const TAG = arg('tag', 'shot');
 const K = parseFloat(arg('dist', '2.2'));
 const MIN = parseFloat(arg('min', '1.0')); // 距離の下限（m）。小さい種（タツノオトシゴなど）は 0.3 くらいまで近づける
 const [W, H] = arg('size', '640x480').split('x').map(Number);
-const VIEWS = { side: [0, 0], top: [0, 90], front: [90, 0], oblique: [45, 35] };
+const VIEWS = { side: [0, 0], top: [0, 90], front: [90, 0], oblique: [45, 35], below: [30, -40] };
 const views = arg('views', 'side,top,front,oblique').split(',');
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

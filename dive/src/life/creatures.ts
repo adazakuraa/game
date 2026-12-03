@@ -306,8 +306,10 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       uGlowAmt: { value: 1 },
       // Phase 9 S4: eye-only emissive (the estuary's guardian Akame: red eyes caught in the light); 0 for everything else
       uEyeGlow: { value: new THREE.Color(m.emissive ?? 0x000000) },
-      // R-1：海生哺乳類は sheen なし（板状のひれ全体に水面の反射が乗って、黒いひれが白っぽく浮くため。体の光沢は PBR の鏡面のまま）
-      uSheen: { value: mam ? 0 : (m.metal ?? 0.05) },
+      // R-1：海生哺乳類は sheen なし（R-3：ウミガメも同じ）（板状のひれ全体に水面の反射が乗って、黒いひれが白っぽく浮くため。体の光沢は PBR の鏡面のまま）
+      uSheen: { value: mam || def.kind === 'turtle' ? 0 : (m.metal ?? 0.05) },
+      // R-3：縁の逆光（rim）。平らなひれを真横から見ると白く浮くので、ウミガメは弱める
+      uRim: { value: def.kind === 'turtle' ? 0.15 : 1 },
       uUvAspect: { value: uvAspect },
       uFishSize: { value: def.size },
       // swim v2: A(q) coefficients (A(1) = 1) and s0; wave number 2π/λ, tail amplitude, pectoral flap, C-bend κ
@@ -419,7 +421,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       #ifdef GLOW_SPIN
         vGlow *= 0.15 + pow( 0.5 + 0.5 * sin( atan( position.z, position.x ) * 2.0 - uTime * 4.0 ), 3.0 ) * 1.6;
       #endif`,
-    fragHead: `uniform vec3 uEyeGlow; uniform vec3 uGlowCol; uniform float uGlowAmt; varying float vGlow; varying float vFin; varying float vPh; varying float vAO; uniform float uSheen; uniform float uUvAspect; uniform float uFishSize;
+    fragHead: `uniform vec3 uEyeGlow; uniform vec3 uGlowCol; uniform float uGlowAmt; varying float vGlow; varying float vFin; varying float vPh; varying float vAO; uniform float uSheen; uniform float uRim; uniform float uUvAspect; uniform float uFishSize;
       #ifdef FISH_V2
         varying float vScaleV; uniform float uScaleN; uniform float uHalfH; uniform float uBodyLen; uniform float uGillU;
       #endif`,
@@ -483,7 +485,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       {
         // water back-scatter rim: silhouettes glow faintly against the blue, like in real underwater photos
         float rim = pow( 1.0 - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0.0, 1.0 ), 3.0 );
-        totalEmissiveRadiance += uSunCol * rim * 0.22 * exp( min( vUwPos.y, 0.0 ) / 30.0 ) * ( 1.0 - step( 1.5, vFin ) );
+        totalEmissiveRadiance += uSunCol * rim * 0.22 * uRim * exp( min( vUwPos.y, 0.0 ) / 30.0 ) * ( 1.0 - step( 1.5, vFin ) );
         // fin translucency: sunlight scattering through the membrane, strongest at the thin margin
         if ( vFin > 0.5 && vFin < 1.5 ) totalEmissiveRadiance += diffuseColor.rgb * uSunCol * clamp( ( vFin - 1.0 ) / 0.49, 0.0, 1.0 ) * 0.3 * exp( min( vUwPos.y, 0.0 ) / 30.0 );
       }
