@@ -25,6 +25,7 @@ import { buildFish } from '../src/life/models.ts';
 import { buildCetacean, buildPinniped } from '../src/life/mammals.ts';
 import { buildShark } from '../src/life/sharks.ts';
 import { buildEel } from '../src/life/eels.ts';
+import { buildOdd } from '../src/life/oddfish.ts';
 import { swimModeOf } from '../src/life/swim.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -49,6 +50,10 @@ function fishGeometries(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1: THR
   if (f.shark) {
     const a = buildShark(f.shark, f, 0);
     return { geo: a.geo, geo1: buildShark(f.shark, f, 1, a.layout).geo, layout: a.layout };
+  }
+  if (f.odd) {
+    const a = buildOdd(f.odd, f, 0);
+    return { geo: a.geo, geo1: buildOdd(f.odd, f, 1, a.layout).geo, layout: a.layout };
   }
   if (f.eel) {
     const a = buildEel(f.eel, f, 0);
@@ -100,7 +105,7 @@ function hashLayout(l: any): string {
 
 type Rec = { name: string; size: number; special: string; grp: string | null; tri0: number; tri1: number; h0: string; h1: string; lay: string; ms: number };
 const fishDefs = SPECIES.filter((d) => d.kind === 'fish' && d.fish);
-const specialOf = (d: SpeciesDef) => { const f = d.fish as any; return f.shark ? 'shark' : f.cet ? 'cet' : f.pin ? 'pin' : f.eel ? 'eel' : ''; };
+const specialOf = (d: SpeciesDef) => { const f = d.fish as any; return f.shark ? 'shark' : f.cet ? 'cet' : f.pin ? 'pin' : f.eel ? 'eel' : f.odd ? 'odd' : ''; };
 
 // 1 回目：要約値・三角形数
 const rec: Record<string, Rec> = {};

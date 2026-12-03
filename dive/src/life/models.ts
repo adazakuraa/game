@@ -5,6 +5,7 @@ import type { SwimMode } from './swim';
 import type { CetSpec, PinSpec, MamLayout } from './mammals';
 import type { SharkSpec, SharkLayout } from './sharks';
 import type { EelSpec } from './eels';
+import type { OddSpec } from './oddfish';
 import { buildFishParts, beakUV } from './fishParts';
 import type { FishPart } from './fishParts';
 
@@ -124,6 +125,8 @@ export type FishShape = {
   shark?: SharkSpec;
   /** ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。指定があれば buildFish ではなく buildEel で作る（M-3） */
   eel?: EelSpec;
+  /** 特別な形の魚（タツノオトシゴ・ヨウジウオ・ヤガラ・フグ・ハコフグ・アンコウ。oddfish.ts）。指定があれば buildFish ではなく buildOdd で作る（M-6） */
+  odd?: OddSpec;
   /** (123) 種の目印の部品（吻の剣・角・舵びれ・唇・くちばし・小離鰭。fishParts.ts）。省略時は部品なし */
   parts?: FishPart[];
 };
@@ -147,6 +150,8 @@ export type FishLayout = {
   shk?: SharkLayout;
   /** ウツボ型などの専用の体：口の裂け目・歯の位置（eels.ts、paint.ts ではなく eels.ts の paintEelExtras が使う） */
   eel?: { spec: EelSpec; mouthY: number; gapeT: number; teeth: boolean };
+  /** 特別な形の魚：長さ 1 へそろえる一様な変換（L1 は L0 と同じ変換を使う。oddfish.ts） */
+  odd?: { sc: number; dz: number };
 };
 
 /** Dorsal-profile multiplier for FishShape.hump (1 = symmetric). */

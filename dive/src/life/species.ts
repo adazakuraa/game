@@ -4,6 +4,7 @@ import type { GroupedShape } from './fishGroups';
 import { MAM_LOOK, paintBeakPatch, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
 import { EEL_SPEC } from './eels';
+import { ODD_SPEC } from './oddfish';
 import type { WeatherId } from '../game/weather';
 import type { APPROACH } from './creatures';
 
@@ -573,6 +574,16 @@ function applyEelBodies() {
   }
 }
 applyEelBodies();
+
+/** M-6 (109)：特別な形の魚（タツノオトシゴ・ヨウジウオ・ヤガラ・ヘコアユ・フグ・ハコフグ・アンコウ）の専用の体（oddfish.ts）。 */
+function applyOddBodies() {
+  for (const d of SPECIES) {
+    const sp = ODD_SPEC[d.id];
+    if (!sp || !d.fish || d.kind !== 'fish') continue;
+    d.fish = { ...withoutGrp(d.fish), odd: sp };
+  }
+}
+applyOddBodies();
 
 /** サメか（異尾 または 名前が「〜ザメ／サメ〜／〜ブカ」）。銛漁の食材判定（fishing.ts）と運搬中の攻撃（A-1）が共有する */
 export const SHARKISH = (def: SpeciesDef) => def.fish?.tail === 'hetero' || /ザメ|^サメ|サメ$|ブカ$/.test(def.name);

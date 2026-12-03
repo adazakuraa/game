@@ -4,7 +4,7 @@ import type { SpeciesDef } from './species';
  * 泳ぎ v2（PHASE8-DESIGN §4.2）：背骨の線で曲げるうねりの型と調整値。
  * 振幅の分布 A(s) は s＝0 頭 … 1 尾（体長比）。シェーダには A(1)＝1 に正規化した係数と、尾の振幅を別に渡す。
  */
-export type SwimMode = 'anguilliform' | 'subcarangiform' | 'carangiform' | 'thunniform' | 'labriform' | 'cetacean' | 'pinniped';
+export type SwimMode = 'anguilliform' | 'subcarangiform' | 'carangiform' | 'thunniform' | 'labriform' | 'cetacean' | 'pinniped' | 'seahorse';
 
 type ModeDef = {
   /** A(q) = a0 + a1 q + a2 q²、q = max(0, (s − s0) / (1 − s0))（設計の表の係数そのまま） */
@@ -30,6 +30,8 @@ export const SWIM_MODES: Record<SwimMode, ModeDef> = {
   cetacean: { a: [0.03, 0.12, 0.85], s0: 0.3, lambda: 1.6, tail: 0.09, flap: 0.006 },
   // アザラシ・アシカ：腰から後ろを上下に、前肢をかく（flap）
   pinniped: { a: [0.04, 0.1, 0.86], s0: 0.45, lambda: 1.4, tail: 0.05, flap: 0.035 },
+  // タツノオトシゴ・ヨウジウオ（M-6）：体はほとんど曲げず、背びれ（aFlap の付いた部分）と胸びれだけが小さく揺れる
+  seahorse: { a: [0.02, 0, 0.03], s0: 0, lambda: 1.2, tail: 0.012, flap: 0.03 },
 };
 
 /** 個体ごとの泳ぎの調整値（目視で決めた最終値。§10.3） */
@@ -74,7 +76,9 @@ const THUNNUS = /マグロ|カツオ|サワラ|サバ|カジキ|サメ|ザメ|�
 const CARANX = /アジ|カマス|ブリ|カンパチ|ヒラマサ|ツムブリ|シイラ|イワシ|ニシン|サヨリ|トビウオ/;
 const LABRUS = /ベラ|ブダイ|フグ|ハリセンボン|ハギ|モンガラ|ハコ|マンボウ/;
 /** 体を曲げずにヒレの波で進むもの（タツノオトシゴ・ヨウジウオ、リュウグウノツカイの仲間）：体型テンプレートより優先 */
-const FIN_WAVE = /タツノオトシゴ|ハナタツ|ヒポカンパス|ヨウジ|リュウグウノツカイ|サケガシラ|アカナマダ/;
+const FIN_WAVE = /リュウグウノツカイ|サケガシラ|アカナマダ/;
+/** (M-6) 背びれだけで小さく揺れる専用の型 */
+const SEAHORSE = /タツノオトシゴ|ハナタツ|ヒポカンパス|ヨウジ/;
 /** 魚の体で作ってあるが魚ではないもの（鳥・爬虫類）は従来の動きのまま */
 const NOT_FISH = /ペンギン|ウミヘビ/;
 
@@ -89,6 +93,7 @@ export function swimModeOf(def: SpeciesDef): SwimMode | null {
   if (f.cet) return 'cetacean';
   if (f.pin) return 'pinniped';
   if (f.bendY || f.tail === 'flukes' || NOT_FISH.test(def.name)) return null;
+  if (SEAHORSE.test(def.name)) return 'seahorse';
   if (FIN_WAVE.test(def.name)) return 'labriform';
   if (f.swimMode) return f.swimMode;
   if (!SWIM_V2_ALL) return null;

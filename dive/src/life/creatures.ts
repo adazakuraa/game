@@ -21,6 +21,7 @@ import { resolveCapsule, resolveSphere, segmentBlocked } from '../world/collider
 import { buildCetacean, buildPinniped } from './mammals';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
+import { buildOdd } from './oddfish';
 import { SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -153,6 +154,11 @@ function fishGeometries(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1: THR
     // ウツボ・ウナギ・ウミヘビ・リボン型（M-3）の専用の体：L1 は同じ作り方で細かさだけ落とす（画像の範囲は L0 に合わせる）
     const a = buildEel(f.eel, f, 0);
     return { geo: a.geo, geo1: buildEel(f.eel, f, 1, a.layout).geo, layout: a.layout };
+  }
+  if (f.odd) {
+    // 特別な形の魚（M-6：タツノオトシゴ・ヨウジウオ・ヤガラ・フグ・ハコフグ・アンコウ）の専用の体：L1 は同じ作り方で細かさだけ落とす
+    const a = buildOdd(f.odd, f, 0);
+    return { geo: a.geo, geo1: buildOdd(f.odd, f, 1, a.layout).geo, layout: a.layout };
   }
   const v2 = fishV2(def);
   const small = def.size < FISH_TRIS.smallSize;
@@ -2026,7 +2032,7 @@ export class Creatures {
           a.p.copy(this.pin.p);
           a.v.set(Math.sin(this.pin.yaw), 0, Math.cos(this.pin.yaw)).multiplyScalar(0.25);
           a.yaw = this.pin.yaw;
-          a.q.setFromEuler(_e.set(0, a.yaw, 0));
+          a.q.setFromEuler(_e.set(def.pitch ?? 0, a.yaw, 0)); // 立って泳ぐ種（タツノオトシゴ・ヘコアユ）は撮影でも種の pitch のまま
           this.writeInstance(rt, a, i);
           continue;
         }
