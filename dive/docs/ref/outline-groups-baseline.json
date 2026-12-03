@@ -1,0 +1,2631 @@
+{
+ "generated": "2026-12-03",
+ "note": "iouBody/iouFull は (123) の計算（参照の縦を /px＝×GX/L）、*True は参照の長さを 1 とする計算。",
+ "refs": {
+  "tenguhagi": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1770,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1472,
+    "iouBody": 0.725,
+    "iouFull": 0.686,
+    "iouBodyTrue": 0.68,
+    "iouFullTrue": 0.675,
+    "dy": -0.075,
+    "hRatio": 0.393,
+    "hRatioRef": 0.37,
+    "hErr": 0.062,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.131,
+    "W": 0.13,
+    "ratio": 1.004
+   }
+  },
+  "knifejaw": {
+   "kind": "fish",
+   "size": 0.45,
+   "tri0": 1814,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.2046,
+    "iouBody": 0.657,
+    "iouFull": 0.813,
+    "iouBodyTrue": 0.631,
+    "iouFullTrue": 0.71,
+    "dy": -0.081,
+    "hRatio": 0.5,
+    "hRatioRef": 0.412,
+    "hErr": 0.214,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1.002
+   }
+  },
+  "yogore": {
+   "kind": "fish",
+   "size": 2.5,
+   "tri0": 3060,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1985,
+    "iouBody": 0.309,
+    "iouFull": 0.406,
+    "iouBodyTrue": 0.168,
+    "iouFullTrue": 0.301,
+    "dy": -0.081,
+    "hRatio": 0.216,
+    "hRatioRef": 0.266,
+    "hErr": -0.188,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1.001
+   }
+  },
+  "basyou": {
+   "kind": "fish",
+   "size": 2.6,
+   "tri0": 1730,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.3285,
+    "iouBody": 0,
+    "iouFull": 0.371,
+    "iouBodyTrue": 0,
+    "iouFullTrue": 0.365,
+    "dy": -0.08,
+    "hRatio": 0.146,
+    "hRatioRef": 0.157,
+    "hErr": -0.07,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.12,
+    "W": 0.12,
+    "ratio": 1.003
+   }
+  },
+  "manbou": {
+   "kind": "fish",
+   "size": 2.2,
+   "tri0": 1566,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.0475,
+    "iouBody": 0.936,
+    "iouFull": 0.943,
+    "iouBodyTrue": 0.94,
+    "iouFullTrue": 0.925,
+    "dy": -0.024,
+    "hRatio": 0.757,
+    "hRatioRef": 0.79,
+    "hErr": -0.042,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.221,
+    "W": 0.22,
+    "ratio": 1.005
+   }
+  },
+  "silvertip": {
+   "kind": "fish",
+   "size": 2.2,
+   "tri0": 3036,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1669,
+    "iouBody": 0.829,
+    "iouFull": 0.774,
+    "iouBodyTrue": 0.787,
+    "iouFullTrue": 0.755,
+    "dy": 0.009,
+    "hRatio": 0.19,
+    "hRatioRef": 0.193,
+    "hErr": -0.016,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.148,
+    "W": 0.15,
+    "ratio": 0.99
+   }
+  },
+  "onikamasu": {
+   "kind": "fish",
+   "size": 1.3,
+   "tri0": 1586,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1289,
+    "iouBody": 0.716,
+    "iouFull": 0.69,
+    "iouBodyTrue": 0.734,
+    "iouFullTrue": 0.71,
+    "dy": -0.017,
+    "hRatio": 0.144,
+    "hRatioRef": 0.14,
+    "hErr": 0.029,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.12,
+    "W": 0.12,
+    "ratio": 1.002
+   }
+  },
+  "shiira": {
+   "kind": "fish",
+   "size": 1.2,
+   "tri0": 1770,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1129,
+    "iouBody": 0.78,
+    "iouFull": 0.692,
+    "iouBodyTrue": 0.792,
+    "iouFullTrue": 0.709,
+    "dy": 0.025,
+    "hRatio": 0.328,
+    "hRatioRef": 0.3,
+    "hErr": 0.093,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.111,
+    "W": 0.11,
+    "ratio": 1.005
+   }
+  },
+  "kasumiaji": {
+   "kind": "fish",
+   "size": 0.8,
+   "tri0": 1662,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1678,
+    "iouBody": 0.675,
+    "iouFull": 0.668,
+    "iouBodyTrue": 0.678,
+    "iouFullTrue": 0.677,
+    "dy": 0.003,
+    "hRatio": 0.417,
+    "hRatioRef": 0.333,
+    "hErr": 0.252,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.141,
+    "W": 0.14,
+    "ratio": 1.005
+   }
+  },
+  "ginzame": {
+   "kind": "fish",
+   "size": 0.9,
+   "tri0": 2680,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.357,
+    "iouBody": 0.816,
+    "iouFull": 0.725,
+    "iouBodyTrue": 0.327,
+    "iouFullTrue": 0.452,
+    "dy": -0.081,
+    "hRatio": 0.115,
+    "hRatioRef": 0.195,
+    "hErr": -0.41,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.139,
+    "W": 0.14,
+    "ratio": 0.99
+   }
+  },
+  "buri": {
+   "kind": "fish",
+   "size": 1,
+   "tri0": 1662,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1152,
+    "iouBody": 0.766,
+    "iouFull": 0.733,
+    "iouBodyTrue": 0.788,
+    "iouFullTrue": 0.779,
+    "dy": 0.008,
+    "hRatio": 0.259,
+    "hRatioRef": 0.258,
+    "hErr": 0.004,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.141,
+    "W": 0.14,
+    "ratio": 1.005
+   }
+  },
+  "sawara": {
+   "kind": "fish",
+   "size": 0.9,
+   "tri0": 1640,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.0856,
+    "iouBody": 0.863,
+    "iouFull": 0.765,
+    "iouBodyTrue": 0.854,
+    "iouFullTrue": 0.772,
+    "dy": -0.008,
+    "hRatio": 0.179,
+    "hRatioRef": 0.195,
+    "hErr": -0.082,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.12,
+    "W": 0.12,
+    "ratio": 1.002
+   }
+  },
+  "barahata": {
+   "kind": "fish",
+   "size": 0.6,
+   "tri0": 1686,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.2311,
+    "iouBody": 0.776,
+    "iouFull": 0.749,
+    "iouBodyTrue": 0.639,
+    "iouFullTrue": 0.69,
+    "dy": -0.074,
+    "hRatio": 0.249,
+    "hRatioRef": 0.249,
+    "hErr": 0,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.171,
+    "W": 0.17,
+    "ratio": 1.003
+   }
+  },
+  "hamafuefuki": {
+   "kind": "fish",
+   "size": 0.6,
+   "tri0": 1882,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.175,
+    "iouBody": 0.813,
+    "iouFull": 0.828,
+    "iouBodyTrue": 0.802,
+    "iouFullTrue": 0.823,
+    "dy": -0.032,
+    "hRatio": 0.345,
+    "hRatioRef": 0.35,
+    "hErr": -0.014,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "kanmuri": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1882,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.176,
+    "iouBody": 0.75,
+    "iouFull": 0.772,
+    "iouBodyTrue": 0.738,
+    "iouFullTrue": 0.794,
+    "dy": -0.032,
+    "hRatio": 0.356,
+    "hRatioRef": 0.325,
+    "hErr": 0.095,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "bora": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1626,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1599,
+    "iouBody": 0.59,
+    "iouFull": 0.599,
+    "iouBodyTrue": 0.42,
+    "iouFullTrue": 0.467,
+    "dy": -0.081,
+    "hRatio": 0.278,
+    "hRatioRef": 0.23,
+    "hErr": 0.209,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.18,
+    "W": 0.18,
+    "ratio": 1.002
+   }
+  },
+  "ishigakidai": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1802,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1895,
+    "iouBody": 0.776,
+    "iouFull": 0.774,
+    "iouBodyTrue": 0.709,
+    "iouFullTrue": 0.722,
+    "dy": -0.068,
+    "hRatio": 0.408,
+    "hRatioRef": 0.403,
+    "hErr": 0.012,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "koroda": {
+   "kind": "fish",
+   "size": 0.55,
+   "tri0": 1882,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1591,
+    "iouBody": 0.807,
+    "iouFull": 0.851,
+    "iouBodyTrue": 0.786,
+    "iouFullTrue": 0.89,
+    "dy": 0.023,
+    "hRatio": 0.307,
+    "hRatioRef": 0.305,
+    "hErr": 0.007,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "madai": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1722,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1811,
+    "iouBody": 0.787,
+    "iouFull": 0.804,
+    "iouBodyTrue": 0.778,
+    "iouFullTrue": 0.802,
+    "dy": -0.027,
+    "hRatio": 0.36,
+    "hRatioRef": 0.362,
+    "hErr": -0.006,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "ira": {
+   "kind": "fish",
+   "size": 0.4,
+   "tri0": 1882,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1733,
+    "iouBody": 0.677,
+    "iouFull": 0.695,
+    "iouBodyTrue": 0.637,
+    "iouFullTrue": 0.681,
+    "dy": -0.079,
+    "hRatio": 0.332,
+    "hRatioRef": 0.313,
+    "hErr": 0.061,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "irobudai": {
+   "kind": "fish",
+   "size": 0.4,
+   "tri0": 1778,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1831,
+    "iouBody": 0.769,
+    "iouFull": 0.686,
+    "iouBodyTrue": 0.783,
+    "iouFullTrue": 0.748,
+    "dy": 0.044,
+    "hRatio": 0.282,
+    "hRatioRef": 0.282,
+    "hErr": 0,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "aonomehata": {
+   "kind": "fish",
+   "size": 0.4,
+   "tri0": 1770,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1582,
+    "iouBody": 0.663,
+    "iouFull": 0.706,
+    "iouBodyTrue": 0.651,
+    "iouFullTrue": 0.721,
+    "dy": -0.081,
+    "hRatio": 0.387,
+    "hRatioRef": 0.385,
+    "hErr": 0.005,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "yokosimakurodai": {
+   "kind": "fish",
+   "size": 0.45,
+   "tri0": 1722,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1627,
+    "iouBody": 0.594,
+    "iouFull": 0.559,
+    "iouBodyTrue": 0.671,
+    "iouFullTrue": 0.634,
+    "dy": 0.076,
+    "hRatio": 0.419,
+    "hRatioRef": 0.25,
+    "hErr": 0.676,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "whaleshark": {
+   "kind": "fish",
+   "size": 9,
+   "tri0": 3168,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1564,
+    "iouBody": 0.691,
+    "iouFull": 0.596,
+    "iouBodyTrue": 0.406,
+    "iouFullTrue": 0.464,
+    "dy": -0.081,
+    "hRatio": 0.18,
+    "hRatioRef": 0.215,
+    "hErr": -0.163,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.267,
+    "W": 0.25,
+    "ratio": 1.07
+   }
+  },
+  "tsumaguro": {
+   "kind": "fish",
+   "size": 1.4,
+   "tri0": 3036,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1827,
+    "iouBody": 0.671,
+    "iouFull": 0.702,
+    "iouBodyTrue": 0.65,
+    "iouFullTrue": 0.673,
+    "dy": -0.038,
+    "hRatio": 0.175,
+    "hRatioRef": 0.188,
+    "hErr": -0.069,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.148,
+    "W": 0.15,
+    "ratio": 0.99
+   }
+  },
+  "napoleon": {
+   "kind": "fish",
+   "size": 1.6,
+   "tri0": 1882,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1813,
+    "iouBody": 0.677,
+    "iouFull": 0.731,
+    "iouBodyTrue": 0.656,
+    "iouFullTrue": 0.745,
+    "dy": -0.056,
+    "hRatio": 0.367,
+    "hRatioRef": 0.338,
+    "hErr": 0.086,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "monngara": {
+   "kind": "fish",
+   "size": 0.4,
+   "tri0": 1650,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1974,
+    "iouBody": 0.596,
+    "iouFull": 0.601,
+    "iouBodyTrue": 0.508,
+    "iouFullTrue": 0.564,
+    "dy": -0.081,
+    "hRatio": 0.359,
+    "hRatioRef": 0.359,
+    "hErr": 0,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.161,
+    "W": 0.16,
+    "ratio": 1.004
+   }
+  },
+  "katsuo": {
+   "kind": "fish",
+   "size": 0.7,
+   "tri0": 1640,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1004,
+    "iouBody": 0.805,
+    "iouFull": 0.735,
+    "iouBodyTrue": 0.845,
+    "iouFullTrue": 0.786,
+    "dy": 0.047,
+    "hRatio": 0.275,
+    "hRatioRef": 0.228,
+    "hErr": 0.206,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.2,
+    "W": 0.2,
+    "ratio": 1.002
+   }
+  },
+  "kurodai": {
+   "kind": "fish",
+   "size": 0.4,
+   "tri0": 1722,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1657,
+    "iouBody": 0.713,
+    "iouFull": 0.788,
+    "iouBodyTrue": 0.603,
+    "iouFullTrue": 0.724,
+    "dy": -0.079,
+    "hRatio": 0.413,
+    "hRatioRef": 0.357,
+    "hErr": 0.157,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "musujikoshoudai": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1882,
+   "hasFin": true,
+   "from": "123",
+   "side": {
+    "L": 1.1729,
+    "iouBody": 0.587,
+    "iouFull": 0.686,
+    "iouBodyTrue": 0.586,
+    "iouFullTrue": 0.692,
+    "dy": -0.038,
+    "hRatio": 0.406,
+    "hRatioRef": 0.372,
+    "hErr": 0.091,
+    "mouth": null
+   },
+   "width": {
+    "w": 0.151,
+    "W": 0.15,
+    "ratio": 1.004
+   }
+  },
+  "chromis": {
+   "kind": "fish",
+   "size": 0.08,
+   "tri0": 1404,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.2311,
+    "iouBody": 0.699,
+    "iouFull": 0.65,
+    "iouBodyTrue": 0.783,
+    "iouFullTrue": 0.751,
+    "dy": 0.025,
+    "hRatio": 0.394,
+    "hRatioRef": 0.323,
+    "hErr": 0.22,
+    "iouHead": 0.639,
+    "fin_tail": 0.324,
+    "finArea_tail": [
+     2235,
+     6896
+    ],
+    "fin_dorsal": 0.034,
+    "finArea_dorsal": [
+     209,
+     6215
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     4
+    ],
+    "eye": {
+     "x": 0.886,
+     "d": 0.08,
+     "dx": -0.034,
+     "dRatio": 1.33
+    },
+    "mouth": {
+     "ref": 0.065,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.14,
+    "W": 0.14,
+    "ratio": 1
+   }
+  },
+  "rurisuzu": {
+   "kind": "fish",
+   "size": 0.07,
+   "tri0": 1440,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.202,
+    "iouBody": 0.674,
+    "iouFull": 0.671,
+    "iouBodyTrue": 0.619,
+    "iouFullTrue": 0.72,
+    "dy": -0.069,
+    "hRatio": 0.456,
+    "hRatioRef": 0.378,
+    "hErr": 0.206,
+    "iouHead": 0.575,
+    "fin_tail": 0.202,
+    "finArea_tail": [
+     1346,
+     6663
+    ],
+    "fin_dorsal": 0.114,
+    "finArea_dorsal": [
+     1061,
+     9336
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     1077
+    ],
+    "eye": {
+     "x": 0.884,
+     "d": 0.095,
+     "dx": -0.046,
+     "dRatio": 2.37
+    },
+    "mouth": {
+     "ref": 0.035,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.16,
+    "W": 0.16,
+    "ratio": 1
+   }
+  },
+  "kumanomi": {
+   "kind": "fish",
+   "size": 0.12,
+   "tri0": 1476,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.2177,
+    "iouBody": 0.687,
+    "iouFull": 0.661,
+    "iouBodyTrue": 0.7,
+    "iouFullTrue": 0.685,
+    "dy": 0.043,
+    "hRatio": 0.435,
+    "hRatioRef": 0.403,
+    "hErr": 0.079,
+    "iouHead": 0.644,
+    "fin_tail": 0.164,
+    "finArea_tail": [
+     1121,
+     6849
+    ],
+    "fin_dorsal": 0.006,
+    "finArea_dorsal": [
+     42,
+     6816
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     676
+    ],
+    "eye": {
+     "x": 0.885,
+     "d": 0.096,
+     "dx": 0,
+     "dRatio": 1.93
+    },
+    "mouth": {
+     "ref": 0.045,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.2,
+    "W": 0.2,
+    "ratio": 1
+   }
+  },
+  "kiirohagi": {
+   "kind": "fish",
+   "size": 0.18,
+   "tri0": 1488,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1664,
+    "iouBody": 0.644,
+    "iouFull": 0.686,
+    "iouBodyTrue": 0.657,
+    "iouFullTrue": 0.792,
+    "dy": 0.079,
+    "hRatio": 0.618,
+    "hRatioRef": 0.603,
+    "hErr": 0.025,
+    "iouHead": 0.595,
+    "fin_tail": 0.124,
+    "finArea_tail": [
+     733,
+     5890
+    ],
+    "fin_dorsal": 0.329,
+    "finArea_dorsal": [
+     5431,
+     16511
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     599
+    ],
+    "eye": {
+     "x": 0.829,
+     "d": 0.082,
+     "dx": 0.009,
+     "dRatio": 1.49
+    },
+    "mouth": {
+     "ref": 0.045,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.11,
+    "W": 0.11,
+    "ratio": 1
+   }
+  },
+  "shimahagi": {
+   "kind": "fish",
+   "size": 0.2,
+   "tri0": 1476,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1723,
+    "iouBody": 0.684,
+    "iouFull": 0.733,
+    "iouBodyTrue": 0.722,
+    "iouFullTrue": 0.82,
+    "dy": 0.062,
+    "hRatio": 0.535,
+    "hRatioRef": 0.477,
+    "hErr": 0.122,
+    "iouHead": 0.592,
+    "fin_tail": 0.205,
+    "finArea_tail": [
+     1300,
+     6351
+    ],
+    "fin_dorsal": 0.203,
+    "finArea_dorsal": [
+     1461,
+     7193
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     0
+    ],
+    "eye": {
+     "x": 0.829,
+     "d": 0.089,
+     "dx": -0.036,
+     "dRatio": 2.21
+    },
+    "mouth": {
+     "ref": 0.07,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.12,
+    "W": 0.12,
+    "ratio": 1
+   }
+  },
+  "butterfly": {
+   "kind": "fish",
+   "size": 0.18,
+   "tri0": 1500,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1686,
+    "iouBody": 0.561,
+    "iouFull": 0.621,
+    "iouBodyTrue": 0.648,
+    "iouFullTrue": 0.703,
+    "dy": 0.079,
+    "hRatio": 0.743,
+    "hRatioRef": 0.522,
+    "hErr": 0.423,
+    "iouHead": 0.442,
+    "fin_tail": 0.321,
+    "finArea_tail": [
+     2272,
+     7082
+    ],
+    "fin_dorsal": 0.028,
+    "finArea_dorsal": [
+     281,
+     10156
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     89
+    ],
+    "mouth": {
+     "ref": 0.045,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.1,
+    "W": 0.1,
+    "ratio": 1
+   }
+  },
+  "hifukiaigo": {
+   "kind": "fish",
+   "size": 0.2,
+   "tri0": 1464,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1661,
+    "iouBody": 0.689,
+    "iouFull": 0.736,
+    "iouBodyTrue": 0.583,
+    "iouFullTrue": 0.688,
+    "dy": -0.079,
+    "hRatio": 0.434,
+    "hRatioRef": 0.401,
+    "hErr": 0.082,
+    "iouHead": 0.657,
+    "fin_tail": 0.17,
+    "finArea_tail": [
+     1284,
+     7547
+    ],
+    "fin_dorsal": 0.409,
+    "finArea_dorsal": [
+     4370,
+     10694
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     1316
+    ],
+    "eye": {
+     "x": 0.88,
+     "d": 0.072,
+     "dx": 0.015,
+     "dRatio": 1.11
+    },
+    "mouth": {
+     "ref": 0.045,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.13,
+    "W": 0.13,
+    "ratio": 1
+   }
+  },
+  "minokasago": {
+   "kind": "fish",
+   "size": 0.3,
+   "tri0": 1460,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1974,
+    "iouBody": 0.51,
+    "iouFull": 0.657,
+    "iouBodyTrue": 0.527,
+    "iouFullTrue": 0.677,
+    "dy": 0.009,
+    "hRatio": 0.331,
+    "hRatioRef": 0.3,
+    "hErr": 0.103,
+    "iouHead": 0.631,
+    "fin_tail": 0.17,
+    "finArea_tail": [
+     1228,
+     7205
+    ],
+    "fin_dorsal": 0.228,
+    "finArea_dorsal": [
+     3799,
+     16651
+    ],
+    "fin_pect": 0.361,
+    "finArea_pect": [
+     2194,
+     6076
+    ],
+    "eye": {
+     "x": 0.883,
+     "d": 0.053,
+     "dx": 0.018,
+     "dRatio": 0.97
+    },
+    "mouth": {
+     "ref": 0.07,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.16,
+    "W": 0.16,
+    "ratio": 1
+   }
+  },
+  "kasago": {
+   "kind": "fish",
+   "size": 0.22,
+   "tri0": 1488,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1581,
+    "iouBody": 0.699,
+    "iouFull": 0.837,
+    "iouBodyTrue": 0.557,
+    "iouFullTrue": 0.743,
+    "dy": -0.081,
+    "hRatio": 0.309,
+    "hRatioRef": 0.35,
+    "hErr": -0.117,
+    "iouHead": 0.869,
+    "fin_tail": 0.232,
+    "finArea_tail": [
+     1023,
+     4410
+    ],
+    "fin_dorsal": 0.129,
+    "finArea_dorsal": [
+     876,
+     6806
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     0
+    ],
+    "eye": {
+     "x": 0.879,
+     "d": 0.062,
+     "dx": 0.014,
+     "dRatio": 1.03
+    },
+    "mouth": {
+     "ref": 0.2,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.2,
+    "W": 0.2,
+    "ratio": 1
+   }
+  },
+  "houbou": {
+   "kind": "fish",
+   "size": 0.35,
+   "tri0": 1368,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1752,
+    "iouBody": 0.558,
+    "iouFull": 0.639,
+    "iouBodyTrue": 0.34,
+    "iouFullTrue": 0.462,
+    "dy": -0.079,
+    "hRatio": 0.246,
+    "hRatioRef": 0.203,
+    "hErr": 0.212,
+    "iouHead": 0.711,
+    "fin_tail": 0.085,
+    "finArea_tail": [
+     330,
+     3885
+    ],
+    "fin_dorsal": 0.15,
+    "finArea_dorsal": [
+     346,
+     2300
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     2619
+    ],
+    "eye": {
+     "x": 0.881,
+     "d": 0.045,
+     "dx": 0.001,
+     "dRatio": 1.28
+    },
+    "mouth": {
+     "ref": 0.06,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1
+   }
+  },
+  "hokke": {
+   "kind": "fish",
+   "size": 0.35,
+   "tri0": 1368,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1599,
+    "iouBody": 0.736,
+    "iouFull": 0.74,
+    "iouBodyTrue": 0.687,
+    "iouFullTrue": 0.711,
+    "dy": -0.046,
+    "hRatio": 0.206,
+    "hRatioRef": 0.233,
+    "hErr": -0.116,
+    "iouHead": 0.656,
+    "fin_tail": 0.251,
+    "finArea_tail": [
+     758,
+     3021
+    ],
+    "fin_dorsal": 0.007,
+    "finArea_dorsal": [
+     11,
+     1668
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     65
+    ],
+    "eye": {
+     "x": 0.879,
+     "d": 0.041,
+     "dx": -0.026,
+     "dRatio": 1.18
+    },
+    "mouth": {
+     "ref": 0.055,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.18,
+    "W": 0.18,
+    "ratio": 1
+   }
+  },
+  "mebaru": {
+   "kind": "fish",
+   "size": 0.2,
+   "tri0": 1464,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1779,
+    "iouBody": 0.676,
+    "iouFull": 0.692,
+    "iouBodyTrue": 0.671,
+    "iouFullTrue": 0.744,
+    "dy": -0.068,
+    "hRatio": 0.347,
+    "hRatioRef": 0.318,
+    "hErr": 0.091,
+    "iouHead": 0.659,
+    "fin_tail": 0.05,
+    "finArea_tail": [
+     217,
+     4357
+    ],
+    "fin_dorsal": 0.062,
+    "finArea_dorsal": [
+     304,
+     4943
+    ],
+    "fin_pect": 0.047,
+    "finArea_pect": [
+     16,
+     343
+    ],
+    "eye": {
+     "x": 0.881,
+     "d": 0.054,
+     "dx": 0.026,
+     "dRatio": 0.9
+    },
+    "mouth": {
+     "ref": 0.15,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1
+   }
+  },
+  "ainame": {
+   "kind": "fish",
+   "size": 0.4,
+   "tri0": 1770,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1778,
+    "iouBody": 0.752,
+    "iouFull": 0.805,
+    "iouBodyTrue": 0.612,
+    "iouFullTrue": 0.704,
+    "dy": -0.08,
+    "hRatio": 0.279,
+    "hRatioRef": 0.265,
+    "hErr": 0.053,
+    "iouHead": 0.698,
+    "fin_tail": 0.26,
+    "finArea_tail": [
+     1174,
+     4516
+    ],
+    "fin_dorsal": 0.014,
+    "finArea_dorsal": [
+     54,
+     3815
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     196
+    ],
+    "eye": {
+     "x": 0.881,
+     "d": 0.04,
+     "dx": -0.034,
+     "dRatio": 1.13
+    },
+    "mouth": {
+     "ref": 0.055,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "hatahata": {
+   "kind": "fish",
+   "size": 0.2,
+   "tri0": 1368,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1599,
+    "iouBody": 0.757,
+    "iouFull": 0.7,
+    "iouBodyTrue": 0.843,
+    "iouFullTrue": 0.788,
+    "dy": 0.012,
+    "hRatio": 0.246,
+    "hRatioRef": 0.212,
+    "hErr": 0.16,
+    "iouHead": 0.69,
+    "fin_tail": 0.012,
+    "finArea_tail": [
+     30,
+     2556
+    ],
+    "fin_dorsal": 0.008,
+    "finArea_dorsal": [
+     10,
+     1289
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     26
+    ],
+    "eye": {
+     "x": 0.879,
+     "d": 0.05,
+     "dx": -0.046,
+     "dRatio": 1.65
+    },
+    "mouth": {
+     "ref": 0.045,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.18,
+    "W": 0.18,
+    "ratio": 1
+   }
+  },
+  "isaki": {
+   "kind": "fish",
+   "size": 0.35,
+   "tri0": 1464,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1781,
+    "iouBody": 0.689,
+    "iouFull": 0.722,
+    "iouBodyTrue": 0.72,
+    "iouFullTrue": 0.81,
+    "dy": -0.056,
+    "hRatio": 0.368,
+    "hRatioRef": 0.332,
+    "hErr": 0.108,
+    "iouHead": 0.531,
+    "fin_tail": 0.361,
+    "finArea_tail": [
+     1765,
+     4890
+    ],
+    "fin_dorsal": 0.176,
+    "finArea_dorsal": [
+     814,
+     4638
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     338
+    ],
+    "eye": {
+     "x": 0.881,
+     "d": 0.058,
+     "dx": -0.024,
+     "dRatio": 1.44
+    },
+    "mouth": {
+     "ref": 0.055,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1
+   }
+  },
+  "nishin": {
+   "kind": "fish",
+   "size": 0.28,
+   "tri0": 1380,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.2089,
+    "iouBody": 0.747,
+    "iouFull": 0.699,
+    "iouBodyTrue": 0.702,
+    "iouFullTrue": 0.727,
+    "dy": 0.066,
+    "hRatio": 0.205,
+    "hRatioRef": 0.22,
+    "hErr": -0.068,
+    "iouHead": 0.708,
+    "fin_tail": 0.233,
+    "finArea_tail": [
+     1238,
+     5320
+    ],
+    "fin_dorsal": 0.109,
+    "finArea_dorsal": [
+     271,
+     2480
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     2
+    ],
+    "eye": {
+     "x": 0.884,
+     "d": 0.04,
+     "dx": -0.046,
+     "dRatio": 1.32
+    },
+    "mouth": {
+     "ref": 0.055,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.14,
+    "W": 0.14,
+    "ratio": 1
+   }
+  },
+  "akamatsukasa": {
+   "kind": "fish",
+   "size": 0.25,
+   "tri0": 1464,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1959,
+    "iouBody": 0.784,
+    "iouFull": 0.746,
+    "iouBodyTrue": 0.68,
+    "iouFullTrue": 0.71,
+    "dy": -0.075,
+    "hRatio": 0.394,
+    "hRatioRef": 0.398,
+    "hErr": -0.01,
+    "iouHead": 0.761,
+    "fin_tail": 0.285,
+    "finArea_tail": [
+     1640,
+     5749
+    ],
+    "fin_dorsal": 0.163,
+    "finArea_dorsal": [
+     1192,
+     7319
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     459
+    ],
+    "eye": {
+     "x": 0.883,
+     "d": 0.127,
+     "dx": -0.022,
+     "dRatio": 1.41
+    },
+    "mouth": {
+     "ref": 0.05,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.16,
+    "W": 0.16,
+    "ratio": 1
+   }
+  },
+  "hatampo": {
+   "kind": "fish",
+   "size": 0.18,
+   "tri0": 1380,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1456,
+    "iouBody": 0.7,
+    "iouFull": 0.71,
+    "iouBodyTrue": 0.756,
+    "iouFullTrue": 0.743,
+    "dy": -0.052,
+    "hRatio": 0.434,
+    "hRatioRef": 0.352,
+    "hErr": 0.233,
+    "iouHead": 0.61,
+    "fin_tail": 0.361,
+    "finArea_tail": [
+     1443,
+     3995
+    ],
+    "fin_dorsal": 0.036,
+    "finArea_dorsal": [
+     191,
+     5354
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     808
+    ],
+    "eye": {
+     "x": 0.878,
+     "d": 0.132,
+     "dx": -0.022,
+     "dRatio": 1.46
+    },
+    "mouth": {
+     "ref": 0.05,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.12,
+    "W": 0.12,
+    "ratio": 1
+   }
+  },
+  "matsukasa": {
+   "kind": "fish",
+   "size": 0.15,
+   "tri0": 1332,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.208,
+    "iouBody": 0.606,
+    "iouFull": 0.676,
+    "iouBodyTrue": 0.677,
+    "iouFullTrue": 0.729,
+    "dy": -0.03,
+    "hRatio": 0.617,
+    "hRatioRef": 0.47,
+    "hErr": 0.313,
+    "iouHead": 0.587,
+    "fin_tail": 0.098,
+    "finArea_tail": [
+     457,
+     4651
+    ],
+    "fin_dorsal": 0.053,
+    "finArea_dorsal": [
+     513,
+     9685
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     596
+    ],
+    "eye": {
+     "x": 0.884,
+     "d": 0.129,
+     "dx": 0.014,
+     "dRatio": 2.15
+    },
+    "mouth": {
+     "ref": 0.07,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.4,
+    "W": 0.4,
+    "ratio": 1
+   }
+  },
+  "okizayori": {
+   "kind": "fish",
+   "size": 1.1,
+   "tri0": 1550,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.0818,
+    "iouBody": 0.724,
+    "iouFull": 0.688,
+    "iouBodyTrue": 0.7,
+    "iouFullTrue": 0.682,
+    "dy": -0.032,
+    "hRatio": 0.07,
+    "hRatioRef": 0.088,
+    "hErr": -0.205,
+    "iouHead": 0.383,
+    "fin_tail": 0.587,
+    "finArea_tail": [
+     709,
+     1207
+    ],
+    "fin_dorsal": 0.139,
+    "finArea_dorsal": [
+     221,
+     1588
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     32
+    ],
+    "eye": {
+     "x": 0.815,
+     "d": 0.065,
+     "dx": -0.03,
+     "dRatio": 2.15
+    },
+    "mouth": {
+     "ref": 0.2,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.06,
+    "W": 0.06,
+    "ratio": 1.002
+   }
+  },
+  "tobiuo": {
+   "kind": "fish",
+   "size": 0.3,
+   "tri0": 1332,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1911,
+    "iouBody": 0.671,
+    "iouFull": 0.614,
+    "iouBodyTrue": 0.713,
+    "iouFullTrue": 0.638,
+    "dy": 0.057,
+    "hRatio": 0.208,
+    "hRatioRef": 0.177,
+    "hErr": 0.175,
+    "iouHead": 0.579,
+    "fin_tail": 0.102,
+    "finArea_tail": [
+     489,
+     4800
+    ],
+    "fin_dorsal": 0.088,
+    "finArea_dorsal": [
+     168,
+     1918
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     0
+    ],
+    "eye": {
+     "x": 0.882,
+     "d": 0.067,
+     "dx": -0.033,
+     "dRatio": 1.49
+    },
+    "mouth": {
+     "ref": 0.045,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.16,
+    "W": 0.16,
+    "ratio": 1
+   }
+  },
+  "ojisan": {
+   "kind": "fish",
+   "size": 0.25,
+   "tri0": 1368,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1752,
+    "iouBody": 0.551,
+    "iouFull": 0.647,
+    "iouBodyTrue": 0.377,
+    "iouFullTrue": 0.543,
+    "dy": -0.079,
+    "hRatio": 0.246,
+    "hRatioRef": 0.238,
+    "hErr": 0.034,
+    "iouHead": 0.756,
+    "fin_tail": 0.388,
+    "finArea_tail": [
+     1683,
+     4335
+    ],
+    "fin_dorsal": 0.06,
+    "finArea_dorsal": [
+     354,
+     5907
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     1004
+    ],
+    "eye": {
+     "x": 0.881,
+     "d": 0.045,
+     "dx": 0.026,
+     "dRatio": 1.12
+    },
+    "mouth": {
+     "ref": 0.075,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1
+   }
+  },
+  "ogurotoragisu": {
+   "kind": "fish",
+   "size": 0.22,
+   "tri0": 1296,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.156,
+    "iouBody": 0.615,
+    "iouFull": 0.691,
+    "iouBodyTrue": 0.514,
+    "iouFullTrue": 0.596,
+    "dy": -0.081,
+    "hRatio": 0.176,
+    "hRatioRef": 0.207,
+    "hErr": -0.15,
+    "iouHead": 0.752,
+    "fin_tail": 0.145,
+    "finArea_tail": [
+     247,
+     1700
+    ],
+    "fin_dorsal": 0.034,
+    "finArea_dorsal": [
+     53,
+     1554
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     68
+    ],
+    "eye": {
+     "x": 0.896,
+     "d": 0.059,
+     "dx": -0.049,
+     "dRatio": 1.68
+    },
+    "mouth": {
+     "ref": 0.075,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.15,
+    "W": 0.15,
+    "ratio": 1
+   }
+  },
+  "namazu": {
+   "kind": "fish",
+   "size": 0.6,
+   "tri0": 1730,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.2125,
+    "iouBody": 0.69,
+    "iouFull": 0.616,
+    "iouBodyTrue": 0.774,
+    "iouFullTrue": 0.715,
+    "dy": -0.03,
+    "hRatio": 0.184,
+    "hRatioRef": 0.154,
+    "hErr": 0.195,
+    "iouHead": 0.548,
+    "fin_tail": 0.04,
+    "finArea_tail": [
+     61,
+     1514
+    ],
+    "fin_dorsal": 0.005,
+    "finArea_dorsal": [
+     17,
+     3321
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     491
+    ],
+    "eye": {
+     "x": 0.814,
+     "d": 0.024,
+     "dx": -0.061,
+     "dRatio": 1.39
+    },
+    "mouth": {
+     "ref": 0.095,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.304,
+    "W": 0.24,
+    "ratio": 1.269
+   }
+  },
+  "nipponbaratanago": {
+   "kind": "fish",
+   "size": 0.05,
+   "tri0": 1440,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.2041,
+    "iouBody": 0.481,
+    "iouFull": 0.46,
+    "iouBodyTrue": 0.574,
+    "iouFullTrue": 0.553,
+    "dy": 0.081,
+    "hRatio": 0.536,
+    "hRatioRef": 0.3,
+    "hErr": 0.787,
+    "iouHead": 0.383,
+    "fin_tail": 0.075,
+    "finArea_tail": [
+     446,
+     5969
+    ],
+    "fin_dorsal": 0,
+    "finArea_dorsal": [
+     0,
+     7030
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     43
+    ],
+    "eye": {
+     "x": 0.884,
+     "d": 0.112,
+     "dx": -0.061,
+     "dRatio": 2.49
+    },
+    "mouth": {
+     "ref": 0.05,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.16,
+    "W": 0.16,
+    "ratio": 1
+   }
+  },
+  "houraieso": {
+   "kind": "fish",
+   "size": 0.3,
+   "tri0": 1292,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.0968,
+    "iouBody": 0.687,
+    "iouFull": 0.622,
+    "iouBodyTrue": 0.55,
+    "iouFullTrue": 0.513,
+    "dy": -0.08,
+    "hRatio": 0.145,
+    "hRatioRef": 0.14,
+    "hErr": 0.036,
+    "iouHead": 0.731,
+    "fin_tail": 0.266,
+    "finArea_tail": [
+     434,
+     1631
+    ],
+    "fin_dorsal": 0.012,
+    "finArea_dorsal": [
+     57,
+     4597
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     0
+    ],
+    "eye": {
+     "x": 0.909,
+     "d": 0.089,
+     "dx": 0.004,
+     "dRatio": 2.97
+    },
+    "mouth": {
+     "ref": 0.14,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.08,
+    "W": 0.08,
+    "ratio": 1
+   }
+  },
+  "onikinme": {
+   "kind": "fish",
+   "size": 0.16,
+   "tri0": 1380,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1654,
+    "iouBody": 0.69,
+    "iouFull": 0.788,
+    "iouBodyTrue": 0.658,
+    "iouFullTrue": 0.789,
+    "dy": -0.073,
+    "hRatio": 0.516,
+    "hRatioRef": 0.448,
+    "hErr": 0.152,
+    "iouHead": 0.754,
+    "fin_tail": 0.187,
+    "finArea_tail": [
+     749,
+     4005
+    ],
+    "fin_dorsal": 0.113,
+    "finArea_dorsal": [
+     551,
+     4890
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     654
+    ],
+    "eye": {
+     "x": 0.846,
+     "d": 0.051,
+     "dx": -0.084,
+     "dRatio": 0.79
+    },
+    "mouth": {
+     "ref": 0.12,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.25,
+    "W": 0.25,
+    "ratio": 1
+   }
+  },
+  "hadakaiwashi": {
+   "kind": "fish",
+   "size": 0.08,
+   "tri0": 1380,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.2089,
+    "iouBody": 0.803,
+    "iouFull": 0.702,
+    "iouBodyTrue": 0.716,
+    "iouFullTrue": 0.674,
+    "dy": 0.012,
+    "hRatio": 0.227,
+    "hRatioRef": 0.23,
+    "hErr": -0.013,
+    "iouHead": 0.784,
+    "fin_tail": 0.068,
+    "finArea_tail": [
+     337,
+     4955
+    ],
+    "fin_dorsal": 0.285,
+    "finArea_dorsal": [
+     952,
+     3339
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     0
+    ],
+    "eye": {
+     "x": 0.884,
+     "d": 0.044,
+     "dx": -0.041,
+     "dRatio": 0.54
+    },
+    "mouth": {
+     "ref": 0.08,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.14,
+    "W": 0.14,
+    "ratio": 1
+   }
+  },
+  "nagazueeso": {
+   "kind": "fish",
+   "size": 0.25,
+   "tri0": 1332,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1296,
+    "iouBody": 0.264,
+    "iouFull": 0.402,
+    "iouBodyTrue": 0.153,
+    "iouFullTrue": 0.343,
+    "dy": -0.079,
+    "hRatio": 0.136,
+    "hRatioRef": 0.112,
+    "hErr": 0.214,
+    "iouHead": 0.228,
+    "fin_tail": 0.508,
+    "finArea_tail": [
+     776,
+     1529
+    ],
+    "fin_dorsal": 0.044,
+    "finArea_dorsal": [
+     217,
+     4940
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     86
+    ],
+    "eye": {
+     "x": 0.894,
+     "d": 0.023,
+     "dx": -0.041,
+     "dRatio": 0.92
+    },
+    "mouth": {
+     "ref": 0.07,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.12,
+    "W": 0.12,
+    "ratio": 1
+   }
+  },
+  "hounenneso": {
+   "kind": "fish",
+   "size": 0.06,
+   "tri0": 1416,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1456,
+    "iouBody": 0.241,
+    "iouFull": 0.245,
+    "iouBodyTrue": 0.323,
+    "iouFullTrue": 0.301,
+    "dy": 0.08,
+    "hRatio": 0.62,
+    "hRatioRef": 0.44,
+    "hErr": 0.409,
+    "iouHead": 0.252,
+    "fin_tail": 0.001,
+    "finArea_tail": [
+     4,
+     6061
+    ],
+    "fin_dorsal": 0.035,
+    "finArea_dorsal": [
+     1057,
+     30032
+    ],
+    "fin_pect": 0.043,
+    "finArea_pect": [
+     64,
+     1480
+    ],
+    "eye": {
+     "x": 0.878,
+     "d": 0.063,
+     "dx": 0.023,
+     "dRatio": 0.63
+    },
+    "mouth": null
+   },
+   "width": {
+    "w": 0.1,
+    "W": 0.1,
+    "ratio": 1
+   }
+  },
+  "sodara": {
+   "kind": "fish",
+   "size": 0.5,
+   "tri0": 1714,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.0023,
+    "iouBody": 0.512,
+    "iouFull": 0.529,
+    "iouBodyTrue": 0.513,
+    "iouFullTrue": 0.53,
+    "dy": -0.01,
+    "hRatio": 0.165,
+    "hRatioRef": 0.167,
+    "hErr": -0.012,
+    "iouHead": 0.671,
+    "fin_tail": 0,
+    "finArea_tail": [
+     0,
+     400
+    ],
+    "fin_dorsal": 0.009,
+    "finArea_dorsal": [
+     52,
+     6073
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     86
+    ],
+    "eye": {
+     "x": 0.9,
+     "d": 0.07,
+     "dx": -0.035,
+     "dRatio": 1.56
+    },
+    "mouth": {
+     "ref": 0.075,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.14,
+    "W": 0.14,
+    "ratio": 1.002
+   }
+  },
+  "madara": {
+   "kind": "fish",
+   "size": 0.8,
+   "tri0": 1770,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1778,
+    "iouBody": 0.764,
+    "iouFull": 0.78,
+    "iouBodyTrue": 0.717,
+    "iouFullTrue": 0.791,
+    "dy": -0.015,
+    "hRatio": 0.259,
+    "hRatioRef": 0.273,
+    "hErr": -0.051,
+    "iouHead": 0.783,
+    "fin_tail": 0.123,
+    "finArea_tail": [
+     559,
+     4541
+    ],
+    "fin_dorsal": 0.282,
+    "finArea_dorsal": [
+     1266,
+     4489
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     152
+    ],
+    "eye": {
+     "x": 0.881,
+     "d": 0.037,
+     "dx": -0.009,
+     "dRatio": 0.92
+    },
+    "mouth": {
+     "ref": 0.065,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.181,
+    "W": 0.18,
+    "ratio": 1.003
+   }
+  },
+  "taimai": {
+   "kind": "turtle",
+   "size": 0.8,
+   "tri0": 1848,
+   "hasFin": false,
+   "from": "groups",
+   "top": {
+    "iouBody": 0.261,
+    "iouFull": 0.286,
+    "iouBodyTrue": 0.524,
+    "iouFullTrue": 0.503
+   }
+  },
+  "stingray": {
+   "kind": "ray",
+   "size": 0.9,
+   "tri0": 1791,
+   "hasFin": false,
+   "from": "groups",
+   "top": {
+    "iouBody": 0.55,
+    "iouFull": 0.537,
+    "iouBodyTrue": 0.47,
+    "iouFullTrue": 0.486
+   }
+  },
+  "madaraei": {
+   "kind": "ray",
+   "size": 1.6,
+   "tri0": 2507,
+   "hasFin": false,
+   "from": "groups",
+   "top": {
+    "iouBody": 0.479,
+    "iouFull": 0.487,
+    "iouBodyTrue": 0.629,
+    "iouFullTrue": 0.613
+   }
+  },
+  "madaratobiei": {
+   "kind": "ray",
+   "size": 1.8,
+   "tri0": 2477,
+   "hasFin": false,
+   "from": "groups",
+   "top": {
+    "iouBody": 0.115,
+    "iouFull": 0.074,
+    "iouBodyTrue": 0,
+    "iouFullTrue": 0.014
+   }
+  },
+  "shirozake": {
+   "kind": "fish",
+   "size": 0.75,
+   "tri0": 1626,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1599,
+    "iouBody": 0.709,
+    "iouFull": 0.678,
+    "iouBodyTrue": 0.721,
+    "iouFullTrue": 0.696,
+    "dy": -0.006,
+    "hRatio": 0.249,
+    "hRatioRef": 0.226,
+    "hErr": 0.102,
+    "iouHead": 0.665,
+    "fin_tail": 0.239,
+    "finArea_tail": [
+     625,
+     2620
+    ],
+    "fin_dorsal": 0.017,
+    "finArea_dorsal": [
+     48,
+     2905
+    ],
+    "fin_pect": null,
+    "finArea_pect": [
+     0,
+     0
+    ],
+    "eye": {
+     "x": 0.879,
+     "d": 0.05,
+     "dx": 0.029,
+     "dRatio": 1.5
+    },
+    "mouth": {
+     "ref": 0.01,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.18,
+    "W": 0.18,
+    "ratio": 1.002
+   }
+  },
+  "ayu": {
+   "kind": "fish",
+   "size": 0.2,
+   "tri0": 1392,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.1597,
+    "iouBody": 0.612,
+    "iouFull": 0.625,
+    "iouBodyTrue": 0.383,
+    "iouFullTrue": 0.467,
+    "dy": -0.081,
+    "hRatio": 0.186,
+    "hRatioRef": 0.193,
+    "hErr": -0.036,
+    "iouHead": 0.66,
+    "fin_tail": 0.211,
+    "finArea_tail": [
+     865,
+     4100
+    ],
+    "fin_dorsal": 0.024,
+    "finArea_dorsal": [
+     111,
+     4657
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     142
+    ],
+    "eye": {
+     "x": 0.879,
+     "d": 0.031,
+     "dx": -0.031,
+     "dRatio": 0.94
+    },
+    "mouth": {
+     "ref": 0.01,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.13,
+    "W": 0.13,
+    "ratio": 1
+   }
+  },
+  "hanagondou": {
+   "kind": "fish",
+   "size": 3,
+   "tri0": 2268,
+   "hasFin": false,
+   "from": "groups",
+   "side": {
+    "L": 0.996,
+    "iouBody": 0.836,
+    "iouFull": 0.755,
+    "iouBodyTrue": 0.836,
+    "iouFullTrue": 0.755,
+    "dy": 0,
+    "hRatio": 0.224,
+    "hRatioRef": 0.25,
+    "hErr": -0.104,
+    "iouHead": 0.803,
+    "fin_tail": 0.002,
+    "finArea_tail": [
+     3,
+     1307
+    ],
+    "fin_dorsal": 0,
+    "finArea_dorsal": [
+     0,
+     1048
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     371
+    ],
+    "eye": {
+     "x": 0.874,
+     "d": 0.017,
+     "dx": -0.016,
+     "dRatio": 0.57
+    },
+    "mouth": {
+     "ref": 0.01,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.335,
+    "W": 0.18,
+    "ratio": 1.863
+   }
+  },
+  "aozame": {
+   "kind": "fish",
+   "size": 2.8,
+   "tri0": 3036,
+   "hasFin": true,
+   "from": "groups",
+   "side": {
+    "L": 1.235,
+    "iouBody": 0.753,
+    "iouFull": 0.623,
+    "iouBodyTrue": 0.669,
+    "iouFullTrue": 0.637,
+    "dy": -0.012,
+    "hRatio": 0.148,
+    "hRatioRef": 0.175,
+    "hErr": -0.154,
+    "iouHead": 0.766,
+    "fin_tail": 0.191,
+    "finArea_tail": [
+     1021,
+     5344
+    ],
+    "fin_dorsal": 0.051,
+    "finArea_dorsal": [
+     79,
+     1555
+    ],
+    "fin_pect": 0.005,
+    "finArea_pect": [
+     4,
+     839
+    ],
+    "eye": {
+     "x": 0.919,
+     "d": 0.015,
+     "dx": 0.019,
+     "dRatio": 0.73
+    },
+    "mouth": {
+     "ref": 0.01,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.148,
+    "W": 0.15,
+    "ratio": 0.99
+   }
+  },
+  "jugon": {
+   "kind": "fish",
+   "size": 2.8,
+   "tri0": 2172,
+   "hasFin": false,
+   "from": "groups",
+   "side": {
+    "L": 0.996,
+    "iouBody": 0.716,
+    "iouFull": 0.703,
+    "iouBodyTrue": 0.717,
+    "iouFullTrue": 0.702,
+    "dy": -0.025,
+    "hRatio": 0.224,
+    "hRatioRef": 0.253,
+    "hErr": -0.115,
+    "iouHead": 0.481,
+    "fin_tail": 0.003,
+    "finArea_tail": [
+     3,
+     934
+    ],
+    "fin_dorsal": 0,
+    "finArea_dorsal": [
+     0,
+     250
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     477
+    ],
+    "eye": {
+     "x": 0.9,
+     "d": 0.011,
+     "dx": 0.02,
+     "dRatio": 0.44
+    },
+    "mouth": {
+     "ref": 0.03,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.288,
+    "W": 0.2,
+    "ratio": 1.442
+   }
+  },
+  "shironagasu": {
+   "kind": "fish",
+   "size": 24,
+   "tri0": 4188,
+   "hasFin": false,
+   "from": "groups",
+   "side": {
+    "L": 0.996,
+    "iouBody": 0.692,
+    "iouFull": 0.701,
+    "iouBodyTrue": 0.687,
+    "iouFullTrue": 0.696,
+    "dy": 0.02,
+    "hRatio": 0.182,
+    "hRatioRef": 0.12,
+    "hErr": 0.517,
+    "iouHead": 0.496,
+    "fin_tail": 0.051,
+    "finArea_tail": [
+     9,
+     177
+    ],
+    "fin_dorsal": 0,
+    "finArea_dorsal": [
+     0,
+     274
+    ],
+    "fin_pect": 0,
+    "finArea_pect": [
+     0,
+     44
+    ],
+    "eye": {
+     "x": 0.885,
+     "d": 0.01,
+     "dx": -0.045,
+     "dRatio": 1
+    },
+    "mouth": {
+     "ref": 0.01,
+     "game": null
+    }
+   },
+   "width": {
+    "w": 0.27,
+    "W": 0.18,
+    "ratio": 1.5
+   }
+  }
+ }
+}
