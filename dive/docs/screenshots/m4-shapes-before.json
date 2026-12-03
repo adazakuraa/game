@@ -1,0 +1,866 @@
+{
+ "lobster": {
+  "place": "reef",
+  "size": 0.35,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 4,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "nishikiebi": {
+  "place": "reef",
+  "size": 0.45,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.146,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.146,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.146,
+    "fit": 1
+   }
+  ]
+ },
+ "goshikiebi": {
+  "place": "reef",
+  "size": 0.35,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 2.5,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "calspinylobster": {
+  "place": "reef",
+  "size": 0.4,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 2.4,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.152,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.152,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.152,
+    "fit": 1
+   }
+  ]
+ },
+ "semiebi": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.9,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "zouriebi": {
+  "place": "reef",
+  "size": 0.2,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 2.6,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.071,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.071,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.071,
+    "fit": 1
+   }
+  ]
+ },
+ "uchiwaebi": {
+  "place": "reef",
+  "size": 0.22,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 2.8,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.065,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.065,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.065,
+    "fit": 1
+   }
+  ]
+ },
+ "minamitenagaebi": {
+  "place": "reef",
+  "size": 0.1,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 3.3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.037,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.037,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.037,
+    "fit": 1
+   }
+  ]
+ },
+ "odorikakureebi": {
+  "place": "reef",
+  "size": 0.05,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 2.2,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "isopod": {
+  "place": "reef",
+  "size": 0.4,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 4.2,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "sanyouchu": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "dark",
+    "frac": 0.089,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "dark",
+    "frac": 0.089,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "dark",
+    "frac": 0.089,
+    "fit": 1
+   }
+  ]
+ },
+ "mukadeebi": {
+  "place": "reef",
+  "size": 0.04,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "gazami": {
+  "place": "reef",
+  "size": 0.2,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.8,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.074,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.074,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.074,
+    "fit": 1
+   }
+  ]
+ },
+ "nokogirigazami": {
+  "place": "reef",
+  "size": 0.2,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 4.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.062,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.075,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.075,
+    "fit": 1
+   }
+  ]
+ },
+ "ishigani": {
+  "place": "reef",
+  "size": 0.1,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.031,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.031,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.031,
+    "fit": 1
+   }
+  ]
+ },
+ "karappa": {
+  "place": "reef",
+  "size": 0.12,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.8,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.046,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.046,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.046,
+    "fit": 1
+   }
+  ]
+ },
+ "tarabagani": {
+  "place": "reef",
+  "size": 0.8,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 2.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "kegani": {
+  "place": "reef",
+  "size": 0.15,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.7,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "kelpcrab": {
+  "place": "reef",
+  "size": 0.1,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 5.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.038,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.038,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.038,
+    "fit": 1
+   }
+  ]
+ },
+ "takaashigani": {
+  "place": "reef",
+  "size": 2.5,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.9,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 3,
+    "reason": "dark",
+    "frac": 0.405,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 5,
+    "reason": null,
+    "frac": null,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 8,
+    "reason": null,
+    "frac": null,
+    "fit": 1
+   }
+  ]
+ },
+ "sangogani": {
+  "place": "reef",
+  "size": 0.03,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3.8,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "kurenai": {
+  "place": "reef",
+  "size": 0.15,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3.2,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "mizuhikigani": {
+  "place": "reef",
+  "size": 0.16,
+  "kind": "lobster",
+  "tri0": 1378,
+  "tri1": 480,
+  "buildMs": 3.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.048,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.048,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.048,
+    "fit": 1
+   }
+  ]
+ },
+ "mokuzugani": {
+  "place": "reef",
+  "size": 0.08,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.03,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.03,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.03,
+    "fit": 1
+   }
+  ]
+ },
+ "sawagani": {
+  "place": "reef",
+  "size": 0.03,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 2.7,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "goemonkoshiori": {
+  "place": "reef",
+  "size": 0.12,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 4.3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "yahazu": {
+  "place": "reef",
+  "size": 0.12,
+  "kind": "isopod",
+  "tri0": 1568,
+  "tri1": 560,
+  "buildMs": 3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ }
+}
