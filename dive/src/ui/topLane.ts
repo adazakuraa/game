@@ -4,7 +4,10 @@
  * 小型吹き出し・トースト）を優先度の順に持ち、表示中の物だけを上から順に積む（下端＋gap に次を置く）。
  * CSS の `#app:has(...)` の組み合わせずらしは廃止し、位置はここが `style.top` で決める。
  * - 列の始まり：ボート画面は上の帯（.home-bar）の下端＋gap。縦画面（幅 portraitW 以下）は
- *   左上の深さ・ミニマップ（#hud-tl）の下端＋gap。横画面は画面の上（topPad＋safe-area）。
+ *   左上の水深の箱（#hud-depth）の下端＋gap。横画面は画面の上（topPad＋safe-area）。
+ *   （(135)：当初はミニマップを含む #hud-tl 全体の下端から積んでいたが、ミニマップ（112px）の
+ *   分だけ列が下がりすぎた。列は中央寄せで、ミニマップとの重なりはユーザーが了承したため、
+ *   縦画面の始まりは水深の箱の下端に変えた。積む順序・保留の仕組みは従来どおり）
  * - 再配置のきっかけ：対象の class・style・中身の変化（MutationObserver）、大きさの変化
  *   （ResizeObserver）、画面の回転・リサイズ。毎フレームは計算しない。
  * - トーストだけは「保留」できる：列（トースト込み）が画面の高さの maxRatio を超えるときは
@@ -75,6 +78,12 @@ export class TopLane {
       if (b.height > 0) return b.bottom + TOPLANE.gap;
     }
     if (window.innerWidth <= TOPLANE.portraitW) {
+      // (135)：水深の箱の下端から積む（ミニマップの下端まで下げない。理由は冒頭の注記）
+      const depth = document.getElementById('hud-depth');
+      if (depth && depth.getClientRects().length) {
+        const r = depth.getBoundingClientRect();
+        if (r.height > 0) return r.bottom + TOPLANE.gap;
+      }
       const hud = document.getElementById('hud-tl');
       if (hud && hud.getClientRects().length) {
         const r = hud.getBoundingClientRect();

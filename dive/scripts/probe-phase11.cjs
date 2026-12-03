@@ -149,7 +149,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const jEdge = await thrust({ owned: GEAR.gun, id: 'silvertip', surfAbs: 0.6 });
   check('ジャスト（ヒット判定距離＋min(1.2m, 速さ×0.3s) 以内）：クールダウン 90 秒', jIn.repelT === 90 && jEdge.repelT === 90, `${jIn.repelT}/${jEdge.repelT}`);
   check('ジャスト帯の外：クールダウン 30 秒', jOut.repelT === 30, String(jOut.repelT));
-  check('撃退のトースト（通常／ジャスト）', /突きが届いた！ ツマジロが退いた/.test(jOut.toast) && /ジャスト/.test(jIn.toast), `${jOut.toast} | ${jIn.toast}`);
+  check('撃退できたときの説明トーストは出ない（修正バッチ8 (150)。撃退そのものは上のクールダウンで確認）', jOut.toast === '' && jIn.toast === '', `${jOut.toast} | ${jIn.toast}`);
   check('撃退は非殺傷（獲物にならない・エア消費なし）', jIn.caught === 0 && !jIn.taken && jIn.airDelta === 0, `caught=${jIn.caught} airΔ=${jIn.airDelta}`);
   check('撃退でもリロードは通常どおり（大物用 3 秒）', (await thrust({ owned: GEAR.big, id: 'megalodon', surfAbs: 3 })).reload === 3, '');
   // not charging: an ordinary spearing of a circling shark / a non-aggro fish is untouched by repel

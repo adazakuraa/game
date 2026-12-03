@@ -626,7 +626,7 @@ for (const d of SPECIES) { const u = URCHIN_PICK[d.id]; if (u) d.urchin = u; }
 /**
  * 修正バッチ2 F11 (32)：天気限定の種（既存種から 8 種。新種は足さない）。★2 以下だけ。
  * 章・撮影依頼・標識の依頼・食堂の注文の対象にはならない（quests.ts / kitchen.ts が `weather` つきを除く）。
- * その天気は `weatherOf` が 7 日以内に必ず 1 回は来るようにしてある。
+ * その天気は `weatherOf` が 60 日以内に必ず 1 回は来るようにしてある（修正バッチ8 (147) 補足で 7 日から 60 日へ）。
  */
 const WEATHER_LABEL: Record<WeatherId, string> = { sunny: '晴れ', cloudy: '曇り', rain: '雨', storm: '荒天' };
 export const WEATHER_ONLY: { id: string; weather: WeatherId[]; hint: string }[] = [
