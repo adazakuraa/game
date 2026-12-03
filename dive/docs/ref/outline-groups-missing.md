@@ -1,0 +1,96 @@
+# 参照の輪郭を作れなかった種（(109) MF-R）
+
+`outline-groups.json` に入っていない種。参照を推測で作ることはしなかった（設計 §7.2）。後続の手順（MF-1〜・RC-1〜）で必要になったら、写真を足して `dive/docs/ref/outline-groups.json` に追記し、`node scripts/probe-fish-groups.cjs --refs` で測る。
+
+理由の区分：
+- A：Wikimedia Commons の PD/CC0 の候補を取って切り抜いたが、斜め・体が曲がっている・ひれや体が欠けている・図版でない・背景が残るなどで真横の輪郭に使えなかった（採らなかった）。
+- B：検索で候補が出なかった、またはこのサーバの出口の 429（取りすぎ。retry-after 600 秒）・thumb 系の 403／400 で、選別の段階まで取れなかった。
+
+| 種（id） | 和名 | 区分 | 理由 |
+| --- | --- | --- | --- |
+| clownfish | カクレクマノミ | plan | B |
+| bluetang | ナンヨウハギ | plan | A |
+| hirenaga | ヒレナガハギ | plan | A |
+| moorishidol | ツノダシ | plan | A |
+| chouchouuo | チョウチョウウオ | plan | B |
+| fueyakko | フエヤッコダイ | plan | A |
+| hatatatedai | ハタタテダイ | plan | A |
+| tatejima | タテジマキンチャクダイ | plan | A |
+| tsubameuo | ツバメウオ | plan | A |
+| parrotfish | ナンヨウブダイ | plan | A |
+| honsomewake | ホンソメワケベラ | plan | A |
+| nishikibera | ニシキベラ | plan | B |
+| lionfish | ハナミノカサゴ | plan | A |
+| kirinmino | キリンミノ | plan | A |
+| onidaruma | オニダルマオコゼ | plan | A |
+| magochi | マゴチ | plan | A |
+| dangouo | ダンゴウオ | plan | A |
+| kurosoi | クロソイ | plan | B |
+| kusauo | クサウオ | plan | B |
+| tokubire | トクビレ | plan | A |
+| yosujifuedai | ヨスジフエダイ | plan | A |
+| takasago | タカサゴ | plan | A |
+| sardine | マイワシ | plan | B |
+| tuna | クロマグロ | plan | A |
+| isogonbe | イソゴンベ | plan | A |
+| kingyohanadai | キンギョハナダイ | plan | A |
+| kinsenishimochi | キンセンイシモチ | plan | B |
+| kawahagi | カワハギ | plan | A |
+| soushihagi | ソウシハギ | plan | A |
+| kobanzame | コバンザメ | plan | A |
+| shirogisu | シロギス | plan | A |
+| minamiakaeso | ミナミアカエソ | plan | B |
+| hatatatehaze | ハタタテハゼ | plan | A |
+| yashahaze | ヤシャハゼ | plan | B |
+| kaeruuo | カエルウオ | plan | B |
+| gonzui | ゴンズイ | plan | B |
+| koi | コイ | plan | A |
+| kamatsuka | カマツカ | plan | B |
+| demenigisu | デメニギス | plan | A |
+| fuusenunagi | フウセンウナギ | plan | A |
+| muneeso | ムネエソ | plan | A |
+| mizuuo | ミズウオ | plan | A |
+| mehikari | アオメエソ | plan | A |
+| noro | ノロゲンゲ | plan | B |
+| gindara | ギンダラ | plan | B |
+| turtle | アオウミガメ | M-1 | A |
+| akaumigame | アカウミガメ | M-1 | A |
+| osagame | オサガメ | M-1 | A |
+| yakkoei | ヤッコエイ | M-2 | B |
+| manta | オニイトマキエイ | M-2 | A |
+| ushibanatobiei | ウシバナトビエイ | M-2 | B |
+| batray | コウモリエイ | M-2 | B |
+| gangiei | ガンギエイ | M-2 | B |
+| flounder | ヒラメ | M-2 | B |
+| magarei | マガレイ | M-2 | B |
+| hammerhead | アカシュモクザメ | C-1 | B |
+| dolphin | ミナミハンドウイルカ | F12a | B |
+| hashinaga | ハシナガイルカ | F12a | B |
+| shachi | シャチ | F12a | B |
+| minkukujira | ミンククジラ | F12a | B |
+| humpback | ザトウクジラ | F12a | B |
+| makkou | マッコウクジラ | F12a | B |
+| todo | トド | F12a | B |
+| gomafuazarashi | ゴマフアザラシ | F12a | B |
+| kitaottosei | キタオットセイ | F12a | B |
+| calsealion | カリフォルニアアシカ | F12a | B |
+| rakko | ラッコ | F12a | B |
+| itachizame | イタチザメ | F12b | B |
+| oomejirozame | オオメジロザメ | F12b | B |
+| yoshikiri | ヨシキリザメ | F12b | B |
+| shirowani | シロワニ | F12b | B |
+| dochizame | ドチザメ | F12b | B |
+| leopardshark | ヒョウモンザメ | F12b | B |
+| nekozame | ネコザメ | F12b | B |
+| hornshark | ホーンシャーク | F12b | B |
+| oose | オオセ | F12b | B |
+| ootenjiku | オオテンジクザメ | F12b | B |
+| torafuzame | トラフザメ | F12b | B |
+| ubazame | ウバザメ | F12b | B |
+| nitari | ニタリ | F12b | B |
+| mitsukurizame | ミツクリザメ | F12b | B |
+| kagurazame | カグラザメ | F12b | B |
+| ondenzame | オンデンザメ | F12b | B |
+| darumazame | ダルマザメ | F12b | B |
+| yoroizame | ヨロイザメ | F12b | B |
+| megalodon | メガロドン | F12b | B |
