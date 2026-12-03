@@ -21,7 +21,7 @@ const problems: string[] = [];
 for (const d of SPECIES) {
   if (d.kind !== 'fish' || !d.fish) continue;
   const f = d.fish as any;
-  const special = !!(f.shark || f.cet || f.pin || f.eel);
+  const special = !!(f.shark || f.cet || f.pin || f.eel || f.odd);
   if (special) { if (f.grp) problems.push(`${d.id}: 専用の体なのに grp ${f.grp} が付いている`); continue; }
   if (!f.grp) continue;
   const plan = planOf(f) ?? '（個別）';
