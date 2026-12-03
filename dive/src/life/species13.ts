@@ -1,4 +1,5 @@
-import { buildCrustacean, buildSalamander } from './models';
+import { buildSalamander } from './models';
+import { buildCrust } from './crustaceans';
 import type { SpeciesDef } from './species';
 import { b, fx, nf } from './species11';
 
@@ -77,7 +78,7 @@ export const ESTUARY_RIVER_SPECIES: SpeciesDef[] = [
     { region: 'mangrove' }),
   nf('crab', 'shiomaneki', 'シオマネキ', 'Tubuca arcuata', 'estuary', [0.9, 1.3], 0.04, 1, {}, ['#8a6a48', '#e07a3a', 18, null], 30, 6,
     '雄は片方のはさみだけが大きく、赤橙色。干潟の水際で、大きなはさみを振って雌を招く。',
-    { region: 'estFlat', kind: 'inv', behavior: 'static', speed: 0, build: () => buildCrustacean({ fiddler: true }) }),
+    { region: 'estFlat', kind: 'inv', behavior: 'static', speed: 0, build: () => buildCrust('shiomaneki', 'isopod') }),
   nf('clam', 'yamatoshijimi', 'ヤマトシジミ', 'Corbicula japonica', 'estuary', [1, 4], 0.03, 1, { mantle: false }, ['#2a2218', '#7a6a4c', 24, null], 40, 8,
     '黒褐色で光沢のある二枚貝。汽水の砂泥に半分もぐり、水をこして餌を食べる。みそ汁の「しじみ」。',
     { region: 'estFlat' }),

@@ -832,55 +832,12 @@ export function buildOctopus(opts: { dumbo?: boolean }, detail: 0 | 1 = 0): THRE
 
 // --------------------------------------------------------------------------- crustaceans / slugs / eels
 
-export function buildCrustacean(opts: { lobster?: boolean; shrimp?: boolean; fiddler?: boolean }, detail: 0 | 1 = 0): THREE.BufferGeometry {
-  if (opts.shrimp) return buildShrimp();
-  const parts: Part[] = [];
-  const segs = opts.lobster ? 7 : 8;
-  for (let i = 0; i < segs; i++) {
-    const t = i / (segs - 1);
-    const s = new THREE.SphereGeometry(1, detail ? 7 : 12, detail ? 4 : 8);
-    const w = opts.lobster ? (i < 2 ? 0.16 : 0.13 * (1 - t * 0.4)) : 0.22 * Math.sin(Math.PI * (0.2 + t * 0.7));
-    s.scale(w, opts.lobster ? 0.1 : 0.09, opts.lobster ? (i < 2 ? 0.16 : 0.07) : 0.075);
-    const z = opts.lobster ? 0.4 - (i < 2 ? i * 0.2 : 0.2 + i * 0.11) : 0.42 - t * 0.84;
-    s.translate(0, 0.08, z);
-    parts.push(s);
-  }
-  if (opts.lobster) {
-    const tail = flatPoly([[-0.12, 0], [0.12, 0], [0.16, -0.12], [-0.16, -0.12]], (a, b) => [a, 0.06, -0.5 + b]);
-    parts.push(tail);
-    for (const side of [-1, 1]) {
-      const ant = new THREE.CylinderGeometry(0.004, 0.018, 1.1, detail ? 3 : 5);
-      ant.rotateX(Math.PI / 2 - 0.2);
-      ant.rotateY(side * 0.35);
-      ant.translate(side * 0.2, 0.16, 0.92);
-      setAttr(ant, 'aBend', () => 0.3);
-      parts.push(ant);
-    }
-  }
-  for (let i = 0; i < (opts.lobster ? 5 : 7); i++) {
-    for (const side of [-1, 1]) {
-      const z = 0.3 - i * (opts.lobster ? 0.1 : 0.1);
-      const leg = new THREE.CylinderGeometry(0.008, 0.012, 0.22, 4);
-      leg.rotateZ(side * 1.0);
-      leg.translate(side * (opts.lobster ? 0.18 : 0.22), 0.02, z);
-      setAttr(leg, 'aBend', () => 0.15);
-      parts.push(leg);
-    }
-  }
-  if (opts.fiddler) {
-    // fiddler crab (Phase 9 S4): one claw as big as the body, the other a small one
-    for (const [side, k] of [[1, 1], [-1, 0.28]] as const) {
-      const arm = new THREE.CylinderGeometry(0.014 * (1 + k), 0.02 * (1 + k), 0.2, 5);
-      arm.rotateX(Math.PI / 2 - 0.3);
-      arm.translate(side * 0.18, 0.1, 0.5);
-      parts.push(arm);
-      const claw = new THREE.SphereGeometry(1, detail ? 7 : 10, detail ? 4 : 6);
-      claw.scale(0.05 + 0.1 * k, 0.04 + 0.05 * k, 0.07 + 0.2 * k);
-      claw.translate(side * 0.2, 0.12, 0.66 + 0.08 * k);
-      parts.push(claw);
-    }
-  }
-  return finalize(parts, (x, _y, z) => [x * 1.6 + 0.5, z * 0.9 + 0.5]);
+/**
+ * エビ（shrimp）の体。イセエビ類・カニ・グソクムシ・三葉虫・シオマネキは (109) M-4 で `crustaceans.ts`（buildLobster／buildCrab／buildIsopod）へ移した。
+ * ここに残るのは `kind: 'inv'` のエビ類（`{ shrimp: true }`）だけ。
+ */
+export function buildCrustacean(_opts: { shrimp: true }): THREE.BufferGeometry {
+  return buildShrimp();
 }
 
 export function buildNudibranch(): THREE.BufferGeometry {
