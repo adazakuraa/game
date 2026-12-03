@@ -1,0 +1,450 @@
+{
+ "giantsquid": {
+  "place": "reef",
+  "size": 9,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 3.2,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 10.8,
+    "reason": null,
+    "frac": null,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 18,
+    "reason": null,
+    "frac": null,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 28.8,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "kouika": {
+  "place": "reef",
+  "size": 0.45,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 3.2,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.173,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.173,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.173,
+    "fit": 1
+   }
+  ]
+ },
+ "aoriika": {
+  "place": "reef",
+  "size": 0.35,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 2.7,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.12,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.12,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.12,
+    "fit": 1
+   }
+  ]
+ },
+ "hanaika": {
+  "place": "reef",
+  "size": 0.08,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.028,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.028,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.028,
+    "fit": 1
+   }
+  ]
+ },
+ "himeika": {
+  "place": "reef",
+  "size": 0.025,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 3.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "hotaruika": {
+  "place": "reef",
+  "size": 0.07,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 2.6,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.026,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.026,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.026,
+    "fit": 1
+   }
+  ]
+ },
+ "sodeika": {
+  "place": "reef",
+  "size": 0.8,
+  "kind": "squid",
+  "tri0": 1914,
+  "tri1": 514,
+  "buildMs": 4,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.258,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.258,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 2.6,
+    "reason": "ok",
+    "frac": 0.162,
+    "fit": 1
+   }
+  ]
+ },
+ "octopus": {
+  "place": "reef",
+  "size": 0.6,
+  "kind": "octopus",
+  "tri0": 2008,
+  "tri1": 522,
+  "buildMs": 5.4,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.9,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "wamondako": {
+  "place": "reef",
+  "size": 0.5,
+  "kind": "octopus",
+  "tri0": 2008,
+  "tri1": 522,
+  "buildMs": 3.5,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "hyoumondako": {
+  "place": "reef",
+  "size": 0.12,
+  "kind": "octopus",
+  "tri0": 2008,
+  "tri1": 522,
+  "buildMs": 7.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "mizudako": {
+  "place": "reef",
+  "size": 1.5,
+  "kind": "octopus",
+  "tri0": 2008,
+  "tri1": 522,
+  "buildMs": 4,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.8,
+    "reason": "ok",
+    "frac": 0.49,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 3,
+    "reason": "ok",
+    "frac": 0.303,
+    "fit": 0.71
+   },
+   {
+    "k": 3.2,
+    "dist": 4.8,
+    "reason": "hidden",
+    "frac": 0.191,
+    "fit": 1
+   }
+  ]
+ },
+ "mimicoctopus": {
+  "place": "reef",
+  "size": 0.5,
+  "kind": "octopus",
+  "tri0": 2008,
+  "tri1": 522,
+  "buildMs": 3.7,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "dumbo": {
+  "place": "reef",
+  "size": 0.25,
+  "kind": "dumbo",
+  "tri0": 672,
+  "tri1": 178,
+  "buildMs": 1.1,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "dark",
+    "frac": 0.094,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "dark",
+    "frac": 0.094,
+    "fit": 1
+   }
+  ]
+ },
+ "koumoridako": {
+  "place": "reef",
+  "size": 0.25,
+  "kind": "dumbo",
+  "tri0": 672,
+  "tri1": 178,
+  "buildMs": 1.3,
+  "special": false,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.082,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.082,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.082,
+    "fit": 1
+   }
+  ]
+ }
+}

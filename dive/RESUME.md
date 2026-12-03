@@ -1,3 +1,9 @@
+## 新機能 M-5 (109) イカ・タコの型ごとの体（`claude/m-5`、2026-12-03、**実装済み**）
+- **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-5。旧 `buildSquid`（筒＋ひれ＋腕）・`buildOctopus`（頭＋8 本の腕）で作っていたイカ 7 種・タコ 5 種・メンダコ型 2 種の計 14 種を、新規 `life/cephalopods.ts` の型ごとの体に作り直した。種の指定は `CEPH_SPEC`（id → 型と数値）。`creatures.ts` の `buildGeometry`（kind `squid`／`octopus`／`dumbo`）が `buildCephalopod(id, kind, detail)` を呼び、`buildMesh` が `paintCephMarks`（目の小片）を塗る。`models.ts` の旧ビルダーは削除。判断は要確認事項 NG〜NL。**地形（`heightAt`）・セーブ形式・当たり判定（`kind`・`size`）は変えていない**。
+- **作ったもの**：イカ `buildSquid`＝頭〜外套膜を 1 本の管（`bodykit.tube`）・ひれは外套膜の縁に沿う 1 枚の板（`finGrid`。`fin.v0〜v1`・`fin.span` で全周／楕円／三角／丸／菱形）・腕 8 本・触腕 2 本（先の掌）・漏斗・目。タコ `buildOctopus`＝起き上がった体（外套膜のしわ）・地面を這う 8 本の腕・付け根の膜（極座標の 1 枚の板、縁は腕ごとにえぐれる）・目。メンダコ型（`spec.dumbo`）＝膜が丸いドームを作る（`aPulse`）・耳状のひれ（`aFlap`）。体長 1 の約束：イカは腕・触腕の先 z −0.5〜外套膜の先 +0.5、タコは腕の先が半径 0.47〜0.5 の円。UV：イカは横、タコは上からの投影。`species.ts` のダイオウイカの画像の白い目の丸は消した（要確認事項 NI）。種の `squid: {armLen, tentLen, finSize}` は使われなくなった（型だけ残した）。
+- **計測**（前→後）：L0 1,914／2,008／672（種群で一律）→ 1,118〜2,226（0.4m 未満 ≤1,500・0.4〜1.5m ≤2,500）、ダイオウイカ 4,122（≤4,500）、L1 514／522／178 → 308〜364（≤400 かつ L0 の半分以下）、生成 2.2〜5.8ms（8ms の内側）。撮影の判定は 14 種のうち 12 種が前後で frac・fit まで同じ（残り 2 種は「出る／出ない」の配置の乱数。要確認事項 NK）。`probe-phase8-baseline`：生き物の描画呼び出し 最大 19（≤50）・サンゴ礁 121→126 呼び出し（影あり。≤140）・影なし 304,091→310,733 三角形（≤350k）・生き物の三角形 13,474→18,984（≤90k。配置の乱数の揺れ）。単一 HTML 2,762KB（≤4,500KB）。前後の写真は `docs/screenshots/m5-{before,after}.png`（代表 7 種 × 横・上・前）、計測 `m5-shapes-before.json`／`m5-shapes.json`、基準 `m5-baseline-{before,after}.txt`。撮り方：`node scripts/shot-species.cjs giantsquid:deep kouika aoriika sodeika octopus mimicoctopus dumbo:deep --tag=m5-after --views=side,top,front --size=480x360 --dist=0.5`。`scripts/probe-shapes.cjs` は専用の体の判定にイカ・タコ・甲殻類の kind を加えた（L0／L1／生成時間を判定に入れる）。
+- **注意**：ネットの参考写真は 14 種のうち 2 種（ミミックオクトパス・ミズダコ）しか取れなかった（要確認事項 NL）。`hR` が変わった（イカ 0.21→種ごと 0.11〜0.35、タコ 1.15→0.87。要確認事項 NH）ので遠景の切り替わる距離が少し変わる。`heightAt`・セーブ形式・`def.size`・当たり判定は触っていない。
+- **次の一手**：M-6（特別な形の魚 `life/oddfish.ts`：タツノオトシゴ型・ハコフグ・アンコウ型・フグ型。泳ぎの型 `seahorse` を足す）。`models.ts` の `buildFish` を触るので MF-E・MF-F・MF-6 と同時にしない。実機で見てほしい点は `ユーザ確認リスト.md` の「新機能 M-5 (109)」。
 ## 追加依頼 (123) 写真の魚 30 種の作り直し：P-6 写真の仕組みの撤去（`claude/p-6`、2026-12-03、**P-6 実装済み。(123) は全手順完了**）
 - **何か**：設計 `docs/DESIGN-123.md` の手順 P-6（HI）。写真テクスチャの仕組みを全部消した。
 - **消したもの**：`src/life/photoFish.ts`・`photoProfiles.ts`・`buildPhotoFish`（`models.ts`）・`SpeciesDef.photoWidth`・`makeMaterial` の写真の分岐（キー `-p`・`PHOTO_FISH`・アルファテスト・凹凸）・事前コンパイルの写真の分岐・`allocCell`／`Impostors.alloc` の写真の引数（`alphaTest`。アルファ用の `cellMatA` と `warm` のもう 1 周も）・`SWIM.photoTail`／`swimUniforms` の写真の引数・`scripts/photo_fish.py`・`photo_fish_picks.json`・`photo-ref-123.py`（写真の元画像を読むので一緒に消した。要確認事項 LH）・`src/assets/fish/`（`CREDITS.md` ごと）・`probe-phase8.cjs` の `PHOTO_FISH` 除外。
@@ -763,3 +769,26 @@
 ## アーティファクト
 - Version 25（Phase 3 まで）。Phase 4・5 は未反映（節目にまとめて更新する）。
 - https://claude.ai/artifact/WFpZNDxWq6nFYMsetBYKjk
+
+
+## (R-1) 哺乳類の再調整（2026-12-03、ブランチ `claude/r-1`）
+14 種の体（F12a）を、実物の写真と見比べて輪郭・色・模様を直した。種の大きさ・行動・当たり・セーブ・地形は触っていない。
+仕組み：`CetSpec` に `slim`（細さ）・`tail`（尾の細さ）・`ov`（`top/bot/w/cy` と背びれ・胸びれ・尾びれ・目・口の上書き）、`MammalLook` に `bellySpots`・`crease`。三角形数は 14 種とも前と同じ（`probe-123-judge` の最悪の場面まで完全一致）。
+### 種ごとの「写真と比べて何を直したか」
+- dolphin（ミナミハンドウイルカ）：背びれを後ろへ反らした鎌形に、胸びれを細く後ろへ、くちばしと額の境（メロン）の段を出し、背の濃灰と腹の淡色の境を体側の中ほどより少し上へ。腹に淡い斑点（`bellySpots`）。胸びれの色を暗い灰（`MAM_LOOK.dolphin.limb`）に。
+- hashinaga（ハシナガイルカ）：細身（`slim`）・長いくちばし・小さい背びれ。背・脇・腹の三層（暗い背／灰の脇／白い腹）の境をはっきり。体側の細い縞（`look` 上書き）。
+- hanagondou（ハナゴンドウ）：くちばしの無い丸い額（`melon` 大）・太い胴・大きな鎌形の背びれ。体色は灰、傷跡の白い筋を多めに、顔の口元に淡い色。
+- shachi（シャチ）：背びれ・胸びれの輪郭は据え置き（写真との差が小さい）。白斑（目の上・脇腹・腹）の位置を確認し、変更なし。胸びれの淡い見え方は下記の既知の制約。
+- humpback（ザトウクジラ）：胸びれを長く細く（`pect.len`・`fal`）、頭の瘤（tub）と下あごのうねを調整、背びれを低い瘤に。
+- minkukujira（ミンククジラ）：細身に、背びれを鎌形に、胸びれを短く。
+- shironagasu（シロナガスクジラ）：NOAA の側面図の輪郭から最大の深さを全長比 0.164→0.114 に細く（`top`/`bot`/`w` の再設定）。背びれは小さいまま。
+- makkou（マッコウクジラ）：黒に近かった体色を、写真の灰褐色（背 `#4a4a50`・脇 `#5c5a5a`・腹 `#85817c`）に。皮膚のしわを濃く（`wrinkles` 0.35→0.5）。
+- jugon（ジュゴン）：変更なし（比較できる写真が足りず、現状維持）。
+- calsealion／todo／kitaottosei（アシカ・トド・オットセイ）：`buildPinniped` の `top`/`bot`/`w` の輪郭を、首の細さと胸の厚み、後ろの細い腰が出るように再設定。オットセイは耳（`earS`）を小さく尖らせ、目と口を調整。
+- gomafuazarashi（ゴマフアザラシ）：変更なし（斑点の密度と大きさは写真と同程度）。
+- rakko（ラッコ）：胴を丸く、尾を平たく短く（t0 0.05）。
+- 共通：哺乳類の材質は `uSheen` を 0 に（平らなひれが白くかぶる原因だった。材質のキーは変えないのでプログラムは増えない）。
+### 検証
+- 前後の 3 方向（横・上・正面）：`dive/docs/screenshots/r1-mammals-before.jpg`／`r1-mammals-after.jpg`（`scripts/shot-mammals.cjs`）。
+- `probe-fix2-f12a` 57/57 PASS。`probe-123-judge`（14 種）の判定・frac・fit・最悪の場面の三角形が前後で同じ。`probe-phase8-baseline` の呼び出し・三角形はスポーン乱数の違いの範囲（種の三角形は不変）。
+- 写真は参考のみで、リポジトリには入れていない。

@@ -415,6 +415,10 @@ export type MammalLook = {
   /** 頭だけの色（ラッコの白っぽい頭）：t 以降 */
   head?: [number, string];
   mouthColor?: string;
+  /** 頭の縦のしわ（ハナゴンドウのメロンの縦の溝）：位置 t（吻端＝1）と色。口の線から額の上まで */
+  crease?: [number, string];
+  /** 腹側（体の中心線より下）だけの小さな点（インド太平洋のハンドウイルカの腹の斑点）：n、半径（画像の幅比）、色、t の範囲 */
+  bellySpots?: [number, number, string, number, number];
 };
 
 export function paintMammal(p: Paint, L: MammalLook): void {
@@ -482,6 +486,20 @@ export function paintMammal(p: Paint, L: MammalLook): void {
         g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + l * 0.3, y - 3, x + l * 0.6, y + 3, x + l, y); g.stroke();
       }
     }
+    if (L.bellySpots) {
+      const [n, r, col, ta, tb] = L.bellySpots;
+      g.fillStyle = col;
+      for (let i = 0; i < n; i++) {
+        const t = ta + p.rnd() * (tb - ta);
+        const y = yAt(t, -(0.15 + p.rnd() * 0.75));
+        g.beginPath(); g.ellipse(zOf(t), p.V(y), r * p.W * (0.6 + p.rnd() * 0.8), r * p.W * (0.5 + p.rnd() * 0.6), 0, 0, Math.PI * 2); g.fill();
+      }
+    }
+    if (L.crease) {
+      g.strokeStyle = L.crease[1]; g.lineWidth = Math.max(1.4, p.H / 150); g.lineCap = 'round';
+      const t = L.crease[0];
+      g.beginPath(); g.moveTo(zOf(t + 0.012), p.V(m.mouth.y(t))); g.quadraticCurveTo(zOf(t - 0.008), p.V(yAt(t, 0.1)), zOf(t + 0.006), p.V(yAt(t, 0.7))); g.stroke();
+    }
     if (L.pleats && m.groove) {
       g.strokeStyle = L.pleats; g.lineWidth = Math.max(1, p.H / 180); g.globalAlpha = 0.55;
       for (let i = 0; i < 9; i++) {
@@ -524,12 +542,12 @@ const MAM_PATCH_H = 0.07;
 
 /** 種類ごとの標準の塗り。species 側は kind と、色などの上書きだけ渡す */
 export const MAM_LOOK: Record<string, MammalLook> = {
-  dolphin: { back: '#4a545e', flank: '#7a8690', belly: '#e2e6e8', mid: 0.55, limb: '#5a646e', fluke: '#4a545e', cape: '#3a4248', stripe: 'rgba(40,46,52,0.75)', noise: 0.05 },
+  dolphin: { back: '#4a545e', flank: '#7a8690', belly: '#e2e6e8', mid: 0.55, limb: '#4a545e', fluke: '#4a545e', cape: '#3a4248', stripe: 'rgba(40,46,52,0.75)', noise: 0.05 },
   orca: { back: '#0e0e10', flank: '#121214', belly: '#161618', mid: 0.6, limb: '#101012', fluke: '#101012', white: { color: '#f2f2ee', k: -0.42, lobe: 0.7, t0: 0.12 }, eyePatch: '#f2f2ee', saddle: 'rgba(160,160,160,0.6)', noise: 0.04 },
   humpback: { back: '#14181c', flank: '#1e2428', belly: '#2e3236', mid: 0.7, limb: '#e4e8e8', fluke: '#2a2e32', white: { color: '#dadede', k: -0.5, soft: true, t0: 0.4 }, spots: [[40, 0.004, 'rgba(210,210,210,0.55)']], pleats: 'rgba(40,44,48,0.8)', noise: 0.12 },
   minke: { back: '#2a2e34', flank: '#3a3e44', belly: '#e0e2e4', mid: 0.62, limb: '#4a4e54', fluke: '#2a2e34', pleats: 'rgba(120,124,130,0.6)', noise: 0.06 },
   blue: { back: '#5e6e7c', flank: '#7a8a98', belly: '#a8b4c0', mid: 0.55, limb: '#7a8a98', fluke: '#5e6e7c', spots: [[160, 0.006, 'rgba(180,196,208,0.4)'], [90, 0.005, 'rgba(60,76,90,0.35)']], pleats: 'rgba(100,112,124,0.6)', noise: 0.06 },
-  sperm: { back: '#3a3634', flank: '#46423e', belly: '#5a5652', mid: 0.6, limb: '#3a3634', fluke: '#3a3634', wrinkles: 'rgba(20,18,16,0.35)', mouthColor: 'rgba(210,204,196,0.8)', noise: 0.12 },
+  sperm: { back: '#4a4a50', flank: '#5c5a5a', belly: '#85817c', mid: 0.6, limb: '#4a4a50', fluke: '#4a4a50', wrinkles: 'rgba(24,24,28,0.5)', mouthColor: 'rgba(210,204,196,0.8)', noise: 0.12 },
   dugong: { back: '#7a7468', flank: '#948e82', belly: '#b0aaa0', mid: 0.5, limb: '#7a7468', fluke: '#6e685c', spots: [[24, 0.003, 'rgba(60,54,46,0.4)']], noise: 0.1 },
   seal: { back: '#8a8c86', flank: '#a8aaa4', belly: '#c8c8c0', mid: 0.55, limb: '#6a6c66', fluke: '#8a8c86', spots: [[150, 0.006, 'rgba(40,42,40,0.7)']], noise: 0.06 },
   sealion: { back: '#4a3624', flank: '#5a4430', belly: '#7a6448', mid: 0.55, limb: '#3a2a1c', fluke: '#4a3624', noise: 0.07 },
