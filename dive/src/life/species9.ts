@@ -87,7 +87,7 @@ export const SITE_SPECIES: SpeciesDef[] = [
     desc: '紫・黄・赤の派手な色を波のように変化させる小さなコウイカ。泳ぐより海底を「歩く」。体に毒がある。', hint: '浅瀬の砂地を夜に歩く。',
     habLabel: '夜の砂地を腕で歩く',
     kind: 'squid', squid: { armLen: 0.2, tentLen: 0.1, finSize: 0.08 }, tex: [128, 64],
-    paint: (p) => { p.fill('#7a3a8a'); p.blotch(30, 3, 8, ['rgba(240,200,40,0.7)', 'rgba(220,60,60,0.6)', 'rgba(250,250,240,0.5)']); },
+    paint: (p) => { p.fill('#5e2620'); p.blotch(30, 3, 8, ['rgba(240,200,40,0.7)', 'rgba(220,60,60,0.7)', 'rgba(250,245,230,0.55)']); },
     count: 3, groups: 3, behavior: 'bottom', region: [-150, 150, 0, 120], speed: 0.05, flee: 0, photoRange: 4,
   }),
   night({
