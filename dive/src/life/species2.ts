@@ -9,6 +9,17 @@ type Sh = GroupedShape;
 const pect = (t = 0.7, len = 0.1, wid = 0.05, down = 0.4) => ({ t, len, wid, down });
 /** (MF-1) ハタ型のプラン `grouper` の背・しり・胸びれを丸い型にする前の値。アオノメハタ（P-4 の形）と、`grouper` の写し（別グループの新しい下位プラン）が使う */
 const GROUPER_OLD_FINS: Partial<Sh> = { dorsal: [{ a: 0.2, b: 0.75, h: 0.07, jag: 0.3 }], anal: [{ a: 0.16, b: 0.36, h: 0.08 }], pect: pect(0.7, 0.13, 0.08) };
+/**
+ * (MF-2) 下位プランに足した型（口 `mouthSpec`・尾の切れ込み `tailSpec`・背びれの切れ込み `notch`・胸びれの鎌 `kind`）を、
+ * (123) P-3 で作り直した 8 種の形（マダイ・クロダイ・ヨコシマクロダイ・イシガキダイ・ハマフエフキ・コロダイ・ムスジコショウダイ）に及ぼさないための「元のプランの値」。
+ * その種の `sh()` の上書きの先頭で広げる（例 `sh('bream', { ...TA_KEEP.bream, H: 0.4, ... })`）。種が自分で書いた欄が勝つ。
+ */
+export const TA_KEEP: Record<'bream' | 'snapper' | 'sweetlips' | 'fusilier', Partial<Sh>> = {
+  bream: { dorsal: [{ a: 0.2, b: 0.74, h: 0.1, jag: 0.4 }], pect: pect(0.72, 0.16), mouthSpec: undefined, tailSpec: undefined },
+  snapper: { dorsal: [{ a: 0.22, b: 0.72, h: 0.08, jag: 0.2 }], pect: pect(0.72, 0.14), mouthSpec: undefined, tailSpec: undefined },
+  sweetlips: { mouthSpec: undefined },
+  fusilier: { pect: pect(0.72), mouthSpec: undefined, tailSpec: undefined },
+};
 const B: Record<string, Sh> = {
   damsel: { swimMode: 'subcarangiform', xs: 2.5, wPeak: 0.62, scaleN: 38, H: 0.44, W: 0.16, peak: 0.58, nose: 0.5, ped: 0.16, tail: 'fork', tailL: 0.24, tailH: 0.42, dorsal: [{ a: 0.18, b: 0.72, h: 0.1 }], anal: [{ a: 0.16, b: 0.42, h: 0.11 }], pect: pect(), pelvic: true, eyes: 0.13, rings: 10, segs: 14 },
   clown: { swimMode: 'subcarangiform', xs: 2.2, scaleN: 40, H: 0.42, W: 0.2, peak: 0.58, nose: 0.55, ped: 0.24, tail: 'round', tailL: 0.22, tailH: 0.38, dorsal: [{ a: 0.2, b: 0.7, h: 0.13 }], anal: [{ a: 0.18, b: 0.4, h: 0.12 }], pect: pect(), pelvic: true, eyes: 0.14, rings: 10, segs: 14 },
@@ -24,8 +35,9 @@ const B: Record<string, Sh> = {
   parrot: { swimMode: 'labriform', xs: 2.2, scaleN: 30, hump: 0.14, H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: pect(0.7, 0.12, 0.06), pelvic: true, eyes: 0.1 },
   grouper: { swimMode: 'subcarangiform', xs: 2.1, xsBot: 2.2, mouth: 'sup', scaleN: 70, hump: 0.08, H: 0.32, W: 0.18, peak: 0.55, nose: 0.6, ped: 0.18, tail: 'round', tailL: 0.18, tailH: 0.3, dorsal: [{ a: 0.2, b: 0.75, h: 0.08, jag: 0.3, edge: 'round' }], anal: [{ a: 0.16, b: 0.36, h: 0.085, edge: 'round' }], pect: { ...pect(0.7, 0.145, 0.1), kind: 'round' }, pelvic: true, eyes: 0.09 },
   lyre: { swimMode: 'subcarangiform', xs: 2.2, mouth: 'sup', scaleN: 70, H: 0.32, W: 0.17, peak: 0.55, nose: 0.55, ped: 0.12, tail: 'lunate', tailL: 0.26, tailH: 0.5, dorsal: [{ a: 0.2, b: 0.75, h: 0.07 }], anal: [{ a: 0.16, b: 0.36, h: 0.1 }], pect: pect(0.7, 0.13, 0.08), pelvic: true, eyes: 0.09 },
-  snapper: { swimMode: 'subcarangiform', xs: 2.4, scaleN: 56, hump: 0.1, H: 0.34, W: 0.15, peak: 0.6, nose: 0.45, ped: 0.1, tail: 'fork', tailL: 0.22, tailH: 0.36, dorsal: [{ a: 0.22, b: 0.72, h: 0.08, jag: 0.2 }], anal: [{ a: 0.18, b: 0.38, h: 0.08 }], pect: pect(0.72, 0.14), pelvic: true, eyes: 0.1 },
-  fusilier: { swimMode: 'carangiform', xs: 2.2, scaleN: 60, H: 0.26, W: 0.14, peak: 0.6, nose: 0.4, ped: 0.07, tail: 'fork', tailL: 0.26, tailH: 0.38, dorsal: [{ a: 0.3, b: 0.7, h: 0.06 }], anal: [{ a: 0.2, b: 0.38, h: 0.05 }], pect: pect(0.72), eyes: 0.12, rings: 10, segs: 14 },
+  // (MF-2) TA の下位プラン：共通の部分（swimMode・xs 2.4・二叉の尾・W）は fishGroups.ts の TA の既定。ここは型の違い（口・尾の切れ込み・背びれの切れ込み・胸びれの鎌）
+  snapper: { swimMode: 'subcarangiform', xs: 2.4, scaleN: 56, hump: 0.1, H: 0.34, W: 0.15, peak: 0.6, nose: 0.45, ped: 0.1, tail: 'fork', tailL: 0.22, tailH: 0.36, dorsal: [{ a: 0.22, b: 0.72, h: 0.08, jag: 0.2, notch: [0.6, 0.2] }], anal: [{ a: 0.18, b: 0.38, h: 0.08 }], pect: { ...pect(0.72, 0.14), kind: 'sickle' }, pelvic: true, eyes: 0.1, mouthSpec: { gape: 0.55, jaw: 0.2, open: 0.1 }, tailSpec: { fork: 0.48, upper: 1, lower: 1 } },
+  fusilier: { swimMode: 'carangiform', xs: 2.2, scaleN: 60, H: 0.26, W: 0.14, peak: 0.6, nose: 0.4, ped: 0.07, tail: 'fork', tailL: 0.26, tailH: 0.38, dorsal: [{ a: 0.3, b: 0.7, h: 0.06 }], anal: [{ a: 0.2, b: 0.38, h: 0.05 }], pect: { ...pect(0.72), kind: 'sickle' }, eyes: 0.12, rings: 10, segs: 14, mouthSpec: { gape: 0.3, jaw: 0.15 }, tailSpec: { fork: 0.62, upper: 1.08, lower: 1.08, shape: 'lance' } },
   goat: { swimMode: 'subcarangiform', xs: 2, mouth: 'inf', scaleN: 40, H: 0.24, W: 0.15, peak: 0.6, nose: 0.55, ped: 0.1, tail: 'fork', tailL: 0.22, tailH: 0.3, dorsal: [{ a: 0.5, b: 0.66, h: 0.1 }, { a: 0.25, b: 0.36, h: 0.07 }], anal: [{ a: 0.22, b: 0.34, h: 0.06 }], pect: pect(0.72), eyes: 0.11 },
   cardinal: { swimMode: 'subcarangiform', xs: 2.3, scaleN: 36, H: 0.36, W: 0.16, peak: 0.6, nose: 0.45, ped: 0.16, tail: 'fork', tailL: 0.2, tailH: 0.34, dorsal: [{ a: 0.55, b: 0.7, h: 0.14 }, { a: 0.3, b: 0.45, h: 0.12 }], anal: [{ a: 0.28, b: 0.42, h: 0.11 }], pect: pect(0.72), pelvic: true, eyes: 0.2, rings: 10, segs: 14 },
   soldier: { swimMode: 'subcarangiform', xs: 2.3, scaleN: 34, H: 0.38, W: 0.16, peak: 0.58, nose: 0.5, ped: 0.1, tail: 'fork', tailL: 0.24, tailH: 0.4, dorsal: [{ a: 0.25, b: 0.75, h: 0.12, jag: 0.4 }], anal: [{ a: 0.2, b: 0.38, h: 0.12 }], pect: pect(0.72, 0.12), pelvic: true, eyes: 0.2 },
@@ -55,8 +67,10 @@ const B: Record<string, Sh> = {
   shark: { swimMode: 'thunniform', xs: 2, mouth: 'inf', scaleN: 0, H: 0.15, W: 0.15, peak: 0.6, nose: 0.6, ped: 0.15, tail: 'hetero', tailL: 0.25, tailH: 0.3, dorsal: [{ a: 0.5, b: 0.66, h: 0.11, sweep: 0.6 }, { a: 0.18, b: 0.24, h: 0.05 }], anal: [{ a: 0.18, b: 0.25, h: 0.04 }], pect: { t: 0.64, len: 0.2, wid: 0.1, down: 0.35, out: 0.7 }, eyes: 0.06, eyeT: 0.9 },
   nurse: { swimMode: 'subcarangiform', xs: 2, mouth: 'inf', scaleN: 0, H: 0.13, W: 0.17, peak: 0.6, nose: 0.9, ped: 0.15, tail: 'hetero', tailL: 0.28, tailH: 0.18, dorsal: [{ a: 0.32, b: 0.42, h: 0.08, sweep: 0.4 }, { a: 0.2, b: 0.28, h: 0.07 }], anal: [{ a: 0.2, b: 0.27, h: 0.05 }], pect: { t: 0.66, len: 0.16, wid: 0.1, down: 0.25, out: 0.7 }, eyes: 0.04, eyeT: 0.9 },
   mullet: { swimMode: 'subcarangiform', xs: 2, scaleN: 40, H: 0.22, W: 0.18, peak: 0.6, nose: 0.6, ped: 0.1, tail: 'fork', tailL: 0.2, tailH: 0.26, dorsal: [{ a: 0.5, b: 0.6, h: 0.08 }, { a: 0.25, b: 0.33, h: 0.06 }], anal: [{ a: 0.24, b: 0.32, h: 0.05 }], pect: pect(0.72), eyes: 0.12 },
-  sweetlips: { swimMode: 'subcarangiform', xs: 2.3, scaleN: 56, hump: 0.12, H: 0.36, W: 0.15, peak: 0.6, nose: 0.6, ped: 0.14, tail: 'truncate', tailL: 0.18, tailH: 0.32, dorsal: [{ a: 0.18, b: 0.74, h: 0.08, jag: 0.3 }], anal: [{ a: 0.18, b: 0.36, h: 0.08 }], pect: pect(0.7), pelvic: true, eyes: 0.08 },
-  bream: { swimMode: 'subcarangiform', xs: 2.4, scaleN: 60, hump: 0.12, H: 0.42, W: 0.15, peak: 0.58, nose: 0.5, ped: 0.1, tail: 'fork', tailL: 0.22, tailH: 0.36, dorsal: [{ a: 0.2, b: 0.74, h: 0.1, jag: 0.4 }], anal: [{ a: 0.16, b: 0.36, h: 0.09 }], pect: pect(0.72, 0.16), pelvic: true, eyes: 0.1 },
+  sweetlips: { swimMode: 'subcarangiform', xs: 2.3, scaleN: 56, hump: 0.12, H: 0.36, W: 0.15, peak: 0.6, nose: 0.6, ped: 0.14, tail: 'truncate', tailL: 0.18, tailH: 0.32, dorsal: [{ a: 0.18, b: 0.74, h: 0.08, jag: 0.3 }], anal: [{ a: 0.18, b: 0.36, h: 0.08 }], pect: pect(0.7), pelvic: true, eyes: 0.08, mouthSpec: { gape: 0.35, jaw: 0 } },
+  bream: { swimMode: 'subcarangiform', xs: 2.4, scaleN: 60, hump: 0.12, H: 0.42, W: 0.15, peak: 0.58, nose: 0.5, ped: 0.1, tail: 'fork', tailL: 0.22, tailH: 0.36, dorsal: [{ a: 0.2, b: 0.74, h: 0.1, jag: 0.4, notch: [0.58, 0.25] }], anal: [{ a: 0.16, b: 0.36, h: 0.09 }], pect: { ...pect(0.72, 0.16), kind: 'sickle' }, pelvic: true, eyes: 0.1, mouthSpec: { gape: 0.4, jaw: 0 }, tailSpec: { fork: 0.52, upper: 1, lower: 1 } },
+  // (MF-2) イシダイ（species.ts の個別の指定だった体）を下位プランにした。数値は元のまま（P-3 の形。グループの既定の xs 2.4 だけ元の 2 へ戻す）
+  knifejaw: { swimMode: 'subcarangiform', xs: 2, H: 0.5, W: 0.15, hump: 0.13, belly: -0.03, peak: 0.53, nose: 0.5, ped: 0.17, tail: 'truncate', tailL: 0.15, tailH: 0.33, dorsal: [{ a: 0.18, b: 0.72, h: 0.105, jag: 0.3 }], anal: [{ a: 0.15, b: 0.38, h: 0.135 }], pect: { t: 0.7, len: 0.12, wid: 0.07, down: 0.5 }, pelvic: true, eyes: 0.09, parts: [{ k: 'beak' }] },
   batfish: { swimMode: 'subcarangiform', xs: 2.8, scaleN: 50, H: 0.95, W: 0.1, peak: 0.6, nose: 0.35, ped: 0.08, tail: 'truncate', tailL: 0.14, tailH: 0.3, dorsal: [{ a: 0.2, b: 0.62, h: 0.4, sweep: 0.5 }], anal: [{ a: 0.2, b: 0.55, h: 0.36 }], pect: pect(0.7), eyes: 0.06 },
   sunfish: { swimMode: 'labriform', xs: 2.4, scaleN: 0, H: 0.8, W: 0.22, peak: 0.36, nose: 0.1, ped: 0.13, tail: 'none', pect: pect(0.68, 0.07, 0.05, 0.2), eyes: 0.05, eyeT: 0.85 },
   tuna: { swimMode: 'thunniform', xs: 2, keel: 0.3, scaleN: 0, hump: 0.06, H: 0.26, W: 0.2, peak: 0.55, nose: 0.3, ped: 0.04, tail: 'lunate', tailL: 0.2, tailH: 0.5, dorsal: [{ a: 0.48, b: 0.62, h: 0.1, sweep: 0.3 }, { a: 0.3, b: 0.38, h: 0.1, sweep: 0.5 }], anal: [{ a: 0.3, b: 0.38, h: 0.09 }], pect: { t: 0.7, len: 0.16, wid: 0.04, down: 0.3, out: 0.7 }, eyes: 0.1 },
@@ -76,7 +90,7 @@ const B: Record<string, Sh> = {
 for (const [to, from] of Object.entries(PLAN_COPIES)) {
   if (!B[from]) throw new Error(`species2: プラン ${to} の元 ${from} がない`);
   if (B[to]) throw new Error(`species2: プラン ${to} はすでにある`);
-  B[to] = from === 'grouper' ? { ...B[from], ...GROUPER_OLD_FINS } : { ...B[from] }; // (MF-1) grouper の写しはひれを前の値のまま（別グループの見た目を変えない）
+  B[to] = from === 'grouper' ? { ...B[from], ...GROUPER_OLD_FINS } : { ...B[from], ...(TA_KEEP as Record<string, Partial<Sh>>)[from] }; // (MF-2) TA の 4 プランの写しも元の値のまま // (MF-1) grouper の写しはひれを前の値のまま（別グループの見た目を変えない）
 }
 for (const g of Object.keys(PLAN_GROUP)) if (!B[g]) throw new Error(`fishGroups: プラン ${g}（${PLAN_GROUP[g]}）が species2.ts の B にない`);
 /** 体：グループの既定 → プラン → 種の上書き。グループに入るプランなら `grp` が付く（fishGroups.ts）。 */
@@ -288,7 +302,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'ira', name: 'イラ', sci: 'Choerodon azurio', zone: 'rocky', d: [5, 30], size: 0.4, body: sh('bigwrasse', { H: 0.3, peak: 0.55, nose: 0.8, ped: 0.22, hump: 0.1, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'rockyRoam', n: 4, g: 2,
     look: { c: ['#b7a295', '#908184', '#5b6962'], fin: '#a07868', bars: [[0.12, 0.06, '#5a2a2a']], hl: [[0.25, 0.04, '#5a8ae0', 0.3, 0.5]] }, desc: '額が張り出した大型のベラ。体の中央に黒い斜めの帯がある。' }),
   // ============================== 岩礁
-  F({ id: 'ishigakidai', name: 'イシガキダイ', sci: 'Oplegnathus punctatus', zone: 'rocky', d: [3, 30], size: 0.5, body: sh('bream', { H: 0.41, hump: 0.09, peak: 0.51, nose: 0.4, ped: 0.12, tailL: 0.19, tailH: 0.3, belly: -0.03, dorsal: [{ a: 0.2, b: 0.74, h: 0.08, jag: 0.4 }], anal: [{ a: 0.16, b: 0.36, h: 0.095 }], parts: [{ k: 'beak' }] }), hab: 'rockyRoam', n: 4, g: 2,
+  F({ id: 'ishigakidai', name: 'イシガキダイ', sci: 'Oplegnathus punctatus', zone: 'rocky', d: [3, 30], size: 0.5, body: sh('bream', { ...TA_KEEP.bream, H: 0.41, hump: 0.09, peak: 0.51, nose: 0.4, ped: 0.12, tailL: 0.19, tailH: 0.3, belly: -0.03, dorsal: [{ a: 0.2, b: 0.74, h: 0.08, jag: 0.4 }], anal: [{ a: 0.16, b: 0.36, h: 0.095 }], parts: [{ k: 'beak' }] }), hab: 'rockyRoam', n: 4, g: 2,
     look: { c: ['#97a8a3', '#a0aba9', '#92999d'], fin: '#3a3a3a', spots: [[90, 0.006, 0.012, '#1a1a1a']] }, desc: '石垣のような黒い斑点。イシダイと同じく硬い歯でウニやサザエを噛み砕く。' }),
   F({ id: 'mejina', name: 'メジナ', sci: 'Girella punctata', zone: 'rocky', d: [1, 20], size: 0.35, body: sh('bream'), hab: 'rockyRoam', n: 20, g: 3, spread: 3,
     look: { c: ['#2a3a3a', '#3a4848', '#5a6868'], fin: '#2a3434', scales: 0.25, iris: '#3a8ab0' }, desc: '黒っぽい体に青い目。磯釣りで人気の「グレ」。群れで岩礁を泳ぐ。' }),
