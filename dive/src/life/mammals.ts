@@ -502,7 +502,7 @@ function pinPreset(kind: PinKind): PinPre {
         cy: [[0.14, 0], [0.8, 0], [0.95, 0.004], [1, -0.006]], t0: 0.14, cap0: 0.04, cap1: 0.02,
         fore: { t: 0.76, len: 0.075, wid: 0.04, base: 0.025, down: 0.55, sw: 0.9, lean: 0.4, claws: 4 },
         hind: { t: 0.15, len: 0.17, wid: 0.075, toes: 5, phi: 0.2, yk: 0 },
-        eye: { t: 0.93, k: 0.2, r: 0.014 }, mouth: { t1: 0.94, k0: -0.3, k1: -0.2 }, ear: false, whisk: 6,
+        eye: { t: 0.93, k: 0.2, r: 0.011 }, mouth: { t1: 0.94, k0: -0.3, k1: -0.2 }, ear: false, whisk: 6,
       };
     case 'sealion':
       return {
