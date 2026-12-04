@@ -62,7 +62,21 @@ export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
   // 種ごとの体高・額のこぶ・吻・尾は種の上書き（beBodies.ts の BE_SPEC）。3 つの下位プラン：ベラ wrasse・大型のベラ bigwrasse（額のこぶ・厚い唇）・ブダイ parrot（くちばし・三日月の尾）
   BE: { label: 'ベラ・ブダイ型', line: 'std', defaults: { swimMode: 'labriform', xs: 2.2 }, plans: ['wrasse', 'bigwrasse', 'parrot'] },
   // ---- チョウチョウウオ・キンチャクダイ・ツバメウオ型（円盤形。MF-4）
-  CH: { label: '円盤形（チョウチョウウオ・キンチャクダイ・ツバメウオ）', line: 'E1', defaults: {}, plans: ['butterfly', 'longnose', 'banner', 'angel', 'batfish'] },
+  // (MF-4) 共通の体＝円盤（E1 `outline`：尾柄の急なくびれ → 丸い胴 → 額のへこみ → 小さく突き出た口）＋小さな端位の口（`mouthSpec`）＋薄い半幅。
+  // 型の違い（吻の長さ・額の立ち・背びれの旗・えらぶた〜口の丸み）は下位プラン（species2.ts の butterfly・longnose・banner・angel・batfish・ponyfish）、
+  // 種ごとの体高・最大高の位置・吻・尾柄・尾は種の上書き（chBodies.ts の CH_SPEC）。ヒイラギは batfish から新しい下位プラン ponyfish にした（要確認事項 QU）。
+  CH: {
+    label: '円盤形（チョウチョウウオ・キンチャクダイ・ツバメウオ）', line: 'E1',
+    defaults: {
+      outline: {
+        top: [[0, 1], [0.14, 0.92], [0.32, 1.04], [0.55, 1.03], [0.78, 0.96], [0.9, 0.84], [1, 1]],
+        bot: [[0, 1], [0.14, 0.92], [0.32, 1.03], [0.58, 1.02], [0.82, 0.95], [0.93, 0.9], [1, 1]],
+        w: [[0, 1], [0.6, 1], [1, 0.85]],
+      },
+      mouthSpec: { gape: 0.1, jaw: 0 },
+    },
+    plans: ['butterfly', 'longnose', 'banner', 'angel', 'batfish', 'ponyfish'],
+  },
   // ---- スズメダイ・クマノミ型（MF-5）
   SZ: { label: 'スズメダイ・クマノミ型', line: 'std', defaults: {}, plans: ['damsel', 'clown'] },
   // ---- カサゴ・カジカ・コチ型（MF-6）。分類のずれた種の移し先（新しい下位プランは PLAN_COPIES）を含む

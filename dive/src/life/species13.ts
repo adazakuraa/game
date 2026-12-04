@@ -56,7 +56,7 @@ export const ESTUARY_RIVER_SPECIES: SpeciesDef[] = [
     { c: ['#e8e6da', '#f0eee4', '#fbfaf4'], fin: '#c8c4b4', bars: [[0.28, 0.05, '#1c1c1c'], [0.08, 0.05, '#1c1c1c'], [-0.12, 0.05, '#1c1c1c'], [-0.3, 0.05, '#1c1c1c']] },
     '白地に4本の黒い縦じまがある。浮き袋で「グーグー」と鳴くので、釣り人には「ふえふき」とも呼ばれる。',
     { region: 'estFlat', g: 4 }),
-  fx('hiiragi', 'ヒイラギ', 'Nuchequula nuchalis', 'estuary', [2, 8], 0.1, 1, b('batfish', { H: 0.5 }), 'sandForage', 40,
+  fx('hiiragi', 'ヒイラギ', 'Nuchequula nuchalis', 'estuary', [2, 8], 0.1, 1, b('ponyfish'), 'sandForage', 40,
     { c: ['#aab4b8', '#d4dadc', '#f2f4f4'], fin: '#b0bcc0', lines: { n: 5, color: 'rgba(120,130,134,0.35)', ang: 0 } },
     '薄く平たい銀色の体で、底近くを群れる。口を管のように突き出して砂の中の小さな生き物を吸い出す。',
     { region: 'estChannel', g: 4, metal: 0.6 }),

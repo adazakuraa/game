@@ -1,10 +1,11 @@
 import { BLUEHOLE, RUINS, type ZoneId } from '../world/layout';
 import type { RayShape } from './models';
-import type { GroupedShape } from './fishGroups';
+import { FISH_GROUPS, type GroupedShape } from './fishGroups';
 import { MAM_LOOK, paintBeakPatch, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
 import { TA_SPEC } from './taBodies';
 import { BE_SPEC } from './beBodies';
+import { CH_SPEC, CH_INDIVIDUAL } from './chBodies';
 import { EEL_SPEC } from './eels';
 import { ODD_SPEC } from './oddfish';
 import type { WeatherId } from '../game/weather';
@@ -575,6 +576,18 @@ function applyBeBodies() {
   }
 }
 applyBeBodies();
+
+/** (109) MF-4：円盤形の種ごとの上書き（chBodies.ts）。個別の指定のツノダシ・トゲチョウチョウウオには、グループの既定の輪郭（`FISH_GROUPS.CH.defaults.outline`）も足す。 */
+function applyChBodies() {
+  for (const d of SPECIES) {
+    if (!d.fish || d.kind !== 'fish') continue;
+    const ind = CH_INDIVIDUAL[d.id];
+    if (ind) Object.assign(d.fish, { outline: FISH_GROUPS.CH.defaults.outline }, ind);
+    const o = CH_SPEC[d.id];
+    if (o) Object.assign(d.fish, o);
+  }
+}
+applyChBodies();
 
 /** M-3 (109)：ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。 */
 function applyEelBodies() {
