@@ -282,7 +282,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'yashahaze', name: 'ヤシャハゼ', sci: 'Stonogobiops yasha', zone: 'lagoon', d: [10, 40], size: 0.05, r: 2, body: sh('goby'), hab: 'burrow', n: 8, g: 6,
     look: { c: [WH, '#f6f6f2', '#fafaf8'], fin: '#2a2a2a', lines: { n: 4, color: '#e8602a', w: 3, ang: 30 } }, desc: '白地にオレンジの斜め線。共生するコトブキテッポウエビと一緒に巣穴の前にいる。' }),
   F({ id: 'ootenjiku', name: 'オオテンジクザメ', sci: 'Nebrius ferrugineus', zone: 'lagoon', d: [3, 70], size: 2.6, r: 3, body: sh('nurse'), hab: 'perch', region: 'sandSpots', n: 1, g: 1, flee: 0, photoRange: 20,
-    look: { c: ['#8a6a3a', '#a08048', '#c8b080'], mid: 0.55, fin: '#8a6a3a', noise: 0.1 }, desc: '大きいがおとなしいサメ。昼間は砂地や岩棚の下でじっと眠っている。' }),
+    look: { c: ['#9a7c4c', '#b09460', '#d8c8a0'], mid: 0.55, fin: '#9a7c4c', noise: 0.1 }, desc: '大きいがおとなしいサメ。昼間は砂地や岩棚の下でじっと眠っている。' }),
   F({ id: 'ira', name: 'イラ', sci: 'Choerodon azurio', zone: 'rocky', d: [5, 30], size: 0.4, body: sh('bigwrasse', { H: 0.3, peak: 0.55, nose: 0.8, ped: 0.22, hump: 0.1, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'rockyRoam', n: 4, g: 2,
     look: { c: ['#b7a295', '#908184', '#5b6962'], fin: '#a07868', bars: [[0.12, 0.06, '#5a2a2a']], hl: [[0.25, 0.04, '#5a8ae0', 0.3, 0.5]] }, desc: '額が張り出した大型のベラ。体の中央に黒い斜めの帯がある。' }),
   // ============================== 岩礁
@@ -357,7 +357,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'hadakaiwashi', name: 'ハダカイワシ', sci: 'Myctophidae', zone: 'deep', d: [150, 400], size: 0.08, body: sh('lantern', { H: 0.22 }), hab: 'midwater', region: [-150, 150, 700, 950], n: 80, g: 3, speed: 0.4, flee: 3, spread: 5,
     look: { c: ['#2a3a48', '#6a7a88', '#a8b4bc'], fin: '#4a5a68', spots: [[16, 0.004, 0.006, '#80e0ff', [-0.4, 0.4, -0.4, -0.2]]] }, desc: '体中に発光器をもつ小魚。夜になると数百mも浮上する「日周鉛直移動」を行う。', metal: 0.5, glow: 0x60c0ff }),
   F({ id: 'mitsukurizame', name: 'ミツクリザメ', sci: 'Mitsukurina owstoni', zone: 'deep', d: [250, 430], size: 3.0, r: 3, body: sh('shark', { nose: 0.1, H: 0.13, tail: 'hetero', tailL: 0.3, tailH: 0.22 }), hab: 'midwater', region: DEEP, n: 1, g: 1, speed: 0.6, flee: 0,
-    look: { c: ['#c89090', '#d8a8a8', '#e8c8c8'], fin: '#c88a8a', noise: 0.1 }, desc: '「ゴブリンシャーク」。長く突き出た鼻と、獲物に向かって飛び出すあごをもつ。' }),
+    look: { c: ['#b89a9c', '#cbb0b0', '#e8d6d4'], fin: '#b8989a', noise: 0.1 }, desc: '「ゴブリンシャーク」。長く突き出た鼻と、獲物に向かって飛び出すあごをもつ。' }),
   F({ id: 'rabuka', name: 'ラブカ', sci: 'Chlamydoselachus anguineus', zone: 'deep', d: [200, 430], size: 1.6, r: 3, body: sh('frilled'), hab: 'midwater', region: DEEP, n: 1, g: 1, speed: 0.4, flee: 0, swim: [0.7, 0.07, 6],
     look: { c: ['#3a3430', '#4a443e', '#5a524a'], fin: '#3a3430', bars: [[0.4, 0.015, '#8a4040'], [0.37, 0.015, '#8a4040'], [0.34, 0.015, '#8a4040']] }, desc: '「生きた化石」と呼ばれる原始的なサメ。ウナギのような体とフリル状のえらをもつ。' }),
   F({ id: 'ginzame', name: 'ギンザメ', sci: 'Chimaera phantasma', zone: 'deep', d: [150, 430], size: 0.9, r: 2, body: sh('chimaera', { H: 0.172, peak: 0.7, nose: 0.3, ped: 0.1, tailL: 0.357 }), hab: 'sandForage', region: DEEP, n: 3, g: 3, speed: 0.3, flee: 0,

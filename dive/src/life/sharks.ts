@@ -74,7 +74,7 @@ const W = '#f2f0e6';
 export const SHARK_SPEC: Record<string, SharkSpec> = {
   whaleshark: { head: 'whale', gills: 5, gillLen: 1.6, tail: 'crescent', pect: 'paddle', pat: 'whale', ridges: 3, belly: 0.7 },
   ubazame: { head: 'basking', gills: 5, gillLen: 2.5, tail: 'crescent', pect: 'paddle', dorsal: [{ a: 0.5, b: 0.64, h: 0.17, sweep: 0.5 }, { a: 0.2, b: 0.26, h: 0.045 }] },
-  hammerhead: { head: 'hammer', span: 0.27, drawEye: true, pect: 'sickle', pat: 'tips', tip: '#1c1e20', tipK: 0.45, tipOnly: 'pect' },
+  hammerhead: { head: 'hammer', span: 0.29, drawEye: true, pect: 'sickle', pat: 'tips', tip: '#1c1e20', tipK: 0.45, tipOnly: 'pect' },
   itachizame: { head: 'broad', pat: 'tiger', pect: 'paddle' },
   yogore: { head: 'blunt', pect: 'paddle', pat: 'tips', tip: W, tipK: 0.5, dorsalRound: true },
   silvertip: { head: 'cone', pat: 'tips', tip: W, rearBand: 0.014 },
@@ -82,18 +82,18 @@ export const SHARK_SPEC: Record<string, SharkSpec> = {
   // ギンザメ（軟骨魚。buildShark で作る）：うさぎのような丸い頭・翼のような胸びれ・鰓孔 1 つ・鞭のように伸びる尾
   ginzame: { head: 'chimaera', belly: 0.75, gills: 1, gillLen: 0.8, tail: 'whip', pect: 'wing' },
   oomejirozame: { head: 'broad' },
-  megalodon: { head: 'broad', gillLen: 1.3 },
+  megalodon: { head: 'broad', gillLen: 1.3, tail: 'crescent' },
   yoshikiri: { head: 'cone', pect: 'sickle' },
   aozame: { head: 'cone', tail: 'crescent' },
   shirowani: { head: 'cone' },
   dochizame: { head: 'blunt' },
   leopardshark: { head: 'blunt' },
-  kagurazame: { head: 'blunt', gills: 6, dorsal: [{ a: 0.24, b: 0.37, h: 0.075, sweep: 0.5 }] },
+  kagurazame: { head: 'blunt', gills: 6, tail: 'low', pect: 'paddle', dorsal: [{ a: 0.24, b: 0.37, h: 0.075, sweep: 0.5 }] },
   ondenzame: { head: 'blunt', tail: 'low', pect: 'paddle' },
   darumazame: { head: 'blunt', tail: 'low' },
-  yoroizame: { head: 'blunt' },
+  yoroizame: { head: 'blunt', tail: 'low', pect: 'paddle' },
   nitari: { head: 'cone', tail: 'long' },
-  mitsukurizame: { head: 'goblin', pect: 'paddle' },
+  mitsukurizame: { head: 'goblin', pect: 'paddle', tail: 'low' },
   hornshark: { head: 'blunt', tail: 'low', pect: 'paddle' },
   nekozame: { head: 'blunt', tail: 'low', pect: 'paddle' },
   ootenjiku: { head: 'flat', tail: 'low', pect: 'paddle' },
@@ -118,7 +118,7 @@ function headMod(spec: SharkSpec, shape: FishShape, t: number): { vh: number; hw
     case 'hammer':
       return { vh: 1 - 0.18 * k(0.86, 1, t), hw: 1 - 0.4 * k(0.8, 0.95, t), cy: 0 };
     case 'broad':
-      return { vh: 1 + 0.1 * k(0.6, 0.85, t), hw: 1 + 0.2 * k(0.55, 0.9, t), cy: 0 };
+      return { vh: 1 + 0.06 * k(0.6, 0.85, t), hw: 1 + 0.14 * k(0.55, 0.9, t), cy: 0 };
     case 'blunt':
       return { vh: 1, hw: 1 + 0.1 * k(0.7, 0.95, t), cy: 0 };
     case 'flat':
