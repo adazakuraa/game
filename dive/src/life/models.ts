@@ -8,6 +8,8 @@ import type { EelSpec } from './eels';
 import type { OddSpec } from './oddfish';
 import { buildFishParts, beakUV } from './fishParts';
 import type { FishPart } from './fishParts';
+import { resolveEye, buildEye, eyeNormal, eyesOff, EYE } from './eyes';
+import type { EyeDef, ResolvedEye } from './eyes';
 
 /**
  * Procedural creature geometry. Every builder returns one merged, non-indexed geometry with:
@@ -87,8 +89,10 @@ export type FishShape = {
   filament?: number;
   ceph?: number;
   lure?: boolean;
-  eyes?: number; // eye radius relative to H
+  eyes?: number; // eye radius relative to H（MF-E：eye の at・d を書かない種の位置・大きさの元。書けば eye が優先）
   eyeT?: number;
+  /** (109) MF-E：目の位置・大きさ・向き・瞳孔の型（life/eyes.ts の EyeSpec の一部）。グループの既定 → プラン → 種の順に欄ごとに重なる */
+  eye?: EyeDef;
   bendY?: boolean;
   /** lateral width multiplier at the head (broad-headed sharks, whale shark) */
   headW?: number;
@@ -152,6 +156,8 @@ export type FishLayout = {
   eel?: { spec: EelSpec; mouthY: number; gapeT: number; teeth: boolean };
   /** 特別な形の魚：長さ 1 へそろえる一様な変換（L1 は L0 と同じ変換を使う。oddfish.ts） */
   odd?: { sc: number; dz: number };
+  /** (109) MF-E：目の中心（t：体の長さ方向、y：高さ）・角膜の最大の半径 a（体長 = 1 の長さ）・瞳孔の型。paint.ts の `eye()` が同じ場所に描く */
+  eye?: { t: number; y: number; a: number; pupil: 'round' | 'notch' | 'slit' };
 };
 
 /** Dorsal-profile multiplier for FishShape.hump (1 = symmetric). */
@@ -294,7 +300,7 @@ export function finGrid(f: FinSpec): Part {
 /** Level of detail for buildFish: 0 = L0 (near), 1 = L1 (middle distance, PHASE8-DESIGN §1.1). */
 export type FishDetail = 0 | 1;
 /** Fin grid density; buildGeometry lowers it (then the body rings) when a species is over its triangle budget. */
-export type FishBuildOpts = { detail?: FishDetail; v2?: boolean; finK?: number };
+export type FishBuildOpts = { detail?: FishDetail; v2?: boolean; finK?: number; /** 体長 0.4m 未満（目の分割を粗くする） */ small?: boolean };
 
 /**
  * Procedural fish. v2 (PHASE8-DESIGN §3): super-ellipse cross-section with its own width envelope (narrow peduncle,
@@ -585,28 +591,29 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     setAttr(bulb, 'aGlow', () => 1);
     parts.push(bulb);
   }
-  // ---- eyes (§3.3): a sphere sunk 70 % into the head, only the exposed cap is built; L1 has none (painted)
+  // ---- eyes (MF-E, §8.2): a slightly flattened cornea dome with a thin orbit rim, placed by life/eyes.ts; L1 has none (painted)
+  const eyeR: ResolvedEye = resolveEye(s.eye, { eyes: s.eyes, eyeT: s.eyeT, H });
+  const et = eyeR.t;
   const er = (s.eyes ?? 0.09) * H;
-  const et = s.eyeT ?? 0.86;
-  const eyeY = topAt(et) * 0.22 + mid(et);
+  const eyeY = eyeR.yK >= 0 ? eyeR.yK * topAt(et) + mid(et) : eyeR.yK * botAt(et) + mid(et);
   const eyeParts: Part[] = [];
-  if (er > 0 && detail === 0) {
+  const hasEye = (s.eye?.d !== undefined ? eyeR.a > 0 : er > 0) && !eyesOff();
+  if (hasEye && detail === 0) {
     for (const side of [-1, 1]) {
-      let e: Part;
       if (v2) {
-        // pole along +x: thetaLength 117° keeps the part outside the plane 0.45 r behind the centre
-        e = new THREE.SphereGeometry(er, 10, 5, 0, Math.PI * 2, 0, (117 * Math.PI) / 180);
-        e.rotateZ(-Math.PI / 2);
-        if (side < 0) e.rotateY(Math.PI);
-        e.translate(side * (surfX(et, eyeY) - 0.4 * er), eyeY, et - 0.5);
+        const fr = { c: new THREE.Vector3(side * surfX(et, eyeY), eyeY, et - 0.5), n: eyeNormal(side, eyeR.spec.out), f: new THREE.Vector3(0, 0, 1) };
+        for (const e of buildEye(fr, { a: eyeR.a, detail, small: o.small, kind: eyeR.spec.kind, bulge: eyeR.spec.bulge })) {
+          if (e.userData.eye) eyeParts.push(e);
+          parts.push(e);
+        }
       } else {
-        e = new THREE.SphereGeometry(er, 8, 6);
+        const e = new THREE.SphereGeometry(er, 8, 6);
         e.scale(0.5, 1, 1);
         e.translate((W / 2) * env(et) * 0.92 * side, topAt(et) * 0.22, et - 0.5);
+        e.userData.eye = true;
+        parts.push(e);
+        eyeParts.push(e);
       }
-      e.userData.eye = true;
-      parts.push(e);
-      eyeParts.push(e);
     }
   }
 
@@ -635,12 +642,12 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     // 0 = scaled body, 1 = fin (rays), 2 = eye / smooth parts
     if (!g.attributes.aFin) setAttr(g, 'aFin', () => (i === 0 ? 0 : g.userData.eye ? 2 : 1));
   });
-  // the eye caps get the painted eye spread over them (side projection, enlarged so the cap shows pupil and iris)
+  // the eye caps get the painted eye spread over them (side projection; the painted iris radius = the cornea's widest radius)
   const eyeUV = (g: Part) => {
     const p = g.attributes.position as THREE.BufferAttribute;
     const uv = new Float32Array(p.count * 2);
     for (let i = 0; i < p.count; i++) {
-      const [u, v] = uvFn(0, eyeY + (p.getY(i) - eyeY) * 1.25, et - 0.5 + (p.getZ(i) - (et - 0.5)) * 1.25);
+      const [u, v] = uvFn(0, eyeY + (p.getY(i) - eyeY) * EYE.uvK, et - 0.5 + (p.getZ(i) - (et - 0.5)) * EYE.uvK);
       uv[i * 2] = u; uv[i * 2 + 1] = v;
     }
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
@@ -659,7 +666,7 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     n.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return n;
   }));
-  return { geo, layout: { zMin, zMax, yMax, env, top: topK, shape: s, mid, v2, fins, gillT: et - 0.1, mouthY: mouthY(0.97) } };
+  return { geo, layout: { zMin, zMax, yMax, env, top: topK, shape: s, mid, v2, fins, gillT: et - 0.1, mouthY: mouthY(0.97), eye: v2 && hasEye ? { t: et, y: eyeY, a: eyeR.a, pupil: eyeR.spec.pupil } : undefined } };
 }
 
 // --------------------------------------------------------------------------- ray / flatfish (the body: rays.ts)

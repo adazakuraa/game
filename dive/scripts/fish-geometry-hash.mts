@@ -6,6 +6,7 @@
  *   npx tsx scripts/fish-geometry-hash.mts --out=docs/ref/fish-groups-baseline.json          基準値を取る（変更前のコードで）
  *   npx tsx scripts/fish-geometry-hash.mts --compare=docs/ref/fish-groups-baseline.json      変更後のコードで基準値と比べる
  *   --only=KS,HA            比べる範囲を grp の記号で絞る（基準値に grp があるとき。MF-0 の基準値は変更前なので grp なし → 変更後の grp で絞る）
+ *   --noeye                 目を作らずに測る（MF-E。eyes.ts の __NOEYE。変更前の木は同じ印を付けた版で取る）
  *   --ms-reps=3             生成時間を測る回数（中央値。既定 3）
  *
  * 作り方は creatures.ts の fishGeometries() の写し（L0：予算を超えたらひれの格子・輪の数を落とす／L1：rings 8・segs 12）。
@@ -30,6 +31,8 @@ import { swimModeOf } from '../src/life/swim.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const arg = (name: string, def = ''): string => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : def; };
+const NOEYE = process.argv.includes('--noeye'); // 目を作らずに測る（MF-E：目以外のジオメトリが前後で同じことの確認。変更前の木にも同じ印を付けた版で基準値を取る）
+if (NOEYE) (globalThis as { __NOEYE?: boolean }).__NOEYE = true;
 const OUT = arg('out');
 const COMPARE = arg('compare');
 const ONLY = arg('only') ? new Set(arg('only').split(',')) : null;
@@ -69,13 +72,13 @@ function fishGeometries(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1: THR
     const steps: [number, number][] = [[0, 1], [2, 1], [4, 1], [4, 0.8], [6, 0.8], [6, 0.65], [8, 0.65], [10, 0.5], [12, 0.5]];
     for (let k = 0; k < steps.length && !out; k++) {
       const [ds, finK] = steps[k];
-      const r = buildFish({ ...f, rings, segs: Math.max(16, segs0 - ds) }, { v2, finK });
+      const r = buildFish({ ...f, rings, segs: Math.max(16, segs0 - ds) }, { v2, finK, small });
       if (triCount(r.geo) <= limit || k === steps.length - 1) out = r;
       else r.geo.dispose();
     }
   } else {
     const old = def.size < 0.3;
-    out = buildFish({ ...f, rings: f.rings ?? (old ? 8 : 12), segs: f.segs ?? (old ? 12 : 18) }, { v2 });
+    out = buildFish({ ...f, rings: f.rings ?? (old ? 8 : 12), segs: f.segs ?? (old ? 12 : 18) }, { v2, small });
   }
   let geo1: THREE.BufferGeometry | null = null;
   for (const finK of [1, 0.6, 0.3]) {
@@ -99,7 +102,7 @@ function hashGeo(g: THREE.BufferGeometry): string {
 /** 画像の範囲（FishLayout）の要約：JSON（関数は落ちる）＋ env・top・mid を 41 点で標本化した値。体の記号 grp は体の形ではないので除く */
 function hashLayout(l: any): string {
   const samp = (fn?: (t: number) => number) => (fn ? Array.from({ length: 41 }, (_, i) => +fn(i / 40).toFixed(9)) : null);
-  const json = JSON.stringify(l, (k, v) => (k === 'grp' ? undefined : v));
+  const json = JSON.stringify(l, (k, v) => (k === 'grp' || k === 'eye' ? undefined : v));
   return createHash('sha1').update(json).update(JSON.stringify([samp(l.env), samp(l.top), samp(l.mid)])).digest('hex').slice(0, 16);
 }
 

@@ -19,6 +19,7 @@ import { KEEP, LOD, SHADOW, THIN } from '../game/render';
 import { Impostors, packColor, type ImpostorCell } from './impostors';
 import { resolveCapsule, resolveSphere, segmentBlocked } from '../world/colliders';
 import { buildCetacean, buildPinniped } from './mammals';
+import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
@@ -171,14 +172,14 @@ function fishGeometries(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1: THR
     const steps: [number, number][] = [[0, 1], [2, 1], [4, 1], [4, 0.8], [6, 0.8], [6, 0.65], [8, 0.65], [10, 0.5], [12, 0.5]];
     for (let k = 0; k < steps.length && !out; k++) {
       const [ds, finK] = steps[k];
-      const r = buildFish({ ...f, rings, segs: Math.max(16, segs0 - ds) }, { v2, finK });
+      const r = buildFish({ ...f, rings, segs: Math.max(16, segs0 - ds) }, { v2, finK, small });
       if (triCount(r.geo) <= limit || k === steps.length - 1) out = r;
       else r.geo.dispose();
     }
   } else {
     // the old subdivisions (sea mammals etc. keep their look)
     const old = def.size < 0.3;
-    out = buildFish({ ...f, rings: f.rings ?? (old ? 8 : 12), segs: f.segs ?? (old ? 12 : 18) }, { v2 });
+    out = buildFish({ ...f, rings: f.rings ?? (old ? 8 : 12), segs: f.segs ?? (old ? 12 : 18) }, { v2, small });
   }
   let geo1: THREE.BufferGeometry | null = null;
   for (const finK of [1, 0.6, 0.3]) {
@@ -490,6 +491,29 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
         if ( vFin > 0.5 && vFin < 1.5 ) totalEmissiveRadiance += diffuseColor.rgb * uSunCol * clamp( ( vFin - 1.0 ) / 0.49, 0.0, 1.0 ) * 0.3 * exp( min( vUwPos.y, 0.0 ) / 30.0 );
       }
       totalEmissiveRadiance += uEyeGlow * step( 1.5, vFin );
+      if ( vFin > 1.5 ) {
+        // MF-E 目の光：太陽（夜はライトも）の向きと視線から決まる映り込みの点（小さくはっきり）と、角膜の縁の浅い角度の「ぬれた光」。
+        // 絵に白い点は描かない。深さでの弱め方は体の縁の光と同じ。新しい材質・defines は足さない
+        vec3 eyN = normalize( normal );
+        vec3 eyV = normalize( vViewPosition );
+        vec3 eyR = reflect( -eyV, eyN );
+        float eyDep = exp( min( vUwPos.y, 0.0 ) / 30.0 );
+        vec3 eyGl = vec3( 0.0 );
+        #if NUM_DIR_LIGHTS > 0
+          eyGl += directionalLights[ 0 ].color * pow( max( dot( eyR, directionalLights[ 0 ].direction ), 0.0 ), 160.0 ) * 0.5 * eyDep;
+        #endif
+        #if NUM_SPOT_LIGHTS > 0
+          {
+            vec3 eyL = spotLights[ 0 ].position + vViewPosition;
+            float eyD = length( eyL );
+            eyL /= max( eyD, 1e-4 );
+            float eyCone = smoothstep( spotLights[ 0 ].coneCos, spotLights[ 0 ].penumbraCos, dot( eyL, spotLights[ 0 ].direction ) );
+            eyGl += spotLights[ 0 ].color * pow( max( dot( eyR, eyL ), 0.0 ), 160.0 ) * 0.5 * eyCone * getDistanceAttenuation( eyD, spotLights[ 0 ].distance, spotLights[ 0 ].decay );
+          }
+        #endif
+        totalEmissiveRadiance += eyGl;
+        totalEmissiveRadiance += uSunCol * pow( 1.0 - clamp( dot( eyN, eyV ), 0.0, 1.0 ), 2.5 ) * 0.12 * eyDep * uRim;
+      }
       #ifdef RAINBOW
         vec3 hue = 0.5 + 0.5 * cos( 6.2831 * ( vUwPos.y * 4.0 - uTime * 0.9 + vec3( 0.0, 0.33, 0.67 ) ) );
         totalEmissiveRadiance += hue * vGlow * 1.4;
@@ -1026,6 +1050,8 @@ export class Creatures {
     if (def.kind === 'lobster' || def.kind === 'isopod') paintCrustMarks(b.paint);
     if (def.kind === 'squid' || def.kind === 'octopus' || def.kind === 'dumbo') paintCephMarks(b.paint);
     if (def.kind === 'turtle') paintTurtleMarks(b.paint, TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle);
+    // エイ・カレイの目（MF-E）：画像の左上の隅の見本（角膜の UV が引く。瞳孔の前に小さな切れ込み）
+    if (def.kind === 'ray') paintEyeSwatch(b.paint.g, b.paint.W, b.paint.H, { iris: '#3a2c14', ring: '#b8943c', pupil: 'notch' });
     const lay = b.paint.fish;
     if (lay?.shk) paintSharkExtras(b.paint);
     if (lay?.eel) paintEelExtras(b.paint);

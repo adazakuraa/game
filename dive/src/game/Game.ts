@@ -4024,7 +4024,7 @@ export class Game {
        * az：個体の右側から見る向きを 0 とした方位（度。90＝正面、180＝左側、−90＝後ろ）。el：カメラの仰角（度。+ で上から見下ろす）。
        * dist：個体の中心までの距離（m）。個体の位置は最初の呼び出しの「カメラの 8m 前」に固定（`fresh` で置き直し）。
        */
-      showcaseView: (id: string, az = 0, el = 0, dist = 3, fresh = false) => {
+      showcaseView: (id: string, az = 0, el = 0, dist = 3, fresh = false, aimEye = false) => {
         const rt = this.creatures.list.find((r) => r.def.id === id);
         if (!rt) return false;
         rt.active = true;
@@ -4036,10 +4036,21 @@ export class Game {
           this.showAnchor = cam.position.clone().addScaledVector(f, 8);
         }
         const P = this.showAnchor;
+        // MF-E：aimEye＝カメラの向き先を「目の中心」にする（目の頂点＝aFin 2 の x>0 側の重心。個体の向きは +z 固定）
+        let T = P;
+        if (aimEye && rt.mesh) {
+          const pos = rt.mesh.geometry.getAttribute('position'), fin = rt.mesh.geometry.getAttribute('aFin');
+          const c = new THREE.Vector3(); let n = 0;
+          for (const side of [1, 0]) {
+            for (let i = 0; i < pos.count; i++) if (fin.getX(i) >= 1.5 && (side ? pos.getX(i) > 0 : true)) { c.x += pos.getX(i); c.y += pos.getY(i); c.z += pos.getZ(i); n++; }
+            if (n) break;
+          }
+          if (n) T = P.clone().add(c.multiplyScalar((rt.agents[0]?.s ?? 1) / n));
+        }
         const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
         const off = new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)).multiplyScalar(dist);
-        cam.position.copy(P).add(off);
-        const d = P.clone().sub(cam.position);
+        cam.position.copy(T).add(off);
+        const d = T.clone().sub(cam.position);
         this.yaw = Math.abs(el) >= 89 ? Math.PI : Math.atan2(-d.x, -d.z); // 真上・真下からは頭が画面の上になる向き
         this.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
         cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
@@ -4051,6 +4062,11 @@ export class Game {
       },
       /** M-0：撮影用に HUD を隠す／戻す */
       hudVisible: (v: boolean) => { $('hud').classList.toggle('hidden', !v); },
+      /** MF-E：撮影用に太陽の向きを決める（仰角 elDeg・方位 azDeg）。目の映り込みの確認用 */
+      setSunDir: (elDeg: number, azDeg = 0) => {
+        const e = (elDeg * Math.PI) / 180, a = (azDeg * Math.PI) / 180;
+        UW.uSunDir.value.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).normalize();
+      },
       seed: () => undefined,
       setState: (name: string) => {
         if (name === 'title') {
