@@ -500,7 +500,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
         float eyDep = exp( min( vUwPos.y, 0.0 ) / 30.0 );
         vec3 eyGl = vec3( 0.0 );
         #if NUM_DIR_LIGHTS > 0
-          eyGl += directionalLights[ 0 ].color * pow( max( dot( eyR, directionalLights[ 0 ].direction ), 0.0 ), 160.0 ) * 0.5 * eyDep;
+          eyGl += directionalLights[ 0 ].color * pow( max( dot( eyR, directionalLights[ 0 ].direction ), 0.0 ), 120.0 ) * 1.3 * eyDep;
         #endif
         #if NUM_SPOT_LIGHTS > 0
           {
@@ -508,7 +508,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
             float eyD = length( eyL );
             eyL /= max( eyD, 1e-4 );
             float eyCone = smoothstep( spotLights[ 0 ].coneCos, spotLights[ 0 ].penumbraCos, dot( eyL, spotLights[ 0 ].direction ) );
-            eyGl += spotLights[ 0 ].color * pow( max( dot( eyR, eyL ), 0.0 ), 160.0 ) * 0.5 * eyCone * getDistanceAttenuation( eyD, spotLights[ 0 ].distance, spotLights[ 0 ].decay );
+            eyGl += spotLights[ 0 ].color * pow( max( dot( eyR, eyL ), 0.0 ), 120.0 ) * 1.3 * eyCone * getDistanceAttenuation( eyD, spotLights[ 0 ].distance, spotLights[ 0 ].decay );
           }
         #endif
         totalEmissiveRadiance += eyGl;
