@@ -102,7 +102,9 @@ function hashGeo(g: THREE.BufferGeometry): string {
 /** 画像の範囲（FishLayout）の要約：JSON（関数は落ちる）＋ env・top・mid を 41 点で標本化した値。体の記号 grp は体の形ではないので除く */
 function hashLayout(l: any): string {
   const samp = (fn?: (t: number) => number) => (fn ? Array.from({ length: 41 }, (_, i) => +fn(i / 40).toFixed(9)) : null);
-  const json = JSON.stringify(l, (k, v) => (k === 'grp' || k === 'eye' ? undefined : v));
+  // (MF-2) shape（体の指定そのもの）は除く：同じ形でも欄の有無・順が変わるだけで差が出るため。形は頂点・env・top・mid・ひれの跡で比べる。欄の順は見た目と無関係（グループの既定を先に広げると欄の並びが変わる）なので、キーを並べ替えてから要約する
+  const sortKeys = (v: any): any => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+  const json = JSON.stringify(l, (k, v) => (k === 'grp' || k === 'eye' || k === 'shape' ? undefined : sortKeys(v)));
   return createHash('sha1').update(json).update(JSON.stringify([samp(l.env), samp(l.top), samp(l.mid)])).digest('hex').slice(0, 16);
 }
 

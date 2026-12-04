@@ -3,6 +3,7 @@ import type { RayShape } from './models';
 import type { GroupedShape } from './fishGroups';
 import { MAM_LOOK, paintBeakPatch, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
+import { TA_SPEC } from './taBodies';
 import { EEL_SPEC } from './eels';
 import { ODD_SPEC } from './oddfish';
 import type { WeatherId } from '../game/weather';
@@ -263,7 +264,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'knifejaw', name: 'イシダイ', sci: 'Oplegnathus fasciatus', zone: 'rocky', depth: [3, 30], size: 0.45, rarity: 1,
     desc: '白地に7本の黒い横縞。硬いくちばし状の歯でウニや貝を噛み砕く、磯の王者。',
     hint: '岩礁の中層を小さな群れで泳ぐ。',
-    kind: 'fish', fish: { grp: 'TA', H: 0.5, W: 0.15, hump: 0.13, belly: -0.03, peak: 0.53, nose: 0.5, ped: 0.17, tail: 'truncate', tailL: 0.15, tailH: 0.33, dorsal: [{ a: 0.18, b: 0.72, h: 0.105, jag: 0.3 }], anal: [{ a: 0.15, b: 0.38, h: 0.135 }], pect: { t: 0.7, len: 0.12, wid: 0.07, down: 0.5 }, pelvic: true, eyes: 0.09, parts: [{ k: 'beak' }] },
+    kind: 'fish', fish: sh('knifejaw'),
     paint: (p) => { fins(p, '#3a3a3a'); p.shade('#bab3a2', '#e8e1cd', '#e8e4db'); for (let i = 0; i < 7; i++) p.bar(0.38 - i * 0.12, 0.045, '#1c1c1c'); p.scales(0.15, 4); p.eye(0.09, '#d0b040'); paintBeakPatch(p); },
     hab: 'rockyRoam', count: 9, groups: 3, behavior: 'school', region: [60, 200, 50, 330], speed: 0.6, flee: 3.5, swim: [2.6, 0.05, 4], spread: 2,
   },
@@ -431,7 +432,7 @@ export const SPECIES: SpeciesDef[] = [
   },
 ];
 
-import { MORE_SPECIES } from './species2';
+import { MORE_SPECIES, sh } from './species2';
 import { INVERTS } from './species3';
 import { MORE_FISH } from './species4';
 import { FISH_300 } from './species5';
@@ -553,6 +554,16 @@ function applySharkBodies() {
   }
 }
 applySharkBodies();
+
+/** (109) MF-2：タイ・イサキ・フエダイ型の種ごとの上書き（taBodies.ts）。グループの既定 → 下位プラン → これ。 */
+function applyTaBodies() {
+  for (const d of SPECIES) {
+    const o = TA_SPEC[d.id];
+    if (!o || !d.fish || d.kind !== 'fish') continue;
+    Object.assign(d.fish, o); // 体を作り直さず上書き（プラン名の記録 planOf を保つ）
+  }
+}
+applyTaBodies();
 
 /** M-3 (109)：ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。 */
 function applyEelBodies() {

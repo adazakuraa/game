@@ -49,7 +49,14 @@ export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
     plans: ['grouper', 'lyre'],
   },
   // ---- タイ・イサキ・フエダイ型（MF-2）
-  TA: { label: 'タイ・イサキ・フエダイ型', line: 'std', defaults: {}, plans: ['bream', 'snapper', 'sweetlips', 'fusilier'] },
+  // (MF-2) 共通の体＝bream と snapper の共通部分（側扁した楕円 xs 2.4・二叉の尾・1 本の背びれ・W 0.15・縦の泳ぎ subcarangiform）。
+  // 型の違い（口 mouthSpec・尾の切れ込み tailSpec・背びれの切れ込み・胸びれの鎌・唇）は下位プラン（species2.ts）、種ごとの体高・額・吻・尾は種の上書き（taBodies.ts の TA_SPEC）。
+  // 5 つの下位プラン：タイ bream・フエダイ snapper・コショウダイ sweetlips（厚い唇）・タカサゴ fusilier（紡錘形）・イシダイ knifejaw（くちばし。個別の指定から下位プランにした）
+  TA: {
+    label: 'タイ・イサキ・フエダイ型', line: 'std',
+    defaults: { swimMode: 'subcarangiform', xs: 2.4, W: 0.15, tail: 'fork' },
+    plans: ['bream', 'snapper', 'sweetlips', 'fusilier', 'knifejaw'],
+  },
   // ---- ベラ・ブダイ型（MF-3）
   BE: { label: 'ベラ・ブダイ型', line: 'std', defaults: {}, plans: ['wrasse', 'bigwrasse', 'parrot'] },
   // ---- チョウチョウウオ・キンチャクダイ・ツバメウオ型（円盤形。MF-4）

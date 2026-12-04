@@ -1,3 +1,11 @@
+## (MF-2) タイ・イサキ・フエダイ型（TA）の共通の体（2026-12-04、ブランチ `claude/mf-2`、**実装済み。見た目の変化は TA の 36 種だけ**）
+
+- **何をしたか**：グループの既定（側扁した楕円 xs 2.4・二叉の尾・W 0.15・縦の泳ぎ）に、下位プランの型（口 `mouthSpec`・尾の切れ込み `tailSpec`・背びれの `notch`・胸びれの鎌 `kind`）と、種ごとの体高・額 `hump`・吻 `nose`・尾柄 `ped`・尾（`src/life/taBodies.ts` の `TA_SPEC`）を重ねた。イシダイは個別の指定から下位プラン `knifejaw` にした（数値は元のまま）。(123) P-3 の 8 種は `species2.ts` の `TA_KEEP`（元のプランの値）を各 `sh()` の先頭で広げて保つ。PLAN_COPIES の写しにも `TA_KEEP` を重ねた（メバル・ハダカイワシ・イワシ類など他グループの形を変えない）。
+- **検証**：①`fish-geometry-hash --compare`（変更前の基準値。検査道具を「欄の順と `shape` を無視」に直して基準値を取り直した）：452／488 種が完全一致、差は TA の 36 種だけ ②三角形：TA の 44 種すべてで L0・L1 とも前より増えていない（L0 1332〜1918、L1 280〜296。生成時間 node 1〜4ms） ③`probe-123-judge`（44 種×9＝396 件）前後で全件一致（`hR`・`l0Dist` は参考値で除く） ④`probe-fish-groups --group=TA --strict --ref=nisekurohoshi`：0.98 以上の組 4→0（最大 0.979）。基準の種との胴 IoU が 0.80 未満は snapper の 3 種（ヒメフエダイ＝高い体、アオチビキ・スズキ＝細長い体。形の違いが大きいので意図どおり。要確認事項 QN） ⑤`probe-phase8-baseline`：生き物の三角形は 8 か所とも 28k 以下、呼び出し 17 以下（出会う生き物が毎回違うので参考） ⑥単一 HTML 2,801KB。前後の画像 `docs/screenshots/mf2-TA-before.png`／`-after.png`（11 種×横・上・前）。
+- **参考写真**：iNaturalist の API（研究グレード・CC 写真）から 44 種を 2〜3 枚ずつ作業用に取り、体高・額・吻・尾の切れ込みを見比べた（リポジトリには入れていない）。写真が別種・幼魚・水揚げ個体だった種の扱いは要確認事項 QK。
+- **気づいたこと**：①L0 は格子の落とし方（`steps`）で決まるので、背びれ・しりびれの長さ・尾の `round`（列数が増える）・唇の部品（+160）を足すとすぐ増える。コショウダイ型の唇は足さず、ウミタナゴ・ブラックパーチのしりびれの長さ、アカメの丸い尾も増やさない形にした（QM）。②`tailSpec` は `tail` より優先されるので、`tail` の型へ戻したい種は `tailSpec: undefined`。③目の at・y・d は P-3 を保つため触っていない。
+- **次の一手**：MF-3（ベラ・ブダイ型）以降。TA の種は `TA_SPEC` の数値を直すだけでよい。
+
 ## (MF-1) ハタ型（HA）の共通の体（2026-12-04、ブランチ `claude/mf-1`、**実装済み。見た目の変化はハタ型 16 種だけ**）
 
 - **何をしたか**：HA 16 種（`grouper` 15＋`lyre` のバラハタ）に「グループの既定＋下位プラン＋種の上書き」で形を作った。`fishGroups.ts` の `HA.defaults`＝`mouthSpec {0.6, 0.5, open 0.2}`・`lips` 0.085・`eye {headL 0.35, at 0.34, y 0.38, out 0.12, pupil notch}`。`species2.ts` の `grouper`＝背・しり `edge: 'round'`・胸 `kind: 'round'`（旧値は `GROUPER_OLD_FINS`。`grouper` の写し＝別グループの 5 プランとアオノメハタが使う）。種ごとに H・hump・peak・nose・ped・尾（`species2/5/9/10/11.ts`）。`models.ts` に 1 行（`headL` を書いた種だけ `gillT = 1 - headL`）。
