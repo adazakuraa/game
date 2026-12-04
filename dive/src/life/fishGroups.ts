@@ -36,7 +36,18 @@ export type FishGroupSpec = {
 
 export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
   // ---- ハタ型（MF-1）
-  HA: { label: 'ハタ型', line: 'std', defaults: { eye: { pupil: 'notch' } }, plans: ['grouper', 'lyre'] },
+  // (MF-1) 共通の体：大きな頭（体長の 0.35。鰓の位置も同じ）、大きな口（口裂が目の後ろ縁に届く・下あごが前・わずかに開く）、厚い唇、
+  // 目は頭の前寄りの高い所（小さめ・少し上向き）。目の大きさ d は書かない（種の体高 H から決まる今の値のまま）。
+  // 背・しり・胸びれの型（丸い軟条部・大きく丸い胸びれ）は下位プラン `grouper`（species2.ts）。尾の型・体高・こぶは種の上書き。
+  HA: {
+    label: 'ハタ型', line: 'std',
+    defaults: {
+      mouthSpec: { gape: 0.6, jaw: 0.5, open: 0.2 },
+      parts: [{ k: 'lips', size: 0.085 }],
+      eye: { pupil: 'notch', headL: 0.35, at: 0.34, y: 0.38, out: 0.12 },
+    },
+    plans: ['grouper', 'lyre'],
+  },
   // ---- タイ・イサキ・フエダイ型（MF-2）
   TA: { label: 'タイ・イサキ・フエダイ型', line: 'std', defaults: {}, plans: ['bream', 'snapper', 'sweetlips', 'fusilier'] },
   // ---- ベラ・ブダイ型（MF-3）

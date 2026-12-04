@@ -802,7 +802,7 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
   // (MF-F) 輪郭を変えた種は、塗りの輪郭（env・top）も同じ形にする。指定のない種は今の関数のまま
   const lEnv = outlined ? (t: number) => envL(t) * kB(t) : env;
   const lTop = outlined ? (t: number) => (envU(t) / Math.max(1e-4, envL(t))) * topK(t) * kT(t) / kB(t) : topK;
-  return { geo, layout: { zMin, zMax, yMax, env: lEnv, top: lTop, shape: s, mid, v2, fins, gillT: et - 0.1, mouthY: mouthY(0.97), eye: v2 && hasEye ? { t: et, y: eyeY, a: eyeR.a, pupil: eyeR.spec.pupil } : undefined, mouthLen: ms ? Math.min(1, Math.max(0.02, ms.gape)) * HEAD_LEN : undefined, mouthOpen: ms ? ms.open : undefined } };
+  return { geo, layout: { zMin, zMax, yMax, env: lEnv, top: lTop, shape: s, mid, v2, fins, gillT: s.eye?.headL !== undefined ? 1 - s.eye.headL : et - 0.1, mouthY: mouthY(0.97), eye: v2 && hasEye ? { t: et, y: eyeY, a: eyeR.a, pupil: eyeR.spec.pupil } : undefined, mouthLen: ms ? Math.min(1, Math.max(0.02, ms.gape)) * HEAD_LEN : undefined, mouthOpen: ms ? ms.open : undefined } };
 }
 
 // --------------------------------------------------------------------------- ray / flatfish (the body: rays.ts)

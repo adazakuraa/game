@@ -7,6 +7,8 @@ import type { ZoneId } from '../world/layout';
 // ----------------------------------------------------------------------------- body plans
 type Sh = GroupedShape;
 const pect = (t = 0.7, len = 0.1, wid = 0.05, down = 0.4) => ({ t, len, wid, down });
+/** (MF-1) ハタ型のプラン `grouper` の背・しり・胸びれを丸い型にする前の値。アオノメハタ（P-4 の形）と、`grouper` の写し（別グループの新しい下位プラン）が使う */
+const GROUPER_OLD_FINS: Partial<Sh> = { dorsal: [{ a: 0.2, b: 0.75, h: 0.07, jag: 0.3 }], anal: [{ a: 0.16, b: 0.36, h: 0.08 }], pect: pect(0.7, 0.13, 0.08) };
 const B: Record<string, Sh> = {
   damsel: { swimMode: 'subcarangiform', xs: 2.5, wPeak: 0.62, scaleN: 38, H: 0.44, W: 0.16, peak: 0.58, nose: 0.5, ped: 0.16, tail: 'fork', tailL: 0.24, tailH: 0.42, dorsal: [{ a: 0.18, b: 0.72, h: 0.1 }], anal: [{ a: 0.16, b: 0.42, h: 0.11 }], pect: pect(), pelvic: true, eyes: 0.13, rings: 10, segs: 14 },
   clown: { swimMode: 'subcarangiform', xs: 2.2, scaleN: 40, H: 0.42, W: 0.2, peak: 0.58, nose: 0.55, ped: 0.24, tail: 'round', tailL: 0.22, tailH: 0.38, dorsal: [{ a: 0.2, b: 0.7, h: 0.13 }], anal: [{ a: 0.18, b: 0.4, h: 0.12 }], pect: pect(), pelvic: true, eyes: 0.14, rings: 10, segs: 14 },
@@ -20,7 +22,7 @@ const B: Record<string, Sh> = {
   wrasse: { swimMode: 'labriform', xs: 2.2, scaleN: 40, H: 0.27, W: 0.13, peak: 0.6, nose: 0.5, ped: 0.14, tail: 'truncate', tailL: 0.16, tailH: 0.26, dorsal: [{ a: 0.18, b: 0.74, h: 0.05, sweep: 0.05 }], anal: [{ a: 0.16, b: 0.42, h: 0.05 }], pect: pect(0.72, 0.1, 0.05, 0.3), eyes: 0.1 },
   bigwrasse: { swimMode: 'labriform', xs: 2.2, scaleN: 36, hump: 0.22, H: 0.36, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'round', tailL: 0.17, tailH: 0.34, dorsal: [{ a: 0.18, b: 0.74, h: 0.06 }], anal: [{ a: 0.16, b: 0.42, h: 0.06 }], pect: pect(0.7, 0.13, 0.06, 0.3), eyes: 0.06, eyeT: 0.85 },
   parrot: { swimMode: 'labriform', xs: 2.2, scaleN: 30, hump: 0.14, H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: pect(0.7, 0.12, 0.06), pelvic: true, eyes: 0.1 },
-  grouper: { swimMode: 'subcarangiform', xs: 2.1, xsBot: 2.2, mouth: 'sup', scaleN: 70, hump: 0.08, H: 0.32, W: 0.18, peak: 0.55, nose: 0.6, ped: 0.18, tail: 'round', tailL: 0.18, tailH: 0.3, dorsal: [{ a: 0.2, b: 0.75, h: 0.07, jag: 0.3 }], anal: [{ a: 0.16, b: 0.36, h: 0.08 }], pect: pect(0.7, 0.13, 0.08), pelvic: true, eyes: 0.09 },
+  grouper: { swimMode: 'subcarangiform', xs: 2.1, xsBot: 2.2, mouth: 'sup', scaleN: 70, hump: 0.08, H: 0.32, W: 0.18, peak: 0.55, nose: 0.6, ped: 0.18, tail: 'round', tailL: 0.18, tailH: 0.3, dorsal: [{ a: 0.2, b: 0.75, h: 0.08, jag: 0.3, edge: 'round' }], anal: [{ a: 0.16, b: 0.36, h: 0.085, edge: 'round' }], pect: { ...pect(0.7, 0.145, 0.1), kind: 'round' }, pelvic: true, eyes: 0.09 },
   lyre: { swimMode: 'subcarangiform', xs: 2.2, mouth: 'sup', scaleN: 70, H: 0.32, W: 0.17, peak: 0.55, nose: 0.55, ped: 0.12, tail: 'lunate', tailL: 0.26, tailH: 0.5, dorsal: [{ a: 0.2, b: 0.75, h: 0.07 }], anal: [{ a: 0.16, b: 0.36, h: 0.1 }], pect: pect(0.7, 0.13, 0.08), pelvic: true, eyes: 0.09 },
   snapper: { swimMode: 'subcarangiform', xs: 2.4, scaleN: 56, hump: 0.1, H: 0.34, W: 0.15, peak: 0.6, nose: 0.45, ped: 0.1, tail: 'fork', tailL: 0.22, tailH: 0.36, dorsal: [{ a: 0.22, b: 0.72, h: 0.08, jag: 0.2 }], anal: [{ a: 0.18, b: 0.38, h: 0.08 }], pect: pect(0.72, 0.14), pelvic: true, eyes: 0.1 },
   fusilier: { swimMode: 'carangiform', xs: 2.2, scaleN: 60, H: 0.26, W: 0.14, peak: 0.6, nose: 0.4, ped: 0.07, tail: 'fork', tailL: 0.26, tailH: 0.38, dorsal: [{ a: 0.3, b: 0.7, h: 0.06 }], anal: [{ a: 0.2, b: 0.38, h: 0.05 }], pect: pect(0.72), eyes: 0.12, rings: 10, segs: 14 },
@@ -74,7 +76,7 @@ const B: Record<string, Sh> = {
 for (const [to, from] of Object.entries(PLAN_COPIES)) {
   if (!B[from]) throw new Error(`species2: プラン ${to} の元 ${from} がない`);
   if (B[to]) throw new Error(`species2: プラン ${to} はすでにある`);
-  B[to] = { ...B[from] };
+  B[to] = from === 'grouper' ? { ...B[from], ...GROUPER_OLD_FINS } : { ...B[from] }; // (MF-1) grouper の写しはひれを前の値のまま（別グループの見た目を変えない）
 }
 for (const g of Object.keys(PLAN_GROUP)) if (!B[g]) throw new Error(`fishGroups: プラン ${g}（${PLAN_GROUP[g]}）が species2.ts の B にない`);
 /** 体：グループの既定 → プラン → 種の上書き。グループに入るプランなら `grp` が付く（fishGroups.ts）。 */
@@ -205,11 +207,11 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'irobudai', name: 'イロブダイ', sci: 'Cetoscarus ocellatus', zone: 'reef', d: [2, 30], size: 0.4, r: 2, body: sh('parrot', { H: 0.26, ped: 0.2, parts: [{ k: 'beak', size: 0.1 }] }), hab: 'reefRoam', n: 3, g: 3,
     look: { c: ['#aeae98', '#869395', '#233e7f'], mid: 0.6, fin: '#e8608a', tail: '#3a8a6a', spots: [[30, 0.004, 0.008, '#e8f0a0']], scales: 0.2 }, desc: '成魚は緑とピンクの鮮やかな配色。幼魚は白い体にオレンジの帯と黒い眼状斑。' }),
   // ============================== サンゴ礁：ハタ・ゴンベ・フエダイ・タカサゴ
-  F({ id: 'nijihata', name: 'ニジハタ', sci: 'Cephalopholis urodeta', zone: 'reef', d: [2, 40], size: 0.25, body: sh('grouper', { mouthSpec: { gape: 0.6, jaw: 0.5, open: 0.2 } }), hab: 'perch', n: 5, g: 5,
+  F({ id: 'nijihata', name: 'ニジハタ', sci: 'Cephalopholis urodeta', zone: 'reef', d: [2, 40], size: 0.25, body: sh('grouper', { H: 0.29, hump: 0.05, peak: 0.56, ped: 0.17, tailL: 0.2, tailH: 0.32 }), hab: 'perch', n: 5, g: 5,
     look: { c: ['#a8301a', '#c03a1e', '#c84828'], fin: '#a8301a', tail: '#a03020', spots: [[40, 0.003, 0.006, '#3a90d0']], hl: [[-0.0, 0.0, '#fff', -0.6, -0.55]] }, desc: '赤い小型のハタ。尾ビレに白い斜め線がある。サンゴの上で獲物を待ち伏せる。' }),
   F({ id: 'barahata', name: 'バラハタ', sci: 'Variola louti', zone: 'dropoff', d: [3, 150], size: 0.6, r: 2, body: sh('lyre', { H: 0.24, peak: 0.4, nose: 0.45, ped: 0.4, tailL: 0.28, tailH: 0.3 }), hab: 'midwater', region: [-160, 160, 300, 380], n: 3, g: 3, speed: 0.5,
     look: { c: ['#a2736d', '#bd7467', '#a48476'], fin: '#b86058', tail: '#b86058', finEdge: '#f0d040', spots: [[70, 0.004, 0.008, '#f0a0d0']] }, desc: '三日月形の尾ビレをもつ赤いハタ。毒をもつことがあるので食用には注意。' }),
-  F({ id: 'aonomehata', name: 'アオノメハタ', sci: 'Cephalopholis argus', zone: 'reef', d: [1, 40], size: 0.4, body: sh('grouper', { H: 0.36, peak: 0.45, nose: 0.65, ped: 0.25, tailL: 0.16, tailH: 0.26, hump: 0.04, belly: 0.15 }), hab: 'perch', n: 4, g: 4,
+  F({ id: 'aonomehata', name: 'アオノメハタ', sci: 'Cephalopholis argus', zone: 'reef', d: [1, 40], size: 0.4, body: sh('grouper', { H: 0.36, peak: 0.45, nose: 0.65, ped: 0.25, tailL: 0.16, tailH: 0.26, hump: 0.04, belly: 0.15, ...GROUPER_OLD_FINS }), hab: 'perch', n: 4, g: 4,
     look: { c: ['#8f805b', '#957f63', '#736e78'], fin: '#6a5a40', spots: [[90, 0.004, 0.007, '#5aa0e0']], bars: [[0.0, 0.06, 'rgba(255,255,255,0.12)']] }, desc: '暗褐色に青い小点がびっしり。目の周りが青い。' }),
   F({ id: 'megane-gonbe', name: 'メガネゴンベ', sci: 'Paracirrhites arcatus', zone: 'reef', d: [1, 30], size: 0.12, body: sh('hawk'), hab: 'perch', n: 8, g: 8,
     look: { c: ['#c86a5a', '#e08a72', '#f0b0a0'], fin: '#e08a72', hl: [[0.0, 0.08, WH, -0.5, 0.1]], ocel: [[0.37, 0.15, 4, '#f08a30', '#2a8aa0']] }, desc: '目の後ろに眼鏡のような模様。ハナヤサイサンゴの枝の上にちょこんと乗っている。' }),
@@ -308,7 +310,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#6a6a50', '#9a9a7a', '#d8d8c8'], mid: 0.45, fin: '#8a8a6a', hl: [[0.2, 0.05, '#e8e0a0'], [0.02, 0.05, '#e8e0a0'], [-0.16, 0.04, '#e8e0a0']] }, desc: '若魚は3本の縦じま（ウリ坊）。岩礁の中層に大きな群れをつくる。' }),
   F({ id: 'takanohadai', name: 'タカノハダイ', sci: 'Goniistius zonatus', zone: 'rocky', d: [1, 20], size: 0.35, body: sh('sweetlips', { tail: 'fork' }), hab: 'perch', region: 'rockSpots', n: 6, g: 6,
     look: { c: ['#8a8070', '#b8b0a0', '#e0dcd0'], fin: '#c0b8a8', tail: '#e0dcd0', lines: { n: 7, color: 'rgba(90,60,40,0.75)', w: 4, ang: -35 }, spots: [[20, 0.004, 0.007, WH, [-0.65, -0.5, -0.15, 0.15]]] }, desc: '鷹の羽のような斜めの縞。胸ビレで体を支えて岩の上にとまっている。' }),
-  F({ id: 'akahata', name: 'アカハタ', sci: 'Epinephelus fasciatus', zone: 'rocky', d: [2, 60], size: 0.3, body: sh('grouper'), hab: 'perch', region: 'rockSpots', n: 5, g: 5,
+  F({ id: 'akahata', name: 'アカハタ', sci: 'Epinephelus fasciatus', zone: 'rocky', d: [2, 60], size: 0.3, body: sh('grouper', { H: 0.31, hump: 0.07, peak: 0.5, ped: 0.2, tailL: 0.17 }), hab: 'perch', region: 'rockSpots', n: 5, g: 5,
     look: { c: ['#c84a3a', '#d86a52', '#f0b0a0'], fin: '#d86a52', bars: [[0.3, 0.06, '#a02a20'], [0.14, 0.06, '#a02a20'], [-0.02, 0.06, '#a02a20'], [-0.18, 0.06, '#a02a20'], [-0.34, 0.05, '#a02a20']], dorsal: '#3a1a1a' }, desc: '赤い横じまの小型のハタ。岩の上や穴の入口でじっと獲物を待つ。' }),
   F({ id: 'kasago', name: 'カサゴ', sci: 'Sebastiscus marmoratus', zone: 'rocky', d: [2, 50], size: 0.22, body: sh('scorp'), hab: 'perch', region: 'rockSpots', n: 6, g: 6,
     look: { c: ['#6a3a2a', '#8a4a34', '#c8988a'], fin: '#8a4a34', blotch: [60, ['rgba(220,180,160,0.5)', 'rgba(40,20,10,0.5)']] }, desc: '岩の色にとけこむ根魚。大きな口で近くを通る小魚を一瞬でのみこむ。' }),

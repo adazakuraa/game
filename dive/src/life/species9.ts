@@ -54,7 +54,7 @@ export const SITE_SPECIES: SpeciesDef[] = [
   F({ id: 'oomejirozame', name: 'オオメジロザメ', sci: 'Carcharhinus leucas', zone: 'bluehole', d: [10, 50], size: 2.4, r: 3, body: sh('shark', { H: 0.21, nose: 0.7, dorsal: [{ a: 0.5, b: 0.65, h: 0.15, sweep: 0.55 }, { a: 0.18, b: 0.25, h: 0.045 }], pect: { t: 0.64, len: 0.22, wid: 0.1, down: 0.35, out: 0.7 } }), hab: 'midwater', region: HOLE, n: 2, g: 1, speed: 0.9,
     aggro: { kind: 'shark', chance: 0.3, range: 14, bite: 40, speed: 3.4 },
     look: { c: ['#70757a', '#8c9296', '#eef0ee'], mid: 0.5, fin: '#686c70' }, desc: 'ずんぐりした体の大型のサメ。川をさかのぼることもある適応力の持ち主。縦穴の中層を回り、ときに大胆に近づいてくる。' }),
-  F({ id: 'kasurihata', name: 'カスリハタ', sci: 'Epinephelus tukula', zone: 'bluehole', d: [7, 40], size: 1.4, r: 2, body: sh('grouper'), hab: 'rockyRoam', region: RIM, n: 2, g: 1, speed: 0.4,
+  F({ id: 'kasurihata', name: 'カスリハタ', sci: 'Epinephelus tukula', zone: 'bluehole', d: [7, 40], size: 1.4, r: 2, body: sh('grouper', { H: 0.37, hump: 0.09, peak: 0.45, nose: 0.58, ped: 0.22, tailL: 0.16, belly: 0.1 }), hab: 'rockyRoam', region: RIM, n: 2, g: 1, speed: 0.4,
     look: { c: ['#6a6a5a', '#8a8a76', '#c8c4b0'], fin: '#5a5a4a', blotch: [30, ['rgba(40,40,30,0.6)', 'rgba(180,170,140,0.3)']] }, desc: '大きな黒い斑紋が並ぶ大型のハタ。好奇心が強く、穴の縁でダイバーに寄ってくることもある。' }),
   F({ id: 'himefuedai', name: 'ヒメフエダイ', sci: 'Lutjanus gibbus', zone: 'bluehole', d: [5, 40], size: 0.4, body: sh('snapper', { H: 0.4 }), hab: 'midwater', region: RIM, n: 50, g: 3,
     look: { c: ['#b03a3a', '#c85a4a', '#e8a090'], fin: '#8a2a2a', tail: '#4a1a1a' }, desc: '背中が盛り上がった赤いフエダイ。縦穴の縁に大きな群れをつくり、じっと流れに向かって浮かぶ。' }),
