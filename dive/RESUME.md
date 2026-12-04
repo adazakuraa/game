@@ -1,3 +1,11 @@
+## (MF-1) ハタ型（HA）の共通の体（2026-12-04、ブランチ `claude/mf-1`、**実装済み。見た目の変化はハタ型 16 種だけ**）
+
+- **何をしたか**：HA 16 種（`grouper` 15＋`lyre` のバラハタ）に「グループの既定＋下位プラン＋種の上書き」で形を作った。`fishGroups.ts` の `HA.defaults`＝`mouthSpec {0.6, 0.5, open 0.2}`・`lips` 0.085・`eye {headL 0.35, at 0.34, y 0.38, out 0.12, pupil notch}`。`species2.ts` の `grouper`＝背・しり `edge: 'round'`・胸 `kind: 'round'`（旧値は `GROUPER_OLD_FINS`。`grouper` の写し＝別グループの 5 プランとアオノメハタが使う）。種ごとに H・hump・peak・nose・ped・尾（`species2/5/9/10/11.ts`）。`models.ts` に 1 行（`headL` を書いた種だけ `gillT = 1 - headL`）。
+- **検証**：①`fish-geometry-hash --compare`：472／488 種が完全一致、差は HA の 16 種だけ ②`probe-fish-groups --group=HA --strict` 全 PASS（0.98 以上の組 54→0、最大 0.9764、基準の種との胴 IoU 0.812〜0.973）③`probe-123-judge`（16 種 × 9 = 144 件）全件一致（記録値の `hR`・`l0Dist` は H から決まるので 13 種で変わる）④`probe-123-outline`：アオノメハタ 0.663→0.664／0.706→0.709、バラハタ 0.776→0.777／0.749→0.749（前後とも参考の FAIL）⑤三角形 L0 1464→1496（0.4m 未満・≤1500）／1722〜1806→1882〜1966、L1 296〜304 ⑥`probe-phase8-baseline`：生き物の三角形は 4 場面で前後とも 21k 以下・描画呼び出し 20 以下（参考）⑦単一 HTML 2,797KB。前後の画像 `docs/screenshots/mf1-HA-before.png`／`-after.png`。
+- **参考写真**：Wikimedia は 429／403 で取れず、iNaturalist の API（CC 写真）から 16 種を作業用に取って見比べた（リポジトリには入れていない）。写真と設計書の食い違い（体高・頭の長さ）は要確認事項 QF。判断は QF〜QJ。
+- **気づいたこと**：①重ね順が「グループの既定 → プラン → 種」なので、プランが配列で持つ欄（ひれ）はグループの既定に入れられない（プランへ）。②`lips` は球 2 つで、吻の先の小さな出っ張りに見える（QJ）。③頭を太くする `outline`（E1）は、参照の輪郭にハタ型の種が無く点列を作れなかったので使っていない（§8.7）。④生成時間は小さい種で唇のぶん格子を落とす作り直しが入り 1.3〜2.1→3.4〜5.7ms（node。8ms 未満）。
+- **次の一手**：MF-2・MF-3（並行可。MF-2 は P-3、MF-3 は P-4 が済んでいれば）→ MF-4 以降。`FISH_GROUPS` のそのグループの塊だけを触る。
+
 ## (MF-F) 5 点の作り分けの共通の拡張（2026-12-04、ブランチ `claude/mf-f`、**実装済み。見た目の変化は代表値を入れた 5 種だけ**）
 
 - **何をしたか**：`models.ts` の `buildFish`（v2）に省略可の拡張を足した。**E1** `outline: { top?, bot?, w? }`（t の点列の倍率。補間は pchip＝`pchip()`。背・腹・半幅に掛け、塗りの輪郭 `layout.env`／`top` も同じ形にする）／**E3** `mouthSpec: { gape, jaw, tube?, open? }`（口裂の溝＝頂点の押し込み・あごの突き出し＝上下の輪郭の終わりを寄せる・筒状の口＝全長の中の細い管・開いた口。塗りの口の線は `layout.mouthLen`／`mouthOpen`）／**E4** `tailSpec`・背・しりびれの `notch`・`edge`・`ray`・`pect.kind`・`pect.y`・`adipose`・`freeRays`。定義の細部は要確認事項 QB・QC。指定がなければ式はそのまま（倍率 1・分岐なし）。
