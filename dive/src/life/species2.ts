@@ -20,6 +20,15 @@ export const TA_KEEP: Record<'bream' | 'snapper' | 'sweetlips' | 'fusilier', Par
   sweetlips: { mouthSpec: undefined },
   fusilier: { pect: pect(0.72), mouthSpec: undefined, tailSpec: undefined },
 };
+/**
+ * (MF-3) 下位プラン wrasse・bigwrasse・parrot に足した型（口 `mouthSpec`・唇／くちばし `parts`・背・しりびれの縁 `edge`・胸びれの扇と高い付け根・尾の切れ込み）を、
+ * (123) P-4 で作り直した 4 種（イラ・カンムリベラ・メガネモチノウオ・イロブダイ）の形に及ぼさないための、元のプランの値。その種の `sh()` の上書きの先頭で広げる（種が自分で書いた欄が勝つ）。
+ */
+export const BE_KEEP: Record<'wrasse' | 'bigwrasse' | 'parrot', Partial<Sh>> = {
+  wrasse: {},
+  bigwrasse: { dorsal: [{ a: 0.18, b: 0.74, h: 0.06 }], anal: [{ a: 0.16, b: 0.42, h: 0.06 }], pect: pect(0.7, 0.13, 0.06, 0.3), mouthSpec: undefined, parts: undefined },
+  parrot: { tailSpec: undefined, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: pect(0.7, 0.12, 0.06), mouthSpec: undefined, parts: undefined },
+};
 const B: Record<string, Sh> = {
   damsel: { swimMode: 'subcarangiform', xs: 2.5, wPeak: 0.62, scaleN: 38, H: 0.44, W: 0.16, peak: 0.58, nose: 0.5, ped: 0.16, tail: 'fork', tailL: 0.24, tailH: 0.42, dorsal: [{ a: 0.18, b: 0.72, h: 0.1 }], anal: [{ a: 0.16, b: 0.42, h: 0.11 }], pect: pect(), pelvic: true, eyes: 0.13, rings: 10, segs: 14 },
   clown: { swimMode: 'subcarangiform', xs: 2.2, scaleN: 40, H: 0.42, W: 0.2, peak: 0.58, nose: 0.55, ped: 0.24, tail: 'round', tailL: 0.22, tailH: 0.38, dorsal: [{ a: 0.2, b: 0.7, h: 0.13 }], anal: [{ a: 0.18, b: 0.4, h: 0.12 }], pect: pect(), pelvic: true, eyes: 0.14, rings: 10, segs: 14 },
@@ -30,9 +39,10 @@ const B: Record<string, Sh> = {
   tang: { swimMode: 'labriform', xs: 2.6, scaleN: 80, H: 0.52, W: 0.12, peak: 0.55, nose: 0.55, ped: 0.1, tail: 'lunate', tailL: 0.2, tailH: 0.44, dorsal: [{ a: 0.12, b: 0.78, h: 0.08, sweep: 0.1 }], anal: [{ a: 0.12, b: 0.55, h: 0.07 }], pect: pect(0.68, 0.12, 0.06, 0.6), eyes: 0.1, eyeT: 0.8 },
   sailtang: { swimMode: 'labriform', xs: 2.6, scaleN: 80, H: 0.6, W: 0.11, peak: 0.55, nose: 0.4, ped: 0.1, tail: 'truncate', tailL: 0.16, tailH: 0.34, dorsal: [{ a: 0.1, b: 0.78, h: 0.32, sweep: 0.3 }], anal: [{ a: 0.1, b: 0.55, h: 0.26 }], pect: pect(0.68), eyes: 0.08, eyeT: 0.8 },
   unicorn: { swimMode: 'subcarangiform', xs: 2.4, scaleN: 80, H: 0.36, W: 0.13, peak: 0.55, nose: 0.75, ped: 0.08, tail: 'lunate', tailL: 0.2, tailH: 0.4, dorsal: [{ a: 0.12, b: 0.78, h: 0.06 }], anal: [{ a: 0.12, b: 0.5, h: 0.06 }], pect: pect(0.7), eyes: 0.09, eyeT: 0.8 },
-  wrasse: { swimMode: 'labriform', xs: 2.2, scaleN: 40, H: 0.27, W: 0.13, peak: 0.6, nose: 0.5, ped: 0.14, tail: 'truncate', tailL: 0.16, tailH: 0.26, dorsal: [{ a: 0.18, b: 0.74, h: 0.05, sweep: 0.05 }], anal: [{ a: 0.16, b: 0.42, h: 0.05 }], pect: pect(0.72, 0.1, 0.05, 0.3), eyes: 0.1 },
-  bigwrasse: { swimMode: 'labriform', xs: 2.2, scaleN: 36, hump: 0.22, H: 0.36, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'round', tailL: 0.17, tailH: 0.34, dorsal: [{ a: 0.18, b: 0.74, h: 0.06 }], anal: [{ a: 0.16, b: 0.42, h: 0.06 }], pect: pect(0.7, 0.13, 0.06, 0.3), eyes: 0.06, eyeT: 0.85 },
-  parrot: { swimMode: 'labriform', xs: 2.2, scaleN: 30, hump: 0.14, H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: pect(0.7, 0.12, 0.06), pelvic: true, eyes: 0.1 },
+  // (MF-3) BE の下位プラン：共通（labriform・xs 2.2）は fishGroups.ts の BE の既定。型の違い＝口・唇・背びれの縁・胸びれの扇と高い付け根・尾
+  wrasse: { swimMode: 'labriform', xs: 2.2, scaleN: 40, H: 0.27, W: 0.13, peak: 0.6, nose: 0.5, ped: 0.14, tail: 'truncate', tailL: 0.16, tailH: 0.26, dorsal: [{ a: 0.18, b: 0.74, h: 0.05, sweep: 0.05, edge: 'round' }], anal: [{ a: 0.16, b: 0.42, h: 0.05, edge: 'round' }], pect: { ...pect(0.72, 0.1, 0.05, 0.3), kind: 'fan', y: 0.62 }, eyes: 0.1, mouthSpec: { gape: 0.2, jaw: 0 }, parts: [{ k: 'lips', size: 0.045 }] },
+  bigwrasse: { swimMode: 'labriform', xs: 2.2, scaleN: 36, hump: 0.22, H: 0.36, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'round', tailL: 0.17, tailH: 0.34, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, edge: 'round' }], anal: [{ a: 0.16, b: 0.42, h: 0.06, edge: 'round' }], pect: { ...pect(0.7, 0.13, 0.06, 0.3), kind: 'fan', y: 0.6 }, eyes: 0.06, eyeT: 0.85, mouthSpec: { gape: 0.22, jaw: 0.1 }, parts: [{ k: 'lips', size: 0.07 }] },
+  parrot: { swimMode: 'labriform', xs: 2.2, scaleN: 30, hump: 0.14, H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, tailSpec: { fork: 0.3, upper: 1, lower: 1 }, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1, edge: 'round' }], anal: [{ a: 0.15, b: 0.4, h: 0.06, edge: 'round' }], pect: { ...pect(0.7, 0.12, 0.06), kind: 'fan', y: 0.6 }, pelvic: true, eyes: 0.1, mouthSpec: { gape: 0.12, jaw: 0 }, parts: [{ k: 'beak', size: 0.09 }] },
   grouper: { swimMode: 'subcarangiform', xs: 2.1, xsBot: 2.2, mouth: 'sup', scaleN: 70, hump: 0.08, H: 0.32, W: 0.18, peak: 0.55, nose: 0.6, ped: 0.18, tail: 'round', tailL: 0.18, tailH: 0.3, dorsal: [{ a: 0.2, b: 0.75, h: 0.08, jag: 0.3, edge: 'round' }], anal: [{ a: 0.16, b: 0.36, h: 0.085, edge: 'round' }], pect: { ...pect(0.7, 0.145, 0.1), kind: 'round' }, pelvic: true, eyes: 0.09 },
   lyre: { swimMode: 'subcarangiform', xs: 2.2, mouth: 'sup', scaleN: 70, H: 0.32, W: 0.17, peak: 0.55, nose: 0.55, ped: 0.12, tail: 'lunate', tailL: 0.26, tailH: 0.5, dorsal: [{ a: 0.2, b: 0.75, h: 0.07 }], anal: [{ a: 0.16, b: 0.36, h: 0.1 }], pect: pect(0.7, 0.13, 0.08), pelvic: true, eyes: 0.09 },
   // (MF-2) TA の下位プラン：共通の部分（swimMode・xs 2.4・二叉の尾・W）は fishGroups.ts の TA の既定。ここは型の違い（口・尾の切れ込み・背びれの切れ込み・胸びれの鎌）
@@ -212,13 +222,13 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#5ac080', '#f0d040', '#f4dc58'], mid: 0.3, fin: '#e8c830', tail: '#3aa070', front: [0.3, '#3a9a8a'], lines: { n: 3, color: 'rgba(230,100,140,0.6)', ang: 0, y0: 0.4, y1: 0.2 } }, desc: '雄は緑と黄色、頭にピンクの線。せわしなく泳ぎ回る。' }),
   F({ id: 'nishikibera', name: 'ニシキベラ', sci: 'Thalassoma cupido', zone: 'reef', d: [1, 20], size: 0.15, body: sh('wrasse'), hab: 'reefRoam', n: 10, g: 4, speed: 0.9,
     look: { c: ['#2a8a5a', '#d84a4a', '#3a9a6a'], mid: 0.5, fin: '#2a7a5a', hl: [[0.2, 0.12, '#2a7a6a'], [-0.15, 0.12, '#2a7a6a']] }, desc: '緑と赤の錦模様。ダイバーの周りに寄ってきてつつくこともある。' }),
-  F({ id: 'kanmuri', name: 'カンムリベラ', sci: 'Coris aygula', zone: 'reef', d: [2, 30], size: 0.5, r: 2, body: sh('bigwrasse', { H: 0.32, peak: 0.5, nose: 0.9, ped: 0.25, hump: 0.12, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'sandForage', n: 3, g: 3, speed: 0.6,
+  F({ id: 'kanmuri', name: 'カンムリベラ', sci: 'Coris aygula', zone: 'reef', d: [2, 30], size: 0.5, r: 2, body: sh('bigwrasse', { ...BE_KEEP.bigwrasse, H: 0.32, peak: 0.5, nose: 0.9, ped: 0.25, hump: 0.12, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'sandForage', n: 3, g: 3, speed: 0.6,
     look: { c: ['#8a8580', '#858d88', '#75877f'], fin: '#5a6a5a', bars: [[-0.12, 0.05, '#7ac08a']], spots: [[30, 0.003, 0.006, '#5a9a6a']] }, desc: '成魚は暗緑色で額がこぶ状に出る。幼魚は白地にオレンジの眼状斑。' }),
-  F({ id: 'napoleon', name: 'メガネモチノウオ', sci: 'Cheilinus undulatus', zone: 'dropoff', d: [3, 60], size: 1.6, r: 3, body: sh('bigwrasse', { H: 0.32, peak: 0.5, nose: 0.75, ped: 0.22, hump: 0.2, belly: 0.15, parts: [{ k: 'lips', size: 0.09 }] }), hab: 'midwater', region: [-160, 160, 300, 380], n: 1, g: 1, speed: 0.5, flee: 0,
+  F({ id: 'napoleon', name: 'メガネモチノウオ', sci: 'Cheilinus undulatus', zone: 'dropoff', d: [3, 60], size: 1.6, r: 3, body: sh('bigwrasse', { ...BE_KEEP.bigwrasse, H: 0.32, peak: 0.5, nose: 0.75, ped: 0.22, hump: 0.2, belly: 0.15, parts: [{ k: 'lips', size: 0.09 }] }), hab: 'midwater', region: [-160, 160, 300, 380], n: 1, g: 1, speed: 0.5, flee: 0,
     look: { c: ['#748f98', '#7a8b91', '#60838d'], fin: '#4a7a88', lines: { n: 18, color: 'rgba(20,60,60,0.5)', ang: 60 }, eyeBar: '#1a3a3a' }, desc: '「ナポレオンフィッシュ」。こぶのある額と分厚い唇をもつ巨大ベラ。人懐こい個体もいる。' }),
   F({ id: 'aobudai', name: 'アオブダイ', sci: 'Scarus ovifrons', zone: 'reef', d: [3, 30], size: 0.6, r: 2, body: sh('parrot'), hab: 'reefRoam', n: 4, g: 2,
     look: { c: ['#1a4a9a', '#2a62b0', '#3a72c0'], fin: '#2a52a0', scales: 0.2, snout: '#5a8ac8' }, desc: '全身が青い大型のブダイ。成長すると額がこぶ状にふくらむ。' }),
-  F({ id: 'irobudai', name: 'イロブダイ', sci: 'Cetoscarus ocellatus', zone: 'reef', d: [2, 30], size: 0.4, r: 2, body: sh('parrot', { H: 0.26, ped: 0.2, parts: [{ k: 'beak', size: 0.1 }] }), hab: 'reefRoam', n: 3, g: 3,
+  F({ id: 'irobudai', name: 'イロブダイ', sci: 'Cetoscarus ocellatus', zone: 'reef', d: [2, 30], size: 0.4, r: 2, body: sh('parrot', { ...BE_KEEP.parrot, H: 0.26, ped: 0.2, parts: [{ k: 'beak', size: 0.1 }] }), hab: 'reefRoam', n: 3, g: 3,
     look: { c: ['#aeae98', '#869395', '#233e7f'], mid: 0.6, fin: '#e8608a', tail: '#3a8a6a', spots: [[30, 0.004, 0.008, '#e8f0a0']], scales: 0.2 }, desc: '成魚は緑とピンクの鮮やかな配色。幼魚は白い体にオレンジの帯と黒い眼状斑。' }),
   // ============================== サンゴ礁：ハタ・ゴンベ・フエダイ・タカサゴ
   F({ id: 'nijihata', name: 'ニジハタ', sci: 'Cephalopholis urodeta', zone: 'reef', d: [2, 40], size: 0.25, body: sh('grouper', { H: 0.29, hump: 0.05, peak: 0.56, ped: 0.17, tailL: 0.2, tailH: 0.32 }), hab: 'perch', n: 5, g: 5,
@@ -299,7 +309,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: [WH, '#f6f6f2', '#fafaf8'], fin: '#2a2a2a', lines: { n: 4, color: '#e8602a', w: 3, ang: 30 } }, desc: '白地にオレンジの斜め線。共生するコトブキテッポウエビと一緒に巣穴の前にいる。' }),
   F({ id: 'ootenjiku', name: 'オオテンジクザメ', sci: 'Nebrius ferrugineus', zone: 'lagoon', d: [3, 70], size: 2.6, r: 3, body: sh('nurse'), hab: 'perch', region: 'sandSpots', n: 1, g: 1, flee: 0, photoRange: 20,
     look: { c: ['#9a7c4c', '#b09460', '#d8c8a0'], mid: 0.55, fin: '#9a7c4c', noise: 0.1 }, desc: '大きいがおとなしいサメ。昼間は砂地や岩棚の下でじっと眠っている。' }),
-  F({ id: 'ira', name: 'イラ', sci: 'Choerodon azurio', zone: 'rocky', d: [5, 30], size: 0.4, body: sh('bigwrasse', { H: 0.3, peak: 0.55, nose: 0.8, ped: 0.22, hump: 0.1, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'rockyRoam', n: 4, g: 2,
+  F({ id: 'ira', name: 'イラ', sci: 'Choerodon azurio', zone: 'rocky', d: [5, 30], size: 0.4, body: sh('bigwrasse', { ...BE_KEEP.bigwrasse, H: 0.3, peak: 0.55, nose: 0.8, ped: 0.22, hump: 0.1, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'rockyRoam', n: 4, g: 2,
     look: { c: ['#b7a295', '#908184', '#5b6962'], fin: '#a07868', bars: [[0.12, 0.06, '#5a2a2a']], hl: [[0.25, 0.04, '#5a8ae0', 0.3, 0.5]] }, desc: '額が張り出した大型のベラ。体の中央に黒い斜めの帯がある。' }),
   // ============================== 岩礁
   F({ id: 'ishigakidai', name: 'イシガキダイ', sci: 'Oplegnathus punctatus', zone: 'rocky', d: [3, 30], size: 0.5, body: sh('bream', { ...TA_KEEP.bream, H: 0.41, hump: 0.09, peak: 0.51, nose: 0.4, ped: 0.12, tailL: 0.19, tailH: 0.3, belly: -0.03, dorsal: [{ a: 0.2, b: 0.74, h: 0.08, jag: 0.4 }], anal: [{ a: 0.16, b: 0.36, h: 0.095 }], parts: [{ k: 'beak' }] }), hab: 'rockyRoam', n: 4, g: 2,

@@ -58,7 +58,9 @@ export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
     plans: ['bream', 'snapper', 'sweetlips', 'fusilier', 'knifejaw'],
   },
   // ---- ベラ・ブダイ型（MF-3）
-  BE: { label: 'ベラ・ブダイ型', line: 'std', defaults: {}, plans: ['wrasse', 'bigwrasse', 'parrot'] },
+  // (MF-3) 共通の体＝細長い葉巻形（xs 2.2）・胸びれで泳ぐ（labriform）・低く長い背びれ。型の違い（口・唇／くちばし・背びれの縁・胸びれの扇と高い付け根・尾）は下位プラン（species2.ts）、
+  // 種ごとの体高・額のこぶ・吻・尾は種の上書き（beBodies.ts の BE_SPEC）。3 つの下位プラン：ベラ wrasse・大型のベラ bigwrasse（額のこぶ・厚い唇）・ブダイ parrot（くちばし・三日月の尾）
+  BE: { label: 'ベラ・ブダイ型', line: 'std', defaults: { swimMode: 'labriform', xs: 2.2 }, plans: ['wrasse', 'bigwrasse', 'parrot'] },
   // ---- チョウチョウウオ・キンチャクダイ・ツバメウオ型（円盤形。MF-4）
   CH: { label: '円盤形（チョウチョウウオ・キンチャクダイ・ツバメウオ）', line: 'E1', defaults: {}, plans: ['butterfly', 'longnose', 'banner', 'angel', 'batfish'] },
   // ---- スズメダイ・クマノミ型（MF-5）

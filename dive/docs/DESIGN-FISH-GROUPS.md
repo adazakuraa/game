@@ -403,6 +403,11 @@ E1・E3・E4 を `buildFish`（v2）に足した。**指定のない種は式が
 - P-3 の 8 種は `species2.ts` の `TA_KEEP`（元のプランの値）で保つ。TA の 4 プランの写し（PLAN_COPIES の rockfish・herring・lantern など）も `TA_KEEP` を重ねて他グループの形を変えない。
 - 結果：ジオメトリが変わったのは TA の 36 種だけ（(123) P-3 の 8 種と他の 444 種は全属性のハッシュが一致）、三角形は L0・L1 とも 44 種すべてで前より増えていない（生成時間は node で 1〜4ms）、判定 `probe-123-judge` 44 種×9＝396 件が前後で全件一致、輪郭の重なり 0.98 以上の組は 0（最大 0.979。基準の種を `nisekurohoshi` にしたとき）。L0 は 1332〜1918（0.4m 未満 ≤1500）、L1 280〜296。前後の画像 `docs/screenshots/mf2-TA-before.png`／`-after.png`。
 
+### 8.9 MF-3 ベラ・ブダイ型（BE）の実装（2026-12-04、`claude/mf-3`。判断 QP〜QT）
+
+- 共通の体（`FISH_GROUPS.BE.defaults`）＝`swimMode` labriform・`xs` 2.2。下位プラン 3（`wrasse`・`bigwrasse`・`parrot`）の型：口 `mouthSpec`・唇 `lips`／くちばし `beak`・背・しりびれの縁 `edge: 'round'`・胸びれ `kind: 'fan'`＋高い付け根 `y`・parrot の尾 `tailSpec`。種ごとの数値は `src/life/beBodies.ts` の `BE_SPEC`（`species.ts` の `applyBeBodies()` が重ねる）。P-4 の 4 種は `species2.ts` の `BE_KEEP` で保つ。ナンヨウブダイは下位プラン `parrot` へ（個別の指定をやめた）。
+- 結果：ジオメトリが変わったのは BE の 34 種だけ（(123) P-4 の 4 種〔イラ・カンムリベラ・メガネモチノウオ・イロブダイ〕と他の 450 種は全属性のハッシュが一致）、三角形は L0 1420〜1918・L1 288〜304（L0 の増減は 0〜+160、体長の段の上限を超える種なし、生成時間は node で最大 3.7ms）、判定 `probe-123-judge` 38 種×9＝342 件が前後で全件一致、輪郭の重なり 0.98 以上の組は 0（最大 0.977）、probe-phase8-baseline の生き物の三角形はサンゴ礁・岩場・沖・洞窟で ≤20k（上限 90k）、単一 HTML 2,804KB。前後の画像 `docs/screenshots/mf3-BE-before.png`／`-after.png`。
+
 ## 9. 過去に作り直した形の再チェック（基準と手順）
 
 ユーザーの追加の指示：過去に作り直した形（M-1 ウミガメ・M-2 エイ／カレイ・ヒラメ・C-1 アカシュモクザメ・F12a 哺乳類・F12b サメ）も、同じ観点で再チェックできるよう、基準と手順を設計に含める。**再チェックそのものはこの設計のセッションでは行っていない**（要確認事項 IU）。
