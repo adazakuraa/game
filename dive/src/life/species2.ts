@@ -162,7 +162,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: [WH, '#f8f6f0', '#f0eee6'], fin: Y, tail: Y, eyeBar: BK, lines: { n: 9, color: 'rgba(60,60,60,0.55)', ang: 40 }, rear: [-0.25, '#f2c030'] }, desc: '白地に細い斜線、後ろ半分が黄色。サンゴ礁のどこにでもいる「風来坊」。' }),
   F({ id: 'chouchouuo', name: 'チョウチョウウオ', sci: 'Chaetodon auripes', zone: 'reef', d: [1, 20], size: 0.18, body: sh('butterfly'), hab: 'coralPick', n: 8, g: 4,
     look: { c: ['#e0b030', '#e8bc3a', '#eec84c'], fin: '#e0a020', eyeBar: BK, lines: { n: 10, color: 'rgba(120,70,10,0.45)', ang: 0 } }, desc: '黄褐色に細い縦じま。日本の岩礁やサンゴ礁でごく普通に見られる。' }),
-  F({ id: 'fueyakko', name: 'フエヤッコダイ', sci: 'Forcipiger flavissimus', zone: 'reef', d: [2, 60], size: 0.18, body: sh('longnose'), hab: 'coralPick', n: 6, g: 3,
+  F({ id: 'fueyakko', name: 'フエヤッコダイ', sci: 'Forcipiger flavissimus', zone: 'reef', d: [2, 60], size: 0.18, body: sh('longnose', { mouthSpec: { gape: 0.1, jaw: 0, tube: 0.2 }, dorsal: [{ a: 0.12, b: 0.66, h: 0.14, jag: 0.4, ray: [[0.85, 0.1]] }] }), hab: 'coralPick', n: 6, g: 3,
     look: { c: [Y, '#f8d828', '#f8dc40'], fin: Y, tail: '#e8e0c0', front: [0.25, '#1a1a1a'], hl: [[-0.25, 0.5, WH, 0.25, 0.55]], ocel: [[-0.42, -0.35, 3, BK]] }, desc: '笛のように長い口先で、サンゴの隙間の小動物をつまみ出す。' }),
   F({ id: 'hatatatedai', name: 'ハタタテダイ', sci: 'Heniochus acuminatus', zone: 'reef', d: [2, 75], size: 0.22, body: sh('banner'), hab: 'reefRoam', n: 8, g: 2,
     look: { c: [WH, WH, '#f0f0ea'], fin: Y, tail: Y, dorsal: WH, bars: [[0.3, 0.14, BK], [-0.08, 0.14, BK]] }, desc: '白黒の帯と旗のように伸びた背ビレ。ツノダシとよく間違えられる。' }),
@@ -205,7 +205,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'irobudai', name: 'イロブダイ', sci: 'Cetoscarus ocellatus', zone: 'reef', d: [2, 30], size: 0.4, r: 2, body: sh('parrot', { H: 0.26, ped: 0.2, parts: [{ k: 'beak', size: 0.1 }] }), hab: 'reefRoam', n: 3, g: 3,
     look: { c: ['#aeae98', '#869395', '#233e7f'], mid: 0.6, fin: '#e8608a', tail: '#3a8a6a', spots: [[30, 0.004, 0.008, '#e8f0a0']], scales: 0.2 }, desc: '成魚は緑とピンクの鮮やかな配色。幼魚は白い体にオレンジの帯と黒い眼状斑。' }),
   // ============================== サンゴ礁：ハタ・ゴンベ・フエダイ・タカサゴ
-  F({ id: 'nijihata', name: 'ニジハタ', sci: 'Cephalopholis urodeta', zone: 'reef', d: [2, 40], size: 0.25, body: sh('grouper'), hab: 'perch', n: 5, g: 5,
+  F({ id: 'nijihata', name: 'ニジハタ', sci: 'Cephalopholis urodeta', zone: 'reef', d: [2, 40], size: 0.25, body: sh('grouper', { mouthSpec: { gape: 0.6, jaw: 0.5, open: 0.2 } }), hab: 'perch', n: 5, g: 5,
     look: { c: ['#a8301a', '#c03a1e', '#c84828'], fin: '#a8301a', tail: '#a03020', spots: [[40, 0.003, 0.006, '#3a90d0']], hl: [[-0.0, 0.0, '#fff', -0.6, -0.55]] }, desc: '赤い小型のハタ。尾ビレに白い斜め線がある。サンゴの上で獲物を待ち伏せる。' }),
   F({ id: 'barahata', name: 'バラハタ', sci: 'Variola louti', zone: 'dropoff', d: [3, 150], size: 0.6, r: 2, body: sh('lyre', { H: 0.24, peak: 0.4, nose: 0.45, ped: 0.4, tailL: 0.28, tailH: 0.3 }), hab: 'midwater', region: [-160, 160, 300, 380], n: 3, g: 3, speed: 0.5,
     look: { c: ['#a2736d', '#bd7467', '#a48476'], fin: '#b86058', tail: '#b86058', finEdge: '#f0d040', spots: [[70, 0.004, 0.008, '#f0a0d0']] }, desc: '三日月形の尾ビレをもつ赤いハタ。毒をもつことがあるので食用には注意。' }),
