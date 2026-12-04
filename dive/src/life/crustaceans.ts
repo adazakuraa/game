@@ -65,6 +65,8 @@ export type LobsterSpec = {
   hl: number; W: number; H: number; aW: number; aH: number; fan: number;
   /** 頭胸甲の断面の角ばり（平たい頭は大きく） */
   box?: number;
+  /** 頭胸甲の前端の幅（最大幅に対する比。既定 0.62。セミエビ類の四角い頭は大きく） */
+  front?: number;
   /** 触角：長さ・太さ・開き。plate があれば板（ゾウリエビ類）：長さ・幅 */
   ant: { len: number; r: number; spread: number; plate?: [number, number] };
   /** 額のとげの長さ */
@@ -104,19 +106,19 @@ export type CrustSpec =
 
 const W_ROUND: Pts = [[0, 0.45], [0.12, 0.8], [0.5, 1], [0.82, 0.95], [1, 0.62]];
 
-const SPINY: LobsterSpec = { hl: 0.4, W: 0.15, H: 0.11, aW: 0.13, aH: 0.1, fan: 0.12, ant: { len: 0.55, r: 0.022, spread: 0.5 }, horns: 0.06, legs: { n: 5, reach: 0.22, r: 0.012 } };
-const SLIPPER: LobsterSpec = { ridge: 0.14, hl: 0.3, W: 0.26, H: 0.06, aW: 0.2, aH: 0.07, fan: 0.1, box: 3, ant: { len: 0, r: 0, spread: 0.5, plate: [0.17, 0.15] }, legs: { n: 5, reach: 0.2, r: 0.012 } };
+const SPINY: LobsterSpec = { hl: 0.46, W: 0.15, H: 0.2, aW: 0.13, aH: 0.14, fan: 0.12, ant: { len: 0.8, r: 0.03, spread: 0.35 }, horns: 0.08, legs: { n: 5, reach: 0.3, r: 0.013 } };
+const SLIPPER: LobsterSpec = { ridge: 0.14, front: 0.9, hl: 0.38, W: 0.26, H: 0.13, aW: 0.23, aH: 0.11, fan: 0.1, box: 3, ant: { len: 0, r: 0, spread: 0.5, plate: [0.17, 0.15] }, legs: { n: 5, reach: 0.2, r: 0.012 } };
 
 /** 27 種の振り分け表（系統と数値）。種の kind（lobster／isopod）は変えない＝行動・当たり判定は不変 */
 export const CRUST_SPEC: Record<string, CrustSpec> = {
   // ---- エビ型 9
   lobster: { t: 'lobster', s: SPINY },
-  nishikiebi: { t: 'lobster', s: { ...SPINY, hl: 0.42, W: 0.16, H: 0.12, ant: { len: 0.5, r: 0.024, spread: 0.45 } } },
-  goshikiebi: { t: 'lobster', s: { ...SPINY, W: 0.14, ant: { len: 0.6, r: 0.02, spread: 0.55 } } },
-  calspinylobster: { t: 'lobster', s: { ...SPINY, hl: 0.38, ant: { len: 0.45, r: 0.026, spread: 0.4 }, horns: 0.09 } },
-  semiebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.3, W: 0.27, ant: { len: 0, r: 0, spread: 0.5, plate: [0.2, 0.17] } } },
-  zouriebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.26, W: 0.29, aW: 0.2, ant: { len: 0, r: 0, spread: 0.5, plate: [0.16, 0.2] } } },
-  uchiwaebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.32, W: 0.28, aW: 0.18, fan: 0.12, ant: { len: 0, r: 0, spread: 0.5, plate: [0.2, 0.22] } } },
+  nishikiebi: { t: 'lobster', s: { ...SPINY, hl: 0.42, W: 0.16, H: 0.12, ant: { len: 0.75, r: 0.032, spread: 0.4 } } },
+  goshikiebi: { t: 'lobster', s: { ...SPINY, W: 0.14, ant: { len: 0.85, r: 0.026, spread: 0.45 } } },
+  calspinylobster: { t: 'lobster', s: { ...SPINY, hl: 0.44, W: 0.16, ant: { len: 0.85, r: 0.034, spread: 0.3 }, horns: 0.09, legs: { n: 5, reach: 0.32, r: 0.013 } } },
+  semiebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.38, W: 0.27, ant: { len: 0, r: 0, spread: 0.5, plate: [0.2, 0.27] } } },
+  zouriebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.3, W: 0.29, aW: 0.2, ant: { len: 0, r: 0, spread: 0.5, plate: [0.16, 0.2] } } },
+  uchiwaebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.34, W: 0.28, aW: 0.18, fan: 0.12, ant: { len: 0, r: 0, spread: 0.5, plate: [0.2, 0.22] } } },
   minamitenagaebi: { t: 'lobster', s: { hl: 0.34, W: 0.08, H: 0.12, aW: 0.075, aH: 0.11, fan: 0.1, ant: { len: 0.5, r: 0.008, spread: 0.4 }, horns: 0.05, claw: { len: 0.5, palm: 0.022 }, legs: { n: 4, reach: 0.16, r: 0.008 }, arch: 0.07 } },
   odorikakureebi: { t: 'lobster', s: { hl: 0.3, W: 0.075, H: 0.1, aW: 0.07, aH: 0.1, fan: 0.1, ant: { len: 0.6, r: 0.006, spread: 0.5 }, horns: 0.04, claw: { len: 0.25, palm: 0.018 }, legs: { n: 4, reach: 0.14, r: 0.007 }, arch: 0.09 } },
   // ---- カニ型 15
@@ -342,7 +344,7 @@ export function buildLobster(spec: LobsterSpec, detail: 0 | 1 = 0): Part {
   const tH0 = zHead + 0.5, tH1 = 1;
   const P: Prof = {
     t0: tH0, t1: tH1, cap0: 0.02, cap1: hl * 0.12, box: spec.box ?? 2.2,
-    w: (t) => W * pchip([[0, 0.9], [0.5, 1], [1, 0.62]])((t - tH0) / hl),
+    w: (t) => W * pchip([[0, 0.9], [0.5, 1], [1, spec.front ?? 0.62]])((t - tH0) / hl),
     top: () => H * 0.5, bot: () => H * 0.4, cy: () => 0,
   };
   const head = tube(P, { S: k.hi ? 8 : 3, ang: angles(k.hi ? 10 : 6) });
@@ -387,7 +389,7 @@ export function buildLobster(spec: LobsterSpec, detail: 0 | 1 = 0): Part {
   for (const s of [-1, 1]) {
     if (a.plate) {
       // 平たい板になった触角：前へ張り出す
-      k.leaf([s * W * 0.5, y0 + H * 0.1, zf - 0.01], [s * 0.35, 0, 1], a.plate[0], a.plate[1], 6, 0.05);
+      k.leaf([s * W * 0.45, y0 + H * 0.1, zf - 0.01], [s * 0.12, 0, 1], a.plate[0], a.plate[1], 6, 0.05);
       k.leaf([s * W * 0.15, y0 + H * 0.15, zf], [s * 0.2, 0, 1], a.plate[0] * 0.5, a.plate[1] * 0.35, 4, 0.05);
     } else {
       const l = a.len;
