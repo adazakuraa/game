@@ -397,6 +397,12 @@ E1・E3・E4 を `buildFish`（v2）に足した。**指定のない種は式が
 
 ---
 
+### 8.8 MF-2 タイ・イサキ・フエダイ型（TA）の実装（2026-12-04、`claude/mf-2`。判断 QK〜QO）
+
+- 共通の体（`FISH_GROUPS.TA.defaults`）＝`swimMode` subcarangiform・`xs` 2.4・`W` 0.15・`tail` fork。下位プラン 5（`bream`・`snapper`・`sweetlips`・`fusilier`・`knifejaw`）。型は下位プラン（口 `mouthSpec`：snapper 長い・bream 小さい・fusilier 小さく突き出る・sweetlips 小さい／尾 `tailSpec`：bream・snapper は中くらいの二叉、fusilier は深い二叉の `lance`／背びれ `notch`／胸びれ `sickle`）、種ごとの数値は `src/life/taBodies.ts` の `TA_SPEC`（`species.ts` の `applyTaBodies()` が重ねる）。
+- P-3 の 8 種は `species2.ts` の `TA_KEEP`（元のプランの値）で保つ。TA の 4 プランの写し（PLAN_COPIES の rockfish・herring・lantern など）も `TA_KEEP` を重ねて他グループの形を変えない。
+- 結果：ジオメトリが変わったのは TA の 36 種だけ（(123) P-3 の 8 種と他の 444 種は全属性のハッシュが一致）、三角形は L0・L1 とも 44 種すべてで前より増えていない（生成時間は node で 1〜4ms）、判定 `probe-123-judge` 44 種×9＝396 件が前後で全件一致、輪郭の重なり 0.98 以上の組は 0（最大 0.979。基準の種を `nisekurohoshi` にしたとき）。L0 は 1332〜1918（0.4m 未満 ≤1500）、L1 280〜296。前後の画像 `docs/screenshots/mf2-TA-before.png`／`-after.png`。
+
 ## 9. 過去に作り直した形の再チェック（基準と手順）
 
 ユーザーの追加の指示：過去に作り直した形（M-1 ウミガメ・M-2 エイ／カレイ・ヒラメ・C-1 アカシュモクザメ・F12a 哺乳類・F12b サメ）も、同じ観点で再チェックできるよう、基準と手順を設計に含める。**再チェックそのものはこの設計のセッションでは行っていない**（要確認事項 IU）。
