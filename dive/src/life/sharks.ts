@@ -82,7 +82,7 @@ export const SHARK_SPEC: Record<string, SharkSpec> = {
   // ギンザメ（軟骨魚。buildShark で作る）：うさぎのような丸い頭・翼のような胸びれ・鰓孔 1 つ・鞭のように伸びる尾
   ginzame: { head: 'chimaera', belly: 0.75, gills: 1, gillLen: 0.8, tail: 'whip', pect: 'wing' },
   oomejirozame: { head: 'broad' },
-  megalodon: { head: 'broad', gillLen: 1.3 },
+  megalodon: { head: 'broad', gillLen: 1.3, tail: 'crescent' },
   yoshikiri: { head: 'cone', pect: 'sickle' },
   aozame: { head: 'cone', tail: 'crescent' },
   shirowani: { head: 'cone' },

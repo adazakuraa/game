@@ -72,9 +72,9 @@ export const WILD_SPECIES: SpeciesDef[] = [
     aggro: { kind: 'shark', chance: 0.6, range: 16, bite: 80, speed: 3.2 },
     look: { c: ['#4a4a40', '#5a5a4e', '#8a8a78'], fin: '#3a3a32', front: [0.22, '#6a6250'], bars: [[0.22, 0.02, 'rgba(30,26,20,0.6)']], iris: '#e0c040' },
     desc: '約3億7000万年前の海の覇者。頭と胸を厚い骨の鎧で覆い、刃のような顎で何でも噛み砕いた。' }),
-  F({ id: 'megalodon', name: 'メガロドン', sci: 'Otodus megalodon', zone: 'offshore', d: [5, 80], size: 16, r: 4, body: sh('shark', { H: 0.24, W: 0.22, nose: 0.75, eyes: 0.04 }), hab: 'midwater', region: OFF, n: 1, g: 1, speed: 1.6, behavior: 'pelagic',
+  F({ id: 'megalodon', name: 'メガロドン', sci: 'Otodus megalodon', zone: 'offshore', d: [5, 80], size: 16, r: 4, body: sh('shark', { H: 0.2, W: 0.18, nose: 0.4, tailH: 0.36, eyes: 0.04, dorsal: [{ a: 0.5, b: 0.66, h: 0.15, sweep: 0.6 }, { a: 0.18, b: 0.23, h: 0.04 }], pect: { t: 0.64, len: 0.24, wid: 0.1, down: 0.35, out: 0.7 } }), hab: 'midwater', region: OFF, n: 1, g: 1, speed: 1.6, behavior: 'pelagic',
     aggro: { kind: 'shark', chance: 0.5, range: 26, bite: 30, speed: 4, lethal: true },
-    look: { c: ['#4e5862', '#66727c', '#e8ecee'], mid: 0.55, fin: '#4a545e', tail: '#4a545e' },
+    look: { c: ['#4a545e', '#66727c', '#eef0f0'], mid: 0.5, fin: '#4a545e', tail: '#4a545e' },
     desc: '全長15mを超えた史上最大級のサメ。クジラを襲って食べていたと考えられている。歯の化石は手のひらほどもある。' }),
   {
     id: 'futabasuzukiryu', name: 'フタバスズキリュウ', sci: 'Futabasaurus suzukii', zone: 'offshore', depth: [5, 50], size: 7, rarity: 4,
