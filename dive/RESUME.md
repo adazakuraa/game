@@ -1,3 +1,46 @@
+## 追加依頼 M-6 写真での再調整（特別な形の魚、`claude/m-6-photo`、2026-12-04、**実装済み**）
+- **何か**：M-6（PR #133）では参考写真がほとんど取れず、数値と一般的な形の知識で作っていた。今回 Wikimedia Commons から写真を取り直し、**写真が取れた種だけ** `life/oddfish.ts` の `ODD_SPEC` を写真に合わせて直した（2026-12-04 ユーザー決定：写真が取れない種は体に手を付けない）。大きさ（`def.size`）・行動・当たり判定・セーブ形式・地形（`heightAt`）・テクスチャ・泳ぎの型は触っていない。写真は作業用の一時ファイルで、リポジトリにもゲームにも入れていない。判断は要確認事項 PG〜PJ。
+- **取得のしかた**：Commons の検索 API で学名を引き（`list=search&srnamespace=6`。429 が多いので retry-after を守り直列・間隔あり）、画像は `upload.wikimedia.org/wikipedia/commons/thumb/<md5先頭>/<md5先頭2>/<名前>/1280px-<名前>` を 1 枚ずつ取った（`Special:FilePath?width=` は縮小せず原寸の 301 になり、upload の 429（retry-after 600 秒）に当たった）。User-Agent 付き。iNaturalist・GBIF は試していない（R-3 の OQ で不可と確認済み）。
+- **仕組み**：`OddSpec` に任意の欄を足しただけ（既存の種は欄がなければ従来どおり＝ジオメトリが完全一致）。puffer：`hk`（体高の倍率）・`wk`（幅の倍率）・`eyeK`（目の倍率）・`torpedo`（胴の輪郭を魚雷形：最大が胴の中ほどで、吻はゆるやかに細く先は丸い）。box：`hk`・`wk`・`eyeK`・`soft`（甲羅が尾柄へゆるやかに細くなる輪郭）。ほかの `OddSpec` の既存の欄（`snout`・`crown`・`belly`・`box` など）の数値も直した。
+### 写真で照合して再調整した種（19 種）：種ごとの「写真と比べて何を直したか」
+写真の出典は Wikimedia Commons（種ごとに 2〜3 枚。横向き中心）。比較は「側面の高さ／全長」を `ODD_SPEC` の体から数値で測り（尾びれ込み）、写真の目測値と合わせた（前→後）。
+- torafugu（トラフグ）：写真は細長い魚雷形（高さ／全長 約 0.24）。0.42→0.25。体高 0.55 倍・幅 0.58 倍・`torpedo`・目 0.8 倍。
+- higanfugu（ヒガンフグ）：写真は細長く、背中に丸い斑。0.49→0.27（体高 0.57 倍）。`torpedo`・目 0.8 倍。
+- kusafugu（クサフグ）：写真は細くて小さい頭。0.42→0.25（体高 0.46 倍）。`torpedo`・目 0.8 倍。
+- moyoufugu（モヨウフグ）：写真は太めだが胴の中ほどが最大。0.49→0.31。`torpedo`・目 0.8 倍。
+- kokutenfugu（コクテンフグ）：写真は丸みのある魚雷形。0.49→0.35。`torpedo`・目 0.8 倍。
+- sazanamifugu（サザナミフグ）：写真は胴が太いが吻はなだらか。0.49→0.33。`torpedo`・目 0.75 倍。
+- shimakinchaku（シマキンチャクフグ）：写真は吻がとがり、背の稜が低い。0.46→0.30。`torpedo`・目 0.9 倍。
+- kitamakura（キタマクラ）：写真は細長く、吻がやや長い。0.44→0.28。`torpedo`・目 0.9 倍。
+- harisenbon（ハリセンボン）：写真（ふくらんでいない姿）は丸いが前の数値は深すぎ。0.57→0.37（体高・幅 0.67 倍）。`torpedo`・目 0.8 倍。針の数・長さは変えていない。
+- ishigakifugu（イシガキフグ）：同上。0.57→0.34（0.68 倍）。`torpedo`・目 0.8 倍。
+- boxfish（ミナミハコフグ）：写真は箱が丸みを帯び、尾柄へゆるやかに細くなる。0.43→0.38（体高 0.88 倍・幅 0.9 倍）。`soft`・断面の指数 4.2→3.4。
+- kurohako（クロハコフグ）：同上。0.44→0.375（0.85 倍／0.88 倍）。`soft`・指数 3.6。
+- konguoufugu（コンゴウフグ）：写真は細長く角が前に出る。0.32→0.30（0.92 倍）。`soft`。角・とげは変えていない（形は写真と一致）。
+- herayagara（ヘラヤガラ）：写真の吻は全長の約 1/5。`snout` 0.3→0.22。
+- aoyagara（アオヤガラ）：写真の吻は全長の約 1/6〜1/5。`snout` 0.34→0.2。尾糸は変えていない。
+- lagoonpipefish（オイランヨウジ）：写真の吻は短い。`snout` 0.1→0.08。
+- ishiyouji（イシヨウジ）：写真の吻は短い。`snout` 0.1→0.08。
+- hanatatsu（ハナタツ）：写真は胴が太く、冠は小さくとがる。`belly` 0.8→1.0・`crown` 0.6→0.8。
+- pacificseahorse（ヒポカンパス・インゲンス）：写真は冠が低く、吻が長め。`crown` 1.5→0.9・`snout` 0.85→0.95。
+- 色・模様（`paint`）は直していない（写真と大きな違いはなかった。torafugu の斑は暗い灰で写真の暗褐色に近い範囲）。
+### 写真は取れたが「写真と数値が一致していたので変えなかった」種
+- hekoayu（ヘコアユ）：写真 3 枚（縦に立つ群れ）。体の高さ／全長 0.17 は写真の 0.14〜0.17 の内側。体に手を付けていない。
+- anko（アンコウ。学名 Lophiomus setigerus）：写真 3 枚（図 1・標本 2）。平たい頭・幅 0.55・尾の細り方は写真と同程度。体に手を付けていない。
+### 写真が取れなかった種（体に一切手を付けていない）：種名・理由・試した方法
+- hitozurahari（ヒトヅラハリセンボン、Diodon liturosus）：Commons の検索 API で 20 件・うち 6 枚を取得。頭の寄りと斜め前・遠景ばかりで、横向きで全体の形が分かる写真が 1 枚（水槽の個体）しかなかった。他の候補はほぼ iNaturalist 由来の番号つき画像で、同様の寄り。試した方法：Commons の検索、1280px の縮小版の取得。
+- kaeruanko（オオモンカエルアンコウ、Antennarius commerson）：8 枚取得。正面・斜め前・岩に隠れた姿ばかりで、真横の写真がなかった（カエルアンコウは岩に貼り付く習性で、正面・斜めが多い）。試した方法：Commons の検索（日本名・学名）、1280px の縮小版。
+- kurogutsu（クロアンコウ、Lophiodes mutilus）：Commons に写真がなく、上から見た図（モノクロ線画 2 枚、FMIB）と近縁種（L. beroe）の正面写真だけ。真横の写真なし。試した方法：Commons の検索（属名・種名・近縁種）、1280px の縮小版。
+- angler（チョウチンアンコウ、Himantolophus groenlandicus）：写真は同じ標本（ガラス容器入り）の横向き 2 枚と、船上で撮った 1 枚。標本はホルマリンで形がつぶれており、別の個体の横向きの写真がなかったので「十分」とは言えず、手を付けなかった。試した方法：Commons の検索（学名）、1280px の縮小版。
+- 以上 4 種では、WoRMS・EOL・Openverse・Web Archive・他言語版 Wikipedia は**試していない**（この手順の取得は Commons の検索と upload の縮小版に限った。時間と 429 の待ち時間の都合）。次の手順で試す余地がある。
+- 対象外：tatsunootoshigo（タツノオトシゴ）・youjiuo（ヨウジウオ）は M-6 で写真が取れていたため今回は触っていない。
+### 検証
+- 前後（横・上・前）：`docs/screenshots/m6photo-before-after-1.jpg`（hanatatsu〜torafugu）・`-2.jpg`（higanfugu〜ishigakifugu）。各行の左 3 枚が前、右 3 枚が後。
+- `fish-geometry-hash --compare`：変わったのは上の 19 種だけ（ほかの 469 種はジオメトリ・画像の範囲が完全一致。hekoayu・anko・hitozurahari・kaeruanko・kurogutsu・angler・タツノオトシゴ・ヨウジウオを含む）。
+- `probe-shapes`（27 種）：L0／L1／生成時間は全種 PASS（L0 の上限内）、frac・fit は出た種すべてで前後が完全一致（`docs/screenshots/m6photo-shapes-{before,after}.json`）。「撮影の判定が出ない」種（hanatatsu・pacificseahorse・anko・kurogutsu。ishiyouji・sazanamifugu は 1 回だけ）は変更前から同じ配置の揺れ。
+- `probe-phase8-baseline`（`m6photo-baseline-{before,after}.txt`）：サンゴ礁 131→127 呼び出し（≤140）・影なし 311,515→309,913 三角形（≤350k）・テクスチャ 19.8MB で変化なし、エラーなし。単一 HTML は 2,784KB（≤4,500KB）。
+- **注意**：フグの色・模様は `def.paint` のままなので、体が細くなった分、斑の見え方が変わる種がある（実機で確認）。
+
 ## 新機能 M-6 (109) 特別な形の魚（`claude/m-6`、2026-12-03、**実装済み**）
 - **何か**：設計 `docs/DESIGN-106-109.md` §4.4 の M-6。タツノオトシゴ型 3・ヨウジウオ 3・ヤガラ 2（ヘラヤガラ・アオヤガラ）・ヘコアユ・フグ／ハリセンボン 11・ハコフグ 3・アンコウ型 4 の計 27 種を、新規 `life/oddfish.ts` の `buildOdd`（5 つの型：seahorse／pipe／puffer／box／angler）で作り直した。種の指定は `ODD_SPEC`、`species.ts` の `applyOddBodies()` が `FishShape.odd` に付ける。`creatures.ts` の `fishGeometries` が `f.odd` を見て `buildOdd` を呼ぶ（サメ・ウツボ類と同じ）。泳ぎの型 `seahorse`（`swim.ts`。タツノオトシゴ・ヨウジ）を 1 つだけ足した。判断は要確認事項 OF〜OK。**地形・セーブ形式・当たり判定・撮影の判定は変えていない**。
 - **作ったもの**：体は自由な大きさで組み、最後に z −0.5〜0.5 へ一様にそろえる（`FishLayout.odd = {sc, dz}`。L1 は L0 と同じ変換）。横から見た輪郭（`env`・`mid`）は体の頂点から標本化。目は体の面に埋めた球冠、フグのくちばしは右上隅の色見本（`parts: [{k:'beak'}]` を layout に付ける）、アンコウの玉は `aGlow`。管は `bodykit.tube`・`limb`・`capK`、タツノオトシゴだけ管を曲線に沿って曲げる。撮影の道具：`shot-species.cjs --min=`（距離の下限。小さい種を近くで撮る）、固定表示が種の `pitch` を使う（立つ種）、`probe-shapes`・`fish-geometry-hash`・`fish-groups-list` が `odd` を専用の体として扱う。
