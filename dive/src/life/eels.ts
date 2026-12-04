@@ -41,24 +41,31 @@ export type EelSpec = {
   stout?: boolean;
   /** 口の裂け目を目の後ろまで描き、歯の列を描く */
   teeth?: boolean;
+  /** M-3 写真での再調整（任意。無ければ従来どおり＝ジオメトリ不変）：体の高さ・幅の倍率、目の倍率、ひれの膜の始まり（t）、鼻の管の長さの倍率 */
+  hk?: number;
+  wk?: number;
+  eyeK?: number;
+  finA?: number;
+  hornK?: number;
 };
 
 export const EEL_SPEC: Record<string, EelSpec> = {
-  moray: { type: 'moray', nostril: 'tube', teeth: true },
-  hanabirautsubo: { type: 'moray', nostril: 'tube', teeth: true },
-  torautsubo: { type: 'moray', nostril: 'horn', teeth: true },
-  utsubo: { type: 'moray', nostril: 'tube', teeth: true },
+  // M-3 写真での再調整（2026-12-04）：ひれの膜を低く・頭の後ろから、目を小さく、鼻の管・頭・胸びれ・体高を写真に合わせた
+  moray: { type: 'moray', nostril: 'tube', teeth: true, eyeK: 0.45, fin: 0.6, finA: 0.85 },
+  hanabirautsubo: { type: 'moray', nostril: 'tube', teeth: true, eyeK: 0.5, fin: 0.6, finA: 0.85 },
+  torautsubo: { type: 'moray', nostril: 'horn', hornK: 0.55, teeth: true, eyeK: 0.75, fin: 0.6, finA: 0.85 },
+  utsubo: { type: 'moray', nostril: 'tube', teeth: true, eyeK: 0.5, fin: 0.6, finA: 0.85 },
   hanahige: { type: 'moray', head: 0.8, nostril: 'frill', fin: 0.7 },
-  zebrautsubo: { type: 'moray', head: 1.05, nostril: 'tube' },
-  maanago: { type: 'conger', teeth: true },
-  unagi: { type: 'conger', teeth: true },
-  erabuumihebi: { type: 'seasnake' },
-  oarfish: { type: 'ribbon', crest: 0.05, oars: true, fin: 0.9 },
-  sakegashira: { type: 'ribbon', crest: 0.04, tailFan: [0.06, 0.07], fin: 0.7 },
-  akanamada: { type: 'ribbon', crest: 0.04, fin: 0.8 },
-  nutaunagi: { type: 'hagfish', barbels: 3 },
-  wolfeel: { type: 'wolf', head: 2, teeth: true },
-  ookamiuo: { type: 'wolf', head: 0.6, stout: true, teeth: true },
+  zebrautsubo: { type: 'moray', head: 0.9, nostril: 'tube', eyeK: 0.7, fin: 0.6, finA: 0.85 },
+  maanago: { type: 'conger', teeth: true, hk: 0.85, wk: 0.85 },
+  unagi: { type: 'conger', teeth: true, eyeK: 0.7 },
+  erabuumihebi: { type: 'seasnake', head: 0.55, eyeK: 0.6 },
+  oarfish: { type: 'ribbon', crest: 0.05, oars: true, fin: 0.9, hk: 1.3, eyeK: 0.65 },
+  sakegashira: { type: 'ribbon', crest: 0.04, tailFan: [0.06, 0.07], fin: 0.7, hk: 1.25, eyeK: 0.75 },
+  akanamada: { type: 'ribbon', crest: 0.09, fin: 0.8 },
+  nutaunagi: { type: 'hagfish', barbels: 3, eyeK: 0.35 },
+  wolfeel: { type: 'wolf', head: 1.6, teeth: true, pect: 0.13 },
+  ookamiuo: { type: 'wolf', head: 0.9, stout: true, teeth: true, pect: 0.16, eyeK: 0.8 },
 };
 
 // 型ごとの胴の包絡線（t：0＝尾 → 1＝吻。半径の割合）
@@ -109,7 +116,7 @@ function cone(x: number, y: number, z: number, r: number, len: number, dir: V3, 
 
 export function buildEel(spec: EelSpec, shape: FishShape, detail: 0 | 1 = 0, fixed?: FishLayout): { geo: THREE.BufferGeometry; layout: FishLayout } {
   const T = spec.type;
-  const H = shape.H, Wd = shape.W;
+  const H = shape.H * (spec.hk ?? 1), Wd = shape.W * (spec.wk ?? 1);
   const env = pchip(spec.stout ? ENV_STOUT : ENV[T]);
   const hc = headCurves(spec);
   // 櫂形の尾（ウミヘビ）：尾の端 0〜0.2 で高さを約 3 倍・幅を細く
@@ -149,7 +156,8 @@ export function buildEel(spec: EelSpec, shape: FishShape, detail: 0 | 1 = 0, fix
     hagfish: { a: 0.2, b: 0.12, k: 0.45 },
     wolf: { a: 0.8, b: 0.5, k: 0.32 },
   };
-  const fp = FIN[T];
+  const fp0 = FIN[T];
+  const fp = fp0 && spec.finA !== undefined ? { ...fp0, a: spec.finA } : fp0;
   let finTop = 0;
   if (fp) {
     const kk = (spec.fin ?? 1) * fp.k;
@@ -231,7 +239,7 @@ export function buildEel(spec: EelSpec, shape: FishShape, detail: 0 | 1 = 0, fix
     for (const side of [-1, 1]) {
       const x = side * Math.max(0.004, surfX(P, tn, yn) * 0.55);
       if (spec.nostril === 'tube') parts.push(cone(x, yn, tn - 0.5, H * 0.07, H * 0.45, [side * 0.1, 0.5, 0.8]));
-      else if (spec.nostril === 'horn') parts.push(cone(x, yn, tn - 0.5, H * 0.1, H * 0.95, [side * 0.1, 0.9, 0.5]));
+      else if (spec.nostril === 'horn') parts.push(cone(x, yn, tn - 0.5, H * 0.1, H * 0.95 * (spec.hornK ?? 1), [side * 0.1, 0.9, 0.5]));
       else parts.push(cone(x, yn, tn - 0.5, H * 0.34, H * 1.1, [side * 0.35, 0.75, 0.55], 0.3));
     }
   }
@@ -246,7 +254,7 @@ export function buildEel(spec: EelSpec, shape: FishShape, detail: 0 | 1 = 0, fix
 
   // ---- 目
   const eT = shape.eyeT ?? 0.93;
-  const eyeK = T === 'moray' ? 0.65 : T === 'wolf' ? 0.5 : 1;
+  const eyeK = (T === 'moray' ? 0.65 : T === 'wolf' ? 0.5 : 1) * (spec.eyeK ?? 1);
   const er = Math.max(0.003, (shape.eyes ?? 0.2) * H * eyeK);
   if (!detail) {
     const y = topAt(eT) * (T === 'moray' || T === 'wolf' ? 0.3 : 0.22);

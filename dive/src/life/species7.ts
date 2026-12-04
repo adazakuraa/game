@@ -24,7 +24,7 @@ export const COLD_SPECIES: SpeciesDef[] = [
   F({ id: 'hoteiuo', name: 'ホテイウオ', sci: 'Aptocyclus ventricosus', zone: 'cold', d: [2, 40], size: 0.3, r: 2, body: sh('lumpsucker', { H: 0.62, W: 0.55 }), hab: 'perch', region: 'coldSpots', n: 3, g: 3,
     look: { c: ['#3a4a56', '#54646e', '#8a9aa2'], fin: '#4a5a64', iris: '#1a1a1a', noise: 0.06 }, desc: '「ゴッコ」とも呼ばれる、ぶよぶよした丸い魚。冬に浅瀬へ来て卵を産み、雄が卵を守る。' }),
   F({ id: 'ookamiuo', name: 'オオカミウオ', sci: 'Anarhichas orientalis', zone: 'cold', d: [5, 40], size: 1.0, r: 3, body: sh('blenny', { H: 0.17 }), hab: 'perch', region: 'coldSpots', n: 2, g: 2,
-    look: { c: ['#4a4038', '#5e544a', '#7a6e62'], fin: '#4a4038', blotch: [26, ['rgba(30,24,20,0.55)', 'rgba(120,108,94,0.35)']], iris: '#c8b070' }, desc: '大きな頭と鋭い歯で、ウニや貝を殻ごと噛み砕く。いかつい顔に似合わず、岩穴でじっとしている。' }),
+    look: { c: ['#6a5c4e', '#86786a', '#a89a8a'], fin: '#5a4c40', bars: [[0.3, 0.05, 'rgba(40,32,26,0.38)'], [0.15, 0.05, 'rgba(40,32,26,0.38)'], [0.0, 0.05, 'rgba(40,32,26,0.38)'], [-0.15, 0.05, 'rgba(40,32,26,0.38)'], [-0.3, 0.05, 'rgba(40,32,26,0.38)']], blotch: [26, ['rgba(30,24,20,0.55)', 'rgba(120,108,94,0.35)']], iris: '#2a2018' }, desc: '大きな頭と鋭い歯で、ウニや貝を殻ごと噛み砕く。いかつい顔に似合わず、岩穴でじっとしている。' }),
   F({ id: 'kemushikajika', name: 'ケムシカジカ', sci: 'Hemitripterus villosus', zone: 'cold', d: [3, 40], size: 0.35, r: 2, body: sh('scorp'), hab: 'perch', region: 'coldSpots', n: 4, g: 4,
     look: { c: ['#8a5a34', '#a4703e', '#c8a070'], fin: '#946036', blotch: [30, ['rgba(60,30,14,0.5)', 'rgba(200,150,90,0.3)']] }, desc: '体中にトゲやヒゲのような突起がある大型のカジカ。岩や海藻に紛れて獲物を待つ。' }),
   F({ id: 'gisukajika', name: 'ギスカジカ', sci: 'Myoxocephalus stelleri', zone: 'cold', d: [1, 25], size: 0.3, body: sh('scorp', { H: 0.24 }), hab: 'perch', region: 'coldSpots', n: 8, g: 8,
