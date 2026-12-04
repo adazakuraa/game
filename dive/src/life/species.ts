@@ -4,6 +4,7 @@ import type { GroupedShape } from './fishGroups';
 import { MAM_LOOK, paintBeakPatch, paintMammal, type Paint } from './paint';
 import { SHARK_SPEC } from './sharks';
 import { TA_SPEC } from './taBodies';
+import { BE_SPEC } from './beBodies';
 import { EEL_SPEC } from './eels';
 import { ODD_SPEC } from './oddfish';
 import type { WeatherId } from '../game/weather';
@@ -201,7 +202,7 @@ export const SPECIES: SpeciesDef[] = [
     id: 'parrotfish', name: 'ナンヨウブダイ', sci: 'Chlorurus microrhinos', zone: 'reef', depth: [2, 30], size: 0.65, rarity: 2,
     desc: 'くちばしのような歯でサンゴをかじり、消化できない骨格を白い砂として排出する。サンゴ礁の砂の多くは彼らが作る。',
     hint: 'サンゴ礁の底近くを悠々と泳ぐ。',
-    kind: 'fish', fish: { grp: 'BE', H: 0.34, W: 0.18, peak: 0.6, nose: 0.75, ped: 0.15, tail: 'lunate', tailL: 0.2, tailH: 0.36, dorsal: [{ a: 0.18, b: 0.74, h: 0.06, sweep: 0.1 }], anal: [{ a: 0.15, b: 0.4, h: 0.06 }], pect: { t: 0.7, len: 0.12, wid: 0.06, down: 0.4 }, pelvic: true, eyes: 0.1 },
+    kind: 'fish', fish: sh('parrot'),
     paint: (p) => {
       fins(p, '#2aa890'); p.shade('#147a70', '#24a090', '#58c0a8'); p.scales(0.2, 5);
       p.clipBody(() => { p.g.fillStyle = 'rgba(240,120,150,0.55)'; for (let i = 0; i < 12; i++) p.g.fillRect(p.U(-0.4 + i * 0.065), p.V(0.12), 3, p.V(-0.12) - p.V(0.12)); });
@@ -564,6 +565,16 @@ function applyTaBodies() {
   }
 }
 applyTaBodies();
+
+/** (109) MF-3：ベラ・ブダイ型の種ごとの上書き（beBodies.ts）。グループの既定 → 下位プラン → これ。 */
+function applyBeBodies() {
+  for (const d of SPECIES) {
+    const o = BE_SPEC[d.id];
+    if (!o || !d.fish || d.kind !== 'fish') continue;
+    Object.assign(d.fish, o);
+  }
+}
+applyBeBodies();
 
 /** M-3 (109)：ウツボ・ウナギ・ウミヘビ・リボン型の専用の体（eels.ts）。 */
 function applyEelBodies() {
