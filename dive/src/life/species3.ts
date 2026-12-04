@@ -61,7 +61,7 @@ export const INVERTS: SpeciesDef[] = [
     desc: '強い毒をもつが性質はおとなしいウミヘビ。肺で呼吸するため、ときどき水面へ息継ぎに上がる。', hint: 'サンゴ礁の岩の隙間を探りながら泳ぐ。',
     habLabel: 'サンゴの隙間で獲物を探し、ときどき水面へ息継ぎに行く', hab: 'reefRoam',
     kind: 'fish', fish: { H: 0.035, W: 0.035, peak: 0.6, nose: 0.75, ped: 0.6, tail: 'round', tailL: 0.05, tailH: 0.06, eyes: 0.35, eyeT: 0.95, segs: 32, rings: 8 },
-    paint: (p) => { p.fill('#3a5a8a'); p.g.fillStyle = '#5a7ab0'; p.g.fillRect(0, 0, p.W, p.H); for (let i = 0; i < 30; i++) { p.g.fillStyle = '#141820'; p.g.fillRect(i * (p.W / 30), 0, p.W / 70, p.H); } p.eye(0.35, '#222'); },
+    paint: (p) => { p.fill('#4a6a94'); p.g.fillStyle = '#6a8ab0'; p.g.fillRect(0, 0, p.W, p.H); for (let i = 0; i < 30; i++) { p.g.fillStyle = '#12161e'; p.g.fillRect(i * (p.W / 30), 0, p.W / 50, p.H); } p.eye(0.35, '#222'); },
     count: 3, groups: 3, behavior: 'solo', region: [-180, 180, 140, 335], speed: 0.35, flee: 0, approach: {}, swim: [1.6, 0.12, 9], photoRange: 12,
   },
   // ============================== サンゴ礁

@@ -238,7 +238,7 @@ export const SPECIES: SpeciesDef[] = [
     desc: '岩の隙間から頭を出し、口を開け閉めして呼吸する。見た目は怖いが、普段は臆病で岩穴から出てこない。',
     hint: '岩礁の大きな岩の隙間をのぞき込もう。',
     kind: 'fish', fish: { H: 0.08, W: 0.07, peak: 0.6, nose: 0.6, ped: 0.4, tail: 'none', dorsal: [{ a: 0.0, b: 0.82, h: 0.025, sweep: 0 }], anal: [{ a: 0.0, b: 0.5, h: 0.02 }], eyes: 0.18, eyeT: 0.93, segs: 30, rings: 8 },
-    paint: (p) => { fins(p, '#6a5a2a'); p.shade('#5a4a20', '#7a6a30', '#a09048'); p.blotch(160, 2, 5, ['rgba(20,15,5,0.7)'], true); p.eye(0.18, '#e0c060'); p.mouth('rgba(20,10,5,0.9)', 0.05); },
+    paint: (p) => { fins(p, '#6a5a2a'); p.shade('#6a5a30', '#8a7a44', '#b0a468'); p.spots(300, 0.0022, 0.004, 'rgba(25,18,8,0.8)'); p.g.fillStyle = 'rgba(14,10,6,0.9)'; p.g.beginPath(); p.g.arc(p.U(0.28), p.V(0), Math.max(3, p.W / 90), 0, Math.PI * 2); p.g.fill(); p.eye(0.18, '#7a86a8'); p.mouth('rgba(20,10,5,0.9)', 0.05); },
     count: 5, groups: 5, behavior: 'crevice', region: 'crevices', speed: 0, flee: 0, swim: [0.8, 0.015, 8], photoRange: 9,
   },
   {
@@ -401,7 +401,7 @@ export const SPECIES: SpeciesDef[] = [
     desc: '銀色の帯のような体に赤いたてがみ状の背ビレ。体を垂直に立てて漂う姿が目撃されている。',
     hint: '深海の入口。銀の帯がゆっくり立ち泳ぎしている。',
     kind: 'fish', fish: { H: 0.05, W: 0.012, peak: 0.85, nose: 0.6, ped: 0.15, tail: 'none', dorsal: [{ a: 0.0, b: 0.97, h: 0.03, sweep: 0 }, { a: 0.92, b: 0.99, h: 0.12, sweep: 0.3 }], pect: { t: 0.92, len: 0.03, wid: 0.01, down: 0.3 }, eyes: 0.3, eyeT: 0.97, segs: 40, rings: 8 },
-    paint: (p) => { fins(p, '#e02a30'); p.shade('#a8b4c0', '#dfe6ec', '#c8d0d8'); p.clipBody(() => { p.g.fillStyle = 'rgba(60,70,90,0.5)'; for (let i = 0; i < 160; i++) p.g.fillRect(p.rnd() * p.W, p.V(-0.02 + p.rnd() * 0.04), 2, 1); }); p.eye(0.3, '#ccc'); },
+    paint: (p) => { fins(p, '#e02a30'); p.shade('#a8b4c0', '#dfe6ec', '#c8d0d8'); p.clipBody(() => { p.g.fillStyle = 'rgba(60,70,90,0.5)'; for (let i = 0; i < 160; i++) p.g.fillRect(p.rnd() * p.W, p.V(-0.02 + p.rnd() * 0.04), 2, 1); }); p.spots(40, 0.004, 0.008, 'rgba(70,56,52,0.6)', [-0.45, 0.4, 0, p.fish!.shape.H * 0.4]); p.eye(0.3, '#ccc'); },
     count: 2, groups: 2, behavior: 'solo', region: [-140, 140, 720, 900], speed: 0.3, flee: 0, swim: [0.6, 0.05, 6], mat: { metal: 0.7, rough: 0.25 }, photoRange: 30,
   },
   {
