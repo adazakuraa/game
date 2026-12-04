@@ -37,8 +37,9 @@ export type OddSpec =
       /** 背びれ・しりびれ（体長に対する位置 a〜b と高さ h） */ dorsal?: [number, number, number]; anal?: [number, number, number];
       /** 背の稜（キタマクラ・シマキンチャク：頭の後ろが盛り上がる） */ ridge?: number;
       /** 腹の垂れ */ sag?: number;
+      /** M-6 写真での再調整：体高・幅の倍率、目の大きさの倍率、胴の輪郭を魚雷形（最大が胴の中ほど・吻へゆるやかにすぼむ）にする */ hk?: number; wk?: number; eyeK?: number; torpedo?: boolean;
     }
-  | { type: 'box'; /** 角（眼の上）の長さ（体長に対する比） */ horns?: number; /** うしろのとげ */ rear?: number; /** 断面の指数（既定 4.2：大きいほど箱形） */ box?: number }
+  | { type: 'box'; /** M-6 写真での再調整：体高・幅の倍率、目の大きさの倍率 */ hk?: number; wk?: number; eyeK?: number; /** 甲羅が尾柄へゆるやかに細くなる輪郭 */ soft?: boolean; /** 角（眼の上）の長さ（体長に対する比） */ horns?: number; /** うしろのとげ */ rear?: number; /** 断面の指数（既定 4.2：大きいほど箱形） */ box?: number }
   | { type: 'angler'; form: 'flat' | 'frog' | 'deep'; /** 誘引突起の長さ（体長に対する比） */ lure?: number; /** 下あごの突き出し */ jaw?: number; /** 玉を光らせる（aGlow） */ glow?: boolean };
 
 export type OddType = OddSpec['type'];
@@ -46,31 +47,31 @@ export type OddType = OddSpec['type'];
 export const ODD_SPEC: Record<string, OddSpec> = {
   // タツノオトシゴ型（数値違い）
   tatsunootoshigo: { type: 'seahorse', head: 1, snout: 1, crown: 1, belly: 1, coil: 1.3, rings: 11 },
-  hanatatsu: { type: 'seahorse', head: 1.05, snout: 1.15, crown: 0.6, belly: 0.8, coil: 1.2, rings: 12 },
-  pacificseahorse: { type: 'seahorse', head: 1.1, snout: 0.85, crown: 1.5, belly: 1.3, coil: 1.4, rings: 10 },
+  hanatatsu: { type: 'seahorse', head: 1.05, snout: 1.15, crown: 0.8, belly: 1.0, coil: 1.2, rings: 12 },
+  pacificseahorse: { type: 'seahorse', head: 1.1, snout: 0.95, crown: 0.9, belly: 1.3, coil: 1.4, rings: 10 },
   // ヨウジウオ 3 種（同じ関数でまっすぐな体）
   youjiuo: { type: 'pipe', snout: 0.13, rings: 28, fan: [0.07, 0.03], dorsal: [0.42, 0.58, 0.02] },
-  lagoonpipefish: { type: 'pipe', snout: 0.1, rings: 20, fan: [0.11, 0.075], dorsal: [0.42, 0.56, 0.02] },
-  ishiyouji: { type: 'pipe', snout: 0.1, rings: 24, fan: [0.06, 0.035], dorsal: [0.4, 0.55, 0.02] },
+  lagoonpipefish: { type: 'pipe', snout: 0.08, rings: 20, fan: [0.11, 0.075], dorsal: [0.42, 0.56, 0.02] },
+  ishiyouji: { type: 'pipe', snout: 0.08, rings: 24, fan: [0.06, 0.035], dorsal: [0.4, 0.55, 0.02] },
   // ヤガラ・ヘコアユ（トゲウオ目：ヨウジウオ型の関数。要確認事項 IM）
-  herayagara: { type: 'pipe', snout: 0.3, headK: 1.3, fan: [0.07, 0.05], dorsal: [0.1, 0.26, 0.035], anal: [0.1, 0.26, 0.03], barbel: true },
-  aoyagara: { type: 'pipe', snout: 0.34, headK: 1.2, flat: true, fan: [0.05, 0.03], fork: true, fil: 0.14 },
+  herayagara: { type: 'pipe', snout: 0.22, headK: 1.3, fan: [0.07, 0.05], dorsal: [0.1, 0.26, 0.035], anal: [0.1, 0.26, 0.03], barbel: true },
+  aoyagara: { type: 'pipe', snout: 0.2, headK: 1.2, flat: true, fan: [0.05, 0.03], fork: true, fil: 0.14 },
   hekoayu: { type: 'pipe', snout: 0.3, blade: true, fan: [0.05, 0.05], dorsal: [0.2, 0.34, 0.03] },
   // ハコフグ（箱形）
-  boxfish: { type: 'box' },
-  kurohako: { type: 'box' },
-  konguoufugu: { type: 'box', horns: 0.12, rear: 0.08 },
+  boxfish: { type: 'box', hk: 0.88, wk: 0.9, soft: true, box: 3.4 },
+  kurohako: { type: 'box', hk: 0.85, wk: 0.88, soft: true, box: 3.6  },
+  konguoufugu: { type: 'box', hk: 0.92, wk: 0.92, soft: true, horns: 0.12, rear: 0.08 },
   // フグ目（フグ・ハリセンボン）14 種のうちハコフグ以外
-  torafugu: { type: 'puffer', dorsal: [0.66, 0.8, 0.07] },
-  higanfugu: { type: 'puffer', dorsal: [0.66, 0.8, 0.07] },
-  kusafugu: { type: 'puffer', dorsal: [0.66, 0.8, 0.07] },
-  moyoufugu: { type: 'puffer', dorsal: [0.66, 0.8, 0.07] },
-  kokutenfugu: { type: 'puffer', dorsal: [0.66, 0.8, 0.07] },
-  sazanamifugu: { type: 'puffer', dorsal: [0.66, 0.8, 0.07] },
-  shimakinchaku: { type: 'puffer', ridge: 0.12, dorsal: [0.7, 0.82, 0.07] },
-  kitamakura: { type: 'puffer', ridge: 0.12, dorsal: [0.7, 0.82, 0.07] },
-  harisenbon: { type: 'puffer', spines: 46, dorsal: [0.7, 0.84, 0.09] },
-  ishigakifugu: { type: 'puffer', spines: 42, dorsal: [0.7, 0.84, 0.09] },
+  torafugu: { type: 'puffer', hk: 0.55, wk: 0.58, eyeK: 0.8, torpedo: true, dorsal: [0.66, 0.8, 0.07] },
+  higanfugu: { type: 'puffer', hk: 0.57, wk: 0.6, eyeK: 0.8, torpedo: true, dorsal: [0.66, 0.8, 0.07] },
+  kusafugu: { type: 'puffer', hk: 0.46, wk: 0.52, eyeK: 0.8, torpedo: true, dorsal: [0.66, 0.8, 0.07] },
+  moyoufugu: { type: 'puffer', hk: 0.64, wk: 0.66, eyeK: 0.8, torpedo: true, dorsal: [0.66, 0.8, 0.07] },
+  kokutenfugu: { type: 'puffer', hk: 0.72, wk: 0.72, eyeK: 0.8, torpedo: true, dorsal: [0.66, 0.8, 0.07] },
+  sazanamifugu: { type: 'puffer', hk: 0.68, wk: 0.7, eyeK: 0.75, torpedo: true, dorsal: [0.66, 0.8, 0.07] },
+  shimakinchaku: { type: 'puffer', hk: 0.65, wk: 0.7, eyeK: 0.9, torpedo: true, ridge: 0.12, dorsal: [0.7, 0.82, 0.07] },
+  kitamakura: { type: 'puffer', hk: 0.64, wk: 0.7, eyeK: 0.9, torpedo: true, ridge: 0.12, dorsal: [0.7, 0.82, 0.07] },
+  harisenbon: { type: 'puffer', hk: 0.67, wk: 0.67, eyeK: 0.8, torpedo: true, spines: 46, dorsal: [0.7, 0.84, 0.09] },
+  ishigakifugu: { type: 'puffer', hk: 0.68, wk: 0.68, eyeK: 0.8, torpedo: true, spines: 42, dorsal: [0.7, 0.84, 0.09] },
   hitozurahari: { type: 'puffer', spines: 42, dorsal: [0.7, 0.84, 0.09] },
   // アンコウ型
   anko: { type: 'angler', form: 'flat', lure: 0.16, jaw: 1 },
@@ -359,7 +360,7 @@ function buildPipe(c: Ctx, sp: Extract<OddSpec, { type: 'pipe' }>): Info {
 function buildRound(c: Ctx, sp: Extract<OddSpec, { type: 'puffer' | 'box' }>): Info {
   const { s, detail } = c;
   const box = sp.type === 'box';
-  const H = s.H, W = s.W;
+  const H = s.H * (sp.hk ?? 1), W = s.W * (sp.wk ?? 1);
   const env = fishEnvelope(s);
   const wEnv = fishWidthEnvelope(s);
   const pf = sp.type === 'puffer' ? sp : undefined;
@@ -369,7 +370,7 @@ function buildRound(c: Ctx, sp: Extract<OddSpec, { type: 'puffer' | 'box' }>): I
   if (box) {
     // 甲羅（箱形）：細い尾柄 → 箱の背 → 丸い吻。断面の指数を上げる
     const carap = (t: number) => sstep(0.12, 0.34, t);
-    const prof = pchip([[0, 0.2], [0.18, 0.22], [0.3, 0.7], [0.42, 0.97], [0.6, 1], [0.82, 0.96], [0.94, 0.78], [1, 0.45]]);
+    const prof = (sp as { soft?: boolean }).soft ? pchip([[0, 0.2], [0.12, 0.24], [0.26, 0.62], [0.4, 0.92], [0.58, 1], [0.8, 0.97], [0.94, 0.8], [1, 0.5]]) : pchip([[0, 0.2], [0.18, 0.22], [0.3, 0.7], [0.42, 0.97], [0.6, 1], [0.82, 0.96], [0.94, 0.78], [1, 0.45]]);
     P = {
       top: (t) => (H / 2) * prof(t) * (0.92 + 0.08 * carap(t)),
       bot: (t) => (H / 2) * prof(t) * (0.98 + 0.02 * carap(t)),
@@ -377,10 +378,12 @@ function buildRound(c: Ctx, sp: Extract<OddSpec, { type: 'puffer' | 'box' }>): I
       cy: () => 0, t0: 0, t1: 1, cap0: 0.04, cap1: 0.1, box: (sp as Extract<OddSpec, { type: 'box' }>).box ?? 4.2,
     };
   } else {
+    const tp = pf?.torpedo ? pchip([[0, 0.2], [0.12, 0.3], [0.3, 0.64], [0.48, 0.92], [0.62, 1], [0.8, 0.96], [0.93, 0.8], [1, 0.52]]) : env;
+    const twp = pf?.torpedo ? pchip([[0, 0.2], [0.12, 0.3], [0.3, 0.64], [0.48, 0.92], [0.62, 1], [0.8, 0.96], [0.93, 0.82], [1, 0.54]]) : wEnv;
     P = {
-      top: (t) => (H / 2) * env(t) * (1 + ridge * Math.exp(-(((t - 0.72) / 0.1) ** 2))),
-      bot: (t) => (H / 2) * env(t) * (1 + sag * sstep(0.3, 0.65, t)),
-      w: (t) => (W / 2) * wEnv(t),
+      top: (t) => (H / 2) * tp(t) * (1 + ridge * Math.exp(-(((t - 0.72) / 0.1) ** 2))),
+      bot: (t) => (H / 2) * tp(t) * (1 + sag * sstep(0.3, 0.65, t)),
+      w: (t) => (W / 2) * twp(t),
       cy: () => 0, t0: 0, t1: 1, cap0: 0.035, cap1: 0.06, box: 2.1,
     };
   }
@@ -451,7 +454,7 @@ function buildRound(c: Ctx, sp: Extract<OddSpec, { type: 'puffer' | 'box' }>): I
     if (bx.horns) for (const side of [-1, 1]) c.parts.push(spike([side * P.w(0.8) * 0.45, P.top(0.8) * 0.8, 0.8 - 0.5], [side * 0.15, 0.55, 0.8], bx.horns, H * 0.05, 4));
     if (bx.rear) for (const side of [-1, 1]) c.parts.push(spike([side * P.w(0.34) * 0.5, -P.bot(0.34) * 0.6, 0.34 - 0.5], [side * 0.2, -0.3, -1], bx.rear, H * 0.04, 4));
   }
-  return { eyeZ: eyeT - 0.5, eyeR: (s.eyes ?? 0.13) * H, mouthY: -0.015 * H, gillZ: eyeT - 0.5 - 0.08 };
+  return { eyeZ: eyeT - 0.5, eyeR: (s.eyes ?? 0.13) * H * ((sp as { eyeK?: number }).eyeK ?? 1), mouthY: -0.015 * H, gillZ: eyeT - 0.5 - 0.08 };
 }
 
 // ---------------------------------------------------------------------------- アンコウ型

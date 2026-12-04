@@ -1,0 +1,866 @@
+{
+ "hanatatsu": {
+  "place": "reef",
+  "size": 0.07,
+  "kind": "fish",
+  "tri0": 1048,
+  "tri1": 228,
+  "buildMs": 4,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "pacificseahorse": {
+  "place": "reef",
+  "size": 0.2,
+  "kind": "fish",
+  "tri0": 1048,
+  "tri1": 228,
+  "buildMs": 3.4,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "lagoonpipefish": {
+  "place": "reef",
+  "size": 0.15,
+  "kind": "fish",
+  "tri0": 1044,
+  "tri1": 196,
+  "buildMs": 3.8,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.058,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.058,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.058,
+    "fit": 1
+   }
+  ]
+ },
+ "ishiyouji": {
+  "place": "reef",
+  "size": 0.15,
+  "kind": "fish",
+  "tri0": 1044,
+  "tri1": 196,
+  "buildMs": 5.1,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.043,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.044,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.044,
+    "fit": 1
+   }
+  ]
+ },
+ "herayagara": {
+  "place": "reef",
+  "size": 0.6,
+  "kind": "fish",
+  "tri0": 1087,
+  "tri1": 208,
+  "buildMs": 10.1,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.206,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.207,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.9,
+    "reason": "ok",
+    "frac": 0.173,
+    "fit": 1
+   }
+  ]
+ },
+ "aoyagara": {
+  "place": "reef",
+  "size": 1,
+  "kind": "fish",
+  "tri0": 1004,
+  "tri1": 184,
+  "buildMs": 4.5,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.367,
+    "fit": 0.71
+   },
+   {
+    "k": 2,
+    "dist": 2,
+    "reason": "ok",
+    "frac": 0.302,
+    "fit": 0.71
+   },
+   {
+    "k": 3.2,
+    "dist": 3.2,
+    "reason": "ok",
+    "frac": 0.191,
+    "fit": 1
+   }
+  ]
+ },
+ "hekoayu": {
+  "place": "reef",
+  "size": 0.14,
+  "kind": "fish",
+  "tri0": 1044,
+  "tri1": 196,
+  "buildMs": 3.2,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.047,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.047,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.047,
+    "fit": 1
+   }
+  ]
+ },
+ "boxfish": {
+  "place": "reef",
+  "size": 0.2,
+  "kind": "fish",
+  "tri0": 948,
+  "tri1": 200,
+  "buildMs": 2.7,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.075,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.075,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.075,
+    "fit": 1
+   }
+  ]
+ },
+ "kurohako": {
+  "place": "reef",
+  "size": 0.16,
+  "kind": "fish",
+  "tri0": 948,
+  "tri1": 200,
+  "buildMs": 3.1,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.048,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.048,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.048,
+    "fit": 1
+   }
+  ]
+ },
+ "konguoufugu": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "fish",
+  "tri0": 964,
+  "tri1": 200,
+  "buildMs": 3.2,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.088,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.088,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.088,
+    "fit": 1
+   }
+  ]
+ },
+ "torafugu": {
+  "place": "reef",
+  "size": 0.5,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 4.7,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.178,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.178,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.178,
+    "fit": 1
+   }
+  ]
+ },
+ "higanfugu": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 3.1,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.112,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.112,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.112,
+    "fit": 1
+   }
+  ]
+ },
+ "kusafugu": {
+  "place": "reef",
+  "size": 0.18,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 4.6,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.061,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.061,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.061,
+    "fit": 1
+   }
+  ]
+ },
+ "moyoufugu": {
+  "place": "reef",
+  "size": 0.6,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 6.8,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.179,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.179,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.9,
+    "reason": "ok",
+    "frac": 0.149,
+    "fit": 1
+   }
+  ]
+ },
+ "kokutenfugu": {
+  "place": "reef",
+  "size": 0.25,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 2.9,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.082,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.082,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.082,
+    "fit": 1
+   }
+  ]
+ },
+ "sazanamifugu": {
+  "place": "reef",
+  "size": 0.4,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 5,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.153,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.154,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.154,
+    "fit": 1
+   }
+  ]
+ },
+ "shimakinchaku": {
+  "place": "reef",
+  "size": 0.09,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.026,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.026,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.026,
+    "fit": 1
+   }
+  ]
+ },
+ "kitamakura": {
+  "place": "reef",
+  "size": 0.13,
+  "kind": "fish",
+  "tri0": 1102,
+  "tri1": 200,
+  "buildMs": 3.2,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.043,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.043,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.043,
+    "fit": 1
+   }
+  ]
+ },
+ "harisenbon": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "fish",
+  "tri0": 1198,
+  "tri1": 200,
+  "buildMs": 3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.101,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.101,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.101,
+    "fit": 1
+   }
+  ]
+ },
+ "ishigakifugu": {
+  "place": "reef",
+  "size": 0.45,
+  "kind": "fish",
+  "tri0": 1189,
+  "tri1": 200,
+  "buildMs": 6.1,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.139,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.139,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.139,
+    "fit": 1
+   }
+  ]
+ },
+ "hitozurahari": {
+  "place": "reef",
+  "size": 0.4,
+  "kind": "fish",
+  "tri0": 1189,
+  "tri1": 200,
+  "buildMs": 8.5,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.138,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.138,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.138,
+    "fit": 1
+   }
+  ]
+ },
+ "anko": {
+  "place": "reef",
+  "size": 0.6,
+  "kind": "fish",
+  "tri0": 1292,
+  "tri1": 200,
+  "buildMs": 6.3,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.9,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "kurogutsu": {
+  "place": "reef",
+  "size": 0.5,
+  "kind": "fish",
+  "tri0": 1292,
+  "tri1": 200,
+  "buildMs": 5,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": null,
+    "frac": null,
+    "fit": null
+   }
+  ]
+ },
+ "kaeruanko": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "fish",
+  "tri0": 1286,
+  "tri1": 200,
+  "buildMs": 5.1,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.107,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.107,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.107,
+    "fit": 1
+   }
+  ]
+ },
+ "angler": {
+  "place": "reef",
+  "size": 0.3,
+  "kind": "fish",
+  "tri0": 1331,
+  "tri1": 200,
+  "buildMs": 3.2,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.089,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.089,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.089,
+    "fit": 1
+   }
+  ]
+ },
+ "tatsunootoshigo": {
+  "place": "reef",
+  "size": 0.08,
+  "kind": "fish",
+  "tri0": 1048,
+  "tri1": 228,
+  "buildMs": 4.4,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.031,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.031,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "small",
+    "frac": 0.031,
+    "fit": 1
+   }
+  ]
+ },
+ "youjiuo": {
+  "place": "reef",
+  "size": 0.25,
+  "kind": "fish",
+  "tri0": 1044,
+  "tri1": 196,
+  "buildMs": 2.8,
+  "special": true,
+  "shots": [
+   {
+    "k": 1.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.076,
+    "fit": 1
+   },
+   {
+    "k": 2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.076,
+    "fit": 1
+   },
+   {
+    "k": 3.2,
+    "dist": 1.6,
+    "reason": "ok",
+    "frac": 0.076,
+    "fit": 1
+   }
+  ]
+ }
+}

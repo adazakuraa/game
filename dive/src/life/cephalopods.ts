@@ -65,28 +65,28 @@ const MP_STOUT: Pts = [[0, 0.85], [0.2, 1], [0.6, 0.95], [0.9, 0.6], [1, 0.2]];
 export const CEPH_SPEC: Record<string, CephSpec> = {
   // ---- イカ 7 種
   // コウイカ型：太くて平たい外套膜・縁を巡る細いひれ・短くて太い腕（触腕はしまってある）
-  kouika: { t: 'squid', s: { mantle: 0.5, head: 0.12, W: 0.115, flat: 0.58, hw: 0.72, mp: MP_CUTTLE, eye: 0.03, fin: { v0: 0.04, v1: 1, span: [[0, 0.008], [0.1, 0.034], [0.5, 0.044], [0.9, 0.032], [1, 0.008]] }, arm: { len: 0.38, r: 0.03, flare: 0.35 }, fine: 1 } },
-  hanaika: { t: 'squid', s: { mantle: 0.45, head: 0.13, W: 0.13, flat: 0.66, hw: 0.75, mp: MP_CUTTLE, eye: 0.036, fin: { v0: 0.04, v1: 1, span: [[0, 0.01], [0.1, 0.05], [0.5, 0.062], [0.9, 0.045], [1, 0.01]] }, arm: { len: 0.42, r: 0.038, flare: 0.36, droop: 0.04 }, fine: 0.8 } },
+  kouika: { t: 'squid', s: { mantle: 0.6, head: 0.12, W: 0.15, flat: 0.72, hw: 0.78, mp: MP_CUTTLE, eye: 0.036, fin: { v0: 0.04, v1: 1, span: [[0, 0.01], [0.1, 0.04], [0.5, 0.055], [0.9, 0.04], [1, 0.01]] }, arm: { len: 0.26, r: 0.04, flare: 0.3 }, fine: 1 } },
+  hanaika: { t: 'squid', s: { mantle: 0.42, head: 0.16, W: 0.16, flat: 0.85, hw: 0.85, mp: MP_CUTTLE, eye: 0.045, fin: { v0: 0.04, v1: 1, span: [[0, 0.01], [0.1, 0.05], [0.5, 0.065], [0.9, 0.05], [1, 0.01]] }, arm: { len: 0.4, r: 0.055, flare: 0.4, droop: 0.05 }, fine: 0.8 } },
   // ヤリイカ型：細い外套膜・後ろ寄りの三角のひれ・触腕 2 本
-  hotaruika: { t: 'squid', s: { mantle: 0.45, head: 0.1, W: 0.05, flat: 0.9, hw: 0.8, mp: MP_ARROW, eye: 0.024, fin: { v0: 0.5, v1: 1, span: [[0, 0], [0.45, 0.05], [1, 0]] }, arm: { len: 0.22, r: 0.015, flare: 0.15 }, tent: { r: 0.005, clubL: 0.04, clubW: 0.008 }, fine: 0.8 } },
+  hotaruika: { t: 'squid', s: { mantle: 0.45, head: 0.11, W: 0.052, flat: 0.9, hw: 0.82, mp: MP_ARROW, eye: 0.03, fin: { v0: 0.42, v1: 1, span: [[0, 0], [0.5, 0.062], [1, 0]] }, arm: { len: 0.2, r: 0.016, flare: 0.15 }, tent: { r: 0.006, clubL: 0.05, clubW: 0.009 }, fine: 0.8 } },
   // アオリイカ：外套膜の縁を巡る楕円の大きなひれ
-  aoriika: { t: 'squid', s: { mantle: 0.5, head: 0.1, W: 0.075, flat: 0.85, hw: 0.75, mp: MP_ARROW, eye: 0.026, fin: { v0: 0.08, v1: 0.98, span: [[0, 0.01], [0.12, 0.1], [0.5, 0.15], [0.88, 0.1], [1, 0.01]] }, arm: { len: 0.26, r: 0.017, flare: 0.2 }, tent: { r: 0.006, clubL: 0.05, clubW: 0.01 }, fine: 0.75 } },
+  aoriika: { t: 'squid', s: { mantle: 0.5, head: 0.12, W: 0.066, flat: 0.85, hw: 0.82, mp: MP_ARROW, eye: 0.032, fin: { v0: 0.06, v1: 0.96, span: [[0, 0.01], [0.15, 0.06], [0.5, 0.09], [0.85, 0.065], [1, 0.01]] }, arm: { len: 0.24, r: 0.02, flare: 0.2 }, tent: { r: 0.007, clubL: 0.06, clubW: 0.011 }, fine: 0.75 } },
   // ヒメイカ：短くて丸い体・小さな丸いひれ・触腕はしまってある
-  himeika: { t: 'squid', s: { mantle: 0.55, head: 0.15, W: 0.11, flat: 0.9, hw: 0.82, mp: MP_STOUT, eye: 0.04, fin: { v0: 0.45, v1: 0.85, span: [[0, 0], [0.5, 0.04], [1, 0]] }, arm: { len: 0.3, r: 0.024, flare: 0.25 }, fine: 0.7 } },
+  himeika: { t: 'squid', s: { mantle: 0.5, head: 0.17, W: 0.125, flat: 0.9, hw: 0.85, mp: MP_STOUT, eye: 0.045, fin: { v0: 0.5, v1: 0.92, span: [[0, 0], [0.5, 0.05], [1, 0]] }, arm: { len: 0.28, r: 0.026, flare: 0.25 }, fine: 0.7 } },
   // ソデイカ：太い外套膜と、外套膜の全長に広がる大きな菱形のひれ
-  sodeika: { t: 'squid', s: { mantle: 0.58, head: 0.08, W: 0.105, flat: 0.75, hw: 0.6, mp: [[0, 0.8], [0.15, 0.95], [0.55, 1], [0.88, 0.65], [1, 0.07]], eye: 0.03, fin: { v0: 0.1, v1: 1, span: [[0, 0], [0.5, 0.17], [1, 0]] }, arm: { len: 0.3, r: 0.022, flare: 0.22 }, tent: { r: 0.007, clubL: 0.06, clubW: 0.012 }, fine: 1 } },
+  sodeika: { t: 'squid', s: { mantle: 0.6, head: 0.09, W: 0.105, flat: 0.75, hw: 0.62, mp: [[0, 0.75], [0.15, 0.98], [0.3, 1], [0.6, 0.8], [0.85, 0.45], [1, 0.06]], eye: 0.04, fin: { v0: 0.08, v1: 1, span: [[0, 0], [0.5, 0.14], [1, 0]] }, arm: { len: 0.24, r: 0.022, flare: 0.22 }, tent: { r: 0.007, clubL: 0.06, clubW: 0.012 }, fine: 1 } },
   // ダイオウイカ：長い 2 本の触腕（体長の 7 割）・小さな菱形のひれ・大きな目
-  giantsquid: { t: 'squid', s: { mantle: 0.26, head: 0.06, W: 0.052, flat: 0.85, hw: 0.85, mp: [[0, 0.8], [0.2, 0.95], [0.5, 1], [0.85, 0.75], [1, 0.1]], eye: 0.03, fin: { v0: 0.6, v1: 1, span: [[0, 0], [0.4, 0.05], [1, 0]] }, arm: { len: 0.2, r: 0.016, flare: 0.2 }, tent: { r: 0.005, clubL: 0.1, clubW: 0.014 }, fine: 1.4 } },
+  giantsquid: { t: 'squid', s: { mantle: 0.3, head: 0.07, W: 0.056, flat: 0.85, hw: 0.85, mp: [[0, 0.8], [0.2, 0.95], [0.5, 1], [0.85, 0.75], [1, 0.1]], eye: 0.04, fin: { v0: 0.6, v1: 1, span: [[0, 0], [0.4, 0.05], [1, 0]] }, arm: { len: 0.24, r: 0.017, flare: 0.2 }, tent: { r: 0.005, clubL: 0.1, clubW: 0.014 }, fine: 1.4 } },
   // ---- タコ 5 種
-  octopus: { t: 'octo', s: { L: 0.34, W: 0.11, hw: 0.78, flat: 0.95, pitch: 0.7, cy: 0.17, cz: -0.04, wr: 0.5, eye: 0.03, arm: { R: 0.47, r: 0.03, curl: 1.4, wave: 0.4, lift: 0.03 }, web: { w: 0.5, scallop: 0.4 }, fine: 1 } },
-  wamondako: { t: 'octo', s: { L: 0.32, W: 0.1, hw: 0.8, flat: 0.95, pitch: 0.65, cy: 0.16, cz: -0.04, wr: 0.4, eye: 0.03, arm: { R: 0.47, r: 0.028, curl: 1.5, wave: 0.5, lift: 0.04 }, web: { w: 0.5, scallop: 0.4 }, fine: 1 } },
-  hyoumondako: { t: 'octo', s: { L: 0.42, W: 0.14, hw: 0.8, flat: 0.95, pitch: 0.55, cy: 0.19, cz: -0.04, wr: 0.2, eye: 0.04, arm: { R: 0.47, r: 0.04, curl: 1.0, wave: 0.2, lift: 0.02 }, web: { w: 0.5, scallop: 0.4 }, fine: 0.75 } },
+  octopus: { t: 'octo', s: { L: 0.36, W: 0.12, hw: 0.78, flat: 0.95, pitch: 0.7, cy: 0.18, cz: -0.04, wr: 0.5, eye: 0.034, arm: { R: 0.47, r: 0.05, curl: 1.1, wave: 0.4, lift: 0.05 }, web: { w: 0.62, scallop: 0.4 }, fine: 1 } },
+  wamondako: { t: 'octo', s: { L: 0.38, W: 0.125, hw: 0.8, flat: 0.95, pitch: 0.65, cy: 0.19, cz: -0.04, wr: 0.4, eye: 0.035, arm: { R: 0.47, r: 0.05, curl: 1.2, wave: 0.5, lift: 0.05 }, web: { w: 0.62, scallop: 0.4 }, fine: 1 } },
+  hyoumondako: { t: 'octo', s: { L: 0.42, W: 0.15, hw: 0.8, flat: 0.95, pitch: 0.55, cy: 0.2, cz: -0.04, wr: 0, eye: 0.04, arm: { R: 0.47, r: 0.05, curl: 1.0, wave: 0.2, lift: 0.02 }, web: { w: 0.55, scallop: 0.4 }, fine: 0.75 } },
   mizudako: { t: 'octo', s: { L: 0.4, W: 0.15, hw: 0.78, flat: 0.95, pitch: 0.75, cy: 0.2, cz: -0.05, wr: 0.9, eye: 0.033, arm: { R: 0.47, r: 0.045, curl: 1.0, wave: 0.2, lift: 0.02 }, web: { w: 0.55, scallop: 0.4 }, fine: 1 } },
   // ミミックオクトパス：小さな外套膜・細くて長くうねる腕・腕の付け根の膜がやや広い
   mimicoctopus: { t: 'octo', s: { L: 0.26, W: 0.07, hw: 0.8, flat: 0.9, pitch: 0.6, cy: 0.1, cz: -0.03, wr: 0.2, eye: 0.026, arm: { R: 0.47, r: 0.022, curl: 1.3, wave: 0.5, lift: 0.04 }, web: { w: 0.62, scallop: 0.55 }, fine: 1 } },
   // ---- メンダコ型 2 種（kind `dumbo`）
-  dumbo: { t: 'octo', s: { L: 0.32, W: 0.16, hw: 0.8, flat: 0.85, pitch: 0.1, cy: 0.18, cz: -0.03, wr: 0, eye: 0.038, arm: { R: 0.47, r: 0.02, curl: 0.2, wave: 0.15, lift: 0 }, web: { w: 0.88, scallop: 0.1 }, dumbo: { dome: 0.2, ear: { x: 0.11, y: 0.2, z: -0.07, w: 0.12, h: 0.12, tilt: 0.7 } }, fine: 0.8 } },
-  koumoridako: { t: 'octo', s: { L: 0.32, W: 0.16, hw: 0.8, flat: 0.85, pitch: 0.1, cy: 0.21, cz: -0.03, wr: 0, eye: 0.045, arm: { R: 0.47, r: 0.02, curl: 0.2, wave: 0.15, lift: 0 }, web: { w: 0.95, scallop: 0.08 }, dumbo: { dome: 0.26, ear: { x: 0.11, y: 0.23, z: -0.08, w: 0.14, h: 0.14, tilt: 0.75 } }, fine: 0.8 } },
+  dumbo: { t: 'octo', s: { L: 0.32, W: 0.16, hw: 0.8, flat: 0.85, pitch: 0.1, cy: 0.27, cz: -0.03, wr: 0, eye: 0.042, arm: { R: 0.47, r: 0.02, curl: 0.2, wave: 0.15, lift: 0 }, web: { w: 0.88, scallop: 0.1 }, dumbo: { dome: 0.3, ear: { x: 0.11, y: 0.29, z: -0.07, w: 0.13, h: 0.16, tilt: 0.7 } }, fine: 0.8 } },
+  koumoridako: { t: 'octo', s: { L: 0.32, W: 0.16, hw: 0.8, flat: 0.85, pitch: 0.1, cy: 0.33, cz: -0.03, wr: 0, eye: 0.05, arm: { R: 0.47, r: 0.02, curl: 0.2, wave: 0.15, lift: 0 }, web: { w: 0.95, scallop: 0.08 }, dumbo: { dome: 0.38, ear: { x: 0.11, y: 0.36, z: -0.08, w: 0.16, h: 0.18, tilt: 0.75 } }, fine: 0.8 } },
 };
 
 // --------------------------------------------------------------------------- 部品
