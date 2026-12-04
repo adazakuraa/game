@@ -1,7 +1,8 @@
 /**
  * F4-6 (90) probe：画面の上の文言の列（TopLane）とトーストの待ち行列
  * - 上の列：表示中の要素が優先度の順に上から積まれ、矩形が互いに重ならない（390×844・844×390・360×640）
- * - 縦画面の列の始まりは左上の深さ・ミニマップ（#hud-tl）の下端＋6px、横画面は画面の上（10px）
+ * - 縦画面の列の始まりは左上の水深の箱（#hud-depth）の下端＋6px（(135) で変更。当初はミニマップを含む
+ *   #hud-tl の下端だった）、横画面は画面の上（10px）
  * - 縦画面で列が伸びたら右の撮影結果（#discover）を列の下へ下げ、収まったら定位置（200px）に戻す
  * - トースト：上書きでなく順番に出る／1 件は最低 1.2 秒出る／danger は割り込む／同じ文は 1 つにまとめる／待ち行列は最大 3（古い物から捨てる）
  * 位置の測定は transition/animation を切って最終位置で測る（アニメーションの途中経過は見ない）。
@@ -58,7 +59,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     else el('discover').classList.add('hidden');
     g.topLane.layout();
     const rect = (id) => { const r = el(id).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height, left: r.left, right: r.right }; };
-    const out = { hud: rect('hud-tl'), held: el('toast').dataset.laneHold === '1' };
+    const out = { hud: rect('hud-tl'), hudDepth: rect('hud-depth'), held: el('toast').dataset.laneHold === '1' };
     for (const id of ['mission', 'coach', 'scene-banner', 'map-found', 'talk-mini', 'toast', 'discover']) out[id] = rect(id);
     return out;
   }, opts);
@@ -74,7 +75,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   for (let i = 0; i < a1Ids.length; i++) for (let j = i + 1; j < a1Ids.length; j++) if (overlapV(a1[a1Ids[i]], a1[a1Ids[j]]) > 0.5) a1Overlap += `${a1Ids[i]}×${a1Ids[j]} `;
   check('T2 (90) 縦画面：表示中の要素どうしが重ならない', a1Overlap === '', a1Overlap);
   check('T3 (90) 縦画面：優先度の順に上から積まれる', a1Ids.every((id, i) => i === 0 || a1[id].top > a1[a1Ids[i - 1]].top), a1Ids.map((id) => `${id}:${Math.round(a1[id].top)}`).join(' '));
-  check('T4 (90) 縦画面：列の始まりは左上 HUD の下端＋6px', Math.abs(a1.mission.top - (a1.hud.bottom + 6)) <= 2.5, `mission.top=${a1.mission.top.toFixed(1)} hud.bottom=${a1.hud.bottom.toFixed(1)}`);
+  check('T4 (90)(135) 縦画面：列の始まりは水深の箱の下端＋6px（ミニマップの下端まで下げない）', Math.abs(a1.mission.top - (a1.hudDepth.bottom + 6)) <= 2.5, `mission.top=${a1.mission.top.toFixed(1)} hudDepth.bottom=${a1.hudDepth.bottom.toFixed(1)} hud.bottom=${a1.hud.bottom.toFixed(1)}`);
   check('T5 (90) 縦画面：トーストは保留にならない（列が 45% に収まる）', !a1.held && a1.toast.height > 0, `held=${a1.held}`);
   try { await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'screenshots', 'fix4-toplane-portrait.png') }); } catch { /* 撮影は補助 */ }
 

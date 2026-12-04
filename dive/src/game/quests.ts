@@ -27,9 +27,13 @@ export type Quest = {
 export const QUEST = {
   /** 【掲示板の枠】board + held together (Phase 3): taking or dropping moves a request, clearing one frees a slot and one new request is put up */
   board: 3,
-  maxHeld: 2,
+  /** 【同時に受けられる数】(145)：2 → 3 */
+  maxHeld: 3,
   /** distance (m) at which the instructions appear and a timed request begins */
   arrive: 22,
+  /** 【エントリーからの距離】(144): a request circle's centre is at least this far (m) from every dive
+   * entry point — the (103) rule for photo spots, so a request never begins the moment a dive starts */
+  fromEntry: 40,
   reward: { urchin: 1500, trash: 1200, lost: 2500, treasure: 4500, tag: 3000, survey: 2200, photo: 0 } as Record<QuestKind, number>,
   photoMult: 4,
   surveyNeed: 3,
@@ -68,18 +72,44 @@ export function questThanksLine(q: Quest): string {
 
 const pointOf = (zone: ZoneId) => DIVE_POINTS.find((d) => d.id === (zone === 'offshore' ? 'dropoff' : zone));
 
-/** A place inside a zone, near its dive point, at a diveable depth. */
-function placeIn(zone: ZoneId, rnd: () => number, minD = zone === 'estuary' ? -8 : zone === 'river' ? -6 : -26, maxD = zone === 'estuary' ? -1.5 : zone === 'river' ? -1.2 : -3): { x: number; z: number } | null {
+/** (144)：円の中心が、どのエントリーポイントからも QUEST.fromEntry (m) 以上離れているか */
+export function questFarFromEntries(x: number, z: number): boolean {
+  return DIVE_POINTS.every((d) => Math.hypot(x - d.x, z - d.z) >= QUEST.fromEntry);
+}
+
+function placeOk(zone: ZoneId, x: number, z: number, minD: number, maxD: number): boolean {
+  const z0 = zoneAt(x, z);
+  if (z0 !== zone && !(zone === 'dropoff' && z0 === 'offshore')) return false;
+  const h = heightAt(x, z);
+  return h > minD && h < maxD && questFarFromEntries(x, z);
+}
+
+/**
+ * A place inside a zone, at a diveable depth, and (144) at least QUEST.fromEntry m from every dive
+ * entry point. The old version fell back to the dive point itself when nothing matched, which put
+ * the circle on the entry point (the request began the moment the dive started); now the search
+ * widens (random, then a deterministic scan, then a deeper depth window) and returns null instead.
+ */
+export function placeQuestIn(zone: ZoneId, rnd: () => number): { x: number; z: number } | null {
   const dp = pointOf(zone);
   if (!dp) return null;
-  for (let k = 0; k < 60; k++) {
-    const a = rnd() * Math.PI * 2, d = 25 + rnd() * 70;
+  const minD = zone === 'estuary' ? -8 : zone === 'river' ? -6 : -26;
+  const maxD = zone === 'estuary' ? -1.5 : zone === 'river' ? -1.2 : -3;
+  for (let k = 0; k < 240; k++) {
+    const a = rnd() * Math.PI * 2, d = QUEST.fromEntry + 2 + rnd() * 78;
     const x = dp.x + Math.cos(a) * d, z = dp.z + Math.sin(a) * d;
-    const z0 = zoneAt(x, z);
-    const h = heightAt(x, z);
-    if ((z0 === zone || (zone === 'dropoff' && z0 === 'offshore')) && h > minD && h < maxD) return { x, z };
+    if (placeOk(zone, x, z, minD, maxD)) return { x, z };
   }
-  return { x: dp.x, z: dp.z };
+  for (const relax of [0, 10]) {
+    for (let r = QUEST.fromEntry + 5; r <= 200; r += 10) {
+      for (let s = 0; s < 24; s++) {
+        const a = (s / 24) * Math.PI * 2 + r * 0.37;
+        const x = dp.x + Math.cos(a) * r, z = dp.z + Math.sin(a) * r;
+        if (placeOk(zone, x, z, minD - relax, maxD)) return { x, z };
+      }
+    }
+  }
+  return null;
 }
 
 export function makeQuest(known: Set<string>, rnd: () => number = Math.random, taken: QuestKind[] = []): Quest | null {
@@ -94,27 +124,45 @@ export function makeQuest(known: Set<string>, rnd: () => number = Math.random, t
   const id = `q${Date.now().toString(36)}${Math.floor(rnd() * 1e6).toString(36)}`;
   const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
   const zones = (list: ZoneId[]) => list.filter((z) => has(z === 'offshore' ? 'dropoff' : z));
-  const base = (zone: ZoneId) => ({ id, kind, zone, ...(placeIn(zone, rnd) ?? { x: 0, z: 0 }) });
+  const base = (zone: ZoneId) => {
+    const p = placeQuestIn(zone, rnd);
+    return p ? { id, kind, zone, ...p } : null;
+  };
+  /** (144)：候補のゾーンを混ぜた順に試し、円の置き場所（エントリーから 40m 以上）が取れたゾーンを使う。どこも無理なら null */
+  const placed = (list: ZoneId[]) => {
+    const zs = zones(list);
+    for (let i = zs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [zs[i], zs[j]] = [zs[j], zs[i]]; }
+    for (const zone of zs) { const b = base(zone); if (b) return b; }
+    return null;
+  };
   switch (kind) {
     case 'urchin': {
-      const zone = pick(zones(['rocky', 'kelp', 'cold']));
-      return { ...base(zone), giver: '漁協', title: 'ウニ漁', desc: '増えすぎたウニを獲ってほしい。漁協のヤスを貸すので、食べられるウニだけを突いてはがしてくる（夜に潜ると報酬 ×1.5）', reward: QUEST.reward.urchin * (zone === 'cold' ? 1.5 : 1) };
+      const b = placed(['rocky', 'kelp', 'cold']);
+      if (!b) return null;
+      return { ...b, giver: '漁協', title: 'ウニ漁', desc: '増えすぎたウニを獲ってほしい。漁協のヤスを貸す（夜に潜ると報酬 ×1.5）', reward: QUEST.reward.urchin * (b.zone === 'cold' ? 1.5 : 1) };
     }
     case 'trash': {
-      const zone = pick(zones(['lagoon', 'reef', 'estuary', 'river']));
-      return { ...base(zone), giver: '町内会', title: '海のごみ拾い', desc: '流れ着いたごみが海底にたまっている場所がある。拾い集めてきてほしい', reward: QUEST.reward.trash };
+      const b = placed(['lagoon', 'reef', 'estuary', 'river']);
+      if (!b) return null;
+      return { ...b, giver: '町内会', title: '海のごみ拾い', desc: '流れ着いたごみが海底にたまっている場所がある。拾い集めてきてほしい', reward: QUEST.reward.trash };
     }
     case 'lost': {
-      const zone = pick(zones(['reef', 'dropoff']));
-      return { ...base(zone), giver: '観光客のダイバー', title: '落とし物の水中カメラ', desc: '潜っているときにカメラを落としてしまった。だいたいこのあたりのはず', reward: QUEST.reward.lost };
+      const b = placed(['reef', 'dropoff']);
+      if (!b) return null;
+      return { ...b, giver: '観光客のダイバー', title: '落とし物の水中カメラ', desc: '潜っているときにカメラを落としてしまった。だいたいこのあたりのはず', reward: QUEST.reward.lost };
     }
-    case 'treasure':
-      return { ...base('ruins'), giver: '骨董屋', title: '遺跡の宝探し', desc: '古い地図によると、遺跡のこのあたりに箱が沈んでいるらしい', reward: QUEST.reward.treasure };
+    case 'treasure': {
+      const b = base('ruins');
+      if (!b) return null;
+      return { ...b, giver: '骨董屋', title: '遺跡の宝探し', desc: '古い地図によると、遺跡のこのあたりに箱が沈んでいるらしい', reward: QUEST.reward.treasure };
+    }
     case 'tag': {
-      const zone = pick(zones(['reef', 'dropoff']));
+      const b = placed(['reef', 'dropoff']);
+      if (!b) return null;
+      const zone = b.zone;
       const big = SPECIES.filter((s) => (s.zone === zone || (zone === 'dropoff' && s.zone === 'offshore')) && s.size >= 0.8 && s.size < 8 && s.rarity <= 2 && s.kind !== 'none' && !s.weather);
       const sp = pick(big.length ? big : SPECIES.filter((s) => s.id === 'turtle'));
-      return { ...base(zone), giver: '海洋研究所', title: `${sp.name}の標識読み取り`, desc: `このあたりにいる${sp.name}に研究用の標識をつけてある。近づいて番号を読み取ってきてほしい`, reward: QUEST.reward.tag, species: sp.id };
+      return { ...b, giver: '海洋研究所', title: `${sp.name}の標識読み取り`, desc: `このあたりにいる${sp.name}に研究用の標識をつけてある。近づいて番号を読み取ってきてほしい`, reward: QUEST.reward.tag, species: sp.id };
     }
     case 'survey': {
       const zone = pick(zones(['lagoon', 'reef', 'rocky', 'dropoff', 'kelp', 'cold', 'ruins', 'estuary', 'river']).concat('lagoon'));

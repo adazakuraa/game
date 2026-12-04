@@ -407,7 +407,8 @@ export type MammalLook = {
   eyePatch?: string;
   saddle?: string;
   /** 小さな点・傷・しわ：n, 半径（画像の幅比）、色 */
-  spots?: [number, number, string][];
+  /** n, r（W の割合）, 色, 任意：模様を置く範囲の下限 k（既定 −0.95＝全周。0 なら背側だけ） */
+  spots?: [number, number, string, number?][];
   scars?: [number, string];
   wrinkles?: string;
   /** ヒゲクジラの腹の畝（色） */
@@ -462,11 +463,12 @@ export function paintMammal(p: Paint, L: MammalLook): void {
       g.quadraticCurveTo(zOf(m.eye.t - 0.12), p.V(m.eye.y - 0.025), zOf(0.72), p.V(yAt(0.72, -0.3)));
       g.stroke();
     }
-    for (const [n, r, col] of L.spots ?? []) {
+    for (const [n, r, col, kLo] of L.spots ?? []) {
       g.fillStyle = col;
+      const k0 = kLo ?? -0.95;
       for (let i = 0; i < n; i++) {
         const t = B.t0 + p.rnd() * (1 - B.t0);
-        const y = yAt(t, (p.rnd() * 2 - 1) * 0.95);
+        const y = yAt(t, k0 + p.rnd() * (0.95 - k0));
         g.beginPath(); g.ellipse(zOf(t), p.V(y), r * p.W * (0.6 + p.rnd() * 0.8), r * p.W * (0.5 + p.rnd() * 0.7), p.rnd() * 3, 0, Math.PI * 2); g.fill();
       }
     }
@@ -548,8 +550,8 @@ export const MAM_LOOK: Record<string, MammalLook> = {
   minke: { back: '#2a2e34', flank: '#3a3e44', belly: '#e0e2e4', mid: 0.62, limb: '#4a4e54', fluke: '#2a2e34', pleats: 'rgba(120,124,130,0.6)', noise: 0.06 },
   blue: { back: '#5e6e7c', flank: '#7a8a98', belly: '#a8b4c0', mid: 0.55, limb: '#7a8a98', fluke: '#5e6e7c', spots: [[160, 0.006, 'rgba(180,196,208,0.4)'], [90, 0.005, 'rgba(60,76,90,0.35)']], pleats: 'rgba(100,112,124,0.6)', noise: 0.06 },
   sperm: { back: '#4a4a50', flank: '#5c5a5a', belly: '#85817c', mid: 0.6, limb: '#4a4a50', fluke: '#4a4a50', wrinkles: 'rgba(24,24,28,0.5)', mouthColor: 'rgba(210,204,196,0.8)', noise: 0.12 },
-  dugong: { back: '#7a7468', flank: '#948e82', belly: '#b0aaa0', mid: 0.5, limb: '#7a7468', fluke: '#6e685c', spots: [[24, 0.003, 'rgba(60,54,46,0.4)']], noise: 0.1 },
-  seal: { back: '#8a8c86', flank: '#a8aaa4', belly: '#c8c8c0', mid: 0.55, limb: '#6a6c66', fluke: '#8a8c86', spots: [[150, 0.006, 'rgba(40,42,40,0.7)']], noise: 0.06 },
+  dugong: { back: '#807a6c', flank: '#9a9384', belly: '#b6b0a2', mid: 0.5, limb: '#7e786a', fluke: '#6e685c', spots: [[24, 0.003, 'rgba(60,54,46,0.4)']], noise: 0.1 },
+  seal: { back: '#767a80', flank: '#a6a8a8', belly: '#e4e2dc', mid: 0.5, limb: '#6a6c66', fluke: '#767a80', spots: [[190, 0.0055, 'rgba(30,28,26,0.8)', -0.25]], bellySpots: [45, 0.0045, 'rgba(36,32,30,0.65)', 0.2, 0.9], noise: 0.06 },
   sealion: { back: '#4a3624', flank: '#5a4430', belly: '#7a6448', mid: 0.55, limb: '#3a2a1c', fluke: '#4a3624', noise: 0.07 },
   furseal: { back: '#3a2e24', flank: '#4a3c2e', belly: '#6a5a46', mid: 0.55, limb: '#2a2018', fluke: '#3a2e24', noise: 0.07 },
   steller: { back: '#7a5a34', flank: '#8e6a40', belly: '#a88458', mid: 0.55, limb: '#5a4024', fluke: '#7a5a34', noise: 0.07 },

@@ -8,7 +8,7 @@ import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDe
 import { RENDER } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
-import { makeQuest, QUEST, questArriveLine, questThanksLine, type Quest } from './quests';
+import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, questThanksLine, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
@@ -47,6 +47,8 @@ export type Save = LandSave & {
   /** special sights photographed */
   scenes?: Partial<Record<SceneId, { photo: string; t: number }>>;
   tutorial?: boolean;
+  /** (136)：ウニ漁の初回チュートリアルを実施済みか（未実施のセーブは次にウニ漁へ潜ったときに実施。過去にウニ漁を遊んだ記録からは推定しない＝移行で勝手に実施済みにしない） */
+  urchinTut?: boolean;
   /** 修正バッチ2 F4：見た吹き出しの台本 ID（一度きり） */
   talked?: string[];
   /** 修正バッチ2 F5：機能解放・新アイテムの台本の既読移行（1 で移行済み） */
@@ -77,6 +79,15 @@ export type Save = LandSave & {
 type Shot = { photo: string; depth: number; score: number; grade: string; value: number; isNew: boolean };
 /** F8 (20)：光景に出会えたときの表示。主役が画面内・dist m 以内に入った瞬間に帯を bannerSec 秒。編集長のひとこと（初回の光景だけ別の文） */
 const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着いて、フレームに収めよう。', 'めったに見られない光景だよ。逃さずに撮ろう。', 'これは撮っておきたい。いい構図を探して。'] };
+
+/** (136)：ウニ漁の初回チュートリアルのステップ（冒頭チュートリアルと同じ #coach の形）。完了条件は updateUrchinTutorial がステップ番号で見る */
+const URCHIN_TUT: { text: string; praise: string }[] = [
+  { text: '目の前にウニがいる。持ち替えボタンで銛に持ち替えて、ウニに近づいて狙ってみよう', praise: 'いいね！' },
+  { text: '銛のボタンで3回突くと、ウニが岩からはがれる。はがしてみよう', praise: 'とれた！' },
+  { text: 'ウニには種類がある。黒紫のムラサキウニと赤茶のアカウニは食べられる。でも、トゲの長いガンガゼと桃色のラッパウニは食べられないし、触ると刺さって痛い。気をつけて', praise: 'よし、ウニ漁をはじめよう！' },
+];
+/** (136)：最後の注意の文を読む時間（秒） */
+const URCHIN_TUT_READ_SEC = 6;
 
 /** (115)(116改)：写真スポット・光景に近づいたときのズームイン。発動距離 m（焦点・主役までの 3D 距離）・寄る／保つ／戻る秒・寄ったときの視野（元の fov × fovRatio） */
 const SPOTZOOM = { dist: 35, inSec: 0.45, holdSec: 0.9, outSec: 0.45, fovRatio: 0.45 };
@@ -252,6 +263,8 @@ export class Game {
   private barJab = 0;
   /** first-dive tutorial: current step (-1 = off) */
   private tut = { step: -1, t: 0, moved: 0, looked: 0, praise: 0, down: 0, depth0: 0, repeat: 0, from: new THREE.Vector3() };
+  /** (136)：ウニ漁の初回チュートリアルの状態（step -1＝実施していない／していない潜水）。冒頭チュートリアルとは別に持ち、表示は同じ #coach を使う */
+  private uTut = { step: -1, t: 0, praise: 0 };
   private nightAnnounced = 0;
   private lastDt = 0;
   private questT = 0;
@@ -357,7 +370,7 @@ export class Game {
       m.traverse((o) => { o.frustumCulled = false; });
       this.camera.add(m);
     }
-    $('coach-skip').addEventListener('click', () => this.endTutorial());
+    $('coach-skip').addEventListener('click', () => { if (this.uTut.step >= 0) this.endUrchinTutorial(true); else this.endTutorial(); });
     const prologueEnd = () => {
       this.audio.unlock();
       $('prologue').classList.add('hidden');
@@ -408,8 +421,6 @@ export class Game {
     this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
-    // しおさい亭で料理してから閉じたとき、夜に潜った後なら朝にする
-    $('k-close').addEventListener('click', () => { if (this.morningDue && !this.dawning) this.playDawn(this.kitchen.nextMorning()); });
     $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } this.kitchen.open(); });
     // DEBUG-PANEL:BEGIN（テスト用。完成版で削除。リセット・最大・各種デバッグ操作は game/debug.ts）
     installDebugPanel({ save: this.save, write: () => this.writeSave() });
@@ -421,7 +432,6 @@ export class Game {
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
     $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) { this.toast('ダイブショップは、図鑑を埋めると開く', '', 2.6); return; } $('shop').classList.remove('hidden'); this.renderShop(); });
     $('shop-close').addEventListener('click', () => { $('shop').classList.add('hidden'); this.renderTitle(); });
-    $('res-kitchen').addEventListener('click', () => { this.toTitle(); this.kitchen.open(); this.flushJournals(); });
     $('jr-ok').addEventListener('click', () => this.closeJournal());
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -483,6 +493,14 @@ export class Game {
         if (!sv.talked) sv.talked = sv.dives > 0 && sv.tutorial ? ['nightRest'] : [];
         // (117)：廃止した写真スポット（サンゴの根 'reef'）など、今は存在しないスポットの記録は読み込み時に取り除く
         if (sv.spots) sv.spots = sv.spots.filter((id) => SPOTS.some((s) => s.id === id));
+        // (144)：依頼の円もエントリーポイントから離す。旧セーブで円の中心が近い依頼（掲示板・受注中の両方）は、
+        // そのゾーンの中でエントリーから 40m 以上離れた場所に置き直す（photo／survey は円を持たないので対象外）。
+        // 置き直せなかったものは元の場所のまま残す（セーブは壊さない）
+        for (const q of [...(sv.board ?? []), ...(sv.quests ?? [])]) {
+          if (q.kind === 'photo' || q.kind === 'survey' || questFarFromEntries(q.x, q.z)) continue;
+          const np = placeQuestIn(q.zone, Math.random);
+          if (np) { q.x = np.x; q.z = np.z; }
+        }
         // 修正バッチ3 F3-3 (63)：ショップはロングフィン入荷まで鍵つき。もうショップを使っている旧セーブは最初から開いていて、解放の吹き出しは出さない
         if (sv.shopOn === undefined) {
           const used = (sv.owned ?? []).some((id) => SHOP.some((g) => g.id === id)) || (sv.airLv ?? 0) > 0 || !!sv.announced?.length || !!sv.stocked?.length;
@@ -699,9 +717,14 @@ export class Game {
       if (Math.hypot(p.x - q.x, p.z - q.z) > QUEST.arrive) continue;
       const at = new THREE.Vector3(q.x, heightAt(q.x, q.z), q.z);
       const sp = q.species ? SPECIES_BY_ID.get(q.species) : undefined;
+      // (143)：標識の対象が引けない依頼（旧セーブで種が消えている等）は始めない。別の種で代用すると、頼まれた対象と違うまま達成になってしまう
+      if (q.kind === 'tag' && !sp) continue;
       if (q.kind === 'tag' && sp) this.creatures.placeNear(sp.id, new THREE.Vector3(q.x + 4, Math.max(at.y + 2, -12), q.z + 4));
+      // (143)：開始できなかった依頼を「実行中」扱いにしない。以前は begin の成否を見ずに activeQuest を立てていたため、
+      // 開始に失敗すると円が消え（blips の除外条件）、その潜水の間は入り直しても二度と始まらなかった。
+      // 失敗したら円を残し、次に近づいたときに試し直す（この確認は 0.5 秒ごとに呼ばれる）
+      if (!this.missions.begin(q.kind, this.missionCtx(), at, sp, q.reward)) continue;
       this.activeQuest = q.id;
-      this.missions.begin(q.kind, this.missionCtx(), at, sp, q.reward);
       this.audio.chime(false);
       return;
     }
@@ -1019,32 +1042,32 @@ export class Game {
     this.creatures.lodFocal = (h * this.dprRange().max) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
   }
 
-  /** F3-4 (74)：全画面の切り替え。使えない環境（fullscreenEnabled が false の iPhone Safari・allow なしの iframe）では出さない */
+  /** F3-4 (74)：全画面の切り替え。使えない環境（fullscreenEnabled が false の iPhone Safari・allow なしの iframe）では出さない
+   * 修正バッチ8 (137)(138)：切り替えの置き場所は設定画面の中（旧：一時停止メニューとボート画面のアイコン）。切り替えの動作そのものは変えていない */
   private bindFullscreen(): void {
     const d = document as Document & { webkitFullscreenEnabled?: boolean; webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
     const root = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
     const ok = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled) && !!(root.requestFullscreen || root.webkitRequestFullscreen);
-    if (!ok) return; // ボタンは hidden のまま
+    if (!ok) return; // 設定の全画面の行は hidden のまま
     const isOn = (): boolean => !!(d.fullscreenElement || d.webkitFullscreenElement);
     const sync = (): void => {
       const on = isOn();
       document.body.classList.toggle('fs-on', on);
-      $('fs-home').setAttribute('aria-label', on ? '全画面をやめる' : '全画面にする');
-      $('pause-fs').textContent = on ? '全画面をやめる' : '全画面にする';
+      $('set-fs').textContent = on ? '全画面をやめる' : '全画面にする';
+      $('set-fs-val').textContent = on ? 'オン' : 'オフ';
     };
     const toggle = (): void => {
       try {
+        // fullscreenchange が届かない環境でも表示がずれないよう、切り替えの約束が解決したときにも sync する（切り替えの動作そのものは従来どおり）
         if (isOn()) {
-          if (d.exitFullscreen) void d.exitFullscreen().catch(() => {});
+          if (d.exitFullscreen) void d.exitFullscreen().then(sync, () => {});
           else d.webkitExitFullscreen?.();
-        } else if (root.requestFullscreen) void root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+        } else if (root.requestFullscreen) void root.requestFullscreen({ navigationUI: 'hide' }).then(sync, () => {});
         else root.webkitRequestFullscreen?.();
       } catch { /* ブラウザが拒んだら何もしない */ }
     };
-    $('fs-home').classList.remove('hidden');
-    $('pause-fs').classList.remove('hidden');
-    $('fs-home').addEventListener('click', toggle);
-    $('pause-fs').addEventListener('click', toggle);
+    $('set-fs-row').classList.remove('hidden');
+    $('set-fs').addEventListener('click', toggle);
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
     sync();
@@ -1065,6 +1088,8 @@ export class Game {
     this.input.bindButton($('btn-bait-kind'), 'baitKind');
     $('btn-pause').addEventListener('click', () => this.setPaused(true));
     $('resume').addEventListener('click', () => this.setPaused(false));
+    $('pause-release').addEventListener('click', () => this.openRelease());
+    $('release-close').addEventListener('click', () => this.closeRelease());
     $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
     $('open-dex').addEventListener('click', () => this.openDex());
@@ -1092,13 +1117,6 @@ export class Game {
     $('res-ok').addEventListener('click', () => this.closeResult());
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
-    $('toggle-sound').addEventListener('click', () => {
-      this.save.muted = !this.save.muted;
-      this.audio.setMuted(!!this.save.muted);
-      $('snd-wave').style.opacity = this.save.muted ? '0.15' : '1';
-      this.writeSave();
-    });
-    $('snd-wave').style.opacity = this.save.muted ? '0.15' : '1';
     this.bindSettings();
   }
 
@@ -1127,6 +1145,19 @@ export class Game {
     $('set-ctl').addEventListener('input', (e) => set('ctl', Number((e.target as HTMLInputElement).value)));
     $('set-shutter').addEventListener('change', () => this.writeSave());
     $('set-ctl').addEventListener('change', () => this.writeSave());
+    // 修正バッチ8 (138)：サウンドのオン・オフは設定画面に集約（旧：ボート画面のアイコン）。保存先（save.muted）と挙動は変えていない
+    const syncSound = () => {
+      const muted = !!this.save.muted;
+      $('set-sound-val').textContent = muted ? 'オフ' : 'オン';
+      $('set-sound').textContent = muted ? 'サウンドをオンにする' : 'サウンドをオフにする';
+    };
+    $('set-sound').addEventListener('click', () => {
+      this.save.muted = !this.save.muted;
+      this.audio.setMuted(!!this.save.muted);
+      syncSound();
+      this.writeSave();
+    });
+    syncSound();
     $('set-reset').addEventListener('click', () => { this.save.ui = { shutter: UI_SCALE.def, ctl: UI_SCALE.def, base: UI_REBASE.ver }; this.applyUi(); this.writeSave(); });
     const open = (fromPause: boolean) => {
       this.settingsFromPause = fromPause;
@@ -1216,7 +1247,7 @@ export class Game {
     $('open-album').title = `特別な光景 ${scenes} / ${Object.keys(SCENES).length}`;
     this.setBadge('dex-badge', '', 'new');
     $('t-goal').innerHTML = `<b>${yen(money)}</b>`;
-    $('hb-dex').innerHTML = `図鑑 <b>${this.foundCount}</b>種`;
+    // 修正バッチ8 (139)：ボート画面の状態の帯に出していた「図鑑 ○種」は廃止（図鑑そのもの・図鑑画面はそのまま）
     // ロゴとキャッチコピーは、最初のダイブの前だけ大きく出す
     $('home-brand').classList.toggle('hidden', !!this.save.tutorial);
     if (!$('shop').classList.contains('hidden')) this.renderShop();
@@ -1459,11 +1490,52 @@ export class Game {
     }
   }
 
+  /** 修正バッチ8 (151)：一時停止メニューの「持っている魚を放す」から小画面を開き、放す魚を1匹ずつ選ぶ。
+   * 放した魚はその場で泳ぎ去る扱い（世界には戻さない。気絶で獲物を失うときと同じ）。
+   * diveCatch は浮上するまでセーブに書かれないので、記録（図鑑・所持金）への影響はない。
+   * 全部放すと運搬中ではなくなり、(106) の運搬中の誘引も外れる。 */
+  private openRelease(): void {
+    if (!this.diveCatch.length) return;
+    const list = $('release-list');
+    list.innerHTML = '';
+    this.diveCatch.forEach((c, i) => {
+      const def = SPECIES_BY_ID.get(c.id);
+      const known = !!this.save.found[c.id] || this.pending.has(c.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn sec';
+      b.textContent = `${known && def ? def.name : '見たことのない魚'}（${fmtKg(c.kg)}）を放す`;
+      b.addEventListener('click', () => this.releaseOne(i));
+      list.appendChild(b);
+    });
+    $('pause').classList.add('hidden');
+    $('release').classList.remove('hidden');
+  }
+
+  /** 選んだ1匹を放して、一時停止メニューに戻る（続けて別の魚も放せる） */
+  private releaseOne(i: number): void {
+    if (i < 0 || i >= this.diveCatch.length) return;
+    this.diveCatch.splice(i, 1);
+    // 一時停止中は carryAggroOn() の state 条件が満たせないので、残りの条件だけで運搬中を入れ直す（再開後の毎フレーム更新でも同じ値になる）
+    this.creatures.setCarrying(this.diveCatch.length > 0 && !this.tutDive && !this.ads && !this.ascent && this.missions.active?.kind !== 'urchin');
+    $('release').classList.add('hidden');
+    this.setPaused(true);
+  }
+
+  /** 放さずに一時停止メニューに戻る */
+  private closeRelease(): void {
+    $('release').classList.add('hidden');
+    this.setPaused(true);
+  }
+
   private setPaused(p: boolean): void {
     if (this.state !== 'diving' && this.state !== 'paused') return;
     this.state = p ? 'paused' : 'diving';
     this.paused = p;
     $('pause').classList.toggle('hidden', !p);
+    // 修正バッチ8 (151)：魚を持っているときだけ「持っている魚を放す」を出す
+    $('pause-release').classList.toggle('hidden', !this.diveCatch.length);
+    if (this.diveCatch.length) $('pause-release').textContent = `持っている魚を放す（${this.diveCatch.length}匹）`;
     // Phase 2: surfacing from the pause menu only with the signal float (or the ADS: F9 (30))
     const anywhere = this.surfaceAnywhere();
     $('abort').classList.toggle('hidden', !anywhere);
@@ -1568,7 +1640,6 @@ export class Game {
   }
 
   private beginDive(dp: DivePoint, quick: boolean, prologue: boolean, fade: HTMLElement, hold: Promise<void>): void {
-    this.approachToldOnDive = false;
     {
       this.point = dp;
       this.boatAt = quick ? this.boatAt : { x: dp.x, z: dp.z };
@@ -1688,6 +1759,7 @@ export class Game {
       else this.finds.spawn(new THREE.Vector3(dp.x, 0, dp.z), (x, z) => !(zoneAt(x, z) === 'cave') && caveRoofAt(x, z) === null);
       // the first dive is the tutorial
       this.tut.step = this.save.tutorial || this.ads ? -1 : 0;
+      this.uTut.step = -1; this.uTut.t = 0; this.uTut.praise = 0; // (136)：ウニ漁チュートリアルは潜水ごとに仕切り直し（開始はウニ漁が始まった時点）
       this.tut.t = 0; this.tut.moved = 0; this.tut.looked = 0; this.tut.praise = 0; this.tut.down = 0; this.tut.repeat = 0; this.tut.depth0 = -this.camera.position.y;
       this.tut.from.copy(this.camera.position);
       $('coach').classList.toggle('hidden', this.tut.step < 0);
@@ -1898,8 +1970,6 @@ export class Game {
   }
 
   /** Warnings, charges and bites from territorial triggerfish / curious sharks. */
-  /** (107) 近寄ってくる種の一言をこのダイブで出したか（ダイブの始めに戻す） */
-  private approachToldOnDive = false;
   private handleEncounters(): void {
     const ev = this.creatures.events;
     while (ev.length) {
@@ -1925,8 +1995,9 @@ export class Game {
         this.audio.warn();
         this.toast(light ? `${name}がライトめがけて突っ込んでくる！ ライトを消して！` : shark ? `${name}が突っ込んでくる！` : `${name}が突進してくる！ 離れて！`, 'danger', 2.5);
       } else if (e.type === 'approach') {
-        // (107) そのダイブで初めて寄ってきたときだけ一言（セーブには残さない）
-        if (!this.approachToldOnDive) { this.approachToldOnDive = true; this.toast(`${name}が近寄ってきた。おとなしいヘビだ（触らなければ大丈夫）`, '', 2.5); }
+        // (141)：近寄ってきたときの説明（旧 (107) のトースト「おとなしいヘビだ…」）は出さない。
+        // 挙動（近寄る・少し付いてくる・害なし）は creatures 側で従来どおり。ここは無害な接近を
+        // 後段の噛みつき処理へ落とさないための受け口としてだけ残す
         continue;
       } else if (e.type === 'octoWarn') {
         this.toast(`${name}の腕がこちらに伸びてきた… 近づきすぎ注意（ゆっくり離れよう）`, 'warn', 3);
@@ -2086,6 +2157,8 @@ export class Game {
     // photo spots pay only the first time: kept even after a blackout, like the sights
     if (this.pendingSpots.size) this.save.spots = [...new Set([...(this.save.spots ?? []), ...this.pendingSpots])];
     if (this.tut.step >= 0) this.endTutorial();
+    // (136)：ウニ漁チュートリアルの途中で潜水が終わったら、実施済みにはせずに閉じるだけ（次のウニ漁でやり直す）
+    if (this.uTut.step >= 0) this.endUrchinTutorial(false);
     this.save.tutorial = true;
     this.scenes.stop();
     this.finds.clear();
@@ -2138,9 +2211,6 @@ export class Game {
     if (reason !== 'surface' && this.diveFinds.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">拾った物は気絶したときに落としてしまった。</div>`);
     this.diveCatch = [];
     this.diveFinds = [];
-    const ready = this.kitchen.readyCount();
-    $('res-kitchen').classList.toggle('hidden', !caught.length);
-    $('res-kitchen').textContent = ready ? `しおさい亭で料理する（${ready}件の注文が作れる！）` : 'しおさい亭で料理する';
     if (!shots.length && !this.bonuses.length && caught.length) list.querySelector('.res-empty')?.remove();
     list.querySelectorAll<HTMLElement>('.res-card').forEach((c) => c.addEventListener('click', () => this.openDex(c.dataset.dex)));
     this.missions.reset();
@@ -2494,6 +2564,7 @@ export class Game {
     if (sensed && (!SCENES[sensed].night || this.env.night >= 0.5)) { this.audio.chime(false); this.toast(SCENES[sensed].sense, 'warn', 4); }
     if (this.tut.step < 0 && this.eventsAllowed()) this.updateEvents(dt, p);
     if (this.tut.step >= 0) this.updateTutorial(dt);
+    if (this.uTut.step >= 0) this.updateUrchinTutorial(dt);
     if (this.frame % 6 === 0) this.checkSpotZoom();
     // the day goes on while diving: dusk, then night
     if (!this.ads) {
@@ -2542,6 +2613,12 @@ export class Game {
       const at = p.clone().addScaledVector(new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)), 6);
       at.y = heightAt(at.x, at.z);
       this.missions.begin('urchin', this.missionCtx(), at);
+    }
+    // (136)：ウニ漁の初回だけ、ウニ漁が始まったらチュートリアルを挟む（しおさい亭の仕込み・掲示板の依頼のどちらでも）。
+    // チュートリアル中は制限時間が減らない（missionCtx の freezeTime）。終われば同じ潜水のまま通常のウニ漁が続く
+    if (this.uTut.step < 0 && !this.save.urchinTut && this.tut.step < 0 && this.missions.active?.kind === 'urchin') {
+      this.uTut.step = 0; this.uTut.t = 0; this.uTut.praise = 0;
+      this.showUrchinCoach();
     }
 
     // photo target & shutter
@@ -2661,6 +2738,9 @@ export class Game {
       dt: this.lastDt, time: this.time, diveTime: this.diveTime, player: p, forward: this.tmpDir.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).clone(),
       zone: zoneAt(p.x, p.z),
       night: this.env.night >= 0.5,
+      // (136)：ウニ漁の初回チュートリアル（未実施の間だけ目の前にウニを移す）と、その間の制限時間の停止
+      urchinTutorial: !this.save.urchinTut,
+      freezeTime: this.uTut.step >= 0,
       blocked: (x, z) => this.gateBlocked(x, z),
       nearbySpecies: () => this.creatures.randomNear(p, 25),
       toast: (t, k, d) => this.toast(t, k ?? '', d),
@@ -2822,6 +2902,57 @@ export class Game {
     $('hud').classList.remove('hl-air', 'hl-surface');
   }
 
+  // ------------------------------------------------------------------ (136) urchin tutorial
+  /**
+   * ウニ漁の初回チュートリアル（冒頭チュートリアルと同じ #coach の誘導ステップ）。
+   * 目の前のウニを銛ではがすまでを実際にやらせて、最後に種類の注意を読む。
+   * 実施中は制限時間が減らない（missionCtx.freezeTime）。終われば同じ潜水のままウニ漁が続く。
+   */
+  private updateUrchinTutorial(dt: number): void {
+    const T = this.uTut;
+    const step = URCHIN_TUT[T.step];
+    if (!step) { this.endUrchinTutorial(true); return; }
+    if (T.praise > 0) {
+      T.praise -= dt;
+      if (T.praise <= 0) {
+        T.step++;
+        T.t = 0;
+        if (T.step >= URCHIN_TUT.length) { this.endUrchinTutorial(true); return; }
+        this.showUrchinCoach();
+      }
+      return;
+    }
+    T.t += dt;
+    const done = T.step === 0 ? this.tool === 'spear' && this.pryIdx !== null && this.pryIdx === this.missions.tutIdx
+      : T.step === 1 ? this.missions.tutTaken()
+      : T.t >= URCHIN_TUT_READ_SEC;
+    this.showUrchinCoach();
+    if (done) {
+      T.praise = 1.4;
+      $('coach').classList.add('praise');
+      $('coach-text').textContent = step.praise;
+      this.audio.chime(false);
+    }
+  }
+
+  private showUrchinCoach(): void {
+    const T = this.uTut;
+    const step = URCHIN_TUT[T.step];
+    if (!step || T.praise > 0) return;
+    $('coach').classList.remove('praise', 'hidden');
+    $('coach-step').textContent = `ウニ漁チュートリアル ${T.step + 1}/${URCHIN_TUT.length}`;
+    if ($('coach-text').textContent !== step.text) $('coach-text').textContent = step.text;
+  }
+
+  /** done=true：最後まで終えた（またはスキップした）ので実施済みをセーブに残す。false：潜水が途中で終わっただけなので残さない */
+  private endUrchinTutorial(done: boolean): void {
+    this.uTut.step = -1;
+    this.uTut.praise = 0;
+    this.uTut.t = 0;
+    if (done && !this.save.urchinTut) { this.save.urchinTut = true; this.writeSave(); }
+    if (this.tut.step < 0) $('coach').classList.add('hidden');
+  }
+
   // ------------------------------------------------------------------ spearfishing
   /** F7 (36)：手銛を持っていない人は、ウニ漁の間だけ漁協から借りたウニ用の銛（ヤス）を持つ。魚は獲れない */
   private get urchinLoan(): boolean {
@@ -2843,7 +2974,7 @@ export class Game {
     $('hud').classList.toggle('spear', t === 'spear');
     $('tool-label').textContent = t === 'spear' ? 'カメラ' : '銛';
     $('btn-shutter').setAttribute('aria-label', t === 'spear' ? '銛を突く' : 'シャッター');
-    if (t === 'spear' && this.urchinLoan) this.toast('漁協のヤスに持ち替えた。ウニに近づいて3回突いてはがそう（魚は獲れない）', '', 3);
+    if (t === 'spear' && this.urchinLoan) this.toast('漁協のヤスに持ち替えた（ウニ専用。魚は獲れない）', '', 3);
     else if (t === 'spear' && !this.diveCatch.length && !this.save.cooler?.length) this.toast(`${this.spearTool.name}に持ち替えた。魚に${this.spearTool.range}mまで近づいて突こう`, '', 3);
     this.spearFx.visible = false;
     const gun = this.has('speargun') || this.has('powerhead');
@@ -2926,7 +3057,7 @@ export class Game {
     const just = w.just;
     this.spearTo.copy(a.p);
     this.creatures.repel(a, just ? R.justCooldown : R.cooldown);
-    this.toast(just ? `ジャスト！ 突きが届いた！ ${def.name}が退いた` : `突きが届いた！ ${def.name}が退いた`, '', 2.4);
+    // 修正バッチ8 (150)：撃退できたときの説明トーストは出さない（チャイム・止め・震えの手ごたえは残す）
     this.audio.chime(just);
     this.freezeT = 0.1;
     this.shake = Math.max(this.shake, just ? 0.5 : 0.3);
@@ -2968,9 +3099,8 @@ export class Game {
     this.shake = Math.max(this.shake, kg >= BIG_KG ? 0.6 : 0.3);
     // blood in the water: sharks nearby may come to see
     this.creatures.setCarrying(this.carryAggroOn()); // 突いた瞬間から運搬中（毎フレームの更新を待たない）
-    if (this.creatures.bloodIn(cam.position, FISHING.bloodRange, FISHING.bloodChance) > 0) {
-      window.setTimeout(() => { if (this.state === 'diving') this.toast('血の匂いでサメが寄ってきた！', 'danger', 3); }, 1200);
-    }
+    // 修正バッチ8 (149)：血の匂いでサメが寄る挙動はそのまま。「寄ってきた」という説明トーストは出さない
+    this.creatures.bloodIn(cam.position, FISHING.bloodRange, FISHING.bloodChance);
   }
 
   /** Thrust of the hand spear / flight of the gun's shaft and its retrieval on the line. */
@@ -3324,7 +3454,7 @@ export class Game {
   private async askTurtle(): Promise<boolean> {
     this.paused = true;
     this.input.reset();
-    this.talk.hideMini();
+    // (142)：表示中の小型吹き出しは talk.run が中断して待ち行列に戻し、会話が終わったら出し直す（以前は hideMini で捨てていた）
     let ok = false;
     try {
       const r = await this.talk.run([{ who: 'gen', text: '網に絡まったウミガメがいる！ 助けてくれないか？', choices: [{ id: 'help', label: '助ける' }, { id: 'skip', label: '今はやめる' }] }]);
@@ -3518,7 +3648,9 @@ export class Game {
     $('narc').classList.toggle('deep', this.narcDeepT >= NARCOSIS.blackoutSec * 0.5);
     if (this.minimap && this.frame % 10 === 0) {
       if (this.has('sonar') && this.frame % 20 === 0) this.sonarBlips = this.creatures.sonar(p, 45, (id) => !!this.save.found[id] || this.pending.has(id));
-      this.minimap.blips = [...(this.has('sonar') ? this.sonarBlips : []), ...this.missions.marks(), ...this.sceneMarks(), ...this.spotMarks(), ...(this.save.quests ?? []).filter((q) => q.kind !== 'photo' && q.id !== this.activeQuest).map((q) => ({ x: q.x, z: q.z, rare: true, r: QUEST.arrive }))];
+      // (143)：円を出すのは「円に入ると始まる」依頼だけ。photo／survey は円を持たない仕様（条件どおりに撮れば達成）で、
+      // 特に survey の座標は潜水ポイントそのものなので、円を出すとエントリー地点に「入っても何も起きない円」が出てしまっていた
+      this.minimap.blips = [...(this.has('sonar') ? this.sonarBlips : []), ...this.missions.marks(), ...this.sceneMarks(), ...this.spotMarks(), ...(this.save.quests ?? []).filter((q) => q.kind !== 'photo' && q.kind !== 'survey' && q.id !== this.activeQuest).map((q) => ({ x: q.x, z: q.z, rare: true, r: QUEST.arrive }))];
     }
     this.minimap?.update(p.x, p.z, this.displayYaw(), this.boatPos(), false, this.has('compass'));
     if (this.minimap?.open && this.frame % 6 === 0) this.minimap.drawBig(p.x, p.z, this.displayYaw(), this.boatPos());
@@ -3637,6 +3769,9 @@ export class Game {
       this.discoverTimer -= dt;
       if (this.discoverTimer <= 0) $('discover').classList.add('hidden');
     }
+    // (142)：危険の警告（warn／danger のトースト）が出ている間と、チュートリアルの誘導（#coach）の
+    // 表示中は、小型吹き出しを中断して座を譲る。終わったら中断していた吹き出しを出し直す
+    this.talk.setMiniHold((!!this.toastCur && this.toastCur.kind !== '') || this.tut.step >= 0);
   }
 
   private tick(): void {
@@ -3783,12 +3918,13 @@ export class Game {
       markLabel: () => this.markLabel()?.html ?? null,
       sceneFixed: () => Object.entries(SCENE_AT).map(([id, c]) => ({ id, x: c!.x, z: c!.z, r: c!.r })),
       startMission: (k: 'urchin' | 'trash' | 'photo' | 'lost' | 'treasure' | 'rescue' | 'survey' | 'tag') => { this.missions.force = k; },
-      /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態）。(126)：制限時間は廃止したので time は常に null */
+      /** F7：ウニ漁の状態（群れの中心・各ウニの位置と種類・取った印・報酬・夜か・持ち替え状態）。(136)：制限時間を復活したので time は残り秒（なければ null）。tutStep／tutIdx はウニ漁チュートリアルの状態 */
       urchinInfo: () => {
         const m = this.missions as unknown as { items: THREE.Vector3[]; taken: boolean[]; itemType: number[] };
         const a = this.missions.active;
         return a?.kind === 'urchin' ? {
-          clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: null, loan: this.urchinLoan, tool: this.tool,
+          clusters: this.missions.clusters, reward: a.reward, need: a.need, got: a.got, time: a.t ?? null, loan: this.urchinLoan, tool: this.tool,
+          tutStep: this.uTut.step, tutIdx: this.missions.tutIdx, tutDone: !!this.save.urchinTut,
           pryIdx: this.pryIdx, pryWild: this.pryWild ? this.pryWild.rt.def.id : null, btnToolHidden: this.toolBtnHidden, glow: this.missions.glowNow(), clear: this.lastClear, onScreen: this.urchinOnScreen(), onScreen15: this.urchinOnScreen(15), items: m.items.map((v, i) => ({ x: v.x, y: v.y, z: v.z, type: m.itemType[i], taken: m.taken[i] })),
         } : null;
       },

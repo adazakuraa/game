@@ -166,11 +166,13 @@ export const INVERTS_2: SpeciesDef[] = [
   { id: 'taimai', name: 'タイマイ', sci: 'Eretmochelys imbricata', zone: 'reef', depth: [1, 40], size: 0.8, rarity: 3, habLabel: 'サンゴ礁でカイメンを食べる',
     desc: '鷹のくちばしのような口をもつウミガメ。甲羅のべっ甲模様が美しい。絶滅危惧種。', hint: 'サンゴ礁の根の周り。',
     kind: 'turtle', tex: [256, 256],
-    paint: (p) => { p.fill('#d8c090'); const g = p.g; g.fillStyle = '#6a3a18'; g.fillRect(0, 0, p.W, p.H / 2); p.blotch(80, 4, 12, ['rgba(220,160,60,0.6)', 'rgba(40,20,10,0.6)']); g.fillStyle = '#f0e0b0'; g.fillRect(0, p.H / 2, p.W, p.H / 2); },
+    mat: { rough: 0.85 }, // R-3：平らなひれが水面を映して白く浮くのを抑える
+    // R-3：地色だけ（模様は paintTurtleMarks）
+    paint: (p) => { p.fill('#efd890'); p.g.fillStyle = '#9c6a26'; p.g.fillRect(0, 0, p.W, p.H / 2); },
     count: 2, groups: 2, behavior: 'solo', region: [-170, 170, 140, 335], speed: 0.4, flee: 2, curious: true, flap: [0.6, 0.22, 0.5], photoRange: 14 },
   { id: 'jugon', name: 'ジュゴン', sci: 'Dugong dugon', zone: 'lagoon', depth: [1, 15], size: 2.8, rarity: 3, habLabel: '海草藻場で海草を食べ、ときどき息継ぎに浮上する',
     desc: '海草だけを食べるおとなしい海の哺乳類。人魚伝説のモデルともいわれる。日本では極めて希少。', hint: '浅瀬の海草藻場。めったに出会えない。',
-    kind: 'fish', fish: { H: 0.23, W: 0.2, peak: 0.55, nose: 0.95, ped: 0.1, tail: 'flukes', eyes: 0.03, eyeT: 0.9, bendY: true, cet: { kind: 'dugong' } },
+    kind: 'fish', fish: { H: 0.23, W: 0.2, peak: 0.55, nose: 0.95, ped: 0.1, tail: 'flukes', eyes: 0.03, eyeT: 0.9, bendY: true, cet: { kind: 'dugong', ov: { pect: { len: 0.165, wid: 0.058 } } } },
     paint: (p) => paintMammal(p, MAM_LOOK.dugong),
     count: 1, groups: 1, behavior: 'solo', region: 'grassSpots', speed: 0.4, flee: 0, curious: false, swim: [0.4, 0.05, 1.6], photoRange: 22 },
 ];

@@ -259,7 +259,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'onidaruma', name: 'オニダルマオコゼ', sci: 'Synanceia verrucosa', zone: 'reef', d: [0.5, 30], size: 0.3, r: 3, body: sh('stonefish'), hab: 'perch', region: 'sandSpots', n: 3, g: 3, flee: 0,
     look: { c: ['#6a5a4a', '#7a6a58', '#8a7a64'], fin: '#6a5a4a', blotch: [60, ['rgba(140,90,70,0.6)', 'rgba(60,50,40,0.6)', 'rgba(180,160,120,0.4)']], noise: 0.3 }, desc: '世界最強クラスの毒棘をもつ。岩そっくりに擬態し、ほとんど見分けがつかない。' }),
   F({ id: 'hanabirautsubo', name: 'ハナビラウツボ', sci: 'Gymnothorax meleagris', zone: 'reef', d: [1, 40], size: 0.9, r: 2, body: sh('rattail', { H: 0.09, W: 0.08, tail: 'none', dorsal: [{ a: 0, b: 0.82, h: 0.025, sweep: 0 }], anal: [{ a: 0, b: 0.5, h: 0.02 }], pect: undefined, eyes: 0.18, eyeT: 0.93, segs: 30, rings: 8, peak: 0.6, nose: 0.6 }), hab: 'perch', behavior: 'crevice', region: 'crevices', n: 3, g: 3, swim: [0.8, 0.015, 8],
-    look: { c: ['#3a2418', '#4a2c1c', '#5a3420'], fin: '#3a2418', spots: [[200, 0.004, 0.007, '#f0ece0']], iris: '#f0e0a0' }, desc: '茶色の体に白い花びらのような斑点。口の中まで白い。岩の隙間から顔を出す。' }),
+    look: { c: ['#3a2418', '#4a2c1c', '#5a3420'], fin: '#3a2418', spots: [[420, 0.003, 0.0052, '#f4ecd0']], iris: '#f0e0a0' }, desc: '茶色の体に白い花びらのような斑点。口の中まで白い。岩の隙間から顔を出す。' }),
   // ============================== ラグーン・砂地・海草
   F({ id: 'amiaigo', name: 'アミアイゴ', sci: 'Siganus spinus', zone: 'lagoon', d: [0.5, 8], size: 0.2, body: sh('rabbit'), hab: 'seagrass', n: 30, g: 3, spread: 3,
     look: { c: ['#6a6a4a', '#8a8a6a', '#b8b8a0'], fin: '#8a8a6a', net: 'rgba(240,240,220,0.35)' }, desc: '網目模様のアイゴ。海草を食べる。稚魚の群れは沖縄で「スク」と呼ばれる。' }),
@@ -313,7 +313,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'kasago', name: 'カサゴ', sci: 'Sebastiscus marmoratus', zone: 'rocky', d: [2, 50], size: 0.22, body: sh('scorp'), hab: 'perch', region: 'rockSpots', n: 6, g: 6,
     look: { c: ['#6a3a2a', '#8a4a34', '#c8988a'], fin: '#8a4a34', blotch: [60, ['rgba(220,180,160,0.5)', 'rgba(40,20,10,0.5)']] }, desc: '岩の色にとけこむ根魚。大きな口で近くを通る小魚を一瞬でのみこむ。' }),
   F({ id: 'torautsubo', name: 'トラウツボ', sci: 'Muraena pardalis', zone: 'rocky', d: [2, 30], size: 0.9, r: 2, body: sh('rattail', { H: 0.09, W: 0.08, tail: 'none', dorsal: [{ a: 0, b: 0.82, h: 0.03, sweep: 0 }], anal: [{ a: 0, b: 0.5, h: 0.02 }], pect: undefined, eyes: 0.18, eyeT: 0.93, segs: 30, rings: 8, peak: 0.6, nose: 0.6 }), hab: 'perch', behavior: 'crevice', region: 'crevices', n: 3, g: 3, swim: [0.8, 0.015, 8],
-    look: { c: ['#c86a2a', '#d88a3a', '#e8a860'], fin: '#c86a2a', spots: [[90, 0.005, 0.01, '#f8f0e0'], [60, 0.004, 0.008, '#3a1a0a']] }, desc: 'オレンジの体に白と黒の斑。角のような鼻管をもつ派手なウツボ。' }),
+    look: { c: ['#a8541e', '#c0702c', '#ecd9b0'], fin: '#a8541e', bars: [[0.3, 0.03, '#4a2008'], [0.18, 0.03, '#4a2008'], [0.06, 0.03, '#4a2008'], [-0.06, 0.03, '#4a2008'], [-0.18, 0.03, '#4a2008'], [-0.3, 0.03, '#4a2008']], spots: [[150, 0.003, 0.006, '#f8f0e0']] }, desc: 'オレンジの体に白と黒の斑。角のような鼻管をもつ派手なウツボ。' }),
   F({ id: 'soushihagi', name: 'ソウシハギ', sci: 'Aluterus scriptus', zone: 'rocky', d: [2, 80], size: 0.7, r: 2, body: sh('file', { H: 0.34 }), hab: 'rockyRoam', n: 2, g: 2,
     look: { c: ['#8a8a6a', '#a8a88a', '#c8c8b0'], fin: '#a8a88a', spots: [[50, 0.004, 0.008, '#2a2a2a']], lines: { n: 10, color: 'rgba(80,140,220,0.6)', ang: 25 } }, desc: '大きなカワハギの仲間。内臓に強い毒をもつので食べてはいけない。' }),
   F({ id: 'yaeyamaginpo', name: 'ヤエヤマギンポ', sci: 'Salarias fasciatus', zone: 'rocky', d: [0.3, 8], size: 0.12, body: sh('blenny'), hab: 'perch', region: 'rockSpots', n: 8, g: 8,
@@ -387,7 +387,9 @@ export const MORE_SPECIES: SpeciesDef[] = [
     id: 'akaumigame', name: 'アカウミガメ', sci: 'Caretta caretta', zone: 'offshore', depth: [1, 40], size: 1.0, rarity: 3, hab: 'midwater', habLabel: HAB.midwater.label,
     desc: '大きな頭をもつウミガメ。日本の砂浜で産卵する。硬い貝やカニも噛み砕く。', hint: '沖の浅い中層をゆったり泳ぐ。',
     kind: 'turtle', tex: [256, 256],
-    paint: (p) => { p.fill('#d8b890'); const g = p.g; g.fillStyle = '#8a4a20'; g.fillRect(0, 0, p.W, p.H / 2); for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#a05a28' : '#7a3a18'; g.beginPath(); g.ellipse(p.W * (0.3 + (i % 4) * 0.14), p.H * (0.08 + Math.floor(i / 4) * 0.1), 17, 13, 0, 0, Math.PI * 2); g.fill(); } p.blotch(40, 1, 4, ['rgba(60,30,10,0.4)']); g.fillStyle = '#f0d8a8'; g.fillRect(0, p.H / 2, p.W, p.H / 2); },
+    mat: { rough: 0.85 }, // R-3：平らなひれが水面を映して白く浮くのを抑える
+    // R-3：地色だけ（模様は paintTurtleMarks）
+    paint: (p) => { p.fill('#e4c88e'); p.g.fillStyle = '#86461f'; p.g.fillRect(0, 0, p.W, p.H / 2); },
     count: 1, groups: 1, behavior: 'pelagic', region: [-120, 120, 380, 650], speed: 0.6, flee: 0, curious: true, flap: [0.5, 0.22, 0.5], photoRange: 18,
   },
   {

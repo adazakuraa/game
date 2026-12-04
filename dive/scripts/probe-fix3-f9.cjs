@@ -1,5 +1,6 @@
 /**
  * 修正バッチ3 F3-9 probe: (64) ふぐ調理師試験の作り直し
+ * （A1・A3・A3c・A4・B1 は (134) で説明文を削った後の文言に更新済み。(121) の文章形式の確認は (134) で上書き）
  * Usage: node scripts/probe-fix3-f9.cjs [dist/artifact.html]   (PROBE_CHROME=<chromium binary>)
  */
 const path = require('path');
@@ -64,17 +65,16 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // ============ A. 教本・受験前の確認
   let p = await boot(base);
   const row = await p.evaluate(() => document.getElementById('k-work').textContent);
-  check('A1 店の仕事に「教本を読む」と「受験する」があり、条件が書いてある', /教本を読む/.test(row) && /受験する/.test(row) && /合計点が70点以上/.test(row) && /24秒/.test(row) && /腕前が高いほど/.test(row), row.slice(0, 160));
+  check('A1 店の仕事に「教本を読む」と「受験する」があり、説明文はなく要点だけ（(134)）', /教本を読む/.test(row) && /受験する/.test(row) && /合格すると、ふぐを扱えるようになる/.test(row) && /受験料/.test(row) && !/合計点が70点以上/.test(row) && !/腕前が高いほど/.test(row), row.slice(0, 160));
   await click(p, '#k-exam');
   check('A2 初めて受験を押すと、女将さんが教本のことを聞く（受験料はまだ引かれない）', /教本は読んだかい/.test(await mgText(p)) && (await sv(p)).money === 20000);
   await click(p, '#ex-read');
-  check('A3 「読む」で教本（学科）が開き、fuguBook が立つ', /ふぐの教本/.test(await mgText(p)) && /テトロドトキシン/.test(await mgText(p)) && !/試験の流れ|1つでも間違えたら/.test(await mgText(p)) && (await sv(p)).fuguBook === true);
+  check('A3 「読む」で教本が開き、fuguBook が立つ（(134)：説明文はなく部位の図だけ）', /ふぐの教本/.test(await mgText(p)) && !/試験の流れ|1つでも間違えたら/.test(await mgText(p)) && (await sv(p)).fuguBook === true);
   check('A3b 教本に「学科で出る問題と答え」の文言と腕前の説明がない（(111)）', !/学科で出る問題と答え/.test(await mgText(p)) && !/注文報酬が上がる/.test(await mgText(p)), (await mgText(p)).slice(0, 120));
-  check('A3c 教本（学科）は設問と答えの列挙でなく文章で、知識が欠けていない（(121)）', !/答え：/.test(await mgText(p)) && /テトロドトキシン/.test(await mgText(p)) && /加熱しても消えません/.test(await mgText(p)) && /コクテンフグ/.test(await mgText(p)) && /鍵のかかる容器/.test(await mgText(p)), (await mgText(p)).slice(0, 120));
-  await click(p, '#bk-n');
+  check('A3c 教本に学科の説明文がない（(134)。(121) の文章形式は上書き）', !/テトロドトキシン/.test(await mgText(p)) && !/加熱しても消えません/.test(await mgText(p)) && !/コクテンフグ/.test(await mgText(p)) && !/鍵のかかる容器/.test(await mgText(p)), (await mgText(p)).slice(0, 120));
   const bookP2 = await p.evaluate(() => ({ marks: document.querySelectorAll('#mg-box .fg-fish text').length, items: document.querySelectorAll('#mg-box .fg-list li').length }));
   const bookP2Text = await mgText(p);
-  check('A4 教本 2 ページ目：フグの絵に 8 部位の印、部位の毒の有無が文章で読める（(121)）', bookP2.marks === 8 && bookP2.items === 0 && ['身（筋肉）', '皮', '白子（精巣）', 'ひれ', '肝臓（キモ）', '卵巣（真子）', '腸', '目（眼球）'].every((n) => bookP2Text.includes(n)) && /猛毒/.test(bookP2Text) && !bookP2Text.match(/皿|缶/), JSON.stringify(bookP2));
+  check('A4 教本は 1 ページ：フグの絵に 8 部位の印、毒の有無は色分けの名前一覧で分かる（(134)）', bookP2.marks === 8 && bookP2.items === 0 && ['身（筋肉）', '皮', '白子（精巣）', 'ひれ', '肝臓（キモ）', '卵巣（真子）', '腸', '目（眼球）'].every((n) => bookP2Text.includes(n)) && /毒なし：/.test(bookP2Text) && /毒あり：/.test(bookP2Text) && !/猛毒/.test(bookP2Text) && !bookP2Text.match(/皿|缶/), JSON.stringify(bookP2));
   await p.screenshot({ path: path.join(SHOT, 'fix3-f9-book.png') });
   await click(p, '#bk-x');
   check('A5 教本を閉じて店に戻る（お金は減っていない）', await p.evaluate(() => document.getElementById('mg').classList.contains('hidden')) && (await sv(p)).money === 20000);
@@ -84,7 +84,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // ============ B. 学科：1 問ミスは続行、2 問ミスで不合格
   await click(p, '#ex-start');
   await answer(p, false);
-  check('B1 学科を間違えても、正解と理由が出て続けられる（足切りはない）', /惜しい/.test(await mgText(p)) && !/不合格/.test(await mgText(p)));
+  check('B1 学科を間違えても、正解が出て続けられる（理由の説明文はない・(134)。足切りはない）', /惜しい/.test(await mgText(p)) && /答えは/.test(await mgText(p)) && !/肝臓・卵巣・腸・目などにたまる|煮ても焼いても凍らせても|さばけるフグに入っていない|鍵つきの容器で処分する/.test(await mgText(p)) && !/不合格/.test(await mgText(p)));
   await p.screenshot({ path: path.join(SHOT, 'fix3-f9-quiz-miss.png') });
   await click(p, '#ex-next');
   await answer(p, true);

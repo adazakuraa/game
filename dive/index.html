@@ -106,13 +106,6 @@
           <header class="home-bar" id="home-bar">
             <div class="hb-top">
               <div class="hb-brand"><b>BLUE</b><span>DEPTHS</span></div>
-              <button id="toggle-sound" type="button" class="hb-ic" aria-label="サウンド">
-                <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="snd-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-              </button>
-              <button id="fs-home" type="button" class="hb-ic fs-btn hidden" aria-label="全画面にする">
-                <svg viewBox="0 0 24 24" class="fs-enter"><path d="M3.5 9V3.5H9M20.5 9V3.5H15M3.5 15v5.5H9M20.5 15v5.5H15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <svg viewBox="0 0 24 24" class="fs-exit"><path d="M9 3.5V9H3.5M15 3.5V9h5.5M9 20.5V15H3.5M15 20.5V15h5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
               <button id="open-settings" type="button" class="hb-ic" aria-label="設定">
                 <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.0 4.7 L10.1 2.0 L13.9 2.0 L14.0 4.7 L15.7 5.4 L17.8 3.6 L20.4 6.2 L18.6 8.3 L19.3 10.0 L22.0 10.1 L22.0 13.9 L19.3 14.0 L18.6 15.7 L20.4 17.8 L17.8 20.4 L15.7 18.6 L14.0 19.3 L13.9 22.0 L10.1 22.0 L10.0 19.3 L8.3 18.6 L6.2 20.4 L3.6 17.8 L5.4 15.7 L4.7 14.0 L2.0 13.9 L2.0 10.1 L4.7 10.0 L5.4 8.3 L3.6 6.2 L6.2 3.6 L8.3 5.4zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>
               </button>
@@ -120,7 +113,6 @@
             <div class="hb-stat">
               <div id="daytime" class="hb-day"></div>
               <div class="hb-chip"><span id="t-goal" class="t-goal"></span></div>
-              <div class="hb-chip" id="hb-dex"></div>
             </div>
           </header>
           <header class="brand hidden" id="home-brand">
@@ -207,10 +199,20 @@
         <div class="modal">
           <h2>一時停止</h2>
           <button id="resume" type="button" class="btn pri">潜水に戻る</button>
-          <button id="pause-fs" type="button" class="btn sec hidden">全画面にする</button>
-          <button id="pause-settings" type="button" class="btn sec">設定</button>
+          <button id="pause-release" type="button" class="btn sec hidden">持っている魚を放す</button>
           <button id="abort" type="button" class="btn sec hidden">浮上して終了</button>
+          <button id="pause-settings" type="button" class="btn sec">設定</button>
           <p class="note" id="pause-note">浮上するには水面近く（水深1.6mより浅く）まで上がろう。</p>
+        </div>
+      </section>
+
+      <!-- ===================== RELEASE (修正バッチ8 (151)) ===================== -->
+      <section id="release" class="screen hidden" aria-label="持っている魚を放す">
+        <div class="modal">
+          <h2>持っている魚</h2>
+          <p class="note">放す魚を選んでください。放した魚はそのまま泳ぎ去ります。</p>
+          <div id="release-list"></div>
+          <button id="release-close" type="button" class="btn pri">戻る</button>
         </div>
       </section>
 
@@ -218,7 +220,7 @@
       <section id="settings" class="screen hidden" aria-label="設定">
         <div class="modal">
           <h2>設定</h2>
-          <p class="note">潜水中のボタンの大きさを変えられる。この端末に保存される。</p>
+          <p class="note">潜水中のボタンの大きさ、サウンド、全画面表示を変えられる。ボタンの大きさとサウンドはこの端末に保存される。</p>
           <div class="set-row">
             <label for="set-shutter">シャッターの大きさ<b id="set-shutter-val">100%</b></label>
             <input id="set-shutter" type="range" min="70" max="130" step="5" value="100">
@@ -228,6 +230,14 @@
             <label for="set-ctl">移動ボタン（▲▼・ライト・銛・餌）の大きさ<b id="set-ctl-val">100%</b></label>
             <input id="set-ctl" type="range" min="70" max="130" step="5" value="100">
             <div class="set-pv"><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z"/></svg></span><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 18L5 9h14z"/></svg></span><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M9 2h6l-1 6h-4zM8 9h8l-2 4v7a2 2 0 0 1-4 0v-7z"/></svg></span></div>
+          </div>
+          <div class="set-row">
+            <label>サウンド<b id="set-sound-val">オン</b></label>
+            <button id="set-sound" type="button" class="btn sec">サウンドをオフにする</button>
+          </div>
+          <div class="set-row hidden" id="set-fs-row">
+            <label>全画面表示<b id="set-fs-val">オフ</b></label>
+            <button id="set-fs" type="button" class="btn sec">全画面にする</button>
           </div>
           <button id="set-reset" type="button" class="btn sec">ふつうの大きさにもどす</button>
           <button id="set-close" type="button" class="btn pri">閉じる</button>
@@ -243,7 +253,6 @@
           <div class="res-list" id="res-list"></div>
           <div class="res-unlock" id="res-unlock"></div>
           <button id="res-ok" type="button" class="btn pri">ボートへ戻る</button>
-          <button id="res-kitchen" type="button" class="btn sec hidden">しおさい亭で料理する</button>
         </div>
       </section>
 
