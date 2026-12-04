@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bez, finGrid, finalize, fishEnvelope, fishTop, fishWidthEnvelope, resample, setAttr, type FinTrace, type FishLayout, type FishShape } from './models';
+import { buildEye, eyeNormal, swatchUV, LEGACY_A } from './eyes';
 import { angles, capK, limb, sstep, surfX, tube, type Part, type Prof, type Pts, type V3 } from './mammals';
 
 /**
@@ -166,15 +167,13 @@ function plate(o: { zF: (u: number) => number; chord: (u: number) => number; spa
   return g;
 }
 
-/** 目の球の外側だけ（70% 埋める）。極は +x。x は体の表面の位置、c は画像の目の位置からのずれを測る中心 */
-function eyeBall(x: number, y: number, z: number, r: number, side: number, detail: number): Part {
-  const e = new THREE.SphereGeometry(r, detail ? 6 : 10, detail ? 3 : 5, 0, Math.PI * 2, 0, (117 * Math.PI) / 180);
-  e.rotateZ(-Math.PI / 2);
-  if (side < 0) e.rotateY(Math.PI);
-  e.translate(x, y, z);
-  e.userData.eye = true;
-  e.userData.c = [y, z];
-  return e;
+/**
+ * 目（MF-E：形は life/eyes.ts）。`c`＝頭の表面の目の中心の点。以前の球（表面より 0.4 r 内側に中心）と同じ大きさ・位置。
+ * 画像の隅の目の見本（paintSharkExtras）へ UV を引く。返すのは角膜と眼窩の縁。
+ */
+function sharkEye(c: THREE.Vector3, r: number, side: number, detail: number): Part[] {
+  const a = LEGACY_A * r;
+  return buildEye({ c, n: eyeNormal(side, 0), f: new THREE.Vector3(0, 0, 1) }, { a, detail: detail as 0 | 1, uv: (da, db) => swatchUV(da, db, a) });
 }
 
 // --------------------------------------------------------------------------- 組み立て
@@ -375,7 +374,6 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   }
 
   // ---- 頭翼（シュモク）・刃の吻（ミツクリザメ）
-  const eyes: Part[] = [];
   const eT = shape.eyeT ?? 0.9;
   const er = Math.max(0.003, (shape.eyes ?? 0.06) * H);
   if (spec.head === 'hammer') {
@@ -389,8 +387,7 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     const chord = (u: number) => 0.075 - 0.045 * Math.pow(Math.abs(u), 1.3);
     parts.push(plate({ zF, chord, span, th: H * 0.18, nu: detail ? 8 : 16, nv: detail ? 2 : 3, y: yc, edgePow: 3 }));
     if (!detail) for (const side of [-1, 1]) {
-      const e = eyeBall(side * (span / 2 * 0.95), yc + H * 0.01, zF(1) - chord(1) * 0.5, er, side, detail);
-      eyes.push(e); parts.push(e);
+      parts.push(...sharkEye(new THREE.Vector3(side * (span / 2 * 0.95 + 0.4 * er), yc + H * 0.01, zF(1) - chord(1) * 0.5), er, side, detail));
     }
   } else if (spec.head === 'goblin') {
     parts.push(plate({
@@ -399,15 +396,13 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
     }));
     if (!detail) for (const side of [-1, 1]) {
       const y = (H / 2) * env0(eT) * 0.2;
-      const e = eyeBall(side * (surfX(P, eT, y) - 0.4 * er), y, eT - 0.5, er, side, detail);
-      eyes.push(e); parts.push(e);
+      parts.push(...sharkEye(new THREE.Vector3(side * surfX(P, eT, y), y, eT - 0.5), er, side, detail));
     }
   } else if (!detail) {
     const topAt = (t: number) => P.top(t) * capK(P, t), botAt = (t: number) => P.bot(t) * capK(P, t);
     const y = (topAt(eT) / Math.max(1e-4, botAt(eT))) * (botAt(eT) * 0.22);
     for (const side of [-1, 1]) {
-      const e = eyeBall(side * (surfX(P, eT, y) - 0.4 * er), y, eT - 0.5, er, side, detail);
-      eyes.push(e); parts.push(e);
+      parts.push(...sharkEye(new THREE.Vector3(side * surfX(P, eT, y), y, eT - 0.5), er, side, detail));
     }
   }
 
@@ -425,12 +420,10 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
   if (fixed) { yMax = fixed.yMax; zMin = fixed.zMin; zMax = fixed.zMax; }
   const vOf = (y: number) => (y + yMax) / (2 * yMax);
   const sv = (s: number) => 0.14 - 0.12 * Math.min(1, Math.max(0, s));
-  const eyeY = (() => { const topAt = P.top(eT) * capK(P, eT), botAt = P.bot(eT) * capK(P, eT); return (topAt / Math.max(1e-4, botAt)) * botAt * 0.22 + 0; })();
   for (const g of parts) {
     const p = g.attributes.position as THREE.BufferAttribute;
     const uv = new Float32Array(p.count * 2);
     const st = g.userData.strip as { x0: number; len: number } | undefined;
-    const ec = g.userData.c as [number, number] | undefined;
     const half = g.userData.plateHalf as number | undefined;
     const solid = g.userData.solid as boolean | undefined;
     for (let i = 0; i < p.count; i++) {
@@ -440,11 +433,10 @@ export function buildShark(spec: SharkSpec, shape: FishShape, detail: 0 | 1 = 0,
       if (solid) { u = (-0.12 - zMin) / (zMax - zMin); v = vOf(0.12 * P.top(0.35) * capK(P, 0.35)); }
       else if (half !== undefined) { u = (0.05 - zMin) / (zMax - zMin); v = vOf(i < half ? 0.62 * P.top(0.5) * capK(P, 0.5) : -0.85 * P.bot(0.5) * capK(P, 0.5)); }
       else if (st) { u = (z - zMin) / (zMax - zMin); v = sv((Math.abs(x) - st.x0) / st.len); }
-      else if (ec) { u = (eT - 0.5 + (z - ec[1]) * 1.25 - zMin) / (zMax - zMin); v = vOf(eyeY + (y - ec[0]) * 1.25); }
       else { u = (z - zMin) / (zMax - zMin); v = vOf(y); }
       uv[i * 2] = u; uv[i * 2 + 1] = v;
     }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (!(g.userData.eye && g.attributes.uv)) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); // 角膜の UV は画像の隅の目の見本（eyes.ts）
     if (!g.attributes.aBend) setAttr(g, 'aBend', (_x, _y, zz) => Math.pow(Math.min(1, Math.max(0, (0.5 - zz) / 1.0)), 1.6) * 0.95 + 0.05);
     if (!g.attributes.aFin) setAttr(g, 'aFin', () => (g.userData.eye ? 2 : 0));
   }

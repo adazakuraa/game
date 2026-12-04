@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { finalize, setAttr, type RayShape } from './models';
 import { pchip, clamp01 } from './bodykit';
+import { buildEye, eyeNormal, swatchUV, EYE, LEGACY_A } from './eyes';
 import type { Pts } from './bodykit';
 
 export type BatoidType = 'eagle' | 'manta' | 'sting' | 'skate' | 'flat';
@@ -249,27 +250,30 @@ export function buildBatoid(s: RayShape, spec: BatoidSpec, detail: 0 | 1 = 0, si
     }
   }
 
-  // 目
+  // 目（MF-E：形は life/eyes.ts）。以前の球と同じ中心・大きさ。角膜は画像の隅の目の見本（ray の塗り）へ、縁は体の色
   if (!detail) {
     const er = halfW * (flat ? 0.1 : 0.035);
-    const eye = (x: number, y: number, z: number) => {
-      const e = new THREE.SphereGeometry(er, 6, 4);
-      e.translate(x, y, z);
-      add(e, true, true);
+    const a = LEGACY_A * er;
+    const eye = (x: number, y: number, z: number, sd: number, out: number) => {
+      const n = eyeNormal(sd, out);
+      const ctr = new THREE.Vector3(x, y, z);
+      for (const e of buildEye({ c: ctr.clone().addScaledVector(n, -EYE.bulge * a), n, f: new THREE.Vector3(0, 0, 1) }, { a, detail, small: true, uv: (da, db) => swatchUV(da, db, a) })) {
+        add(e, true, !!e.userData.eye);
+      }
     };
     if (flat) {
-      // 片側に寄った 2 つの目（盛り上がる）
+      // 片側に寄った 2 つの目（盛り上がる）。真上を向く
       const sd = spec.eyeSide ?? 1;
       for (const [xf, tt] of [[0.16, 0.88], [0.3, 0.8]] as const) {
         const x = sd * xf * halfW * outline(tt);
-        eye(x, topY(tt, xf / 1) + er * 0.6, (tt - 0.5) * s.len);
+        eye(x, topY(tt, xf / 1) + er * 0.6, (tt - 0.5) * s.len, sd, 1);
       }
     } else if (T === 'eagle') {
-      for (const sd of [-1, 1]) eye(sd * outline(0.9) * halfW * 0.92, topY(0.9, 0.9) + er * 0.5, (0.9 - 0.5) * s.len);
+      for (const sd of [-1, 1]) eye(sd * outline(0.9) * halfW * 0.92, topY(0.9, 0.9) + er * 0.5, (0.9 - 0.5) * s.len, sd, 0.5);
     } else if (T === 'manta') {
-      for (const sd of [-1, 1]) eye(sd * outline(0.93) * halfW * 0.85, topY(0.93, 0.85) + er * 0.4, (0.93 - 0.5) * s.len);
+      for (const sd of [-1, 1]) eye(sd * outline(0.93) * halfW * 0.85, topY(0.93, 0.85) + er * 0.4, (0.93 - 0.5) * s.len, sd, 0.3);
     } else {
-      for (const sd of [-1, 1]) eye(sd * 0.2 * halfW * outline(0.8) + sd * 0.0, topY(0.8, 0.2) + er * 0.5, (0.8 - 0.5) * s.len);
+      for (const sd of [-1, 1]) eye(sd * 0.2 * halfW * outline(0.8) + sd * 0.0, topY(0.8, 0.2) + er * 0.5, (0.8 - 0.5) * s.len, sd, 0.8);
     }
   }
 
@@ -289,7 +293,7 @@ export function buildBatoid(s: RayShape, spec: BatoidSpec, detail: 0 | 1 = 0, si
       uv[i * 2] = clamp01((p.getZ(i) - zMin) / (zMax - zMin));
       uv[i * 2 + 1] = clamp01((p.getX(i) / xMax) * 0.25 + 0.25 + (top ? 0.5 : 0));
     }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (!(g.userData.eye && g.attributes.uv)) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); // 角膜の UV は画像の隅の目の見本
   }
   return { geo: finalize(parts), xMax, zMin, zMax };
 }

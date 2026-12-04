@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildEye, eyeNormal, EYE, LEGACY_A } from './eyes';
 import { bez, finGrid, finalize, resample, setAttr, spow, type FishLayout, type FishShape } from './models';
 
 /**
@@ -235,7 +236,15 @@ export function finishParts(parts: Part[]) {
   }
 }
 
-/** 目：球の外側だけ（70% 埋める）。極は +x。横から見た画像の目の位置に UV を合わせる */
+/**
+ * 海生哺乳類の目（MF-E：形は life/eyes.ts）。以前の球（表面より 0.4 r 内側に中心）と同じ大きさ・位置の角膜＋眼窩の縁。
+ * 返すのは角膜（UV は assemble が横から見た投影で引く）と縁（体の UV）。coarse＝分割を粗く（クジラ類：ザトウクジラが三角形の上限 4,500 に近い）。
+ */
+export function mamEye(P: Prof, t: number, y: number, r: number, side: number, coarse = false): Part[] {
+  return buildEye({ c: new THREE.Vector3(side * surfX(P, t, y), y, t - 0.5), n: eyeNormal(side, 0), f: new THREE.Vector3(0, 0, 1) }, { a: LEGACY_A * r, detail: 0, small: coarse });
+}
+
+/** 目：球の外側だけ（70% 埋める）。極は +x。横から見た画像の目の位置に UV を合わせる（イカ・タコ cephalopods.ts が使う。魚・サメ・哺乳類は mamEye／life/eyes.ts） */
 export function eyeCap(P: Prof, t: number, y: number, r: number, side: number, detail: number): Part {
   const e = new THREE.SphereGeometry(r, detail ? 6 : 10, detail ? 3 : 5, 0, Math.PI * 2, 0, (117 * Math.PI) / 180);
   e.rotateZ(-Math.PI / 2);
@@ -466,11 +475,11 @@ export function buildCetacean(spec: CetSpec, shape: FishShape, detail: 0 | 1 = 0
   // ---- 目
   const eyeY = P.cy(pre.eye.t) + (pre.eye.k >= 0 ? pre.eye.k * P.top(pre.eye.t) : pre.eye.k * P.bot(pre.eye.t));
   const eyes: Part[] = [];
-  if (!detail) for (const side of [-1, 1]) { const e = eyeCap(P, pre.eye.t, eyeY, pre.eye.r, side, detail); eyes.push(e); parts.push(e); }
+  if (!detail) for (const side of [-1, 1]) for (const e of mamEye(P, pre.eye.t, eyeY, pre.eye.r, side, true)) { if (e.userData.eye) eyes.push(e); parts.push(e); }
 
   return assemble(parts, noUV, eyes, P, shape, fixed, {
     kind: spec.kind,
-    eye: { t: pre.eye.t, y: eyeY, r: pre.eye.r },
+    eye: { t: pre.eye.t, y: eyeY, r: LEGACY_A * pre.eye.r },
     mouth: { t1: pre.mouth.t1, y: (t: number) => P.cy(t) + (() => { const k = pre.mouth.k0 + (pre.mouth.k1 - pre.mouth.k0) * clamp01((1 - t) / Math.max(1e-3, 1 - pre.mouth.t1)); return k >= 0 ? k * P.top(t) : k * P.bot(t); })() },
     blow: { t: bt, y: P.cy(bt) + P.top(bt) },
     groove: ng ? [ng.tA, ng.tB] : undefined,
@@ -644,11 +653,11 @@ export function buildPinniped(spec: PinSpec, shape: FishShape, detail: 0 | 1 = 0
   // ---- 目
   const eyeY = P.cy(pre.eye.t) + (pre.eye.k >= 0 ? pre.eye.k * P.top(pre.eye.t) : pre.eye.k * P.bot(pre.eye.t));
   const eyes: Part[] = [];
-  if (!detail) for (const side of [-1, 1]) { const e = eyeCap(P, pre.eye.t, eyeY, pre.eye.r, side, detail); eyes.push(e); parts.push(e); }
+  if (!detail) for (const side of [-1, 1]) for (const e of mamEye(P, pre.eye.t, eyeY, pre.eye.r, side)) { if (e.userData.eye) eyes.push(e); parts.push(e); }
 
   return assemble(parts, noUV, eyes, P, shape, fixed, {
     kind: spec.kind,
-    eye: { t: pre.eye.t, y: eyeY, r: pre.eye.r },
+    eye: { t: pre.eye.t, y: eyeY, r: LEGACY_A * pre.eye.r },
     mouth: { t1: pre.mouth.t1, y: (t: number) => P.cy(t) + (() => { const k = pre.mouth.k0 + (pre.mouth.k1 - pre.mouth.k0) * clamp01((1 - t) / Math.max(1e-3, 1 - pre.mouth.t1)); return k >= 0 ? k * P.top(t) : k * P.bot(t); })() },
     nose: { t: 1, y: P.cy(0.99) + P.top(0.99) * 0.1 },
     supine: pre.supine,
@@ -678,9 +687,9 @@ function assemble(parts: Part[], limbs: Part[], eyes: Part[], P: Prof, shape: Fi
       const k = g.userData.patch as 'limb' | 'fluke' | 'pale';
       setUV(g, () => patch[k]);
     } else if (eyes.includes(g)) {
-      // 目の球：描いた目の位置を中心に 1.25 倍に広げて、見える面に瞳と虹彩が収まるようにする
+      // 角膜：描いた目の位置を中心に、横から見た投影をそのまま写す（虹彩の半径＝角膜の最大の半径）
       const ez = eyeInfo.t - 0.5;
-      setUV(g, (_x, y, z) => uvFn(0, eyeInfo.y + (y - eyeInfo.y) * 1.25, ez + (z - ez) * 1.25));
+      setUV(g, (_x, y, z) => uvFn(0, eyeInfo.y + (y - eyeInfo.y) * EYE.uvK, ez + (z - ez) * EYE.uvK));
     } else setUV(g, uvFn);
   }
   finishParts(parts);

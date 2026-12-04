@@ -13,6 +13,7 @@ import { finalize, setAttr } from './models';
 import { pchip, clamp01 } from './bodykit';
 import type { Pts } from './bodykit';
 import type { Paint } from './paint';
+import { buildEye, eyeNormal, swatchUV, paintEyeSwatch, EYE, LEGACY_A } from './eyes';
 
 export type TurtleKind = 'green' | 'loggerhead' | 'hawksbill' | 'leatherback';
 export type TurtleSpec = {
@@ -248,12 +249,17 @@ function buildEyes(s: TurtleSpec, detail: 0 | 1): THREE.BufferGeometry[] {
   if (detail) return [];
   const h = s.head;
   const out: THREE.BufferGeometry[] = [];
+  const r = 0.014 * Math.sqrt(h.r);
   for (const side of [-1, 1]) {
-    const e = new THREE.SphereGeometry(0.014 * Math.sqrt(h.r), 6, 4);
-    e.translate(side * (0.075 * h.r + 0.012), 0.03 * h.r + 0.012, 0.58 + h.beak * 0.2);
-    setUV(e, (x, _y, z) => SKIN_UV(x, z));
-    setAttr(e, 'aFin', () => 2);
-    out.push(e);
+    // 目（MF-E：形は life/eyes.ts）。以前の球と同じ中心・大きさ。角膜は画像の隅の目の見本（paintTurtleMarks）へ、縁は皮膚の色
+    const ctr = new THREE.Vector3(side * (0.075 * h.r + 0.012), 0.03 * h.r + 0.012, 0.58 + h.beak * 0.2);
+    const n = eyeNormal(side, 0.2);
+    const a = LEGACY_A * r;
+    for (const e of buildEye({ c: ctr.clone().addScaledVector(n, -EYE.bulge * a), n, f: new THREE.Vector3(0, 0, 1) }, { a, detail, small: true, uv: (da, db) => swatchUV(da, db, a) })) {
+      if (e.userData.eye) setAttr(e, 'aFin', () => 2);
+      else setUV(e, (x, _y, z) => SKIN_UV(x, z));
+      out.push(e);
+    }
   }
   return out;
 }
@@ -364,6 +370,8 @@ export function paintTurtleMarks(p: Paint, spec: TurtleSpec) {
   }
   g.restore();
   paintTurtleSkin(p, spec);
+  // 目（MF-E）：画像の左上の隅の見本（角膜の UV が引く）。暗い褐色の虹彩に丸い瞳孔
+  paintEyeSwatch(g, p.W, p.H, { iris: '#2e1e12', ring: '#8a6a3a', pupil: 'round' });
 }
 
 /** 左右の端の帯（u>0.86 を右、その鏡を左）：頭（画像の下半分）とひれ（上半分）の皮膚 */

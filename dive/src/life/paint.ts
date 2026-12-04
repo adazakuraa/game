@@ -1,5 +1,6 @@
 import type { FishLayout } from './models';
 import { BEAK_PATCH } from './fishParts';
+import { drawEyeDisc, paintEyeSwatch, LEGACY_A } from './eyes';
 
 import { mulberry32 } from '../utils/noise';
 
@@ -131,25 +132,25 @@ export class Paint {
       this.g.globalAlpha = 1;
     });
   }
+  /**
+   * 目（MF-E）：位置と大きさは builder が決めた `layout.eye`（角膜の中心・最大の半径）と同じ場所に、life/eyes.ts の `drawEyeDisc` で描く。
+   * 虹彩は 2 色の放射状のぼかし、瞳孔は虹彩の直径の 50%、白い点は L1 用にごく小さく（光はシェーダの映り込み）。
+   * `layout.eye` がない体（旧い作りの魚）は今の `eyes`・`eyeT` から同じ場所・大きさを求める。
+   */
   eye(rel = 0.09, iris = '#c8a030') {
     const f = this.fish!;
-    const t = f.shape.eyeT ?? 0.86;
-    const x = this.U(t - 0.5);
-    // v2: the painted eye sits where the eye cap is (the old painter ignored the hump)
-    const y = this.V((f.shape.H / 2) * f.env(t) * (f.v2 ? f.top(t) : 1) * 0.22 + (f.mid?.(t) ?? 0));
-    const r = Math.max(2.5, ((f.shape.eyes ?? rel) * f.shape.H * this.H) / (2 * f.yMax));
-    this.g.fillStyle = iris;
-    this.g.beginPath();
-    this.g.arc(x, y, r * 1.25, 0, Math.PI * 2);
-    this.g.fill();
-    this.g.fillStyle = '#050505';
-    this.g.beginPath();
-    this.g.arc(x, y, r * 0.85, 0, Math.PI * 2);
-    this.g.fill();
-    this.g.fillStyle = 'rgba(255,255,255,0.85)';
-    this.g.beginPath();
-    this.g.arc(x + r * 0.3, y - r * 0.3, r * 0.25, 0, Math.PI * 2);
-    this.g.fill();
+    let x: number, y: number, a: number;
+    if (f.eye) {
+      x = this.U(f.eye.t - 0.5); y = this.V(f.eye.y); a = f.eye.a;
+    } else {
+      const t = f.shape.eyeT ?? 0.86;
+      x = this.U(t - 0.5);
+      // v2: the painted eye sits where the eye cap is (the old painter ignored the hump)
+      y = this.V((f.shape.H / 2) * f.env(t) * (f.v2 ? f.top(t) : 1) * 0.22 + (f.mid?.(t) ?? 0));
+      a = LEGACY_A * (f.shape.eyes ?? rel) * f.shape.H;
+    }
+    const r = Math.max(2.5, (a * this.H) / (2 * f.yMax));
+    drawEyeDisc(this.g, x, y, r, r, { iris, pupil: f.eye?.pupil });
   }
   mouth(color = 'rgba(40,20,20,0.7)', len = 0.04) {
     const f = this.fish!;
@@ -326,7 +327,7 @@ export function paintLook(p: Paint, L: Look): void {
     g.fillStyle = col; g.beginPath(); g.arc(p.U(z), p.V(H * y), r, 0, Math.PI * 2); g.fill();
   }
   if (L.eyeBar) {
-    const t = f.shape.eyeT ?? 0.86;
+    const t = f.eye?.t ?? f.shape.eyeT ?? 0.86;
     p.bar(t - 0.5, 0.05, L.eyeBar, undefined, 0.01);
   }
   if (L.snout) p.clipBody(() => { g.fillStyle = L.snout!; g.fillRect(p.U(0.42), 0, p.W, p.H); });
@@ -514,17 +515,10 @@ export function paintMammal(p: Paint, L: MammalLook): void {
     }
   });
   p.noise(L.noise ?? 0.08);
-  // 目：描いた位置に球の見える面が合う（mammals.ts の eyeCap の UV）
+  // 目（MF-E）：描いた位置に角膜の見える面が合う（mammals.ts の mamEye。虹彩の半径＝角膜の最大の半径）
   {
     const e = m.eye;
-    const rx = e.r * 1.25 * (p.W / (f.zMax - f.zMin)), ry = e.r * 1.25 * (p.H / (2 * f.yMax));
-    const ex = p.U(e.t - 0.5), ey = p.V(e.y);
-    g.fillStyle = L.iris ?? '#2a1c14';
-    g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#050505';
-    g.beginPath(); g.ellipse(ex, ey, rx * 0.68, ry * 0.68, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.85)';
-    g.beginPath(); g.ellipse(ex + rx * 0.25, ey - ry * 0.25, rx * 0.18, ry * 0.18, 0, 0, Math.PI * 2); g.fill();
+    drawEyeDisc(g, p.U(e.t - 0.5), p.V(e.y), e.r * (p.W / (f.zMax - f.zMin)), e.r * (p.H / (2 * f.yMax)), { iris: L.iris ?? '#2a1c14', pupil: 'round' });
   }
   // 口の線と噴気孔・鼻
   p.clipBody(() => {
@@ -679,7 +673,8 @@ export function paintSharkExtras(p: Paint): void {
   }
   // 口の線
   if (sp.head !== 'hammer') p.mouth('rgba(25,12,12,0.55)', 0.045);
-  if (sp.drawEye) p.eye(f.shape.eyes ?? 0.05, '#c8a030');
+  // 目（MF-E）：画像の隅の見本に描く（角膜の UV が引く。形は eyes.ts）。ハンマーヘッドは金の虹彩に丸い瞳孔、ほかは暗い虹彩に縦長の瞳孔
+  paintEyeSwatch(g, p.W, p.H, sp.drawEye ? { iris: '#c8a030', pupil: 'round' } : { iris: '#3a3424', ring: '#8c7c4c', pupil: 'slit' });
 
   // 模様
   const top = (t: number) => (H / 2) * f.env(t) * f.top(t);

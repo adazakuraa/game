@@ -1,11 +1,13 @@
 import type { FishShape } from './models';
+import { mergeEye } from './eyes';
 
 /**
  * (109) 普通の魚（kind 'fish' のうち専用の体を持たない 399 種）を、分類と形の似たグループごとにまとめる表（手順 MF-0）。
  * 設計：docs/DESIGN-FISH-GROUPS.md §2・§3.1・付録 A。判断：要確認事項 II〜IQ と、MF-0 の節（KE〜KJ）。
  *
  * 体は「グループの既定 → プラン（species2.ts の B）→ 種の上書き」の順に重ねる（species2.ts の sh()）。
- * MF-0 では **見た目を 1 つも変えない**ので、グループの既定はすべて空。形を変えるのは各グループの手順（MF-1〜MF-13）で、
+ * MF-0 では **見た目を 1 つも変えない**ので、グループの既定はすべて空だった。MF-E で入れたのは**目**（`eye`：瞳孔の型・角膜のふくらみ。
+ * 位置・大きさ at・y・d は書かない＝今の `eyes`・`eyeT` から読み替えた値のまま。各グループの目の作り込み〔位置・大きさ・向き out・虹彩の色〕は MF-1〜MF-13）だけ。形を変えるのは各グループの手順（MF-1〜MF-13）で、
  * そのときは自分のグループの塊（FISH_GROUPS のキー 1 つ）だけを触る（別の手順と衝突しないように 1 グループ 1 塊で書く）。
  * 新しい builder は作らない（buildFish v2 のまま。要確認事項 IK）。
  */
@@ -34,7 +36,7 @@ export type FishGroupSpec = {
 
 export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
   // ---- ハタ型（MF-1）
-  HA: { label: 'ハタ型', line: 'std', defaults: {}, plans: ['grouper', 'lyre'] },
+  HA: { label: 'ハタ型', line: 'std', defaults: { eye: { pupil: 'notch' } }, plans: ['grouper', 'lyre'] },
   // ---- タイ・イサキ・フエダイ型（MF-2）
   TA: { label: 'タイ・イサキ・フエダイ型', line: 'std', defaults: {}, plans: ['bream', 'snapper', 'sweetlips', 'fusilier'] },
   // ---- ベラ・ブダイ型（MF-3）
@@ -49,7 +51,7 @@ export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
     plans: ['scorp', 'lion', 'stonefish', 'rockfish', 'rockfishGrouper', 'greenling', 'greenlingMullet', 'kajika', 'kajikaMullet', 'gurnard', 'flathead', 'lumpsucker', 'snailfish', 'snailfishBlenny'],
   },
   // ---- ハゼ・ギンポ・エソ型（MF-7）
-  HZ: { label: 'ハゼ・ギンポ・エソ型', line: 'E2', defaults: {}, plans: ['goby', 'dartgoby', 'blenny', 'lizard'] },
+  HZ: { label: 'ハゼ・ギンポ・エソ型', line: 'E2', defaults: { eye: { bulge: 0.5 } }, plans: ['goby', 'dartgoby', 'blenny', 'lizard'] },
   // ---- ニザダイ・アイゴ型（MF-8）
   NZ: { label: 'ニザダイ・アイゴ型', line: 'std', defaults: {}, plans: ['tang', 'sailtang', 'unicorn', 'rabbit'] },
   // ---- カワハギ・モンガラ型（MF-8）
@@ -57,11 +59,11 @@ export const FISH_GROUPS: Record<FishGroupId, FishGroupSpec> = {
   // ---- アジ型（MF-9）
   AJ: { label: 'アジ型', line: 'std', defaults: {}, plans: ['jack'] },
   // ---- サバ・マグロ・カジキ型（MF-9）
-  SB: { label: 'サバ・マグロ・カジキ型', line: 'std', defaults: {}, plans: ['tuna', 'sail'] },
+  SB: { label: 'サバ・マグロ・カジキ型', line: 'std', defaults: { eye: { bulge: 0.15 } }, plans: ['tuna', 'sail'] },
   // ---- カマス・ボラ・シイラ・コバンザメ（MF-9）
   TM: { label: 'カマス・ボラ・シイラ・コバンザメ', line: 'std', defaults: {}, plans: ['mullet', 'barracuda', 'mahi', 'remora'] },
   // ---- 大きな目の夜行性：テンジクダイ・イットウダイ・キンメダイ型（MF-10）
-  ME: { label: 'テンジクダイ・イットウダイ・キンメダイ型', line: 'std', defaults: {}, plans: ['cardinal', 'soldier', 'sweeper', 'pinecone'] },
+  ME: { label: 'テンジクダイ・イットウダイ・キンメダイ型', line: 'std', defaults: { eye: { bulge: 0.45 } }, plans: ['cardinal', 'soldier', 'sweeper', 'pinecone'] },
   // ---- ハナダイ・ゴンベ型（MF-10）
   HN: { label: 'ハナダイ・ゴンベ型', line: 'std', defaults: {}, plans: ['anthias', 'hawk'] },
   // ---- イワシ・ニシン・キュウリウオ型（MF-11）
@@ -148,6 +150,9 @@ export const planOf = (f: object | undefined): string | undefined => (f ? PLAN_O
 export function layerBody(plan: string, planShape: FishShape, o: Partial<GroupedShape> = {}): GroupedShape {
   const g = PLAN_GROUP[plan];
   const r: GroupedShape = g ? { ...FISH_GROUPS[g].defaults, ...planShape, grp: g, ...o } : { ...planShape, ...o };
+  // (MF-E) 目の指定は欄ごとに重ねる（グループの既定 → プラン → 種）。どれにもなければ eye は付けない
+  const eye = mergeEye(g ? FISH_GROUPS[g].defaults.eye : undefined, planShape.eye, o.eye);
+  if (eye) r.eye = eye;
   PLAN_OF.set(r, plan);
   return r;
 }
