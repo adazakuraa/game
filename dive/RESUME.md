@@ -1,3 +1,13 @@
+## (MF-F) 5 点の作り分けの共通の拡張（2026-12-04、ブランチ `claude/mf-f`、**実装済み。見た目の変化は代表値を入れた 5 種だけ**）
+
+- **何をしたか**：`models.ts` の `buildFish`（v2）に省略可の拡張を足した。**E1** `outline: { top?, bot?, w? }`（t の点列の倍率。補間は pchip＝`pchip()`。背・腹・半幅に掛け、塗りの輪郭 `layout.env`／`top` も同じ形にする）／**E3** `mouthSpec: { gape, jaw, tube?, open? }`（口裂の溝＝頂点の押し込み・あごの突き出し＝上下の輪郭の終わりを寄せる・筒状の口＝全長の中の細い管・開いた口。塗りの口の線は `layout.mouthLen`／`mouthOpen`）／**E4** `tailSpec`・背・しりびれの `notch`・`edge`・`ray`・`pect.kind`・`pect.y`・`adipose`・`freeRays`。定義の細部は要確認事項 QB・QC。指定がなければ式はそのまま（倍率 1・分岐なし）。
+- **KE も実施**：`grp` を `FishShape` へ移した（`GroupedShape` は別名として残す。QE）。
+- **道具**：`scripts/outline-to-e1.mts <種の id> [--ref=] [--n=10] [--smooth=2] [--w] [--json]`（参照の輪郭から `outline` の点列を作る。作り方は QA）。
+- **代表値**（QD）：マダイ（E1）・ニジハタ（E3）・フエヤッコダイ（E3 tube＋E4 ray）・ブリ（E4 tailSpec）・ホウボウ（E4 freeRays・wing）。仕組みの確認用で、参照に合わせた値ではない（マダイ・ブリの胴 IoU は 0.787→0.759・0.766→0.759、ホウボウは 0.558→0.714）。MF-2・MF-9 などで作り直す。
+- **検証**：①`fish-geometry-hash.mts --compare`：変更前の基準値と **483／488 種が完全一致**（差は代表 5 種だけ）。②三角形：フエヤッコ +24（1416→1440）・ホウボウ +12、他は 0（予算 +100 以内）。③`probe-123-judge`（9 種）は JSON が完全一致。④`probe-fish-groups --refs`：差は参照のあるマダイ・ブリ・ホウボウだけ。⑤`probe-phase8-baseline`：個体の出現が実行ごとにばらつくので合計の前後比較は参考（QE）。前後の画像 `docs/screenshots/mf-f-before.png`／`-after.png`。
+- **気づいたこと**：①`ray` は列でなく位置 u で指定する（格子の列数が種ごとに違うため）。②`jaw` は z を動かさず輪郭の終わりを寄せる作り（塗りと必ず合う）。③手描きの参照から作った点列はひれの混入でゆれる（QA）ので、下位プランの既定の曲線として整えてから使うこと。
+- **次の一手**：MF-1〜MF-13（MF-6 は E2 を足すので `models.ts` を触る。それ以外は種の定義だけ）。使うときは `FISH_GROUPS` のそのグループの塊の `defaults` に拡張を入れ、`outline-to-e1.mts` で点列の元を作る。
+
 ## (MF-E) 目の共通の作り（2026-12-04、ブランチ `claude/mf-e`、**実装済み。見た目の変化は目だけ**）
 
 - **何をしたか**：新規 `src/life/eyes.ts` に、目の指定 `EyeSpec`（`at`・`y`・`d`・`out`・`pupil`・`kind`、任意 `bulge`）・読み替え `resolveEye`・形 `buildEye`（角膜＋眼窩の縁）・塗り `drawEyeDisc`（虹彩・瞳孔）・画像の隅の目の見本 `paintEyeSwatch`／`swatchUV` をまとめ、`buildFish`（models.ts）・`sharks.ts`・`mammals.ts`（`mamEye`）・`turtles.ts`・`rays.ts` の目をここに寄せた。光の映り込みは `creatures.ts` のシェーダの目の分岐（`aFin` = 2）に足した（太陽／月とダイバーのライトの向きと視線から決まる点＋角膜の縁のぬれた光。新しい材質・defines なし）。設計は `docs/DESIGN-FISH-GROUPS.md` §8.5。判断は要確認事項 PV〜PZ。

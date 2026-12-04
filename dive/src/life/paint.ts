@@ -152,11 +152,11 @@ export class Paint {
     const r = Math.max(2.5, (a * this.H) / (2 * f.yMax));
     drawEyeDisc(this.g, x, y, r, r, { iris, pupil: f.eye?.pupil });
   }
-  mouth(color = 'rgba(40,20,20,0.7)', len = 0.04) {
+  mouth(color = 'rgba(40,20,20,0.7)', len = 0.04, lw = 1.5) {
     const f = this.fish!;
     const y = this.V(f.mouthY ?? -f.shape.H * 0.05);
     this.g.strokeStyle = color;
-    this.g.lineWidth = 1.5;
+    this.g.lineWidth = lw;
     this.g.beginPath();
     this.g.moveTo(this.U(0.5), y);
     this.g.lineTo(this.U(0.5 - len), y + 1);
@@ -360,7 +360,7 @@ export function paintLook(p: Paint, L: Look): void {
     }
     // §3.3: the gill cover edge and the mouth line
     p.gill('rgba(0,0,0,0.17)', f.gillT ?? 0.76);
-    p.mouth('rgba(30,15,15,0.55)', 0.035);
+    p.mouth(f.mouthOpen ? 'rgba(20,8,8,0.75)' : 'rgba(30,15,15,0.55)', f.mouthLen ?? 0.035, f.mouthOpen ? 1.5 + 2.5 * f.mouthOpen : 1.5);
     if (L.fangs) {
       const my = f.mouthY ?? -f.shape.H * 0.05, fh = f.shape.H * 0.07;
       g.fillStyle = L.fangs;

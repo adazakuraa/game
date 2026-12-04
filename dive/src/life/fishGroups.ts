@@ -18,10 +18,10 @@ export type FishGroupId =
   | 'TM' | 'ME' | 'HN' | 'IW' | 'DT' | 'SN' | 'KO' | 'SK' | 'TR' | 'SH';
 
 /**
- * グループの記号つきの体。`FishShape`（models.ts）には足さず、ここで型だけ重ねる（models.ts は MF-E・MF-F・M-6・P-2 が触るので、
- * MF-0 は触らない。判断 KE）。buildFish は grp を読まないので、ジオメトリには影響しない。
+ * グループの記号つきの体。(MF-F) `grp` は `FishShape`（models.ts）の欄へ移した（判断 KE）。他のファイルの型名を変えないため別名を残す。
+ * buildFish は grp を読まないので、ジオメトリには影響しない。
  */
-export type GroupedShape = FishShape & { grp?: FishGroupId };
+export type GroupedShape = FishShape;
 
 export type FishGroupSpec = {
   /** グループの名前（表示・報告用） */

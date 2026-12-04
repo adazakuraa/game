@@ -10,6 +10,7 @@ import { buildFishParts, beakUV } from './fishParts';
 import type { FishPart } from './fishParts';
 import { resolveEye, buildEye, eyeNormal, eyesOff, EYE } from './eyes';
 import type { EyeDef, ResolvedEye } from './eyes';
+import type { FishGroupId } from './fishGroups';
 
 /**
  * Procedural creature geometry. Every builder returns one merged, non-indexed geometry with:
@@ -72,7 +73,35 @@ function flatPoly(pts: [number, number][], map: (a: number, b: number) => [numbe
 // --------------------------------------------------------------------------- fish
 
 export type TailType = 'fork' | 'round' | 'lunate' | 'hetero' | 'flukes' | 'none' | 'truncate';
+
+/** (109) MF-F E1：t（0 尾 … 1 吻端）と倍率 k の点列。点の間は単調ななめらかな補間（pchip）、両端の外は端の値のまま */
+export type OutlinePts = [number, number][];
+/** (109) MF-F E1：背（top）・腹（bot）・半幅（w）の輪郭に掛ける倍率の点列。指定がなければ今と完全に同じ */
+export type FishOutline = { top?: OutlinePts; bot?: OutlinePts; w?: OutlinePts };
+/**
+ * (109) MF-F E3：口の形。gape＝口裂の長さ（吻端から口角まで／頭の長さ。頭の長さは体長の 0.25 とみなす）。
+ * jaw＝下あごの突き出し（＋で下あごが前、−で上あごが前。0.06 体長で最大）。tube＝吻端を細い管にする長さ（全長に対する割合、0.05〜0.3）。
+ * open＝わずかに開いた口（0〜1。口裂を深く・暗くする）。
+ */
+export type MouthSpec = { gape: number; jaw: number; tube?: number; open?: number };
+/** (109) MF-F E4：尾の型。fork＝切れ込みの深さ（0 切形 … 0.6 二叉、負で中央が突き出る菱形）、upper・lower＝上下の葉の長さ（tailL に対する倍率）、shape＝穂先の形 */
+export type TailSpec = { fork: number; upper: number; lower: number; shape?: 'lance' | 'emarg' | 'rhomb' };
+/**
+ * (109) MF-F E4：背・しりびれの輪郭。notch＝とげ部と軟条部の切れ込み（深さ 0〜1、または [位置 u, 深さ]。既定の位置は 0.5）、
+ * edge＝縁の形（round 丸い・sickle 鎌形・point とがる）、ray＝糸状に伸びる鰭条（[位置 u（0 前 … 1 後）, 伸びる長さ][]）
+ */
+export type FinExtra = { notch?: number | [number, number]; edge?: 'round' | 'sickle' | 'point'; ray?: [number, number][] };
 export type FishShape = {
+  /** (109) MF-F KE：グループの記号（fishGroups.ts。buildFish は読まない＝ジオメトリには影響しない） */
+  grp?: FishGroupId;
+  /** (109) MF-F E1：上下別の輪郭 */
+  outline?: FishOutline;
+  /** (109) MF-F E3：口の形 */
+  mouthSpec?: MouthSpec;
+  /** (109) MF-F E4：尾の型・あぶらびれ・分かれた軟条（胸びれの下の遊離した鰭条の数） */
+  tailSpec?: TailSpec;
+  adipose?: boolean;
+  freeRays?: number;
   H: number;
   W: number;
   peak?: number;
@@ -82,9 +111,10 @@ export type FishShape = {
   tail: TailType;
   tailH?: number;
   tailL?: number;
-  dorsal?: { a: number; b: number; h: number; jag?: number; sweep?: number }[];
-  anal?: { a: number; b: number; h: number }[];
-  pect?: { t: number; len: number; wid: number; down: number; out?: number };
+  dorsal?: ({ a: number; b: number; h: number; jag?: number; sweep?: number } & FinExtra)[];
+  anal?: ({ a: number; b: number; h: number } & FinExtra)[];
+  /** kind＝胸びれの型（fan 既定・sickle 鎌・wing 翼・round 丸）、y＝付け根の高さ（背の高さに対する比。既定 −0.25、大きいほど高い）(109) MF-F E4 */
+  pect?: { t: number; len: number; wid: number; down: number; out?: number; kind?: 'fan' | 'sickle' | 'wing' | 'round'; y?: number };
   pelvic?: boolean;
   filament?: number;
   ceph?: number;
@@ -158,7 +188,46 @@ export type FishLayout = {
   odd?: { sc: number; dz: number };
   /** (109) MF-E：目の中心（t：体の長さ方向、y：高さ）・角膜の最大の半径 a（体長 = 1 の長さ）・瞳孔の型。paint.ts の `eye()` が同じ場所に描く */
   eye?: { t: number; y: number; a: number; pupil: 'round' | 'notch' | 'slit' };
+  /** (109) MF-F E3：口裂の長さ（体長 = 1 に対する長さ）と開き（paint.ts の口の線が使う）。指定のない種は undefined */
+  mouthLen?: number;
+  mouthOpen?: number;
 };
+
+/**
+ * (109) MF-F E1：点列 [t, k] をなめらかに（単調な 3 次エルミート＝Fritsch–Carlson の pchip）補間する関数。両端の外は端の値。
+ * 倍率は 0.02 以上に切る（輪郭が潰れて法線が壊れないように）。
+ */
+export function pchip(pts: OutlinePts): (t: number) => number {
+  const p = [...pts].sort((a, b) => a[0] - b[0]);
+  const n = p.length;
+  if (n === 0) return () => 1;
+  if (n === 1) return () => Math.max(0.02, p[0][1]);
+  const h: number[] = [], dl: number[] = [];
+  for (let i = 0; i < n - 1; i++) { h.push(Math.max(1e-6, p[i + 1][0] - p[i][0])); dl.push((p[i + 1][1] - p[i][1]) / h[i]); }
+  const m: number[] = new Array(n).fill(0);
+  m[0] = dl[0]; m[n - 1] = dl[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (2 * dl[i - 1] * dl[i]) / (dl[i - 1] + dl[i]);
+  for (let i = 0; i < n - 1; i++) {
+    if (dl[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / dl[i], b = m[i + 1] / dl[i], r = a * a + b * b;
+    if (r > 9) { const k = 3 / Math.sqrt(r); m[i] = k * a * dl[i]; m[i + 1] = k * b * dl[i]; }
+  }
+  return (t: number) => {
+    if (t <= p[0][0]) return Math.max(0.02, p[0][1]);
+    if (t >= p[n - 1][0]) return Math.max(0.02, p[n - 1][1]);
+    let i = 0;
+    while (i < n - 2 && t > p[i + 1][0]) i++;
+    const u = (t - p[i][0]) / h[i], u2 = u * u, u3 = u2 * u;
+    const v = (2 * u3 - 3 * u2 + 1) * p[i][1] + (u3 - 2 * u2 + u) * h[i] * m[i] + (-2 * u3 + 3 * u2) * p[i + 1][1] + (u3 - u2) * h[i] * m[i + 1];
+    return Math.max(0.02, v);
+  };
+}
+
+/** (109) MF-F E3：口裂の長さ gape の基準にする頭の長さ（体長に対する割合） */
+const HEAD_LEN = 0.25;
+/** (109) MF-F E3：下あご（−で上あご）の突き出しの最大（体長に対する割合。jaw = ±1） */
+const JAW_MAX = 0.06;
+const smooth01 = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };
 
 /** Dorsal-profile multiplier for FishShape.hump (1 = symmetric). */
 export function fishTop(s: FishShape): (t: number) => number {
@@ -312,9 +381,31 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
   const detail = o.detail ?? 0;
   const v2 = !!o.v2;
   const finK = o.finK ?? 1;
-  const env = fishEnvelope(s);
+  // ---- (109) MF-F：E1 上下別の輪郭・E3 口の形（筒・あご）。指定のない種は下の関数がすべて今の式のまま（倍率 1）
+  const ms = v2 ? s.mouthSpec : undefined;
+  const tubeLen = ms?.tube ? Math.min(0.3, Math.max(0.05, ms.tube)) : 0;
+  const tubeT1 = 1 - tubeLen;
+  /** 吻端から tubeLen の間を、細い一定の太さの管にして先を丸める（体の長さは変えず、全長の中に管を収める） */
+  const tubeBlend = (f: (t: number) => number) => (!tubeLen ? f : (t: number) => {
+    if (t <= tubeT1) return f(t);
+    const u = (t - tubeT1) / tubeLen, m = smooth01(u / 0.4);
+    return f(t) * (1 - m) + 0.3 * f(tubeT1) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 6))) * m;
+  });
+  const env = tubeBlend(fishEnvelope(s));
   const topK = fishTop(s);
-  const wEnv = v2 ? fishWidthEnvelope(s) : env;
+  const oT = v2 && s.outline?.top?.length ? pchip(s.outline.top) : null;
+  const oB = v2 && s.outline?.bot?.length ? pchip(s.outline.bot) : null;
+  const oW = v2 && s.outline?.w?.length ? pchip(s.outline.w) : null;
+  const kT = oT ?? (() => 1);
+  const kB = oB ?? (() => 1);
+  // 下あごの突き出し（jaw > 0）は上の輪郭の終わりを手前へ、上あご（jaw < 0）は下の輪郭の終わりを手前へ寄せる（吻の先の位置は全長 = 1 のまま）
+  const jawShift = (t: number) => Math.min(1, t + Math.abs(ms?.jaw ?? 0) * JAW_MAX * smooth01((t - 0.88) / 0.12));
+  const envU = (ms?.jaw ?? 0) > 0 ? (t: number) => env(jawShift(t)) : env;
+  const envL = (ms?.jaw ?? 0) < 0 ? (t: number) => env(jawShift(t)) : env;
+  const wEnvBase = v2 ? tubeBlend(fishWidthEnvelope(s)) : env;
+  const wEnv = oW ? (t: number) => wEnvBase(t) * oW(t) : wEnvBase;
+  const mouthT0 = ms ? 1 - Math.min(1, Math.max(0.02, ms.gape)) * HEAD_LEN : 1;
+  const outlined = !!(oT || oB || ms);
   const mid = v2 ? fishMid(s) : () => 0;
   const R = Math.max(3, s.rings ?? 14);
   const S = Math.max(4, s.segs ?? 22);
@@ -327,8 +418,8 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
   const parts: Part[] = [];
   const bendW = (z: number) => Math.pow(Math.min(1, Math.max(0, (0.5 - z) / 1.0)), 1.6) * 0.95 + 0.05;
   const hwAt = (t: number) => (s.headW ? 1 + (s.headW - 1) * Math.min(1, Math.max(0, (t - 0.55) / 0.35)) ** 2 : 1);
-  const topAt = (t: number) => (H / 2) * env(t) * topK(t);
-  const botAt = (t: number) => (H / 2) * env(t);
+  const topAt = (t: number) => (H / 2) * envU(t) * topK(t) * kT(t);
+  const botAt = (t: number) => (H / 2) * envL(t) * kB(t);
   // mouth line (§3.3): a little below the centre for a terminal mouth, near the top / bottom for upturned / underslung
   const mouthK = s.mouth === 'sup' ? 0.45 : s.mouth === 'inf' ? -0.6 : -0.15;
   const mouthY = (t: number) => mid(t) + mouthK * botAt(t);
@@ -341,7 +432,7 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
   for (let i = 0; i <= S; i++) {
     const t = i / S;
     const z = t - 0.5;
-    const e = env(t);
+    const eU = envU(t), eL = envL(t);
     const we = wEnv(t) * hwAt(t);
     const m = mid(t);
     for (let j = 0; j <= R; j++) {
@@ -350,10 +441,15 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
       const sy = Math.sin(a);
       const ce = spow(cy, cy > 0 ? eT : eB);
       const se = spow(sy, cy > 0 ? eT : eB);
-      const y = (H / 2) * e * ce * (cy > 0 ? topK(t) : 1) - (cy < 0 ? belly * H * e * -cy * 0.4 : 0) + m;
+      const y = (H / 2) * (cy > 0 ? eU : eL) * ce * (cy > 0 ? topK(t) * kT(t) : kB(t)) - (cy < 0 ? belly * H * eL * -cy * 0.4 * kB(t) : 0) + m;
       let x = (W / 2) * we * se * (1 - (v2 ? 0.1 : 0.15) * cy);
       if (keel) x += Math.sign(sy) * keel * (W / 2) * Math.exp(-((cy / 0.3) ** 2)) * Math.max(0, 1 - t / 0.22);
-      if (v2 && t > 0.92) x *= 1 - 0.3 * Math.exp(-(((y - mouthY(t)) / Math.max(0.004, 0.035 * H)) ** 2)) * Math.min(1, (t - 0.92) / 0.06);
+      if (v2 && !ms && t > 0.92) x *= 1 - 0.3 * Math.exp(-(((y - mouthY(t)) / Math.max(0.004, 0.035 * H)) ** 2)) * Math.min(1, (t - 0.92) / 0.06);
+      else if (ms && !tubeLen && t > mouthT0) {
+        // (E3) 口裂：吻端から口角（mouthT0）まで、口の高さに浅い溝（頂点の押し込み）。open で深く・太く
+        const op = Math.min(1, Math.max(0, ms.open ?? 0));
+        x *= 1 - (0.3 + 0.25 * op) * Math.exp(-(((y - mouthY(t)) / Math.max(0.004, 0.035 * H * (1 + 0.6 * op))) ** 2)) * Math.min(1, (t - mouthT0) / Math.max(0.04, (1 - mouthT0) * 0.6));
+      }
       pos.push(x, y, z);
       // §5.2 baked occlusion: the underside, and the flank under the pectoral fin
       const under = Math.max(0, -cy);
@@ -386,7 +482,7 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     // close the open tube at the peduncle (seen from behind, past a thin or missing caudal fin): own vertices,
     // so the tube's normals there are not bent backwards
     const cp: number[] = [];
-    const cy0 = mid(0) + ((H / 2) * env(0) * (topK(0) - 1)) / 2;
+    const cy0 = oT || oB ? mid(0) + (topAt(0) - botAt(0)) / 2 : mid(0) + ((H / 2) * env(0) * (topK(0) - 1)) / 2;
     for (let j = 0; j < R; j++) cp.push(0, cy0, -0.5, pos[(j + 1) * 3], pos[(j + 1) * 3 + 1], -0.5, pos[j * 3], pos[j * 3 + 1], -0.5);
     const cap = new THREE.BufferGeometry();
     cap.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
@@ -441,7 +537,16 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     } else {
       // §3.2: curved outlines (bowed lobes, a thin-tipped crescent, gently rounded margins)
       const tip: [number, number] = [z0 - tl, th / 2];
-      switch (s.tail) {
+      if (s.tailSpec) {
+        // (E4) 尾の型：切れ込みの深さ・上下の葉の長さ・穂先形（今の 7 つの型の上に重ねる。曲線は他の型と同じベジエ）
+        const ts = s.tailSpec, shp = ts.shape ?? 'emarg';
+        const up = Math.max(0.2, ts.upper), lo = Math.max(0.2, ts.lower);
+        const nf = ts.fork >= 0 ? Math.min(1 - ts.fork, up, lo) : 1 - ts.fork;
+        const cb = shp === 'lance' ? [0.3, 0.19, 0.15] : shp === 'rhomb' ? [0.55, 0.6, 0.25] : [0.45, 0.345, 0.1];
+        const uT: [number, number] = [z0 - tl * up, th / 2], lT: [number, number] = [z0 - tl * lo, -th / 2], N: [number, number] = [z0 - tl * nf, 0];
+        edge = [T, ...bez(T, [z0 - tl * up * cb[0], th * 0.5], uT), ...bez(uT, [z0 - tl * (nf + (up - nf) * cb[1]), th * cb[2]], N),
+          ...bez(N, [z0 - tl * (nf + (lo - nf) * cb[1]), -th * cb[2]], lT), ...bez(lT, [z0 - tl * lo * cb[0], -th * 0.5], Bm)];
+      } else switch (s.tail) {
         case 'fork': {
           const notch: [number, number] = [z0 - tl * 0.42, 0];
           const up = [T, ...bez(T, [z0 - tl * 0.45, th * 0.5], tip), ...bez(tip, [z0 - tl * 0.62, th * 0.1], notch)];
@@ -489,8 +594,14 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
   }
 
   // ---- dorsal / anal fins
-  const strip = (a: number, b: number, h: number, top: boolean, jag = 0, sweep = 0.3) => {
-    const n = jag > 0 && v2 && !detail ? Math.max(colsOf((b - a) / 0.06), Math.round(12 * finK)) : colsOf((b - a) / 0.06);
+  const strip = (a: number, b: number, h: number, top: boolean, jag = 0, sweep0 = 0.3, ex?: FinExtra) => {
+    const rays = v2 ? ex?.ray : undefined;
+    const edgeK = v2 ? ex?.edge : undefined;
+    const nt = v2 ? ex?.notch : undefined;
+    const [nu, nd] = Array.isArray(nt) ? nt : [0.5, nt ?? 0];
+    const sweep = edgeK === 'sickle' ? Math.max(sweep0, 0.8) : sweep0;
+    let n = jag > 0 && v2 && !detail ? Math.max(colsOf((b - a) / 0.06), Math.round(12 * finK)) : colsOf((b - a) / 0.06);
+    if (rays?.length && !detail) n = Math.max(n, Math.round(14 * finK));
     // spines: one every two columns, so the dips between them are always resolved
     const nsp = Math.max(2, Math.floor(n / 2));
     const root: [number, number][] = [], edge: [number, number][] = [];
@@ -498,18 +609,26 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
       const u = k / n;
       const t = a + (b - a) * u;
       const y0 = (top ? topAt(t) : -botAt(t)) * 0.9;
-      const prof = b - a < 0.25 ? Math.sin(u * Math.PI) : Math.sin(Math.pow(u, 0.7) * Math.PI) * 0.75 + 0.25;
+      const prof0 = b - a < 0.25 ? Math.sin(u * Math.PI) : Math.sin(Math.pow(u, 0.7) * Math.PI) * 0.75 + 0.25;
+      // (E4) 縁の形：丸い（先がふくらむ）・鎌形（前が高く後ろへ流れる）・とがる（三角）
+      const prof = !edgeK ? prof0 : edgeK === 'round' ? Math.pow(Math.sin(u * Math.PI), 0.55) : edgeK === 'sickle' ? Math.sin(Math.pow(u, 0.55) * Math.PI) : u < 0.3 ? u / 0.3 : (1 - u) / 0.7;
+      // (E4) とげ部と軟条部の切れ込み（高さを谷にする）と、糸状に伸びる鰭条（細い山を足す）
+      const nk = nd ? 1 - Math.min(1, Math.max(0, nd)) * Math.exp(-(((u - nu) / 0.07) ** 2)) : 1;
+      let rayAdd = 0;
+      if (rays) for (const [ru, rl] of rays) rayAdd += rl * Math.max(0, 1 - Math.abs(u - ru) * n);
       // spiny fins: the membrane dips between the spine tips (v2), the old ones alternated the height
       const jj = jag <= 0 ? 1 : v2 ? 1 - jag * 0.8 * Math.pow(Math.abs(Math.sin(Math.PI * nsp * u)), 0.7) : k % 2 === 0 ? 1 : 1 - jag;
-      const hh = Math.max(0.002, h * prof * jj);
+      const hh = Math.max(0.002, h * prof * jj * nk + rayAdd);
       root.push([t - 0.5, y0 + mid(t)]);
       edge.push([t - 0.5 - sweep * hh, y0 + hh * (top ? 1 : -1) + mid(t)]);
     }
     parts.push(finGrid({ root, edge, rows: detail ? 2 : 3, map: (p, q) => [0, q, p], half: (u) => (W / 2) * wEnv(a + (b - a) * u) * 0.3 }));
     fins.push({ root, edge });
   };
-  for (const d of s.dorsal ?? []) strip(d.a, d.b, d.h, true, d.jag ?? 0, d.sweep ?? 0.3);
-  for (const d of s.anal ?? []) strip(d.a, d.b, d.h, false);
+  for (const d of s.dorsal ?? []) strip(d.a, d.b, d.h, true, d.jag ?? 0, d.sweep ?? 0.3, d);
+  for (const d of s.anal ?? []) strip(d.a, d.b, d.h, false, 0, 0.3, d);
+  // (E4) あぶらびれ：背の後ろ（尾柄の手前）の小さな脂ひれ。ひれの格子 1 枚
+  if (v2 && s.adipose) strip(0.14, 0.2, 0.045, true, 0, 0.5);
 
   if (s.filament && !detail) {
     const d = (s.dorsal ?? [{ a: 0.3, b: 0.6, h: 0.3 }])[0];
@@ -522,10 +641,15 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
   if (s.pect) {
     const p = s.pect;
     const zt = p.t - 0.5;
-    const yb = -topAt(p.t) * 0.25 + mid(p.t);
+    const yb = topAt(p.t) * (p.y ?? -0.25) + mid(p.t);
     const out = p.out ?? 0.6;
     const L = p.len, Wd = p.wid;
-    const outline: [number, number][] = v2
+    // (E4) 胸びれの型：鎌（細長くとがる）・翼（長く幅広）・丸（うちわ形）。fan（既定）は今の形
+    const kindOutline: [number, number][] | null = !v2 || !p.kind || p.kind === 'fan' ? null
+      : p.kind === 'sickle' ? [[0, 0], ...bez([0, 0], [L * 0.55, -Wd * 0.02], [L, -Wd * 0.3], 5), ...bez([L, -Wd * 0.3], [L * 0.45, -Wd * 0.5], [0.012, -Wd * 0.5], 4)]
+      : p.kind === 'wing' ? [[0, 0], ...bez([0, 0], [L * 0.6, 0], [L, -Wd * 0.45], 5), ...bez([L, -Wd * 0.45], [L * 0.7, -Wd * 1.35], [0.02, -Wd * 0.9], 5)]
+      : [[0, 0], ...bez([0, 0], [L * 0.9, 0], [L, -Wd * 0.5], 4), ...bez([L, -Wd * 0.5], [L, -Wd * 1.1], [L * 0.5, -Wd * 1.1], 4), ...bez([L * 0.5, -Wd * 1.1], [L * 0.1, -Wd * 1.0], [0.015, -Wd * 0.5], 3)];
+    const outline: [number, number][] = kindOutline ? kindOutline : v2
       ? [[0, 0], ...bez([0, 0], [L * out * 0.7, -Wd * 0.05], [L * 0.92, -Wd * 0.4], 4), ...bez([L * 0.92, -Wd * 0.4], [L * 1.05, -Wd * 0.85], [L * 0.7, -Wd * 1.05], 4), ...bez([L * 0.7, -Wd * 1.05], [L * 0.3, -Wd * 1.0], [0.015, -Wd * 0.45], 3)]
       : [[0, 0], [L * out, -Wd * 0.4], [L, -Wd * 0.9], [L * 0.8, -Wd * 1.1], [0.02, -Wd * 0.5]];
     const cols = colsOf(5);
@@ -535,6 +659,15 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     for (const side of [-1, 1]) {
       const xb = (v2 ? surfX(p.t, yb) * 0.95 : (W / 2) * env(p.t) * 0.9) * side;
       parts.push(finGrid({ root, edge: e, rows: detail ? 1 : 2, map: (a, b) => [xb + side * a * Math.cos(p.down), yb - a * Math.sin(p.down), zt + b], flap: v2 ? side : 0 }));
+    }
+    // (E4) 分かれた軟条：胸びれの下で前へ分かれる細い鰭条（ホウボウ・ゴンベ）。細い板 2 枚の三角形 × 本数 × 左右
+    if (v2 && s.freeRays && !detail) {
+      for (const side of [-1, 1]) {
+        for (let k = 0; k < s.freeRays; k++) {
+          const Lr = L * (0.62 - k * 0.07), xr = surfX(p.t, yb) * 0.95 * side;
+          parts.push(flatPoly([[0, -0.005], [Lr, -0.003], [Lr, 0.003], [0, 0.005]], (a, b) => [xr + side * (0.008 + a * 0.3), yb - 0.015 - a * 0.7 - k * 0.012, zt + 0.03 + k * 0.012 + a * 0.5 + b]));
+        }
+      }
     }
   }
   if (s.pelvic) {
@@ -666,7 +799,10 @@ export function buildFish(s: FishShape, o: FishBuildOpts = {}): { geo: THREE.Buf
     n.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return n;
   }));
-  return { geo, layout: { zMin, zMax, yMax, env, top: topK, shape: s, mid, v2, fins, gillT: et - 0.1, mouthY: mouthY(0.97), eye: v2 && hasEye ? { t: et, y: eyeY, a: eyeR.a, pupil: eyeR.spec.pupil } : undefined } };
+  // (MF-F) 輪郭を変えた種は、塗りの輪郭（env・top）も同じ形にする。指定のない種は今の関数のまま
+  const lEnv = outlined ? (t: number) => envL(t) * kB(t) : env;
+  const lTop = outlined ? (t: number) => (envU(t) / Math.max(1e-4, envL(t))) * topK(t) * kT(t) / kB(t) : topK;
+  return { geo, layout: { zMin, zMax, yMax, env: lEnv, top: lTop, shape: s, mid, v2, fins, gillT: et - 0.1, mouthY: mouthY(0.97), eye: v2 && hasEye ? { t: et, y: eyeY, a: eyeR.a, pupil: eyeR.spec.pupil } : undefined, mouthLen: ms ? Math.min(1, Math.max(0.02, ms.gape)) * HEAD_LEN : undefined, mouthOpen: ms ? ms.open : undefined } };
 }
 
 // --------------------------------------------------------------------------- ray / flatfish (the body: rays.ts)
