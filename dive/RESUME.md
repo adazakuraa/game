@@ -907,3 +907,12 @@ M-1 のウミガメ（アオ・アカ・タイマイ・オサガメ）を実物�
 ### 検証
 - 前後（横・上・正面）：`dive/docs/screenshots/r3-turtles-before.jpg`／`r3-turtles-after.jpg`（`scripts/shot-species.cjs`。`below` の視点を追加）。
 - `probe-123-judge`：4 種の frac・fit・判定・点数が前後で同一（アオの「最悪の場面」だけ L1／L2 の頭数の割り振りが乱数で違う）。`probe-phase8-baseline`：呼び出し・三角形の差はスポーン乱数の範囲（生き物の描画呼び出し 15 以下、三角形 ≤90k）。
+
+## (R-3 補) オサガメの写真での再調整（2026-12-04、ブランチ `claude/r-3-osagame`、実装済み）
+結論：**元には戻さず、甲羅の輪郭だけ再調整**した。遊泳中の生きた個体の真横・真上の写真は取れなかったが、真上の実測図と博物館の遊泳姿勢の実物大モデルの写真が取れ、「知識だけ」ではなくなったため。変更は `life/turtles.ts` のオサガメの甲羅の幅の曲線（`shellCurves` の leather の `wPts`）1 か所のみ。
+- 取れたもの（作業用の一時ファイル。リポジトリには入れていない）：Wikimedia Commons の「Schema carene tortue luth」（真上の輪郭図。稜 7 本、幅／長さ＝0.68、最大幅は尾から 59%、前の肩は幅 0.55、尾は点）、「Leatherback sea turtle (Dermochelys coriacea).png」（遊泳姿勢の真上寄りの絵）、ROM・シュトラールズント（Meeresmuseum）・ベルファスト・NHM ロンドン・イジコの遊泳姿勢のモデル／剥製の写真、1900 年代の上陸個体の斜め写真、砂浜の上陸個体の写真数枚。
+- 取れなかったもの：生きた個体を真横・真上から撮った遊泳写真（Commons のオサガメのカテゴリ約 100 枚を見たが、上陸・産卵・水面の遠景ばかり）。
+- 試した方法：Commons のカテゴリと検索 API で候補を列挙→1280px 縮小版（upload.wikimedia.org）を 1 枚ずつ直列に取得（429 は retry-after を守り、連続で 600 秒待ちが 2 回）。Commons 以外は出口プロキシが接続拒否（iNaturalist・GBIF・Openverse・Web Archive・NOAA・WoRMS・EOL・Flickr・各国語版 Wikipedia・Wikispecies・検索サイトを各 1 回確認）。
+- 直したこと：幅の曲線を、実測図（尾から t：0→0、0.18→全幅 0.33、0.31→0.52、0.46→0.65、0.59→0.68、0.75→0.66、0.81→0.62、0.88→0.55、0.97→0.37、1→0.26。長さ＝1）に合わせた。`wide` 0.8 は据え置き（最大幅 0.68）。前の肩が広がり、最大幅が後ろへ寄った。
+- 照合して据え置いたもの：稜 7 本（実測図と一致）、ドーム 1.1（モデルの体の厚み 約 0.3）、前ひれの長さ 0.85・幅 0.2（図の 0.55〜モデルの 1.0 の範囲内）、後ひれ 0.24／0.15。色・白斑・ピンクの斑。
+- 検証：L0 2184（不変）・L1 392・`probe-shapes` PASS、`probe-123-judge`（osagame）は前後で JSON が完全一致（frac・fit・判定・点数）、`probe-phase8-baseline` は生き物の呼び出し 17 以下（≤50）・差はスポーン乱数。前後（横・上・前）：`dive/docs/screenshots/r3b-osagame-before-after.jpg`（上段が前、下段が後）。
