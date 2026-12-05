@@ -4,6 +4,8 @@
 
 検証コマンド: `cd dive && npm install && npm run artifact`（ビルドを含む）
 
+公開版: 遊ぶのは GitHub Pages 版（`play.html`）。アーティファクト版は更新しない（2026-12-06 本人決定。手順はスキル `publish-artifact`）。
+
 ### dive/ — BLUE DEPTHS（Three.js + TypeScript + Vite、port 5190）
 
 ボートから潜って生き物（600 種）を撮影し図鑑を埋める。写真の評価と売上、装備とタンク強化、ストーリー 7 章、特別な光景（実績）、拾い物、潜水中の依頼、銛漁としおさい亭（食堂・ウニの選別・ふぐ調理師試験）、昼夜とナイトダイブ、多数のエリア。
