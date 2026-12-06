@@ -11,7 +11,7 @@ const dir = process.argv[2] ?? join(root, 'fish');
 const out = process.argv[3] ?? join(root, 'src', 'life', 'photoManifest.gen.ts');
 
 // 予算（暫定。設計 §2.2）
-const LIMIT = { hi: { tris: 6000, bytes: 480 * 1024 }, lo: { tris: 900, bytes: 320 * 1024 } };  // lo は P2 で 250→320KB に緩和（PM-9）、hi は胸びれ分離版の追加で 450→480KB に緩和（PM-28）
+const LIMIT = { hi: { tris: 6000, bytes: 512 * 1024 }, lo: { tris: 900, bytes: 384 * 1024 } };  // lo は P2 で 250→320KB に緩和（PM-9）、hi は胸びれ分離版の追加で 450→480KB に緩和（PM-28）、P3 で hi 480→512KB・lo 320→384KB に緩和（PM-32）
 
 const speciesIds = new Set();
 for (const f of readdirSync(join(root, 'src', 'life')).filter((f) => /^species\d*\.ts$/.test(f))) {
