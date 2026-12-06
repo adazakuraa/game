@@ -34,7 +34,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.glb')).sort()) {
     if (dot !== 0) { total++; if (dot > 0) agree++; }
   }
   check(`${f} 体の面が裏返っていない`, agree / total > 0.95, `${agree}/${total}`);
-  console.log(`      三角形 ${m.index.length / 3}、胸びれの頂点 ${[...m.aFlap].filter((x) => x !== 0).length}、画像 ${m.imageType}`);
+  console.log(`      三角形 ${m.index.length / 3}、胸びれの頂点 ${[...m.aFlap].filter((x) => x !== 0).length}、ヒンジ ${m.piv ? "あり" : "なし"}、画像 ${m.imageType}`);
 }
 for (const [name, bytes] of [['空のファイル', new Uint8Array(0)], ['GLB でない中身', new TextEncoder().encode('not a glb, just some text')]] as const) {
   let threw = false;

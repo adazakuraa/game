@@ -339,6 +339,9 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       #ifdef SWIM_V2
         attribute vec4 aSwim; uniform vec4 uSwimA; uniform vec4 uSwimB;
       #endif
+      #ifdef PHOTO_GLB
+        attribute vec3 aPiv;
+      #endif
       #ifdef FISH_V2
         uniform float uEnvH[ 17 ]; varying float vScaleV;
       #endif`,
@@ -366,10 +369,37 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
           sw = aSwim;
         #endif
         // pectoral fins row fore and aft and fold in (aFlap: 0 at the root .. ±1 at the tip, sign = side)
+        #ifdef PHOTO_GLB
+        // 写真風：胸びれ（aPiv が非 0 の頂点）をヒンジ点のまわりで回す。uSwimB.z は振れ角（rad）。左右は同じ位相で漕ぐ：
+        //   漕ぎ＝体の横軸（X）まわり（左右同じ向き）／開閉＝縦軸（Y）・体軸（Z）まわり（左右対称に外へ開く）。
+        //   振れ角は aFlap の重み（付け根 0 → 先端 1）で付け根側を小さく、sw.y（速さ・滑空）で止まっている時も小さく動かす。
+        if ( dot( aPiv, aPiv ) > 0.0 ) {
+          float fsd = aPiv.x < 0.0 ? -1.0 : 1.0;
+          float fa0 = uSwimB.z * ( 0.35 + 0.65 * sw.y ) * ( 0.4 + 0.6 * abs( aFlap ) );
+          float frow = fa0 * sin( sw.w );
+          float fopen = 0.5 + 0.5 * sin( sw.w - 1.2 );
+          float fay = -fsd * fa0 * 0.6 * fopen;
+          float faz = fsd * fa0 * 0.3 * fopen;
+          vec3 fd = transformed - aPiv;
+          vec3 fn = objectNormal;
+          float fc = cos( frow ), fs = sin( frow );
+          fd = vec3( fd.x, fd.y * fc - fd.z * fs, fd.y * fs + fd.z * fc );
+          fn = vec3( fn.x, fn.y * fc - fn.z * fs, fn.y * fs + fn.z * fc );
+          fc = cos( fay ); fs = sin( fay );
+          fd = vec3( fd.x * fc + fd.z * fs, fd.y, -fd.x * fs + fd.z * fc );
+          fn = vec3( fn.x * fc + fn.z * fs, fn.y, -fn.x * fs + fn.z * fc );
+          fc = cos( faz ); fs = sin( faz );
+          fd = vec3( fd.x * fc - fd.y * fs, fd.x * fs + fd.y * fc, fd.z );
+          fn = vec3( fn.x * fc - fn.y * fs, fn.x * fs + fn.y * fc, fn.z );
+          transformed = aPiv + fd;
+          objectNormal = normalize( fn );
+        }
+        #else
         float fa = abs( aFlap );
         float fk = uSwimB.z * sw.y * fa;
         transformed.z += fk * sin( sw.w );
         transformed.x -= sign( aFlap ) * fk * 0.6 * ( 0.5 + 0.5 * cos( sw.w ) );
+        #endif
         float s = 0.5 - position.z;
         float sc = clamp( s, 0.0, 1.0 );
         float span = 1.0 - uSwimA.w;
@@ -664,6 +694,7 @@ function photoGeometry(l: PhotoLevel): THREE.BufferGeometry {
   g.setAttribute('aFlap', new THREE.BufferAttribute(m.aFlap, 1));
   for (const a of ['aBend', 'aPulse', 'aGlow']) g.setAttribute(a, new THREE.BufferAttribute(new Float32Array(n), 1));
   g.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+  g.setAttribute('aPiv', new THREE.BufferAttribute(m.piv ?? new Float32Array(n * 3), 3)); // 胸びれのヒンジ点（無ければ 0＝動かさない）
   g.setIndex(new THREE.BufferAttribute(m.index, 1));
   return g;
 }
