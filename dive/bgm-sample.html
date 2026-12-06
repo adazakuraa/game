@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLUE DEPTHS BGM サンプル</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #04202f; color: #e6f4f8; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.6; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  h2 { font-size: 16px; margin: 28px 0 8px; color: #7fe3f5; border-bottom: 1px solid #1d5568; padding-bottom: 4px; }
+  p.note { font-size: 13px; opacity: .8; margin: 4px 0; }
+  .card { display: flex; gap: 12px; align-items: center; background: #0a3347; border: 1px solid #1d5568; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .card.on { border-color: #7fe3f5; background: #0d4259; }
+  .card button { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #2fb8d4; color: #02202c; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .card.on button { background: #ff8a7a; }
+  .card b { display: block; font-size: 16px; }
+  .card span { font-size: 13px; opacity: .85; }
+  .vol { display: flex; gap: 10px; align-items: center; margin: 12px 0; font-size: 14px; }
+  .vol input { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>BLUE DEPTHS BGM 候補サンプル</h1>
+  <p class="note">この場で合成している音です（音声ファイルは使っていません）。ボタンで再生・もう一度押すと停止。どれもループします。</p>
+  <p class="note">候補は ①②それぞれ 3 つ。気に入ったものの番号（例：「①は A、②は E」）を教えてください。「このへんを混ぜて」「もっと明るく／静かに」などの注文も大丈夫です。</p>
+  <div class="vol"><label for="vol">音量</label><input id="vol" type="range" min="0" max="100" value="70"><b id="volv">70</b></div>
+
+  <h2>① タイトル・メニュー画面（しおさい亭以外）</h2>
+  <div id="list1"></div>
+  <h2>② しおさい亭</h2>
+  <div id="list2"></div>
+</main>
+<script>
+'use strict';
+// ---------- 音の部品 ----------
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function makeReverb(ctx, sec, decay) {
+  const len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+  const cv = ctx.createConvolver(); cv.buffer = buf; return cv;
+}
+function noiseBuf(ctx) {
+  const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b;
+}
+function env(g, t, a, peak, d, end = 0.0001) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); }
+
+// bus = { dry, wet }（wet は残響へ送る）
+function pad(c, bus, t, m, dur, vol = 0.05, bright = 900) {
+  const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = bright;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  for (const det of [-7, 0, 7]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }
+  lp.connect(g); g.connect(bus.dry); g.connect(bus.wet);
+}
+function pluck(c, bus, t, m, vol = 0.12, type = 'triangle', dec = 1.1, wet = 0.5) {
+  const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+  o.type = type; o.frequency.value = mtof(m); lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + dec);
+  env(g, t, 0.004, vol, dec);
+  o.connect(lp).connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(bus.wet);
+  o.start(t); o.stop(t + dec + 0.2);
+}
+function bell(c, bus, t, m, vol = 0.07, dec = 2.4) {
+  for (const [r, v] of [[1, 1], [2.76, 0.35], [5.4, 0.12]]) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = mtof(m) * r;
+    env(g, t, 0.003, vol * v, dec / r); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.8; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + dec + 0.2);
+  }
+}
+function bass(c, bus, t, m, dur = 0.5, vol = 0.2) {
+  const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
+  env(g, t, 0.01, vol, dur); o.connect(g).connect(bus.dry); o.start(t); o.stop(t + dur + 0.1);
+}
+function rhodes(c, bus, t, m, dur = 1.2, vol = 0.07) {
+  const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+  car.type = 'sine'; car.frequency.value = mtof(m); mod.type = 'sine'; mod.frequency.value = mtof(m) * 4; mg.gain.setValueAtTime(mtof(m) * 1.6, t); mg.gain.exponentialRampToValueAtTime(mtof(m) * 0.1, t + dur * 0.8);
+  mod.connect(mg).connect(car.frequency); env(g, t, 0.005, vol, dur); car.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.35; g.connect(w).connect(bus.wet);
+  car.start(t); mod.start(t); car.stop(t + dur + 0.2); mod.stop(t + dur + 0.2);
+}
+function koto(c, bus, t, m, vol = 0.14) {
+  const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(mtof(m) * 1.02, t); o.frequency.exponentialRampToValueAtTime(mtof(m), t + 0.05);
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.9); lp.Q.value = 2;
+  env(g, t, 0.002, vol, 1.2); o.connect(lp).connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.4; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 1.4);
+}
+function whistle(c, bus, t, m, dur, vol = 0.07) {
+  const o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
+  o.type = 'sine'; o.frequency.value = mtof(m); lfo.frequency.value = 5.2; lg.gain.value = 5; lfo.connect(lg).connect(o.detune);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.06); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.4; g.connect(w).connect(bus.wet); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+}
+function hat(c, bus, t, vol = 0.03, dur = 0.05, f = 7000) {
+  const s = c.createBufferSource(); s.buffer = bus.nb; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = f; const g = c.createGain(); env(g, t, 0.002, vol, dur);
+  s.connect(hp).connect(g).connect(bus.dry); s.start(t, rnd(0, 0.5), dur + 0.05);
+}
+function kick(c, bus, t, vol = 0.18) {
+  const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+  env(g, t, 0.003, vol, 0.2); o.connect(g).connect(bus.dry); o.start(t); o.stop(t + 0.3);
+}
+function strum(c, bus, t, notes, vol = 0.08, spread = 0.018) { notes.forEach((m, i) => pluck(c, bus, t + i * spread, m, vol, 'triangle', 0.55, 0.25)); }
+
+// ---------- 曲（1 小節ずつ組み立てる） ----------
+// song = { name, desc, bpm, beats（1小節の拍数）, bars（ループの長さ）, bar(c, bus, i, t, spb) }
+const SONGS1 = [
+  {
+    id: 'A', name: 'A「凪の朝」', desc: 'ゆったりした弦のパッドと、ハープのようなアルペジオ。穏やかで落ち着いた定番の海。', bpm: 66, beats: 4, bars: 8,
+    bar(c, b, i, t, spb) {
+      const ch = [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59]][Math.floor(i / 2) % 4];
+      if (i % 2 === 0) for (const m of ch) pad(c, b, t, m, spb * 8.2, 0.028, 800);
+      const arp = [0, 1, 2, 3, 2, 1, 3, 2];
+      arp.forEach((k, j) => pluck(c, b, t + j * spb / 2, ch[k] + 12 + (j % 4 === 3 ? 12 : 0), 0.07, 'triangle', 1.4, 0.7));
+      if (i % 4 === 1) bell(c, b, t + spb * 2.5, ch[3] + 24, 0.05);
+      if (i % 4 === 3) bell(c, b, t + spb, ch[2] + 24, 0.05);
+    }
+  },
+  {
+    id: 'B', name: 'B「きらめく波」', desc: '明るいテンポの軽いリズム。16 分のきらきらしたアルペジオと跳ねるベース。冒険のはじまりの感じ。', bpm: 100, beats: 4, bars: 8,
+    bar(c, b, i, t, spb) {
+      const roots = [50, 57, 59, 55], ch = [[62, 66, 69, 73], [61, 64, 69, 73], [62, 66, 71, 74], [59, 62, 67, 71]];
+      const k = i % 4, r = roots[k] - 12;
+      for (let j = 0; j < 16; j++) { const n = ch[k][[0, 1, 2, 3, 2, 1, 3, 2, 0, 1, 2, 3, 2, 3, 1, 2][j]]; pluck(c, b, t + j * spb / 4, n + (j % 8 === 6 ? 12 : 0), j % 4 === 0 ? 0.09 : 0.055, 'triangle', 0.5, 0.45); }
+      bass(c, b, t, r, spb * 0.9); bass(c, b, t + spb * 1.5, r, spb * 0.4, 0.14); bass(c, b, t + spb * 2, r + 7, spb * 0.9, 0.16); bass(c, b, t + spb * 3.5, r + 12, spb * 0.4, 0.1);
+      for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, j % 2 ? 0.02 : 0.03);
+      if (i % 2 === 0) { kick(c, b, t, 0.1); kick(c, b, t + spb * 2, 0.08); }
+      if (i % 4 === 0) for (const m of ch[k]) pad(c, b, t, m - 12, spb * 4.2, 0.016, 1400);
+    }
+  },
+  {
+    id: 'C', name: 'C「深い青」', desc: '音数をかなり絞った静かなアンビエント。長い余韻の鐘の音と、低く漂う音。広い海の中にいる感じ。', bpm: 48, beats: 4, bars: 8,
+    bar(c, b, i, t, spb) {
+      const ch = [[40, 47, 52, 55], [38, 45, 50, 57]][Math.floor(i / 4) % 2];
+      if (i % 4 === 0) { for (const m of ch) pad(c, b, t, m, spb * 16.4, 0.03, 520); pad(c, b, t, ch[0] - 12, spb * 16.4, 0.04, 300); }
+      const sc = [64, 67, 71, 74, 62, 69];
+      const n = [[0, 1.5], [2, 3], [3.5, 2], [1, 4]][i % 4];
+      bell(c, b, t + spb * 0.5, sc[(i * 2) % sc.length] + 12 * (i % 2), 0.045, 4);
+      if (i % 2 === 1) bell(c, b, t + spb * 2.5, sc[(i * 3 + 1) % sc.length] + 12, 0.035, 4);
+    }
+  }
+];
+const SONGS2 = [
+  {
+    id: 'D', name: 'D「しおさい亭の昼下がり」', desc: 'ジャズ（ボサノバ風）。エレピのやわらかいコード、ウォーキングベース、ブラシのようなハイハット。大人っぽいお店の雰囲気。', bpm: 104, beats: 4, bars: 8,
+    bar(c, b, i, t, spb) {
+      const prog = [[50, [62, 65, 69, 72]], [55, [65, 69, 71, 76]], [48, [64, 67, 71, 74]], [57, [64, 67, 70, 73]]][Math.floor(i / 2) % 4];
+      const [root, ch] = prog, r = root - 12;
+      const sw = spb * 0.12;
+      [0, 1.5, 2.5].forEach((p, j) => ch.forEach((m, q) => rhodes(c, b, t + p * spb + (j === 1 ? sw : 0) + q * 0.012, m, spb * (j === 0 ? 1.3 : 0.9), j === 0 ? 0.045 : 0.035)));
+      [0, 7, 12, 7].forEach((o, j) => bass(c, b, t + j * spb, r + o, spb * 0.85, 0.18));
+      for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2 + (j % 2 ? sw : 0), j % 2 ? 0.018 : 0.03, 0.08, 5000);
+      hat(c, b, t + spb, 0.05, 0.12, 3000); hat(c, b, t + spb * 3, 0.05, 0.12, 3000);
+      if (i % 4 === 3) [76, 74, 72, 69].forEach((m, j) => rhodes(c, b, t + spb * (2 + j * 0.5), m, spb * 0.8, 0.05));
+    }
+  },
+  {
+    id: 'E', name: 'E「和の食堂」', desc: '琴のような撥弦と低いドローン、ゆっくりした五音音階。ゆったりと、素朴で和風のお店。', bpm: 72, beats: 4, bars: 8,
+    bar(c, b, i, t, spb) {
+      const sc = [62, 64, 67, 69, 71, 74, 76, 79];
+      const phrases = [[0, 2, 3, 2, 1, 0, -1, 0], [3, 4, 3, 2, 3, 2, 1, 0], [0, 1, 2, 3, 4, 3, 2, 1], [4, 5, 4, 3, 2, 1, 0, 0]];
+      const ph = phrases[i % 4];
+      if (i % 2 === 0) { pad(c, b, t, 38, spb * 8.2, 0.03, 380); pad(c, b, t, 45, spb * 8.2, 0.02, 420); }
+      ph.forEach((k, j) => { if (j % 2 === 0 || i % 2) koto(c, b, t + j * spb / 2, k < 0 ? 57 : sc[k], j === 0 ? 0.13 : 0.09); });
+      koto(c, b, t, 50, 0.09); if (i % 2) koto(c, b, t + spb * 2, 57, 0.07);
+      if (i % 4 === 3) bell(c, b, t + spb * 3, 86, 0.03, 3);
+    }
+  },
+  {
+    id: 'F', name: 'F「ほのぼの食卓」', desc: 'ウクレレのストロークと口笛のようなメロディ。陽気で親しみやすい、家庭的なお店の感じ。', bpm: 108, beats: 4, bars: 8,
+    bar(c, b, i, t, spb) {
+      const prog = [[48, [60, 64, 67, 72]], [53, [60, 65, 69, 72]], [55, [62, 67, 71, 74]], [48, [60, 64, 67, 72]]][i % 4];
+      const [root, ch] = prog;
+      [0, 1, 1.5, 2.5, 3].forEach((p, j) => strum(c, b, t + p * spb, ch, j === 0 ? 0.075 : 0.055, 0.016));
+      bass(c, b, t, root - 12, spb * 0.9, 0.17); bass(c, b, t + spb * 2, root - 5, spb * 0.9, 0.15);
+      for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, j % 2 ? 0.015 : 0.024, 0.04, 9000);
+      const mel = [[76, 0, 72, 0, 74, 76, 0, 0], [77, 0, 74, 0, 72, 74, 0, 0], [79, 0, 74, 0, 71, 74, 79, 0], [76, 0, 72, 72, 76, 0, 72, 0]][i % 4];
+      if (Math.floor(i / 4) % 2 === 1 || i % 4 >= 2) mel.forEach((m, j) => { if (m) whistle(c, b, t + j * spb / 2, m, spb * (mel[j + 1] ? 0.45 : 0.9), 0.05); });
+    }
+  }
+];
+
+// ---------- 再生 ----------
+let ctx = null, master = null, bus = null, cur = null, timer = null, nextBar = 0, nextT = 0;
+function ensureCtx() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.7 * 0.8; master.connect(ctx.destination);
+  const rv = makeReverb(ctx, 3.2, 2.2), rg = ctx.createGain(); rg.gain.value = 0.5; rv.connect(rg).connect(master);
+  const dry = ctx.createGain(); dry.connect(master);
+  const wet = ctx.createGain(); wet.connect(rv);
+  bus = { dry, wet, nb: noiseBuf(ctx) };
+}
+function stop() {
+  if (timer) { clearInterval(timer); timer = null; }
+  if (cur) { cur = null; if (master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } }
+  document.querySelectorAll('.card').forEach((e) => { e.classList.remove('on'); e.querySelector('button').textContent = '▶ 再生'; });
+}
+function play(song, card) {
+  const was = cur;
+  stop();
+  if (was === song) return;
+  ensureCtx();
+  cur = song; card.classList.add('on'); card.querySelector('button').textContent = '■ 停止';
+  master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(vol(), ctx.currentTime + 0.4);
+  nextBar = 0; nextT = ctx.currentTime + 0.15;
+  const pump = () => {
+    if (cur !== song) return;
+    const spb = 60 / song.bpm;
+    while (nextT < ctx.currentTime + 1.2) { song.bar(ctx, bus, nextBar % song.bars, nextT, spb); nextT += spb * song.beats; nextBar++; }
+  };
+  pump(); timer = setInterval(pump, 120);
+}
+const vol = () => 0.8 * Number(document.getElementById('vol').value) / 100;
+document.getElementById('vol').addEventListener('input', (e) => { document.getElementById('volv').textContent = e.target.value; if (master && cur) master.gain.setTargetAtTime(vol(), ctx.currentTime, 0.05); });
+
+function build(list, el) {
+  for (const s of list) {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `<button type="button">▶ 再生</button><div><b></b><span></span></div>`;
+    d.querySelector('b').textContent = s.name; d.querySelector('span').textContent = s.desc;
+    d.querySelector('button').addEventListener('click', () => play(s, d));
+    el.appendChild(d);
+  }
+}
+build(SONGS1, document.getElementById('list1'));
+build(SONGS2, document.getElementById('list2'));
+// 検査用：オフラインで書き出して音が出ているか確かめる
+window.__bgmRender = async (id, sec) => {
+  const song = [...SONGS1, ...SONGS2].find((s) => s.id === id);
+  const oc = new OfflineAudioContext(2, 44100 * sec, 44100);
+  const m = oc.createGain(); m.connect(oc.destination);
+  const rv = makeReverb(oc, 3.2, 2.2), rg = oc.createGain(); rg.gain.value = 0.5; rv.connect(rg).connect(m);
+  const dry = oc.createGain(); dry.connect(m); const wet = oc.createGain(); wet.connect(rv);
+  const b = { dry, wet, nb: noiseBuf(oc) }, spb = 60 / song.bpm;
+  for (let i = 0, t = 0; t < sec; i++, t += spb * song.beats) song.bar(oc, b, i % song.bars, t, spb);
+  const buf = await oc.startRendering(); const d = buf.getChannelData(0); let pk = 0, s2 = 0;
+  for (let i = 0; i < d.length; i++) { pk = Math.max(pk, Math.abs(d[i])); s2 += d[i] * d[i]; }
+  return { peak: pk, rms: Math.sqrt(s2 / d.length) };
+};
+</script>
+</body>
+</html>
