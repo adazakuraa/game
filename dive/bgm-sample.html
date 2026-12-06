@@ -24,8 +24,8 @@
 <body>
 <main>
   <h1>BLUE DEPTHS BGM 候補サンプル</h1>
-  <p class="note">テーマは「無人島の夏の海」「夏の宿」。6 曲とも全く違うジャンルにしました。この場で合成している音です（音声ファイルは使っていません）。ボタンで再生・もう一度押すと停止。どれもループします。</p>
-  <p class="note">候補は ①②それぞれ 3 つ。気に入ったものの番号（例：「①は A、②は E」）を教えてください。「このへんを混ぜて」「もっと明るく／静かに」などの注文も大丈夫です。</p>
+  <p class="note">B0・E0 は前回のオリジナル（その場で合成した音）。B1〜B5・E1〜E5 は実際の楽器の録音（サンプル）を使った新しい候補です。初めて再生するとき、楽器の音を読み込むので少し待ちます（数 MB）。ボタンで再生・もう一度押すと停止。どれもループします。</p>
+  <p class="note">候補は ①②それぞれ 6 つ（オリジナル 1 ＋ 新作 5）。気に入ったものの番号（例：「①は B3、②は E2」）を教えてください。「このへんを混ぜて」「もっと明るく／静かに」などの注文も大丈夫です。</p>
   <div class="vol"><label for="vol">音量</label><input id="vol" type="range" min="0" max="100" value="70"><b id="volv">70</b></div>
 
   <h2>① タイトル・メニュー画面（しおさい亭以外）</h2>
@@ -171,7 +171,7 @@ function slide(c, bus, t, m, dur, from = -2, vol = 0.06) { // スチールギタ
 // song = { name, desc, bpm, beats（1小節の拍数）, bars（ループの長さ）, bar(c, bus, i, t, spb) }
 const SONGS1 = [
   {
-    id: 'B', name: 'B「波打ち際の午後」（改）', desc: '前より音を増やした版。16 小節で少しずつ楽器が加わり、後半はスチールパンのメロディが歌います（波・カリンバ・パッド → ギターの分散和音・シェイカー → ベース・コンガ・メロディ）。', bpm: 72, beats: 4, bars: 16,
+    id: 'B', name: 'B0「波打ち際の午後」（オリジナル・合成音）', desc: '前より音を増やした版。16 小節で少しずつ楽器が加わり、後半はスチールパンのメロディが歌います（波・カリンバ・パッド → ギターの分散和音・シェイカー → ベース・コンガ・メロディ）。', bpm: 72, beats: 4, bars: 16,
     bar(c, b, i, t, spb) {
       const hiCh = { D: [62, 66, 69, 73], Bm: [62, 66, 69, 71], G: [59, 62, 66, 67], A: [61, 64, 66, 69] };
       const padCh = { D: [50, 57, 61, 64, 69], Bm: [47, 54, 57, 61, 66], G: [43, 50, 54, 59, 62], A: [45, 52, 57, 61, 66] };
@@ -196,7 +196,7 @@ const SONGS1 = [
 ];
 const SONGS2 = [
   {
-    id: 'E', name: 'E「ハワイアンの宿」（改）', desc: '24 小節で展開が変わるように作り直した版。イントロ → メロディ（8 小節）→ 展開部（別のコードと別のメロディ 8 小節）→ もう一度メロディ。8 小節ごとに指弾きの形・ウクレレ・低音も変わるので、同じ旋律が繰り返されません。', bpm: 84, beats: 3, bars: 24,
+    id: 'E', name: 'E0「ハワイアンの宿」（オリジナル・合成音）', desc: '24 小節で展開が変わるように作り直した版。イントロ → メロディ（8 小節）→ 展開部（別のコードと別のメロディ 8 小節）→ もう一度メロディ。8 小節ごとに指弾きの形・ウクレレ・低音も変わるので、同じ旋律が繰り返されません。', bpm: 84, beats: 3, bars: 24,
     bar(c, b, i, t, spb) {
       const CH = { G: [43, 50, 55, 59, 62, 67], C: [48, 55, 60, 64, 67, 72], D: [50, 57, 62, 66, 69, 74], Em: [40, 47, 52, 55, 59, 64] };
       const seq = ['G', 'C', 'G', 'D', /* 詞 */ 'G', 'C', 'G', 'D', 'G', 'C', 'D', 'G', /* 展開 */ 'Em', 'C', 'G', 'D', 'G', 'C', 'D', 'G', /* 再び */ 'G', 'C', 'D', 'G'];
@@ -220,6 +220,229 @@ const SONGS2 = [
   }
 ];
 
+// ====================================================================
+// 実際の楽器の音（サンプル）を使った候補
+// 音源：FluidR3_GM（CC BY 3.0）を gleitz/midi-js-soundfonts 経由で取得 → bgm/samples/<楽器>/<音程>.mp3（詳しくは bgm/CREDITS.md）
+// ====================================================================
+const MANIFEST = {"accordion":[48,52,56,60,64,68,72,76,80,84],"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_grand_piano":[36,40,44,48,52,56,60,64,68,72,76,80,84,88,92],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"agogo":[60,64,68,72,76,80,84],"celesta":[72,76,80,84,88,92,96,100],"cello":[36,40,44,48,52,56,60,64,68,72],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"flute":[60,64,68,72,76,80,84,88,92,96],"glockenspiel":[72,76,80,84,88,92,96,100],"kalimba":[60,64,68,72,76,80,84,88,92,96],"koto":[48,52,56,60,64,68,72,76,80,84,88],"marimba":[40,44,48,52,56,60,64,68,72,76,80,84,88,92],"music_box":[64,68,72,76,80,84,88,92,96,100],"ocarina":[60,64,68,72,76,80,84,88,92],"orchestral_harp":[36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"shakuhachi":[60,64,68,72,76,80,84,88],"shamisen":[48,52,56,60,64,68,72,76,80,84],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"string_ensemble_1":[36,40,44,48,52,56,60,64,68,72,76,80],"taiko_drum":[40,44,48,52,56,60,64],"tubular_bells":[60,64,68,72,76,80,84,88],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
+const SAMPLE_BASE = 'bgm/samples/';
+async function loadInsts(c, bus, names) {
+  bus.buf = bus.buf || {};
+  await Promise.all(names.filter((n) => !bus.buf[n]).map(async (n) => {
+    const bufs = {};
+    await Promise.all(MANIFEST[n].map(async (m) => {
+      const r = await fetch(`${SAMPLE_BASE}${n}/${m}.mp3`); if (!r.ok) throw new Error(`${n}/${m}`);
+      bufs[m] = await c.decodeAudioData(await r.arrayBuffer());
+    }));
+    bus.buf[n] = { notes: MANIFEST[n], bufs };
+  }));
+}
+// サンプルを鳴らす。o: vol, dur（秒。指定すると伸ばした音を切る）, att, rel, wet（残響の量）
+function sp(c, bus, inst, m, t, o = {}) {
+  const e = bus.buf && bus.buf[inst]; if (!e) return;
+  let best = e.notes[0]; for (const n of e.notes) if (Math.abs(n - m) < Math.abs(best - m)) best = n;
+  const s = c.createBufferSource(); s.buffer = e.bufs[best]; s.playbackRate.value = Math.pow(2, (m - best) / 12);
+  const g = c.createGain(), v = o.vol ?? 0.5, att = o.att ?? 0.004;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + att);
+  if (o.dur) { const rel = o.rel ?? 0.25; g.gain.setValueAtTime(v, t + o.dur); g.gain.linearRampToValueAtTime(0.0001, t + o.dur + rel); s.start(t); s.stop(t + o.dur + rel + 0.05); } else s.start(t);
+  s.connect(g); g.connect(bus.dry);
+  if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; g.connect(w).connect(bus.wet); }
+}
+// 伸ばす音（弦・パッド）：2.2 秒ごとに重ねて鳴らし続ける
+function padS(c, bus, inst, notes, t, dur, vol = 0.12, wet = 0.5) {
+  for (let k = 0; k * 2.2 < dur; k++) for (const m of notes) sp(c, bus, inst, m, t + k * 2.2, { vol, dur: 2.2, att: 0.9, rel: 1.1, wet });
+}
+function strumS(c, bus, inst, notes, t, o = {}, spread = 0.014) { notes.forEach((m, i) => sp(c, bus, inst, m, t + i * spread, o)); }
+// コード名 → 音
+const PCN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const QI = { '': [0, 4, 7], m: [0, 3, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], 6: [0, 4, 7, 9], m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], '7sus': [0, 5, 7, 10], m7b5: [0, 3, 6, 10] };
+function cparse(n) { const m = /^([A-G])([b#]?)(.*)$/.exec(n); return { pc: (PCN[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12, q: QI[m[3]] }; }
+const rt = (n, lo) => { const { pc } = cparse(n); return lo + (((pc - lo) % 12) + 12) % 12; };
+const vo = (n, base) => { const r = rt(n, base); return cparse(n).q.map((i) => r + i); };
+function melS(c, bus, inst, t, spb, notes, o = {}) { notes.forEach(([p, m, d]) => sp(c, bus, inst, m, t + p * spb, { ...o, dur: o.sus ? spb * d : undefined })); }
+
+const SB = [
+  {
+    id: 'B1', name: 'B1「ココヤシのマリンバ」', gain: 1.5, insts: ['acoustic_guitar_nylon', 'marimba', 'acoustic_bass', 'glockenspiel', 'woodblock'],
+    desc: 'ナイロンギターのボサノバ風の伴奏に、マリンバの明るいメロディ。軽いウッドブロックとシェイカー。やさしく爽やかな南国の朝。', bpm: 92, beats: 4, bars: 16,
+    bar(c, b, i, t, spb) {
+      const P = ['Gmaj7', 'Em7', 'Cmaj7', 'D7', 'Gmaj7', 'Em7', 'Cmaj7', 'D7', 'Bm7', 'Em7', 'Am7', 'D7', 'Gmaj7', 'Em7', 'Cmaj7', 'D7'];
+      const nm = P[i], ch = vo(nm, 57), r = rt(nm, 43);
+      sp(c, b, 'acoustic_guitar_nylon', r, t, { vol: 0.5, wet: 0.25 }); sp(c, b, 'acoustic_guitar_nylon', r + 7, t + spb * 2, { vol: 0.4, wet: 0.25 });
+      [1, 1.5, 3, 3.5].forEach((p, j) => strumS(c, b, 'acoustic_guitar_nylon', ch.slice(1), t + p * spb, { vol: j % 2 ? 0.28 : 0.34, wet: 0.25 }));
+      if (i % 2 === 0) wave(c, b, t, spb * 8, 0.03);
+      if (i === 2 || i === 3) sp(c, b, 'glockenspiel', [91, 88][i - 2], t + spb * 2.5, { vol: 0.3, wet: 0.6 });
+      const PA = [[[0, 74, 1], [1, 71, 0.5], [1.5, 74, 0.5], [2, 76, 1.5], [3.5, 74, 0.5]], [[0, 71, 1], [1, 69, 1], [2, 67, 2]], [[0, 69, 1], [1, 71, 1], [2, 74, 1], [3, 71, 1]], [[0, 67, 2.5], [3, 69, 0.5], [3.5, 71, 0.5]]];
+      const PB = [[[0, 78, 1.5], [1.5, 76, 0.5], [2, 74, 2]], [[0, 76, 1], [1, 74, 1], [2, 71, 2]], [[0, 72, 1], [1, 74, 1], [2, 76, 1], [3, 72, 1]], [[0, 74, 1.5], [1.5, 69, 0.5], [2, 66, 2]]];
+      const PA2 = [[[0, 79, 1], [1, 76, 0.5], [1.5, 79, 0.5], [2, 81, 1.5], [3.5, 79, 0.5]], PA[1], PA[2], [[0, 67, 4]]];
+      if (i >= 4) {
+        const ph = i < 8 ? PA[i - 4] : i < 12 ? PB[i - 8] : PA2[i - 12];
+        melS(c, b, 'marimba', t, spb, ph, { vol: 0.55, wet: 0.3 });
+        sp(c, b, 'acoustic_bass', r, t, { vol: 0.5, dur: spb * 1.6 }); sp(c, b, 'acoustic_bass', r + 7, t + spb * 2, { vol: 0.42, dur: spb * 1.5 });
+        for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, j % 2 ? 0.012 : 0.018, 0.05, 9000);
+      }
+      if (i >= 8) { sp(c, b, 'woodblock', 64, t + spb, { vol: 0.3 }); sp(c, b, 'woodblock', 60, t + spb * 3, { vol: 0.26 }); }
+    }
+  },
+  {
+    id: 'B2', name: 'B2「カリビアン・スチールドラム」', gain: 1.6, insts: ['steel_drums', 'acoustic_guitar_nylon', 'electric_bass_finger', 'agogo', 'woodblock', 'taiko_drum'],
+    desc: 'スチールドラムが歌うカリブ海風。裏打ちのギター、はずむベース、アゴゴとウッドブロックのリズム。にぎやかで陽気な浜辺。', bpm: 100, beats: 4, bars: 16,
+    bar(c, b, i, t, spb) {
+      const P = ['C', 'F', 'C', 'G', 'C', 'F', 'C', 'G', 'Am', 'F', 'C', 'G', 'C', 'F', 'G', 'C'];
+      const nm = P[i], ch = vo(nm, 60), r = rt(nm, 36);
+      [0.5, 1.5, 2.5, 3.5].forEach((p) => strumS(c, b, 'acoustic_guitar_nylon', ch, t + p * spb, { vol: 0.26, dur: spb * 0.3, rel: 0.08, wet: 0.2 }, 0.01));
+      [[0, 0], [1.5, 0], [2, 7], [3.5, 12]].forEach(([p, o], j) => sp(c, b, 'electric_bass_finger', r + o, t + p * spb, { vol: 0.5, dur: spb * (j % 2 ? 0.4 : 0.9) }));
+      [0, 1.5, 2.5].forEach((p, j) => sp(c, b, 'agogo', j === 1 ? 72 : 76, t + p * spb, { vol: 0.28 }));
+      sp(c, b, 'woodblock', 64, t + spb, { vol: 0.25 }); sp(c, b, 'woodblock', 64, t + spb * 3, { vol: 0.25 });
+      sp(c, b, 'taiko_drum', 44, t, { vol: 0.35 });
+      for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, j % 2 ? 0.014 : 0.022, 0.05, 8500);
+      const M = [[[0.5, 76, 0.5], [1, 79, 0.5], [1.5, 81, 1], [3, 79, 0.5], [3.5, 76, 0.5]], [[0, 77, 1], [1, 81, 1], [2, 84, 1.5]], [[0.5, 79, 0.5], [1, 76, 0.5], [1.5, 72, 1], [3, 76, 1]], [[0, 74, 1], [1, 79, 0.5], [1.5, 83, 0.5], [2, 79, 2]],
+        [[0.5, 81, 0.5], [1, 84, 0.5], [1.5, 88, 1], [3, 84, 0.5], [3.5, 81, 0.5]], [[0, 84, 1], [1, 81, 1], [2, 77, 2]], [[0.5, 79, 0.5], [1, 84, 0.5], [1.5, 79, 0.5], [2, 76, 2]], [[0, 83, 1.5], [1.5, 79, 0.5], [2, 74, 2]],
+        [[0.5, 76, 0.5], [1, 79, 0.5], [1.5, 84, 1], [3, 79, 0.5], [3.5, 76, 0.5]], [[0, 77, 1], [1, 81, 1], [2, 84, 1.5]], [[0, 83, 1], [1, 79, 0.5], [1.5, 74, 1.5], [3, 79, 1]], [[0, 72, 3]]];
+      if (i >= 4) melS(c, b, 'steel_drums', t, spb, M[i - 4], { vol: 0.55, wet: 0.3 });
+    }
+  },
+  {
+    id: 'B3', name: 'B3「入り江のオルゴール」', gain: 2.2, insts: ['music_box', 'kalimba', 'orchestral_harp', 'pad_2_warm', 'celesta'],
+    desc: 'オルゴールとカリンバ、ハープの子守歌のような静かな曲。やわらかいパッドと波の音。夕方の入り江でひと息つく感じ。', bpm: 66, beats: 4, bars: 16,
+    bar(c, b, i, t, spb) {
+      const P = ['D', 'Bm', 'G', 'A', 'D', 'Bm', 'G', 'A', 'G', 'A', 'Bm', 'F#m', 'G', 'A', 'D', 'D'];
+      const nm = P[i], ch = vo(nm, 50);
+      if (i % 2 === 0) { wave(c, b, t, spb * 8, 0.05); padS(c, b, 'pad_2_warm', vo(nm, 50), t, spb * 8, 0.1, 0.6); }
+      const pat = [[[0, 74], [1.5, 78], [3, 81]], [[0.5, 83], [2, 81], [3.5, 78]], [[0, 76], [1, 78], [2.5, 74]], [[1, 81], [2, 78], [3, 76]]][i % 4];
+      if (i < 4) pat.forEach(([p, m]) => sp(c, b, 'kalimba', m, t + p * spb, { vol: 0.5, wet: 0.5 }));
+      if (i >= 4) [0, 1, 2, 3, 2, 1, 3, 2].forEach((n, j) => sp(c, b, 'orchestral_harp', ch[n % ch.length] + (n >= 3 ? 12 : 0), t + j * spb / 2, { vol: j === 0 ? 0.42 : 0.3, wet: 0.5 }));
+      const PA = [[[0, 78, 1], [1, 81, 1], [2, 86, 2]], [[0, 83, 1], [1, 81, 1], [2, 78, 2]], [[0, 79, 1], [1, 83, 1], [2, 86, 1], [3, 83, 1]], [[0, 81, 3]]];
+      const PB = [[[0, 86, 1], [1, 83, 1], [2, 79, 2]], [[0, 85, 1], [1, 81, 1], [2, 76, 2]], [[0, 83, 1.5], [1.5, 81, 0.5], [2, 78, 2]], [[0, 76, 1], [1, 81, 1], [2, 85, 2]]];
+      const PC = [[[0, 86, 1], [1, 83, 1], [2, 79, 2]], [[0, 85, 1], [1, 88, 1], [2, 85, 2]], [[0, 86, 2], [2, 81, 1], [3, 78, 1]], [[0, 78, 4]]];
+      if (i >= 4) melS(c, b, 'music_box', t, spb, i < 8 ? PA[i - 4] : i < 12 ? PB[i - 8] : PC[i - 12], { vol: 0.55, wet: 0.5 });
+      if (i >= 8 && i % 2 === 0) sp(c, b, 'kalimba', ch[2] + 24, t + spb * 3.5, { vol: 0.35, wet: 0.5 });
+      if (i % 4 === 3 && i >= 4) sp(c, b, 'celesta', ch[0] + 36, t + spb * 2.5, { vol: 0.3, wet: 0.7 });
+    }
+  },
+  {
+    id: 'B4', name: 'B4「朝凪のフルート」', gain: 1.4, insts: ['flute', 'orchestral_harp', 'string_ensemble_1', 'cello'],
+    desc: 'ハープの分散和音と弦の和音にのって、フルートがゆったり歌う映画のような一曲。夜明けの静かな海を無人島から見ているイメージ。', bpm: 70, beats: 4, bars: 16,
+    bar(c, b, i, t, spb) {
+      const P = ['Amaj7', 'F#m7', 'Dmaj7', 'E6'][Math.floor(i / 2) % 4], ch = vo(P, 57), r = rt(P, 33);
+      if (i % 2 === 0) { wave(c, b, t, spb * 8, 0.045); padS(c, b, 'string_ensemble_1', vo(P, 45), t, spb * 8, 0.1, 0.6); sp(c, b, 'cello', r + 12, t, { vol: 0.35, dur: spb * 7.5, att: 0.5, rel: 0.8, wet: 0.5 }); }
+      [0, 1, 2, 3, 2, 1, 2, 3].forEach((n, j) => sp(c, b, 'orchestral_harp', ch[n % ch.length] + (j % 8 === 7 ? 12 : 0), t + j * spb / 2, { vol: j === 0 ? 0.42 : 0.3, wet: 0.5 }));
+      const ph = [[[0, 81, 3], [3, 83, 1], [4, 85, 3], [7, 83, 1]], [[0, 81, 2], [2, 78, 2], [4, 81, 3], [7, 83, 1]], [[0, 78, 3], [3, 81, 1], [4, 86, 4]], [[0, 85, 2], [2, 83, 2], [4, 80, 4]],
+        [[0, 85, 2], [2, 88, 2], [4, 85, 3], [7, 81, 1]], [[0, 86, 3], [3, 85, 1], [4, 81, 4]], [[0, 86, 2], [2, 85, 2], [4, 81, 2], [6, 78, 2]], [[0, 80, 2], [2, 83, 2], [4, 81, 4]]];
+      if (i >= 4 && i % 2 === 0) ph[Math.floor(i / 2)].forEach(([p, m, d]) => sp(c, b, 'flute', m, t + p * spb, { vol: 0.5, dur: spb * d * 0.95, att: 0.06, rel: 0.25, wet: 0.5 }));
+    }
+  },
+  {
+    id: 'B5', name: 'B5「ビーチ・ラウンジ」', gain: 1.2, insts: ['electric_piano_1', 'vibraphone', 'electric_bass_finger', 'woodblock'],
+    desc: 'エレピとヴィブラフォンのおしゃれなチルアウト。ゆるいグルーヴのベース。海辺のバーでサンセットを眺めるような大人の夏。', bpm: 86, beats: 4, bars: 16,
+    bar(c, b, i, t, spb) {
+      const P = ['Fmaj9', 'Am7', 'Bbmaj7', 'C7sus', 'Fmaj9', 'Am7', 'Gm7', 'C7', 'Dm9', 'Gm7', 'Bbmaj7', 'C7', 'Fmaj9', 'Am7', 'Bbmaj7', 'C'];
+      const nm = P[i];
+      const ch = vo(nm, 53), r = rt(nm, 34);
+      [0, 1.5, 2.5].forEach((p, j) => strumS(c, b, 'electric_piano_1', ch, t + p * spb, { vol: j === 0 ? 0.3 : 0.24, dur: spb * (j === 0 ? 1.3 : 0.8), rel: 0.2, wet: 0.35 }, 0.012));
+      [[0, 0, 1.2], [1.5, 0, 0.4], [2, 7, 0.9], [3.5, 12, 0.4]].forEach(([p, o, d]) => sp(c, b, 'electric_bass_finger', r + o, t + p * spb, { vol: 0.55, dur: spb * d }));
+      for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, j % 2 ? 0.012 : 0.02, 0.05, 9000);
+      sp(c, b, 'woodblock', 60, t + spb * 3, { vol: 0.2 });
+      const M = [[[0.5, 81, 0.5], [1, 84, 1], [2.5, 81, 0.5], [3, 79, 1]], [[0, 77, 1.5], [2, 81, 1], [3, 79, 1]], [[0.5, 86, 1], [2, 84, 1], [3.5, 81, 0.5]], [[0, 79, 2], [2.5, 84, 1.5]],
+        [[0, 86, 1.5], [2, 84, 0.5], [2.5, 81, 1.5]], [[0.5, 79, 0.5], [1, 81, 1], [2.5, 77, 1.5]], [[0, 81, 1], [1.5, 84, 1], [3, 86, 1]], [[0, 84, 3]],
+        [[0.5, 89, 0.5], [1, 86, 1], [2, 84, 1], [3.5, 81, 0.5]], [[0, 84, 1], [1, 81, 1], [2, 77, 2]], [[0.5, 81, 0.5], [1, 86, 1.5], [3, 84, 1]], [[0, 79, 4]]];
+      if (i >= 4) melS(c, b, 'vibraphone', t, spb, M[i - 4], { vol: 0.5, wet: 0.45 });
+      if (i % 4 === 0) wave(c, b, t, spb * 8, 0.02);
+    }
+  }
+];
+
+const SE = [
+  {
+    id: 'E1', name: 'E1「スラックキーの夕凪」', gain: 1.7, insts: ['acoustic_guitar_nylon', 'acoustic_guitar_steel', 'acoustic_bass', 'pad_2_warm'],
+    desc: '3 拍子のハワイアン。ナイロンギターの指弾きに、スチール弦ギターの旋律。24 小節でコードと旋律が変わっていきます。南の島のコテージの夕方。', bpm: 80, beats: 3, bars: 24,
+    bar(c, b, i, t, spb) {
+      const seq = ['G', 'C', 'G', 'D', 'G', 'C', 'G', 'D', 'G', 'C', 'D', 'G', 'Em', 'C', 'G', 'D', 'G', 'C', 'D', 'G', 'G', 'C', 'D', 'G'];
+      const nm = seq[i], r = rt(nm, 43), ch = nm === 'Em' ? [40, 47, 52, 55, 59, 64] : [r, r + 7, r + 12, r + 16 - (nm === 'Em' ? 1 : 0), r + 19, r + 24];
+      const sec = i < 4 ? 0 : i < 12 ? 1 : i < 20 ? 2 : 3;
+      const pat = sec === 2 ? [0, 3, 2, 4, 3, 2] : sec === 3 ? [0, 2, 4, 3, 5, 3] : [0, 2, 3, 1, 4, 3];
+      const chd = nm === 'Em' ? ch : [r, r + 7, r + 12, r + 16, r + 19, r + 24];
+      pat.forEach((n, j) => sp(c, b, 'acoustic_guitar_nylon', chd[n], t + j * spb / 2, { vol: j === 0 ? 0.55 : 0.34, wet: 0.35 }));
+      if (sec >= 2 || i >= 16) sp(c, b, 'acoustic_bass', r, t, { vol: 0.4, dur: spb * 2.5 });
+      if (sec === 2) padS(c, b, 'pad_2_warm', [r + 12, r + 19], t, spb * 3, 0.06, 0.6);
+      const M = [[[0, 74, 2], [2, 71, 1]], [[0, 72, 1.5], [1.5, 76, 1.5]], [[0, 74, 1], [1, 71, 1], [2, 67, 1]], [[0, 69, 2], [2, 71, 1]], [[0, 67, 1.5], [1.5, 71, 0.5], [2, 74, 1]], [[0, 76, 2], [2, 74, 1]], [[0, 78, 1], [1, 74, 1], [2, 69, 1]], [[0, 71, 3]],
+        [[0, 76, 1.5], [1.5, 74, 0.5], [2, 71, 1]], [[0, 72, 1], [1, 76, 1], [2, 79, 1]], [[0, 74, 2], [2, 71, 0.5], [2.5, 69, 0.5]], [[0, 69, 1], [1, 74, 1], [2, 78, 1]], [[0, 79, 2], [2, 76, 1]], [[0, 74, 1], [1, 72, 1], [2, 76, 1]], [[0, 78, 1.5], [1.5, 76, 0.5], [2, 74, 1]], [[0, 71, 2], [2, 67, 1]]];
+      const mi = i < 4 ? -1 : i < 20 ? i - 4 : i - 16;
+      if (mi >= 0) M[mi].forEach(([p, m]) => { sp(c, b, 'acoustic_guitar_steel', m - 1, t + p * spb - 0.07, { vol: 0.16 }); sp(c, b, 'acoustic_guitar_steel', m, t + p * spb, { vol: 0.5, wet: 0.35 }); });
+      if (i === 3 || i === 11 || i === 19) sp(c, b, 'acoustic_guitar_steel', 91, t + spb * 2, { vol: 0.2, wet: 0.6 });
+      if (i % 2 === 0) wave(c, b, t, spb * 6, sec === 0 ? 0.04 : 0.025);
+    }
+  },
+  {
+    id: 'E2', name: 'E2「風鈴と琴の縁側」', gain: 3.3, insts: ['koto', 'shakuhachi', 'shamisen', 'glockenspiel', 'taiko_drum', 'pad_2_warm'],
+    desc: '琴と尺八、三味線の和の夏。風鈴とセミの声。五音音階のメロディが 8 通りに変わっていきます。縁側で夕涼みする、古い宿の静かな夜。', bpm: 60, beats: 4, bars: 24,
+    bar(c, b, i, t, spb) {
+      const K = [[[0, 74, 1], [1, 71, 1], [2, 69, 1], [3, 67, 1]], [[0, 67, 1], [1, 69, 1], [2, 71, 2]], [[0, 76, 1.5], [1.5, 74, 0.5], [2, 71, 1], [3, 69, 1]], [[0, 69, 2], [2, 67, 1], [3, 64, 1]],
+        [[0, 71, 1], [1, 74, 1], [2, 76, 1], [3, 79, 1]], [[0, 79, 1], [1, 76, 1], [2, 74, 2]], [[0, 74, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 76, 1], [3, 74, 1]], [[0, 62, 4]]];
+      const arr = i < 4 ? null : i < 12 ? [0, 1, 2, 3, 0, 1, 4, 7][i - 4] : i < 20 ? [4, 5, 6, 5, 2, 3, 5, 7][i - 12] : [0, 1, 3, 7][i - 20];
+      cicada(c, b, t, spb * 4 + 0.6, 6200, 26, 0.007);
+      if (i % 2 === 0) padS(c, b, 'pad_2_warm', [38, 45], t, spb * 8, 0.05, 0.6);
+      if (arr === null) { [0, 2].forEach((p, j) => sp(c, b, 'koto', [50, 57][j] + (i % 2 ? 12 : 0), t + p * spb, { vol: 0.4, wet: 0.5 })); }
+      else { K[arr].forEach(([p, m]) => sp(c, b, 'koto', m, t + p * spb, { vol: 0.5, wet: 0.45 })); sp(c, b, 'koto', 50, t, { vol: 0.28, wet: 0.4 }); if (i % 2) sp(c, b, 'koto', 57, t + spb * 2, { vol: 0.22, wet: 0.4 }); }
+      const hi = [96, 98, 100, 93, 91, 96];
+      sp(c, b, 'glockenspiel', hi[(i * 5 + 1) % 6], t + spb * (1 + (i * 3) % 3), { vol: 0.18, wet: 0.7 });
+      if (arr !== null && i % 2 === 0) sp(c, b, 'shakuhachi', [74, 71, 76, 74, 79, 76, 74, 69][(i >> 1) % 8], t, { vol: 0.42, dur: spb * 3.6, att: 0.15, rel: 0.5, wet: 0.5 });
+      if (i >= 12 && i < 20) { sp(c, b, 'shamisen', 69, t + spb, { vol: 0.35, wet: 0.3 }); sp(c, b, 'shamisen', 67, t + spb * 3, { vol: 0.3, wet: 0.3 }); sp(c, b, 'taiko_drum', 40, t, { vol: 0.3 }); sp(c, b, 'taiko_drum', 40, t + spb * 2, { vol: 0.22 }); }
+      if (i % 4 === 2) wave(c, b, t, spb * 8, 0.02);
+    }
+  },
+  {
+    id: 'E3', name: 'E3「駄菓子屋の昼下がり」', gain: 1.8, insts: ['accordion', 'acoustic_guitar_steel', 'acoustic_bass', 'woodblock', 'glockenspiel'],
+    desc: 'アコーディオンとスチール弦ギターの素朴なフォーク。「ズン・チャ」の軽いリズム。夏休みの田舎の、のんびり陽気な昼下がり。', bpm: 96, beats: 4, bars: 24,
+    bar(c, b, i, t, spb) {
+      const P = ['C', 'F', 'G', 'C', 'C', 'F', 'C', 'G', 'C', 'F', 'G', 'C', 'Am', 'Dm', 'G', 'C', 'Am', 'F', 'G', 'G', 'C', 'F', 'G', 'C'];
+      const nm = P[i], ch = vo(nm, 55), r = rt(nm, 36);
+      sp(c, b, 'acoustic_guitar_steel', r + 12, t, { vol: 0.45, wet: 0.2 }); sp(c, b, 'acoustic_guitar_steel', r + 19, t + spb * 2, { vol: 0.4, wet: 0.2 });
+      [1, 3].forEach((p) => strumS(c, b, 'acoustic_guitar_steel', ch, t + p * spb, { vol: 0.3, wet: 0.2 }, 0.016)); strumS(c, b, 'acoustic_guitar_steel', ch.slice(1), t + spb * 1.5, { vol: 0.18, wet: 0.2 }, 0.012);
+      if (i >= 4) { sp(c, b, 'acoustic_bass', r, t, { vol: 0.5, dur: spb * 1.5 }); sp(c, b, 'acoustic_bass', r + 7, t + spb * 2, { vol: 0.42, dur: spb * 1.5 }); }
+      if (i >= 8) { sp(c, b, 'woodblock', 64, t + spb, { vol: 0.28 }); sp(c, b, 'woodblock', 60, t + spb * 1.5, { vol: 0.18 }); sp(c, b, 'woodblock', 64, t + spb * 3, { vol: 0.28 }); sp(c, b, 'woodblock', 60, t + spb * 3.5, { vol: 0.18 }); }
+      const M = [[[0, 76, 1], [1, 79, 1], [2, 84, 2]], [[0, 81, 1], [1, 79, 1], [2, 77, 2]], [[0, 76, 1], [1, 72, 1], [2, 79, 2]], [[0, 74, 3], [3, 71, 1]], [[0, 76, 1], [1, 79, 1], [2, 84, 2]], [[0, 86, 1], [1, 84, 1], [2, 81, 2]], [[0, 83, 1], [1, 79, 1], [2, 74, 2]], [[0, 72, 4]],
+        [[0, 81, 2], [2, 84, 1], [3, 81, 1]], [[0, 77, 2], [2, 81, 1], [3, 77, 1]], [[0, 79, 1], [1, 83, 1], [2, 86, 2]], [[0, 84, 4]], [[0, 88, 2], [2, 84, 1], [3, 81, 1]], [[0, 81, 1], [1, 84, 1], [2, 89, 2]], [[0, 86, 2], [2, 83, 2]], [[0, 79, 2], [2, 74, 2]],
+        [[0, 76, 1], [1, 79, 1], [2, 84, 2]], [[0, 81, 2], [2, 77, 2]], [[0, 74, 2], [2, 71, 2]], [[0, 72, 4]]];
+      if (i >= 4) melS(c, b, 'accordion', t, spb, M[i - 4], { vol: 0.34, sus: true, att: 0.04, rel: 0.2, wet: 0.3 });
+      if (i >= 12 && i < 20) sp(c, b, 'glockenspiel', ch[0] + 24, t, { vol: 0.2, wet: 0.5 });
+    }
+  },
+  {
+    id: 'E4', name: 'E4「夜風のボサノバ」', gain: 1.5, insts: ['acoustic_guitar_nylon', 'acoustic_bass', 'vibraphone', 'flute', 'woodblock'],
+    desc: 'ナイロンギターとベース、ヴィブラフォン、フルートのボサノバ。8 小節のコード進行を 3 周するあいだに、楽器が増えて旋律も変わります。宿のラウンジの夜。', bpm: 104, beats: 4, bars: 24,
+    bar(c, b, i, t, spb) {
+      const P = ['Dm7', 'G7', 'Cmaj7', 'Fmaj7', 'Bm7b5', 'E7', 'Am7', 'A7'], nm = P[i % 8], ch = vo(nm, 55), r = rt(nm, 38), cyc = Math.floor(i / 8);
+      sp(c, b, 'acoustic_guitar_nylon', r + 12, t, { vol: 0.5, wet: 0.25 }); sp(c, b, 'acoustic_guitar_nylon', r + 19, t + spb * 2, { vol: 0.4, wet: 0.25 });
+      [1, 1.5, 3, 3.5].forEach((p, j) => strumS(c, b, 'acoustic_guitar_nylon', ch.slice(1), t + p * spb, { vol: j % 2 ? 0.26 : 0.32, wet: 0.25 }));
+      [0, 1.5, 3].forEach((p) => sp(c, b, 'woodblock', 60, t + p * spb, { vol: 0.16 }));
+      for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, j % 2 ? 0.012 : 0.018, 0.05, 9000);
+      if (cyc >= 1) { sp(c, b, 'acoustic_bass', r, t, { vol: 0.5, dur: spb * 1.8 }); sp(c, b, 'acoustic_bass', r + 7, t + spb * 2, { vol: 0.42, dur: spb * 1.6 }); if (i % 2) sp(c, b, 'acoustic_bass', r + 5, t + spb * 3.5, { vol: 0.3, dur: spb * 0.4 }); }
+      const V = [[[0.5, 77, 0.5], [1, 81, 1], [2.5, 84, 1.5]], [[0, 83, 1], [1.5, 79, 0.5], [2, 77, 2]], [[0.5, 79, 0.5], [1, 76, 1], [2.5, 72, 1.5]], [[0, 77, 1], [1, 81, 1], [2, 84, 2]], [[0.5, 83, 0.5], [1, 86, 1], [2.5, 83, 1.5]], [[0, 80, 1], [1, 83, 1], [2, 86, 2]], [[0, 84, 1.5], [2, 81, 1], [3, 79, 1]], [[0, 85, 2], [2.5, 81, 0.5], [3, 76, 1]]];
+      const F = [[[0, 81, 1.5], [2, 86, 1], [3, 84, 1]], [[0, 83, 2], [2, 79, 2]], [[0, 84, 1], [1, 83, 1], [2, 79, 2]], [[0, 81, 2], [2, 77, 2]], [[0, 83, 1], [1, 81, 1], [2, 77, 2]], [[0, 80, 1.5], [1.5, 83, 0.5], [2, 86, 2]], [[0, 88, 1], [1, 84, 1], [2, 81, 2]], [[0, 85, 3]]];
+      if (cyc === 1) melS(c, b, 'vibraphone', t, spb, V[i % 8], { vol: 0.5, wet: 0.45 });
+      if (cyc === 2) { melS(c, b, 'flute', t, spb, F[i % 8], { vol: 0.45, sus: true, att: 0.05, rel: 0.2, wet: 0.4 }); [1.5, 3.5].forEach((p) => strumS(c, b, 'vibraphone', ch.slice(0, 3).map((m) => m + 12), t + p * spb, { vol: 0.14, wet: 0.4 }, 0.01)); }
+    }
+  },
+  {
+    id: 'E5', name: 'E5「縁日のあとのピアノ」', gain: 3.6, insts: ['acoustic_grand_piano', 'string_ensemble_1', 'cello', 'celesta'],
+    desc: 'ピアノを中心にした、静かで少し切ない夜の曲。最初はピアノだけ、次に弦が加わり、最後にチェロとチェレスタ。夏の宿の、眠る前のひととき。', bpm: 66, beats: 4, bars: 24,
+    bar(c, b, i, t, spb) {
+      const P = ['Fmaj7', 'Am7', 'Dm7', 'Bbmaj7', 'Gm7', 'C7', 'Fmaj7', 'C'], k = i % 8, cyc = Math.floor(i / 8);
+      const nm = P[k];
+      const ch = vo(nm, 53), r = rt(nm, 41);
+      sp(c, b, 'acoustic_grand_piano', r, t, { vol: 0.5, wet: 0.5 });
+      [1, 2, 3, 2, 1, 3, 2].forEach((n, j) => sp(c, b, 'acoustic_grand_piano', ch[n % ch.length] + 12, t + (j + 1) * spb / 2, { vol: 0.26, wet: 0.5 }));
+      const M = [[[0, 84, 2], [2, 81, 1], [3, 79, 1]], [[0, 77, 1], [1, 81, 1], [2, 84, 2]], [[0, 86, 2], [2, 84, 2]], [[0, 81, 1], [1, 84, 1], [2, 86, 2]], [[0, 82, 2], [2, 79, 2]], [[0, 79, 1], [1, 82, 1], [2, 84, 2]], [[0, 81, 2], [2, 77, 2]], [[0, 76, 4]],
+        [[0, 89, 1.5], [1.5, 86, 0.5], [2, 84, 2]], [[0, 81, 2], [2, 84, 1], [3, 81, 1]], [[0, 86, 1], [1, 84, 1], [2, 81, 2]], [[0, 82, 2], [2, 86, 2]], [[0, 82, 1], [1, 79, 1], [2, 77, 2]], [[0, 79, 2], [2, 82, 2]], [[0, 84, 2], [2, 81, 1], [3, 77, 1]], [[0, 72, 4]]];
+      if (cyc >= 1) melS(c, b, 'acoustic_grand_piano', t, spb, M[i - 8], { vol: 0.55, wet: 0.5 });
+      if (cyc >= 1 && i % 2 === 0) padS(c, b, 'string_ensemble_1', vo(nm, 45), t, spb * 8, 0.09, 0.6);
+      if (cyc === 2) { if (i % 2 === 0) sp(c, b, 'cello', r - 5 < 36 ? r + 7 : r - 5, t, { vol: 0.4, dur: spb * 7.5, att: 0.4, rel: 0.8, wet: 0.5 }); if (i % 2) sp(c, b, 'celesta', ch[2] + 24, t + spb * 2.5, { vol: 0.3, wet: 0.7 }); }
+      if (i % 4 === 0) wave(c, b, t, spb * 8, 0.02);
+    }
+  }
+];
+
 // ---------- 再生 ----------
 let ctx = null, master = null, bus = null, cur = null, timer = null, nextBar = 0, nextT = 0;
 function ensureCtx() {
@@ -236,13 +459,15 @@ function stop() {
   if (cur) { cur = null; if (master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } }
   document.querySelectorAll('.card').forEach((e) => { e.classList.remove('on'); e.querySelector('button').textContent = '▶ 再生'; });
 }
-function play(song, card) {
+async function play(song, card) {
   const was = cur;
   stop();
   if (was === song) return;
   ensureCtx();
-  cur = song; card.classList.add('on'); card.querySelector('button').textContent = '■ 停止';
-  master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(vol(), ctx.currentTime + 0.4);
+  cur = song; card.classList.add('on'); const btn = card.querySelector('button');
+  if (song.insts) { btn.textContent = '読込中'; try { await loadInsts(ctx, bus, song.insts); } catch (e) { btn.textContent = '失敗'; cur = null; card.classList.remove('on'); return; } if (cur !== song) return; }
+  btn.textContent = '■ 停止';
+  master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(vol() * (song.gain || 1), ctx.currentTime + 0.4);
   nextBar = 0; nextT = ctx.currentTime + 0.15;
   const pump = () => {
     if (cur !== song) return;
@@ -252,7 +477,7 @@ function play(song, card) {
   pump(); timer = setInterval(pump, 120);
 }
 const vol = () => 0.8 * Number(document.getElementById('vol').value) / 100;
-document.getElementById('vol').addEventListener('input', (e) => { document.getElementById('volv').textContent = e.target.value; if (master && cur) master.gain.setTargetAtTime(vol(), ctx.currentTime, 0.05); });
+document.getElementById('vol').addEventListener('input', (e) => { document.getElementById('volv').textContent = e.target.value; if (master && cur) master.gain.setTargetAtTime(vol() * (cur.gain || 1), ctx.currentTime, 0.05); });
 
 function build(list, el) {
   for (const s of list) {
@@ -263,16 +488,16 @@ function build(list, el) {
     el.appendChild(d);
   }
 }
-build(SONGS1, document.getElementById('list1'));
-build(SONGS2, document.getElementById('list2'));
+build([...SONGS1, ...SB], document.getElementById('list1'));
+build([...SONGS2, ...SE], document.getElementById('list2'));
 // 検査用：オフラインで書き出して音が出ているか確かめる
 window.__bgmRender = async (id, sec) => {
-  const song = [...SONGS1, ...SONGS2].find((s) => s.id === id);
+  const song = [...SONGS1, ...SONGS2, ...SB, ...SE].find((s) => s.id === id);
   const oc = new OfflineAudioContext(2, 44100 * sec, 44100);
   const m = oc.createGain(); m.connect(oc.destination);
   const rv = makeReverb(oc, 3.2, 2.2), rg = oc.createGain(); rg.gain.value = 0.5; rv.connect(rg).connect(m);
   const dry = oc.createGain(); dry.connect(m); const wet = oc.createGain(); wet.connect(rv);
-  const b = { dry, wet, nb: noiseBuf(oc) }, spb = 60 / song.bpm;
+  const b = { dry, wet, nb: noiseBuf(oc) }, spb = 60 / song.bpm; if (song.insts) await loadInsts(oc, b, song.insts);
   for (let i = 0, t = 0; t < sec; i++, t += spb * song.beats) song.bar(oc, b, i % song.bars, t, spb);
   const buf = await oc.startRendering(); const d = buf.getChannelData(0); let pk = 0, s2 = 0;
   for (let i = 0; i < d.length; i++) { pk = Math.max(pk, Math.abs(d[i])); s2 += d[i] * d[i]; }
