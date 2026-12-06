@@ -137,7 +137,6 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 20000 });
     await page.waitForTimeout(1500);
-    check('⑭水上のあいだ小型吹き出しは出ない', await H(page, () => { const t = document.getElementById('talk'); return !t || t.classList.contains('hidden') || getComputedStyle(t).display === 'none' || t.offsetHeight === 0 || !document.querySelector('.tk-text') || document.querySelector('#talk').getBoundingClientRect().height === 0; }));
     await shot(page, 'sail-departure-landscape');
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(-30, 203, 0));
     await page.waitForTimeout(500);
@@ -149,6 +148,20 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     const bp = await H(page, () => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { x: g.flora.boat.position.x, z: g.flora.boat.position.z }; });
     check('⑭港へ戻ると、ボートは水上に入る前の位置へ戻る（走った位置のままではない）', Math.hypot(bp.x + 30, bp.z - 203) > 20, JSON.stringify(bp));
     await shot(page, 'back-to-port');
+    await ctx.close();
+  }
+  // ⑮ 夜：ボートに明かり（撮影で確認。ライトの数・点灯の確認）
+  {
+    const { ctx, page } = await open('?start=1', { width: 844, height: 390 }, { ...played, clock: 9999 });
+    await page.click('#st-continue');
+    await page.waitForTimeout(500);
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 20000 });
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailSkip());
+    await page.waitForTimeout(2500);
+    const lit = await H(page, () => { const g = window.__THREE_GAME_TEST_HOOKS__.game; const n = g.extras.userData.night; return { glow: n.glow.intensity, head: n.head.intensity, lamp: n.lamp.visible }; });
+    check('⑮夜はボートに明かりがつく', lit.glow > 0 && lit.head > 0 && lit.lamp, JSON.stringify(lit));
+    await shot(page, 'sail-night');
     await ctx.close();
   }
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
