@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M1 ダイブログ手帳</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&amp;family=Zen+Maru+Gothic:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.m1-ruled{background-image:repeating-linear-gradient(to bottom,transparent 0 31px,#d9cfb4 31px 32px)}
+.m1-row{transition:transform .12s}
+.m1-row:active{transform:translateX(6px) rotate(-.4deg)}
+.m1-tab{transition:transform .15s,height .15s}
+.m1-tab:active{transform:translateY(4px)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0f2a3a;font-family:'Zen Maru Gothic',sans-serif;color:#2b2a26;position:relative;overflow:hidden">
+  <!-- 上の帯：所持金だけ大きく -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px">
+    <div style="font-family:'Zen Maru Gothic';font-weight:900;letter-spacing:.12em;color:#8fd0d6;font-size:13px">BLUE<span style="color:#e9f4f5;margin-left:4px">DEPTHS</span></div>
+    <div style="display:flex;align-items:baseline;gap:6px;color:#fdf6e3">
+      <span style="font-size:11px;color:#9fb9c4">所持金</span>
+      <span style="font-weight:900;font-size:24px;letter-spacing:.02em">¥18,400</span>
+    </div>
+  </div>
+  <!-- 手帳のページ -->
+  <div class="m1-ruled" style="position:absolute;left:12px;right:12px;top:54px;bottom:96px;background-color:#f4edd9;border-radius:6px 6px 2px 2px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:12px 16px 0 30px;box-sizing:border-box">
+    <div style="position:absolute;left:18px;top:0;bottom:0;width:1px;background:#e59a8c"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Klee One';font-size:15px;height:32px;color:#3a5363">
+      <span><b style="font-weight:600">LOG No.12</b></span>
+      <span style="display:flex;align-items:center;gap:6px">12日目・昼
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="#d98b2b" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="#d98b2b" stroke-width="2" stroke-linecap="round"/></svg>晴れ</span>
+    </div>
+    <!-- 目標の付箋：画面でいちばん大きい要素 -->
+    <div style="position:relative;margin:14px 4px 18px 0;background:#ffd968;padding:16px 16px 14px;transform:rotate(-1.6deg);box-shadow:0 6px 12px rgba(80,60,0,.25)">
+      <div style="position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,255,255,.55);transform:rotate(3deg)"></div>
+      <div style="font-size:12px;font-weight:700;color:#7a5a12;letter-spacing:.08em">第3章　S評価の一枚</div>
+      <div style="font-family:'Klee One';font-weight:600;font-size:27px;line-height:1.3;margin-top:6px;color:#2b2416">S評価の写真を<br>1枚撮る</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <span style="font-size:12px;color:#6b5320">ヒント：近づいて、正面から</span>
+        <span style="font-weight:900;font-size:15px;color:#b5401f">報酬 ¥5,000</span>
+      </div>
+    </div>
+    <div style="font-family:'Klee One';font-weight:600;font-size:17px;height:32px;line-height:32px;color:#1f4256">きょうはどこへ潜る？</div>
+    <div style="display:flex;flex-direction:column">
+      <button type="button" class="m1-row" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:64px;position:relative">
+        <span style="width:40px;height:40px;border-radius:50%;background:#5fe3f0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3-4 7-6 12-5l5-3-1 5c1 2 0 4-2 5-4 2-10 1-14-2z" fill="#0f2a3a"/></svg></span>
+        <span style="flex:1"><span style="display:block;font-weight:900;font-size:19px">サンゴ礁</span><span style="display:block;font-size:12px;color:#5d6b70">色とりどりの魚</span></span>
+        <span style="font-family:'Klee One';font-weight:600;font-size:13px;color:#c2361b;transform:rotate(-6deg)">目標向き！</span>
+        <svg style="position:absolute;left:-8px;top:2px" width="250" height="60" viewBox="0 0 250 60" aria-hidden="true"><ellipse cx="120" cy="30" rx="118" ry="26" fill="none" stroke="#c2361b" stroke-width="2" stroke-dasharray="560" transform="rotate(-2 120 30)"/></svg>
+      </button>
+      <button type="button" class="m1-row" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:52px">
+        <span style="width:32px;height:32px;border-radius:50%;background:#9fe8d8"></span>
+        <span style="flex:1"><span style="font-weight:700;font-size:16px">浅瀬ラグーン</span><span style="font-size:12px;color:#5d6b70;margin-left:8px">砂地と海草</span></span>
+      </button>
+      <button type="button" class="m1-row" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:52px">
+        <span style="width:32px;height:32px;border-radius:50%;background:#a8c8b0"></span>
+        <span style="flex:1"><span style="font-weight:700;font-size:16px">岩礁</span><span style="font-size:12px;color:#5d6b70;margin-left:8px">岩の隙間に潜む</span></span>
+      </button>
+      <button type="button" class="m1-row" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:52px">
+        <span style="width:32px;height:32px;border-radius:50%;background:#4aa8e8"></span>
+        <span style="flex:1"><span style="font-weight:700;font-size:16px">ドロップオフ／沖</span><span style="font-size:12px;color:#5d6b70;margin-left:8px">大物と出会う</span></span>
+      </button>
+      <div style="display:flex;align-items:center;gap:12px;height:52px;color:#8b8a80">
+        <span style="width:32px;height:32px;border-radius:50%;border:2px dashed #b3ab95;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-family:'Klee One';font-weight:600">？</span>
+        <span style="font-family:'Klee One';font-size:14px">海は広い。まだ何かあるかもしれない</span>
+      </div>
+    </div>
+  </div>
+  <!-- 下のタブ：手帳のインデックスシール -->
+  <nav aria-label="施設" style="position:absolute;left:12px;right:12px;bottom:0;height:100px;display:flex;align-items:flex-start;gap:4px;padding:0 4px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button type="button" class="m1-tab" onClick="{{t.pick}}" style="{{t.style}}">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:0 auto"><path d="{{t.icon}}" fill="none" stroke="#2b2a26" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span style="display:block;font-size:12px;font-weight:700;margin-top:4px;white-space:nowrap">{{t.label}}</span>
+        <sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{false}}">
+          <span style="position:absolute;top:-14px;right:-4px;width:40px;height:40px;border-radius:50%;border:2px solid #c2361b;color:#c2361b;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);background:rgba(255,250,240,.92)">{{t.badge}}</span>
+        </sc-if>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: -1 }; }
+  renderVals() {
+    const defs = [
+      { label:'ショップ', bg:'#eba98f', badge:'買える', icon:'M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0' },
+      { label:'掲示板', bg:'#a6cfa9', badge:'NEW', icon:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5' },
+      { label:'しおさい亭', bg:'#ecd38e', badge:'作れる', icon:'M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0' },
+      { label:'実績', bg:'#b9c3e6', badge:'', icon:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z' },
+      { label:'図鑑', bg:'#9fd8dc', badge:'', icon:'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z' },
+    ];
+    const tabs = defs.map((d, i) => {
+      const on = this.state.sel === i;
+      return { ...d, hasBadge: !!d.badge,
+        style: `all:unset;cursor:pointer;position:relative;flex:1;box-sizing:border-box;padding-top:${on ? 18 : 12}px;margin-top:${on ? -8 : 0}px;height:${on ? 104 : 92}px;background:${d.bg};border-radius:0 0 10px 10px;text-align:center;color:#2b2a26;box-shadow:0 4px 0 rgba(0,0,0,.25);font-family:'Zen Maru Gothic'`,
+        pick: () => this.setState({ sel: on ? -1 : i }) };
+    });
+    return { tabs };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T13:20:00Z"
+ },
+ "title": "BLUE DEPTHS UI案（メニュー・ショップ）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M1 ダイブログ手帳",
+   "is_interactive": true
+  },
+  "M2-Chart.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M2 海図",
+   "is_interactive": true
+  },
+  "M3-Depth.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M3 水深の断面",
+   "is_interactive": true
+  },
+  "M4-Magazine.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M4 月刊うみなか（誌面）",
+   "is_interactive": true
+  },
+  "M5-Deck.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "M5 ボートのデッキと信号旗",
+   "is_interactive": true
+  },
+  "S1-Shelf.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "S1 店頭の壁と値札",
+   "is_interactive": true
+  },
+  "S2-Catalog.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "S2 カタログ誌",
+   "is_interactive": true
+  },
+  "S3-Slots.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "S3 装備スロット",
+   "is_interactive": true
+  },
+  "S4-Road.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "S4 入荷ロード",
+   "is_interactive": true
+  },
+  "S5-Counter.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "S5 親父のカウンター",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "M2-Chart.dc.html",
+  "M3-Depth.dc.html",
+  "M4-Magazine.dc.html",
+  "M5-Deck.dc.html",
+  "S1-Shelf.dc.html",
+  "S2-Catalog.dc.html",
+  "S3-Slots.dc.html",
+  "S4-Road.dc.html",
+  "S5-Counter.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "メニュー画面 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "t2": {
+   "x": 0,
+   "y": 964,
+   "text": "ショップ画面 5案",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

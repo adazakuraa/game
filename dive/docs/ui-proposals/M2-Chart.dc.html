@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M2 海図</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;family=Shippori+Mincho+B1:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes m2-ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.m2-ring{animation:m2-ping 1.6s ease-out infinite}
+.m2-pin{transition:transform .12s}
+.m2-pin:active{transform:scale(1.15)}
+.m2-go:active{transform:translateY(3px);box-shadow:0 1px 0 #9c3d1c !important}
+.m2-dial:active{transform:rotate(-12deg) scale(.95)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0b2233;font-family:'Zen Kaku Gothic New',sans-serif;color:#e8f1f2;position:relative;overflow:hidden">
+  <!-- 海図の等深線 -->
+  <svg width="390" height="600" viewBox="0 0 390 600" aria-hidden="true" style="position:absolute;left:0;top:70px">
+    <g fill="none" stroke="#2c5871" stroke-width="1">
+      <path d="M-10 120 C80 90 150 160 240 120 S360 60 400 90"/>
+      <path d="M-10 190 C70 160 170 230 260 190 S360 140 400 170"/>
+      <path d="M-10 270 C90 240 160 320 270 270 S370 230 400 250"/>
+      <path d="M-10 360 C70 330 190 400 280 350 S370 320 400 340"/>
+      <path d="M-10 450 C110 420 200 480 300 440 S380 420 400 430"/>
+    </g>
+    <path d="M40 40 C70 20 120 30 130 60 C140 90 90 100 60 90 C30 80 20 60 40 40z" fill="#d9c9a1" opacity=".9"/>
+    <path d="M300 520 l30-12 30 10 -10 40 -40 10z" fill="#2a4555"/>
+    <g stroke="#6a8ea3" stroke-width="1" fill="none"><circle cx="340" cy="70" r="26"/><path d="M340 38v64M308 70h64"/></g>
+    <text x="336" y="34" fill="#9fc0cf" font-size="11" font-family="serif">N</text>
+    <g fill="#5d7e90" font-size="10"><text x="200" y="150">5</text><text x="120" y="250">12</text><text x="300" y="330">25</text><text x="160" y="430">40</text></g>
+  </svg>
+  <!-- 上：日付と所持金、目標の帯 -->
+  <div style="position:absolute;left:0;right:0;top:0;padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:13px;color:#a9c4cf">12日目・昼・晴れ</span>
+    <span style="font-weight:900;font-size:22px;color:#fff4d6">¥18,400</span>
+  </div>
+  <div style="position:absolute;left:16px;right:16px;top:48px;background:rgba(10,30,44,.85);border:1px solid #c9a45c;border-radius:4px;padding:8px 12px;display:flex;gap:10px;align-items:center">
+    <span style="font-family:'Shippori Mincho B1';font-weight:800;color:#e6c27a;font-size:13px;white-space:nowrap">第3章</span>
+    <span style="flex:1;font-weight:700;font-size:14px">S評価の写真を1枚撮る</span>
+    <span style="font-size:12px;color:#e6c27a">¥5,000</span>
+  </div>
+  <!-- ピン -->
+  <sc-for list="{{pins}}" as="p" hint-placeholder-count="5">
+    <button type="button" class="m2-pin" onClick="{{p.pick}}" aria-label="{{p.name}}" style="{{p.style}}">
+      <sc-if value="{{p.big}}" hint-placeholder-val="{{false}}"><span class="m2-ring" style="position:absolute;left:-10px;top:-10px;width:44px;height:44px;border-radius:50%;border:2px solid #ff9a62"></span></sc-if>
+      <span style="{{p.dot}}"></span>
+      <span style="{{p.lbl}}">{{p.name}}</span>
+    </button>
+  </sc-for>
+  <div style="position:absolute;left:40px;top:470px;width:120px;height:70px;border-radius:50%;background:radial-gradient(closest-side,rgba(160,190,205,.35),transparent);display:flex;align-items:center;justify-content:center;color:#9fb6c0;font-size:12px">？ 未発見</div>
+  <!-- 選んだ場所のシート：潜るボタンが主役 -->
+  <div style="position:absolute;left:12px;right:12px;bottom:104px;background:#f2ead6;color:#1d2a30;border-radius:14px;padding:14px 16px;box-shadow:0 10px 24px rgba(0,0,0,.5);display:flex;align-items:center;gap:12px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:11px;font-weight:700;color:#b5401f;letter-spacing:.1em">{{selTag}}</div>
+      <div style="font-family:'Shippori Mincho B1';font-weight:800;font-size:24px;line-height:1.2">{{selName}}</div>
+      <div style="font-size:12px;color:#55646a">{{selSub}}</div>
+    </div>
+    <button type="button" class="m2-go" style="all:unset;cursor:pointer;background:#ff7a45;color:#fff;font-weight:900;font-size:20px;padding:16px 22px;border-radius:12px;box-shadow:0 5px 0 #9c3d1c;transition:transform .08s">潜る</button>
+  </div>
+  <!-- 下のタブ：真鍮の計器 -->
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:92px;background:#071823;border-top:1px solid #23465a;display:flex;justify-content:space-around;align-items:center;padding:0 6px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button type="button" class="m2-dial" onClick="{{t.pick}}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s;width:66px">
+        <span style="{{t.ring}}">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="none" stroke="#e8d3a2" stroke-width="2" stroke-linejoin="round"/></svg>
+          <sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:{{t.lamp}};box-shadow:0 0 8px {{t.lamp}}"></span></sc-if>
+        </span>
+        <span style="font-size:11px;font-weight:700;color:#cbbd97;white-space:nowrap">{{t.label}}</span>
+        <span style="font-size:9px;color:{{t.lamp}};height:11px">{{t.badge}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { pin: 0, tab: -1 }; }
+  renderVals() {
+    const P = [
+      { name:'サンゴ礁', sub:'色とりどりの魚', x:180, y:300, c:'#5fe3f0', rec:true },
+      { name:'浅瀬ラグーン', sub:'砂地と海草', x:150, y:170, c:'#9fe8d8' },
+      { name:'岩礁', sub:'岩の隙間に潜む', x:290, y:250, c:'#a8c8b0' },
+      { name:'ドロップオフ／沖', sub:'大物と出会う', x:220, y:420, c:'#4aa8e8' },
+      { name:'流氷の入り江', sub:'水温2℃・ドライスーツ推奨', x:50, y:360, c:'#d6eef6' },
+    ];
+    const pins = P.map((p, i) => {
+      const on = this.state.pin === i, big = !!p.rec;
+      const s = big ? 24 : 14;
+      return { name:p.name, big,
+        style:`all:unset;cursor:pointer;position:absolute;left:${p.x - s/2}px;top:${p.y - s/2}px;width:${s}px;height:${s}px`,
+        dot:`position:absolute;inset:0;border-radius:50%;background:${p.c};border:${on ? 3 : 2}px solid ${on ? '#ff9a62' : '#0b2233'};box-sizing:border-box`,
+        lbl:`position:absolute;left:${s + 6}px;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:${big ? 900 : 700};font-size:${big ? 16 : 12}px;color:${on ? '#fff' : '#bcd3dc'};text-shadow:0 1px 3px #000`,
+        pick: () => this.setState({ pin: i }) };
+    });
+    const sp = P[this.state.pin];
+    const T = [
+      { label:'ショップ', badge:'買える', lamp:'#7be08f', icon:'M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0' },
+      { label:'掲示板', badge:'NEW', lamp:'#ffb347', icon:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5' },
+      { label:'しおさい亭', badge:'作れる', lamp:'#7be08f', icon:'M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0' },
+      { label:'実績', badge:'', lamp:'#7be08f', icon:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z' },
+      { label:'図鑑', badge:'', lamp:'#7be08f', icon:'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z' },
+    ];
+    const tabs = T.map((t, i) => {
+      const on = this.state.tab === i;
+      return { ...t, hasBadge: !!t.badge,
+        ring:`position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#2d4a5a,#0d2230);border:3px solid ${on ? '#ffd98a' : '#a8874a'};box-shadow:${on ? '0 0 14px #c9a45c' : 'inset 0 2px 4px rgba(0,0,0,.6)'}`,
+        pick: () => this.setState({ tab: on ? -1 : i }) };
+    });
+    return { pins, tabs, selName: sp.name, selSub: sp.sub, selTag: sp.rec ? 'いまの目標に向いている' : 'ダイブポイント' };
+  }
+}
+</script>
+</body>
+</html>

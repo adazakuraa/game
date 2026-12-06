@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>S2 カタログ誌</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.s2-buy{transition:transform .1s}
+.s2-buy:active{transform:scale(.96)}
+@keyframes s2-sold{0%{transform:translateX(-110%)}100%{transform:translateX(0)}}
+.s2-sold{animation:s2-sold .3s cubic-bezier(.2,.9,.3,1.2) both}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#f6f3ec;font-family:'Zen Kaku Gothic New',sans-serif;color:#151515;position:relative;overflow:hidden">
+  <div style="padding:14px 18px 8px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #151515">
+    <div><div style="font-size:10px;letter-spacing:.3em;color:#c4361c;font-weight:700">DIVE SHOP CATALOG</div><div style="font-family:'Shippori Mincho B1';font-weight:800;font-size:28px;line-height:1.05">潜り道具の本</div></div>
+    <div style="text-align:right"><div style="font-size:10px;color:#666">お手持ち</div><div style="font-family:'Shippori Mincho B1';font-weight:800;font-size:22px">¥{{money}}</div></div>
+  </div>
+  <!-- 今号の目玉：大きく -->
+  <div style="position:relative;margin:12px 18px 0;background:#0d5a86;color:#fff;height:250px;overflow:hidden">
+    <svg width="354" height="250" viewBox="0 0 354 250" aria-hidden="true" style="position:absolute;inset:0">
+      <circle cx="250" cy="120" r="82" fill="#0a456a"/><circle cx="250" cy="120" r="58" fill="none" stroke="#e8f1f2" stroke-width="12"/><circle cx="250" cy="120" r="34" fill="#5fe3f0" opacity=".5"/>
+      <path d="M232 120 c8-10 22-10 30 0 l6-4 -1 8 1 8 -6-4 c-8 10-22 10-30 0z" fill="#ffcf4a"/>
+      <path d="M298 168 l40 40" stroke="#e8f1f2" stroke-width="14" stroke-linecap="round"/>
+    </svg>
+    <div style="position:absolute;left:16px;top:14px;background:#c4361c;font-size:11px;font-weight:900;padding:3px 8px">今号の目玉・入荷しました</div>
+    <div style="position:absolute;left:16px;top:52px;width:170px">
+      <div style="font-family:'Shippori Mincho B1';font-weight:800;font-size:28px;line-height:1.25">小さな命を、<br>大きく。</div>
+      <div style="font-size:13px;font-weight:700;margin-top:10px">マクロレンズ</div>
+      <div style="font-size:11px;color:#cfe6ef;line-height:1.5">20cm未満の生き物を<br>大きく写せる</div>
+    </div>
+    <button type="button" class="s2-buy" onClick="{{buyMacro}}" style="all:unset;cursor:pointer;position:absolute;left:16px;bottom:14px;background:#fff;color:#151515;padding:8px 14px;display:flex;align-items:baseline;gap:8px">
+      <span style="font-family:'Shippori Mincho B1';font-weight:800;font-size:26px">¥6,000</span><span style="font-size:12px;font-weight:900;color:#c4361c">{{macroLabel}}</span>
+    </button>
+    <sc-if value="{{macroDone}}" hint-placeholder-val="{{false}}"><div class="s2-sold" style="position:absolute;left:0;right:0;top:110px;background:#c4361c;color:#fff;text-align:center;font-family:'Shippori Mincho B1';font-weight:800;font-size:24px;padding:6px 0;letter-spacing:.3em">お買い上げ</div></sc-if>
+  </div>
+  <!-- タンク：性能表 -->
+  <div style="margin:14px 18px 0;display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Shippori Mincho B1';font-weight:800;font-size:17px">エアタンク　打ち直し</span><span style="font-size:11px;color:#666">いま {{cap}} bar</span></div>
+  <div style="margin:6px 18px 0;display:flex;align-items:flex-end;gap:5px;height:70px;border-bottom:1px solid #151515">
+    <sc-for list="{{bars}}" as="b" hint-placeholder-count="7"><div style="{{b.st}}"></div></sc-for>
+  </div>
+  <div style="margin:8px 18px 0;display:flex;gap:8px;align-items:center">
+    <span style="flex:1;font-size:12px">次は <b style="font-size:16px;color:#c4361c">{{nextCap}} bar</b>（魚3kg＋¥3,500 でも可）</span>
+    <button type="button" class="s2-buy" onClick="{{upTank}}" style="all:unset;cursor:pointer;background:#151515;color:#fff;font-weight:900;font-size:14px;padding:9px 12px">¥{{tankPrice}}</button>
+  </div>
+  <!-- その他の品：小さく -->
+  <div style="margin:16px 18px 0;border-top:1px solid #151515;padding-top:8px;display:flex;gap:12px">
+    <div style="flex:1">
+      <div style="font-size:10px;color:#c4361c;font-weight:900">入荷中</div>
+      <div style="font-weight:900;font-size:14px">海図：流氷の入り江</div>
+      <div style="font-size:11px;color:#555">直接行ける・¥3,000</div>
+    </div>
+    <div style="flex:1;opacity:.75">
+      <div style="font-size:10px;color:#555;font-weight:900">お持ちの品</div>
+      <div style="font-size:11px;line-height:1.6;color:#333">ロングフィン／水中ライト<br>ドライスーツ／手銛</div>
+    </div>
+  </div>
+  <!-- 次号予告：シルエット -->
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#151515;color:#f6f3ec;padding:12px 18px 16px">
+    <div style="font-family:'Shippori Mincho B1';font-weight:800;font-size:14px;letter-spacing:.2em;color:#9a9a9a">次号予告</div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <div style="flex:1;display:flex;gap:8px;align-items:center"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l-1 6h-4zM8 9h8l-2 4v7a2 2 0 0 1-4 0v-7z" fill="#3c3c3c"/></svg><div><div style="font-weight:900;font-size:13px">強い光の…？</div><div style="font-size:11px;color:#bbb">図鑑あと <b style="color:#ffcf4a;font-size:15px">8</b> 種</div></div></div>
+      <div style="flex:1;display:flex;gap:8px;align-items:center"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z" fill="#3c3c3c"/></svg><div><div style="font-weight:900;font-size:13px">青い穴の海図</div><div style="font-size:11px;color:#bbb">図鑑あと <b style="color:#ffcf4a;font-size:15px">18</b> 種</div></div></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, macro: false, lv: 3 }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000];
+    const lv = this.state.lv;
+    const bars = caps.map((c, i) => ({ st: `flex:1;height:${Math.round(c / 400 * 66)}px;background:${i < lv ? '#151515' : i === lv ? 'repeating-linear-gradient(45deg,#c4361c 0 3px,transparent 3px 6px)' : '#d9d4c8'};${i === lv ? 'outline:2px solid #c4361c' : ''}` }));
+    return { money: fmt(this.state.money), bars, cap: caps[lv - 1], nextCap: caps[lv] ?? caps[lv - 1], tankPrice: fmt(prices[lv] ?? 0),
+      macroDone: this.state.macro, macroLabel: this.state.macro ? '入手済み' : '買う ›',
+      buyMacro: () => { if (this.state.macro || this.state.money < 6000) return; this.setState({ macro: true, money: this.state.money - 6000 }); },
+      upTank: () => { const p = prices[lv]; if (lv >= 7 || this.state.money < p) return; this.setState({ lv: lv + 1, money: this.state.money - p }); } };
+  }
+}
+</script>
+</body>
+</html>

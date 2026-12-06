@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M5 ボートのデッキと信号旗</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Zen+Maru+Gothic:wght@500;700;900&amp;family=Klee+One:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.m5-deck{background:repeating-linear-gradient(90deg,#9a6b43 0 46px,#8a5d38 46px 48px)}
+@keyframes m5-flap{0%{transform:rotate(0)}25%{transform:rotate(9deg)}55%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+.m5-flap{animation:m5-flap .7s ease-out;transform-origin:50% 0}
+.m5-go:active{transform:translateY(3px);box-shadow:0 1px 0 #7a2e10 !important}
+.m5-tag:active{transform:rotate(-3deg) scale(.96)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:linear-gradient(#7fd0ea,#c9eef7 140px);font-family:'Zen Maru Gothic',sans-serif;color:#2a1d12;position:relative;overflow:hidden">
+  <!-- 船名の真鍮板と所持金 -->
+  <div style="position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:center">
+    <div style="background:linear-gradient(#e9c77a,#b8913f);border-radius:6px;padding:4px 10px;font-family:'Dela Gothic One';font-size:13px;color:#4a3410;box-shadow:inset 0 1px 0 #fff3c4,0 2px 0 #7d5f22">BLUE DEPTHS</div>
+    <div style="font-family:'Dela Gothic One';font-size:24px;color:#0d3346">¥18,400</div>
+  </div>
+  <div style="position:absolute;left:14px;top:52px;font-size:12px;color:#0d3346;font-weight:700">12日目・昼・晴れ　まかない：なし</div>
+  <!-- 操舵室の黒板：目標 -->
+  <div style="position:absolute;left:14px;right:14px;top:78px;height:120px;background:#2f4a3c;border:6px solid #8a5d38;border-radius:4px;box-sizing:border-box;padding:10px 14px;color:#f1f1e6;font-family:'Klee One'">
+    <div style="font-size:12px;color:#cfe3c9">第3章 本日の目標</div>
+    <div style="font-size:24px;line-height:1.3;margin-top:4px">S評価の写真を1枚撮る</div>
+    <div style="font-size:13px;color:#ffe08a;text-align:right">報酬 ¥5,000</div>
+  </div>
+  <!-- デッキ -->
+  <div class="m5-deck" style="position:absolute;left:0;right:0;top:212px;bottom:0"></div>
+  <!-- おすすめの行き先：いちばん大きい -->
+  <div style="position:absolute;left:14px;right:14px;top:226px;background:#fbf6ea;border-radius:12px;overflow:hidden;box-shadow:0 8px 18px rgba(40,20,0,.45)">
+    <div style="height:96px;background:linear-gradient(160deg,#5fe3f0,#1a86b8);position:relative">
+      <svg width="362" height="96" viewBox="0 0 362 96" aria-hidden="true"><path d="M0 70 C40 50 70 80 110 62 S190 40 230 64 S320 54 362 66 V96 H0z" fill="#f08aa2" opacity=".8"/><path d="M200 34 C220 20 250 22 262 36 L274 28 L272 44 L276 54 L262 46 C250 58 220 56 200 34z" fill="#ffd24a"/></svg>
+      <span style="position:absolute;left:12px;top:10px;background:#d9481c;color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:4px">きょうのおすすめ・目標向き</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+      <div style="flex:1"><div style="font-family:'Dela Gothic One';font-size:26px;line-height:1.1">サンゴ礁</div><div style="font-size:12px;color:#6a5a48;margin-top:2px">色とりどりの魚・未撮影あと14種</div></div>
+      <button type="button" class="m5-go" style="all:unset;cursor:pointer;background:#e8622c;color:#fff;font-family:'Dela Gothic One';font-size:20px;padding:12px 18px;border-radius:10px;box-shadow:0 4px 0 #7a2e10">出航</button>
+    </div>
+  </div>
+  <!-- ほかの行き先：ロープで結んだ荷札（小さめ） -->
+  <div style="position:absolute;left:14px;right:0;top:432px;font-size:12px;font-weight:700;color:#fbe9cf">ほかの行き先</div>
+  <div style="position:absolute;left:14px;right:0;top:452px;display:flex;gap:10px;overflow:hidden">
+    <button type="button" class="m5-tag" style="all:unset;cursor:pointer;flex:none;width:112px;background:#f3e3c2;border-radius:4px 14px 14px 4px;padding:10px;box-shadow:0 3px 0 #6b4526;transition:transform .12s"><span style="display:block;width:8px;height:8px;border-radius:50%;border:2px solid #6b4526;margin-bottom:6px"></span><span style="display:block;font-weight:900;font-size:15px">浅瀬ラグーン</span><span style="display:block;font-size:11px;color:#6a5a48">砂地と海草</span></button>
+    <button type="button" class="m5-tag" style="all:unset;cursor:pointer;flex:none;width:112px;background:#f3e3c2;border-radius:4px 14px 14px 4px;padding:10px;box-shadow:0 3px 0 #6b4526;transition:transform .12s"><span style="display:block;width:8px;height:8px;border-radius:50%;border:2px solid #6b4526;margin-bottom:6px"></span><span style="display:block;font-weight:900;font-size:15px">岩礁</span><span style="display:block;font-size:11px;color:#6a5a48">岩の隙間に潜む</span></button>
+    <button type="button" class="m5-tag" style="all:unset;cursor:pointer;flex:none;width:112px;background:#f3e3c2;border-radius:4px 14px 14px 4px;padding:10px;box-shadow:0 3px 0 #6b4526;transition:transform .12s"><span style="display:block;width:8px;height:8px;border-radius:50%;border:2px solid #6b4526;margin-bottom:6px"></span><span style="display:block;font-weight:900;font-size:15px">ドロップオフ</span><span style="display:block;font-size:11px;color:#6a5a48">大物と出会う</span></button>
+  </div>
+  <div style="position:absolute;left:14px;top:552px;font-size:12px;color:#fbe9cf">← 横にめくると、流氷の入り江・？未発見</div>
+  <!-- 下のタブ：ロープに吊るした信号旗 -->
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:200px">
+    <svg width="390" height="40" viewBox="0 0 390 40" aria-hidden="true" style="position:absolute;top:0;left:0"><path d="M-4 8 Q195 40 394 8" fill="none" stroke="#e8d9b5" stroke-width="3" stroke-dasharray="6 3"/></svg>
+    <div style="position:absolute;left:0;right:0;top:14px;display:flex;justify-content:space-around;padding:0 8px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+        <button type="button" onClick="{{t.pick}}" class="{{t.cls}}" style="{{t.btn}}">
+          <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true" style="display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))">
+            <rect x="1" y="1" width="56" height="56" fill="{{t.c1}}" stroke="#1d1d1d" stroke-width="1.5"/>
+            <path d="{{t.pat}}" fill="{{t.c2}}"/>
+          </svg>
+          <span style="display:block;margin-top:8px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 2px #3a2410;white-space:nowrap">{{t.label}}</span>
+          <sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{false}}"><span style="display:inline-block;margin-top:4px;background:#ffe08a;color:#4a3410;font-size:10px;font-weight:900;padding:2px 6px;border-radius:3px">{{t.badge}}</span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: -1, k: 0 }; }
+  renderVals() {
+    const T = [
+      { label:'ショップ', badge:'買える', c1:'#f4f1e6', c2:'#1f5fbf', pat:'M29 1h28v56H29z' },
+      { label:'掲示板', badge:'NEW', c1:'#f2c230', c2:'#1d1d1d', pat:'M1 1h14v14H1zM29 1h14v14H29zM15 15h14v14H15zM43 15h14v14H43zM1 29h14v14H1zM29 29h14v14H29zM15 43h14v14H15zM43 43h14v14H43z' },
+      { label:'しおさい亭', badge:'作れる', c1:'#d63a2a', c2:'#f4f1e6', pat:'M1 22h56v14H1zM22 1h14v56H22z' },
+      { label:'実績', badge:'', c1:'#1f5fbf', c2:'#f4f1e6', pat:'M15 15h28v28H15z' },
+      { label:'図鑑', badge:'', c1:'#f4f1e6', c2:'#d63a2a', pat:'M1 1h56v12H1zM1 23h56v12H1zM1 45h56v12H1z' },
+    ];
+    const tabs = T.map((t, i) => {
+      const on = this.state.sel === i;
+      return { ...t, hasBadge: !!t.badge, cls: on ? 'm5-flap' : '',
+        btn: `all:unset;cursor:pointer;display:block;text-align:center;width:70px;transform-origin:50% 0;margin-top:${[6, 14, 18, 14, 6][i]}px;${on ? 'filter:brightness(1.1)' : ''}`,
+        pick: () => this.setState({ sel: on ? -1 : i, k: this.state.k + 1 }) };
+    });
+    return { tabs };
+  }
+}
+</script>
+</body>
+</html>

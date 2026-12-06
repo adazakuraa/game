@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>S4 入荷ロード</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;family=Dela+Gothic+One&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes s4-here{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+.s4-here{animation:s4-here 1.2s ease-in-out infinite}
+.s4-row{transition:transform .1s}
+.s4-row:active{transform:scale(.97)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0c2536;font-family:'Zen Kaku Gothic New',sans-serif;color:#e8f1f2;position:relative;overflow:hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px">
+    <div style="font-family:'Dela Gothic One';font-size:20px">ダイブショップ</div>
+    <div style="font-family:'Dela Gothic One';font-size:24px;color:#ffe08a">¥{{money}}</div>
+  </div>
+  <!-- タンク：細い帯 -->
+  <div style="margin:0 12px;background:#163a50;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px">
+    <div style="flex:1">
+      <div style="font-size:12px;color:#9fc0cf">エアタンク Lv{{lv}}</div>
+      <div style="height:10px;background:#0c2536;border-radius:5px;margin-top:6px;position:relative;overflow:hidden">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:{{nextW}};background:repeating-linear-gradient(45deg,#ffcf4a 0 4px,#c99a2a 4px 8px);opacity:.6"></div>
+        <div style="position:absolute;left:0;top:0;bottom:0;width:{{curW}};background:#5fe3f0"></div>
+      </div>
+      <div style="font-size:12px;margin-top:4px"><b style="font-size:15px">{{cap}}</b> → <b style="color:#ffcf4a;font-size:15px">{{nextCap}}</b> bar</div>
+    </div>
+    <button type="button" class="s4-row" onClick="{{upTank}}" style="all:unset;cursor:pointer;background:#ff8a4c;color:#fff;font-weight:900;font-size:14px;padding:10px 12px;border-radius:10px">強化 ¥{{tankPrice}}</button>
+  </div>
+  <div style="margin:14px 16px 6px;font-size:12px;color:#9fc0cf">図鑑を埋めるほど、店に道具が入る</div>
+  <!-- ロード -->
+  <div style="position:absolute;left:0;right:0;top:184px;bottom:0">
+    <div style="position:absolute;left:69px;top:0;bottom:0;width:6px;background:#23465a;border-radius:3px"></div>
+    <div style="position:absolute;left:69px;top:0;height:280px;width:6px;background:linear-gradient(#5fe3f0,#9ff0c8);border-radius:3px"></div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+      <div style="{{r.wrap}}">
+        <span style="width:44px;text-align:right;font-family:'Dela Gothic One';font-size:13px;color:{{r.numC}}">{{r.need}}</span>
+        <span style="{{r.node}}"></span>
+        <button type="button" class="s4-row" onClick="{{r.pick}}" style="{{r.card}}">
+          <span style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <span style="font-weight:900;font-size:{{r.fs}}">{{r.name}}</span>
+            <span style="font-size:12px;font-weight:900;color:{{r.stateC}};white-space:nowrap">{{r.state}}</span>
+          </span>
+          <sc-if value="{{r.showDesc}}" hint-placeholder-val="{{false}}"><span style="display:block;font-size:11px;color:#3b5560;margin-top:2px">{{r.desc}}</span></sc-if>
+        </button>
+      </div>
+    </sc-for>
+    <!-- いまここ -->
+    <div class="s4-here" style="position:absolute;left:4px;top:268px;display:flex;align-items:center;gap:4px">
+      <span style="background:#ffcf4a;color:#2a1d00;font-weight:900;font-size:11px;padding:3px 6px;border-radius:4px;white-space:nowrap">いま62種</span>
+    </div>
+    <div style="position:absolute;left:80px;right:12px;top:279px;border-top:2px dashed #ffcf4a"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, own: { fins:1, torch:1, drysuit:1, spear:1 }, lv: 3 }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000];
+    const lv = this.state.lv, found = 62;
+    const I = [
+      { id:'fins', need:10, name:'ロングフィン', price:1500 },
+      { id:'torch', need:20, name:'水中ライト', price:800 },
+      { id:'map_cold', need:25, name:'海図：流氷の入り江', price:3000, desc:'流氷の入り江へ直接行ける' },
+      { id:'drysuit', need:35, name:'ドライスーツ', price:4000 },
+      { id:'spear', need:50, name:'手銛', price:2500 },
+      { id:'macro', need:60, name:'マクロレンズ', price:6000, desc:'20cm未満の生き物を大きく写せる' },
+      { id:'light', need:70, name:'強力ライト', price:2500 },
+      { id:'map_bh', need:80, name:'？？？の海図', price:9000 },
+      { id:'wide', need:85, name:'？？？', price:8000 },
+      { id:'reb', need:95, name:'？？？', price:9000 },
+    ];
+    let y = 0;
+    const rows = I.map((g) => {
+      const own = !!this.state.own[g.id], stocked = found >= g.need, can = stocked && !own;
+      const h = can ? 62 : own ? 28 : 34;
+      const top = y; y += h + 8;
+      const card = `all:unset;cursor:pointer;flex:1;box-sizing:border-box;border-radius:10px;padding:${can ? '10px 12px' : '6px 10px'};` +
+        (can ? 'background:#fff;color:#0b2a3a;box-shadow:0 0 0 3px #ffcf4a' : own ? 'background:transparent;color:#7fa3b6' : 'background:#163a50;color:#cfe0e8;border:1px dashed #3d6a82');
+      return { name: g.name, need: g.need, desc: g.desc || '', showDesc: can && !!g.desc, fs: can ? '17px' : '13px',
+        state: own ? '入手済み' : can ? `買う ¥${fmt(g.price)}` : `あと${g.need - found}種`,
+        stateC: can ? '#d9661f' : own ? '#5a8aa0' : '#ffcf4a', numC: stocked ? '#9ff0c8' : '#5a7f93',
+        wrap: `position:absolute;left:12px;right:12px;top:${top}px;height:${h}px;display:flex;align-items:center;gap:10px`,
+        node: `flex:none;width:${can ? 16 : 12}px;height:${can ? 16 : 12}px;border-radius:50%;margin-left:${can ? -2 : 0}px;background:${stocked ? '#9ff0c8' : '#0c2536'};border:2px solid ${stocked ? '#9ff0c8' : '#3d6a82'}`,
+        card, pick: () => { if (!can || this.state.money < g.price) return; this.setState({ money: this.state.money - g.price, own: { ...this.state.own, [g.id]: 1 } }); } };
+    });
+    return { rows, money: fmt(this.state.money), lv, cap: caps[lv - 1], nextCap: caps[lv] ?? caps[lv - 1], tankPrice: fmt(prices[lv] ?? 0),
+      curW: Math.round(caps[lv - 1] / 4) + '%', nextW: Math.round((caps[lv] ?? caps[lv - 1]) / 4) + '%',
+      upTank: () => { const p = prices[lv]; if (lv >= 7 || this.state.money < p) return; this.setState({ lv: lv + 1, money: this.state.money - p }); } };
+  }
+}
+</script>
+</body>
+</html>
