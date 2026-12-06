@@ -33,7 +33,7 @@ const COMPS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
  * 体の厚み（横幅）の倍率。GLB（工場側）は薄めに出てくるので、読み込み時に横幅だけ広げる（P3 後の本人の指摘「全体的に体が薄い」）。
  * 1.0 で GLB のまま。長さ・高さ・写真の色は変えない。調整はこの 1 か所。
  */
-export const PHOTO_THICK = 1.4;
+export const PHOTO_THICK = 1.1;
 
 export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   const dv = new DataView(data);
