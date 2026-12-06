@@ -60,6 +60,14 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       const hi = await page.evaluate((id) => { const h = window.__THREE_GAME_TEST_HOOKS__; return { hi: !!h.game.creatures.list.find((x) => x.def.id === id).photoHi, st: h.photoStats() }; }, id);
       console.log(ok ? 'shot' : 'NOPHOTO', id, name, JSON.stringify(hi));
     }
+    // 本体への作り直しの確認：視線を外して（画面に映らない時に差し替える設計）最大 40 秒、photoHi が true になるのを待つ
+    await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.paused = false; g.pitch = -1.5; g.camera.rotation.set(g.pitch, g.yaw, 0, 'YXZ'); });
+    let up = false;
+    for (let t = 0; t < 40 && !up; t++) {
+      await page.waitForTimeout(1000);
+      up = await page.evaluate((id) => { const h = window.__THREE_GAME_TEST_HOOKS__; h.showcaseView(id, 0, 0, 3, false); const g = h.game; g.pitch = -1.5; g.camera.rotation.set(g.pitch, g.yaw, 0, 'YXZ'); return !!g.creatures.list.find((x) => x.def.id === id).photoHi; }, id);
+    }
+    console.log('upgrade-to-hi', id, up);
     await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.creatures.pin = null; g.paused = false; });
   }
   console.log('errors:', errors.length ? errors.join('\n') : 'なし');
