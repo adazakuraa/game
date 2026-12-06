@@ -8,8 +8,8 @@ const path = require('path'), http = require('http'), fs = require('fs');
 let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('playwright-core')); }
 const { findSpecies } = require('./lib-shapes.cjs');
 const IDSARG = process.argv.find((a) => a.startsWith('--ids='));
-const IDS = IDSARG ? IDSARG.slice(6).split(',') : ['butterfly', 'madai', 'tuna'];
-const VIEWS = [['side', 0, 0], ['front34', 55, 10], ['top', 0, 80]]  // showcaseView の角度は度;
+const IDS = IDSARG ? IDSARG.slice(6).split(',') : ['tuna', 'butterfly'];
+const VIEWS = [['side', 0, 0], ['front34', 55, 10]]  // showcaseView の角度は度;
 const MOBILE = process.argv.includes('--mobile');
 const OUTARG = process.argv.find((a) => a.startsWith('--out='));
 const OUT = OUTARG ? path.resolve(OUTARG.slice(6)) : null;
@@ -57,7 +57,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       fs.mkdirSync(OUT, { recursive: true });
       await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.hudVisible(false));
       await page.screenshot({ path: path.join(OUT, `${id}-${name}.png`) });
-      console.log(ok ? 'shot' : 'NOPHOTO', id, name);
+      const hi = await page.evaluate((id) => { const h = window.__THREE_GAME_TEST_HOOKS__; return { hi: !!h.game.creatures.list.find((x) => x.def.id === id).photoHi, st: h.photoStats() }; }, id);
+      console.log(ok ? 'shot' : 'NOPHOTO', id, name, JSON.stringify(hi));
     }
     await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.creatures.pin = null; g.paused = false; });
   }
