@@ -1720,6 +1720,8 @@ export class Game {
   private sailPhase: null | { kind: 'slow' | 'in' | 'black'; t: number; ads: boolean } = null;
   private sailHintShown = false;
   private sailNight = 0;
+  /** 水上に入る前の水中のボートの位置（港へ戻るときに元へ戻す。走り終えた位置のままだとボート画面のカメラに船体が重なる） */
+  private boatSaved: { x: number; y: number; z: number; ry: number } | null = null;
   private sailHudT = 0;
   private extras: THREE.Group | null = null;
   private descent: { t: number; started: boolean; bubT: number } | null = null;
@@ -1778,6 +1780,7 @@ export class Game {
     this.sailPhase = null;
     // 水中のボートを水上のシーンへ（今の水中の見え方は変えない。甲板・操舵室だけ水上のあいだ足す）
     const boat = this.flora.boat;
+    this.boatSaved = { x: boat.position.x, y: boat.position.y, z: boat.position.z, ry: boat.rotation.y };
     boat.visible = true;
     surf.scene.add(boat);
     if (!this.extras) this.extras = this.buildBoatExtras();
@@ -1887,6 +1890,7 @@ export class Game {
     fade.classList.add('on');
     window.setTimeout(() => {
       this.leaveSailing();
+      if (this.boatSaved) { const b = this.flora.boat, o = this.boatSaved; b.position.set(o.x, o.y, o.z); b.rotation.set(0, o.ry, 0); b.updateMatrixWorld(true); }
       this.toTitle();
       fade.classList.remove('on');
       window.setTimeout(() => { fade.style.transition = ''; this.sailBusy = false; }, 400);
@@ -4194,7 +4198,7 @@ export class Game {
     }
     // (142)：危険の警告（warn／danger のトースト）が出ている間と、チュートリアルの誘導（#coach）の
     // 表示中は、小型吹き出しを中断して座を譲る。終わったら中断していた吹き出しを出し直す
-    this.talk.setMiniHold((!!this.toastCur && this.toastCur.kind !== '') || this.tut.step >= 0);
+    this.talk.setMiniHold((!!this.toastCur && this.toastCur.kind !== '') || this.tut.step >= 0 || this.state === 'sailing'); // 水上のあいだは小型吹き出しを保留（水上の表示と重ならないように）
   }
 
   private tick(): void {

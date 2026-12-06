@@ -137,12 +137,17 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 20000 });
     await page.waitForTimeout(1500);
+    check('⑭水上のあいだ小型吹き出しは出ない', await H(page, () => { const t = document.getElementById('talk'); return !t || t.classList.contains('hidden') || getComputedStyle(t).display === 'none' || t.offsetHeight === 0 || !document.querySelector('.tk-text') || document.querySelector('#talk').getBoundingClientRect().height === 0; }));
     await shot(page, 'sail-departure-landscape');
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(-30, 203, 0));
+    await page.waitForTimeout(500);
     await tap(page, '#sl-back');
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'title', null, { timeout: 30000 });
     await page.waitForTimeout(1500);
     const st = await H(page, () => { const h = (id) => !document.getElementById(id).classList.contains('hidden'); return { title: h('title'), sail: h('sail-hud'), hud: h('hud'), start: h('start'), body: document.body.classList.contains('sailing'), fade: document.getElementById('fade').classList.contains('on') }; });
     check('⑭港へ戻る → ボート画面だけ（水上の表示・暗転が残らない）', st.title && !st.sail && !st.hud && !st.start && !st.body && !st.fade, JSON.stringify(st));
+    const bp = await H(page, () => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { x: g.flora.boat.position.x, z: g.flora.boat.position.z }; });
+    check('⑭港へ戻ると、ボートは水上に入る前の位置へ戻る（走った位置のままではない）', Math.hypot(bp.x + 30, bp.z - 203) > 20, JSON.stringify(bp));
     await shot(page, 'back-to-port');
     await ctx.close();
   }
