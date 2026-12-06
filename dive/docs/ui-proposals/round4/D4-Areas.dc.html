@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>D4 図鑑：大きな数とエリアの帯</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g54"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g54)"/></svg>
+  <div style="position:absolute;left:14px;top:14px;font-family:'Barlow Condensed';font-weight:200;font-size:150px;line-height:.82;letter-spacing:-.03em">62</div>
+  <div style="position:absolute;left:18px;top:144px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">SPECIES ／ 600　—　10.3%</div>
+  <div style="position:absolute;right:18px;top:24px;text-align:right;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;line-height:1.8">NEXT STOCK<br><b style="font-family:'Barlow Condensed';font-size:26px;font-weight:500;color:#ff7a3d;letter-spacing:0">−8</b></div>
+  <div style="position:absolute;left:18px;right:18px;top:176px">
+    <sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+      <div style="border-bottom:1px solid #1f2a30">
+        <button type="button" onClick="{{a.pick}}" style="all:unset;cursor:pointer;display:block;width:100%;padding:10px 0 9px">
+          <span style="display:flex;justify-content:space-between;align-items:baseline"><span style="{{a.nameSt}}">{{a.name}}</span><span style="font-family:'Barlow Condensed';font-weight:300;font-size:20px">{{a.got}}<small style="font-size:12px;color:#7f9aa5"> / {{a.all}}</small></span></span>
+          <span style="display:block;height:3px;background:#14222a;margin-top:6px"><span style="{{a.bar}}"></span></span>
+        </button>
+        <sc-if value="{{a.on}}" hint-placeholder-val="{{false}}"><div class="rise" style="display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px"><sc-for list="{{a.sp}}" as="s" hint-placeholder-count="4"><span style="{{s.st}}">{{s.name}}</span></sc-for></div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 1 }; }
+  renderVals() {
+    const D = [
+      { no:1, name:'カクレクマノミ', area:'サンゴ礁', d:5, cm:8, sea:'reef', got:1, best:'A', price:1200, day:2 },
+      { no:2, name:'ナンヨウハギ', area:'サンゴ礁', d:8, cm:25, sea:'reef', got:1, best:'S', price:3400, day:3 },
+      { no:3, name:'ハナヒゲウツボ', area:'サンゴ礁', d:12, cm:110, sea:'reef', got:0 },
+      { no:4, name:'ミノカサゴ', area:'岩礁', d:10, cm:30, sea:'rocky', got:1, best:'B', price:900, day:5 },
+      { no:5, name:'アオウミガメ', area:'浅瀬ラグーン', d:4, cm:100, sea:'lagoon', got:1, best:'A', price:4800, day:4 },
+      { no:6, name:'ハダカカメガイ', area:'流氷の入り江', d:6, cm:3, sea:'cold', got:1, best:'S', price:5200, day:9 },
+      { no:7, name:'イソマグロ', area:'ドロップオフ', d:25, cm:150, sea:'drop', got:0 },
+      { no:8, name:'ナポレオンフィッシュ', area:'ドロップオフ', d:20, cm:180, sea:'drop', got:1, best:'B', price:2600, day:8 },
+      { no:9, name:'ウミウシカクレエビ', area:'岩礁', d:14, cm:2, sea:'rocky', got:0 },
+      { no:10, name:'ヒカリキンメダイ', area:'夜の海', d:20, cm:10, sea:'night', got:0 },
+      { no:11, name:'タツノオトシゴ', area:'浅瀬ラグーン', d:3, cm:8, sea:'lagoon', got:1, best:'C', price:700, day:6 },
+      { no:12, name:'マンタ', area:'サンゴ礁', d:10, cm:450, sea:'reef', got:1, best:'A', price:6800, day:7 },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    
+    const num = (n) => 'No.' + String(n).padStart(3, '0');
+    const A = [['浅瀬ラグーン', 9, 48], ['サンゴ礁', 21, 120], ['岩礁', 14, 90], ['ドロップオフ／沖', 8, 110], ['流氷の入り江', 6, 52], ['夜の海', 4, 80]];
+    const areas = A.map(([name, got, all], i) => { const on = this.state.sel === i;
+      const sp = D.filter((x) => name.startsWith(x.area.slice(0, 2))).map((x) => ({ name: x.got ? x.name : '？？？', st:`font-size:11px;font-weight:700;padding:4px 8px;border:1px solid ${x.got ? '#3f6472' : '#1f2a30'};color:${x.got ? '#c9d8dd' : '#3f5f6c'}` }));
+      return { name, got, all, on, sp, nameSt:`font-family:'Shippori Mincho';font-weight:800;font-size:${on ? 22 : 17}px;color:${on ? '#fff' : '#c9d8dd'}`,
+        bar:`display:block;height:3px;width:${got / all * 100}%;background:${on ? '#ff7a3d' : '#5ff0e0'}`, pick: () => this.setState({ sel: on ? -1 : i }) }; });
+    return { areas };
+  }
+}
+</script>
+</body>
+</html>

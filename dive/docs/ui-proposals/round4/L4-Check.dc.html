@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>L4 潜るとき：潜る前の点検</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes ck{0%{opacity:.25}10%,100%{opacity:1}}.ck{opacity:.25;animation:ck 3.2s linear infinite}
+@keyframes ok{0%,8%{opacity:0}12%,100%{opacity:1}}.ok{opacity:0;animation:ok 3.2s linear infinite}
+@keyframes go{0%,70%{opacity:0}75%,100%{opacity:1}}.go{animation:go 3.2s linear infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:linear-gradient(#0b2433,#02080d)"></div>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g84"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g84)"/></svg>
+  <div style="position:absolute;left:28px;top:40px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">PRE-DIVE CHECK ／ 潜る前の点検</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px">サンゴ礁</div></div>
+  <div style="position:absolute;left:28px;right:28px;top:150px">
+    <div class="ck" style="animation-delay:0.0s;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="font-family:'Barlow Condensed';font-weight:200;font-size:34px;width:40px;color:#3f6472">01</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">BCD</span><span style="font-size:16px;font-weight:700">浮力の調整</span></span><span class="ok" style="animation-delay:0.2s;font-family:'IBM Plex Mono';font-size:11px;color:#5ff0e0">OK ◆</span></div><div class="ck" style="animation-delay:0.4s;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="font-family:'Barlow Condensed';font-weight:200;font-size:34px;width:40px;color:#3f6472">02</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">WEIGHT</span><span style="font-size:16px;font-weight:700">おもり</span></span><span class="ok" style="animation-delay:0.6000000000000001s;font-family:'IBM Plex Mono';font-size:11px;color:#5ff0e0">OK ◆</span></div><div class="ck" style="animation-delay:0.8s;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="font-family:'Barlow Condensed';font-weight:200;font-size:34px;width:40px;color:#3f6472">03</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">RELEASE</span><span style="font-size:16px;font-weight:700">バックルの留め具</span></span><span class="ok" style="animation-delay:1.0s;font-family:'IBM Plex Mono';font-size:11px;color:#5ff0e0">OK ◆</span></div><div class="ck" style="animation-delay:1.2000000000000002s;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="font-family:'Barlow Condensed';font-weight:200;font-size:34px;width:40px;color:#3f6472">04</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">AIR</span><span style="font-size:16px;font-weight:700">エア 210 bar</span></span><span class="ok" style="animation-delay:1.4000000000000001s;font-family:'IBM Plex Mono';font-size:11px;color:#5ff0e0">OK ◆</span></div><div class="ck" style="animation-delay:1.6s;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="font-family:'Barlow Condensed';font-weight:200;font-size:34px;width:40px;color:#3f6472">05</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">CAMERA</span><span style="font-size:16px;font-weight:700">カメラとライト</span></span><span class="ok" style="animation-delay:1.8s;font-family:'IBM Plex Mono';font-size:11px;color:#5ff0e0">OK ◆</span></div>
+  </div>
+  <div class="go" style="position:absolute;left:28px;right:28px;top:560px;font-family:'Barlow Condensed';font-weight:700;font-size:15px;letter-spacing:.4em;color:#ff7a3d">BACK ROLL ENTRY ▾</div>
+  <div style="position:absolute;left:28px;right:28px;bottom:44px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">編集長のひとこと</div><div style="font-size:12px;color:#9fb6bf;line-height:1.7;margin-top:4px">生き物の正面から、画面いっぱいに。近づきすぎると逃げるぞ。</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

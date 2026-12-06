@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>A5 実績：夜の海の星図</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#0a1c2a,#03080d 70%);font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.06;mix-blend-mode:screen;pointer-events:none"><filter id="g45"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g45)"/></svg>
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end"><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">ACHIEVEMENTS ／ 特別な光景</span><span style="font-family:'Barlow Condensed';font-weight:200;font-size:40px;line-height:1">{{gotN}}<small style="font-size:16px;color:#7f9aa5"> / 16</small></span></div>
+  <div style="position:absolute;left:0;right:0;top:60px;height:470px">
+    <svg width="390" height="470" viewBox="0 0 390 470" aria-hidden="true" style="position:absolute;inset:0"><polyline points="{{path}}" fill="none" stroke="#5ff0e0" stroke-opacity=".35" stroke-width="1"/><polyline points="{{pathAll}}" fill="none" stroke="#3f5f6c" stroke-opacity=".35" stroke-dasharray="2 5"/></svg>
+    <sc-for list="{{stars}}" as="s" hint-placeholder-count="16"><button type="button" onClick="{{s.pick}}" aria-label="{{s.name}}" style="{{s.st}}"><span style="{{s.dot}}"></span><span style="{{s.lab}}">{{s.short}}</span></button></sc-for>
+  </div>
+  <div class="rise" style="position:absolute;left:18px;right:18px;bottom:24px;border-top:1px solid #16323f;padding-top:12px">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:{{tagC}}">{{tag}}</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:24px;line-height:1.3;margin-top:3px">{{name}}</div>
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.12em;color:#7f9aa5;margin-top:4px">{{meta}}</div>
+    <div style="font-size:12px;color:#9fb6bf;line-height:1.6;margin-top:6px;min-height:38px">{{desc}}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 'noctiluca' }; }
+  renderVals() {
+    const S = [
+      { id:'whalesleep', name:'縦になって眠るマッコウクジラ', d:15, sea:'drop', got:9, pay:20000, desc:'沖の水深15m付近で、数頭のマッコウクジラが頭を上にして立ったまま眠っている。' },
+      { id:'spawning', name:'サンゴの一斉産卵', d:8, sea:'night', night:1, got:11, pay:16000, desc:'初夏の満月の夜、サンゴが一斉に卵の粒を放ち、海がピンクの雪のように舞い上がる。' },
+      { id:'baitball', name:'イワシのベイトボール', d:12, sea:'drop', got:6, pay:9000, desc:'大型魚に追われたマイワシの大群が、身を守るために球になって銀色に渦巻く。' },
+      { id:'mantatrain', name:'マンタトレイン', d:10, sea:'reef', got:7, pay:12000, desc:'求愛中のマンタが、一列になって連なって泳ぐ。' },
+      { id:'whaleshark', name:'立ち泳ぎで食事するジンベエザメ', d:6, sea:'drop', hint:'沖の浅いところで、大きな口が上を向いている…' },
+      { id:'humpback', name:'ザトウクジラの親子', d:12, sea:'drop', hint:'冬の沖で、歌が聞こえる。' },
+      { id:'dolphins', name:'イルカと泳ぐ', d:5, sea:'lagoon', got:4, pay:6000, desc:'好奇心の強いミナミハンドウイルカが、ダイバーのまわりを回る。' },
+      { id:'hammers', name:'ハンマーヘッドの群れ', d:30, sea:'drop', hint:'ドロップオフの先、深い青の中に影の帯。' },
+      { id:'noctiluca', name:'夜光虫の青い光', d:2, sea:'night', night:1, got:10, pay:8000, desc:'夜の浅瀬で、水をかくたびに青く光る。' },
+      { id:'orcas', name:'シャチの家族', d:8, sea:'cold', hint:'冷たい海で、背びれが並んで進む。' },
+      { id:'tornado', name:'ギンガメアジのトルネード', d:18, sea:'drop', got:12, pay:14000, desc:'何千匹ものギンガメアジが渦を巻き、竜巻のように立ち上がる。' },
+      { id:'mantanight', name:'ライトに集まるマンタ', d:10, sea:'night', night:1, hint:'夜、ライトの光に何かが寄ってくる。' },
+      { id:'lanternrise', name:'ハダカイワシの日周鉛直移動', d:40, sea:'night', night:1, hint:'夜になると、深海から小さな光が昇ってくる。' },
+      { id:'flashlight', name:'ヒカリキンメダイの群れの明滅', d:20, sea:'night', night:1, hint:'暗い洞窟の入口で、光が点いては消える。' },
+      { id:'akameeyes', name:'闇に光る赤い目', d:4, sea:'night', night:1, hint:'夜の河口の流木の山。' },
+      { id:'ayurun', name:'瀬を上るアユの群れ', d:1, sea:'kelp', hint:'川の瀬で、銀色が流れに逆らう。' },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const gotN = S.filter((s) => s.got).length;
+    const cur = S.find((s) => s.id === this.state.sel);
+    const known = !!cur.got;
+    const P = [[60,60],[150,40],[250,70],[330,40],[300,140],[200,130],[100,150],[40,240],[140,230],[240,220],[340,250],[300,340],[200,320],[100,330],[60,420],[200,420]];
+    const stars = S.map((s, i) => { const on = s.id === this.state.sel, [x, y] = P[i];
+      return { name: s.got ? s.name : '未知の光景', short: s.got ? s.name.slice(0, 7) : '', st:`all:unset;cursor:pointer;position:absolute;left:${x - 22}px;top:${y - 22}px;width:44px;height:44px;display:flex;align-items:center;justify-content:center`,
+        dot:`width:${s.got ? (on ? 12 : 8) : 4}px;height:${s.got ? (on ? 12 : 8) : 4}px;border-radius:50%;background:${s.got ? (on ? '#ff7a3d' : '#bff6ff') : '#3f5f6c'};box-shadow:${s.got ? '0 0 12px ' + (on ? '#ff7a3d' : '#5ff0e0') : 'none'}`,
+        lab:`position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;white-space:nowrap;color:${on ? '#fff' : '#7f9aa5'}`, pick: () => this.setState({ sel: s.id }) }; });
+    const path = S.map((s, i) => s.got ? P[i].join(',') : '').filter(Boolean).join(' ');
+    return { stars, path, pathAll: P.map((p) => p.join(',')).join(' '), gotN, name: known ? cur.name : '— まだ見ていない光景', desc: known ? cur.desc : 'ヒント：' + cur.hint, meta: known ? `DAY ${cur.got}　／　DEPTH ${cur.d}m　／　REWARD ¥${fmt(cur.pay)}` : `DEPTH ${cur.d}m 付近${cur.night ? '　／　夜' : ''}`, bg: known ? SEA[cur.sea] : '#05080a', tag: known ? (cur.night ? 'NIGHT SIGHT' : 'SPECIAL SIGHT') : 'UNEXPOSED ／ 未撮影', tagC: known ? '#ffd9a8' : '#58737e' };
+  }
+}
+</script>
+</body>
+</html>

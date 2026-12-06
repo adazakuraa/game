@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>K2 しおさい亭：はかりの目盛り</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g32"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g32)"/></svg>
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;line-height:1.6">SHIOSAI-TEI ／ 港の食堂<br>夜 19:40</div><div style="text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥{{money}}</div></div></div>
+  <div style="position:absolute;left:18px;right:18px;top:70px;display:flex;gap:18px;border-bottom:1px solid #1f2a30;font-size:13px;font-weight:700">
+    <span style="color:#fff;border-bottom:2px solid #ff7a3d;padding-bottom:6px">注文</span><span style="color:#7f9aa5">店の仕事</span><span style="color:#7f9aa5">買い物</span><span style="margin-left:auto;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;align-self:center">評判 Lv2 ★★☆☆☆</span></div>
+  <div style="position:absolute;left:18px;right:18px;top:112px;display:flex;gap:8px">
+    <sc-for list="{{tabsO}}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{o.pick}}" style="{{o.st}}"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:{{o.tc}}">{{o.no}}</span><span style="font-family:'Shippori Mincho';font-weight:800;font-size:15px">{{o.dish}}</span></button></sc-for>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:184px;display:flex;align-items:flex-end;gap:10px">
+    <span style="font-family:'Barlow Condensed';font-weight:200;font-size:112px;line-height:.8;letter-spacing:-.02em">{{kgBig}}</span>
+    <span style="padding-bottom:6px"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">KG ／ {{fname}}</span><span style="display:block;font-size:13px;font-weight:700;margin-top:3px">{{need}}</span><span style="display:block;font-size:12px;color:{{okc}};margin-top:3px">{{okText}}</span></span>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:300px;height:150px">
+    <div style="position:absolute;left:0;right:0;top:70px;height:1px;background:#1f4252"></div>
+    <sc-for list="{{ticks}}" as="t" hint-placeholder-count="13"><div style="{{t.st}}"><span style="{{t.lb}}">{{t.n}}</span></div></sc-for>
+    <div style="position:absolute;top:40px;height:30px;width:2px;background:#ff7a3d;left:{{needX}}"></div>
+    <div style="position:absolute;top:24px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#ff7a3d;left:{{needX}};white-space:nowrap">NEED</div>
+    <sc-for list="{{dots}}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{f.pick}}" style="{{f.st}}"><span style="{{f.mk}}"></span><span style="font-size:10px;font-weight:700;white-space:nowrap">{{f.name}}</span></button></sc-for>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:470px;border-top:1px solid #1f2a30;padding-top:12px">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">GUEST</div><div style="font-size:15px;font-weight:700;margin-top:2px">{{guest}}</div>
+    <div style="font-size:12px;color:#9fb6bf;margin-top:6px">自分で食べると、次のダイブで「{{buff}}」</div>
+  </div>
+  <div class="rise" style="position:absolute;left:18px;right:18px;bottom:20px"><button type="button" class="btn cut" onClick="{{serve}}" style="{{sBtn}}"><span style="font-weight:700;font-size:16px;letter-spacing:.06em">{{sLab}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:22px">¥{{pay}}</span></button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { ...{ sel: 1, done: {}, used: {}, money: 18400 }, pick: '' }; }
+  renderVals() {
+    const O = [
+      { id:1, guest:'漁師の源さん', cat:'白身魚', kg:1.5, dish:'煮付け', pay:1850, buff:'寒さに強い' },
+      { id:2, guest:'観光の二人連れ', cat:'青魚', kg:1.0, dish:'刺身', pay:1400, buff:'エア長持ち' },
+      { id:3, guest:'女将さん（まかない）', cat:'イカ・タコ', kg:0.5, dish:'唐揚げ', pay:950, buff:'銛が当たる' },
+      { id:4, guest:'町内会の寄り合い', cat:'大物', kg:6.0, dish:'鍋', pay:5900, buff:'エア容量UP' },
+    ];
+    const F = [
+      { id:'a', name:'マダイ', cat:'白身魚', kg:1.9 },
+      { id:'b', name:'マアジ', cat:'青魚', kg:1.2 },
+      { id:'c', name:'アオリイカ', cat:'イカ・タコ', kg:0.7 },
+      { id:'d', name:'カサゴ', cat:'磯の魚', kg:0.8 },
+    ];
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const done = this.state.done, used = this.state.used;
+    const open = O.filter((o) => !done[o.id]), fish = F.filter((f) => !used[f.id]);
+    const cur = open.find((o) => o.id === this.state.sel) || open[0];
+    const fitOf = (o) => o && fish.find((f) => f.cat === o.cat && f.kg >= o.kg);
+    const fit = fitOf(cur);
+    const serve = () => { if (!fit) return; this.setState({ done: { ...done, [cur.id]: 1 }, used: { ...used, [fit.id]: 1 }, money: this.state.money + cur.pay, sel: 0 }); };
+    const kgAll = fish.reduce((a, f) => a + f.kg, 0).toFixed(1);
+    const sBtn = `all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;padding:0 20px;${fit ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : 'background:#122634;color:#58737e'}`;
+    const sLab = !cur ? '今日の注文はおしまい' : fit ? fit.name + 'で作って出す' : 'クーラーに合う魚がない';
+    const X = (kg) => (Math.min(kg, 6) / 6 * 100).toFixed(1) + '%';
+    const tabsO = open.map((o, i) => { const on = cur && cur.id === o.id;
+      return { dish: o.dish, no: 'ORDER 0' + o.id, tc: fitOf(o) ? '#5ff0e0' : '#ff7a3d', st:`all:unset;cursor:pointer;flex:1;padding:6px 8px;border-top:2px solid ${on ? '#ff7a3d' : '#1f4252'};background:${on ? 'rgba(255,122,61,.1)' : 'transparent'}`, pick: () => this.setState({ sel: o.id }) }; });
+    const ticks = [];
+    for (let k = 0; k <= 6; k += .5) ticks.push({ n: k % 1 ? '' : k + '', st:`position:absolute;left:${X(k)};top:${k % 1 ? 62 : 54}px;width:1px;height:${k % 1 ? 8 : 16}px;background:#2c5262`, lb:`position:absolute;top:20px;left:-4px;font-family:'Barlow Condensed';font-size:12px;color:#3f6472` });
+    const shown = fish.find((f) => f.id === this.state.pick) || fit || fish[0];
+    const dots = fish.map((f, i) => { const on = shown && shown.id === f.id;
+      return { name: f.name, st:`all:unset;cursor:pointer;position:absolute;left:${X(f.kg)};top:${82 + (i % 2) * 30}px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);color:${on ? '#fff' : '#7f9aa5'}`,
+        mk:`width:10px;height:10px;transform:rotate(45deg);margin-bottom:4px;${on ? 'background:#5ff0e0' : 'border:1px solid #5ff0e0'}`, pick: () => this.setState({ pick: f.id }) }; });
+    const ok = shown && cur && shown.cat === cur.cat && shown.kg >= cur.kg;
+    return { tabsO, ticks, dots, kgBig: shown ? shown.kg.toFixed(1) : '0.0', fname: shown ? shown.name : '—', needX: cur ? X(cur.kg) : '0%',
+      okText: !cur ? '' : ok ? '◆ この注文に使える' : shown && shown.cat !== cur.cat ? '× 魚の種類が違う' : '× 重さが足りない', okc: ok ? '#5ff0e0' : '#ff7a3d', serve, sBtn, sLab, kgAll, money: fmt(this.state.money), pay: cur ? fmt(cur.pay) : '', dish: cur ? cur.dish : '—', guest: cur ? cur.guest : '', need: cur ? cur.cat + ' ' + cur.kg.toFixed(1) + 'kg以上' : '', buff: cur ? cur.buff : '' };
+  }
+}
+</script>
+</body>
+</html>

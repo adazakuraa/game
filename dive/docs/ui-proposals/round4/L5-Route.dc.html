@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>L5 潜るとき：海図に航跡を引く</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes route{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}.route{animation:route 2.4s linear infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(4);opacity:0}}.ping{animation:ping 1.6s ease-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#030c13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0"><g fill="none" stroke="rgba(120,200,215,.18)"><ellipse cx="200" cy="420" rx="230" ry="200"/><ellipse cx="200" cy="420" rx="170" ry="150"/><ellipse cx="200" cy="420" rx="110" ry="96"/></g><ellipse cx="200" cy="420" rx="54" ry="44" fill="#0e1a1c" stroke="#8aa3a0"/><path class="route" d="M200 470C210 540 260 560 300 540S330 470 300 430" fill="none" stroke="#ff7a3d" stroke-width="2" stroke-dasharray="6 5"/><circle cx="200" cy="470" r="4" fill="#e6eff2"/><g transform="translate(300 430)"><circle r="5" fill="#ff7a3d"/><circle class="ping" r="5" fill="none" stroke="#ff7a3d"/></g></svg>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g85"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g85)"/></svg>
+  <div style="position:absolute;left:28px;top:40px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">EN ROUTE ／ 港 → POINT 03</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px">サンゴ礁へ船を出す</div></div>
+  <div style="position:absolute;left:28px;right:28px;top:640px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"><div style="border-left:1px solid #1f2a30;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIST</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:28px">1.8<small style="font-size:12px">km</small></div></div><div style="border-left:1px solid #1f2a30;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">WIND</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:28px">3<small style="font-size:12px">m/s</small></div></div><div style="border-left:1px solid #1f2a30;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">VIS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:28px">18<small style="font-size:12px">m</small></div></div></div>
+  <div style="position:absolute;left:28px;right:28px;bottom:44px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">編集長のひとこと</div><div style="font-size:12px;color:#9fb6bf;line-height:1.7;margin-top:4px">生き物の正面から、画面いっぱいに。近づきすぎると逃げるぞ。</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

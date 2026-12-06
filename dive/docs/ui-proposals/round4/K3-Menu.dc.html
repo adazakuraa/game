@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>K3 しおさい亭：献立の写真とフィルム</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;line-height:1.6">SHIOSAI-TEI ／ 港の食堂<br>本日の注文 {{left}}件</div><div style="text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥{{money}}</div></div></div>
+  <div class="dev" style="position:absolute;left:18px;right:18px;top:72px;height:270px;overflow:hidden;background:{{dishBg}}">
+    <svg width="354" height="270" viewBox="0 0 354 270" aria-hidden="true" style="position:absolute;inset:0"><ellipse cx="177" cy="160" rx="130" ry="58" fill="#e9e1d0"/><ellipse cx="177" cy="156" rx="112" ry="46" fill="#d8cdb6"/><path d="M110 150c30-26 100-30 140-4-20 22-110 26-140 4z" fill="{{food}}"/><path d="M150 140c10-4 30-4 40 0" stroke="#fff" stroke-opacity=".5" fill="none"/></svg>
+    <svg width="354" height="270" aria-hidden="true" style="position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay"><filter id="g33"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2"/></filter><rect width="354" height="270" filter="url(#g33)"/></svg>
+    <svg width="354" height="270" viewBox="0 0 354 270" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M12 30V12h18M324 12h18v18M342 240v18h-18M30 258H12v-18"/></g></svg>
+    <div style="position:absolute;left:14px;bottom:42px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.8)">{{need}}　／　{{guest}}</div>
+    <div style="position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:32px;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.6)">{{dish}}</span><span style="font-family:'IBM Plex Mono';font-size:10px;color:#ffd9a8">BUFF ／ {{buff}}</span></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;top:356px;height:96px;background:#16100a;border-top:1px solid #2a2016;border-bottom:1px solid #2a2016">
+    <div style="position:absolute;left:0;right:0;top:4px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#0a0f13 8px 16px)"></div><div style="position:absolute;left:0;right:0;bottom:4px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#0a0f13 8px 16px)"></div>
+    <div style="position:absolute;left:10px;right:0;top:16px;display:flex;gap:6px">
+      <sc-for list="{{frames}}" as="f" hint-placeholder-count="4"><button type="button" class="pr" onClick="{{f.pick}}" style="{{f.st}}"><span style="position:absolute;left:4px;top:3px;font-family:'IBM Plex Mono';font-size:8px;color:rgba(255,200,120,.85)">{{f.no}}</span><span style="position:absolute;left:5px;bottom:3px;font-size:11px;font-weight:700;color:#1a140c">{{f.dish}}</span></button></sc-for>
+    </div>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:468px">
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5"><span>COOLER ／ クーラーの中</span><span>{{kgAll}} kg</span></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><sc-for list="{{cool}}" as="f" hint-placeholder-count="4"><span style="{{f.st}}">{{f.name}} <b style="font-family:'Barlow Condensed';font-weight:500;font-size:15px">{{f.kg}}</b></span></sc-for></div>
+  </div>
+  <div class="rise" style="position:absolute;left:18px;right:18px;bottom:20px"><button type="button" class="btn cut" onClick="{{serve}}" style="{{sBtn}}"><span style="font-weight:700;font-size:16px;letter-spacing:.06em">{{sLab}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:22px">¥{{pay}}</span></button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 1, done: {}, used: {}, money: 18400 }; }
+  renderVals() {
+    const O = [
+      { id:1, guest:'漁師の源さん', cat:'白身魚', kg:1.5, dish:'煮付け', pay:1850, buff:'寒さに強い' },
+      { id:2, guest:'観光の二人連れ', cat:'青魚', kg:1.0, dish:'刺身', pay:1400, buff:'エア長持ち' },
+      { id:3, guest:'女将さん（まかない）', cat:'イカ・タコ', kg:0.5, dish:'唐揚げ', pay:950, buff:'銛が当たる' },
+      { id:4, guest:'町内会の寄り合い', cat:'大物', kg:6.0, dish:'鍋', pay:5900, buff:'エア容量UP' },
+    ];
+    const F = [
+      { id:'a', name:'マダイ', cat:'白身魚', kg:1.9 },
+      { id:'b', name:'マアジ', cat:'青魚', kg:1.2 },
+      { id:'c', name:'アオリイカ', cat:'イカ・タコ', kg:0.7 },
+      { id:'d', name:'カサゴ', cat:'磯の魚', kg:0.8 },
+    ];
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const done = this.state.done, used = this.state.used;
+    const open = O.filter((o) => !done[o.id]), fish = F.filter((f) => !used[f.id]);
+    const cur = open.find((o) => o.id === this.state.sel) || open[0];
+    const fitOf = (o) => o && fish.find((f) => f.cat === o.cat && f.kg >= o.kg);
+    const fit = fitOf(cur);
+    const serve = () => { if (!fit) return; this.setState({ done: { ...done, [cur.id]: 1 }, used: { ...used, [fit.id]: 1 }, money: this.state.money + cur.pay, sel: 0 }); };
+    const kgAll = fish.reduce((a, f) => a + f.kg, 0).toFixed(1);
+    const sBtn = `all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;padding:0 20px;${fit ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : 'background:#122634;color:#58737e'}`;
+    const sLab = !cur ? '今日の注文はおしまい' : fit ? fit.name + 'で作って出す' : 'クーラーに合う魚がない';
+    const C = { '煮付け':'#7a4a24', '刺身':'#d8746a', '唐揚げ':'#c28a3c', '鍋':'#a35a3a' };
+    const frames = O.map((o, i) => { const d = !!done[o.id], on = cur && cur.id === o.id;
+      return { dish: o.dish, no: 'MENU ' + (i + 1), st:`all:unset;cursor:pointer;position:relative;flex:none;width:84px;height:62px;background:radial-gradient(ellipse at 50% 60%,${C[o.dish]} 0 28%,#e9e1d0 30% 46%,#3a3026 48%);outline:${on ? '2px solid #ff7a3d' : '1px solid rgba(255,255,255,.12)'};outline-offset:${on ? 2 : 0}px;filter:${d ? 'grayscale(1) brightness(.4)' : on ? 'none' : 'saturate(.6) brightness(.75)'}`, pick: () => { if (!d) this.setState({ sel: o.id }); } }; });
+    const cool = F.map((f) => { const u = !!used[f.id], hit = fit && fit.id === f.id;
+      return { name: f.name, kg: f.kg.toFixed(1), st:`font-size:12px;font-weight:700;padding:5px 10px;border:1px solid ${hit ? '#5ff0e0' : '#1f4252'};color:${hit ? '#5ff0e0' : '#c9d8dd'};opacity:${u ? .3 : 1}` }; });
+    return { frames, cool, left: open.length, food: cur ? C[cur.dish] : '#333', dishBg: 'linear-gradient(#3a2a1c,#1a120b)', serve, sBtn, sLab, kgAll, money: fmt(this.state.money), pay: cur ? fmt(cur.pay) : '', dish: cur ? cur.dish : '—', guest: cur ? cur.guest : '', need: cur ? cur.cat + ' ' + cur.kg.toFixed(1) + 'kg以上' : '', buff: cur ? cur.buff : '' };
+  }
+}
+</script>
+</body>
+</html>

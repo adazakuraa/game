@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>H2 ダイビング中：腕のダイブコンピュータ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes lite{0%,100%{opacity:.7}50%{opacity:1}}.lite{animation:lite 6s ease-in-out infinite}
+@keyframes swim{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}.swim{animation:swim 7s ease-in-out infinite}
+@keyframes flash{from{opacity:.95}to{opacity:0}}.flash{animation:flash .35s ease-out both}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:linear-gradient(#2f8fa0 0,#145a6e 35%,#0a3446 70%,#06202c 100%)"></div>
+  <svg class="lite" width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0"><defs><linearGradient id="ry62" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8fbff" stop-opacity=".35"/><stop offset="1" stop-color="#d8fbff" stop-opacity="0"/></linearGradient></defs><g fill="url(#ry62)"><path d="M80 0h40L40 700H0z"/><path d="M210 0h22l-50 760h-30z"/><path d="M300 0h34l40 700h-44z"/></g>
+  <path d="M0 720c50-30 90 10 140-10s80-40 130-14 80 20 120 4V844H0z" fill="#06202c"/><path d="M30 720c4-30 14-50 10-80M60 716c-6-24 2-44-4-64M330 710c6-20-2-40 6-60" stroke="#0d3a4a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <svg class="swim" width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0"><g fill="rgba(4,24,32,.55)"><path transform="translate(150 330) scale(2.4)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/><path transform="translate(250 270) scale(1.1)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/><path transform="translate(80 420) scale(.9)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/><path transform="translate(270 470) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/></g></svg>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g62"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g62)"/></svg>
+  <div style="position:absolute;left:14px;top:16px;width:178px;height:132px;border-radius:22px;background:rgba(4,10,14,.82);border:1px solid #2c3e46;box-shadow:inset 0 0 0 4px #0b1418;padding:12px 16px;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5"><span>DEPTH</span><span>サンゴ礁</span></div>
+    <div style="font-family:'Barlow Condensed';font-weight:300;font-size:60px;line-height:.9;color:#5ff0e0">12.4<small style="font-size:16px">m</small></div>
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:10px;color:#c9d8dd;margin-top:6px"><span>MAX 14.1</span><span>NDL 38'</span><span>{{shots}} ◉</span></div>
+  </div>
+  <div style="position:absolute;right:14px;top:16px;width:110px;height:110px">
+    <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" fill="rgba(4,10,14,.7)" stroke="#1f2a30"/><path d="M22 88A46 46 0 1 1 88 88" fill="none" stroke="#1f3a44" stroke-width="6"/><path d="M22 88A46 46 0 0 1 78 16" fill="none" stroke="#e6eff2" stroke-width="6"/></svg>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">168</span><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5">AIR bar</span></div>
+  </div>
+  <div style="position:absolute;right:18px;top:136px;text-align:right;font-family:'Barlow Condensed';font-weight:300;font-size:22px;color:#ffd9a8;text-shadow:0 1px 6px rgba(0,0,0,.6)">+¥4,200</div>
+  <div style="position:absolute;left:26px;bottom:40px;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,255,255,.22)"><div style="position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18)"></div></div>
+  <button type="button" class="btn" onClick="{{shoot}}" aria-label="撮影" style="all:unset;cursor:pointer;position:absolute;right:30px;bottom:44px;width:88px;height:88px;border-radius:50%;background:rgba(4,10,14,.6);border:2px solid #e6eff2;display:flex;align-items:center;justify-content:center"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7" fill="none" stroke="#fff" stroke-width="1.5"/></svg></button>
+  <button type="button" class="btn" style="all:unset;cursor:pointer;position:absolute;left:50%;transform:translateX(-50%);top:166px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);font-size:11px;font-weight:700;background:rgba(4,10,14,.5)">浮上 ▴</button>
+  <sc-if value="{{flA}}" hint-placeholder-val="{{false}}"><div class="flash" style="position:absolute;inset:0;background:#fff;pointer-events:none"></div></sc-if><sc-if value="{{flB}}" hint-placeholder-val="{{false}}"><div class="flash" style="position:absolute;inset:0;background:#fff;pointer-events:none"></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { shots: 12, f: 0 }; }
+  renderVals() {
+    const shoot = () => this.setState({ shots: this.state.shots + 1, f: this.state.f + 1 });
+    return { shoot, shots: this.state.shots, flA: this.state.f % 2 === 1, flB: this.state.f > 0 && this.state.f % 2 === 0 };
+  }
+}
+</script>
+</body>
+</html>

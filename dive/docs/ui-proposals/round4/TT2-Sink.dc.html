@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>TT2 タイトル：沈んでいく</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes snow{0%{transform:translate(0,-20px);opacity:0}15%{opacity:.8}100%{transform:translate(14px,860px);opacity:0}}.snow{animation:snow 16s linear infinite}
+@keyframes sink{from{transform:translateY(0)}to{transform:translateY(-1000px)}}.sink{animation:sink 40s linear infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:linear-gradient(#123f55 0,#0a2638 22%,#061624 50%,#030b13 78%,#010407 100%)"></div>
+  <sc-for list="{{snow}}" as="f" hint-placeholder-count="16"><span class="snow" style="{{f.st}}"></span></sc-for>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g72"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g72)"/></svg>
+  <div class="sink" style="position:absolute;left:0;right:0;top:0;height:2000px">
+    <sc-for list="{{marks}}" as="m" hint-placeholder-count="10"><div style="{{m.st}}"><span style="font-family:'Barlow Condensed';font-weight:200;font-size:30px;color:rgba(150,200,215,.35)">{{m.n}}</span><span style="flex:1;height:1px;background:rgba(120,170,185,.16)"></span></div></sc-for>
+  </div>
+  <div style="position:absolute;left:28px;top:300px"><div style="font-family:'Barlow Condensed';font-weight:200;font-size:92px;line-height:.85;letter-spacing:.06em">BLUE<br>DEPTHS</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:15px;letter-spacing:.4em;margin-top:14px;color:#c9d8dd">海の生き物図鑑</div></div>
+  <div style="position:absolute;left:28px;right:28px;bottom:40px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.15em;color:#7f9aa5;margin-bottom:10px">LOG 012 ／ 図鑑 62種 ／ ¥18,400</div><button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:56px;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:19px;letter-spacing:.1em">つづきから</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">DAY 12 ▸</span></button><button type="button" class="btn" style="all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;height:46px;margin-top:8px;text-align:center;border:1px solid #3f5f6c;color:#9fb6bf;font-weight:700;font-size:14px">はじめから</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const snow = Array.from({ length: 16 }, (_, i) => ({ st:`position:absolute;left:${(i * 53) % 380}px;top:0;width:${i % 3 ? 2 : 3}px;height:${i % 3 ? 2 : 3}px;border-radius:50%;background:#cfe9ef;animation-delay:-${(i * 1.7) % 16}s;animation-duration:${12 + (i % 5) * 2}s` }));
+    const marks = Array.from({ length: 20 }, (_, i) => ({ n: (i * 5) + 'm', st:`position:absolute;left:28px;right:28px;top:${i * 100}px;display:flex;align-items:center;gap:12px` }));
+    return { snow, marks };
+  }
+}
+</script>
+</body>
+</html>
