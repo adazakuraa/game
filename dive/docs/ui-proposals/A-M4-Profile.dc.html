@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AM4 ダイブプロファイル</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.dive{transition:transform .08s,filter .08s}.dive:active{transform:translateY(2px);filter:brightness(1.25)}
+.tb:active{transform:translateY(1px)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}.draw{stroke-dasharray:900;animation:draw 1.1s ease-out both}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}.blink{animation:blink 1.4s steps(2) infinite}
+.th{transition:opacity .12s}.th:active{opacity:.6}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:linear-gradient(#0b2433 0,#061520 45%,#02080d 100%);font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:.08;mix-blend-mode:screen;pointer-events:none"><filter id="n7"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#n7)"/></svg>
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">CH.03 — OBJECTIVE</div>
+      <div style="font-size:13px;font-weight:700;margin-top:3px">S評価の写真を1枚撮る</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DAY 12 ／ 晴</div>
+      <div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥18,400</div>
+    </div>
+  </div>
+  <!-- 選んだ海の名前：明朝で大きく -->
+  <div style="position:absolute;left:18px;right:18px;top:76px">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:{{tagC}}">{{tag}}</div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <span style="font-family:'Shippori Mincho';font-weight:800;font-size:34px;line-height:1.2">{{name}}</span>
+      <span style="font-family:'Barlow Condensed';font-weight:200;font-size:56px;line-height:1">{{max}}<small style="font-size:16px;font-weight:300">m MAX</small></span>
+    </div>
+    <div style="font-size:12px;color:#9fb6bf;margin-top:2px">{{sub}}</div>
+  </div>
+  <!-- 予定プロファイル：深さ×時間の線 -->
+  <div style="position:absolute;left:18px;right:18px;top:186px;height:250px;border-top:1px solid #1f4252;border-bottom:1px solid #1f4252">
+    <svg width="354" height="250" viewBox="0 0 354 250" aria-hidden="true" style="position:absolute;inset:0;overflow:visible">
+      <defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff0e0" stop-opacity=".22"/><stop offset="1" stop-color="#5ff0e0" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" x2="354" y1="75.4" y2="75.4" stroke="#16323f" stroke-dasharray="2 5"/><text x="350" y="71.4" text-anchor="end" font-family="IBM Plex Mono" font-size="9" fill="#4f7381">10m</text><line x1="0" x2="354" y1="144.8" y2="144.8" stroke="#16323f" stroke-dasharray="2 5"/><text x="350" y="140.8" text-anchor="end" font-family="IBM Plex Mono" font-size="9" fill="#4f7381">20m</text><line x1="0" x2="354" y1="214.2" y2="214.2" stroke="#16323f" stroke-dasharray="2 5"/><text x="350" y="210.2" text-anchor="end" font-family="IBM Plex Mono" font-size="9" fill="#4f7381">30m</text>
+      <path d="{{area}}" fill="url(#pf)"/>
+      <polyline class="draw" points="{{line}}" fill="none" stroke="#5ff0e0" stroke-width="1.6" stroke-linejoin="round"/>
+      <line x1="0" x2="354" y1="{{stopY}}" y2="{{stopY}}" stroke="#ff7a3d" stroke-opacity=".5" stroke-dasharray="6 4"/>
+      <text x="4" y="{{stopTy}}" font-family="IBM Plex Mono" font-size="9" fill="#ff9a66">SAFETY STOP 5m</text>
+    </svg>
+    <sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span style="{{d.st}}"></span></sc-for>
+    <div style="position:absolute;left:0;bottom:-18px;right:0;display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:#4f7381"><span>0 min</span><span style="color:#ff9a66">● 未撮影の気配 {{unshot}}</span><span>{{mins}} min</span></div>
+  </div>
+  <!-- 条件：数字を主役に -->
+  <div style="position:absolute;left:18px;right:18px;top:462px;display:grid;grid-template-columns:repeat(3,1fr);gap:0">
+    <sc-for list="{{cond}}" as="c" hint-placeholder-count="3">
+      <div style="border-left:1px solid #1f4252;padding-left:10px">
+        <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.18em;color:#7f9aa5">{{c.k}}</div>
+        <div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1.05">{{c.v}}<small style="font-size:13px;color:#7f9aa5;margin-left:2px">{{c.u}}</small></div>
+      </div>
+    </sc-for>
+  </div>
+  <!-- ポイント：小さなプロファイルの帯 -->
+  <div style="position:absolute;left:18px;right:18px;top:534px;display:flex;gap:6px">
+    <sc-for list="{{thumbs}}" as="p" hint-placeholder-count="6">
+      <button type="button" class="th" onClick="{{p.pick}}" style="{{p.st}}">
+        <svg width="50" height="30" viewBox="0 0 50 30" aria-hidden="true"><polyline points="{{p.line}}" fill="none" stroke="{{p.c}}" stroke-width="1.3" stroke-dasharray="{{p.dash}}"/></svg>
+        <span style="font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center;color:{{p.nc}}">{{p.short}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <!-- 潜る -->
+  <button type="button" class="dive cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;top:640px;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802">
+    <span style="font-weight:700;font-size:21px;letter-spacing:.12em">この計画で潜る</span>
+    <span style="font-family:'Barlow Condensed';font-weight:700;font-size:15px;letter-spacing:.2em">DESCEND <span class="blink">▾</span></span>
+  </button>
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:78px;border-top:1px solid #1f4252;background:rgba(1,4,7,.92);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button type="button" class="tb" onClick="{{t.pick}}" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{t.c}}">
+        <span style="position:absolute;top:-1px;left:22%;right:22%;height:2px;background:{{t.line}}"></span>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span style="font-size:11px;font-weight:700;white-space:nowrap">{{t.label}}</span>
+        <span style="font-family:'IBM Plex Mono';font-size:8px;letter-spacing:.15em;color:{{t.bc}};height:10px">{{t.badge}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 2, tab: -1 }; }
+  renderVals() {
+    const P = [
+      { name:'浅瀬ラグーン', short:'ラグーン', max:4, mins:60, temp:28, vis:25, unshot:3, sub:'砂地と海草。光がいちばん届く場所。' },
+      { name:'岩礁', short:'岩礁', max:10, mins:50, temp:26, vis:15, unshot:9, sub:'岩の隙間に、何かが潜んでいる。' },
+      { name:'サンゴ礁', short:'サンゴ礁', max:12, mins:50, temp:27, vis:20, unshot:14, sub:'色とりどりの魚が群れる、島でいちばん賑やかな海。', rec:true },
+      { name:'流氷の入り江', short:'流氷', max:12, mins:30, temp:2, vis:30, unshot:17, sub:'水温2℃。白い天井の下の海。' },
+      { name:'ドロップオフ／沖', short:'沖', max:30, mins:35, temp:24, vis:30, unshot:21, sub:'足元の海底が、急に消える。' },
+      { name:'？？？', short:'？？？', max:40, mins:30, lock:true },
+    ];
+    const S = 34, W = 354, H = 236;
+    const shape = (d) => [[0,0],[.1,d*.92],[.18,d],[.32,d*.78],[.46,d*.96],[.6,d*.66],[.74,Math.min(d,5)],[.9,Math.min(d,5)],[1,0]];
+    const pts = (d, w, h) => shape(d).map(([t, v]) => `${(t * w).toFixed(1)},${(6 + v / S * h).toFixed(1)}`).join(' ');
+    const cur = P[this.state.sel];
+    const line = pts(cur.max, W, H);
+    const area = 'M0,6 L' + line.split(' ').join(' L') + ` L${W},6 Z`;
+    const sh = shape(cur.max);
+    const dots = [ .18, .32, .46, .6 ].slice(0, Math.min(4, Math.ceil(cur.unshot / 5))).map((t) => {
+      let i = sh.findIndex(([a]) => a >= t); const [a0, v0] = sh[i - 1], [a1, v1] = sh[i]; const v = v0 + (v1 - v0) * (t - a0) / (a1 - a0);
+      return { st:`position:absolute;left:${(t * W - 4).toFixed(1)}px;top:${(6 + v / S * H - 4).toFixed(1)}px;width:8px;height:8px;border-radius:50%;background:#ff7a3d;box-shadow:0 0 0 4px rgba(255,122,61,.18)` }; });
+    const grid = [10, 20, 30].map((d) => ({ y: 6 + d / S * H, ty: 6 + d / S * H - 4, label: d + 'm' }));
+    const thumbs = P.map((p, i) => { const on = this.state.sel === i;
+      return { short: p.short, line: p.lock ? '0,4 50,4' : pts(p.max, 50, 22), dash: p.lock ? '2 3' : '0', c: on ? '#ff7a3d' : p.rec ? '#5ff0e0' : '#4f7381', nc: on ? '#fff' : p.lock ? '#3f5f6c' : '#9fb6bf',
+        st:`all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-top:2px solid ${on ? '#ff7a3d' : 'transparent'};background:${on ? 'linear-gradient(rgba(255,122,61,.12),transparent)' : 'transparent'};opacity:${p.lock ? .5 : 1}`,
+        pick: () => { if (!p.lock) this.setState({ sel: i }); } }; });
+    const T = [
+      { label:'ショップ', badge:'BUY', icon:'M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0' },
+      { label:'掲示板', badge:'NEW', icon:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5' },
+      { label:'しおさい亭', badge:'READY', icon:'M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0' },
+      { label:'実績', badge:'', icon:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z' },
+      { label:'図鑑', badge:'', icon:'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z' },
+    ];
+    const tabs = T.map((t, i) => { const on = this.state.tab === i; return { ...t, c: on ? '#e6eff2' : '#7f9aa5', line: on ? '#ff7a3d' : 'transparent', bc: t.badge === 'NEW' ? '#ff7a3d' : '#5ff0e0', pick: () => this.setState({ tab: on ? -1 : i }) }; });
+    return { name: cur.name, sub: cur.sub, max: cur.max, mins: cur.mins, unshot: cur.unshot, line, area, dots, grid, thumbs, tabs, sel: this.state.sel,
+      tag: cur.rec ? '● 目標に向いている　DIVE PLAN' : 'DIVE PLAN ／ POINT 0' + (this.state.sel + 1), tagC: cur.rec ? '#ff7a3d' : '#7f9aa5',
+      stopY: 6 + 5 / S * H, stopTy: 6 + 5 / S * H - 4,
+      cond: [ { k:'WATER 水温', v: cur.temp, u:'℃' }, { k:'VIS 透明度', v: cur.vis, u:'m' }, { k:'未撮影', v: cur.unshot, u:'種' } ] };
+  }
+}
+</script>
+</body>
+</html>

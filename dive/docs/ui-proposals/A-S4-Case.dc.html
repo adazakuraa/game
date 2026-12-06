@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AS4 機材ケース（フォームの切り抜き）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.buy{transition:transform .08s,filter .08s}.buy:active{transform:translateY(2px);filter:brightness(1.25)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+.slot{transition:transform .1s}.slot:active{transform:scale(.95)}
+@keyframes glow{0%,100%{box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 0 0 1px rgba(95,240,224,.55),0 0 10px rgba(95,240,224,.18)}50%{box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 0 0 1px rgba(95,240,224,.9),0 0 16px rgba(95,240,224,.32)}}.glow{animation:glow 2.4s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#05090c;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <!-- ケースの外枠とフォーム -->
+  <div style="position:absolute;left:10px;right:10px;top:78px;height:468px;border-radius:14px;background:radial-gradient(circle at 1px 1px,#141b20 1px,transparent 1.4px) 0 0/5px 5px,#0b1115;box-shadow:inset 0 0 0 1px #1c2a31,inset 0 10px 30px rgba(0,0,0,.8),0 0 0 6px #10181d,0 0 0 7px #24343c"></div>
+  <!-- ヘッダ -->
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE SHOP ／ HARD CASE No.03</div>
+      <div style="font-family:'Shippori Mincho';font-weight:800;font-size:22px;margin-top:2px">機材ケース <span style="font-family:'Barlow Condensed';font-weight:300;font-size:22px;color:#7f9aa5">{{ownN}}<small>/{{allN}}</small></span></div>
+    </div>
+    <div style="text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥{{money}}</div></div>
+  </div>
+  <!-- 横長の切り抜き：タンク -->
+  <button type="button" class="slot" onClick="{{pickTank}}" style="{{tankSt}}">
+    <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(90deg)"><path d="{{tankIc}}" fill="none" stroke="#c9d8dd" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <span style="flex:1">
+      <span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.18em;color:#7f9aa5">AIR TANK　Lv{{lv}}</span>
+      <span style="display:flex;gap:3px;margin-top:6px"><sc-for list="{{pips}}" as="p" hint-placeholder-count="7"><span style="{{p.st}}"></span></sc-for></span>
+    </span>
+    <span style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">{{cap}}<small style="font-size:12px;color:#7f9aa5"> bar</small></span>
+  </button>
+  <!-- 3×3 の切り抜き -->
+  <div style="position:absolute;left:26px;right:26px;top:208px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <sc-for list="{{slots}}" as="g" hint-placeholder-count="9">
+      <button type="button" onClick="{{g.pick}}" class="{{g.cls}}" style="{{g.st}}">
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="{{g.ic}}" fill="none" stroke="{{g.sc}}" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="{{g.dash}}"/></svg>
+        <span style="font-size:11px;font-weight:700;color:{{g.nc}};white-space:nowrap">{{g.name}}</span>
+        <span style="position:absolute;right:6px;top:5px;font-family:'IBM Plex Mono';font-size:9px;color:{{g.tc}}">{{g.tag}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <!-- 詳細 -->
+  <div class="rise" style="position:absolute;left:18px;right:18px;top:572px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:{{tagC}}">{{tag}}</div>
+        <div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px;line-height:1.2">{{name}}</div>
+      </div>
+      <div style="text-align:right;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.15em;color:#7f9aa5">{{statK}}<div style="font-family:'Barlow Condensed';font-size:30px;letter-spacing:0;line-height:1;color:#e6eff2">{{s0}}<span style="color:#5ff0e0"> → {{s1}}</span></div></div>
+    </div>
+    <div style="display:flex;gap:3px;margin-top:8px"><sc-for list="{{bar}}" as="b" hint-placeholder-count="10"><span style="{{b.st}}"></span></sc-for></div>
+    <div style="font-size:12px;color:#9fb6bf;margin-top:8px;min-height:18px">{{desc}}</div>
+    <button type="button" class="buy cut" onClick="{{buy}}" style="{{btnSt}}"><span style="font-weight:700;font-size:18px;letter-spacing:.1em">{{btn}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:24px">{{price}}</span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, sel: 'macro', own: { fins:1, torch:1, map_cold:1, drysuit:1, spear:1 }, lv: 3 }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000];
+    const IC = {
+      fins:'M7 3h4v8l3 9H4l3-9zM13 3h4v8l3 9h-6',
+      torch:'M9 3h6v5l-1 3v10h-4V11L9 8zM12 14v3',
+      map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+      suit:'M8 3h8l1 5-2 1v12H9V9L7 8zM12 3v6',
+      spear:'M4 20L18 6M15 4l5 0 0 5M6 16l2 2',
+      macro:'M3 7h4l2-3h6l2 3h4v12H3zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7',
+      light:'M5 9h10v6H5zM15 10l5-3v10l-5-3M7 9V6h6v3',
+      map2:'M12 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6M5 21h14',
+      wide:'M2 8h5l2-3h6l2 3h5v11H2zM12 9a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9',
+      tank:'M9 5h6v2a3 3 0 0 1 2 3v10H7V10a3 3 0 0 1 2-3zM10 2h4v3h-4',
+    };
+    const found = 62;
+    const I = [
+      { id:'fins', ic:'fins', need:10, name:'フィン', price:1500, desc:'泳ぐ速さが上がる。', stat:['SPEED', 3, 5] },
+      { id:'torch', ic:'torch', need:20, name:'水中トーチ', price:800, desc:'暗がりの生き物が見える。', stat:['LIGHT', 0, 3] },
+      { id:'map_cold', ic:'map', need:25, name:'北の海図', price:3000, desc:'流氷の入り江へ船を出せる。', stat:['AREA', 4, 5] },
+      { id:'drysuit', ic:'suit', need:35, name:'ドライスーツ', price:4000, desc:'冷たい海でもエアが普通にもつ。', stat:['WARM', 2, 8] },
+      { id:'spear', ic:'spear', need:50, name:'手銛', price:2500, desc:'魚を獲れる。しおさい亭から頼まれごとが来る。', stat:['CATCH', 0, 6] },
+      { id:'macro', ic:'macro', need:60, name:'マクロレンズ', price:6000, desc:'20cm未満の生き物を、画面いっぱいに。', stat:['ZOOM', 3, 7] },
+      { id:'light', ic:'light', need:70, name:'水中ライト', price:2500, desc:'夜の海で、写真が撮れる明るさに。', stat:['LIGHT', 3, 8] },
+      { id:'map_bh', ic:'map2', need:80, name:'青い穴の海図', price:9000, desc:'島の外れの、底の見えない穴へ。', stat:['AREA', 5, 6] },
+      { id:'wide', ic:'wide', need:85, name:'ワイドレンズ', price:8000, desc:'大きな生き物も、群れも、ひと画面に。', stat:['FOV', 4, 9] },
+    ];
+    const lv = this.state.lv, st = (g) => this.state.own[g.id] ? 'own' : found >= g.need ? 'can' : 'lock';
+    const isTank = this.state.sel === 'tank';
+    const slots = I.map((g) => { const k = st(g), on = this.state.sel === g.id;
+      return { ic: IC[g.ic], name: k === 'lock' ? '－' : g.name, sc: k === 'own' ? '#e6eff2' : k === 'can' ? '#5ff0e0' : '#34505b', dash: k === 'lock' ? '2 2' : '0',
+        nc: k === 'lock' ? '#3f5f6c' : on ? '#fff' : '#9fb6bf', tag: k === 'own' ? '' : k === 'can' ? 'NEW' : '−' + (g.need - found), tc: k === 'can' ? '#5ff0e0' : '#ff7a3d',
+        cls: 'slot' + (k === 'can' && !on ? ' glow' : ''),
+        st:`all:unset;cursor:pointer;position:relative;box-sizing:border-box;height:96px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:${k === 'own' ? 'linear-gradient(#0f171c,#070b0e)' : '#06090b'};box-shadow:inset 0 3px 8px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.04)${on ? ',0 0 0 1.5px #ff7a3d' : ''}`,
+        pick: () => this.setState({ sel: g.id }) }; });
+    const cur = isTank ? { name:'エアタンク Lv' + (lv + 1), desc:'長く潜れる。魚で払うこともできる（' + [0,1,2,3,5,8,12][lv] + 'kg＋半額）。', price: prices[lv], stat:['AIR', caps[lv - 1], caps[lv]] } : I.find((g) => g.id === this.state.sel);
+    const k = isTank ? (lv >= 7 ? 'own' : 'can') : st(cur);
+    const can = k === 'can' && this.state.money >= cur.price;
+    const max = isTank ? 400 : 10;
+    return { slots, money: fmt(this.state.money), lv, cap: caps[lv - 1], tankIc: IC.tank,
+      ownN: Object.keys(this.state.own).length, allN: I.length,
+      pips: caps.map((_, i) => ({ st:`flex:1;height:5px;background:${i < lv ? '#c9d8dd' : i === lv ? '#5ff0e0' : '#1a2a32'}` })),
+      tankSt:`all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:26px;right:26px;top:100px;height:86px;border-radius:10px;display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(#0f171c,#070b0e);box-shadow:inset 0 3px 8px rgba(0,0,0,.95)${isTank ? ',0 0 0 1.5px #ff7a3d' : ''}`,
+      pickTank: () => this.setState({ sel: 'tank' }),
+      name: k === 'lock' ? '— 未入荷' : cur.name, desc: k === 'lock' ? `図鑑をあと${cur.need - found}種埋めると、この切り抜きが埋まる。` : cur.desc,
+      tag: k === 'own' ? 'IN CASE ／ 入手済み' : k === 'can' ? 'IN STOCK ／ 入荷中' : `LOCKED ／ ${cur.need}種で入荷`, tagC: k === 'can' ? '#5ff0e0' : '#7f9aa5',
+      statK: k === 'lock' ? '' : cur.stat[0], s0: k === 'lock' ? '' : cur.stat[1], s1: k === 'lock' ? '' : cur.stat[2],
+      bar: Array.from({ length: 10 }, (_, i) => { const a = cur.stat[1] / max * 10, b = cur.stat[2] / max * 10;
+        return { st:`flex:1;height:4px;background:${k === 'lock' ? '#14222a' : i < a ? '#c9d8dd' : i < b ? '#5ff0e0' : '#14222a'}` }; }),
+      btn: k === 'own' ? '入手済み' : k === 'lock' ? '未入荷' : can ? 'ケースに収める' : '資金が足りない', price: k === 'can' ? '¥' + fmt(cur.price) : '',
+      btnSt:`all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;height:56px;padding:0 20px;${can ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : 'background:#111c22;color:#58737e'}`,
+      buy: () => { if (!can) return;
+        if (isTank) this.setState({ lv: lv + 1, money: this.state.money - cur.price });
+        else this.setState({ money: this.state.money - cur.price, own: { ...this.state.own, [cur.id]: 1 } }); } };
+  }
+}
+</script>
+</body>
+</html>
