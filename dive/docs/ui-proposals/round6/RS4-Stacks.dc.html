@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>結果：いちばんの一枚と、種ごとの束</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0d2a3a;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;left:0;right:0;top:0;height:290px;background:linear-gradient(#ff8a5a33,transparent),{{heroBg}}">
+    <svg width="390" height="290" viewBox="0 0 390 290" aria-hidden="true"><path transform="translate(90 90) scale(4)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,0,0,.5)"/></svg>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#0d2a3a)"></div>
+    <div style="position:absolute;left:20px;bottom:14px;right:20px;display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-size:12px;font-weight:700">今回いちばんの一枚</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:30px">{{heroName}}</div></div><span style="font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:64px;line-height:.8;color:#ff6a2b">S</span></div>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;top:304px"><div style="font-size:12px;color:#9db4bd;line-height:1.6">撮ったのは{{n}}枚。売れるのは1種につきいちばん良い1枚で、{{ns}}枚が売れた。</div></div>
+  <div style="position:absolute;left:0;right:0;top:350px;bottom:104px;overflow-y:auto;padding:0 20px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:14px;height:62px;border-bottom:1px solid #1d4254">
+      <span style="position:relative;flex:none;width:62px;height:44px"><span style="{{r.s3}}"></span><span style="{{r.s2}}"></span><span style="{{r.s1}}"></span></span>
+      <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="font-size:12px;color:#9db4bd">{{r.cnt}}枚</span></span>
+      <span style="{{r.gst}}">{{r.g}}</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:20px;width:70px;text-align:right">{{r.y}}</span></div></sc-for>
+  </div>
+  <button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;bottom:24px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)"><span style="font-family:'Dela Gothic One';font-size:24px">ボートに戻る</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:24px">{{total}}円</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const SP = [['ナンヨウハギ',1500,'#3aa9b8'],['カクレクマノミ',1200,'#46b4c0'],['ツノダシ',900,'#2f8fa0'],['チョウチョウウオ',600,'#5ab8c4'],['ハナヒゲウツボ',2600,'#1f6f86'],
+      ['マンタ',4800,'#1d5f8f'],['アオウミガメ',3800,'#2c7f9a'],['ミノカサゴ',1800,'#3a7f8a'],['キンメモドキ',500,'#4a9aa6'],['ハタタテダイ',800,'#3aa0b0'],
+      ['モンガラカワハギ',1400,'#2a8496'],['ニシキヤッコ',1600,'#3696a8'],['コブシメ',2000,'#2c6f80'],['ウミウシの一種',700,'#4fa6b0'],['ガーデンイール',1100,'#7fbcc0'],
+      ['イソギンチャクエビ',900,'#5aa8b4'],['ヘコアユ',1000,'#3a8a9a'],['アカククリ',1300,'#286e86']];
+    const CNT = [14,9,8,7,6,2,3,5,9,4,3,3,2,4,2,2,1,2];
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const GM = { S: 2.2, A: 1.4, B: 1, C: .5 }, GR = ['S','A','B','C'];
+    const shots = []; SP.forEach((s, i) => { for (let k = 0; k < CNT[i]; k++) { const v = rnd(); const g = v < .04 ? 'S' : v < .22 ? 'A' : v < .7 ? 'B' : 'C';
+      shots.push({ sp: i, name: s[0], col: s[2], g, y: Math.round(s[1] * GM[g] / 100) * 100, min: Math.round(rnd() * 46 + 1), dep: +(4 + rnd() * 14).toFixed(1) }); } });
+    shots.sort((a, b) => a.min - b.min);
+    const best = SP.map((s, i) => shots.filter((x) => x.sp === i).sort((a, b) => GR.indexOf(a.g) - GR.indexOf(b.g) || b.y - a.y)[0]);
+    best.forEach((b) => { b.sold = true; });
+    const total = best.reduce((a, b) => a + b.y, 0), fmt = (n) => n.toLocaleString('ja-JP');
+    const GC = { S: '#ff6a2b', A: '#f2f5f3', B: '#9db4bd', C: '#5f7a86' };
+    const order = best.map((b, i) => ({ b, c: CNT[i] })).sort((x, y) => y.b.y - x.b.y);
+    const hero = order[0].b, card = (o, c) => `position:absolute;left:${o}px;top:${o}px;width:50px;height:36px;background:${c};box-shadow:0 1px 3px rgba(0,0,0,.5);outline:1px solid rgba(255,255,255,.25)`;
+    const rows = order.map(({ b, c }) => ({ name: b.name, cnt: c, g: b.g, y: fmt(b.y), s1: card(0, b.col), s2: c > 1 ? card(4, '#1f4a5c') : 'display:none', s3: c > 2 ? card(8, '#173a4a') : 'display:none',
+      gst: `font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:24px;width:20px;color:${GC[b.g]}` }));
+    return { rows, heroName: hero.name, heroBg: `linear-gradient(${hero.col},#0d2a3a)`, n: shots.length, ns: best.length, total: fmt(total) };
+  }
+}
+</script>
+</body>
+</html>

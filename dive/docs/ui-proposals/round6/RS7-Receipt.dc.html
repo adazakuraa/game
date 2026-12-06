@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>結果：買い取りのレシート</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0d2a3a;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;inset:0;background:linear-gradient(#173a4c,#0d2a3a)"></div>
+  <div style="position:absolute;left:40px;right:40px;top:0;height:30px;background:#2a3a42;border-radius:0 0 6px 6px"></div>
+  <div style="position:absolute;left:52px;right:52px;top:24px;height:{{h}};overflow:hidden;background:#fbfaf6;color:#26231e;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),95% 100%,90% calc(100% - 6px),85% 100%,80% calc(100% - 6px),75% 100%,70% calc(100% - 6px),65% 100%,60% calc(100% - 6px),55% 100%,50% calc(100% - 6px),45% 100%,40% calc(100% - 6px),35% 100%,30% calc(100% - 6px),25% 100%,20% calc(100% - 6px),15% 100%,10% calc(100% - 6px),5% 100%,0 calc(100% - 6px))">
+    <div style="position:absolute;left:16px;right:16px;bottom:{{scroll}}">
+      <div style="text-align:center;font-weight:700;font-size:15px;padding-top:14px">月刊うみなか　写真買い取り</div>
+      <div style="text-align:center;font-size:11px;margin:4px 0 10px">12日目　サンゴ礁</div>
+      <sc-for list="{{lines}}" as="l" hint-placeholder-count="18"><div style="display:flex;gap:6px;font-size:13px;line-height:1.9;font-variant-numeric:tabular-nums"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{l.name}}</span><span style="width:30px;color:#8a8478">{{l.cnt}}</span><span style="width:14px;font-weight:700">{{l.g}}</span><span style="width:52px;text-align:right">{{l.y}}</span></div></sc-for>
+      <div style="border-top:1.5px dashed #8a8478;margin-top:8px;padding-top:6px;font-size:12px;color:#6a645a">記録のみ（売れない写真）　{{rest}}枚</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin:6px 0 18px"><span style="font-size:14px">合計</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:34px">{{total}}円</span></div>
+    </div>
+  </div>
+  <button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;bottom:24px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)"><span style="font-family:'Dela Gothic One';font-size:24px">ボートに戻る</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:24px">{{total}}円</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0 }; }
+  componentDidMount() { const st = Date.now(); this.iv = setInterval(() => { const t = Math.min(1, (Date.now() - st) / 2600); this.setState({ t }); if (t >= 1) clearInterval(this.iv); }, 33); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const SP = [['ナンヨウハギ',1500,'#3aa9b8'],['カクレクマノミ',1200,'#46b4c0'],['ツノダシ',900,'#2f8fa0'],['チョウチョウウオ',600,'#5ab8c4'],['ハナヒゲウツボ',2600,'#1f6f86'],
+      ['マンタ',4800,'#1d5f8f'],['アオウミガメ',3800,'#2c7f9a'],['ミノカサゴ',1800,'#3a7f8a'],['キンメモドキ',500,'#4a9aa6'],['ハタタテダイ',800,'#3aa0b0'],
+      ['モンガラカワハギ',1400,'#2a8496'],['ニシキヤッコ',1600,'#3696a8'],['コブシメ',2000,'#2c6f80'],['ウミウシの一種',700,'#4fa6b0'],['ガーデンイール',1100,'#7fbcc0'],
+      ['イソギンチャクエビ',900,'#5aa8b4'],['ヘコアユ',1000,'#3a8a9a'],['アカククリ',1300,'#286e86']];
+    const CNT = [14,9,8,7,6,2,3,5,9,4,3,3,2,4,2,2,1,2];
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const GM = { S: 2.2, A: 1.4, B: 1, C: .5 }, GR = ['S','A','B','C'];
+    const shots = []; SP.forEach((s, i) => { for (let k = 0; k < CNT[i]; k++) { const v = rnd(); const g = v < .04 ? 'S' : v < .22 ? 'A' : v < .7 ? 'B' : 'C';
+      shots.push({ sp: i, name: s[0], col: s[2], g, y: Math.round(s[1] * GM[g] / 100) * 100, min: Math.round(rnd() * 46 + 1), dep: +(4 + rnd() * 14).toFixed(1) }); } });
+    shots.sort((a, b) => a.min - b.min);
+    const best = SP.map((s, i) => shots.filter((x) => x.sp === i).sort((a, b) => GR.indexOf(a.g) - GR.indexOf(b.g) || b.y - a.y)[0]);
+    best.forEach((b) => { b.sold = true; });
+    const total = best.reduce((a, b) => a + b.y, 0), fmt = (n) => n.toLocaleString('ja-JP');
+    const GC = { S: '#ff6a2b', A: '#f2f5f3', B: '#9db4bd', C: '#5f7a86' };
+    const t = this.state.t, full = 112 + 25 * best.length + 110, maxH = 680, h = Math.min(maxH, Math.round(full * t) + 30);
+    const lines = best.map((b, i) => ({ name: b.name, cnt: '×' + CNT[i], g: b.g, y: fmt(b.y) }));
+    return { lines, h: h + 'px', scroll: '0px', rest: shots.length - best.length, total: fmt(total) };
+  }
+}
+</script>
+</body>
+</html>

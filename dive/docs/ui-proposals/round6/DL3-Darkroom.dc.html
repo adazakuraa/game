@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>潜るときのローディング：暗室で前の一枚が浮かぶ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#120202;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,#7a1410 0,#2a0605 55%,#120202 100%)"></div>
+  <div style="position:absolute;left:24px;right:24px;top:180px;height:380px;background:#1a1414;border-radius:6px;box-shadow:inset 0 0 0 6px #2a2222,0 20px 40px rgba(0,0,0,.6)">
+    <div style="position:absolute;inset:26px;background:#e8e2d6;{{photo}}">
+      <div style="position:absolute;inset:12px;background:linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)"><svg width="100%" height="100%" viewBox="0 0 300 280" aria-hidden="true"><path transform="translate(60 100) scale(3.4)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,0,0,.55)"/></svg></div>
+    </div>
+    <div style="position:absolute;inset:6px;border-radius:4px;background:linear-gradient(170deg,rgba(255,80,60,.14),transparent 40%,rgba(255,80,60,.08) 70%,transparent);pointer-events:none"></div>
+  </div>
+  <div style="position:absolute;left:24px;right:24px;top:590px;color:#f3c9c0;{{capSt}}"><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">ナンヨウハギ</div><div style="font-size:13px;margin-top:6px">前に潜ったときの一枚。評価A、3,400円で売れた。</div></div>
+  <button type="button" class="tap" onClick="{{replay}}" style="all:unset;cursor:pointer;position:absolute;right:16px;top:18px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.45);padding:7px 12px;background:rgba(0,0,0,.25);z-index:5">もう一度</button><sc-if value="{{done}}" hint-placeholder-val="{{false}}"><button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;bottom:28px;height:68px;display:flex;align-items:center;padding:0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)"><span style="font-family:'Dela Gothic One';font-size:28px">次の一枚を撮りに行く</span></button></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0, tap: {}, roll: 0 }; }
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { clearInterval(this.iv); clearInterval(this.rv); }
+  play() { clearInterval(this.iv); clearInterval(this.rv); const st = Date.now(), D = 4800; this.setState({ t: 0, tap: {}, roll: 0 });
+    this.iv = setInterval(() => { const t = Math.min(1, (Date.now() - st) / D); this.setState({ t }); if (t >= 1) clearInterval(this.iv); }, 33); }
+  renderVals() {
+    const t = this.state.t, p = t * t * (3 - 2 * t);
+    return { photo: `opacity:${(.1 + .9 * p).toFixed(2)};filter:brightness(${(.2 + .8 * p).toFixed(2)}) contrast(${(.35 + .65 * p).toFixed(2)}) sepia(${(1 - p).toFixed(2)})`,
+      capSt: `opacity:${Math.max(0, (t - .6) / .4).toFixed(2)}`, done: t >= 1, replay: () => this.play() };
+  }
+}
+</script>
+</body>
+</html>
