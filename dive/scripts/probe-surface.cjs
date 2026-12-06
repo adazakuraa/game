@@ -152,7 +152,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   }
   // ⑮ 夜：ボートに明かり（撮影で確認。ライトの数・点灯の確認）
   {
-    const { ctx, page } = await open('?start=1', { width: 844, height: 390 }, { ...played, clock: 9999 });
+    const { ctx, page } = await open('?start=1', { width: 844, height: 390 }, { ...played, clock: 9999, owned: ['torch'] });
     await page.click('#st-continue');
     await page.waitForTimeout(500);
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
