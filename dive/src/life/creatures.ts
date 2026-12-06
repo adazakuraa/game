@@ -315,7 +315,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   }
   return underwaterMaterial(mat, {
     key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : '') + (photo ? '-ph' : ''),
-    caustic: photo ? 0.3 : 0.9,
+    caustic: 0.9,
     noCaustic: lod1,
     uniforms: {
       uSwim: { value: new THREE.Vector3(...swim) },
@@ -1353,19 +1353,23 @@ export class Creatures {
     this.buildMesh(rt);
   }
 
-  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の半分以上）、またはテストで固定（pin）している種 */
+  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の 1/4 以上。早めに取り始める）、またはテストで固定（pin）している種 */
   private photoNeedsHi(rt: SpeciesRuntime): boolean {
     if (this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id)) return true;
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
-      if ((a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.5) return true;
+      if ((a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
     }
     return false;
   }
 
   /** 写真風の枠を取ってよい種：近くに描ける個体がいる、またはテストで固定（pin）している種 */
-  private photoWanted(rt: SpeciesRuntime): boolean { return this.pin?.id === rt.def.id || this.drawable(rt) > 0; }
+  private photoWanted(rt: SpeciesRuntime): boolean {
+    if (this.pin?.id === rt.def.id || this.drawable(rt) > 0) return true;
+    // 暗転中（読み込み画面）は、近くにいる種の軽量版を先に取っておく（潜った直後の差し替えを早める。枠の上限は requestPhoto が守る）
+    return this.buildBudgetMs > 6 && rt.groups.some((g) => !g.absent);
+  }
 
   /** その種の個体が L0 / L1 で画面に見えているか（広めに判定する）。同行・演出・ファインダーの対象は常に見えている扱い */
   private onScreen(rt: SpeciesRuntime): boolean {
