@@ -4,6 +4,13 @@
 - **検証**：①`fish-geometry-hash --compare`：454／488 種が完全一致、差は BE の 34 種だけ ②`probe-fish-groups --group=BE --strict`：0.98 以上の組 88→0（最大 0.977。基準の種との胴 IoU が 0.80 未満の種は細身・高身の種で残る＝種の違いとして意図、要確認事項 QS）③`probe-123-judge` 38 種×9＝342 件が前後で全件一致 ④三角形・予算は上記 ⑤写真は iNaturalist（作業用・リポジトリに入れない）で代表 6 種を見比べた（QQ）。
 - **注意**：BE の L0 は +0〜+160（唇・くちばしの部品）。小型のベラは 1,420〜1,488（<1,500）で余裕が小さい。BE 以外の下位プランを足すときは `BE_KEEP` の 3 プランだけ元の値と比べる。
 
+## 写真風モデル デバッグ：選んだ魚だけ（2026-12-06、ブランチ `claude/photo-debug-only`、実装済み）
+- **何をしたか**：デバッグパネルに「選んだ魚だけ配置」を追加。チェックボックス一覧（全種・★写真風が先頭・絞り込み・★全選択・全解除）、有効の切り替え、各種の匹数（1〜12、既定 4）。有効で潜ると、潜り始めの位置の前方 4〜12 m に選んだ種だけが各種の匹数だけ出る（他の種は全群れ不在）。切れば次のダイブから通常。設定は `localStorage`（`blue-depths-debug-only`）で、セーブは変えない（PM-13〜16）。
+- **仕組み**：`Creatures.only`／`applyOnly()`（`creatures.ts`。`relocate` の後半を `putGroup` に分けて再利用）。`only` の間は `primeAround`・遠い群れの再配置・`nightFall` を使わない。接点は `Game.ts` の beginDive（`DEBUG-PANEL` マーカー内 1 か所）と `debug.ts` の `debugOnlySetting`／`onlyInstall`、`index.html`・`styles.css` の DEBUG-PANEL 内。
+- **除去手順への追記**：デバッグ機能を外すときは、上の DEBUG-PANEL 一式に加えて `creatures.ts` の `only`・`applyOnly`・`Group.roam0` と、`only` を見ている 3 か所（`update` の再配置・`primeAround`・`nightFall`）も消す（残しても `only` が null なら無害）。
+- **確認**：`scripts/probe-photo-only.cjs`（実際の「潜る」ボタンで reef に潜る）12 項目＋エラーなし。有効＝12 種だけ・各 3 匹・近〜中距離にとどまる・写真風に差し替わる・撮影の対象判定が通る／無効に戻す＝497 種の通常の出現・`only` が null／再有効も OK。
+- **未確認**：実機（スマホ）の操作感（一覧のスクロール・チェックのしやすさ）。ナイトダイブでの見え方。
+
 ## 写真風モデル P2（2026-12-06、ブランチ `claude/photo-model-p2`、試験導入 12 種）
 - **何をしたか**：`fish/` の 12 種（fuurai・clownfish・chromis・kurosuzu・tatejima・akahata・madai・nodoguro・maaji・sardine・kawahagi・tuna）で目録を生成し直し、P1 と同じ仕組みで全種を写真風表示の対象にした。目録の検査を直した（`f(`・`fx(` 形式の種 id を拾う／軽量版の上限 250→320KB。要確認事項 PM-9・10）。テストフック `photoStats` を追加。確認用 `scripts/probe-photo-p2.cjs`（`--mobile` あり）。
 - **確認済み**：`npm run artifact` 通過（tsc 含む）。Chromium で 12 種すべてが写真風に差し替わる（PC・スマホ相当とも 12/12）。

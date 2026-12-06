@@ -139,6 +139,13 @@
             <div class="dbg-group"><label>取得状態</label><button type="button" data-dbg="chests-reset">宝箱を戻す</button><button type="button" data-dbg="scenes-reset">特別な光景を戻す</button><button type="button" data-dbg="spots-reset">写真スポットを戻す</button></div>
             <div class="dbg-group"><label for="dbg-day">日数</label><input id="dbg-day" type="number" min="1" step="1" inputmode="numeric"><span>日目</span><button type="button" data-dbg="day-set">設定</button></div>
             <div class="dbg-group"><label>時間帯</label><button type="button" data-dbg="time-morning">朝</button><button type="button" data-dbg="time-noon">昼</button><button type="button" data-dbg="time-dusk">夕方</button><button type="button" data-dbg="time-night">夜</button></div>
+            <details id="dbg-only" class="dbg-only">
+              <summary>選んだ魚だけ配置（写真風モデルの確認用）</summary>
+              <div id="dbg-only-state" class="dbg-state"></div>
+              <div class="dbg-group"><label for="dbg-only-on">有効にする</label><input id="dbg-only-on" type="checkbox"><label for="dbg-only-per">各種</label><input id="dbg-only-per" type="number" min="1" max="12" step="1" inputmode="numeric"><span>匹</span><small>有効のあいだ、潜ると選んだ種だけが潜り始めの位置の前方（4〜12 m）に出ます。通常の出現・群れ配置は使いません。切ると次のダイブから通常どおり。★は写真風モデルのある種。</small></div>
+              <div class="dbg-group"><input id="dbg-only-q" type="search" placeholder="名前・id で絞り込み"><button type="button" data-only="photo">★写真風の種を全部選ぶ</button><button type="button" data-only="none">全部解除</button></div>
+              <div id="dbg-only-list" class="dbg-only-list"></div>
+            </details>
           </details>
           </details>
           <!-- DEBUG-PANEL:END -->

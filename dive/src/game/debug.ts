@@ -13,6 +13,7 @@ import { AIR_TANK, SHOP } from './photoScore';
 import { CHEST_GEAR } from './chests';
 import { DIVE_POINTS } from '../world/layout';
 import { SPECIES, ZONE_ORDER } from '../life/species';
+import { PHOTO_MANIFEST } from '../life/photoManifest.gen';
 
 export const DEBUG_SAVE_KEY = 'blue-depths-save-v1';
 
@@ -175,9 +176,88 @@ export function installDebugPanel(host: Host): void {
     if (a) armTap(b, a.armed, () => { a.run(host.save); applyAndReload(host); });
   });
   fill(host.save);
+  onlyInstall();
 }
 
 function applyAndReload(host: Host): void {
   host.write();
   window.location.reload();
+}
+
+// ---- 選んだ魚だけを配置するモード（写真風モデルの確認用。セーブとは別に端末ごとの localStorage へ保存）
+const ONLY_KEY = 'blue-depths-debug-only';
+type OnlySetting = { on: boolean; ids: string[]; per: number };
+const ONLY_PER = { def: 4, min: 1, max: 12 };
+
+function readOnly(): OnlySetting {
+  try {
+    const v = JSON.parse(localStorage.getItem(ONLY_KEY) ?? 'null');
+    if (v && typeof v === 'object') {
+      const ids = Array.isArray(v.ids) ? v.ids.filter((x: unknown) => typeof x === 'string') : [];
+      return { on: !!v.on, ids, per: Math.min(ONLY_PER.max, Math.max(ONLY_PER.min, Math.round(Number(v.per) || ONLY_PER.def))) };
+    }
+  } catch { /* 保存が使えない・壊れている */ }
+  return { on: false, ids: [], per: ONLY_PER.def };
+}
+function writeOnly(v: OnlySetting): void {
+  try { localStorage.setItem(ONLY_KEY, JSON.stringify(v)); } catch { /* 保存が使えない */ }
+}
+
+/** 潜り始めに Game が読む。無効・未選択なら null（通常の出現） */
+export function debugOnlySetting(): { ids: Set<string>; per: number } | null {
+  const v = readOnly();
+  const ids = new Set(v.ids.filter((id) => SPECIES.some((s) => s.id === id)));
+  return v.on && ids.size ? { ids, per: v.per } : null;
+}
+
+function onlyInstall(): void {
+  const box = $('dbg-only-list');
+  const on = $<HTMLInputElement>('dbg-only-on');
+  const per = $<HTMLInputElement>('dbg-only-per');
+  const q = $<HTMLInputElement>('dbg-only-q');
+  const state = $('dbg-only-state');
+  const fold = $('dbg-only');
+  if (!box || !on || !per || !fold) return;
+  const cur = readOnly();
+  on.checked = cur.on;
+  per.value = String(cur.per);
+  const sel = new Set(cur.ids);
+  // 写真風モデルのある種を先頭に、あとは図鑑の並び
+  const rows = [...DEX_ORDER].sort((a, b) => Number(b.id in PHOTO_MANIFEST) - Number(a.id in PHOTO_MANIFEST));
+  const save = () => {
+    const n = Math.min(ONLY_PER.max, Math.max(ONLY_PER.min, Math.round(Number(per.value) || ONLY_PER.def)));
+    writeOnly({ on: on.checked, ids: [...sel], per: n });
+    if (state) state.textContent = `いま：${on.checked ? '有効' : '無効（通常の出現）'}　選択 ${sel.size} 種　各種 ${n} 匹　※次のダイブから反映`;
+  };
+  let built = false;
+  const build = () => {
+    if (built) return;
+    built = true;
+    box.innerHTML = rows.map((s) => `<label class="dbg-only-row" data-name="${s.name} ${s.id}"><input type="checkbox" data-only-id="${s.id}"${sel.has(s.id) ? ' checked' : ''}> ${s.id in PHOTO_MANIFEST ? '★' : ''}${s.name}<small>${s.id}</small></label>`).join('');
+  };
+  fold.addEventListener('toggle', () => { if ((fold as HTMLDetailsElement).open) build(); });
+  box.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    const id = t.dataset.onlyId;
+    if (!id) return;
+    if (t.checked) sel.add(id); else sel.delete(id);
+    save();
+  });
+  on.addEventListener('change', save);
+  per.addEventListener('change', save);
+  q?.addEventListener('input', () => {
+    build();
+    const w = q.value.trim().toLowerCase();
+    box.querySelectorAll<HTMLElement>('.dbg-only-row').forEach((r) => { r.hidden = !!w && !(r.dataset.name ?? '').toLowerCase().includes(w); });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-only]').forEach((b) => {
+    b.addEventListener('click', () => {
+      build();
+      sel.clear();
+      if (b.dataset.only === 'photo') for (const id of Object.keys(PHOTO_MANIFEST)) sel.add(id);
+      box.querySelectorAll<HTMLInputElement>('input[data-only-id]').forEach((c) => { c.checked = sel.has(c.dataset.onlyId ?? ''); });
+      save();
+    });
+  });
+  save();
 }
