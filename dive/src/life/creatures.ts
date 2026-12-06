@@ -1320,9 +1320,15 @@ export class Creatures {
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
       if (this.drawable(rt)) requestPhoto(rt.def.id);
+      else releasePhoto(rt.def.id); // 読み込んだのに使われないまま遠ざかった・不在の種は枠を返す
       return;
     }
-    if (!rt.photo) requestPhoto(rt.def.id);
+    if (!rt.photo) {
+      // 近くにいる（描ける距離の個体がいる）種だけが枠を取る。不在・遠い種が先に読み込んで上限を埋めないように（P3：205 種で実測）。
+      // 読み込み済みでまだ差し替えていない種が遠ざかったら、枠を返す（差し替え済みの種はメッシュの破棄で解放される）
+      if (this.drawable(rt)) requestPhoto(rt.def.id);
+      else { releasePhoto(rt.def.id); return; }
+    }
     if (!!photoAssets(rt.def.id) === !!rt.photo) return;
     if (!loading && this.onScreen(rt)) return;
     this.disposeMesh(rt);
