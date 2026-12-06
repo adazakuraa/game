@@ -25,10 +25,14 @@ import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
 import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
-import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
+import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
+import { siteOfPoint, type DiveSite } from './diveSite';
+import { BOAT, type BoatBlock } from './boatSim';
+import { Sailing } from './sailing';
+import { SeaSurface } from '../world/seaSurface';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
 import { areaIconSvg } from '../ui/areaIcons';
@@ -99,7 +103,7 @@ const QUESTCUT = { sec: 2.6, bubbleSec: 5 };
 /** (130)：別系統の表示が同じ瞬間に出る経路のずらし。光景の帯（SCENE_SEE.bannerSec = 3 秒）を読んでから編集長のひとことを出す */
 const STAGGER = { sceneLineSec: 1.8 };
 
-type State = 'loading' | 'title' | 'diving' | 'paused' | 'result' | 'dex';
+type State = 'loading' | 'start' | 'title' | 'sailing' | 'diving' | 'paused' | 'result' | 'dex';
 
 const SAVE_KEY = 'blue-depths-save-v1';
 /** F6：拾い物の箱の海図に出さないエリア：入手元がほかにある（流氷＝ショップ・ブルーホール＝ショップ・水中洞窟＝しおさい亭・深海＝大気圧潜水服） */
@@ -154,7 +158,7 @@ export class Game {
   private diveShots = 0;
   /** chapters whose S has already been shot on this dive: no more S advice for them (reset at dive start) */
   private sDoneCh = new Set<number>();
-  private point: DivePoint = DIVE_POINTS[1];
+  private site: DiveSite = siteOfPoint(DIVE_POINTS[1]);
   private flowTmp = { x: 0, z: 0 };
   /** Phase 9 S2: air-use multiplier while swimming against the river's flow (1 .. 1.4), the toast flag, and the last flow felt */
   private flowAir = 1;
@@ -1054,6 +1058,7 @@ export class Game {
     const sync = (): void => {
       const on = isOn();
       document.body.classList.toggle('fs-on', on);
+      $('st-fs').textContent = on ? '全画面をやめる' : '全画面にする';
       $('set-fs').textContent = on ? '全画面をやめる' : '全画面にする';
       $('set-fs-val').textContent = on ? 'オン' : 'オフ';
     };
@@ -1069,6 +1074,24 @@ export class Game {
     };
     $('set-fs-row').classList.remove('hidden');
     $('set-fs').addEventListener('click', toggle);
+    // S-2：タイトル画面の全画面ボタン。おすすめの札からは「全画面にして、横向きを試す」
+    $('st-fs').classList.remove('hidden');
+    $('st-fs').addEventListener('click', toggle);
+    this.fsAvail = true;
+    this.fsIsOn = isOn;
+    this.fsEnter = (): void => {
+      try {
+        if (!isOn()) {
+          const r = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : (root.webkitRequestFullscreen?.(), undefined);
+          void Promise.resolve(r).then(() => {
+            sync();
+            // 横向きに固定（Android の Chrome は全画面中なら効く。iPhone などの失敗は無視）
+            const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+            void o?.lock?.('landscape').catch(() => {});
+          }, () => {});
+        }
+      } catch { /* ブラウザが拒んだら何もしない */ }
+    };
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
     sync();
@@ -1112,7 +1135,8 @@ export class Game {
     });
     $('surface-btn').addEventListener('click', () => this.beginAscent());
     // F3-5 (68)：浮上の演出はタップでいつでも飛ばせる
-    $('ascent-tap').addEventListener('click', () => this.finishAscent(true));
+    $('ascent-tap').addEventListener('click', () => { if (this.descent) this.finishDescent(); else this.finishAscent(true); });
+    this.bindSail();
     // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
     $('toast').addEventListener('click', () => this.advanceToast());
     $('res-ok').addEventListener('click', () => this.closeResult());
@@ -1175,6 +1199,7 @@ export class Game {
       $('settings').classList.remove('hidden');
     };
     this.bindFullscreen();
+    this.bindStart();
     $('open-settings').addEventListener('click', () => open(false));
     $('pause-settings').addEventListener('click', () => open(true));
     $('set-close').addEventListener('click', () => {
@@ -1495,8 +1520,8 @@ export class Game {
     this.minimap.open = open;
     if (open) {
       this.input.reset();
-      const p = this.camera.position;
-      this.minimap.drawBig(p.x, p.z, this.displayYaw(), this.boatPos());
+      const mp = this.mapPose();
+      this.minimap.drawBig(mp.x, mp.z, mp.yaw, this.boatPos());
     }
   }
 
@@ -1564,9 +1589,15 @@ export class Game {
     mark('terrainPrime');
     $('loading').classList.add('hidden');
     this.state = 'title';
-    // a new game opens under water on the coral reef (the test dive), without the boat screen first
+    // S-2：起動したらスタート画面。自動操作（Playwright など）で開いたときは、従来どおり直接ボート画面か
+    // プロローグへ入る（既存のプローブを壊さない。スタート画面を見たいときは URL に ?start=1。要確認事項 SA）
+    let afterReload = false;
+    try { afterReload = sessionStorage.getItem('bd-newgame') === '1'; sessionStorage.removeItem('bd-newgame'); } catch { /* なし */ }
+    const wantStart = !navigator.webdriver || new URLSearchParams(location.search).has('start');
     const fresh = this.save.dives === 0 && !this.save.tutorial;
-    if (fresh) {
+    if (afterReload) { this.titleCamera(0); this.showRecommend(); }
+    else if (wantStart) this.showStart();
+    else if (fresh) {
       $('title').classList.add('hidden');
       this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
     } else this.renderTitle();
@@ -1580,6 +1611,88 @@ export class Game {
     if (!this.minimap) this.minimap = new Minimap($<HTMLCanvasElement>('minimap'), $<HTMLCanvasElement>('bigmap'));
     this.minimap.known = this.discovered;
     return this.minimap;
+  }
+
+  // S-2：スタート画面（タイトル）。名前の衝突を避けて状態は 'start'（ボート画面は 'title'）
+  private fsAvail = false;
+  private fsIsOn: () => boolean = () => false;
+  private fsEnter: () => void = () => {};
+  /** セーブがある（遊び始めた記録がある）か。初回起動・チュートリアル前は「はじめから」だけを出す */
+  private hasPlayedSave(): boolean {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch { /* ストレージなし */ }
+    return !!raw && (this.save.dives > 0 || !!this.save.tutorial);
+  }
+  private showStart(): void {
+    this.state = 'start';
+    $('title').classList.add('hidden');
+    $('start').classList.remove('hidden');
+    const has = this.hasPlayedSave();
+    $('st-continue').classList.toggle('hidden', !has);
+    $('st-new').className = has ? 'btn sec st-main' : 'btn pri st-main';
+    $('st-new').textContent = has ? 'はじめから' : 'ニューゲーム';
+    $('st-continue').textContent = 'コンティニュー';
+    $('st-confirm').classList.add('hidden');
+  }
+  private bindStart(): void {
+    const syncSnd = () => { $('st-sound').textContent = this.save.muted ? 'サウンド：オフ' : 'サウンド：オン'; };
+    syncSnd();
+    $('st-sound').addEventListener('click', () => {
+      this.audio.unlock();
+      this.save.muted = !this.save.muted;
+      this.audio.setMuted(!!this.save.muted);
+      $('set-sound-val').textContent = this.save.muted ? 'オフ' : 'オン';
+      $('set-sound').textContent = this.save.muted ? 'サウンドをオンにする' : 'サウンドをオフにする';
+      syncSnd();
+      this.writeSave();
+    });
+    $('st-continue').addEventListener('click', () => this.startGame('continue'));
+    $('st-new').addEventListener('click', () => {
+      this.audio.unlock();
+      if (this.hasPlayedSave()) $('st-confirm').classList.remove('hidden');
+      else this.startGame('new');
+    });
+    $('st-no').addEventListener('click', () => $('st-confirm').classList.add('hidden'));
+    $('st-yes').addEventListener('click', () => this.startGame('new'));
+    $('rc-fs').addEventListener('click', () => { this.fsEnter(); this.beginNewGame(); });
+    $('rc-go').addEventListener('click', () => this.beginNewGame());
+  }
+  /** スタート画面から。continue＝ボート画面へ。new＝（記録があれば消してから）おすすめの札 → プロローグ */
+  private startGame(mode: 'continue' | 'new'): void {
+    if (this.state !== 'start') return;
+    this.audio.unlock();
+    $('start').classList.add('hidden');
+    if (mode === 'continue') {
+      this.state = 'title';
+      $('title').classList.remove('hidden');
+      this.renderTitle();
+      return;
+    }
+    if (this.hasPlayedSave()) {
+      // セーブは 1 つだけ。初期値で上書きして読み込み直す（端末の設定 save.ui・サウンドは残す）
+      const fresh = { ...freshSave(), ui: this.save.ui, muted: this.save.muted };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(fresh)); sessionStorage.setItem('bd-newgame', '1'); } catch { /* ストレージなし */ }
+      window.location.reload();
+      return;
+    }
+    this.showRecommend();
+  }
+  /** 「全画面・横向きがおすすめ」の札。すでに全画面かつ横向きなら出さずにすぐ始める */
+  private showRecommend(): void {
+    const landscape = window.innerWidth >= window.innerHeight;
+    if (this.fsIsOn() && landscape) { this.beginNewGame(); return; }
+    this.state = 'start';
+    $('title').classList.add('hidden');
+    $('rc-fs').classList.toggle('hidden', !this.fsAvail);
+    $('rc-note').classList.toggle('hidden', this.fsAvail);
+    $('rc-go').textContent = this.fsAvail ? 'このままはじめる' : 'はじめる';
+    $('recommend').classList.remove('hidden');
+  }
+  private beginNewGame(): void {
+    $('recommend').classList.add('hidden');
+    this.state = 'title';
+    $('title').classList.add('hidden');
+    this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
   }
 
   private titleCamera(t: number): void {
@@ -1599,6 +1712,282 @@ export class Game {
     this.startDive(dp, true);
   }
 
+  // ------------------------------------------------------------------ S-4〜S-7 水上
+  private surface: SeaSurface | null = null;
+  private sail: Sailing | null = null;
+  private sailBusy = false;
+  private sailPhase: null | { kind: 'slow' | 'in' | 'black'; t: number; ads: boolean } = null;
+  private sailHintShown = false;
+  private sailHudT = 0;
+  private extras: THREE.Group | null = null;
+  private descent: { t: number; started: boolean; bubT: number } | null = null;
+
+  private mapPose(): { x: number; z: number; yaw: number } {
+    if (this.state === 'sailing' && this.sail) return { x: this.sail.b.x, z: this.sail.b.z, yaw: this.sail.b.yaw + Math.PI };
+    const p = this.camera.position;
+    return { x: p.x, z: p.z, yaw: this.displayYaw() };
+  }
+
+  private sailBlocked(x: number, z: number): BoatBlock {
+    const e = BOAT.edge;
+    if (x < WORLD.minX + e || x > WORLD.maxX - e || z < WORLD.minZ + e || z > WORLD.maxZ - e) return 'edge';
+    if (this.gateBlocked(x, z)) return 'gate';
+    if (z < WATERFALL.z + 40 && zoneAt(x, z) === 'river') return 'falls';
+    if (chartHeightAt(x, z) > -BOAT.draft) return 'depth';
+    return null;
+  }
+
+  private ensureSail(): { surf: SeaSurface; sail: Sailing } {
+    if (!this.surface) this.surface = new SeaSurface();
+    if (!this.sail) {
+      this.sail = new Sailing({
+        camera: this.camera, input: this.input, surface: this.surface, boatObj: this.flora.boat,
+        blocked: (x, z) => this.sailBlocked(x, z),
+        onBlock: (why) => this.toast(why === 'depth' ? '浅くて進めない' : why === 'gate' ? GATE.text : why === 'edge' ? 'これより先は外洋。引き返そう' : '滝の前だ。これ以上は進めない', 'warn', 2.5),
+      });
+    }
+    return { surf: this.surface, sail: this.sail };
+  }
+
+  /** メニューのエリアを押した：出航の札 → 暗転 → 水上で自動航行 */
+  private startSail(dp: DivePoint): void {
+    if (this.sailBusy || this.traveling || this.dawning || this.state !== 'title') return;
+    this.sailBusy = true;
+    const fade = $('fade');
+    fade.style.transition = 'opacity 0.4s';
+    fade.classList.add('on');
+    this.audio.horn();
+    window.setTimeout(() => {
+      this.enterSailing(dp);
+      fade.classList.remove('on');
+      window.setTimeout(() => { fade.style.transition = ''; this.sailBusy = false; }, 450);
+    }, 450);
+  }
+
+  private enterSailing(dp: DivePoint | null): void {
+    const { surf, sail } = this.ensureSail();
+    surf.ensureChart();
+    const clock = this.save.clock ?? 0;
+    const night = this.save.tutorial ? nightOf(clock) : 0;
+    surf.setAtmosphere({ night, weather: this.save.tutorial ? weatherOf(this.save.day ?? 1) : 'sunny' });
+    sail.enter(dp);
+    this.gateFree = new Set();
+    this.sailPhase = null;
+    // 水中のボートを水上のシーンへ（今の水中の見え方は変えない。甲板・操舵室だけ水上のあいだ足す）
+    const boat = this.flora.boat;
+    boat.visible = true;
+    surf.scene.add(boat);
+    if (!this.extras) this.extras = this.buildBoatExtras();
+    boat.add(this.extras);
+    this.ensureMinimap();
+    $('sl-mapslot').appendChild($('minimap-btn'));
+    $('title').classList.add('hidden');
+    $('result').classList.add('hidden');
+    $('hud').classList.add('hidden');
+    $('sail-hud').classList.remove('hidden');
+    document.body.classList.add('sailing');
+    this.state = 'sailing';
+    this.paused = false;
+    this.input.reset();
+    this.clock.getDelta();
+    this.env.lightOn = false;
+    $('sl-dive').classList.remove('off');
+    $('sl-auto').classList.toggle('hidden', !dp);
+    if (dp) { $('sl-auto-t').textContent = `${dp.name}へ航行中`; this.sailCard('出航', `港 → ${dp.name}`, 1.8); }
+    $('sl-hint').classList.add('hidden');
+    this.sailHudT = 0;
+    this.sailHintShown = !!(this.save as unknown as { sailHint?: number }).sailHint;
+  }
+
+  private buildBoatExtras(): THREE.Group {
+    const g = new THREE.Group();
+    const white = new THREE.MeshStandardMaterial({ color: 0xe9eef0, roughness: 0.55 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x20323c, roughness: 0.2, metalness: 0.4 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.12, 9), new THREE.MeshStandardMaterial({ color: 0xb9a98a, roughness: 0.9 }));
+    deck.position.set(0, 0.74, -1.2);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 3.2), white);
+    cabin.position.set(0, 1.75, 0.3);
+    const wind = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.8, 0.1), glass);
+    wind.position.set(0, 2.0, 1.92);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.14, 3.6), new THREE.MeshStandardMaterial({ color: 0x2f7e96, roughness: 0.5 }));
+    roof.position.set(0, 2.78, 0.3);
+    g.add(deck, cabin, wind, roof);
+    // 船尾のダイビングはしごと手すり
+    const rail = new THREE.MeshStandardMaterial({ color: 0xc9d2d6, metalness: 0.7, roughness: 0.35 });
+    for (const x of [-1.5, 1.5]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.8, 0.06), rail); r.position.set(x, 1.2, -5.4); g.add(r); }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 0.06), rail); bar.position.set(0, 1.6, -5.4); g.add(bar);
+    g.traverse((o) => { (o as THREE.Mesh).castShadow = false; });
+    return g;
+  }
+
+  /** 水上から出る（水中のボートを元に戻す）。state は呼び出し側が決める */
+  private leaveSailing(): void {
+    const boat = this.flora.boat;
+    if (this.extras) boat.remove(this.extras);
+    this.flora.group.add(boat);
+    boat.rotation.set(0, boat.rotation.y, 0);
+    this.surface?.setTarget(null);
+    $('hud-tl').appendChild($('minimap-btn'));
+    $('sail-hud').classList.add('hidden');
+    document.body.classList.remove('sailing');
+    this.sailPhase = null;
+    this.resize();
+  }
+
+  private sailCard(t: string, sub: string, sec: number): void {
+    $('sl-card-t').textContent = t; $('sl-card-s').textContent = sub;
+    $('sl-card').classList.remove('hidden');
+    window.setTimeout(() => $('sl-card').classList.add('hidden'), sec * 1000);
+  }
+
+  private bindSail(): void {
+    $('sl-skip').addEventListener('click', () => this.sail?.skip());
+    $('sl-back').addEventListener('click', () => this.sailBack());
+    $('sl-dive').addEventListener('click', () => this.sailDive(this.deepAdsHere()));
+    $('sl-dive2').addEventListener('click', () => this.sailDive(false));
+  }
+
+  /** 深海（zoneAt deep）で大気圧潜水服を持っているときは、既定は ADS（スキューバは別ボタン） */
+  private deepAdsHere(): boolean {
+    if (!this.sail || !this.has('ads')) return false;
+    const s = this.sail.b;
+    return zoneAt(s.x, s.z) === 'deep';
+  }
+
+  private sailBack(): void {
+    if (this.state !== 'sailing' || this.sailBusy || this.sailPhase) return;
+    this.sailBusy = true;
+    const fade = $('fade');
+    fade.style.transition = 'opacity 0.35s';
+    fade.classList.add('on');
+    window.setTimeout(() => {
+      this.leaveSailing();
+      this.toTitle();
+      fade.classList.remove('on');
+      window.setTimeout(() => { fade.style.transition = ''; this.sailBusy = false; }, 400);
+    }, 380);
+  }
+
+  /** 「潜る」：速ければ減速 → 船尾へ寄って下を向く → 暗転 → 水中（沈みながらエントリー） */
+  private sailDive(ads: boolean): void {
+    if (this.state !== 'sailing' || !this.sail || this.sailPhase || this.sailBusy) return;
+    if (!ads && this.nightBlocked()) {
+      if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen');
+      this.sailHint('ライトがないと潜れないよ');
+      return;
+    }
+    const why = this.sail.diveBlock();
+    if (why) { this.sailHint(why); return; }
+    this.sail.takeOver();
+    this.sail.stopping = true;
+    this.sailPhase = { kind: 'slow', t: 0, ads };
+  }
+
+  private sailHint(text: string): void {
+    const el = $('sl-hint');
+    el.textContent = text; el.classList.remove('hidden');
+    window.clearTimeout(this.sailHintT);
+    this.sailHintT = window.setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+  private sailHintT = 0;
+
+  private updateSailing(rawDt: number, dt: number): void {
+    const sail = this.sail!, surf = this.surface!;
+    const fade = $('fade');
+    const ph = this.sailPhase;
+    if (!ph) sail.update(Math.min(rawDt, 0.05), this.time);
+    else {
+      sail.update(Math.min(rawDt, 0.05), this.time);
+      ph.t += Math.min(rawDt, 0.05);
+      if (ph.kind === 'slow') {
+        if (Math.abs(sail.b.v) <= 1.5 || ph.t > 4) { ph.kind = 'in'; ph.t = 0; this.audio.anchor(); sail.stopping = true; }
+      } else if (ph.kind === 'in') {
+        const k = Math.min(1, ph.t / 0.5);
+        sail.dive = k * k * (3 - 2 * k);
+        if (ph.t >= 0.5) { ph.kind = 'black'; ph.t = 0; fade.style.transition = 'opacity 0.35s'; fade.classList.add('on'); }
+      } else if (ph.kind === 'black' && ph.t >= 0.4) {
+        // 暗転の中で水中の重い準備（beginDive）を行う
+        const site = sail.diveSite(ph.ads);
+        const ads = ph.ads;
+        this.sailPhase = null;
+        this.leaveSailing();
+        fade.style.transition = '';
+        this.descent = ads ? null : { t: 0, started: false, bubT: 0 };
+        this.beginDive(site, false, false, fade, Promise.resolve());
+        if (this.descent) $('ascent-tap').classList.remove('hidden');
+        return;
+      }
+    }
+    surf.update(this.camera, this.time, window.innerHeight);
+    this.sailHudT += rawDt;
+    if (this.sailHudT > 0.12) { this.sailHudT = 0; this.updateSailHud(); }
+    this.minimap?.update(sail.b.x, sail.b.z, sail.b.yaw + Math.PI, { x: sail.b.x, z: sail.b.z });
+    if (this.minimap?.open && this.frame % 6 === 0) { const mp = this.mapPose(); this.minimap.drawBig(mp.x, mp.z, mp.yaw, this.boatPos()); }
+    this.updateToasts(rawDt);
+    this.audio.update(dt, { diving: false, depth: 0, reef: 0, whale: 0, deep: 0, air: 1 });
+    this.diag.beforeRender();
+    this.renderer.render(surf.scene, this.camera);
+    this.publishDiagnostics();
+  }
+
+  private updateSailHud(): void {
+    const sail = this.sail!, b = sail.b;
+    const z = zoneAt(b.x, b.z);
+    const area = z === 'offshore' ? 'dropoff' : z;
+    const seen = (this.save.visited ?? []).includes(area) || (this.save.discovered ?? []).includes(area);
+    $('sl-zone').textContent = seen ? ZONE_NAMES[z] : '見知らぬ海';
+    $('sl-depth').textContent = Math.max(0, -chartHeightAt(b.x, b.z)).toFixed(0);
+    const w = this.save.tutorial ? WEATHER[weatherOf(this.save.day ?? 1)] : WEATHER.sunny;
+    $('sl-day').textContent = `${w.icon}${w.name} ${timeLabel(this.save.clock ?? 0)}`;
+    if (sail.mode === 'auto') $('sl-auto-t').textContent = `${sail.target?.name ?? ''}へ航行中　あと ${Math.round(sail.remaining())}m`;
+    $('sl-auto').classList.toggle('hidden', sail.mode !== 'auto');
+    if (sail.justArrived && sail.target) this.sailCard(`${sail.target.name}に到着`, 'スティックでボートを動かせる', 1.8);
+    const why = this.sailPhase ? null : sail.diveBlock();
+    $('sl-dive').classList.toggle('off', !!why);
+    const ads = this.deepAdsHere();
+    $('sl-dive').textContent = ads ? '潜る（大気圧潜水服）' : '潜る';
+    $('sl-dive2').classList.toggle('hidden', !ads);
+    if (!this.sailHintShown && sail.mode === 'manual') {
+      this.sailHintShown = true;
+      (this.save as unknown as { sailHint?: number }).sailHint = 1;
+      this.writeSave();
+      this.sailHint('スティックで舵を取れる。潜りたい所で「潜る」を押そう');
+    }
+  }
+
+  /** S-7：入水の演出。暗転が明けたら、水深 0.3m から 3.2m へ沈みながら、下向きから今の向きへ起こす */
+  private updateDescent(dt: number): void {
+    const d = this.descent;
+    if (!d) return;
+    const cam = this.camera;
+    const fadeOn = $('fade').classList.contains('on');
+    const y1 = -3.2, p1 = -0.35;
+    if (!d.started) {
+      cam.position.y = -0.3; cam.rotation.set(-0.9, this.yaw, 0, 'YXZ');
+      if (fadeOn) return;
+      d.started = true;
+      this.audio.descent();
+      const fl = $('flash'); fl.classList.add('on'); window.setTimeout(() => fl.classList.remove('on'), 120);
+    }
+    d.t += dt;
+    const k = Math.min(1, d.t / 1.1), e = k * k * (3 - 2 * k);
+    cam.position.y = -0.3 + (y1 + 0.3) * e;
+    this.pitch = -0.9 + (p1 + 0.9) * e;
+    cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    d.bubT -= dt;
+    if (d.bubT <= 0) { d.bubT = 0.1; this.env.exhale(cam, 2.2); }
+    if (k >= 1) this.finishDescent();
+  }
+
+  private finishDescent(): void {
+    if (!this.descent) return;
+    this.descent = null;
+    this.pitch = -0.35;
+    this.camera.position.y = -3.2;
+    $('ascent-tap').classList.add('hidden');
+    this.input.reset();
+  }
+
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
     if (dp.requires !== 'ads' && this.nightBlocked()) {
       // F4-3 (88)：押すたびに女将さんの小型吹き出し（しおさい亭を指す）。表示中は出し直さない
@@ -1610,9 +1999,10 @@ export class Game {
     const fade = $('fade');
     if (prologue || instant) {
       fade.classList.add('on');
-      window.setTimeout(() => this.beginDive(dp, quick, prologue, fade, Promise.resolve()), 650);
+      window.setTimeout(() => this.beginDive(siteOfPoint(dp), quick, prologue, fade, Promise.resolve()), 650);
       return;
     }
+    if (!quick) { this.startSail(dp); return; } // S-6：通常の潜水は水上を航行して向かう（ウニ漁だけ従来の 2D の演出）
     if (this.traveling || this.dawning) return;
     // F7 (17)(29)：ボートで向かう演出。潜水の準備（生き物の生成・シェーダの事前コンパイル）はこの演出の裏で進める
     this.traveling = true;
@@ -1622,7 +2012,7 @@ export class Game {
     let done: Promise<void> = Promise.resolve();
     done = this.travelUI.play({ id: dp.id, route, name: dp.name, depth, urchin: quick }, () => {
       fade.classList.add('on');
-      this.beginDive(dp, quick, prologue, fade, done);
+      this.beginDive(siteOfPoint(dp), quick, prologue, fade, done);
     }).then(() => { this.traveling = false; });
   }
 
@@ -1649,11 +2039,11 @@ export class Game {
     this.showProloguePage(true);
   }
 
-  private beginDive(dp: DivePoint, quick: boolean, prologue: boolean, fade: HTMLElement, hold: Promise<void>): void {
+  private beginDive(site: DiveSite, quick: boolean, prologue: boolean, fade: HTMLElement, hold: Promise<void>): void {
     {
-      this.point = dp;
-      this.boatAt = quick ? this.boatAt : { x: dp.x, z: dp.z };
-      this.ads = dp.requires === 'ads';
+      this.site = site;
+      this.boatAt = quick ? this.boatAt : { x: site.x, z: site.z };
+      this.ads = site.ads;
       // the dish eaten in the diner powers up this one dive
       this.buff = this.ads ? null : this.save.buff ?? null;
       if (this.buff) { this.save.buff = null; this.writeSave(); }
@@ -1676,16 +2066,15 @@ export class Game {
       this.vel.set(0, 0, 0);
       // a few metres down after the giant-stride entry, clear of the boat's keel (~1.8 m draft)
       const startY = this.ads ? -175 : -3.2;
-      this.camera.position.set(dp.x, startY, dp.z);
-      this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, dp.x, dp.z) >= GATE.edge));
-      this.yaw = dp.yaw ?? Math.PI; // face offshore (+z); the estuary / river face upstream (-z)
+      this.camera.position.set(site.x, startY, site.z);
+      this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, site.x, site.z) >= GATE.edge));
+      this.yaw = site.yaw; // face offshore (+z); the estuary / river face upstream (-z)
       this.pitch = this.ads ? -0.5 : -0.35;
       // moored ~12 m up-current behind the diver, stern (ladder) facing the diver
-      if (dp.yaw === 0) this.flora.placeBoat(dp.x + 2, dp.z + 12, 0.15); // upstream-facing dive: the boat is downstream (+z)
-      else this.flora.placeBoat(dp.x - 2, dp.z - 12);
+      this.flora.placeBoat(site.boat.x, site.boat.z, site.boat.yaw); // 河口・川（上流向き）はボートが下流（+z）側
       this.ensureMinimap();
       this.flora.boat.visible = !this.ads;
-      this.terrain.prime(dp.x, dp.z, 80);
+      this.terrain.prime(site.x, site.z, 80);
       this.creatures.night = !this.ads && nightOf(this.save.clock ?? 0) >= 0.5;
       // Phase 4: the day's weather shapes this dive (ADS dives are always calm and clear)
       this.weather = this.ads ? 'sunny' : weatherOf(this.save.day ?? 1);
@@ -1707,7 +2096,7 @@ export class Game {
       this.placeCurrents();
       if (this.save.dives === 0 && !this.ads && !this.tutDive) {
         // first dive: something showy within the first minute (a sea turtle just ahead, 5-6 m down)
-        const tz = dp.z + 11, tx = dp.x + 2;
+        const tz = site.z + 11, tx = site.x + 2;
         this.creatures.placeNear('turtle', new THREE.Vector3(tx, Math.max(heightAt(tx, tz) + 1.5, -6), tz));
       }
       // the new site's species are built while the screen is still fading in
@@ -1757,20 +2146,20 @@ export class Game {
         // at most one sight left to luck per dive; the story ones only after the story has shown them
         const luck = (Object.keys(SCENES) as SceneId[]).filter((id) => {
           const S = SCENES[id];
-          if (sceneIds.includes(id) || !S.points.includes(dp.id) || !!S.night !== nightNow && id !== 'spawning') return false;
+          if (sceneIds.includes(id) || !S.points.includes(site.area) || !!S.night !== nightNow && id !== 'spawning') return false;
           if (CHAPTERS.some((c) => c.scene === id) && !this.save.scenes?.[id]) return false;
           return true;
         }).sort(() => Math.random() - 0.5);
         const hit = luck.find((id) => Math.random() < SCENES[id].chance);
         if (hit) sceneIds.push(hit);
       }
-      this.scenes.start(sceneIds, new THREE.Vector3(dp.x, 0, dp.z));
+      this.scenes.start(sceneIds, new THREE.Vector3(site.x, 0, site.z));
       const fixed = ch?.scene ? SCENE_AT[ch.scene] : undefined;
       this.stagedScene = fixed && sceneIds.includes(ch!.scene!) ? ch!.scene! : null;
       this.pendingSpots.clear();
       // now and then something lies on the floor
       if (this.ads || !this.save.tutorial) this.finds.clear();
-      else this.finds.spawn(new THREE.Vector3(dp.x, 0, dp.z), (x, z) => !(zoneAt(x, z) === 'cave') && caveRoofAt(x, z) === null);
+      else this.finds.spawn(new THREE.Vector3(site.x, 0, site.z), (x, z) => !(zoneAt(x, z) === 'cave') && caveRoofAt(x, z) === null);
       // the first dive is the tutorial
       this.tut.step = this.save.tutorial || this.ads ? -1 : 0;
       this.uTut.step = -1; this.uTut.t = 0; this.uTut.praise = 0; // (136)：ウニ漁チュートリアルは潜水ごとに仕切り直し（開始はウニ漁が始まった時点）
@@ -1812,11 +2201,11 @@ export class Game {
         $('coach').classList.add('hidden');
         this.prologuePage = 0;
         this.showProloguePage(false);
-        $('zone-name').textContent = ZONE_NAMES[zoneAt(dp.x, dp.z)];
+        $('zone-name').textContent = ZONE_NAMES[zoneAt(site.x, site.z)];
         $('prologue').classList.remove('hidden');
       }
       // (114)：潜水開始時の操作説明（#help の一覧・道具の説明の小型吹き出し）は出さない
-      this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${dp.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
+      this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${site.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
     }
   }
 
@@ -3667,7 +4056,7 @@ export class Game {
       this.minimap.blips = [...(this.has('sonar') ? this.sonarBlips : []), ...this.missions.marks(), ...this.sceneMarks(), ...this.spotMarks(), ...(this.save.quests ?? []).filter((q) => q.kind !== 'photo' && q.kind !== 'survey' && q.id !== this.activeQuest).map((q) => ({ x: q.x, z: q.z, rare: true, r: QUEST.arrive }))];
     }
     this.minimap?.update(p.x, p.z, this.displayYaw(), this.boatPos(), false, this.has('compass'));
-    if (this.minimap?.open && this.frame % 6 === 0) this.minimap.drawBig(p.x, p.z, this.displayYaw(), this.boatPos());
+    if (this.minimap?.open && this.frame % 6 === 0) { const mp = this.mapPose(); this.minimap.drawBig(mp.x, mp.z, mp.yaw, this.boatPos()); }
 
     this.refreshBaitUi();
     const sb = $('surface-btn');
@@ -3799,15 +4188,17 @@ export class Game {
     if (this.frame % RENDER.checkFrames === 0) this.adaptResolution();
     if (!this.paused) this.time += dt;
 
-    if (this.state === 'title' || this.state === 'result' || (this.state === 'dex' && this.stateBeforeDex === 'title')) {
+    if (this.state === 'start' || this.state === 'title' || this.state === 'result' || (this.state === 'dex' && this.stateBeforeDex === 'title')) {
       this.titleT += dt;
       this.titleCamera(this.titleT);
     } else if (this.state === 'diving' && !this.paused) {
       if (this.ascent) this.updateAscent(Math.min(rawDt, 0.12)); // 演出は実時間に近づける（低フレームレートでも ASCENT.sec 秒前後）
       else if (this.spotZoom) this.updateSpotZoom(Math.min(rawDt, 0.12)); // (116改)：ズームインも実時間に近づける
       else if (this.questCut) this.updateQuestCut(Math.min(rawDt, 0.12)); // (125)：依頼の現場に入ったときの短い停止も実時間に近づける
+      else if (this.descent) this.updateDescent(Math.min(rawDt, 0.12));
       else this.updateDiver(dt);
     }
+    if (this.state === 'sailing') { this.updateSailing(rawDt, dt); return; } // S-4：水上は専用のシーンだけ更新・描画する
     // F3-6 (65)：ボートで向かう演出の間は、後ろの 3D の画面（不透明な海図で隠れている）を更新も描画もしない（走りが固まらないように）
     if (this.traveling && this.state !== 'diving') { this.updateToasts(rawDt); return; }
     const cp = this.camera.position;
@@ -3891,6 +4282,11 @@ export class Game {
       deep: { x: VENT.x - 14, y: heightAt(VENT.x - 14, VENT.z - 22) + 6, z: VENT.z - 22, yaw: Math.PI * 0.8, pitch: -0.15, light: true },
     };
     (window as unknown as Record<string, unknown>).__THREE_GAME_TEST_HOOKS__ = {
+      start: (mode: 'continue' | 'new') => { if (this.state === 'start') this.startGame(mode); },
+      sailInfo: () => { const k = this.sail; return k ? { state: this.state, x: k.b.x, z: k.b.z, yaw: k.b.yaw, v: k.b.v, mode: k.mode, arrived: k.arrived, remaining: k.remaining(), phase: this.sailPhase?.kind ?? null, diveBlock: k.diveBlock(), tris: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls } : { state: this.state }; },
+      sailTo: (id: string) => { const dp = DIVE_POINTS.find((d) => d.id === id); if (dp) this.startDive(dp); },
+      sailTeleport: (x: number, z: number, yaw?: number) => { if (this.sail) { this.sail.b.x = x; this.sail.b.z = z; if (yaw !== undefined) this.sail.b.yaw = yaw; this.sail.b.v = 0; } },
+      startState: () => ({ state: this.state, hasSave: this.hasPlayedSave() }),
       game: this,
       /** F3-9：腕前の判定（残り秒 → top/good/ok） */
       fuguGrade: (left: number) => fuguGradeOf(left),
