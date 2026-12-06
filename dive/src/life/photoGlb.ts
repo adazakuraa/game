@@ -14,8 +14,10 @@ export type PhotoModel = {
   uv: Float32Array;
   /** 0＝体・口、1＝ひれ、2＝目 */
   aFin: Float32Array;
-  /** 胸びれだけ ±（付け根 0 → 先端 1。符号は体の左右） */
+  /** 胸びれ（部位 4）だけ ±（付け根 0 → 先端 1。符号は体の左右）。`_PIV` が無い GLB は全部 0（動かさない） */
   aFlap: Float32Array;
+  /** 胸びれの付け根のヒンジ点（ゲーム座標）。胸びれの頂点だけ非 0（x の符号が体の左右）、他は 0。無ければ null */
+  piv: Float32Array | null;
   index: Uint16Array | Uint32Array;
   image: Uint8Array;
   imageType: string;
@@ -74,6 +76,26 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   if (prim.indices === undefined) throw new Error('index がない');
   const I = read(prim.indices, 1);
 
+  // `_PIV`（任意）：胸びれのヒンジ点。ファクトリーの出力は Blender 座標（x 前・y 側方・z 上）のまま入っていることがあるので、
+  // glTF 座標（x 前・y 上・z 側方＝(bx, bz, −by)）と読んだ時と、根元（重み 0 付近）の頂点との近さを比べて、近い方に決める
+  let V: number[] | null = null;
+  if (prim.attributes?._PIV !== undefined) {
+    const raw = read(prim.attributes._PIV, 3);
+    const roots: number[] = [];
+    for (let k = 0; k < n; k++) if (Math.round(F[k * 3]) === 4 && F[k * 3 + 1] < 0.05) roots.push(k);
+    const dist = (conv: (r: number[], k: number) => number[]) => {
+      let sum = 0;
+      for (const k of roots) { const v = conv(raw, k); sum += Math.hypot(v[0] - P[k * 3], v[1] - P[k * 3 + 1], v[2] - P[k * 3 + 2]); }
+      return sum;
+    };
+    const asGltf = (r: number[], k: number) => [r[k * 3], r[k * 3 + 1], r[k * 3 + 2]];
+    const asBlender = (r: number[], k: number) => [r[k * 3], r[k * 3 + 2], -r[k * 3 + 1]];
+    const conv = roots.length && dist(asBlender) < dist(asGltf) ? asBlender : asGltf;
+    V = new Array<number>(n * 3).fill(0);
+    for (let k = 0; k < n; k++) if (Math.round(F[k * 3]) === 4) { const v = conv(raw, k); V[k * 3] = v[0]; V[k * 3 + 1] = v[1]; V[k * 3 + 2] = v[2]; }
+    if (!roots.length && !V.some((x) => x !== 0)) V = null;
+  }
+  const piv = V ? new Float32Array(n * 3) : null;
   const position = new Float32Array(n * 3), normal = new Float32Array(n * 3);
   const aFin = new Float32Array(n), aFlap = new Float32Array(n);
   const L = swim.length;
@@ -88,7 +110,14 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
     normal[k * 3 + 2] = N[k * 3];
     const part = Math.round(F[k * 3]);
     aFin[k] = part >= 1 && part <= 5 ? 1 : part === 6 ? 2 : 0;
-    if (part === 4) aFlap[k] = Math.sign(position[k * 3]) * Math.min(1, Math.max(0, F[k * 3 + 1]));
+    if (part === 4 && V && piv) {
+      // 頭 +X → +Z の変換を位置と同じに（ヒンジ点は位置と同じ座標系）
+      piv[k * 3] = -V[k * 3 + 2] / L;
+      piv[k * 3 + 1] = V[k * 3 + 1] / L;
+      piv[k * 3 + 2] = 0.5 - (swim.snout - V[k * 3]) / L;
+      // 左右の符号はヒンジ点の x から（付け根の頂点は重み 0 でも符号を持てるように、別の属性 aPiv の x で見る）
+      aFlap[k] = (piv[k * 3] < 0 ? -1 : 1) * Math.min(1, Math.max(0, F[k * 3 + 1]));
+    }
   }
 
   const img = json.images?.[0];
@@ -97,7 +126,7 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   const image = new Uint8Array(data.slice(bin + (iv.byteOffset ?? 0), bin + (iv.byteOffset ?? 0) + iv.byteLength));
 
   return {
-    position, normal, uv: Float32Array.from(U), aFin, aFlap,
+    position, normal, uv: Float32Array.from(U), aFin, aFlap, piv,
     index: n > 65535 ? Uint32Array.from(I) : Uint16Array.from(I),
     image, imageType: img.mimeType, swim: { length: L, snout: swim.snout },
   };

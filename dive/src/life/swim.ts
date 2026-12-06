@@ -78,6 +78,9 @@ export const PHOTO_SWIM = {
   lowTail: 0.06,
   /** 「滑空」中の振幅（手続き生成は SWIM.glideAmp＝0.15）。止まって見えない程度に残す。胸びれ型の常時滑空はしない */
   glideAmp: 0.45,
+  /** 胸びれの振れ角（rad）。胸びれ型（labriform）が主、他は小さめ。ヒンジのまわりの回転（シェーダの PHOTO_GLB の分岐） */
+  flapAng: 0.3,
+  flapAngLabriform: 0.55,
   /** ターンの C 字の曲げの強さ κ（SWIM.kappa の約 2.5 倍） */
   kappa: 0.18,
   /** ターン中の傾き（rad / (rad/s)）と上限。旋回の内側へ体を傾ける */
@@ -136,7 +139,8 @@ export function swimUniforms(mode: SwimMode, def: SpeciesDef, photo = false) {
     a: [m.a[0] / a1, m.a[1] / a1, m.a[2] / a1, m.s0] as [number, number, number, number],
     k: (2 * Math.PI) / m.lambda,
     tail: photo && mode !== 'seahorse' ? Math.max(PHOTO_SWIM.tailMin, (low ? m.tail * SWIM.ampScale : m.tail * SWIM.ampScale * mul)) : m.tail * SWIM.ampScale * mul,
-    flap: m.flap,
+    // 写真風：胸びれは振れ角（rad）。型と、def.swim の振幅の読み替え（mul）に連動。手続き生成は体長比の移動量のまま
+    flap: photo ? (mode === 'labriform' ? PHOTO_SWIM.flapAngLabriform : PHOTO_SWIM.flapAng) * (0.75 + 0.25 * mul) : m.flap,
   };
 }
 

@@ -1,3 +1,8 @@
+## 写真風モデル 胸びれを動かす（2026-12-06、ブランチ `claude/intelligent-hamilton-94ep0g`、実装済み）
+- **何をしたか**：GLB の部位 4（胸びれ）を `_PIV`（ヒンジ点）のまわりで回す（シェーダの `PHOTO_GLB` の分岐、漕ぎ＝X まわり・開閉＝Y／Z まわり、左右は同じ位相）。`_PIV` は Blender 座標で入っているので、根元の頂点に近い方の読みを自動で選ぶ（`photoGlb.ts`）。`_PIV` の無い GLB は胸びれを動かさない。振れ角は `PHOTO_SWIM.flapAng`（胸びれ型 `flapAngLabriform`）、速さ・滑空・`def.swim` に連動。判断は要確認事項 PM-28〜31。
+- **目録の上限**：本体 450→480KB（`kawahagi.glb` が 461,880 バイト）。モデルを足す時は `npm run build` の目録検査が通ることを確認。
+- **未確認**：実機での見た目。胸びれ分離版を増やす時は、ファイルを `fish/` に入れて `npm run artifact`、`dive/play.html` も作り直す。
+
 ## 写真風モデル 実機フィードバック 3 点（2026-12-06、ブランチ `claude/intelligent-hamilton-94ep0g`、実装済み）
 - **何をしたか**：①体の法線に断面の丸みを足す（`creatures.ts` `roundBodyNormals`／`PHOTO_ROUND`）②写真風の尾の振幅の下限と胸びれ型のうねりの形・滑空の弱め（`swim.ts` `PHOTO_SWIM`）③ターンの C 字の曲げを強め、旋回の内側へ傾ける（写真風だけ）。判断は要確認事項 PM-24〜27。手続き生成の魚は変わらない。
 - **調整の手がかり**：陰影が強い／弱い→`PHOTO_ROUND.k`。尾の振り→`PHOTO_SWIM.tailMin`。旋回→`PHOTO_SWIM.kappa`・`roll`。
