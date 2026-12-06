@@ -894,7 +894,7 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 #start, #recommend { z-index: 6; background: radial-gradient(ellipse at 50% 40%, rgba(3,24,35,0.25), rgba(1,10,18,0.7)); }
 .st-wrap { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 4vh, 34px); text-align: center; }
 .st-logo small { font-family: var(--num); letter-spacing: 0.4em; color: var(--cyan); font-size: 12px; }
-.st-logo h1 { margin: 4px 0 0; font-family: var(--num); font-weight: 700; letter-spacing: 0.08em; font-size: clamp(38px, 11vh, 72px); line-height: 1; color: var(--ink); text-shadow: 0 2px 18px rgba(0,0,0,0.5); }
+.st-logo h1 { margin: 4px 0 0; font-family: var(--num); font-weight: 700; letter-spacing: 0.08em; font-size: clamp(30px, min(11vh, 11.5vw), 72px); line-height: 1; color: var(--ink); text-shadow: 0 2px 18px rgba(0,0,0,0.5); }
 .st-logo h1 span { color: var(--cyan); margin-left: 0.2em; }
 .st-btns { display: flex; flex-direction: column; gap: 12px; width: min(300px, 80vw); }
 .st-main { min-height: 54px; font-size: 18px; }
@@ -908,3 +908,28 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 .rc-main b { color: var(--cyan); }
 .rc-note { font-size: 14px !important; opacity: 0.85; }
 @media (orientation: portrait) { .rc-ico { transform: rotate(90deg); } }
+
+/* ===== S-4〜S-7：水上モードの HUD ===== */
+#sail-hud { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+#sail-hud > * { pointer-events: auto; }
+#sl-tl { position: absolute; left: calc(12px + var(--safe-l)); top: calc(12px + var(--safe-t)); display: flex; gap: 10px; align-items: flex-start; }
+#sl-info { padding: 8px 12px; border-radius: 12px; min-width: 120px; }
+.sl-zone { font-family: var(--jp); font-weight: 900; font-size: 14px; color: var(--ink); }
+.sl-row { display: flex; align-items: baseline; gap: 4px; font-family: var(--num); color: var(--cyan); }
+.sl-row b { font-size: 22px; }
+.sl-day { margin-left: 8px; font-family: var(--jp); font-size: 12px; color: var(--ink); opacity: 0.85; }
+#sl-mapslot { display: flex; }
+#sl-tr { position: absolute; right: calc(12px + var(--safe-r)); top: calc(12px + var(--safe-t)); display: flex; gap: 8px; }
+#sl-tr .btn { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+#sl-br { position: absolute; right: calc(18px + var(--safe-r)); bottom: calc(20px + var(--safe-b)); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+#sl-dive { min-width: 120px; min-height: 64px; font-size: 22px; border-radius: 32px; box-shadow: 0 4px 18px rgba(0,0,0,0.4); }
+#sl-dive.off { background: #31434c; color: #9fb0b8; box-shadow: none; }
+#sl-dive2 { min-height: 40px; font-size: 13px; }
+#sl-auto { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(22px + var(--safe-b)); display: flex; gap: 14px; align-items: center; padding: 8px 10px 8px 16px; border-radius: 14px; color: var(--ink); font-family: var(--jp); font-weight: 700; font-size: 14px; white-space: nowrap; }
+#sl-auto .btn { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+#sl-card { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); text-align: center; background: rgba(2,18,28,0.72); border: 1px solid var(--glass-brd); padding: 12px 28px; border-radius: 14px; color: var(--ink); font-family: var(--jp); pointer-events: none; }
+#sl-card-t { font-weight: 900; font-size: 22px; letter-spacing: 0.12em; }
+#sl-card-s { font-size: 14px; opacity: 0.85; margin-top: 2px; }
+#sl-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(90px + var(--safe-b)); padding: 10px 16px; border-radius: 14px; color: var(--ink); font-family: var(--jp); font-weight: 700; font-size: 14px; max-width: 80vw; text-align: center; pointer-events: none; }
+body.sailing #hud, body.sailing #stick-hint { display: none !important; }
+#sl-mapslot #minimap-btn { position: static; }
