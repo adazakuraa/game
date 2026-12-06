@@ -23,7 +23,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
-import { failPhoto, photoAssets, photoIdOf, releasePhoto, requestPhoto, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -76,6 +76,10 @@ export type SpeciesRuntime = {
   mesh?: THREE.InstancedMesh;
   /** この mesh が写真風モデル（photoModels.ts）で作ってある */
   photo?: boolean;
+  /** 写真風：いまのメッシュが本体（高精細）の形・画像を使っているか。false なら軽量版だけ（段階読み込み） */
+  photoHi?: boolean;
+  /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
+  hiIdleSince?: number;
   agents: Agent[];
   groups: Group[];
   active: boolean;
@@ -1160,10 +1164,14 @@ export class Creatures {
     let mat1: THREE.MeshStandardMaterial | undefined;
     let lay: FishLayout | undefined;
     if (photo) {
-      geo = photoGeometry(photo.hi);
+      // 段階読み込み：本体がまだ無い種は軽量版の形・画像を L0 にも使う（本体が届いたら photoStep が作り直す）
+      const hiLv = photo.hi ?? photo.lo;
+      const texLo = photoTexture(photo.lo);
+      geo = photoGeometry(hiLv);
       rt.geo1 = photoGeometry(photo.lo);
-      mat = makeMaterial(def, photoTexture(photo.hi), 0.3, undefined, false, true);
-      mat1 = makeMaterial(def, photoTexture(photo.lo), 0.3, undefined, true, true);
+      mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo, 0.3, undefined, false, true);
+      mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true);
+      rt.photoHi = !!photo.hi;
     } else {
     const b = buildGeometry(def);
     geo = b.geo;
@@ -1329,10 +1337,28 @@ export class Creatures {
       if (this.photoWanted(rt)) requestPhoto(rt.def.id);
       else { releasePhoto(rt.def.id); return; }
     }
-    if (!!photoAssets(rt.def.id) === !!rt.photo) return;
+    // 本体（高精細）：L0 に近い個体がいる間だけ持つ。遠ざかって 10 秒たったら捨てる（軽量版は残る）
+    const as = photoAssets(rt.def.id);
+    if (as && rt.photo) {
+      if (this.photoNeedsHi(rt)) { rt.hiIdleSince = undefined; requestPhotoHi(rt.def.id); }
+      else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > 10) releasePhotoHi(rt.def.id); }
+    }
+    const now = photoAssets(rt.def.id);
+    if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) return;
     if (!loading && this.onScreen(rt)) return;
     this.disposeMesh(rt);
     this.buildMesh(rt);
+  }
+
+  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の半分以上）、またはテストで固定（pin）している種 */
+  private photoNeedsHi(rt: SpeciesRuntime): boolean {
+    if (this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id)) return true;
+    for (const a of rt.agents) {
+      if (rt.groups[a.g].absent || a.taken) continue;
+      const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
+      if ((a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.5) return true;
+    }
+    return false;
   }
 
   /** 写真風の枠を取ってよい種：近くに描ける個体がいる、またはテストで固定（pin）している種 */

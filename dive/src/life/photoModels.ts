@@ -11,7 +11,10 @@ export const PHOTO = {
   parallel: 2,
   /** 読み込み時の縮小の上限（本体 / 軽量版）。試作の画像はどちらも 2048×1280。PC の本体は縮小しない */
   mobile: { hi: [1024, 640], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] },
-  pc: { hi: null, lo: [1024, 640] } as { hi: null; lo: [number, number] },
+  pc: { hi: null, lo: [512, 320] } as { hi: null; lo: [number, number] },
+  /** 本体（高精細）を同時に持てる種数。軽量版は全種ぶん持てるように、残りの予算を軽量版に回す（段階読み込み。設計 §5.1・P3 の実測：本体＋軽量版を一括で持つと PC で約 15 種しか写真風にならなかった） */
+  hiMaxMobile: 6,
+  hiMaxPc: 10,
   /** 写真テクスチャの上限（描き込みテクスチャの KEEP.texMB とは別枠） */
   budgetMobileMB: 96,
   budgetPcMB: 256,
@@ -23,15 +26,17 @@ export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme'
 export const PHOTO_DENY = new Set<string>([]);
 
 export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
-export type PhotoAssets = { hi: PhotoLevel; lo: PhotoLevel; bytes: number };
+/** lo は必ずある。hi は近づいた種だけ（段階読み込み） */
+export type PhotoAssets = { lo: PhotoLevel; hi?: PhotoLevel; bytes: number };
 
-type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets };
+type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean };
 
 const KEY = 'blue-depths-photo';
 const CACHE = 'blue-depths-fish';
 
 const entries = new Map<string, Entry>();
-const queue: string[] = [];
+type Job = { id: string; level: 'lo' | 'hi' };
+const queue: Job[] = [];
 let running = 0;
 let stored = true;
 let urlOff = false;
@@ -69,51 +74,86 @@ function heldBytes(): number {
   return b;
 }
 
-/** 読み込み後の画像（縮小後・ミップ込み）の大きさの見積もり。`load` の `bytes` と同じ式 */
-function estimateBytes(id: string): number {
-  const m = PHOTO_MANIFEST[id];
-  const size = mobile ? PHOTO.mobile : PHOTO.pc;
-  const one = (tex: [number, number], max: [number, number] | null) => {
-    const w = max && tex[0] > max[0] ? max[0] : tex[0];
-    const h = max && tex[0] > max[0] ? Math.round((tex[1] * max[0]) / tex[0]) : tex[1];
-    return w * h * 4 * (4 / 3);
-  };
-  return one(m.hi.tex, size.hi) + one(m.lo.tex, size.lo);
+/** 読み込み後の画像（縮小後・ミップ込み）の大きさの見積もり。`bytesOf` と同じ式 */
+function estimateBytes(id: string, lv: 'lo' | 'hi'): number {
+  const t = PHOTO_MANIFEST[id][lv].tex;
+  const max = (mobile ? PHOTO.mobile : PHOTO.pc)[lv];
+  const w = max && t[0] > max[0] ? max[0] : t[0];
+  const h = max && t[0] > max[0] ? Math.round((t[1] * max[0]) / t[0]) : t[1];
+  return w * h * 4 * (4 / 3);
 }
+const bytesOf = (l: PhotoLevel): number => l.image.width * l.image.height * 4 * (4 / 3);
 
 /** 読み込み中（まだ heldBytes に入っていない）の見積もりの合計。これを数えないと、近くの種が一斉に予約されて上限を大きく超える（P3 の実測：PC で 594MB） */
 function pendingBytes(): number {
   let b = 0;
-  for (const [id, e] of entries) if (e.state === 'loading') b += estimateBytes(id);
+  for (const j of queue) b += estimateBytes(j.id, j.level);
+  for (const j of active) b += estimateBytes(j.id, j.level);
   return b;
 }
+const active = new Set<Job>();
 
-/** 使える状態の中身。オフ・未読み込み・失敗なら null */
+const budgetBytes = (): number => (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetPcMB) * 1048576;
+const hiMax = (): number => (mobile ? PHOTO.hiMaxMobile : PHOTO.hiMaxPc);
+/** 本体を hiMax 種ぶん持つための予約（軽量版はこの分を除いた予算で持つ） */
+function hiReserve(): number {
+  const one = mobile ? 1024 * 640 * 4 * (4 / 3) : 2048 * 1280 * 4 * (4 / 3);
+  return hiMax() * one;
+}
+function hiCount(): number {
+  let n = 0;
+  for (const e of entries.values()) if (e.assets?.hi) n++;
+  for (const e of entries.values()) if (e.hiLoading) n++;
+  return n;
+}
+
+/** 使える状態の中身。オフ・未読み込み・失敗なら null。lo は必ずあり、hi は本体を読み込んだ種だけ */
 export function photoAssets(speciesId: string): PhotoAssets | null {
   const id = photoEnabled() ? photoIdOf(speciesId) : null;
   return (id && entries.get(id)?.assets) || null;
 }
 
-/** 読み込みを予約する（何度呼んでもよい） */
+/** 軽量版の読み込みを予約する（何度呼んでもよい） */
 export function requestPhoto(speciesId: string): void {
   const id = photoEnabled() ? photoIdOf(speciesId) : null;
   if (!id) return;
   const e = entries.get(id) ?? { state: 'idle' };
   entries.set(id, e);
   if (e.state !== 'idle') return;
-  // 読み込み済み＋読み込み中＋この種の見積もりが上限を超えるなら予約しない（idle のまま。枠が空けば次の呼び出しで予約される）
-  if (heldBytes() + pendingBytes() + estimateBytes(id) > (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetPcMB) * 1048576) return;
+  // 読み込み済み＋読み込み中＋この種の見積もりが（本体用の予約を除いた）上限を超えるなら予約しない（idle のまま。枠が空けば次の呼び出しで予約される）
+  if (heldBytes() + pendingBytes() + estimateBytes(id, 'lo') > budgetBytes() - hiReserve()) return;
   e.state = 'loading';
-  queue.push(id);
+  queue.push({ id, level: 'lo' });
   pump();
 }
 
-/** その種の画像を捨てる（メッシュを解放した時）。次に近づいたら取り直す（キャッシュから） */
+/** 本体（高精細）の読み込みを予約する。軽量版が読み込み済みで、本体の枠（hiMax 種）と予算に空きがある時だけ */
+export function requestPhotoHi(speciesId: string): void {
+  const id = photoEnabled() ? photoIdOf(speciesId) : null;
+  const e = id ? entries.get(id) : undefined;
+  if (!id || !e || e.state !== 'ready' || !e.assets || e.assets.hi || e.hiLoading || e.hiFailed) return;
+  if (hiCount() >= hiMax()) return;
+  if (heldBytes() + pendingBytes() + estimateBytes(id, 'hi') > budgetBytes()) return;
+  e.hiLoading = true;
+  queue.unshift({ id, level: 'hi' }); // 本体は近づいている種のものなので先に
+  pump();
+}
+
+/** 本体だけ捨てる（遠ざかった種。軽量版は残す）。メッシュは呼び出し側が作り直す */
+export function releasePhotoHi(speciesId: string): void {
+  const id = photoIdOf(speciesId);
+  const e = id ? entries.get(id) : undefined;
+  if (!e?.assets?.hi) return;
+  e.assets.hi.image.close();
+  e.assets = { lo: e.assets.lo, bytes: bytesOf(e.assets.lo) };
+}
+
+/** その種の画像を全部捨てる（メッシュを解放した時）。次に近づいたら取り直す（キャッシュから） */
 export function releasePhoto(speciesId: string): void {
   const id = photoIdOf(speciesId);
   const e = id ? entries.get(id) : undefined;
   if (!e?.assets) return;
-  e.assets.hi.image.close();
+  e.assets.hi?.image.close();
   e.assets.lo.image.close();
   e.assets = undefined;
   e.state = 'idle';
@@ -126,34 +166,39 @@ export function failPhoto(speciesId: string): void {
   if (id) entries.set(id, { state: 'failed' });
 }
 
-export function photoStats(): { ready: number; loading: number; failed: number; bytes: number } {
-  const s = { ready: 0, loading: 0, failed: 0, bytes: heldBytes() };
-  for (const e of entries.values()) if (e.state !== 'idle') s[e.state]++;
+export function photoStats(): { ready: number; loading: number; failed: number; hi: number; bytes: number } {
+  const s = { ready: 0, loading: 0, failed: 0, hi: 0, bytes: heldBytes() };
+  for (const e of entries.values()) { if (e.state !== 'idle') s[e.state]++; if (e.assets?.hi) s.hi++; }
   return s;
 }
 
 function pump(): void {
-  // 同時に parallel 種まで（1 種の中は軽量版 → 本体の順なので、同時に取るファイルも parallel まで）
+  // 同時に parallel 件まで
   while (running < PHOTO.parallel && queue.length) {
-    const id = queue.shift()!;
-    const e = entries.get(id)!;
+    const job = queue.shift()!;
+    const e = entries.get(job.id)!;
     running++;
-    void load(id)
-      .catch(() => load(id)) // 再試行は 1 回だけ
-      .then((assets) => { e.assets = assets; e.state = 'ready'; })
-      .catch((err) => { e.state = 'failed'; console.warn('写真風モデルを読めません:', id, err); })
-      .finally(() => { running--; pump(); });
+    active.add(job);
+    void loadLevel(job.id, job.level)
+      .catch(() => loadLevel(job.id, job.level)) // 再試行は 1 回だけ
+      .then((lv) => {
+        if (job.level === 'lo') { e.assets = { lo: lv, bytes: bytesOf(lv) }; e.state = 'ready'; }
+        else if (e.assets && e.state === 'ready') { e.assets = { lo: e.assets.lo, hi: lv, bytes: bytesOf(e.assets.lo) + bytesOf(lv) }; }
+        else lv.image.close(); // 読み込み中に軽量版ごと捨てられた
+      })
+      .catch((err) => {
+        if (job.level === 'lo') e.state = 'failed';
+        else e.hiFailed = true; // 本体だけ失敗した種は軽量版のまま使い続ける（このセッションでは本体を取り直さない）
+        console.warn('写真風モデルを読めません:', job.id, job.level, err);
+      })
+      .finally(() => { if (job.level === 'hi') e.hiLoading = false; active.delete(job); running--; pump(); });
   }
 }
 
-async function load(id: string): Promise<PhotoAssets> {
+async function loadLevel(id: string, lv: 'lo' | 'hi'): Promise<PhotoLevel> {
   const v = PHOTO_MANIFEST[id].v;
   const size = mobile ? PHOTO.mobile : PHOTO.pc;
-  const lo = await level(`${base}${id}_lo.glb?v=${v}`, size.lo);
-  let hi: PhotoLevel;
-  try { hi = await level(`${base}${id}.glb?v=${v}`, size.hi); } catch (err) { lo.image.close(); throw err; }
-  const bytes = [hi, lo].reduce((a, l) => a + l.image.width * l.image.height * 4 * (4 / 3), 0);
-  return { hi, lo, bytes };
+  return level(`${base}${id}${lv === 'lo' ? '_lo' : ''}.glb?v=${v}`, size[lv]);
 }
 
 async function level(url: string, max: [number, number] | null): Promise<PhotoLevel> {
