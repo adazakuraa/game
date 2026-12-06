@@ -302,14 +302,6 @@ export class Audio {
     o.stop(t + 0.8);
   }
 
-  /** S-7：入水の音（「ざぶん」＋泡が上へ抜ける）。浮上の逆向き */
-  descent(): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime;
-    this.noise(t, 0.35, 'lowpass', 1800, 0.7, 0.2, 0.01);
-    for (let i = 0; i < 7; i++) this.noise(t + 0.15 + i * 0.1, 0.07, 'bandpass', 700 + i * 220, 5, 0.1, 0.004);
-  }
-
   /** F3-5 (68)：浮上の音。通常は水を抜ける上昇のざわめき→水面を抜ける「ざぶっ」。ADS はウインチのモーターとケーブルのきしみ */
   ascent(ads: boolean): void {
     if (!this.ctx || this.ctx.state !== 'running') return;

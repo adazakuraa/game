@@ -129,16 +129,14 @@
         </div>
       </section>
 
-      <!-- ===================== SAILING（水上。S-4〜S-7） ===================== -->
-      <section id="sail-hud" class="hidden" aria-live="polite">
-        <div id="sl-tl"><div id="sl-mapslot"></div></div>
-        <div id="sl-tr"><button id="sl-back" type="button" class="btn sec">港へ戻る</button></div>
-        <div id="sl-card" class="hidden"><div id="sl-card-t"></div><div id="sl-card-s"></div></div>
-        <div id="sl-hint" class="hidden glass"></div>
-        <div id="sl-br">
-          <button id="sl-dive2" type="button" class="btn sec hidden">スキューバで潜る</button>
-          <button id="sl-stop" type="button" class="btn sec">停止</button>
-          <button id="sl-dive" type="button" class="btn pri hidden">潜る</button>
+      <!-- ===================== LOADING（エリアを選んだあと約 2 秒） ===================== -->
+      <section id="dive-loading" class="hidden" aria-live="polite">
+        <div class="ld-wrap">
+          <div class="ld-brand"><b>BLUE</b><span>DEPTHS</span></div>
+          <div id="ld-name" class="ld-name"></div>
+          <div id="ld-depth" class="ld-depth"></div>
+          <div class="ld-bar"><div id="ld-bar-fill"></div></div>
+          <div class="ld-msg">潜る準備をしています…</div>
         </div>
       </section>
 
