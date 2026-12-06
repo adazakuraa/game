@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { chartHeightAt, DIVE_POINTS, WORLD } from './layout';
 import { PORT } from '../ui/transit';
+import { StarSky } from './stars';
 
 export const SURF = {
   /** 深さの格子の 1 マス m */
@@ -22,23 +23,24 @@ export const SURF = {
 };
 
 export type WeatherKind = 'sunny' | 'cloudy' | 'rain' | 'storm';
-const WAVE_AMP: Record<WeatherKind, number> = { sunny: 0.8, cloudy: 1, rain: 1.5, storm: 2.4 };
+/** 天気ごとの波の大きさ（荒れるほど高く。晴れ ±0.4m → 荒天 ±2m ほど） */
+const WAVE_AMP: Record<WeatherKind, number> = { sunny: 0.6, cloudy: 0.95, rain: 1.8, storm: 3.4 };
 
 /** 波の高さ（船の揺れも同じ関数） */
 export function waveAt(x: number, z: number, t: number, amp = 1): number {
-  return 0.18 * amp * (Math.sin(x * 0.11 + t * 0.9) + Math.sin(z * 0.09 - t * 0.7) * 0.8 + Math.sin((x + z) * 0.21 + t * 1.3) * 0.4);
+  return 0.3 * amp * (Math.sin(x * 0.11 + t * 0.9) + Math.sin(z * 0.09 - t * 0.7) * 0.8 + Math.sin((x + z) * 0.21 + t * 1.3) * 0.4);
 }
 
 const SEA_VS = /* glsl */ `
 uniform float uTime; uniform float uAmp;
-varying vec3 vW; varying vec3 vN;
+varying vec3 vW; varying vec3 vN; varying float vH;
 void main(){
   vec4 w = modelMatrix * vec4(position,1.0);
-  float a = uAmp * 0.18;
+  float a = uAmp * 0.3;
   float h = a*(sin(w.x*0.11+uTime*0.9)+sin(w.z*0.09-uTime*0.7)*0.8+sin((w.x+w.z)*0.21+uTime*1.3)*0.4);
   float dx = a*(cos(w.x*0.11+uTime*0.9)*0.11+cos((w.x+w.z)*0.21+uTime*1.3)*0.4*0.21);
   float dz = a*(cos(w.z*0.09-uTime*0.7)*0.8*0.09+cos((w.x+w.z)*0.21+uTime*1.3)*0.4*0.21);
-  w.y += h;
+  w.y += h; vH = h;
   vW = w.xyz; vN = normalize(vec3(-dx*3.0,1.0,-dz*3.0));
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
@@ -46,8 +48,8 @@ const SEA_FS = /* glsl */ `
 precision highp float;
 uniform sampler2D uChart; uniform vec4 uBox; // minX, minZ, 1/W, 1/H
 uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uLight; uniform float uTime;
-uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uBoat; uniform float uGlow;
-varying vec3 vW; varying vec3 vN;
+uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uBoat; uniform float uGlow; uniform float uAmp;
+varying vec3 vW; varying vec3 vN; varying float vH;
 void main(){
   vec2 uv = (vW.xz - uBox.xy) * uBox.zw;
   float inside = step(0.0,uv.x)*step(uv.x,1.0)*step(0.0,uv.y)*step(uv.y,1.0);
@@ -70,9 +72,16 @@ void main(){
   float foamBand = (1.0 - smoothstep(0.1, 0.95, d)) * inside;
   float n = sin(vW.x*0.9+uTime*1.4)*sin(vW.z*0.8-uTime*1.1)*0.5+0.5;
   col = mix(col, vec3(1.0)*uLight*0.95+uSunCol*0.05, foamBand * (0.45 + 0.5*n));
-  // 夜のボートの明かりが海面を照らす
+  // 荒れた海の白波（波の頂）
+  float a1 = uAmp * 0.3;
+  float crest = smoothstep(a1 * 0.95, a1 * 1.7, vH) * smoothstep(1.3, 2.4, uAmp);
+  float cn = sin(vW.x*1.7+uTime*2.1)*sin(vW.z*1.5-uTime*1.7)*0.5+0.5;
+  col = mix(col, vec3(0.92,0.96,1.0)*uLight, crest * (0.35 + 0.5*cn));
+  // 夜のボートの明かりが海面を照らす：海の色のまま明るくする（茶色にならないよう、色を足さず倍率と青緑のごく弱い底上げだけ）
   vec2 gb = vW.xz - uBoat.xz;
-  col += vec3(1.0,0.78,0.45) * uGlow * 0.55 * exp(-dot(gb,gb)/(2.0*16.0*16.0));
+  float gl = uGlow * exp(-dot(gb,gb)/(2.0*18.0*18.0));
+  col = col * (1.0 + gl * 7.0) + vec3(0.02,0.10,0.14) * gl;
+  col += vec3(0.5,0.8,0.9) * gl * 0.6 * pow(max(dot(N,H),0.0), 8.0) * 0.5;
   float dist = length(cameraPosition - vW);
   float f = smoothstep(uFog.x, uFog.y, dist);
   col = mix(col, uFogCol, f);
@@ -92,9 +101,7 @@ void main(){
   float s = max(dot(d,uSunDir),0.0);
   col += uSunCol * (pow(s, 600.0)*uSunSize + pow(s, 12.0)*0.18);
   // 星（夜）
-  vec3 g = floor(d*220.0);
-  float st = step(0.9965, hash(g)) * uStars * smoothstep(0.0,0.25,d.y);
-  col += vec3(st);
+  // 星は StarSky（実在の星・天の川）が別に描く
   gl_FragColor = vec4(col,1.0);
 }`;
 
@@ -111,10 +118,15 @@ export class SeaSurface {
   private hemi = new THREE.HemisphereLight(0xcfe8ff, 0x445544, 1.0);
   private sun = new THREE.DirectionalLight(0xfff2dd, 2.2);
   private props = new THREE.Group();
-  private pillar: THREE.Mesh;
-  private pillarOn = false;
   amp = 1;
+  starAlpha = 0;
+  /** 恒星時（時）。日ごと・時間とともに進む（Game が決める） */
+  lst = 20;
   active = false;
+  readonly stars = new StarSky();
+  private rain!: THREE.LineSegments;
+  private rainMat!: THREE.ShaderMaterial;
+  private trees: THREE.InstancedMesh[] = [];
   /** 格子の高さ（chartHeightAt。陸は正）。ensureChart で作る */
   private hts: Float32Array | null = null;
   private gw = 0;
@@ -155,13 +167,6 @@ export class SeaSurface {
     this.sea = new THREE.Mesh(g, this.seaMat);
     this.sea.frustumCulled = false;
     sc.add(this.sea);
-    // 到着地点の光の柱
-    this.pillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(3, 3, 60, 16, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }),
-    );
-    this.pillar.visible = false;
-    sc.add(this.pillar);
     // 航跡
     const wg = new THREE.BufferGeometry();
     this.wakeAttr = new THREE.BufferAttribute(this.wakePos, 3);
@@ -176,6 +181,37 @@ export class SeaSurface {
     const wake = new THREE.Points(wg, wm);
     wake.frustumCulled = false;
     sc.add(wake);
+    sc.add(this.stars.group);
+    // 雨：カメラのまわりの箱の中を斜めに落ちる細い線（位置はシェーダで動かす）
+    const N = 3200, rp = new Float32Array(N * 6), rs = new Float32Array(N * 2);
+    let sd = 99; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < N; i++) {
+      const x = (rn() - 0.5) * 120, y = rn() * 60, z = (rn() - 0.5) * 120;
+      rp.set([x, y, z, x, y, z], i * 6); rs[i * 2] = 0; rs[i * 2 + 1] = 1;
+    }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+    rg.setAttribute('aEnd', new THREE.BufferAttribute(rs, 1));
+    this.rainMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: false,
+      uniforms: { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uK: { value: 0 }, uCol: { value: new THREE.Color(0.75, 0.82, 0.9) }, uWind: { value: 0.25 } },
+      vertexShader: `attribute float aEnd; uniform float uTime; uniform vec3 uCam; uniform float uWind; varying float vA;
+        void main(){
+          vec3 p = position;
+          float fall = uTime * 28.0 + fract(p.x*7.13+p.z*3.7)*60.0;
+          p.y = mod(p.y - fall, 60.0) - 10.0;
+          p.x += (60.0 - p.y) * uWind * 0.0 + p.y * -uWind * 0.3;
+          vec3 w = uCam + vec3(mod(p.x - uCam.x + 60.0, 120.0) - 60.0, p.y, mod(p.z - uCam.z + 60.0, 120.0) - 60.0);
+          w += vec3(1.0, 0.0, 0.3) * uWind * 1.2 * aEnd;
+          w.y += aEnd * 1.3;
+          vA = 1.0 - length(w - uCam) / 75.0;
+          gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+        }`,
+      fragmentShader: `uniform float uK; uniform vec3 uCol; varying float vA; void main(){ gl_FragColor = vec4(uCol, clamp(vA,0.0,1.0) * 0.45 * uK); }`,
+    });
+    this.rain = new THREE.LineSegments(rg, this.rainMat);
+    this.rain.frustumCulled = false; this.rain.visible = false;
+    sc.add(this.rain);
     this.buildProps();
   }
 
@@ -207,6 +243,56 @@ export class SeaSurface {
     (this.seaMat.uniforms.uBox.value as THREE.Vector4).set(WORLD.minX, WORLD.minZ, 1 / ((w - 1) * C), 1 / ((h - 1) * C));
     this.buildLand();
     this.placeHouse();
+    this.buildTrees();
+  }
+
+  /** 島に木を生やす：低い所（浜に近い）はヤシ、それより上は広葉樹（濃淡のある緑）。三角形を抑えるため合計 約 1800 本まで */
+  private buildTrees(): void {
+    const C = SURF.cell, w = this.gw;
+    const j1 = Math.min(this.gh - 1, Math.ceil((SURF.landZ1 - WORLD.minZ) / C));
+    const cand: { x: number; y: number; z: number; w: number }[] = [];
+    let sd = 4242; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let j = 1; j < j1; j++) for (let i = 1; i < w - 1; i++) {
+      const y = this.hts![j * w + i];
+      if (y < 1.6 || y > 32) continue;
+      const x = WORLD.minX + i * C + (rn() - 0.5) * C, z = WORLD.minZ + j * C + (rn() - 0.5) * C;
+      if (Math.hypot(x - PORT.x, z - PORT.z) < 26 || Math.hypot(x - (PORT.x - 14), z - (PORT.z - 55)) < 14) continue; // 港としおさい亭のまわりは空ける
+      const sl = Math.abs(this.hts![j * w + i + 1] - y) / C;
+      if (sl > 0.8) continue;
+      // 見える範囲（港から北の島の南側）を厚く、奥の山は薄く
+      const near = z > -330 ? 1 : 0.35;
+      cand.push({ x, y: this.heightAtGrid(x, z), z, w: near * (y < 6 ? 0.8 : 1) });
+    }
+    const MAX = 1800;
+    const picks = cand.filter((c) => rn() < c.w * Math.min(1, MAX / Math.max(1, cand.length * 0.75))).slice(0, MAX);
+    const palms = picks.filter((p) => p.y < 4.5), broad = picks.filter((p) => p.y >= 4.5);
+    const trunkGeo = new THREE.CylinderGeometry(0.22, 0.38, 1, 5); trunkGeo.translate(0, 0.5, 0);
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4f33 });
+    const crownGeo = new THREE.IcosahedronGeometry(1, 0);
+    const crownMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const leafGeo = new THREE.ConeGeometry(1, 0.6, 7); leafGeo.translate(0, 0.3, 0);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
+    const up = new THREE.Vector3(0, 1, 0);
+    const mkTrunk = new THREE.InstancedMesh(trunkGeo, trunkMat, picks.length);
+    const mkCrown = new THREE.InstancedMesh(crownGeo, crownMat, broad.length);
+    const mkLeaf = new THREE.InstancedMesh(leafGeo, crownMat, palms.length);
+    let ti = 0, ci = 0, li = 0;
+    for (const t of broad) {
+      const h = 3.5 + rn() * 4.5, r = 1.8 + rn() * 1.8;
+      q.setFromAxisAngle(up, rn() * 6.28);
+      m.compose(p.set(t.x, t.y - 0.2, t.z), q, sc.set(1, h, 1)); mkTrunk.setMatrixAt(ti++, m);
+      m.compose(p.set(t.x, t.y + h + r * 0.35, t.z), q, sc.set(r, r * (0.9 + rn() * 0.4), r)); mkCrown.setMatrixAt(ci, m);
+      col.setHSL(0.27 + rn() * 0.08, 0.5 + rn() * 0.2, 0.2 + rn() * 0.12); mkCrown.setColorAt(ci++, col);
+    }
+    for (const t of palms) {
+      const h = 5 + rn() * 4;
+      q.setFromAxisAngle(up, rn() * 6.28);
+      m.compose(p.set(t.x, t.y - 0.2, t.z), q, sc.set(0.6, h, 0.6)); mkTrunk.setMatrixAt(ti++, m);
+      m.compose(p.set(t.x, t.y + h, t.z), q, sc.set(2.6, 1.2, 2.6)); mkLeaf.setMatrixAt(li, m);
+      col.setHSL(0.25 + rn() * 0.07, 0.55, 0.28 + rn() * 0.1); mkLeaf.setColorAt(li++, col);
+    }
+    mkTrunk.count = ti; mkCrown.count = ci; mkLeaf.count = li;
+    for (const mk of [mkTrunk, mkCrown, mkLeaf]) { mk.frustumCulled = false; mk.instanceMatrix.needsUpdate = true; if (mk.instanceColor) mk.instanceColor.needsUpdate = true; this.scene.add(mk); this.trees.push(mk); }
   }
 
   /** しおさい亭は島の上（港の北の陸）に、島の高さに合わせて置く。ボートの出発のカメラの後ろより奥 */
@@ -235,10 +321,15 @@ export class SeaSurface {
         const y = this.hts![j * w + i];
         const k = (j * w + i) * 3;
         pos[k] = WORLD.minX + i * C; pos[k + 1] = Math.max(y, -0.6); pos[k + 2] = WORLD.minZ + j * C;
-        if (y < 1.2) c.setRGB(0.86, 0.78, 0.58);
-        else if (y < 9) c.setRGB(0.34, 0.52, 0.24).lerp(new THREE.Color(0.86, 0.78, 0.58), Math.max(0, 1 - (y - 1.2) / 3));
-        else if (y < 28) c.setRGB(0.16, 0.34, 0.17);
-        else c.setRGB(0.45, 0.43, 0.4);
+        const hs = (n: number) => { const t = Math.sin(n * 127.1 + j * 311.7 + i * 74.7) * 43758.5453; return t - Math.floor(t); };
+        const nz = 0.88 + hs(1) * 0.24 + Math.sin(i * 0.35) * Math.sin(j * 0.31) * 0.08;
+        const sl = Math.max(Math.abs((this.hts![j * w + Math.min(w - 1, i + 1)] ?? y) - y), Math.abs((this.hts![Math.min(rows - 1, j + 1) * w + i] ?? y) - y)) / C;
+        if (y < 1.4) c.setRGB(0.88, 0.8, 0.6);
+        else if (y < 4) c.setRGB(0.4, 0.55, 0.27).lerp(new THREE.Color(0.88, 0.8, 0.6), Math.max(0, 1 - (y - 1.4) / 2.2));
+        else if (y < 30) c.setRGB(0.15, 0.34, 0.15).lerp(new THREE.Color(0.26, 0.42, 0.18), hs(2));
+        else c.setRGB(0.42, 0.4, 0.37);
+        if (sl > 0.75 && y > 2) c.lerp(new THREE.Color(0.42, 0.4, 0.36), Math.min(1, (sl - 0.75) * 2.5)); // 急な斜面は岩肌
+        c.multiplyScalar(nz);
         col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
       }
     }
@@ -314,7 +405,11 @@ export class SeaSurface {
     const sunCol = moon ? new THREE.Color(0.7, 0.78, 1) : new THREE.Color(1, 0.93, 0.8).lerp(warm, dusk * 0.8).multiplyScalar(1 - grey * 0.7);
     const U = this.skyMat.uniforms;
     (U.uHorizon.value as THREE.Color).copy(h); (U.uZenith.value as THREE.Color).copy(z); (U.uSunDir.value as THREE.Vector3).copy(dir); (U.uSunCol.value as THREE.Color).copy(sunCol);
-    U.uStars.value = Math.max(0, night - 0.45) * (1 - grey * 0.8) * 1.8;
+    U.uStars.value = 0;
+    this.starAlpha = Math.max(0, night - 0.35) / 0.65 * (a.weather === 'sunny' ? 1 : a.weather === 'cloudy' ? 0.35 : 0.0);
+    const rk = a.weather === 'rain' ? 0.75 : a.weather === 'storm' ? 1 : 0;
+    this.rain.visible = rk > 0; this.rainMat.uniforms.uK.value = rk; this.rainMat.uniforms.uWind.value = a.weather === 'storm' ? 0.9 : 0.25;
+    (this.rainMat.uniforms.uCol.value as THREE.Color).copy(h).lerp(new THREE.Color(1, 1, 1), 0.55).multiplyScalar(Math.max(0.25, light));
     U.uSunSize.value = moon ? 0.5 : 1 - grey;
     const S = this.seaMat.uniforms;
     (S.uHorizon.value as THREE.Color).copy(h); (S.uZenith.value as THREE.Color).copy(z); (S.uSunDir.value as THREE.Vector3).copy(dir); (S.uSunCol.value as THREE.Color).copy(sunCol.clone().multiplyScalar(moon ? 0.35 : 1));
@@ -333,13 +428,6 @@ export class SeaSurface {
   setBoatGlow(x: number, z: number, k: number): void {
     (this.seaMat.uniforms.uBoat.value as THREE.Vector3).set(x, 0, z);
     this.seaMat.uniforms.uGlow.value = k;
-  }
-
-  /** 到着地点の光の柱（null なら消す） */
-  setTarget(p: { x: number; z: number } | null): void {
-    this.pillarOn = !!p;
-    this.pillar.visible = !!p;
-    if (p) this.pillar.position.set(p.x, 28, p.z);
   }
 
   /** ボートの航跡・しぶき。speed は前後の速さ */
@@ -364,8 +452,9 @@ export class SeaSurface {
     this.sea.position.set(Math.round(cp.x / snap) * snap, 0, Math.round(cp.z / snap) * snap);
     this.sky.position.copy(cp);
     this.seaMat.uniforms.uTime.value = t;
+    this.stars.setSky(this.lst, cp, this.starAlpha, Math.min(2, window.devicePixelRatio || 1), t);
+    this.rainMat.uniforms.uTime.value = t; (this.rainMat.uniforms.uCam.value as THREE.Vector3).copy(cp);
     ((this.scene.children.find((o) => (o as THREE.Points).isPoints) as THREE.Points).material as THREE.ShaderMaterial).uniforms.uScale.value = innerH * 0.6;
-    if (this.pillarOn) this.pillar.rotation.y = t * 0.4;
   }
 
   dispose(): void { /* 1 回作ったら使い回す */ }

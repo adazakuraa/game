@@ -133,6 +133,7 @@
       <section id="sail-hud" class="hidden" aria-live="polite">
         <div id="sl-tl"><div id="sl-mapslot"></div></div>
         <div id="sl-tr"><button id="sl-back" type="button" class="btn sec">港へ戻る</button></div>
+        <div id="sl-dist" class="hidden glass"></div>
         <div id="sl-card" class="hidden"><div id="sl-card-t"></div><div id="sl-card-s"></div></div>
         <div id="sl-hint" class="hidden glass"></div>
         <div id="sl-br">
@@ -287,6 +288,10 @@
           <div class="set-row hidden" id="set-fs-row">
             <label>全画面表示<b id="set-fs-val">オフ</b></label>
             <button id="set-fs" type="button" class="btn sec">全画面にする</button>
+          </div>
+          <div class="set-row">
+            <label for="set-boat">ボートの速さ（デバッグ）<b id="set-boat-val">100%</b></label>
+            <input id="set-boat" type="range" min="50" max="500" step="10" value="100">
           </div>
           <div class="set-row hidden" id="set-photo-row">
             <label>写真風の魚（通信して読み込みます）<b id="set-photo-val">オン</b></label>
