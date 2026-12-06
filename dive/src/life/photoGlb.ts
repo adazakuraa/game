@@ -29,6 +29,12 @@ type View = { byteOffset?: number; byteLength: number; byteStride?: number };
 
 const COMPS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
+/**
+ * 体の厚み（横幅）の倍率。GLB（工場側）は薄めに出てくるので、読み込み時に横幅だけ広げる（P3 後の本人の指摘「全体的に体が薄い」）。
+ * 1.0 で GLB のまま。長さ・高さ・写真の色は変えない。調整はこの 1 か所。
+ */
+export const PHOTO_THICK = 1.4;
+
 export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   const dv = new DataView(data);
   if (data.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) throw new Error('GLB ではない');
@@ -101,18 +107,20 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   const L = swim.length;
   for (let k = 0; k < n; k++) {
     const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
-    // 頭 +X → +Z（Y 軸まわりに -90°。向きは裏返らない）
-    position[k * 3] = -z / L;
+    // 頭 +X → +Z（Y 軸まわりに -90°。向きは裏返らない）。横幅（ゲームの X）だけ PHOTO_THICK 倍して体に厚みを持たせる
+    // （背・尾・しりびれは横幅がほぼ 0 なので変わらず、胸びれ・目は体の表面と一緒に外へ出る。法線は逆転置で補正）
+    position[k * 3] = (-z / L) * PHOTO_THICK;
     position[k * 3 + 1] = y / L;
     position[k * 3 + 2] = 0.5 - (swim.snout - x) / L;
-    normal[k * 3] = -N[k * 3 + 2];
-    normal[k * 3 + 1] = N[k * 3 + 1];
-    normal[k * 3 + 2] = N[k * 3];
+    const nx = -N[k * 3 + 2] / PHOTO_THICK, ny = N[k * 3 + 1], nz = N[k * 3], nl = Math.hypot(nx, ny, nz) || 1;
+    normal[k * 3] = nx / nl;
+    normal[k * 3 + 1] = ny / nl;
+    normal[k * 3 + 2] = nz / nl;
     const part = Math.round(F[k * 3]);
     aFin[k] = part >= 1 && part <= 5 ? 1 : part === 6 ? 2 : 0;
     if (part === 4 && V && piv) {
       // 頭 +X → +Z の変換を位置と同じに（ヒンジ点は位置と同じ座標系）
-      piv[k * 3] = -V[k * 3 + 2] / L;
+      piv[k * 3] = (-V[k * 3 + 2] / L) * PHOTO_THICK;
       piv[k * 3 + 1] = V[k * 3 + 1] / L;
       piv[k * 3 + 2] = 0.5 - (swim.snout - V[k * 3]) / L;
       // 左右の符号はヒンジ点の x から（付け根の頂点は重み 0 でも符号を持てるように、別の属性 aPiv の x で見る）
