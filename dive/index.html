@@ -100,6 +100,35 @@
         <button id="map-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></button>
       </section>
 
+      <!-- ===================== START（タイトル画面。S-2） ===================== -->
+      <section id="start" class="screen hidden" aria-label="タイトル">
+        <div class="st-wrap">
+          <div class="st-logo"><small>DIVE LOG</small><h1>BLUE<span>DEPTHS</span></h1></div>
+          <div class="st-btns">
+            <button id="st-continue" type="button" class="btn pri st-main">つづきから</button>
+            <button id="st-new" type="button" class="btn sec st-main">はじめから</button>
+          </div>
+          <div class="st-sub">
+            <button id="st-fs" type="button" class="btn sec hidden">全画面にする</button>
+            <button id="st-sound" type="button" class="btn sec">サウンド：オン</button>
+          </div>
+        </div>
+        <div id="st-confirm" class="st-modal hidden" role="dialog" aria-label="確認">
+          <div class="st-card">
+            <p>いまの記録は消えます。<br>最初から始めますか？</p>
+            <div class="st-row"><button id="st-yes" type="button" class="btn pri">はじめから</button><button id="st-no" type="button" class="btn sec">やめる</button></div>
+          </div>
+        </div>
+      </section>
+      <section id="recommend" class="screen hidden" aria-label="おすすめの表示">
+        <div class="st-card rc-card">
+          <svg class="rc-ico" viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="14" width="104" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="102" cy="40" r="3" fill="currentColor"/><path d="M40 28l-10 0 0 10M80 52l10 0 0-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p class="rc-main">このゲームは<b>全画面・横向き</b>がおすすめです</p>
+          <p id="rc-note" class="rc-note hidden">端末を横向きにして遊ぶのがおすすめです</p>
+          <div class="st-row"><button id="rc-fs" type="button" class="btn pri hidden">全画面ではじめる</button><button id="rc-go" type="button" class="btn sec">このままはじめる</button></div>
+        </div>
+      </section>
+
       <!-- ===================== BOAT / TITLE ===================== -->
       <section id="title" class="screen">
         <div class="title-wrap home">
