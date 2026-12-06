@@ -8,7 +8,7 @@ import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDe
 import { RENDER } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
-import { photoAvailable, photoSetting, setPhotoSetting } from '../life/photoModels';
+import { photoAvailable, photoSetting, photoStats, setPhotoSetting } from '../life/photoModels';
 import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, questThanksLine, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
@@ -4018,6 +4018,8 @@ export class Game {
         return c;
       },
       currentF: () => this.currentF,
+      /** 写真風の魚：読み込みの状態と保持しているテクスチャ容量（確認用） */
+      photoStats: () => photoStats(),
       showcase: (id: string, dist = 2, side = 1) => {
         const cam = this.camera;
         cam.updateMatrixWorld();
