@@ -69,6 +69,25 @@ function heldBytes(): number {
   return b;
 }
 
+/** 読み込み後の画像（縮小後・ミップ込み）の大きさの見積もり。`load` の `bytes` と同じ式 */
+function estimateBytes(id: string): number {
+  const m = PHOTO_MANIFEST[id];
+  const size = mobile ? PHOTO.mobile : PHOTO.pc;
+  const one = (tex: [number, number], max: [number, number] | null) => {
+    const w = max && tex[0] > max[0] ? max[0] : tex[0];
+    const h = max && tex[0] > max[0] ? Math.round((tex[1] * max[0]) / tex[0]) : tex[1];
+    return w * h * 4 * (4 / 3);
+  };
+  return one(m.hi.tex, size.hi) + one(m.lo.tex, size.lo);
+}
+
+/** 読み込み中（まだ heldBytes に入っていない）の見積もりの合計。これを数えないと、近くの種が一斉に予約されて上限を大きく超える（P3 の実測：PC で 594MB） */
+function pendingBytes(): number {
+  let b = 0;
+  for (const [id, e] of entries) if (e.state === 'loading') b += estimateBytes(id);
+  return b;
+}
+
 /** 使える状態の中身。オフ・未読み込み・失敗なら null */
 export function photoAssets(speciesId: string): PhotoAssets | null {
   const id = photoEnabled() ? photoIdOf(speciesId) : null;
@@ -82,7 +101,8 @@ export function requestPhoto(speciesId: string): void {
   const e = entries.get(id) ?? { state: 'idle' };
   entries.set(id, e);
   if (e.state !== 'idle') return;
-  if (heldBytes() >= (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetPcMB) * 1048576) return;
+  // 読み込み済み＋読み込み中＋この種の見積もりが上限を超えるなら予約しない（idle のまま。枠が空けば次の呼び出しで予約される）
+  if (heldBytes() + pendingBytes() + estimateBytes(id) > (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetPcMB) * 1048576) return;
   e.state = 'loading';
   queue.push(id);
   pump();
