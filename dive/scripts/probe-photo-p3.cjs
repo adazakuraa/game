@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const SH = process.argv.find((a) => a.startsWith('--shots='));
 const SHOTS = SH ? path.resolve(SH.slice(8)) : null;
 const IDS0 = ['fuurai', 'clownfish', 'chromis', 'kurosuzu', 'tatejima', 'akahata', 'madai', 'nodoguro', 'maaji', 'sardine', 'kawahagi', 'tuna'];
-const PER = 1, BATCH = 6;
+const PER = 1, BATCH = 15;
 const MAN = fs.readFileSync(path.join(__dirname, '..', 'src/life/photoManifest.gen.ts'), 'utf8');
 const IDS = [...MAN.matchAll(/^  '([\w-]+)': \{ v:/gm)].map((m) => m[1]);
 const FALLBACK = ['ainame', 'ayu', 'dojou'];
