@@ -8,7 +8,7 @@ const path = require('path'), http = require('http'), fs = require('fs');
 let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('playwright-core')); }
 const { findSpecies } = require('./lib-shapes.cjs');
 const IDSARG = process.argv.find((a) => a.startsWith('--ids='));
-const IDS = IDSARG ? IDSARG.slice(6).split(',') : ['butterfly', 'madai', 'tuna', 'giganmeaji', 'buri'];
+const IDS = IDSARG ? IDSARG.slice(6).split(',') : ['butterfly', 'madai', 'tuna'];
 const VIEWS = [['side', 0, 0], ['front34', 1.0, 0.15], ['top', 0, 1.45]];
 const MOBILE = process.argv.includes('--mobile');
 const OUTARG = process.argv.find((a) => a.startsWith('--out='));
@@ -45,7 +45,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     if (!place) { console.log('見つからない', id); continue; }
     for (const [name, yaw, pitch] of VIEWS) {
       let ok = false;
-      for (let t = 0; t < 40 && !ok; t++) {
+      for (let t = 0; t < 160 && !ok; t++) {
         ok = await page.evaluate(([id, yaw, pitch]) => {
           const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game, rt = g.creatures.list.find((x) => x.def.id === id);
           h.showcaseView(id, yaw, pitch, Math.max(0.5, rt.def.size * 2.2), true); window.__step(2, 0.01); h.showcaseView(id, yaw, pitch, Math.max(0.5, rt.def.size * 2.2), false);
