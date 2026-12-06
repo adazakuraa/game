@@ -24,7 +24,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { failPhoto, photoAssets, photoIdOf, releasePhoto, requestPhoto, type PhotoAssets, type PhotoLevel } from './photoModels';
-import { SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
+import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
   /** 5 m cell key this group is registered under in the crowding map (Phase 4) */
@@ -286,7 +286,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   // §6.3-⑧ warm-up builds the same program the first real fish would (S8 review fix).
   const sheenMap = v2 && !translucent;
   if (sheenMap) mat.defines = { ...(mat.defines ?? {}), SHEEN_MAP: '' };
-  const su = mode ? swimUniforms(mode, def) : { a: [0, 0, 0, 0] as [number, number, number, number], k: 0, tail: 0, flap: 0 };
+  const su = mode ? swimUniforms(mode, def, photo) : { a: [0, 0, 0, 0] as [number, number, number, number], k: 0, tail: 0, flap: 0 };
   const mam = !!(def.fish?.cet || def.fish?.pin);
   // 写真風：うろこ・ひれの塗り分けは写真にあるので重ねない。ひれの周りは切り抜く
   const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
@@ -326,7 +326,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       uFishSize: { value: def.size },
       // swim v2: A(q) coefficients (A(1) = 1) and s0; wave number 2π/λ, tail amplitude, pectoral flap, C-bend κ
       uSwimA: { value: new THREE.Vector4(...su.a) },
-      uSwimB: { value: new THREE.Vector4(su.k, su.tail, su.flap, SWIM.kappa) },
+      uSwimB: { value: new THREE.Vector4(su.k, su.tail, su.flap, photo ? PHOTO_SWIM.kappa : SWIM.kappa) },
       // model v2 (§3.3-3.4): scale columns per unit length, half heights along the body, gill cover edge (u)
       uScaleN: { value: lay?.shape.scaleN ?? 48 },
       uEnvH: { value: lay ? envSamples(lay) : new Array(17).fill(0.1) },
@@ -622,12 +622,43 @@ export const PHOTO_VIS = { fogCut: 1.3, darkSeen: 4, minFit: 0.4, occTests: 8 };
 /** Phase 4: bait lure limits (never too many fish, never more than 2-3 species at once). */
 export const LURE = { radius: 15, maxFish: 10, maxSpecies: 3, refill: 2, fear: 0.3 };
 
+/**
+ * 写真風の体の法線に「断面の丸み」を足す（実機フィードバック 2026-12-06：横から見ると立体感がない）。
+ * 取り込んだ体はほぼ平らな板で、法線の 8 割が真横を向くため、横から見ると全面が同じ明るさになる。
+ * 体の断面を楕円と見なし、体長方向の区間ごとの上下の幅から高さの位置 t（-1 下 … +1 上）を出して、
+ * 法線の y に t·|t|·ROUND を足す（中央はそのまま、上下の縁だけ上向き／下向きへ寄る）。
+ * テクスチャの色は変えない。ひれ・目（aFin≠0）は触らない。
+ */
+export const PHOTO_ROUND = { k: 1.0, bins: 40 };
+function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Float32Array): Float32Array {
+  const out = Float32Array.from(normal);
+  const B = PHOTO_ROUND.bins, n = aFin.length;
+  const lo = new Float32Array(B).fill(1e9), hi = new Float32Array(B).fill(-1e9);
+  const bin = (z: number) => Math.min(B - 1, Math.max(0, Math.floor((z + 0.5) * B)));
+  for (let k = 0; k < n; k++) {
+    if (aFin[k] !== 0) continue;
+    const b = bin(position[k * 3 + 2]), y = position[k * 3 + 1];
+    if (y < lo[b]) lo[b] = y;
+    if (y > hi[b]) hi[b] = y;
+  }
+  for (let k = 0; k < n; k++) {
+    if (aFin[k] !== 0) continue;
+    const b = bin(position[k * 3 + 2]), h = (hi[b] - lo[b]) / 2;
+    if (!(h > 1e-4)) continue;
+    const t = Math.max(-1, Math.min(1, (position[k * 3 + 1] - (hi[b] + lo[b]) / 2) / h));
+    const nx = out[k * 3], ny = out[k * 3 + 1] + t * Math.abs(t) * PHOTO_ROUND.k, nz = out[k * 3 + 2];
+    const l = Math.hypot(nx, ny, nz) || 1;
+    out[k * 3] = nx / l; out[k * 3 + 1] = ny / l; out[k * 3 + 2] = nz / l;
+  }
+  return out;
+}
+
 /** 読み込んだ写真風モデルから、今の泳ぎのシェーダが使う属性を持つ形を作る */
 function photoGeometry(l: PhotoLevel): THREE.BufferGeometry {
   const m = l.model, n = m.aFin.length;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(roundBodyNormals(m.position, m.normal, m.aFin), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
   g.setAttribute('aFin', new THREE.BufferAttribute(m.aFin, 1));
   g.setAttribute('aFlap', new THREE.BufferAttribute(m.aFlap, 1));
@@ -1145,9 +1176,9 @@ export class Creatures {
       rt.swimAttr = swimAttr();
       geo.setAttribute('aSwim', rt.swimAttr);
       rt.swimF0 = swimF0(def);
-      rt.swimGlide = mode === 'labriform';
+      rt.swimGlide = mode === 'labriform' && !photo;
       rt.swimFMin = mode === 'cetacean' || mode === 'pinniped' ? SWIM.fMinMam : undefined;
-      const su = swimUniforms(mode, def);
+      const su = swimUniforms(mode, def, !!photo);
       rt.swimK = su.k;
       rt.swimTail = su.tail;
     }
@@ -1516,6 +1547,8 @@ export class Creatures {
     }
     let pitch = 0;
     let roll = 0;
+    // 写真風の魚：旋回の内側へ体を傾ける（板状の体でも曲がっているのが読み取れる。a.tn は泳ぎの積分で更新される向きの変化率）
+    if (rt.photo && a.tn && def.pitch === undefined) roll = clamp(-a.tn * PHOTO_SWIM.roll, -PHOTO_SWIM.rollMax, PHOTO_SWIM.rollMax);
     if (!UPRIGHT.has(def.kind) && sp > 0.02) {
       pitch = -Math.asin(clamp(a.v.y / sp, -0.8, 0.8)) * 0.8;
     }
@@ -1553,7 +1586,7 @@ export class Creatures {
       // L2: a card in the shared atlas mesh, bent with the same wave (amplitude × tail, turn × κ)
       if (!this.noCards) {
         const amp = rt.swimAttr ? (a.ak ?? 1) * (rt.swimTail ?? 0) : 0;
-        const bend = rt.swimAttr ? (a.tn ?? 0) * ((a.cst ?? 0) > 0 ? SWIM.cStartTurn : 1) * SWIM.kappa : 0;
+        const bend = rt.swimAttr ? (a.tn ?? 0) * ((a.cst ?? 0) > 0 ? SWIM.cStartTurn : 1) * (rt.photo ? PHOTO_SWIM.kappa : SWIM.kappa) : 0;
         this.imp.add(_m, rt.cell!, a.swPh ?? 0, amp, bend, rt.swimK ?? 0, packColor(a.col));
       }
     } else {
@@ -1601,7 +1634,7 @@ export class Creatures {
           const [lo, hi] = gs ? SWIM.glide : SWIM.beat;
           gl = lo + this.rnd() * (hi - lo);
         }
-        if (gs) target = SWIM.glideAmp;
+        if (gs) target = rt.photo ? PHOTO_SWIM.glideAmp : SWIM.glideAmp;
       } else gs = 0;
       if (cst > 0) { cst -= dt; target *= SWIM.cStartAmp; }
       ak += (target - ak) * Math.min(1, dt * 4);

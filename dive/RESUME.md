@@ -1,3 +1,8 @@
+## 写真風モデル 実機フィードバック 3 点（2026-12-06、ブランチ `claude/intelligent-hamilton-94ep0g`、実装済み）
+- **何をしたか**：①体の法線に断面の丸みを足す（`creatures.ts` `roundBodyNormals`／`PHOTO_ROUND`）②写真風の尾の振幅の下限と胸びれ型のうねりの形・滑空の弱め（`swim.ts` `PHOTO_SWIM`）③ターンの C 字の曲げを強め、旋回の内側へ傾ける（写真風だけ）。判断は要確認事項 PM-24〜27。手続き生成の魚は変わらない。
+- **調整の手がかり**：陰影が強い／弱い→`PHOTO_ROUND.k`。尾の振り→`PHOTO_SWIM.tailMin`。旋回→`PHOTO_SWIM.kappa`・`roll`。
+- **未確認**：実機での見え方。速度と旋回の連動（曲がる時に減速）は未着手（PM-26）。
+
 ## (MF-3) ベラ・ブダイ型（BE）の共通の体（2026-12-04、ブランチ `claude/mf-3`、**実装済み。見た目の変化は BE の 34 種だけ**）
 
 - **何をしたか**：グループの既定（`swimMode` labriform・`xs` 2.2）に、下位プランの型（`species2.ts`：wrasse＝小さな口の `mouthSpec`＋薄い唇 `lips`・丸い縁の長い背・しりびれ・扇形で高い付け根の胸びれ／bigwrasse＝厚い唇＋口＋額のこぶ／parrot＝くちばし `beak`＋三日月の尾の切れ込み `tailSpec`）と、種ごとの体高・額 `hump`・吻 `nose`・尾柄・尾・背びれ・口（`src/life/beBodies.ts` の `BE_SPEC`）を重ねた。ナンヨウブダイは個別の指定から下位プラン `parrot` にした。(123) P-4 の 4 種は `species2.ts` の `BE_KEEP`（元のプランの値）を各 `sh()` の先頭で広げて保つ。新しい builder・部品・シェーダなし。

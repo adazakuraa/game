@@ -62,10 +62,27 @@ export const SWIM = {
   cStartAmp: 1.25,
   /** 型の表の振幅に掛ける全体の倍率（目視で調整：表の値そのままでは尾が大きく振れすぎて見えた） */
   ampScale: 0.8,
-  /** 写真魚は板に近いので尾の振幅を下げる */
   /** def.swim の振幅（旧値）を倍率に読み替えるときの基準（F() の既定値）と範囲 */
   ampRef: [0.05, 0.04] as [number, number],
   ampMul: [0.3, 1.6] as [number, number],
+};
+
+/**
+ * 写真風モデル用の補正（実機フィードバック 2026-12-06）。表の値は手続き生成の体に合わせてあり、写真風の板状の体では
+ * 胸びれ型（カワハギなど）の尾がほぼ動かず、ターンの曲げも小さく見えた。「泳いでいる動きが読み取れる」ことを優先する。
+ */
+export const PHOTO_SWIM = {
+  /** 尾の片振幅の下限（体長比。ampScale・ampMul を掛けた後）。seahorse の型には使わない */
+  tailMin: 0.07,
+  /** 尾の振りが小さい型（胸びれ型）は、体のうねりの形を carangiform に替える（尾が主、頭は動かさない） */
+  lowTail: 0.06,
+  /** 「滑空」中の振幅（手続き生成は SWIM.glideAmp＝0.15）。止まって見えない程度に残す。胸びれ型の常時滑空はしない */
+  glideAmp: 0.45,
+  /** ターンの C 字の曲げの強さ κ（SWIM.kappa の約 2.5 倍） */
+  kappa: 0.18,
+  /** ターン中の傾き（rad / (rad/s)）と上限。旋回の内側へ体を傾ける */
+  roll: 0.14,
+  rollMax: 0.28,
 };
 
 /** S3 の試験（5 体型だけ）から全体型へ広げるスイッチ */
@@ -107,8 +124,10 @@ export function swimModeOf(def: SpeciesDef): SwimMode | null {
 }
 
 /** シェーダの uniform 用：A(1)＝1 に正規化した係数 */
-export function swimUniforms(mode: SwimMode, def: SpeciesDef) {
-  const m = SWIM_MODES[mode];
+export function swimUniforms(mode: SwimMode, def: SpeciesDef, photo = false) {
+  const m0 = SWIM_MODES[mode];
+  const low = photo && mode !== 'seahorse' && m0.tail * SWIM.ampScale < PHOTO_SWIM.lowTail;
+  const m: ModeDef = low ? { ...SWIM_MODES.carangiform, lambda: m0.lambda, flap: m0.flap } : m0;
   const a1 = m.a[0] + m.a[1] + m.a[2];
   const sw = def.swim;
   const ref = def.size < 0.4 ? SWIM.ampRef[0] : SWIM.ampRef[1];
@@ -116,7 +135,7 @@ export function swimUniforms(mode: SwimMode, def: SpeciesDef) {
   return {
     a: [m.a[0] / a1, m.a[1] / a1, m.a[2] / a1, m.s0] as [number, number, number, number],
     k: (2 * Math.PI) / m.lambda,
-    tail: m.tail * SWIM.ampScale * mul,
+    tail: photo && mode !== 'seahorse' ? Math.max(PHOTO_SWIM.tailMin, (low ? m.tail * SWIM.ampScale : m.tail * SWIM.ampScale * mul)) : m.tail * SWIM.ampScale * mul,
     flap: m.flap,
   };
 }
