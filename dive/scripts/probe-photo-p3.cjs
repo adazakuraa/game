@@ -53,6 +53,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     await page.waitForTimeout(1500);
     await ev(() => document.getElementById('sl-skip')?.click());
     await page.waitForTimeout(800);
+    // 完全に止まるまで「停止」→ 止まったら「潜る」が出る（水上航行の停止ボタン）
+    await ev(() => document.getElementById('sl-stop')?.click());
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().stopped, null, { timeout: 60000, polling: 300 });
+    await page.waitForTimeout(500);
     await ev(() => document.getElementById('sl-dive')?.click());
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'diving', null, { timeout: 60000, polling: 300 });
     await page.waitForFunction(() => !window.__THREE_GAME_TEST_HOOKS__.game.descent, null, { timeout: 60000, polling: 500 }).catch(() => {});
