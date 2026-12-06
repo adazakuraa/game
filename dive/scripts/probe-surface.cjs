@@ -74,7 +74,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     check('⑤自動航行で港から離れていく', si.mode === 'auto' && si.remaining < 270, `z=${si.z.toFixed(1)} v=${si.v.toFixed(1)} rem=${si.remaining.toFixed(0)}`);
     await shot(page, 'sail-auto-landscape');
     check('⑤描画の重さ', si.calls <= 40 && si.tris < 120000, `calls=${si.calls} tris=${si.tris}`);
-    await tap(page, '#sl-skip');
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailSkip());
     await page.waitForTimeout(600);
     si = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo());
     const dp = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.divePoint('reef'));
@@ -86,6 +86,25 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     check('⑦前進で加速する', si2.v > 2, `v=${si2.v.toFixed(1)}`);
     await page.keyboard.up('KeyW');
     await shot(page, 'sail-manual-landscape');
+    // 停止ボタン：動いている間は「潜る」が出ない → 押すと 2 秒ほどで止まり「潜る」が出る
+    const vis = (sel) => H(page, (q) => !document.querySelector(q).classList.contains('hidden'), sel);
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(1200);
+    check('⑪動いている間は「潜る」が出ず「停止」が出る', !(await vis('#sl-dive')) && (await vis('#sl-stop')));
+    await page.keyboard.up('KeyW');
+    await tap(page, '#sl-stop');
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().stopped, null, { timeout: 60000 });
+    await page.waitForTimeout(400);
+    check('⑪停止ボタンで完全に止まると「潜る」が出る', (await vis('#sl-dive')) && !(await vis('#sl-stop')));
+    check('⑫左上の情報の枠はない', await H(page, () => !document.getElementById('sl-info')));
+    // 地図を開くとミニマップなどは隠れ、閉じると戻る
+    await tap(page, '#minimap-btn');
+    await page.waitForTimeout(300);
+    check('⑬地図を開くと水上の表示（ミニマップ）は隠れる', !(await vis('#sail-hud')) && (await vis('#map')));
+    await shot(page, 'sail-map-open');
+    await tap(page, '#map');
+    await page.waitForTimeout(300);
+    check('⑬地図を閉じると水上の表示が戻る', await vis('#sail-hud'));
+
     // 陸（浜）へ：港の北側から直進 → 止まる
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(-10, -20, Math.PI));
     await page.keyboard.down('KeyW');
@@ -108,6 +127,23 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     const t1 = await H(page, () => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { y: g.camera.position.y, desc: !!g.descent }; });
     check('⑩入水の演出が終わる（水深 3.2m まで沈む）', !t1.desc && Math.abs(t1.y + 3.2) < 0.3, `y0=${t0.y.toFixed(2)} y1=${t1.y.toFixed(2)}`);
     await shot(page, 'dive-after');
+    await ctx.close();
+  }
+  // ⑭ 港へ戻る：ボート画面だけが出る（水上の表示が残らない）
+  {
+    const { ctx, page } = await open('?start=1', { width: 844, height: 390 }, played);
+    await page.click('#st-continue');
+    await page.waitForTimeout(500);
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 20000 });
+    await page.waitForTimeout(1500);
+    await shot(page, 'sail-departure-landscape');
+    await tap(page, '#sl-back');
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'title', null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const st = await H(page, () => { const h = (id) => !document.getElementById(id).classList.contains('hidden'); return { title: h('title'), sail: h('sail-hud'), hud: h('hud'), start: h('start'), body: document.body.classList.contains('sailing'), fade: document.getElementById('fade').classList.contains('on') }; });
+    check('⑭港へ戻る → ボート画面だけ（水上の表示・暗転が残らない）', st.title && !st.sail && !st.hud && !st.start && !st.body && !st.fade, JSON.stringify(st));
+    await shot(page, 'back-to-port');
     await ctx.close();
   }
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));

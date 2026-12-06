@@ -1517,6 +1517,7 @@ export class Game {
   private toggleMap(open: boolean): void {
     if (!this.minimap) return;
     $('map').classList.toggle('hidden', !open);
+    if (this.state === 'sailing') $('sail-hud').classList.toggle('hidden', open); // 水上もダイブ中と同じく、地図を開いている間はミニマップなどを隠す
     this.minimap.open = open;
     if (open) {
       this.input.reset();
@@ -1718,6 +1719,7 @@ export class Game {
   private sailBusy = false;
   private sailPhase: null | { kind: 'slow' | 'in' | 'black'; t: number; ads: boolean } = null;
   private sailHintShown = false;
+  private sailNight = 0;
   private sailHudT = 0;
   private extras: THREE.Group | null = null;
   private descent: { t: number; started: boolean; bubT: number } | null = null;
@@ -1771,6 +1773,7 @@ export class Game {
     const night = this.save.tutorial ? nightOf(clock) : 0;
     surf.setAtmosphere({ night, weather: this.save.tutorial ? weatherOf(this.save.day ?? 1) : 'sunny' });
     sail.enter(dp);
+    this.sailNight = night;
     this.gateFree = new Set();
     this.sailPhase = null;
     // 水中のボートを水上のシーンへ（今の水中の見え方は変えない。甲板・操舵室だけ水上のあいだ足す）
@@ -1779,6 +1782,15 @@ export class Game {
     surf.scene.add(boat);
     if (!this.extras) this.extras = this.buildBoatExtras();
     boat.add(this.extras);
+    {
+      // 夜はボートに明かりをつける
+      const nt = this.extras.userData.night as { lamp: THREE.Mesh; bow: THREE.Mesh; glow: THREE.PointLight; head: THREE.SpotLight; wind: THREE.Mesh };
+      const on = night >= 0.5;
+      nt.lamp.visible = on; nt.bow.visible = on;
+      nt.glow.intensity = on ? 90 : 0; nt.head.intensity = on ? 260 : 0;
+      (nt.wind.material as THREE.MeshStandardMaterial).emissive.setHex(on ? 0xffcf7a : 0x000000);
+      (nt.wind.material as THREE.MeshStandardMaterial).emissiveIntensity = on ? 1.4 : 0;
+    }
     this.ensureMinimap();
     $('sl-mapslot').appendChild($('minimap-btn'));
     $('title').classList.add('hidden');
@@ -1792,8 +1804,9 @@ export class Game {
     this.clock.getDelta();
     this.env.lightOn = false;
     $('sl-dive').classList.remove('off');
-    $('sl-auto').classList.toggle('hidden', !dp);
-    if (dp) { $('sl-auto-t').textContent = `${dp.name}へ航行中`; this.sailCard('出航', `港 → ${dp.name}`, 1.8); }
+    $('sl-dive').classList.add('hidden');
+    $('sl-stop').classList.remove('hidden');
+    if (dp) this.sailCard('出航', `港 → ${dp.name}`, 1.8);
     $('sl-hint').classList.add('hidden');
     this.sailHudT = 0;
     this.sailHintShown = !!(this.save as unknown as { sailHint?: number }).sailHint;
@@ -1816,6 +1829,18 @@ export class Game {
     const rail = new THREE.MeshStandardMaterial({ color: 0xc9d2d6, metalness: 0.7, roughness: 0.35 });
     for (const x of [-1.5, 1.5]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.8, 0.06), rail); r.position.set(x, 1.2, -5.4); g.add(r); }
     const bar = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 0.06), rail); bar.position.set(0, 1.6, -5.4); g.add(bar);
+    // 夜の明かり：操舵室の窓・船首のランプ・前を照らすライト・まわりの暖色の灯り（night のときだけ点ける）
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a0 }));
+    lamp.position.set(0, 3.1, 0.3);
+    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }));
+    bow.position.set(0, 1.5, 2.9);
+    const glow = new THREE.PointLight(0xffd9a0, 0, 38, 1.6);
+    glow.position.set(0, 3.4, 0.3);
+    const head = new THREE.SpotLight(0xfff1d6, 0, 70, 0.5, 0.5, 1.2);
+    head.position.set(0, 1.6, 3.2);
+    head.target.position.set(0, -1, 30);
+    g.add(lamp, bow, glow, head, head.target);
+    g.userData.night = { lamp, bow, glow, head, wind };
     g.traverse((o) => { (o as THREE.Mesh).castShadow = false; });
     return g;
   }
@@ -1841,7 +1866,7 @@ export class Game {
   }
 
   private bindSail(): void {
-    $('sl-skip').addEventListener('click', () => this.sail?.skip());
+    $('sl-stop').addEventListener('click', () => this.sail?.brake());
     $('sl-back').addEventListener('click', () => this.sailBack());
     $('sl-dive').addEventListener('click', () => this.sailDive(this.deepAdsHere()));
     $('sl-dive2').addEventListener('click', () => this.sailDive(false));
@@ -1870,7 +1895,7 @@ export class Game {
 
   /** 「潜る」：速ければ減速 → 船尾へ寄って下を向く → 暗転 → 水中（沈みながらエントリー） */
   private sailDive(ads: boolean): void {
-    if (this.state !== 'sailing' || !this.sail || this.sailPhase || this.sailBusy) return;
+    if (this.state !== 'sailing' || !this.sail || this.sailPhase || this.sailBusy || !this.sail.stopped) return;
     if (!ads && this.nightBlocked()) {
       if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen');
       this.sailHint('ライトがないと潜れないよ');
@@ -1878,9 +1903,8 @@ export class Game {
     }
     const why = this.sail.diveBlock();
     if (why) { this.sailHint(why); return; }
-    this.sail.takeOver();
-    this.sail.stopping = true;
-    this.sailPhase = { kind: 'slow', t: 0, ads };
+    this.audio.anchor();
+    this.sailPhase = { kind: 'in', t: 0, ads };
   }
 
   private sailHint(text: string): void {
@@ -1918,6 +1942,7 @@ export class Game {
         return;
       }
     }
+    surf.setBoatGlow(sail.b.x, sail.b.z, this.sailNight >= 0.5 ? 1 : 0);
     surf.update(this.camera, this.time, window.innerHeight);
     this.sailHudT += rawDt;
     if (this.sailHudT > 0.12) { this.sailHudT = 0; this.updateSailHud(); }
@@ -1931,27 +1956,22 @@ export class Game {
   }
 
   private updateSailHud(): void {
-    const sail = this.sail!, b = sail.b;
-    const z = zoneAt(b.x, b.z);
-    const area = z === 'offshore' ? 'dropoff' : z;
-    const seen = (this.save.visited ?? []).includes(area) || (this.save.discovered ?? []).includes(area);
-    $('sl-zone').textContent = seen ? ZONE_NAMES[z] : '見知らぬ海';
-    $('sl-depth').textContent = Math.max(0, -chartHeightAt(b.x, b.z)).toFixed(0);
-    const w = this.save.tutorial ? WEATHER[weatherOf(this.save.day ?? 1)] : WEATHER.sunny;
-    $('sl-day').textContent = `${w.icon}${w.name} ${timeLabel(this.save.clock ?? 0)}`;
-    if (sail.mode === 'auto') $('sl-auto-t').textContent = `${sail.target?.name ?? ''}へ航行中　あと ${Math.round(sail.remaining())}m`;
-    $('sl-auto').classList.toggle('hidden', sail.mode !== 'auto');
-    if (sail.justArrived && sail.target) this.sailCard(`${sail.target.name}に到着`, 'スティックでボートを動かせる', 1.8);
-    const why = this.sailPhase ? null : sail.diveBlock();
+    const sail = this.sail!;
+    if (sail.justArrived && sail.target) { sail.justArrived = false; this.sailCard(`${sail.target.name}に到着`, 'スティックでボートを動かせる', 1.8); }
+    // 「潜る」は完全に止まっているときだけ。動いている間は「停止」（押すと約 2 秒で止まる）
+    const stopped = sail.stopped && !this.sailPhase;
+    $('sl-dive').classList.toggle('hidden', !stopped);
+    $('sl-stop').classList.toggle('hidden', stopped || !!this.sailPhase);
+    const why = stopped ? sail.diveBlock() : null;
     $('sl-dive').classList.toggle('off', !!why);
     const ads = this.deepAdsHere();
     $('sl-dive').textContent = ads ? '潜る（大気圧潜水服）' : '潜る';
-    $('sl-dive2').classList.toggle('hidden', !ads);
+    $('sl-dive2').classList.toggle('hidden', !(ads && stopped));
     if (!this.sailHintShown && sail.mode === 'manual') {
       this.sailHintShown = true;
       (this.save as unknown as { sailHint?: number }).sailHint = 1;
       this.writeSave();
-      this.sailHint('スティックで舵を取れる。潜りたい所で「潜る」を押そう');
+      this.sailHint('スティックで舵を取れる。「停止」で止まると「潜る」が出る');
     }
   }
 
@@ -4283,7 +4303,9 @@ export class Game {
     };
     (window as unknown as Record<string, unknown>).__THREE_GAME_TEST_HOOKS__ = {
       start: (mode: 'continue' | 'new') => { if (this.state === 'start') this.startGame(mode); },
-      sailInfo: () => { const k = this.sail; return k ? { state: this.state, x: k.b.x, z: k.b.z, yaw: k.b.yaw, v: k.b.v, mode: k.mode, arrived: k.arrived, remaining: k.remaining(), phase: this.sailPhase?.kind ?? null, diveBlock: k.diveBlock(), tris: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls } : { state: this.state }; },
+      sailInfo: () => { const k = this.sail; return k ? { state: this.state, x: k.b.x, z: k.b.z, yaw: k.b.yaw, v: k.b.v, mode: k.mode, arrived: k.arrived, remaining: k.remaining(), phase: this.sailPhase?.kind ?? null, diveBlock: k.diveBlock(), stopped: k.stopped, braking: k.braking, tris: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls } : { state: this.state }; },
+      sailSkip: () => this.sail?.skip(),
+      sailBrake: () => this.sail?.brake(),
       sailTo: (id: string) => { const dp = DIVE_POINTS.find((d) => d.id === id); if (dp) this.startDive(dp); },
       sailTeleport: (x: number, z: number, yaw?: number) => { if (this.sail) { this.sail.b.x = x; this.sail.b.z = z; if (yaw !== undefined) this.sail.b.yaw = yaw; this.sail.b.v = 0; } },
       startState: () => ({ state: this.state, hasSave: this.hasPlayedSave() }),
