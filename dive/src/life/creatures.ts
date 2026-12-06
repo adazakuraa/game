@@ -23,7 +23,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
-import { failPhoto, photoAssets, photoIdOf, releasePhoto, requestPhoto, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -76,6 +76,10 @@ export type SpeciesRuntime = {
   mesh?: THREE.InstancedMesh;
   /** この mesh が写真風モデル（photoModels.ts）で作ってある */
   photo?: boolean;
+  /** 写真風：いまのメッシュが本体（高精細）の形・画像を使っているか。false なら軽量版だけ（段階読み込み） */
+  photoHi?: boolean;
+  /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
+  hiIdleSince?: number;
   agents: Agent[];
   groups: Group[];
   active: boolean;
@@ -293,7 +297,10 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   if (photo) {
     mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '' };
     mat.alphaTest = 0.5;
-    mat.roughness = Math.min(mat.roughness, 0.4);
+    // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
+    mat.roughness = Math.max(mat.roughness, 0.8);
+    mat.metalness = 0;
+    mat.envMapIntensity = 0.35;
   }
   if (mam) {
     mat.defines = { ...(mat.defines ?? {}), MAMMAL: '' };
@@ -308,7 +315,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   }
   return underwaterMaterial(mat, {
     key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : '') + (photo ? '-ph' : ''),
-    caustic: 0.9,
+    caustic: photo ? 0.3 : 0.9,
     noCaustic: lod1,
     uniforms: {
       uSwim: { value: new THREE.Vector3(...swim) },
@@ -321,7 +328,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       // R-1：海生哺乳類は sheen なし（R-3：ウミガメも同じ）（板状のひれ全体に水面の反射が乗って、黒いひれが白っぽく浮くため。体の光沢は PBR の鏡面のまま）
       uSheen: { value: photo || mam || def.kind === 'turtle' ? 0 : (m.metal ?? 0.05) },
       // R-3：縁の逆光（rim）。平らなひれを真横から見ると白く浮くので、ウミガメは弱める
-      uRim: { value: def.kind === 'turtle' ? 0.15 : 1 },
+      uRim: { value: def.kind === 'turtle' ? 0.15 : photo ? 0.5 : 1 },
       uUvAspect: { value: uvAspect },
       uFishSize: { value: def.size },
       // swim v2: A(q) coefficients (A(1) = 1) and s0; wave number 2π/λ, tail amplitude, pectoral flap, C-bend κ
@@ -659,7 +666,7 @@ export const LURE = { radius: 15, maxFish: 10, maxSpecies: 3, refill: 2, fear: 0
  * 法線の y に t·|t|·ROUND を足す（中央はそのまま、上下の縁だけ上向き／下向きへ寄る）。
  * テクスチャの色は変えない。ひれ・目（aFin≠0）は触らない。
  */
-export const PHOTO_ROUND = { k: 1.0, bins: 40 };
+export const PHOTO_ROUND = { k: 0.5, bins: 40 };
 function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Float32Array): Float32Array {
   const out = Float32Array.from(normal);
   const B = PHOTO_ROUND.bins, n = aFin.length;
@@ -1160,10 +1167,14 @@ export class Creatures {
     let mat1: THREE.MeshStandardMaterial | undefined;
     let lay: FishLayout | undefined;
     if (photo) {
-      geo = photoGeometry(photo.hi);
+      // 段階読み込み：本体がまだ無い種は軽量版の形・画像を L0 にも使う（本体が届いたら photoStep が作り直す）
+      const hiLv = photo.hi ?? photo.lo;
+      const texLo = photoTexture(photo.lo);
+      geo = photoGeometry(hiLv);
       rt.geo1 = photoGeometry(photo.lo);
-      mat = makeMaterial(def, photoTexture(photo.hi), 0.3, undefined, false, true);
-      mat1 = makeMaterial(def, photoTexture(photo.lo), 0.3, undefined, true, true);
+      mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo, 0.3, undefined, false, true);
+      mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true);
+      rt.photoHi = !!photo.hi;
     } else {
     const b = buildGeometry(def);
     geo = b.geo;
@@ -1319,21 +1330,42 @@ export class Creatures {
     if (rt.def.kind !== 'fish' || !photoIdOf(rt.def.id)) return;
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
-      if (this.drawable(rt)) requestPhoto(rt.def.id);
+      if (this.photoWanted(rt)) requestPhoto(rt.def.id);
       else releasePhoto(rt.def.id); // 読み込んだのに使われないまま遠ざかった・不在の種は枠を返す
       return;
     }
     if (!rt.photo) {
       // 近くにいる（描ける距離の個体がいる）種だけが枠を取る。不在・遠い種が先に読み込んで上限を埋めないように（P3：205 種で実測）。
       // 読み込み済みでまだ差し替えていない種が遠ざかったら、枠を返す（差し替え済みの種はメッシュの破棄で解放される）
-      if (this.drawable(rt)) requestPhoto(rt.def.id);
+      if (this.photoWanted(rt)) requestPhoto(rt.def.id);
       else { releasePhoto(rt.def.id); return; }
     }
-    if (!!photoAssets(rt.def.id) === !!rt.photo) return;
+    // 本体（高精細）：L0 に近い個体がいる間だけ持つ。遠ざかって 10 秒たったら捨てる（軽量版は残る）
+    const as = photoAssets(rt.def.id);
+    if (as && rt.photo) {
+      if (this.photoNeedsHi(rt)) { rt.hiIdleSince = undefined; requestPhotoHi(rt.def.id); }
+      else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > 10) releasePhotoHi(rt.def.id); }
+    }
+    const now = photoAssets(rt.def.id);
+    if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) return;
     if (!loading && this.onScreen(rt)) return;
     this.disposeMesh(rt);
     this.buildMesh(rt);
   }
+
+  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の半分以上）、またはテストで固定（pin）している種 */
+  private photoNeedsHi(rt: SpeciesRuntime): boolean {
+    if (this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id)) return true;
+    for (const a of rt.agents) {
+      if (rt.groups[a.g].absent || a.taken) continue;
+      const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
+      if ((a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.5) return true;
+    }
+    return false;
+  }
+
+  /** 写真風の枠を取ってよい種：近くに描ける個体がいる、またはテストで固定（pin）している種 */
+  private photoWanted(rt: SpeciesRuntime): boolean { return this.pin?.id === rt.def.id || this.drawable(rt) > 0; }
 
   /** その種の個体が L0 / L1 で画面に見えているか（広めに判定する）。同行・演出・ファインダーの対象は常に見えている扱い */
   private onScreen(rt: SpeciesRuntime): boolean {
