@@ -71,7 +71,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     check('⑤エリアを押すと水上モードへ', true);
     await page.waitForTimeout(2500);
     let si = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo());
-    check('⑤自動航行で港から離れていく', si.mode === 'auto' && si.z > -60, `z=${si.z.toFixed(1)} v=${si.v.toFixed(1)} rem=${si.remaining.toFixed(0)}`);
+    check('⑤自動航行で港から離れていく', si.mode === 'auto' && si.remaining < 270, `z=${si.z.toFixed(1)} v=${si.v.toFixed(1)} rem=${si.remaining.toFixed(0)}`);
     await shot(page, 'sail-auto-landscape');
     check('⑤描画の重さ', si.calls <= 40 && si.tris < 120000, `calls=${si.calls} tris=${si.tris}`);
     await tap(page, '#sl-skip');
@@ -89,10 +89,10 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     // 陸（浜）へ：港の北側から直進 → 止まる
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(-10, -20, Math.PI));
     await page.keyboard.down('KeyW');
-    await page.waitForFunction(() => { const i = window.__THREE_GAME_TEST_HOOKS__.sailInfo(); return i.z < -60 || (i.z < -30 && Math.abs(i.v) < 0.5); }, null, { timeout: 90000 }).catch(() => {});
+    await page.waitForFunction(() => { const i = window.__THREE_GAME_TEST_HOOKS__.sailInfo(); return i.z < -95 || (i.z < -30 && Math.abs(i.v) < 0.5); }, null, { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(1500); await page.keyboard.up('KeyW');
     const si3 = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo());
-    check('⑧浜で座礁して止まる（z>-70）', si3.z > -70 && Math.abs(si3.v) < 3, `z=${si3.z.toFixed(1)} v=${si3.v.toFixed(1)}`);
+    check('⑧浜で座礁して止まる（港の入り江の奥 z≈-88 の手前で止まる）', si3.z > -95 && Math.abs(si3.v) < 3, `z=${si3.z.toFixed(1)} v=${si3.v.toFixed(1)}`);
     // 浅い所では潜れない
     check('⑨浅い所は「浅すぎて潜れない」', (await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo().diveBlock)) === '浅すぎて潜れない');
     // 好きな場所（ラグーン沖）から潜る
@@ -104,9 +104,9 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     check('⑩潜る → 水中へ', true);
     await page.waitForTimeout(300);
     const t0 = await H(page, () => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { y: g.camera.position.y, desc: !!g.descent }; });
-    await page.waitForTimeout(6000);
+    await page.waitForFunction(() => !window.__THREE_GAME_TEST_HOOKS__.game.descent, null, { timeout: 60000 }).catch(() => {});
     const t1 = await H(page, () => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { y: g.camera.position.y, desc: !!g.descent }; });
-    check('⑩入水の演出が終わる', !t1.desc, `y0=${t0.y.toFixed(2)} y1=${t1.y.toFixed(2)}`);
+    check('⑩入水の演出が終わる（水深 3.2m まで沈む）', !t1.desc && Math.abs(t1.y + 3.2) < 0.3, `y0=${t0.y.toFixed(2)} y1=${t1.y.toFixed(2)}`);
     await shot(page, 'dive-after');
     await ctx.close();
   }
