@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const SH = process.argv.find((a) => a.startsWith('--shots='));
 const SHOTS = SH ? path.resolve(SH.slice(8)) : null;
 const IDS0 = ['fuurai', 'clownfish', 'chromis', 'kurosuzu', 'tatejima', 'akahata', 'madai', 'nodoguro', 'maaji', 'sardine', 'kawahagi', 'tuna'];
-const PER = 1, BATCH = 15;
+const PER = 1, BATCH = 10;
 const MAN = fs.readFileSync(path.join(__dirname, '..', 'src/life/photoManifest.gen.ts'), 'utf8');
 const IDS = [...MAN.matchAll(/^  '([\w-]+)': \{ v:/gm)].map((m) => m[1]);
 const FALLBACK = ['ainame', 'ayu', 'dojou'];
@@ -93,13 +93,19 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     await ev(() => { document.getElementById('dbg-fold').open = true; document.getElementById('dbg-panel').open = true; document.getElementById('dbg-only').open = true; });
     const r = await select(ids); if (r !== 'ok') { check('選択 ' + ids.join(','), false, r); continue; }
     await dive();
-    // 差し替え待ち（最大 90 秒）。1 匹ずつ近くに置かれるので、全種がそろうのを待つ
-    let got = [];
-    for (let t = 0; t < 45; t++) {
+    // 差し替え待ち：全種がそろう、または 60 秒進まなくなる（上限 8 分）まで
+    let got = [], last = -1, lastAt = Date.now();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 480000) {
       got = await ev((ids) => window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.filter((rt) => ids.includes(rt.def.id) && rt.photo).map((rt) => rt.def.id), ids);
       if (!isFb && got.length === ids.length) break;
+      if (isFb && Date.now() - t0 > 20000) break;
+      if (got.length !== last) { last = got.length; lastAt = Date.now(); }
+      else if (Date.now() - lastAt > 60000) break;
       await page.waitForTimeout(2000);
     }
+    const ps = await ev(() => window.__THREE_GAME_TEST_HOOKS__.photoStats());
+    if (ps.failed) failed.push(...ids.map((i) => 'LOADFAIL:' + ps.failed));
     const present = await ev((ids) => window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.filter((rt) => ids.includes(rt.def.id) && rt.agents.some((a) => !rt.groups[a.g].absent && !a.taken)).map((rt) => rt.def.id), ids);
     if (isFb) {
       check('フォールバック: GLB の無い種は従来表示（写真風にならず、配置される）', got.length === 0 && present.length === ids.length, `写真風 ${got.length}／配置 ${present.length}/${ids.length}`);
