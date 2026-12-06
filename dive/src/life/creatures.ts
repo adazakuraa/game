@@ -1320,6 +1320,7 @@ export class Creatures {
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
       if (this.drawable(rt)) requestPhoto(rt.def.id);
+      else releasePhoto(rt.def.id); // 読み込んだのに使われないまま遠ざかった・不在の種は枠を返す
       return;
     }
     if (!rt.photo) {
