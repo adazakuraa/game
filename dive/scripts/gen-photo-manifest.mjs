@@ -11,11 +11,14 @@ const dir = process.argv[2] ?? join(root, 'fish');
 const out = process.argv[3] ?? join(root, 'src', 'life', 'photoManifest.gen.ts');
 
 // 予算（暫定。設計 §2.2）
-const LIMIT = { hi: { tris: 6000, bytes: 450 * 1024 }, lo: { tris: 900, bytes: 250 * 1024 } };
+const LIMIT = { hi: { tris: 6000, bytes: 450 * 1024 }, lo: { tris: 900, bytes: 320 * 1024 } };  // lo は P2 で 250→320KB に緩和（要確認事項 PM-9）
 
 const speciesIds = new Set();
 for (const f of readdirSync(join(root, 'src', 'life')).filter((f) => /^species\d*\.ts$/.test(f))) {
-  for (const m of readFileSync(join(root, 'src', 'life', f), 'utf8').matchAll(/\bid:\s*'([A-Za-z0-9_-]+)'/g)) speciesIds.add(m[1]);
+  const src = readFileSync(join(root, 'src', 'life', f), 'utf8');
+  for (const m of src.matchAll(/\bid:\s*'([A-Za-z0-9_-]+)'/g)) speciesIds.add(m[1]);
+  // f('id', …)／fx("id", …) 形式の定義（species.ts・species11.ts など）
+  for (const m of src.matchAll(/(?:^|[^A-Za-z0-9_])(?:f|fx)\(\s*['"]([A-Za-z0-9_-]+)['"]/gm)) speciesIds.add(m[1]);
 }
 
 function webpSize(b) {
