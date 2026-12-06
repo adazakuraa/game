@@ -26,10 +26,16 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ executablePath: process.env.PROBE_CHROME || undefined, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-  const page = await browser.newPage({ viewport: { width: 800, height: 520 } });
+  let page;
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  const newPage = async (preset) => {
+    if (page) await page.close();
+    page = await browser.newPage({ viewport: { width: 800, height: 520 } });
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    if (preset) await page.addInitScript((v) => { try { localStorage.setItem('blue-depths-debug-only', v); } catch {} }, JSON.stringify(preset));
+  };
+  await newPage(null);
   const url = `http://127.0.0.1:${server.address().port}/play.html`;
   const ev = (fn, arg) => page.evaluate(fn, arg);
   const boot = async () => {
@@ -75,6 +81,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
   batches.push(FALLBACK);
   for (const ids of batches) {
     const isFb = ids === FALLBACK;
+    await newPage({ on: true, ids, per: 1 });
+    await boot();
+    await ev(() => { document.getElementById('dbg-fold').open = true; document.getElementById('dbg-panel').open = true; document.getElementById('dbg-only').open = true; });
     const r = await select(ids); if (r !== 'ok') { check('選択 ' + ids.join(','), false, r); continue; }
     await dive();
     // 差し替え待ち（最大 90 秒）。1 匹ずつ近くに置かれるので、全種がそろうのを待つ
@@ -94,8 +103,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       console.log(`  batch ${ids.join(',')} → 差し替え ${got.length}/${ids.length}${miss.length ? ' 未:' + miss.join(',') : ''}（配置 ${present.length}）`);
     }
     if (SHOTS && !isFb) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `p3-${ids[0]}.png`) }); }
-    await back();
   }
+  await newPage(null);
+  await boot();
   check(`全導入種（${IDS.length}）が写真風に差し替わる`, swapped.size === IDS.length, `${swapped.size}/${IDS.length}${failed.length ? ' 未:' + failed.join(',') : ''}`);
   // 通常に戻す：通常の出現で潜れる
   await ev(() => { const o = document.getElementById('dbg-only-on'); o.checked = false; o.dispatchEvent(new Event('change')); });
