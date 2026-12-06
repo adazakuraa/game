@@ -1993,12 +1993,6 @@ export class Game {
     const ads = this.deepAdsHere();
     $('sl-dive').textContent = ads ? '潜る（大気圧潜水服）' : '潜る';
     $('sl-dive2').classList.toggle('hidden', !(ads && stopped));
-    if (!this.sailHintShown && sail.mode === 'manual') {
-      this.sailHintShown = true;
-      (this.save as unknown as { sailHint?: number }).sailHint = 1;
-      this.writeSave();
-      this.sailHint('スティックで舵を取れる。「停止」で止まると「潜る」が出る');
-    }
   }
 
   /** S-7：入水の演出。暗転が明けたら、水深 0.3m から 3.2m へ沈みながら、下向きから今の向きへ起こす */
