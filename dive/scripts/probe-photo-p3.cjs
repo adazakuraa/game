@@ -14,6 +14,8 @@ const IDS0 = ['fuurai', 'clownfish', 'chromis', 'kurosuzu', 'tatejima', 'akahata
 const PER = 1, BATCH = 10;
 const MAN = fs.readFileSync(path.join(__dirname, '..', 'src/life/photoManifest.gen.ts'), 'utf8');
 const IDS = [...MAN.matchAll(/^  '([\w-]+)': \{ v:/gm)].map((m) => m[1]);
+const ONLYARG = process.argv.find((a) => a.startsWith('--ids=')); // 例：--ids=akakukuri,akahata（指定した種だけを 1 バッチで確認）
+const ONLY = ONLYARG ? ONLYARG.slice(6).split(',') : null;
 const FALLBACK = ['ainame', 'ayu', 'dojou'];
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -89,7 +91,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
   const swapped = new Set(), failed = [];
   const batches = [];
   for (let i = 0; i < IDS.length; i += BATCH) batches.push(IDS.slice(i, i + BATCH));
-  batches.push(FALLBACK);
+  if (ONLY) { batches.length = 0; batches.push(ONLY); } else batches.push(FALLBACK);
   for (const ids of batches) {
     const isFb = ids === FALLBACK;
     await newPage({ on: true, ids, per: 1 });
