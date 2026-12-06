@@ -28,6 +28,7 @@ import { surfaceAt } from '../world/surface';
 import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
+import { Bgm, MENU_SONGS, type BgmMode } from '../core/bgm';
 import { clamp, lerp } from '../utils/noise';
 import { siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
@@ -143,6 +144,10 @@ export class Game {
   private creatures: Creatures;
   private input: Input;
   private audio = new Audio();
+  private bgm = new Bgm(() => this.audio.ctx);
+  /** true のあいだは、場面に合わせた BGM の自動切り替えを止める（ローディング画面や暗転の演出が、フェードを自分で指揮するとき） */
+  private bgmHold = false;
+  private loadingBusy = false;
   private clock = new THREE.Clock();
   private state: State = 'loading';
   private save: Save;
@@ -398,6 +403,7 @@ export class Game {
       known: (id) => !!this.save.found[id],
       grantMap: (id) => this.grantMap(id),
       urchinDive: () => this.quickUrchin(),
+      leave: () => this.kitchenTransition(false),
       dawn: (r) => this.playDawn(r),
       dusk: (apply, done) => this.playDusk(apply, done),
       hasTorch: () => this.hasTorch(),
@@ -425,7 +431,7 @@ export class Game {
     this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
-    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } this.kitchen.open(); });
+    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } this.kitchenTransition(true); });
     // DEBUG-PANEL:BEGIN（テスト用。完成版で削除。リセット・最大・各種デバッグ操作は game/debug.ts）
     installDebugPanel({ save: this.save, write: () => this.writeSave() });
     // DEBUG-PANEL:END
@@ -1181,6 +1187,25 @@ export class Game {
       this.writeSave();
     });
     syncSound();
+    // BGM：音量と、タイトル・メニューの曲（ランダム／固定）。端末ごとの設定（セーブには入れない）
+    {
+      const volEl = $<HTMLInputElement>('set-bgm-vol'), songEl = $<HTMLSelectElement>('set-bgm-song');
+      let v = 70; try { const n = Number(localStorage.getItem('blue-depths-bgm-vol')); if (localStorage.getItem('blue-depths-bgm-vol') !== null && Number.isFinite(n)) v = Math.max(0, Math.min(100, n)); } catch { /* 既定 */ }
+      volEl.value = String(v); $('set-bgm-vol-val').textContent = String(v); this.bgm.setVolume(v / 100);
+      volEl.addEventListener('input', () => {
+        const n = Number(volEl.value);
+        $('set-bgm-vol-val').textContent = String(n); this.bgm.setVolume(n / 100);
+        try { localStorage.setItem('blue-depths-bgm-vol', String(n)); } catch { /* 今回だけ有効 */ }
+      });
+      songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
+      let pref = 'random'; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? 'random'; } catch { /* 既定 */ }
+      if (!MENU_SONGS.some((s) => s.id === pref)) pref = 'random';
+      songEl.value = pref; this.bgm.pref = pref;
+      songEl.addEventListener('change', () => {
+        this.bgm.pref = songEl.value;
+        try { localStorage.setItem('blue-depths-bgm-song', songEl.value); } catch { /* 今回だけ有効 */ }
+      });
+    }
     // 写真風の魚（PHOTO-MODEL-INTEGRATION-DESIGN §3.2）：端末ごとの設定（セーブには入れない）。使えない版では行を出さない
     const syncPhoto = () => {
       const on = photoSetting();
@@ -1710,6 +1735,42 @@ export class Game {
     this.startDive(dp, true);
   }
 
+
+  /** ローディング画面を sec 秒見せる（エリア名・小さな説明・バー）。画面は sec 秒後に自分で消える */
+  private showLoading(name: string, sub: string, msg: string, sec: number): Promise<void> {
+    const ld = $('dive-loading');
+    $('ld-name').textContent = name;
+    $('ld-depth').textContent = sub;
+    $('ld-msg').textContent = msg;
+    const bar = $('ld-bar-fill');
+    bar.style.transition = 'none'; bar.style.width = '0%';
+    ld.classList.remove('hidden');
+    void bar.offsetWidth;
+    bar.style.transition = `width ${sec}s ease-in-out`; bar.style.width = '100%';
+    return new Promise<void>((r) => window.setTimeout(() => { ld.classList.add('hidden'); r(); }, sec * 1000));
+  }
+
+  /** しおさい亭へ入る／出る：ローディング画面を LOADING_SEC 秒。BGM は前半でだんだん消え、画面が切り替わったところから次の曲がだんだん入る */
+  private kitchenTransition(open: boolean): void {
+    if (this.loadingBusy || this.dawning) return;
+    this.loadingBusy = true;
+    this.audio.unlock();
+    this.bgmHold = true;
+    this.bgm.fadeOut(LOADING_SEC / 2);
+    const done = open ? this.showLoading('しおさい亭', '港の食堂', 'お店へ向かっています…', LOADING_SEC) : this.showLoading('港', 'ボート画面', '港へ戻ります…', LOADING_SEC);
+    window.setTimeout(() => { if (open) this.kitchen.open(); else this.kitchen.close(); this.bgmHold = false; }, (LOADING_SEC / 2) * 1000);
+    void done.then(() => { this.loadingBusy = false; });
+  }
+
+  /** 場面に合わせて BGM を切り替える（毎フレーム）。水中は鳴らさない。タイトル・メニューは 4 曲からランダム（設定で固定できる）、しおさい亭は専用の曲 */
+  private syncBgm(): void {
+    if (this.bgmHold || !this.audio.ctx) return;
+    this.bgm.setMuted(this.audio.muted);
+    const underwater = this.state === 'diving' || this.state === 'paused' || this.traveling;
+    const mode: BgmMode = underwater ? 'off' : this.kitchen.isOpen ? 'inn' : 'menu';
+    this.bgm.setMode(mode, underwater ? 1.2 : 0.8, 1.8);
+  }
+
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
     if (dp.requires !== 'ads' && this.nightBlocked()) {
       // F4-3 (88)：押すたびに女将さんの小型吹き出し（しおさい亭を指す）。表示中は出し直さない
@@ -1727,19 +1788,11 @@ export class Game {
     if (this.traveling || this.dawning) return;
     // ローディング画面を約 2 秒（潜水の準備＝生き物の生成・シェーダの事前コンパイルは、この間に裏で進める）
     this.traveling = true;
-    const ld = $('dive-loading');
-    $('ld-name').textContent = dp.name;
-    $('ld-depth').textContent = `水深 約${Math.max(1, Math.round(-heightAt(dp.x, dp.z)))}m`;
-    const bar = $('ld-bar-fill');
-    bar.style.transition = 'none'; bar.style.width = '0%';
-    ld.classList.remove('hidden');
-    void bar.offsetWidth;
-    bar.style.transition = `width ${LOADING_SEC}s ease-in-out`; bar.style.width = '100%';
     this.audio.anchor();
-    const hold = new Promise<void>((r) => window.setTimeout(r, LOADING_SEC * 1000));
+    const hold = this.showLoading(dp.name, `水深 約${Math.max(1, Math.round(-heightAt(dp.x, dp.z)))}m`, '潜る準備をしています…', LOADING_SEC);
     fade.classList.add('on');
     this.beginDive(siteOfPoint(dp), quick, prologue, fade, hold);
-    void hold.then(() => { ld.classList.add('hidden'); this.traveling = false; });
+    void hold.then(() => { this.traveling = false; });
   }
 
   /** 暗転のあいだに潜水を始める（旧 startDive の本体）。hold が終わるまで暗転を解かない */
@@ -2387,12 +2440,15 @@ export class Game {
     this.boatAt = null;
     this.audio.unlock();
     this.audio.dawn();
+    this.bgmHold = true;
+    this.bgm.fadeOut(DAWN.fadeIn + 0.4);
     const w = WEATHER[weatherOf(r.day)];
     let done!: () => void;
     this.dawnDone = new Promise<void>((res) => { done = res; });
     void this.dawnUI.play({ day: r.day, icon: w.icon, weather: w.name }, () => {
       $('kitchen').classList.add('hidden');
       this.toTitle();
+      this.bgmHold = false;
     }).then(async () => {
       // F4-3 (87)：明けてボート画面が見えてから DAWN.talkDelay 秒おいて話しかける（待つ間は dawning のまま＝ほかの吹き出しも出ない）
       await new Promise<void>((res) => window.setTimeout(res, DAWN.talkDelay * 1000));
@@ -2417,7 +2473,9 @@ export class Game {
     if (this.dawning) return;
     this.dawning = true;
     this.audio.unlock();
-    void this.dawnUI.playNight(apply).then(() => {
+    this.bgmHold = true;
+    this.bgm.fadeOut(DAWN.fadeIn + 0.4);
+    void this.dawnUI.playNight(() => { apply(); this.bgmHold = false; }).then(() => {
       this.dawning = false;
       done?.();
     });
@@ -3906,6 +3964,7 @@ export class Game {
 
   private tick(): void {
     const rawDt = this.clock.getDelta();
+    this.syncBgm();
     let dt = Math.min(rawDt, 0.05);
     if (this.freezeT > 0) { this.freezeT -= rawDt; dt = 0; }
     this.frame++;
@@ -4009,6 +4068,7 @@ export class Game {
     (window as unknown as Record<string, unknown>).__THREE_GAME_TEST_HOOKS__ = {
       start: (mode: 'continue' | 'new') => { if (this.state === 'start') this.startGame(mode); },
       startAt: (id: string) => { const dp = DIVE_POINTS.find((d) => d.id === id); if (dp) this.startDive(dp); },
+      bgmInfo: () => ({ mode: this.bgm.mode, id: this.bgm.playingId, ready: this.bgm.ready, hold: this.bgmHold }),
       startState: () => ({ state: this.state, hasSave: this.hasPlayedSave() }),
       game: this,
       /** F3-9：腕前の判定（残り秒 → top/good/ok） */

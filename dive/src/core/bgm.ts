@@ -1,0 +1,292 @@
+/**
+ * BGM（タイトル・メニュー画面としおさい亭。水中は鳴らさない）。
+ * 曲は Web Audio で 1 小節ずつ組み立てる（合成音＋ FluidR3_GM の楽器サンプル。出典は bgm/CREDITS.md）。
+ * 楽器のサンプルは `bgm/samples/<楽器>/<音程>.mp3` を、曲を鳴らすときに取りにいく（GitHub Pages 版の play.html の隣）。
+ * 取れなかったときは黙るだけで、ゲームには影響しない。
+ */
+interface SampleSet { notes: number[]; bufs: Record<number, AudioBuffer> }
+interface Bus { dry: GainNode; wet: GainNode; nb: AudioBuffer; buf: Record<string, SampleSet> }
+interface SpOpt { vol?: number; dur?: number; att?: number; rel?: number; wet?: number }
+type Voice = [string, number, boolean?];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Cfg = { [k: string]: any };
+interface Song { id: string; name: string; gain: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
+
+const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"kalimba":[60,64,68,72,76,80,84,88,92,96],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
+const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
+const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
+
+const PCN: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const QI: Record<string, number[]> = { '': [0, 4, 7], m: [0, 3, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], 6: [0, 4, 7, 9], m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], '7sus': [0, 5, 7, 10], m7b5: [0, 3, 6, 10] };
+const rt = (n: string, lo: number): number => { const { pc } = cparse(n); return lo + (((pc - lo) % 12) + 12) % 12; };
+const vo = (n: string, base: number): number[] => { const r = rt(n, base); return cparse(n).q.map((i) => r + i); };
+function makeReverb(ctx: BaseAudioContext, sec: number, decay: number): ConvolverNode {
+  const len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+  const cv = ctx.createConvolver(); cv.buffer = buf; return cv;
+}
+function noiseBuf(ctx: BaseAudioContext): AudioBuffer {
+  const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b;
+}
+function env(g: GainNode, t: number, a: number, peak: number, d: number, end = 0.0001): void { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); }
+function pad(c: BaseAudioContext, bus: Bus, t: number, m: number, dur: number, vol = 0.05, bright = 900): void {
+  const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = bright;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  for (const det of [-7, 0, 7]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }
+  lp.connect(g); g.connect(bus.dry); g.connect(bus.wet);
+}
+function pluck(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.12, type: OscillatorType = 'triangle', dec = 1.1, wet = 0.5): void {
+  const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+  o.type = type; o.frequency.value = mtof(m); lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + dec);
+  env(g, t, 0.004, vol, dec);
+  o.connect(lp).connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(bus.wet);
+  o.start(t); o.stop(t + dec + 0.2);
+}
+function bass(c: BaseAudioContext, bus: Bus, t: number, m: number, dur = 0.5, vol = 0.2): void {
+  const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
+  env(g, t, 0.01, vol, dur); o.connect(g).connect(bus.dry); o.start(t); o.stop(t + dur + 0.1);
+}
+function hat(c: BaseAudioContext, bus: Bus, t: number, vol = 0.03, dur = 0.05, f = 7000): void {
+  const s = c.createBufferSource(); s.buffer = bus.nb; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = f; const g = c.createGain(); env(g, t, 0.002, vol, dur);
+  s.connect(hp).connect(g).connect(bus.dry); s.start(t, rnd(0, 0.5), dur + 0.05);
+}
+function wave(c: BaseAudioContext, bus: Bus, t: number, dur: number, vol = 0.05): void { // 寄せては返す波（ノイズのうねり）
+  const s = c.createBufferSource(); s.buffer = bus.nb; s.loop = true;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(350, t); lp.frequency.linearRampToValueAtTime(1500, t + dur * 0.45); lp.frequency.linearRampToValueAtTime(300, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  s.connect(lp).connect(g); g.connect(bus.dry); s.start(t, rnd(0, 0.4)); s.stop(t + dur + 0.1);
+  const h = c.createBufferSource(); h.buffer = bus.nb; h.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.7;
+  const g2 = c.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.setValueAtTime(0.0001, t + dur * 0.2); g2.gain.linearRampToValueAtTime(vol * 0.35, t + dur * 0.55); g2.gain.linearRampToValueAtTime(0.0001, t + dur * 0.95);
+  h.connect(bp).connect(g2).connect(bus.dry); h.start(t, rnd(0, 0.4)); h.stop(t + dur + 0.1);
+}
+function steelpan(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.09, dur = 0.9): void {
+  for (const [r, v] of [[1, 1], [2, 0.45], [3, 0.2]]) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m) * r * 1.015, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * r, t + 0.06);
+    env(g, t, 0.004, vol * v, dur / (r * 0.7)); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.4; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + dur + 0.3);
+  }
+}
+function kalimba(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.1): void {
+  for (const [r, v, d] of [[1, 1, 1.5], [5.4, 0.22, 0.12]]) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = mtof(m) * r; env(g, t, 0.002, vol * v, d);
+    o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.6; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + d + 0.2);
+  }
+}
+function taiko(c: BaseAudioContext, bus: Bus, t: number, vol = 0.28, pitch = 80): void {
+  const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(pitch * 2, t); o.frequency.exponentialRampToValueAtTime(pitch, t + 0.09); env(g, t, 0.002, vol, 0.35);
+  o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.25; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 0.5);
+  const s = c.createBufferSource(); s.buffer = bus.nb; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g2 = c.createGain(); env(g2, t, 0.001, vol * 0.5, 0.06); s.connect(lp).connect(g2).connect(bus.dry); s.start(t, rnd(0, 0.5), 0.1);
+}
+function sp(c: BaseAudioContext, bus: Bus, inst: string, m: number, t: number, o: SpOpt = {}): void {
+  const e = bus.buf && bus.buf[inst]; if (!e) return;
+  let best = e.notes[0]; for (const n of e.notes) if (Math.abs(n - m) < Math.abs(best - m)) best = n;
+  const s = c.createBufferSource(); s.buffer = e.bufs[best]; s.playbackRate.value = Math.pow(2, (m - best) / 12);
+  const g = c.createGain(), v = o.vol ?? 0.5, att = o.att ?? 0.004;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + att);
+  if (o.dur) { const rel = o.rel ?? 0.25; g.gain.setValueAtTime(v, t + o.dur); g.gain.linearRampToValueAtTime(0.0001, t + o.dur + rel); s.start(t); s.stop(t + o.dur + rel + 0.05); } else s.start(t);
+  s.connect(g); g.connect(bus.dry);
+  if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; g.connect(w).connect(bus.wet); }
+}
+function padS(c: BaseAudioContext, bus: Bus, inst: string, notes: number[], t: number, dur: number, vol = 0.12, wet = 0.5): void {
+  for (let k = 0; k * 2.2 < dur; k++) for (const m of notes) sp(c, bus, inst, m, t + k * 2.2, { vol, dur: 2.2, att: 0.9, rel: 1.1, wet });
+}
+function cparse(n: string): { pc: number; q: number[] } { const m = /^([A-G])([b#]?)(.*)$/.exec(n)!; return { pc: (PCN[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12, q: QI[m[3]] }; }
+function nt(c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet = 0.4): void {
+  const [inst, vol, sus] = v;
+  if (inst.startsWith('syn:')) {
+    const k = inst.slice(4);
+    if (k === 'pluck') pluck(c, b, t, m, vol, 'triangle', 0.9, 0.5); else if (k === 'kalimba') kalimba(c, b, t, m, vol); else if (k === 'steel') steelpan(c, b, t, m, vol, dur || 0.8); else if (k === 'bass') bass(c, b, t, m, dur || 0.5, vol); else if (k === 'conga') taiko(c, b, t, vol, m);
+    return;
+  }
+  sp(c, b, inst, m, t, { vol, wet, ...(sus && dur ? { dur: dur * 0.95, att: 0.05, rel: 0.25 } : {}) });
+}
+function chordPad(c: BaseAudioContext, b: Bus, v: Voice, notes: number[], t: number, dur: number): void { if (v[0].startsWith('syn:')) for (const m of notes) pad(c, b, t, m, dur + 0.4, v[1], 650); else padS(c, b, v[0], notes, t, dur, v[1], 0.6); }
+const MEL_A: number[][][] = [[[0, 79, 2], [2, 83, 1], [3, 81, 1]], [[0, 79, 1], [1, 78, 1], [2, 74, 2]], [[0, 76, 2], [2, 81, 1], [3, 79, 1]], [[0, 78, 2], [2, 76, 2]], [[0, 74, 1], [1, 78, 1], [2, 81, 2]], [[0, 86, 2], [2, 81, 1], [3, 78, 1]],
+  [[0, 79, 2], [2, 83, 2]], [[0, 81, 1], [1, 79, 1], [2, 74, 2]], [[0, 78, 1.5], [1.5, 74, 0.5], [2, 78, 2]], [[0, 83, 2], [2, 81, 1], [3, 78, 1]], [[0, 76, 1], [1, 81, 1], [2, 85, 2]], [[0, 81, 4]]];
+const MEL_B: number[][][] = [[[0.5, 83, 0.5], [1, 86, 1], [2.5, 83, 0.5], [3, 79, 1]], [[0, 81, 1], [1.5, 79, 0.5], [2, 74, 2]], [[0.5, 85, 0.5], [1, 81, 1], [2.5, 76, 0.5], [3, 81, 1]], [[0, 85, 1.5], [2, 83, 1], [3, 81, 1]], [[0.5, 81, 0.5], [1, 86, 1], [2.5, 85, 0.5], [3, 81, 1]], [[0, 78, 1], [1, 81, 1], [2, 86, 2]],
+  [[0.5, 83, 0.5], [1, 79, 1], [2.5, 74, 0.5], [3, 79, 1]], [[0, 83, 2], [2, 81, 1], [3, 79, 1]], [[0.5, 78, 0.5], [1, 83, 1], [2.5, 86, 0.5], [3, 83, 1]], [[0, 78, 1.5], [1.5, 74, 0.5], [2, 78, 2]], [[0.5, 81, 0.5], [1, 85, 1], [2.5, 88, 0.5], [3, 85, 1]], [[0, 81, 3]]];
+const MEL_C: number[][][] = [[[0, 83, 3], [3, 81, 1]], [[0, 79, 2], [2, 74, 2]], [[0, 81, 3], [3, 85, 1]], [[0, 88, 4]], [[0, 86, 3], [3, 85, 1]], [[0, 81, 2], [2, 78, 2]],
+  [[0, 83, 2], [2, 86, 2]], [[0, 79, 4]], [[0, 78, 2], [2, 83, 2]], [[0, 86, 3], [3, 83, 1]], [[0, 85, 2], [2, 81, 2]], [[0, 81, 4]]];
+function mkB(id: string, name: string, cfg: Cfg): Song {
+  const NM = ['D', 'Bm', 'G', 'A', 'D', 'G', 'Bm', 'A'];
+  return {
+    id, name, gain: cfg.gain || 1, insts: cfg.insts || [], bpm: cfg.bpm || 72, beats: 4, bars: 16,
+    bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void {
+      const nm = NM[Math.floor(i / 2)], ch = vo(nm, 50), r = rt(nm, 33), hi = ch.map((m) => m + 12);
+      if (i % 2 === 0) { wave(c, b, t, spb * 8, cfg.wave ?? 0.055); chordPad(c, b, cfg.pad, vo(nm, 50), t, spb * 8); }
+      // はじめの 4 小節：カリンバ（＋ 2 小節目から軽い伴奏）
+      const kp = [[[0, 74], [1.5, 78], [3, 81]], [[0.5, 83], [2, 81], [3.5, 78]], [[0, 76], [1, 78], [2.5, 74]], [[1, 81], [2, 78], [3, 76]]][i % 4];
+      if (i < 4) kp.forEach(([p, m]) => nt(c, b, cfg.kal, m, t + p * spb, 0.8, 0.5));
+      else if (i % 2 === 0) nt(c, b, cfg.kal, [86, 83, 81, 86][(i >> 1) % 4], t + 3.5 * spb, 0.8, 0.5);
+      const g = i < 4 ? 0.7 : 1;
+      if (i >= 2) {
+        if (cfg.style === 'arp8') [0, 2, 1, 3, 2, 1, 3, 2].forEach((n, j) => nt(c, b, [cfg.arp[0], cfg.arp[1] * (j === 0 ? 1.3 : 1) * g], (n < ch.length ? hi[n] : hi[n - ch.length] + 12) - 12 + (j % 8 === 7 ? 12 : 0), t + j * spb / 2, spb * 0.5, 0.45));
+        if (cfg.style === 'offbeat') { nt(c, b, [cfg.arp[0], cfg.arp[1] * 1.2 * g], r + 12, t, spb * 0.9, 0.3); [0.5, 1.5, 2.5, 3.5].forEach((p, j) => ch.forEach((m, q) => nt(c, b, [cfg.arp[0], cfg.arp[1] * 0.8 * g], m + 7, t + p * spb + q * 0.01, spb * 0.4, 0.3))); }
+        if (cfg.style === 'bossa') { nt(c, b, [cfg.arp[0], cfg.arp[1] * 1.3 * g], r + 12, t, spb * 0.9, 0.3); nt(c, b, [cfg.arp[0], cfg.arp[1] * 1.1 * g], r + 19, t + 2 * spb, spb * 0.9, 0.3); [1.5, 3, 3.5].forEach((p) => ch.slice(1).forEach((m, q) => nt(c, b, [cfg.arp[0], cfg.arp[1] * 0.9 * g], m + 7, t + p * spb + q * 0.012, spb * 0.4, 0.3))); }
+        if (cfg.ep) [1.5, 3.5].forEach((p) => ch.forEach((m, q) => nt(c, b, cfg.ep, m + 12, t + p * spb + q * 0.01, spb * 0.5, 0.35)));
+      }
+      if (i >= 4) {
+        if (cfg.shaker !== false) for (let j = 0; j < 8; j++) hat(c, b, t + j * spb / 2, (j % 2 ? 0.01 : 0.016) * (cfg.shaker || 1), 0.05, 9000);
+        if (cfg.perc) cfg.perc.forEach(([p, m, vol]: number[]) => nt(c, b, [cfg.percInst, vol], m, t + p * spb, 0.3, 0.2));
+      }
+      if (i >= (cfg.bassFrom ?? 8)) { nt(c, b, cfg.bass, r, t, spb * 1.8, 0); nt(c, b, [cfg.bass[0], cfg.bass[1] * 0.8], r + 7, t + 2 * spb, spb * 1.5, 0); }
+      if (i >= 4) cfg.melSet[i - 4].forEach(([p, m, d]: number[]) => nt(c, b, cfg.mel, m, t + p * spb, spb * d, 0.45));
+    }
+  };
+}
+const MENU_SONGS_LIST: Song[] = [
+  mkB('B11', 'B11「原曲・旋律ちがい（やさしい）」', { style: 'arp8', arp: ['syn:pluck', 0.05], kal: ['syn:kalimba', 0.085], pad: ['syn:pad', 0.016], bass: ['syn:bass', 0.15], mel: ['syn:steel', 0.07], melSet: MEL_A, perc: [[1.5, 150, 0.06], [3, 130, 0.05]], percInst: 'syn:conga' }),
+  mkB('B12', 'B12「原曲・軽く弾むリズム」', { style: 'offbeat', arp: ['syn:pluck', 0.04], kal: ['syn:kalimba', 0.085], pad: ['syn:pad', 0.016], bass: ['syn:bass', 0.15], mel: ['syn:steel', 0.07], melSet: MEL_B, perc: [[1, 150, 0.05], [3, 130, 0.05]], percInst: 'syn:conga' }),
+  mkB('B13', 'B13「実楽器・スチールドラム」', { gain: 2.0, insts: ['steel_drums', 'acoustic_guitar_nylon', 'kalimba', 'pad_2_warm', 'acoustic_bass', 'taiko_drum'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.26], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.09], bass: ['acoustic_bass', 0.4, true], mel: ['steel_drums', 0.5], melSet: MEL_A, perc: [[1.5, 52, 0.16], [3, 48, 0.14]], percInst: 'taiko_drum' }),
+  mkB('B16', 'B16「実楽器・ヴィブラフォンとエレピ」', { gain: 1.9, insts: ['vibraphone', 'acoustic_guitar_nylon', 'electric_piano_1', 'kalimba', 'pad_2_warm', 'electric_bass_finger', 'woodblock'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.22], ep: ['electric_piano_1', 0.2], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.08], bass: ['electric_bass_finger', 0.4, true], mel: ['vibraphone', 0.5], melSet: MEL_A, perc: [[3, 60, 0.13]], percInst: 'woodblock', bpm: 74 })
+];
+
+const E1_SONG: Song = {
+    id: 'E1', name: 'E1「スラックキーの夕凪」（確定）', gain: 1.7, insts: ['acoustic_guitar_nylon', 'acoustic_guitar_steel', 'acoustic_bass', 'pad_2_warm'],
+    bpm: 80, beats: 3, bars: 24,
+    bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void {
+      const seq = ['G', 'C', 'G', 'D', 'G', 'C', 'G', 'D', 'G', 'C', 'D', 'G', 'Em', 'C', 'G', 'D', 'G', 'C', 'D', 'G', 'G', 'C', 'D', 'G'];
+      const nm = seq[i], r = rt(nm, 43), ch = nm === 'Em' ? [40, 47, 52, 55, 59, 64] : [r, r + 7, r + 12, r + 16 - (nm === 'Em' ? 1 : 0), r + 19, r + 24];
+      const sec = i < 4 ? 0 : i < 12 ? 1 : i < 20 ? 2 : 3;
+      const pat = sec === 2 ? [0, 3, 2, 4, 3, 2] : sec === 3 ? [0, 2, 4, 3, 5, 3] : [0, 2, 3, 1, 4, 3];
+      const chd = nm === 'Em' ? ch : [r, r + 7, r + 12, r + 16, r + 19, r + 24];
+      pat.forEach((n, j) => sp(c, b, 'acoustic_guitar_nylon', chd[n], t + j * spb / 2, { vol: j === 0 ? 0.55 : 0.34, wet: 0.35 }));
+      if (sec >= 2 || i >= 16) sp(c, b, 'acoustic_bass', r, t, { vol: 0.4, dur: spb * 2.5 });
+      if (sec === 2) padS(c, b, 'pad_2_warm', [r + 12, r + 19], t, spb * 3, 0.06, 0.6);
+      const M = [[[0, 74, 2], [2, 71, 1]], [[0, 72, 1.5], [1.5, 76, 1.5]], [[0, 74, 1], [1, 71, 1], [2, 67, 1]], [[0, 69, 2], [2, 71, 1]], [[0, 67, 1.5], [1.5, 71, 0.5], [2, 74, 1]], [[0, 76, 2], [2, 74, 1]], [[0, 78, 1], [1, 74, 1], [2, 69, 1]], [[0, 71, 3]],
+        [[0, 76, 1.5], [1.5, 74, 0.5], [2, 71, 1]], [[0, 72, 1], [1, 76, 1], [2, 79, 1]], [[0, 74, 2], [2, 71, 0.5], [2.5, 69, 0.5]], [[0, 69, 1], [1, 74, 1], [2, 78, 1]], [[0, 79, 2], [2, 76, 1]], [[0, 74, 1], [1, 72, 1], [2, 76, 1]], [[0, 78, 1.5], [1.5, 76, 0.5], [2, 74, 1]], [[0, 71, 2], [2, 67, 1]]];
+      const mi = i < 4 ? -1 : i < 20 ? i - 4 : i - 16;
+      if (mi >= 0) M[mi].forEach(([p, m]) => { sp(c, b, 'acoustic_guitar_steel', m - 1, t + p * spb - 0.07, { vol: 0.16 }); sp(c, b, 'acoustic_guitar_steel', m, t + p * spb, { vol: 0.5, wet: 0.35 }); });
+      if (i === 3 || i === 11 || i === 19) sp(c, b, 'acoustic_guitar_steel', 91, t + spb * 2, { vol: 0.2, wet: 0.6 });
+      if (i % 2 === 0) wave(c, b, t, spb * 6, sec === 0 ? 0.04 : 0.025);
+    }
+  };
+
+/** 曲の名前（設定の選択肢）。ランダムのときはこの中から選ぶ */
+export const MENU_SONGS: { id: string; name: string }[] = [
+  { id: 'B11', name: '波打ち際の午後（やさしい旋律）' },
+  { id: 'B12', name: '波打ち際の午後（軽く弾む）' },
+  { id: 'B13', name: '波打ち際の午後（スチールドラム）' },
+  { id: 'B16', name: '波打ち際の午後（ラウンジ風）' },
+];
+export type BgmMode = 'menu' | 'inn' | 'off';
+const SONG_BY_ID: Record<string, Song> = Object.fromEntries([...MENU_SONGS_LIST, E1_SONG].map((s) => [s.id, s]));
+
+interface Playing { song: Song; gain: GainNode; conv: ConvolverNode; bus: Bus; timer: number; nextBar: number; nextT: number; ready: boolean; dead: boolean }
+
+export class Bgm {
+  mode: BgmMode = 'off';
+  /** 'random' か MENU_SONGS の id（端末ごとの設定） */
+  pref = 'random';
+  private volume = 0.7;
+  private muted = false;
+  private out: GainNode | null = null;
+  private nb: AudioBuffer | null = null;
+  private ir: AudioBuffer | null = null;
+  private samples: Record<string, SampleSet> = {};
+  private cur: Playing | null = null;
+  private lastMenu = '';
+
+  constructor(private getCtx: () => AudioContext | null) {}
+
+  private ensure(): AudioContext | null {
+    const ctx = this.getCtx();
+    if (!ctx) return null;
+    if (!this.out) {
+      this.out = ctx.createGain();
+      this.out.gain.value = this.muted ? 0 : this.volume * 0.8;
+      this.out.connect(ctx.destination); // 水中のローパスは通さない
+      this.nb = noiseBuf(ctx);
+      const len = Math.floor(ctx.sampleRate * 3.2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2); }
+      this.ir = buf;
+    }
+    return ctx;
+  }
+
+  setVolume(v: number): void { this.volume = Math.max(0, Math.min(1, v)); this.applyGain(); }
+  setMuted(m: boolean): void { if (m === this.muted) return; this.muted = m; this.applyGain(); }
+  private applyGain(): void { const ctx = this.getCtx(); if (this.out && ctx) this.out.gain.setTargetAtTime(this.muted ? 0 : this.volume * 0.8, ctx.currentTime, 0.1); }
+
+  get playingId(): string | null { return this.cur?.song.id ?? null; }
+  get ready(): boolean { return !!this.cur?.ready; }
+
+  private pickMenu(): string {
+    if (this.pref !== 'random' && MENU_SONGS.some((s) => s.id === this.pref)) return this.pref;
+    const pool = MENU_SONGS.filter((s) => s.id !== this.lastMenu);
+    return pool[Math.floor(Math.random() * pool.length)].id;
+  }
+
+  /** 流す曲の種類を切り替える。同じ種類なら何もしない（曲の固定を変えたときだけ入れ替える）。outSec／inSec：前の曲が消える秒／次の曲が立ち上がる秒 */
+  setMode(mode: BgmMode, outSec = 0.8, inSec = 1.8): void {
+    if (!this.ensure()) return;
+    if (mode === this.mode) {
+      if (mode !== 'menu' || this.pref === 'random' || !this.cur || this.cur.song.id === this.pref) return;
+    }
+    this.stop(outSec);
+    this.mode = mode;
+    if (mode === 'off') return;
+    const id = mode === 'inn' ? 'E1' : this.pickMenu();
+    if (mode === 'menu') this.lastMenu = id;
+    this.start(id, inSec);
+  }
+
+  /** 今の曲をだんだん消す（次の setMode までは鳴らさない） */
+  fadeOut(sec: number): void { this.stop(sec); this.mode = 'off'; }
+
+  private stop(sec: number): void {
+    const p = this.cur, ctx = this.getCtx();
+    this.cur = null;
+    if (!p || !ctx) return;
+    p.dead = true;
+    window.clearInterval(p.timer);
+    p.gain.gain.cancelScheduledValues(ctx.currentTime);
+    p.gain.gain.setValueAtTime(p.gain.gain.value, ctx.currentTime);
+    p.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + Math.max(0.05, sec));
+    window.setTimeout(() => { try { p.gain.disconnect(); p.conv.disconnect(); } catch { /* すでに外れている */ } }, (Math.max(0.05, sec) + 4) * 1000);
+  }
+
+  private start(id: string, inSec: number): void {
+    const ctx = this.ctx2(), song = SONG_BY_ID[id];
+    if (!ctx || !song || !this.out || !this.nb || !this.ir) return;
+    const gain = ctx.createGain(); gain.gain.value = 0; gain.connect(this.out);
+    const conv = ctx.createConvolver(); conv.buffer = this.ir;
+    const wetG = ctx.createGain(); wetG.gain.value = 0.5; conv.connect(wetG).connect(gain);
+    const dry = ctx.createGain(); dry.connect(gain);
+    const wet = ctx.createGain(); wet.connect(conv);
+    const bus: Bus = { dry, wet, nb: this.nb, buf: this.samples };
+    const p: Playing = { song, gain, conv, bus, timer: 0, nextBar: 0, nextT: 0, ready: false, dead: false };
+    this.cur = p;
+    void this.load(ctx, song.insts).then(() => {
+      if (p.dead) return;
+      p.ready = true;
+      const now = ctx.currentTime;
+      p.nextT = now + 0.15;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(song.gain, now + Math.max(0.05, inSec));
+      const pump = (): void => {
+        if (p.dead) return;
+        const spb = 60 / song.bpm, t0 = ctx.currentTime;
+        if (p.nextT < t0) p.nextT = t0 + 0.1; // 裏に回っていて遅れた分は飛ばす
+        while (p.nextT < t0 + 1.2) { song.bar(ctx, bus, p.nextBar % song.bars, p.nextT, spb); p.nextT += spb * song.beats; p.nextBar++; }
+      };
+      pump();
+      p.timer = window.setInterval(pump, 120);
+    }).catch(() => { /* 楽器の音が取れなかった：黙る */ });
+  }
+
+  private ctx2(): AudioContext | null { return this.getCtx(); }
+
+  private async load(ctx: AudioContext, names: string[]): Promise<void> {
+    const base = new URL('bgm/samples/', document.baseURI).href;
+    await Promise.all(names.filter((n) => !this.samples[n]).map(async (n) => {
+      const bufs: Record<number, AudioBuffer> = {};
+      await Promise.all(MANIFEST[n].map(async (m) => {
+        const r = await fetch(`${base}${n}/${m}.mp3`);
+        if (!r.ok) throw new Error(`${n}/${m}`);
+        bufs[m] = await ctx.decodeAudioData(await r.arrayBuffer());
+      }));
+      this.samples[n] = { notes: MANIFEST[n], bufs };
+    }));
+  }
+}
