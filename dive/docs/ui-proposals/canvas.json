@@ -7,16 +7,20 @@
  "title": "BLUE DEPTHS UI案（メニュー・ショップ）",
  "launch": {
   "view": "canvas",
-  "page": "v2"
+  "page": "v3"
  },
  "pages": [
   {
-   "id": "v2",
-   "name": "第2案 ゲーム寄り"
+   "id": "v3",
+   "name": "第3案 大人向け"
   },
   {
    "id": "v1",
    "name": "第1案"
+  },
+  {
+   "id": "v2",
+   "name": "第2案 ゲーム寄り"
   }
  ],
  "boards": {
@@ -163,6 +167,60 @@
    "title": "GS6 ショップ（カード棚）",
    "is_interactive": true,
    "page": "v2"
+  },
+  "A-M1-Sonar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "AM1 ソナー（ダイブコンピュータ）",
+   "is_interactive": true,
+   "page": "v3"
+  },
+  "A-M2-Abyss.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "AM2 深度の断面（アビス）",
+   "is_interactive": true,
+   "page": "v3"
+  },
+  "A-M3-Film.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "AM3 撮影記録（フィルム）",
+   "is_interactive": true,
+   "page": "v3"
+  },
+  "A-S1-Locker.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "AS1 ギアロッカー（装備と数値）",
+   "is_interactive": true,
+   "page": "v3"
+  },
+  "A-S2-Gauge.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "AS2 入荷ゲージ（図鑑＝深度）",
+   "is_interactive": true,
+   "page": "v3"
+  },
+  "A-S3-Catalog.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "AS3 プロ機材カタログ",
+   "is_interactive": true,
+   "page": "v3"
   }
  },
  "order": [
@@ -181,7 +239,13 @@
   "G-M6-Home.dc.html",
   "G-S3-Equip.dc.html",
   "G-S4-Pass.dc.html",
-  "G-S6-Shop.dc.html"
+  "G-S6-Shop.dc.html",
+  "A-M1-Sonar.dc.html",
+  "A-M2-Abyss.dc.html",
+  "A-M3-Film.dc.html",
+  "A-S1-Locker.dc.html",
+  "A-S2-Gauge.dc.html",
+  "A-S3-Catalog.dc.html"
  ],
  "notes": {
   "t1": {
@@ -215,6 +279,22 @@
    "kind": "title1",
    "maxW": 1330,
    "page": "v2"
+  },
+  "a1": {
+   "x": 0,
+   "y": -300,
+   "text": "メニュー画面（大人向け）",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "v3"
+  },
+  "a2": {
+   "x": 0,
+   "y": 964,
+   "text": "ショップ画面（大人向け）",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "v3"
   }
  },
  "designSystems": []
