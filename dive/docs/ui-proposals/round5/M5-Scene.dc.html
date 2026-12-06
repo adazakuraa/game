@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M5 光景発見の知らせ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes pr{0%{clip-path:inset(50% 0 50% 0);filter:brightness(3)}40%{clip-path:inset(0);filter:brightness(1.6)}100%{clip-path:inset(0);filter:none}}.pr{animation:pr 2.6s ease-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#7fd0d8,#1a6a80 40%,#041824)"></div>
+  <div style="position:absolute;left:30px;right:30px;top:180px;height:300px;background:linear-gradient(#bfe8ea,#2a8f9a);border:8px solid #f2efe8;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden" class="pr"><svg width="100%" height="100%" viewBox="0 0 300 260" aria-hidden="true"><path transform="translate(40 60) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/><path transform="translate(90 90) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/><path transform="translate(150 70) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/><path transform="translate(200 110) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/><path transform="translate(120 140) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/><path transform="translate(60 160) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/><path transform="translate(180 170) scale(.7)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,30,40,.55)"/></svg></div>
+  <div style="position:absolute;left:30px;right:30px;top:500px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">SCENE ／ 光景 04</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px;margin-top:4px">キビナゴの群れ</div><div style="font-size:12px;color:#c9d8dd;margin-top:8px">写真集の 4 ページ目に入った。</div></div>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:18px;letter-spacing:.1em">写真集で見る</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">ALBUM</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

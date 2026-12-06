@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>R2 潜るとき：船尾から島が遠ざかる</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes isle{from{transform:scale(1)}to{transform:scale(.35)}}.isle{animation:isle 4.8s linear infinite}
+@keyframes wake{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}.wake path{animation:wake .8s linear infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#062431;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:0;right:0;top:0;height:360px;background:linear-gradient(#7ab8c8,#cfe6e6 70%,#f3e7cf)"></div>
+  <div style="position:absolute;left:0;right:0;top:360px;bottom:0;background:linear-gradient(#2a7d92,#0e4558 40%,#062431)"></div>
+  <div class="isle" style="position:absolute;left:50%;top:330px;width:220px;height:40px;margin-left:-110px;background:#3d5a52;clip-path:polygon(0 100%,12% 50%,30% 30%,48% 0,62% 35%,80% 45%,100% 100%);transform-origin:50% 100%"></div>
+  <svg class="wake" width="390" height="484" viewBox="0 0 390 484" aria-hidden="true" style="position:absolute;left:0;top:360px"><path d="M195 0L-40 484h470z" fill="rgba(255,255,255,.08)"/><path d="M195 0L60 484M195 0L330 484" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="20 30"/><path d="M195 0L150 484M195 0L240 484" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="10 24"/></svg>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(#e9e4d8,#bdb4a2);clip-path:polygon(0 30%,100% 30%,100% 100%,0 100%)"></div>
+  <div style="position:absolute;left:24px;top:30px;color:#0a1a24"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em">LEAVING PORT ／ 潮見島</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:30px">サンゴ礁へ</div></div>
+  <div style="position:absolute;left:24px;right:24px;top:420px;color:#fff">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.8)">DISTANCE TO POINT</span><span style="font-family:'Barlow Condensed';font-weight:200;font-size:56px;line-height:.9">{{km}}<small style="font-size:16px">km</small></span></div>
+    <div style="position:relative;height:16px;margin-top:8px"><div style="position:absolute;left:0;right:0;top:7px;height:1px;background:rgba(255,255,255,.4)"></div><div style="position:absolute;left:0;top:6px;height:3px;width:{{pct}};background:#fff"></div><div style="position:absolute;top:0;width:2px;height:16px;background:#ff7a3d;left:{{pct}}"></div></div>
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:rgba(255,255,255,.7);margin-top:4px"><span>港</span><span>{{state}}</span><span>POINT 03</span></div>
+  </div>
+  <div style="position:absolute;left:24px;right:24px;bottom:22px;color:#1a160f"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#a0461c">船長のひとこと</div><div style="font-size:12px;line-height:1.6;margin-top:2px">今日は水温27℃。サンゴ礁は朝のうちが澄んでるぞ。</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ t: (this.state.t + 1) % 60 }), 80); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const t = this.state.t, p = Math.min(1, t / 48), arrived = t >= 48;
+    const km = (1.8 * (1 - p)).toFixed(1), eta = Math.ceil(4 * (1 - p));
+    return { km, pct: (p * 100).toFixed(1) + '%', state: arrived ? '到着 ／ ARRIVED' : `あと ${eta} 分` };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>N4 暖簾：顔に当たって通り抜ける</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+.tha,.thb{animation:th var(--t,3.2s) cubic-bezier(.4,0,.2,1) both}
+.tma,.tmb{animation:tm var(--t,3.2s) cubic-bezier(.4,0,.2,1) both}
+.tra,.trb{animation:tr var(--t,3.2s) cubic-bezier(.4,0,.2,1) both}
+.rev{animation-direction:normal}
+@keyframes bgf{from{opacity:.2}to{opacity:1}}.bgfa,.bgfb{animation:bgf 1.2s ease-out both}
+
+@keyframes th{0%,10%{transform:none;filter:none}50%{transform:scale(1.6) translateY(40px);filter:blur(2px)}100%{transform:scale(2.6) translate(-140px,60px);filter:blur(6px);opacity:0}}
+@keyframes tm{0%,10%{transform:none;filter:none}50%{transform:scale(1.7) translateY(40px);filter:blur(2px)}100%{transform:scale(2.6) translate(0,90px);filter:blur(6px);opacity:0}}
+@keyframes tr{0%,10%{transform:none;filter:none}50%{transform:scale(1.6) translateY(40px);filter:blur(2px)}100%{transform:scale(2.6) translate(140px,60px);filter:blur(6px);opacity:0}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#05090c;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div class="{{bgc}}" style="position:absolute;inset:0;background:{{bg}}"></div>
+  <sc-if value="{{out}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:0;right:0;top:470px;height:1px;background:rgba(160,200,220,.25)"></div><div style="position:absolute;left:240px;top:470px;width:22px;height:180px;background:repeating-linear-gradient(transparent 0 6px,rgba(255,200,140,.3) 6px 8px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)"></div></sc-if>
+  
+  <div style="position:absolute;left:0;right:0;top:0;height:470px;display:flex;gap:4px;padding:0 20px;box-sizing:border-box;perspective:700px"><div class="{{c0}}" style="flex:1;background:linear-gradient(#1c2c4a,#14213a);box-shadow:inset 0 -3px 0 #0b1424;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;transform-origin:50% 0;animation-delay:{{d0}}"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:56px;color:#e9e4d8">しお</span></div><div class="{{c1}}" style="flex:1;background:linear-gradient(#1c2c4a,#14213a);box-shadow:inset 0 -3px 0 #0b1424;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;transform-origin:50% 0;animation-delay:{{d1}}"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:56px;color:#e9e4d8">さい</span></div><div class="{{c2}}" style="flex:1;background:linear-gradient(#1c2c4a,#14213a);box-shadow:inset 0 -3px 0 #0b1424;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;transform-origin:50% 0;animation-delay:{{d2}}"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:56px;color:#e9e4d8">亭</span></div></div>
+  <div style="position:absolute;left:0;right:0;top:0;height:10px;background:#2a1c12"></div>
+  <button type="button" class="btn" onClick="{{flip}}" style="all:unset;cursor:pointer;position:absolute;right:16px;top:20px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5;border:1px solid #2c3e46;padding:6px 10px;z-index:5;background:rgba(5,9,12,.6)">試す：{{mode}} ⇄</button>
+  <button type="button" class="btn" onClick="{{replay}}" style="all:unset;cursor:pointer;position:absolute;left:16px;top:20px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5;border:1px solid #2c3e46;padding:6px 10px;z-index:5;background:rgba(5,9,12,.6)">もう一度 ↻</button>
+  <div style="position:absolute;left:28px;right:28px;bottom:60px;text-align:center"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#c9a27e">{{en}}</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:24px;margin-top:6px">{{ja}}</div><div style="font-size:12px;color:#9fb6bf;margin-top:8px">{{sub}}</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { out: false, k: 0 }; }
+  renderVals() {
+    const out = this.state.out, k = this.state.k % 2 ? 'b' : 'a';
+    const C = ['th','tm','tr'], n = 3;
+    const T = out ? { en:'BACK TO THE BOAT ／ 22:10', ja:'「また来なよ」', sub:'暖簾の外は、夜の港。' } : { en:'SHIOSAI-TEI ／ 夜 19:40', ja:'「いらっしゃい」', sub:'港の食堂 しおさい亭' };
+    const v = { flip: () => this.setState({ out: !out, k: this.state.k + 1 }), replay: () => this.setState({ k: this.state.k + 1 }), mode: out ? '出るとき' : '入るとき', out, bg: out ? 'linear-gradient(#03070c 0,#07121c 55%,#0b1d2a 56%,#02070b)' : 'radial-gradient(ellipse at 50% 58%,rgba(255,185,115,.65),rgba(140,70,25,.25) 38%,#05090c 72%)', bgc: 'bgf' + k, ...T };
+    for (let i = 0; i < n; i++) { v['c' + i] = C[i] + k + (out ? ' rev' : ''); v['d' + i] = (out ? (n - 1 - i) : i) * 0 + 's'; }
+    return v;
+  }
+}
+</script>
+</body>
+</html>

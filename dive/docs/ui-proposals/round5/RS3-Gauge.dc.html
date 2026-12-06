@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>RS3 結果：売上が目盛りを上がる</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:linear-gradient(#0e2f42 0,#071a28 40%,#020810 100%)"></div>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g103"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g103)"/></svg>
+  <div style="position:absolute;left:18px;top:20px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">SURFACED ／ サンゴ礁 ／ 48 MIN</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:24px">お疲れさまでした</div></div>
+  <div style="position:absolute;left:14px;top:86px;font-family:'Barlow Condensed';font-weight:200;font-size:96px;line-height:.85">¥{{sum}}</div>
+  <div style="position:absolute;left:18px;top:176px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">EARNED ／ これまでの最高 ¥19,800</div>
+  <div style="position:absolute;left:18px;right:18px;top:220px;height:380px">
+    <div style="position:absolute;right:0;top:0;bottom:0;width:1px;background:#1f4252"></div>
+    <div style="position:absolute;right:0;bottom:0;width:3px;margin-right:-1px;height:{{h}};background:linear-gradient(#5ff0e0,#2a8f9a);transition:height .3s"></div>
+    <div style="position:absolute;left:0;right:0;top:{{bestY}};border-top:1px dashed #ff7a3d"></div><div style="position:absolute;right:8px;top:{{bestY2}};font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#ff7a3d">BEST ¥19,800</div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><div style="{{r.st}}"><span style="{{r.gst}}">{{r.g}}</span><span style="font-size:12px;font-weight:700;flex:1">{{r.name}}</span><span style="font-family:'Barlow Condensed';font-size:15px;color:#9fd8de">+¥{{r.y}}</span></div></sc-for>
+  </div>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:19px;letter-spacing:.1em">ボートへ戻る</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">BACK ▸</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { n: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ n: this.state.n >= 9 ? 0 : this.state.n + 1 }), 380); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const SH = [
+      { name:'ナンヨウハギ', g:'S', y:3400, sea:'reef', first:0 },
+      { name:'マンタ', g:'A', y:6800, sea:'reef', first:1 },
+      { name:'カクレクマノミ', g:'B', y:900, sea:'reef', first:0 },
+      { name:'ハナヒゲウツボ', g:'A', y:4200, sea:'reef', first:1, quest:1 },
+      { name:'チョウチョウウオ', g:'C', y:300, sea:'reef', first:0 },
+      { name:'ツノダシ', g:'B', y:800, sea:'reef', first:0 },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const total = SH.reduce((a, s) => a + s.y, 0);
+const GCOL = { S:'#d9541c', A:'#e9a86a', B:'#9fb6bf', C:'#58737e' };
+    const L = [...SH, { name:'依頼の報酬', g:'◆', y:6000 }], H = 380, max = 24000, n = this.state.n;
+    let acc = 0;
+    const rows = L.slice(0, n).map((s) => { acc += s.y; return { name: s.name, g: s.g, y: fmt(s.y), gst:`width:20px;font-family:'Barlow Condensed';font-weight:700;font-size:18px;color:${GCOL[s.g] || '#ff7a3d'}`, st:`position:absolute;left:0;right:14px;top:${(H - acc / max * H - 10).toFixed(0)}px;height:20px;display:flex;align-items:center;gap:8px` }; });
+    return { rows, sum: fmt(acc), h: (acc / max * 100).toFixed(1) + '%', bestY: (H - 19800 / max * H) + 'px', bestY2: (H - 19800 / max * H - 14) + 'px' };
+  }
+}
+</script>
+</body>
+</html>

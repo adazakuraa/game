@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>RS1 結果：コンタクトシートで精算</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE 012 ／ サンゴ礁 ／ 48 MIN</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">お疲れさまでした</div></div><div style="text-align:right;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">MAX<div style="font-family:'Barlow Condensed';font-size:24px;font-weight:300;color:#e6eff2;letter-spacing:0">14.1m</div></div></div>
+  <div style="position:absolute;left:0;right:0;top:86px;height:350px;background:#16100a;border-top:1px solid #2a2016;border-bottom:1px solid #2a2016">
+    <div style="position:absolute;inset:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="6"><div class="{{c.cls}}" style="{{c.st}}"><svg width="70" height="28" viewBox="0 0 60 24" aria-hidden="true"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,0,0,.5)"/></svg><span style="position:absolute;left:5px;bottom:4px;font-size:10px;font-weight:700;text-shadow:0 1px 3px #000">{{c.name}}</span><span style="{{c.mark}}">{{c.g}}</span><sc-if value="{{c.first}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:4px;top:3px;font-family:'IBM Plex Mono';font-size:8px;color:#fff;background:#d9541c;padding:1px 4px">新種</span></sc-if><span style="position:absolute;right:5px;bottom:-14px;font-family:'Barlow Condensed';font-size:13px;color:#e9d6b8">¥{{c.y}}</span></div></sc-for>
+    </div>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:456px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #1f2a30;padding-bottom:12px"><div><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">EARNED ／ 今回の売上</div><div style="font-size:12px;color:#9fb6bf;margin-top:4px">新種 2　／　依頼 1件 達成</div></div><div style="font-family:'Barlow Condensed';font-weight:200;font-size:64px;line-height:.85">¥{{sum}}</div></div>
+  <div style="position:absolute;left:18px;right:18px;top:546px;font-size:12px;color:#9fb6bf;line-height:1.8">依頼「ハナヒゲウツボの写真」の報酬 ¥6,000 も入った。<br>所持金 ¥18,400 → <b style="color:#e6eff2">¥{{after}}</b></div>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:19px;letter-spacing:.1em">ボートへ戻る</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">BACK ▸</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { n: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ n: this.state.n >= 8 ? 0 : this.state.n + 1 }), 420); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const SH = [
+      { name:'ナンヨウハギ', g:'S', y:3400, sea:'reef', first:0 },
+      { name:'マンタ', g:'A', y:6800, sea:'reef', first:1 },
+      { name:'カクレクマノミ', g:'B', y:900, sea:'reef', first:0 },
+      { name:'ハナヒゲウツボ', g:'A', y:4200, sea:'reef', first:1, quest:1 },
+      { name:'チョウチョウウオ', g:'C', y:300, sea:'reef', first:0 },
+      { name:'ツノダシ', g:'B', y:800, sea:'reef', first:0 },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const total = SH.reduce((a, s) => a + s.y, 0);
+const GCOL = { S:'#d9541c', A:'#e9a86a', B:'#9fb6bf', C:'#58737e' };
+    const n = this.state.n;
+    const cells = SH.map((s, i) => { const shown = i < n;
+      return { name: s.name, g: shown ? s.g : '', y: fmt(s.y), first: !!s.first && shown, cls: shown ? 'dev' : '',
+        mark:`position:absolute;right:6px;top:2px;${'font-family:Barlow Condensed'};font-weight:700;font-size:26px;color:${GCOL[s.g]};text-shadow:0 1px 4px rgba(0,0,0,.6)`,
+        st:`position:relative;height:96px;display:flex;align-items:center;justify-content:center;background:${shown ? SEA[s.sea] : '#e9e9e9'};outline:1px solid rgba(255,255,255,.12)` }; });
+    const sum = SH.slice(0, Math.min(n, 6)).reduce((a, s) => a + s.y, 0) + (n > 6 ? 6000 : 0);
+    return { cells, sum: fmt(sum), after: fmt(18400 + sum) };
+  }
+}
+</script>
+</body>
+</html>

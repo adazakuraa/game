@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ST3 設定：紙の設定カード</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:18px;top:20px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">SETTINGS</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">設定</div></div>
+  <div style="position:absolute;left:22px;right:22px;top:96px;background:#e9e1d0;color:#1a140c;box-shadow:0 2px 0 rgba(0,0,0,.5);padding:14px 16px;transform:rotate(.5deg)">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;color:#6b5f50">機材の点検カード ／ この端末に保存</div>
+    <div style="margin-top:6px;filter:invert(1) hue-rotate(180deg) contrast(.9)"><div style="padding:12px 0;border-bottom:1px solid #1f2a30"><div style="display:flex;justify-content:space-between;align-items:baseline"><span><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">SHUTTER</span><span style="font-size:15px;font-weight:700">シャッターの大きさ</span></span><span style="font-family:'Barlow Condensed';font-weight:200;font-size:40px;line-height:1">{{shutter}}<small style="font-size:14px">%</small></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><button type="button" class="btn" onClick="{{sDn}}" aria-label="小さく" style="all:unset;cursor:pointer;width:44px;height:36px;text-align:center;border:1px solid #3f5f6c;font-size:18px">−</button><span style="flex:1;position:relative;height:16px"><span style="position:absolute;left:0;right:0;top:7px;height:1px;background:#2c5262"></span><span style="position:absolute;left:0;top:6px;height:3px;width:{{shutW}};background:#5ff0e0"></span><span style="position:absolute;top:0;width:2px;height:16px;background:#ff7a3d;left:{{shutW}}"></span></span><button type="button" class="btn" onClick="{{sUp}}" aria-label="大きく" style="all:unset;cursor:pointer;width:44px;height:36px;text-align:center;border:1px solid #3f5f6c;font-size:18px">＋</button></div></div><div style="padding:12px 0;border-bottom:1px solid #1f2a30"><div style="display:flex;justify-content:space-between;align-items:baseline"><span><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">CONTROLS</span><span style="font-size:15px;font-weight:700">移動ボタンの大きさ（▲▼・ライト・銛・餌）</span></span><span style="font-family:'Barlow Condensed';font-weight:200;font-size:40px;line-height:1">{{move}}<small style="font-size:14px">%</small></span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><button type="button" class="btn" onClick="{{mDn}}" aria-label="小さく" style="all:unset;cursor:pointer;width:44px;height:36px;text-align:center;border:1px solid #3f5f6c;font-size:18px">−</button><span style="flex:1;position:relative;height:16px"><span style="position:absolute;left:0;right:0;top:7px;height:1px;background:#2c5262"></span><span style="position:absolute;left:0;top:6px;height:3px;width:{{moveW}};background:#5ff0e0"></span><span style="position:absolute;top:0;width:2px;height:16px;background:#ff7a3d;left:{{moveW}}"></span></span><button type="button" class="btn" onClick="{{mUp}}" aria-label="大きく" style="all:unset;cursor:pointer;width:44px;height:36px;text-align:center;border:1px solid #3f5f6c;font-size:18px">＋</button></div></div><button type="button" onClick="{{tSound}}" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">SOUND</span><span style="font-size:15px;font-weight:700">サウンド</span></span><span style="font-family:'Barlow Condensed';font-weight:500;font-size:22px;color:{{soundC}}">{{sound}}</span></button><button type="button" onClick="{{tFull}}" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FULLSCREEN</span><span style="font-size:15px;font-weight:700">全画面表示</span></span><span style="font-family:'Barlow Condensed';font-weight:500;font-size:22px;color:{{fullC}}">{{full}}</span></button><button type="button" onClick="{{tPhoto}}" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid #1f2a30"><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">PHOTO FISH</span><span style="font-size:15px;font-weight:700">写真風の魚</span><span style="display:block;font-size:11px;color:#7f9aa5;margin-top:2px">通信して読み込みます</span></span><span style="font-family:'Barlow Condensed';font-weight:500;font-size:22px;color:{{photoC}}">{{photo}}</span></button></div>
+  </div>
+  <button type="button" class="btn" onClick="{{reset}}" style="all:unset;cursor:pointer;position:absolute;left:22px;bottom:96px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;border-bottom:1px solid #3f5f6c;padding:6px 0">ふつうの大きさにもどす</button>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:52px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#ff8a4f,#f0601f);color:#120802;font-weight:700;font-size:17px;letter-spacing:.1em">閉じる</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { shutter: 100, move: 100, sound: true, full: false, photo: true }; }
+  renderVals() {
+    const s = this.state, tg = (k) => () => this.setState({ [k]: !s[k] });
+    const step = (k, d) => () => this.setState({ [k]: Math.max(60, Math.min(160, s[k] + d)) });
+    return { shutter: s.shutter, move: s.move, sUp: step('shutter', 10), sDn: step('shutter', -10), mUp: step('move', 10), mDn: step('move', -10),
+      sound: s.sound ? 'オン' : 'オフ', full: s.full ? 'オン' : 'オフ', photo: s.photo ? 'オン' : 'オフ', tSound: tg('sound'), tFull: tg('full'), tPhoto: tg('photo'),
+      soundC: s.sound ? '#5ff0e0' : '#58737e', fullC: s.full ? '#5ff0e0' : '#58737e', photoC: s.photo ? '#5ff0e0' : '#58737e',
+      shutW: (s.shutter - 60) + '%', moveW: (s.move - 60) + '%', shutPx: Math.round(64 * s.shutter / 100) + 'px', reset: () => this.setState({ shutter: 100, move: 100 }) };
+  }
+}
+</script>
+</body>
+</html>
