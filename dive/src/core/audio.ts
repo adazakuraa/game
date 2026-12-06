@@ -302,42 +302,6 @@ export class Audio {
     o.stop(t + 0.8);
   }
 
-  private eng: { g: GainNode; o1: OscillatorNode; o2: OscillatorNode; lp: BiquadFilterNode; ng: GainNode } | null = null;
-  /** S-5：ボートのエンジン音（連続）。level＝速さの割合（0〜1）、on＝水上のあいだだけ true。止まっているときも低いアイドリング音 */
-  engine(level: number, on: boolean): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const ctx = this.ctx, t = ctx.currentTime;
-    if (!this.eng) {
-      if (!on) return;
-      const g = ctx.createGain(); g.gain.value = 0;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; lp.Q.value = 1.2;
-      const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 40;
-      const o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = 20;
-      const og2 = ctx.createGain(); og2.gain.value = 0.6;
-      o1.connect(lp); o2.connect(og2).connect(lp); lp.connect(g).connect(this.master);
-      const ns = ctx.createBufferSource(); ns.buffer = this.noiseBuf; ns.loop = true;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8;
-      const ng = ctx.createGain(); ng.gain.value = 0;
-      ns.connect(bp).connect(ng).connect(this.master);
-      o1.start(); o2.start(); ns.start();
-      this.eng = { g, o1, o2, lp, ng };
-    }
-    const e = this.eng, L = Math.max(0, Math.min(1.2, level));
-    e.g.gain.setTargetAtTime(on ? 0.05 + 0.11 * L : 0, t, 0.15);
-    e.o1.frequency.setTargetAtTime(36 + 70 * L, t, 0.12);
-    e.o2.frequency.setTargetAtTime(18 + 35 * L, t, 0.12);
-    e.lp.frequency.setTargetAtTime(320 + 1100 * L, t, 0.12);
-    e.ng.gain.setTargetAtTime(on ? 0.01 + 0.2 * L * L : 0, t, 0.2);
-  }
-
-  /** S-7：入水の音（「ざぶん」＋泡が上へ抜ける）。浮上の逆向き */
-  descent(): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const t = this.ctx.currentTime;
-    this.noise(t, 0.35, 'lowpass', 1800, 0.7, 0.2, 0.01);
-    for (let i = 0; i < 7; i++) this.noise(t + 0.15 + i * 0.1, 0.07, 'bandpass', 700 + i * 220, 5, 0.1, 0.004);
-  }
-
   /** F3-5 (68)：浮上の音。通常は水を抜ける上昇のざわめき→水面を抜ける「ざぶっ」。ADS はウインチのモーターとケーブルのきしみ */
   ascent(ads: boolean): void {
     if (!this.ctx || this.ctx.state !== 'running') return;
