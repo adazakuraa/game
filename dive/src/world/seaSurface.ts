@@ -46,7 +46,7 @@ const SEA_FS = /* glsl */ `
 precision highp float;
 uniform sampler2D uChart; uniform vec4 uBox; // minX, minZ, 1/W, 1/H
 uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uLight; uniform float uTime;
-uniform vec3 uFogCol; uniform vec2 uFog;
+uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uBoat; uniform float uGlow;
 varying vec3 vW; varying vec3 vN;
 void main(){
   vec2 uv = (vW.xz - uBox.xy) * uBox.zw;
@@ -70,6 +70,9 @@ void main(){
   float foamBand = (1.0 - smoothstep(0.1, 0.95, d)) * inside;
   float n = sin(vW.x*0.9+uTime*1.4)*sin(vW.z*0.8-uTime*1.1)*0.5+0.5;
   col = mix(col, vec3(1.0)*uLight*0.95+uSunCol*0.05, foamBand * (0.45 + 0.5*n));
+  // 夜のボートの明かりが海面を照らす
+  vec2 gb = vW.xz - uBoat.xz;
+  col += vec3(1.0,0.78,0.45) * uGlow * 0.55 * exp(-dot(gb,gb)/(2.0*16.0*16.0));
   float dist = length(cameraPosition - vW);
   float f = smoothstep(uFog.x, uFog.y, dist);
   col = mix(col, uFogCol, f);
@@ -144,7 +147,7 @@ export class SeaSurface {
       uniforms: {
         uTime: { value: 0 }, uAmp: { value: 1 }, uChart: { value: null }, uBox: { value: new THREE.Vector4() },
         uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
-        uLight: { value: 1 }, uFogCol: { value: new THREE.Color() }, uFog: { value: new THREE.Vector2(SURF.fogNear, SURF.fogFar) },
+        uLight: { value: 1 }, uBoat: { value: new THREE.Vector3() }, uGlow: { value: 0 }, uFogCol: { value: new THREE.Color() }, uFog: { value: new THREE.Vector2(SURF.fogNear, SURF.fogFar) },
       },
     });
     const g = new THREE.PlaneGeometry(SURF.seaSize, SURF.seaSize, SURF.seaSeg, SURF.seaSeg);
@@ -203,6 +206,22 @@ export class SeaSurface {
     this.seaMat.uniforms.uChart.value = tex;
     (this.seaMat.uniforms.uBox.value as THREE.Vector4).set(WORLD.minX, WORLD.minZ, 1 / ((w - 1) * C), 1 / ((h - 1) * C));
     this.buildLand();
+    this.placeHouse();
+  }
+
+  /** しおさい亭は島の上（港の北の陸）に、島の高さに合わせて置く。ボートの出発のカメラの後ろより奥 */
+  private placeHouse(): void {
+    const x = PORT.x - 14, z = PORT.z - 55;
+    let hy = -1;
+    for (let dx = -4; dx <= 4; dx += 4) for (let dz = -4; dz <= 4; dz += 4) hy = Math.max(hy, this.heightAtGrid(x + dx, z + dz));
+    const g = new THREE.Group();
+    const house = new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 7), new THREE.MeshLambertMaterial({ color: 0xe9e0cc }));
+    house.position.y = 2.25;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 3, 4), new THREE.MeshLambertMaterial({ color: 0xb4452f }));
+    roof.rotation.y = Math.PI / 4; roof.position.y = 6;
+    g.add(house, roof);
+    g.position.set(x, Math.max(hy, 0.5) - 0.3, z);
+    this.props.add(g);
   }
 
   private buildLand(): void {
@@ -251,13 +270,10 @@ export class SeaSurface {
   /** 港の桟橋としおさい亭、氷の板、海藻の森の水面の葉 */
   private buildProps(): void {
     const wood = new THREE.MeshLambertMaterial({ color: 0x8a6a46 });
-    const pier = new THREE.Mesh(new THREE.BoxGeometry(3, 0.4, 16), wood);
-    pier.position.set(PORT.x, 0.6, PORT.z + 4);
-    const house = new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 7), new THREE.MeshLambertMaterial({ color: 0xe9e0cc }));
-    house.position.set(PORT.x + 2, 4.2, PORT.z - 16);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 3, 4), new THREE.MeshLambertMaterial({ color: 0xb4452f }));
-    roof.rotation.y = Math.PI / 4; roof.position.set(PORT.x + 2, 8, PORT.z - 16);
-    this.props.add(pier, house, roof);
+    // 桟橋はボートの出発位置（PORT）の脇（西側）に置く。船と重ならない
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(3, 0.4, 26), wood);
+    pier.position.set(PORT.x - 7.5, 0.6, PORT.z - 8);
+    this.props.add(pier);
     // 流氷の入り江の氷の板
     const ice = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.5, 6), new THREE.MeshLambertMaterial({ color: 0xeef8ff }), 70);
     const kelp = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.12, 7), new THREE.MeshLambertMaterial({ color: 0x4d5a22 }), 110);
@@ -311,6 +327,12 @@ export class SeaSurface {
     this.sun.color.copy(sunCol); this.sun.intensity = 2.4 * Math.max(0.1, light) * (moon ? 0.3 : 1);
     this.sun.position.copy(dir).multiplyScalar(100);
     this.hemi.color.copy(z.clone().lerp(new THREE.Color(1, 1, 1), 0.5)); this.hemi.intensity = 0.25 + 0.85 * Math.max(0.12, light);
+  }
+
+  /** 夜のボートの明かり：海面の照らしの位置と強さ */
+  setBoatGlow(x: number, z: number, k: number): void {
+    (this.seaMat.uniforms.uBoat.value as THREE.Vector3).set(x, 0, z);
+    this.seaMat.uniforms.uGlow.value = k;
   }
 
   /** 到着地点の光の柱（null なら消す） */
