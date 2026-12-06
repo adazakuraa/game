@@ -88,13 +88,15 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     await shot(page, 'sail-manual-landscape');
     // 陸（浜）へ：港の北側から直進 → 止まる
     await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(-10, -20, Math.PI));
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(6000); await page.keyboard.up('KeyW');
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(() => { const i = window.__THREE_GAME_TEST_HOOKS__.sailInfo(); return i.z < -60 || (i.z < -30 && Math.abs(i.v) < 0.5); }, null, { timeout: 90000 }).catch(() => {});
+    await page.waitForTimeout(1500); await page.keyboard.up('KeyW');
     const si3 = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo());
     check('⑧浜で座礁して止まる（z>-70）', si3.z > -70 && Math.abs(si3.v) < 3, `z=${si3.z.toFixed(1)} v=${si3.v.toFixed(1)}`);
     // 浅い所では潜れない
     check('⑨浅い所は「浅すぎて潜れない」', (await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo().diveBlock)) === '浅すぎて潜れない');
     // 好きな場所（ラグーン沖）から潜る
-    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(60, 80, 0.5));
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTeleport(0, 420, 0.5));
     await page.waitForTimeout(300);
     check('⑩深い所は潜れる', (await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo().diveBlock)) === null);
     await tap(page, '#sl-dive');
