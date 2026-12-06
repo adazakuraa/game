@@ -13,9 +13,13 @@ export const SAIL = {
   /** 到着とみなす行き先までの距離 m */
   arriveDist: 3,
   /** 普段のカメラ：後ろ・高さ・前方の見る点 */
-  camBack: 13, camUp: 5.5, camLook: 8,
+  camBack: 22, camUp: 9, camLook: 8,
   /** 自動航行中のカメラ（少し引いて高く） */
-  autoBack: 18, autoUp: 9,
+  autoBack: 30, autoUp: 14,
+  /** 停止ボタン：完全に止まるまでの秒 */
+  brakeSec: 2,
+  /** 視点を上下に振れる仰角の範囲 rad */
+  elevMin: 0.12, elevMax: 1.2,
   /** 手動で視点をふったあと、真後ろに戻るまでの秒 */
   camReturn: 1.5,
   /** 潜れる条件 */
@@ -49,6 +53,10 @@ export class Sailing {
   /** 画面に出す前後の速さ m/s */
   speedNow = 0;
   private camYawOff = 0;
+  private camElevOff = 0;
+  /** 停止ボタン：いまの速さから brakeSec で止める（スティックに触れると解除） */
+  braking = false;
+  private brakeRate = 0;
   private camIdle = 0;
   private camPos = new THREE.Vector3();
   private camInit = false;
@@ -65,7 +73,7 @@ export class Sailing {
   enter(dp: DivePoint | null): void {
     const first = dp ? siteOfPoint(dp).boat : null;
     this.target = dp;
-    this.arrived = false; this.justArrived = false; this.stopping = false; this.dive = 0;
+    this.arrived = false; this.justArrived = false; this.stopping = false; this.dive = 0; this.braking = false; this.camElevOff = 0;
     this.sinceArrive = 0;
     this.camYawOff = 0; this.camIdle = 0; this.camInit = false;
     this.t = 0;
@@ -104,6 +112,16 @@ export class Sailing {
   }
   private progress(): number { const k = Math.min(1, this.t / this.T); return k * k * (3 - 2 * k); }
 
+  /** 停止ボタン：自動航行は手動に切り替えてから、いまの速さを brakeSec 秒で 0 にする */
+  brake(): void {
+    this.takeOver();
+    this.braking = true;
+    this.brakeRate = Math.max(2, Math.abs(this.b.v)) / SAIL.brakeSec;
+  }
+
+  /** 完全に止まっているか（このときだけ「潜る」を出す） */
+  get stopped(): boolean { return this.mode === 'manual' && !this.braking && Math.abs(this.b.v) < 0.05 && Math.abs(this.b.lat) < 0.05; }
+
   /** スキップ：行き先にすぐ置く */
   skip(): void {
     if (this.mode !== 'auto' || !this.route) return;
@@ -131,12 +149,14 @@ export class Sailing {
 
   update(dt: number, time: number): void {
     this.time = time;
-    this.justArrived = false;
     const inp = this.d.input;
     inp.poll();
-    const [lx] = inp.takeLook();
-    if (lx !== 0) { this.camYawOff = Math.max(-2.4, Math.min(2.4, this.camYawOff - lx * 1.2)); this.camIdle = 0; }
-    else { this.camIdle += dt; if (this.camIdle > 0.4) this.camYawOff *= Math.exp(-dt / (SAIL.camReturn / 3)); }
+    const [lx, ly] = inp.takeLook();
+    if (lx !== 0 || ly !== 0) {
+      this.camYawOff = Math.max(-2.4, Math.min(2.4, this.camYawOff - lx * 1.2));
+      this.camElevOff = Math.max(-0.5, Math.min(0.7, this.camElevOff + ly * 0.8));
+      this.camIdle = 0;
+    } else { this.camIdle += dt; if (this.camIdle > 0.4) { const k = Math.exp(-dt / (SAIL.camReturn / 3)); this.camYawOff *= k; this.camElevOff *= k; } }
     this.dive = Math.max(0, this.dive);
 
     if (this.mode === 'auto' && this.route) {
@@ -155,9 +175,14 @@ export class Sailing {
       this.b.lat = 0;
       if (this.t >= this.T) this.finishAuto();
     } else {
-      const stopping = this.stopping;
-      const thr = stopping ? (this.b.v > 0.3 ? -0.5 : 0) : inp.moveY;
-      const hit = stepBoat(this.b, { throttle: thr, steer: stopping ? 0 : inp.moveX }, dt, this.d.blocked);
+      if (this.braking && (Math.abs(inp.moveX) > 0.25 || Math.abs(inp.moveY) > 0.25)) this.braking = false; // スティックで解除
+      if (this.braking) {
+        // 一定の割合で減速し、brakeSec で完全に止まる
+        this.b.v = Math.sign(this.b.v) * Math.max(0, Math.abs(this.b.v) - this.brakeRate * dt);
+        if (this.b.v === 0) this.braking = false;
+      }
+      const hit = stepBoat(this.b, { throttle: this.braking ? 0 : inp.moveY, steer: this.braking ? 0 : inp.moveX }, dt, this.d.blocked);
+      if (this.braking) { this.b.lat *= 0.9; }
       if (hit && this.time - this.lastBlock > 4) { this.lastBlock = this.time; this.d.onBlock(hit); }
       if (this.b.v > BOAT.top) this.b.v = Math.max(BOAT.top, this.b.v - 8 * dt);
       if (this.arrived) { this.sinceArrive += Math.abs(this.b.v) * dt; }
@@ -182,23 +207,25 @@ export class Sailing {
     o.updateMatrixWorld(true);
   }
 
+  /** カメラ：常にボートを画面の真ん中に置き、ボートのまわりを回る（横ドラッグ＝回る、縦ドラッグ＝高さ） */
   private updateCamera(dt: number): void {
     const b = this.b, cam = this.d.camera;
     const auto = this.mode === 'auto';
     const back = auto ? SAIL.autoBack : SAIL.camBack, up = auto ? SAIL.autoUp : SAIL.camUp;
+    const D0 = Math.hypot(back, up);
     const yaw = b.yaw + this.camYawOff;
-    // 潜る演出：船尾の上へ寄って下を向く
+    // 潜る演出：船尾の上へ寄って真下を向く
     const k = this.dive;
-    const bk = back * (1 - 0.55 * k), uk = up * (1 - 0.6 * k) + 0.6 * k;
-    const tx = b.x - Math.sin(yaw) * bk, tz = b.z - Math.cos(yaw) * bk;
-    const target = new THREE.Vector3(tx, Math.max(0.8, uk + waveAt(tx, tz, this.time, this.d.surface.amp) * 0.6), tz);
+    const D = D0 * (1 - 0.6 * k);
+    const e = Math.max(SAIL.elevMin, Math.min(SAIL.elevMax, Math.atan2(up, back) + this.camElevOff)) * (1 - k) + 1.25 * k;
+    const cx = b.x - Math.sin(yaw) * Math.cos(e) * D, cz = b.z - Math.cos(yaw) * Math.cos(e) * D;
+    const target = new THREE.Vector3(cx, Math.max(1.2, Math.sin(e) * D + waveAt(cx, cz, this.time, this.d.surface.amp) * 0.6), cz);
     if (!this.camInit) { this.camPos.copy(target); this.camInit = true; }
     else this.camPos.lerp(target, 1 - Math.exp(-dt * (auto ? 3 : 7)));
     cam.position.copy(this.camPos);
-    const ahead = SAIL.camLook * (1 - k);
-    const lx = b.x + Math.sin(b.yaw) * ahead - Math.sin(b.yaw) * 5 * k, lz = b.z + Math.cos(b.yaw) * ahead - Math.cos(b.yaw) * 5 * k;
-    cam.lookAt(lx, 1.2 * (1 - k) + (-4) * k, lz);
-    const fov = SAIL.fov + Math.min(12, Math.abs(b.v) * 0.45);
+    // 見る点＝ボート（潜る演出では船尾のほうへ）
+    cam.lookAt(b.x - Math.sin(b.yaw) * 5 * k, 1.5 * (1 - k), b.z - Math.cos(b.yaw) * 5 * k);
+    const fov = SAIL.fov + Math.min(10, Math.abs(b.v) * 0.35);
     if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); }
   }
 

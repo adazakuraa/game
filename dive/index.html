@@ -131,17 +131,14 @@
 
       <!-- ===================== SAILING（水上。S-4〜S-7） ===================== -->
       <section id="sail-hud" class="hidden" aria-live="polite">
-        <div id="sl-tl">
-          <div id="sl-info" class="glass"><div id="sl-zone" class="sl-zone">港</div><div class="sl-row"><b id="sl-depth">0</b><span class="unit">m</span><span id="sl-day" class="sl-day"></span></div></div>
-          <div id="sl-mapslot"></div>
-        </div>
+        <div id="sl-tl"><div id="sl-mapslot"></div></div>
         <div id="sl-tr"><button id="sl-back" type="button" class="btn sec">港へ戻る</button></div>
-        <div id="sl-auto" class="hidden glass"><span id="sl-auto-t">航行中</span><button id="sl-skip" type="button" class="btn sec">スキップ ▶▶</button></div>
         <div id="sl-card" class="hidden"><div id="sl-card-t"></div><div id="sl-card-s"></div></div>
         <div id="sl-hint" class="hidden glass"></div>
         <div id="sl-br">
           <button id="sl-dive2" type="button" class="btn sec hidden">スキューバで潜る</button>
-          <button id="sl-dive" type="button" class="btn pri">潜る</button>
+          <button id="sl-stop" type="button" class="btn sec">停止</button>
+          <button id="sl-dive" type="button" class="btn pri hidden">潜る</button>
         </div>
       </section>
 
