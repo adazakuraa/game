@@ -8,7 +8,7 @@ import { PHOTO_MANIFEST } from './photoManifest.gen';
 
 export const PHOTO = {
   /** 同時に取りに行くファイル数 */
-  parallel: 2,
+  parallel: 3,
   /** 読み込み時の縮小の上限（本体 / 軽量版）。試作の画像はどちらも 2048×1280。PC の本体は縮小しない */
   mobile: { hi: [1024, 640], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] },
   pc: { hi: null, lo: [512, 320] } as { hi: null; lo: [number, number] },
