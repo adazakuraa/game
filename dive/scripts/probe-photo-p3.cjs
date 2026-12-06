@@ -118,7 +118,11 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     } else {
       got.forEach((g) => swapped.add(g));
       const miss = ids.filter((i) => !got.includes(i));
-      if (miss.length) failed.push(...miss);
+      if (miss.length) {
+        failed.push(...miss);
+        const info = await ev((m) => { const g = window.__THREE_GAME_TEST_HOOKS__.game; return { st: window.__THREE_GAME_TEST_HOOKS__.photoStats(), sp: g.creatures.list.filter((rt) => m.includes(rt.def.id)).map((rt) => [rt.def.id, rt.def.kind, !!rt.mesh, rt.agents.filter((a) => !rt.groups[a.g].absent).map((a) => a.lod + ':' + a.p.distanceTo(g.camera.position).toFixed(1) + ':s' + a.s.toFixed(2)).join('|')]) }; }, miss);
+        console.log('  未差し替えの状態', JSON.stringify(info));
+      }
       console.log(`  batch ${ids.join(',')} → 差し替え ${got.length}/${ids.length}${miss.length ? ' 未:' + miss.join(',') : ''}（配置 ${present.length}）`);
     }
     if (SHOTS && !isFb) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `p3-${ids[0]}.png`) }); }
