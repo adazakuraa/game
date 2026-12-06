@@ -97,6 +97,8 @@ type Host = {
   dawn: (r: Morning) => void;
   /** (128)：夜にする。朝と同じ暗転を出し、真っ暗になった時点で apply（時計の切り替え）を呼び、明けたら done を呼ぶ */
   dusk: (apply: () => void, done?: () => void) => void;
+  /** 「戻る」ボタン：ローディング画面を挟んで閉じる（なければそのまま閉じる） */
+  leave?: () => void;
   hasTorch: () => boolean;
   /** (73)：注文を出した直後（初回は女将さんが評判の仕組みを説明する） */
   served?: () => void;
@@ -108,7 +110,7 @@ const $ = (id: string) => document.getElementById(id)!;
 /** しおさい亭: orders, the cooler, cooking, eating, and the end of the day. */
 export class Kitchen {
   constructor(private host: Host) {
-    $('k-close').addEventListener('click', () => this.close());
+    $('k-close').addEventListener('click', () => (this.host.leave ? this.host.leave() : this.close()));
     $('k-sleep').addEventListener('click', () => this.timeButton());
     // 修正バッチ2 (28): タブ「注文」「店の仕事」「買い物」
     $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => b.addEventListener('click', () => { this.tab = b.dataset.ktab as 'orders' | 'work' | 'shop'; this.render(); }));
