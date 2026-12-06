@@ -9,7 +9,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromiu
 const { findSpecies } = require('./lib-shapes.cjs');
 const IDSARG = process.argv.find((a) => a.startsWith('--ids='));
 const IDS = IDSARG ? IDSARG.slice(6).split(',') : ['butterfly', 'madai', 'tuna'];
-const VIEWS = [['side', 0, 0], ['front34', 1.0, 0.15], ['top', 0, 1.45]];
+const VIEWS = [['side', 0, 0], ['front34', 55, 10], ['top', 0, 80]]  // showcaseView の角度は度;
 const MOBILE = process.argv.includes('--mobile');
 const OUTARG = process.argv.find((a) => a.startsWith('--out='));
 const OUT = OUTARG ? path.resolve(OUTARG.slice(6)) : null;

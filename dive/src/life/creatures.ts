@@ -1319,14 +1319,14 @@ export class Creatures {
     if (rt.def.kind !== 'fish' || !photoIdOf(rt.def.id)) return;
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
-      if (this.drawable(rt)) requestPhoto(rt.def.id);
+      if (this.photoWanted(rt)) requestPhoto(rt.def.id);
       else releasePhoto(rt.def.id); // 読み込んだのに使われないまま遠ざかった・不在の種は枠を返す
       return;
     }
     if (!rt.photo) {
       // 近くにいる（描ける距離の個体がいる）種だけが枠を取る。不在・遠い種が先に読み込んで上限を埋めないように（P3：205 種で実測）。
       // 読み込み済みでまだ差し替えていない種が遠ざかったら、枠を返す（差し替え済みの種はメッシュの破棄で解放される）
-      if (this.drawable(rt)) requestPhoto(rt.def.id);
+      if (this.photoWanted(rt)) requestPhoto(rt.def.id);
       else { releasePhoto(rt.def.id); return; }
     }
     if (!!photoAssets(rt.def.id) === !!rt.photo) return;
@@ -1334,6 +1334,9 @@ export class Creatures {
     this.disposeMesh(rt);
     this.buildMesh(rt);
   }
+
+  /** 写真風の枠を取ってよい種：近くに描ける個体がいる、またはテストで固定（pin）している種 */
+  private photoWanted(rt: SpeciesRuntime): boolean { return this.pin?.id === rt.def.id || this.drawable(rt) > 0; }
 
   /** その種の個体が L0 / L1 で画面に見えているか（広めに判定する）。同行・演出・ファインダーの対象は常に見えている扱い */
   private onScreen(rt: SpeciesRuntime): boolean {
