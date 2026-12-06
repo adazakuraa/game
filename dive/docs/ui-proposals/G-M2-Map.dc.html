@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>GM2 海図ステージマップ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&amp;family=M+PLUS+Rounded+1c:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ol{text-shadow:2px 0 0 #0b2236,-2px 0 0 #0b2236,0 2px 0 #0b2236,0 -2px 0 #0b2236,2px 2px 0 #0b2236,-2px 2px 0 #0b2236,2px -2px 0 #0b2236,-2px -2px 0 #0b2236,0 4px 0 #0b2236}
+.gbtn{transition:transform .08s,box-shadow .08s}.gbtn:active{transform:translateY(5px);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 0 0 #0b2236 !important}
+.shine{position:relative;overflow:hidden}.shine::after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shn 2.4s infinite}
+@keyframes shn{0%,55%{left:-60%}100%{left:130%}}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.bnc{animation:bnc .9s ease-in-out infinite}
+@keyframes rng{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.6);opacity:0}}.rng{animation:rng 1.3s ease-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}.bob{animation:bob 2.2s ease-in-out infinite}
+.node{transition:transform .1s}.node:active{transform:scale(.9)}
+.tab{transition:transform .15s}.tab:active{transform:scale(.9)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'M PLUS Rounded 1c',sans-serif;color:#0b2236;background:linear-gradient(#5fd3ea,#2a9fd0 60%,#1d7fb5)">
+  <!-- 海と島 -->
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0">
+    <defs><pattern id="wv" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M2 14 q8 -8 16 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5" stroke-linecap="round"/></pattern></defs>
+    <rect width="390" height="844" fill="url(#wv)"/>
+    <path d="M20 170 c20-30 80-34 100-6 c18 26-8 50-46 48 c-34-2-70-14-54-42z" fill="#f6dfa0" stroke="#0b2236" stroke-width="3"/>
+    <path d="M40 168 c14-16 50-18 64-2 c-6 14-50 20-64 2z" fill="#6cc46a"/>
+    <path d="M268 470 c26-20 80-14 92 14 c10 26-30 40-62 34 c-30-6-52-28-30-48z" fill="#f6dfa0" stroke="#0b2236" stroke-width="3"/>
+    <path d="M300 300 l18-26 22 8 8 26 -26 12z" fill="#8a9aa6" stroke="#0b2236" stroke-width="3"/>
+    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12">
+      <path d="M95 255 C120 300 150 320 185 350"/><path d="M185 350 C230 330 270 320 300 330"/><path d="M185 350 C190 420 210 460 240 500"/><path d="M95 255 C70 330 60 380 70 420"/>
+    </g>
+  </svg>
+  <!-- ボート -->
+  <div class="bob" style="position:absolute;left:118px;top:196px">
+    <svg width="54" height="34" viewBox="0 0 54 34" aria-hidden="true"><path d="M2 18 h50 l-8 12 h-34z" fill="#fff" stroke="#0b2236" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="6" width="18" height="12" rx="2" fill="#ff7a45" stroke="#0b2236" stroke-width="3"/></svg>
+  </div>
+  <!-- 上の HUD：ランクと所持金 -->
+  <div style="position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center">
+      <div style="position:relative;z-index:1;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a6,#ffbf2e 55%,#f08a12);border:3px solid #0b2236;display:flex;align-items:center;justify-content:center;font-family:'Mochiy Pop One';font-size:20px;color:#fff" class="ol">12</div>
+      <div style="margin-left:-12px;background:rgba(11,34,54,.85);border:2px solid #0b2236;border-radius:0 12px 12px 0;padding:4px 12px 6px 18px">
+        <div style="font-size:12px;font-weight:900;color:#fff">新人写真家</div>
+        <div style="width:96px;height:7px;border-radius:4px;background:#22445e;margin-top:3px;overflow:hidden"><div style="width:62%;height:100%;background:linear-gradient(90deg,#5fe3f0,#8cff9e)"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;background:rgba(11,34,54,.85);border:2px solid #0b2236;border-radius:999px;padding:3px 4px 3px 4px;gap:6px">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#ffcf3a" stroke="#0b2236" stroke-width="2.5"/><circle cx="13" cy="13" r="6.5" fill="none" stroke="#e59a10" stroke-width="2"/></svg>
+      <span style="font-family:'Mochiy Pop One';font-size:17px;color:#fff">18,400</span>
+      <span style="width:22px;height:22px;border-radius:6px;background:#5bd36a;border:2px solid #0b2236;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1">+</span>
+    </div>
+  </div>
+  <!-- ミッション -->
+  <div style="position:absolute;left:10px;top:72px;display:flex;align-items:stretch;transform:skewX(-8deg);box-shadow:0 3px 0 #0b2236">
+    <div style="background:#ffcf3a;border:2px solid #0b2236;padding:4px 8px;font-family:'Mochiy Pop One';font-size:11px;display:flex;align-items:center">第3章</div>
+    <div style="background:#fff;border:2px solid #0b2236;border-left:0;padding:4px 10px">
+      <div style="font-size:13px;font-weight:900;transform:skewX(8deg)">S評価の写真を1枚撮る <span style="color:#e2531f">0/1</span></div>
+    </div>
+  </div>
+  <!-- ステージのノード -->
+  <sc-for list="{{nodes}}" as="n" hint-placeholder-count="5">
+    <button type="button" class="node" onClick="{{n.pick}}" aria-label="{{n.name}}" style="{{n.pos}}">
+      <sc-if value="{{n.rec}}" hint-placeholder-val="{{false}}">
+        <span class="rng" style="position:absolute;left:50%;top:-4px;width:76px;height:76px;margin-left:-38px;border-radius:50%;border:4px solid #ffcf3a"></span>
+        <span class="bnc ol" style="position:absolute;left:50%;top:-38px;margin-left:-15px;width:30px;height:30px;border-radius:50%;background:#ffcf3a;border:3px solid #0b2236;font-family:'Mochiy Pop One';font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center">!</span>
+      </sc-if>
+      <span style="{{n.disc}}"><svg width="{{n.ic}}" height="{{n.ic}}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.icon}}" fill="#fff" stroke="#0b2236" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+      <span style="{{n.plate}}">{{n.name}}</span>
+      <span style="display:flex;justify-content:center;gap:1px;margin-top:2px">
+        <sc-for list="{{n.stars}}" as="s" hint-placeholder-count="3"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z" fill="{{s.f}}" stroke="#0b2236" stroke-width="2"/></svg></sc-for>
+      </span>
+    </button>
+  </sc-for>
+  <div style="position:absolute;left:300px;top:560px;width:64px;height:64px;border-radius:50%;background:rgba(11,34,54,.55);border:3px dashed rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-family:'Mochiy Pop One';font-size:26px;color:rgba(255,255,255,.8)">?</div>
+  <!-- 選んだステージ -->
+  <div style="position:absolute;left:10px;right:10px;bottom:98px;background:#fff;border:3px solid #0b2236;border-radius:18px;box-shadow:0 5px 0 #0b2236;padding:12px 12px 12px">
+    <div style="position:absolute;left:12px;top:-16px;background:{{selColor}};border:3px solid #0b2236;border-radius:8px;padding:2px 12px;transform:skewX(-10deg)"><span class="ol" style="display:block;transform:skewX(10deg);font-family:'Mochiy Pop One';font-size:18px;color:#fff">{{selName}}</span></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
+      <div style="flex:1;display:flex;flex-wrap:wrap;gap:5px">
+        <span style="background:#e6f6fb;border:2px solid #0b2236;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:900">未撮影 <b style="color:#e2531f;font-size:15px">{{selLeft}}</b></span>
+        <span style="background:#e6f6fb;border:2px solid #0b2236;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:900">{{selSub}}</span>
+        <sc-if value="{{selRec}}" hint-placeholder-val="{{true}}"><span style="background:#ffcf3a;border:2px solid #0b2236;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:900">目標向き</span></sc-if>
+      </div>
+      <button type="button" class="gbtn shine" style="all:unset;cursor:pointer;position:relative;overflow:hidden;width:116px;height:62px;border-radius:16px;background:linear-gradient(#ffb15c,#ff6a2b);border:3px solid #0b2236;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 5px 0 #0b2236;display:flex;align-items:center;justify-content:center;gap:6px">
+        <span class="ol" style="font-family:'Mochiy Pop One';font-size:24px;color:#fff">潜る</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l12 8-12 8z" fill="#fff" stroke="#0b2236" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- 下のタブ -->
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:88px;background:#0b2236;border-top:3px solid #ffcf3a;display:flex;justify-content:space-around;align-items:flex-end;padding:0 4px 10px;box-sizing:border-box">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button type="button" class="tab" onClick="{{t.pick}}" style="all:unset;cursor:pointer;position:relative;width:68px;display:flex;flex-direction:column;align-items:center">
+        <span style="{{t.box}}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="{{t.fill}}" stroke="#0b2236" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+        <span class="ol" style="font-size:12px;font-weight:900;color:#fff;margin-top:4px;white-space:nowrap">{{t.label}}</span>
+        <sc-if value="{{t.isNew}}" hint-placeholder-val="{{false}}"><span class="bnc" style="position:absolute;top:{{t.bt}};right:6px;width:20px;height:20px;border-radius:50%;background:#ff3b3b;border:2px solid #fff;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center">!</span></sc-if>
+        <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:{{t.bt}};right:-2px;background:#5bd36a;border:2px solid #fff;color:#fff;font-weight:900;font-size:9px;padding:1px 5px;border-radius:999px;white-space:nowrap">{{t.badge}}</span></sc-if>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 0, tab: -1 }; }
+  renderVals() {
+    const fish = 'M2 13c4-5 9-7 14-5l5-3-1 6 1 6-5-3c-5 2-10 0-14-1z';
+    const N = [
+      { name:'サンゴ礁', sub:'水深 8〜18m', left:14, c:'#ff7aa8', x:185, y:350, st:2, rec:true, icon:'M12 21v-6M12 15c-4 0-6-3-6-6 2 0 4 1 6 3 2-2 4-3 6-3 0 3-2 6-6 6zM7 21v-3M17 21v-4' },
+      { name:'ラグーン', sub:'水深 2〜6m', left:3, c:'#5fd9c0', x:95, y:255, st:3, icon:fish },
+      { name:'岩礁', sub:'水深 5〜15m', left:9, c:'#8fb59a', x:300, y:330, st:1, icon:'M3 19l5-9 4 4 3-6 6 11z' },
+      { name:'ドロップオフ', sub:'水深 20〜40m', left:21, c:'#4f8fe8', x:240, y:500, st:1, icon:'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z' },
+      { name:'流氷の入り江', sub:'水温2℃', left:17, c:'#bfe6f5', x:70, y:420, st:0, icon:'M12 2v20M4 7l16 10M20 7L4 17' },
+    ];
+    const nodes = N.map((n, i) => {
+      const on = this.state.sel === i, s = n.rec ? 68 : 54;
+      return { name:n.name, rec:!!n.rec, icon:n.icon, ic: n.rec ? 34 : 26,
+        stars:[0,1,2].map((k) => ({ f: k < n.st ? '#ffcf3a' : '#6f8796' })),
+        pos:`all:unset;cursor:pointer;position:absolute;left:${n.x - 50}px;top:${n.y - s/2}px;width:100px;display:flex;flex-direction:column;align-items:center`,
+        disc:`width:${s}px;height:${s}px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 8%,${n.c} 45%);border:3px solid #0b2236;box-shadow:0 0 0 ${on ? 5 : 3}px ${on ? '#ffcf3a' : '#fff'},0 6px 0 3px #0b2236`,
+        plate:`margin-top:10px;background:${on ? '#ffcf3a' : '#0b2236'};color:${on ? '#0b2236' : '#fff'};border:2px solid #0b2236;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900;white-space:nowrap`,
+        pick: () => this.setState({ sel: i }) };
+    });
+    const sp = N[this.state.sel];
+    const T = [
+      { label:'ショップ', c1:'#ffb15c', c2:'#ff6a2b', badge:'買える', icon:'M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0' },
+      { label:'掲示板', c1:'#9be38a', c2:'#3fae4f', badge:'NEW', icon:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5' },
+      { label:'しおさい亭', c1:'#ff8b8b', c2:'#d8464a', badge:'作れる', icon:'M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0' },
+      { label:'実績', c1:'#c9a6ff', c2:'#8a5ae0', badge:'', icon:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z' },
+      { label:'図鑑', c1:'#8fe7ff', c2:'#2aa6d6', badge:'', icon:'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z' },
+    ];
+    const tabs = T.map((t, i) => {
+      const on = this.state.tab === i;
+      return { ...t, isNew: t.badge === 'NEW', isOk: !!t.badge && t.badge !== 'NEW', bt: on ? '-16px' : '-6px',
+        fill: on ? '#fff' : '#cfe3ee',
+        box:`width:${on ? 54 : 46}px;height:${on ? 54 : 46}px;margin-top:${on ? -14 : 0}px;border-radius:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:3px solid ${on ? '#fff' : '#2f5470'};background:${on ? `linear-gradient(${t.c1},${t.c2})` : '#173a55'};box-shadow:${on ? '0 4px 0 #000' : 'none'};transition:all .15s`,
+        pick: () => this.setState({ tab: on ? -1 : i }) };
+    });
+    return { nodes, tabs, selName: sp.name, selSub: sp.sub, selLeft: sp.left + '種', selColor: sp.c, selRec: !!sp.rec };
+  }
+}
+</script>
+</body>
+</html>
