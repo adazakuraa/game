@@ -100,14 +100,19 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     const r = await select(ids); if (r !== 'ok') { check('選択 ' + ids.join(','), false, r); continue; }
     await dive();
     // 差し替え待ち：全種がそろう、または 60 秒進まなくなる（上限 8 分）まで
-    let got = [], last = -1, lastAt = Date.now();
+    let got = [], last = -1, lastAt = Date.now(), flipped = false;
     const t0 = Date.now();
     while (Date.now() - t0 < 480000) {
       got = await ev((ids) => window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.filter((rt) => ids.includes(rt.def.id) && rt.photo).map((rt) => rt.def.id), ids);
       if (!isFb && got.length === ids.length) break;
       if (isFb && Date.now() - t0 > 20000) break;
       if (got.length !== last) { last = got.length; lastAt = Date.now(); }
-      else if (Date.now() - lastAt > 60000) break;
+      else if (Date.now() - lastAt > 45000) {
+        // 画面に見えている種は差し替えない設計なので、視線を反対（真上）へ向けて一度だけ待ち直す
+        if (flipped) break;
+        flipped = true; lastAt = Date.now();
+        await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.pitch = 1.5; g.camera.rotation.set(g.pitch, g.yaw, 0, 'YXZ'); });
+      }
       await page.waitForTimeout(2000);
     }
     const ps = await ev(() => window.__THREE_GAME_TEST_HOOKS__.photoStats());
