@@ -49,20 +49,11 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     await page.waitForTimeout(800);
   };
   const dive = async () => {
-    // S-2〜S-7 以降：エリア選択 → 水上（自動航行）→ スキップで到着 → 「潜る」→ 入水の演出
-    await ev(() => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
-    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 30000, polling: 300 });
-    await page.waitForTimeout(1500);
-    await ev(() => window.__THREE_GAME_TEST_HOOKS__.sailSkip());
-    await page.waitForTimeout(800);
-    // 完全に止まるまで「停止」→ 止まったら「潜る」が出る（水上航行の停止ボタン）
-    await ev(() => document.getElementById('sl-stop')?.click());
-    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().stopped, null, { timeout: 60000, polling: 300 });
-    await page.waitForTimeout(500);
-    await ev(() => document.getElementById('sl-dive')?.click());
-    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'diving', null, { timeout: 60000, polling: 300 });
+    // 水上航行の撤去（#161）以降：エリアを選ぶと暗転・ローディングのあと水中へ
+    await ev(() => window.__THREE_GAME_TEST_HOOKS__.startAt('reef'));
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 90000, polling: 300 });
     await page.waitForFunction(() => !window.__THREE_GAME_TEST_HOOKS__.game.descent, null, { timeout: 60000, polling: 500 }).catch(() => {});
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(3000);
     // 差し替えは「その種が画面に映っていない時」だけ行う設計なので、視線を真下へ向けて待つ
     await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.pitch = -1.5; g.camera.rotation.set(g.pitch, g.yaw, 0, 'YXZ'); });
   };
