@@ -515,6 +515,12 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 .dbg-group input, .dbg-group select { min-height: 36px; max-width: 9em; background: rgba(0,0,0,0.25); color: var(--ink); border: 1px solid var(--glass-brd); border-radius: 8px; padding: 0 8px; font: inherit; }
 .dbg-group select { max-width: 16em; }
 .dbg-group button { min-height: 36px; padding: 0 10px; background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid var(--glass-brd); border-radius: 8px; font: inherit; cursor: pointer; }
+.dbg-only > summary { text-align: left; }
+.dbg-only-list { max-height: 15em; overflow: auto; border: 1px solid var(--glass-brd); border-radius: 8px; padding: 4px 8px; }
+.dbg-only-row { display: flex; align-items: center; gap: 6px; padding: 5px 0; color: var(--ink); }
+.dbg-only-row[hidden] { display: none; }
+.dbg-only-row small { margin-left: auto; opacity: 0.6; font-family: var(--num); }
+.dbg-only-row input, .dbg-group > input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; }
 /* DEBUG-PANEL:END */
 
 /* ---- しおさい亭: a warm wooden diner, unlike the blue sea screens */

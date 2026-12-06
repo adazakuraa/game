@@ -30,7 +30,9 @@ type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE
   /** 5 m cell key this group is registered under in the crowding map (Phase 4) */
   cell?: string;
   /** curious-follow state: 0 idle, 1 following the diver, 2 leaving (Phase 4) */
-  cur?: number; curT?: number; curSide?: number };
+  cur?: number; curT?: number; curSide?: number;
+  /** デバッグ「選んだ魚だけ」で roam を縮める前の値（戻す用） */
+  roam0?: number };
 type Agent = {
   p: THREE.Vector3;
   v: THREE.Vector3;
@@ -655,6 +657,11 @@ export class Creatures {
   night = false;
   /** staged individuals for a special sight: species id -> fixed poses (head-up sleeping whales, ...) */
   stage = new Map<string, { p: THREE.Vector3; yaw: number; pitch: number; s?: number; still?: boolean }[]>();
+  /**
+   * デバッグ（dive/RESUME.md の除去手順）：選んだ種だけを潜り始めの周囲に置くモード。null なら通常。
+   * ids＝選んだ種、per＝種ごとの匹数。ここが入っている間は通常の出現（presence・群れの再配置・夜の入れ替わり）を使わない。
+   */
+  only: { ids: Set<string>; per: number } | null = null;
   /** test-only: pin agent 0 of a species */
   pin: { id: string; p: THREE.Vector3; yaw: number } | null = null;
   /** a rescued animal that swims beside the diver for the rest of the dive (agent 0 of that species) */
@@ -1660,6 +1667,14 @@ export class Creatures {
       }
     }
     if (!p) return false;
+    this.putGroup(rt, gi, p);
+    return true;
+  }
+
+  /** 群れを点 p に置く（住みかの点・群れの中心・各個体の位置をそろえる）。relocate と、デバッグの「選んだ魚だけ」の配置が使う */
+  private putGroup(rt: SpeciesRuntime, gi: number, p: THREE.Vector3): void {
+    const def = rt.def;
+    const r = this.rnd;
     const g = rt.groups[gi];
     this.mixSet(def, g, p);
     g.cur = 0; g.curT = 0;
@@ -1694,7 +1709,6 @@ export class Creatures {
         if (def.behavior === 'bottom' && this.benthic(def) && !SOUTH_REGIONS.has(def.region as string)) { a.gx = undefined; a.p.y = this.restY(def, a.p.x, a.p.z, a.s); }
       }
     }
-    return true;
   }
 
   /**
@@ -1998,8 +2012,51 @@ export class Creatures {
     for (const a of rt.agents) if (a.g === 0) { a.p.copy(p).add(a.off); a.v.set(0, 0, 0); }
   }
 
+  /**
+   * デバッグ「選んだ魚だけ」：潜り始めの位置 player の周囲（前方寄り・近〜中距離）に、選んだ種だけを per 匹ずつ置く。
+   * 選ばなかった種は全群れを不在にする。通常の出現テーブル・群れの配置は使わない（体の向き・泳ぎ・逃げる動きは通常どおり）。
+   * 余った個体は `taken`（見えない・当たらない。次の reshuffle で戻る）にする。
+   */
+  applyOnly(player: THREE.Vector3, yaw: number): void {
+    const only = this.only;
+    for (const rt of this.list) {
+      const sel = !!only && only.ids.has(rt.def.id);
+      for (const g of rt.groups) {
+        if (g.roam0 !== undefined) { g.roam = g.roam0; g.roam0 = undefined; }
+        if (only && !sel) g.absent = true;
+      }
+    }
+    if (!only) return;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    const chosen = this.list.filter((rt) => only.ids.has(rt.def.id) && rt.def.kind !== 'none');
+    chosen.forEach((rt, k) => {
+      const def = rt.def;
+      // 前方の ±70° に、種ごとに角度と距離（4〜12 m）をずらして置く。群れが複数ある種は群れごとに別の点
+      let left = Math.max(1, Math.round(only.per));
+      rt.groups.forEach((g, gi) => {
+        const mine = rt.agents.filter((a) => a.g === gi);
+        const n = Math.min(left, mine.length);
+        for (const a of mine) a.taken = true;
+        for (let i = 0; i < n; i++) mine[i].taken = false;
+        left -= n;
+        g.absent = n === 0;
+        if (!n) return;
+        const u = (k * 0.618034 + gi * 0.37) % 1, w = (k * 0.381966 + gi * 0.61) % 1;
+        const ang = (u - 0.5) * (Math.PI * 70 / 90), dist = 4 + w * 8;
+        const dx = fx * Math.cos(ang) - fz * Math.sin(ang), dz = fx * Math.sin(ang) + fz * Math.cos(ang);
+        const x = player.x + dx * dist, z = player.z + dz * dist;
+        const ground = heightFast(x, z);
+        const y = Math.min(-0.8, Math.max(player.y - 0.8 + (w - 0.5) * 1.6, ground + this.altitude(def)));
+        g.roam0 = g.roam;
+        g.roam = Math.min(g.roam, 5); // 遠くへ泳ぎ去らない（群れ・回遊魚の既定は 20〜60 m）
+        this.putGroup(rt, gi, new THREE.Vector3(x, y, z));
+      });
+    });
+  }
+
   /** After a teleport (dive start): populate the surroundings immediately. */
   primeAround(player: THREE.Vector3): void {
+    if (this.only) return; // デバッグ：配置は applyOnly が行う
     for (const rt of this.list) {
       if (!this.canRelocate(rt.def)) continue;
       if (rt.def.rarity >= 3 && this.rnd() > 0.3) continue;
@@ -2019,7 +2076,7 @@ export class Creatures {
     if (this.carrying) for (const rt of this.list) if (rt.def.carryAggro && !rt.def.aggro && rt.active) for (const a of rt.agents) if (a.cAggro && (a.mode === 1 || a.mode === 2) && !a.taken && !rt.groups[a.g].absent && this.carryOn(rt.def)) this.carryBusy++;
     // re-home far groups (a few species per frame)
     this.relocT += dt;
-    if (this.relocT > 0.05) {
+    if (this.relocT > 0.05 && !this.only) {
       this.relocT = 0;
       for (let n = 0; n < 4; n++) {
         const rt = this.list[this.relocIdx++ % this.list.length];
@@ -2612,6 +2669,7 @@ export class Creatures {
   /** Dusk turned to night during a dive: nocturnal species come out around the diver. */
   nightFall(player: THREE.Vector3): void {
     this.night = true;
+    if (this.only) return; // デバッグ：選んだ種だけ。夜の入れ替わりは使わない
     for (const rt of this.list) {
       if (rt.def.when !== 'night') {
         // daytime species go to sleep: some groups vanish (keep one of the common ones)

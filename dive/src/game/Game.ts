@@ -37,7 +37,7 @@ import { TOPLANE, TopLane } from '../ui/topLane';
 import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
-import { installDebugPanel } from './debug';
+import { debugOnlySetting, installDebugPanel } from './debug';
 // DEBUG-PANEL:END
 
 export type Save = LandSave & {
@@ -1714,6 +1714,10 @@ export class Game {
       this.creatures.buildBudgetMs = 40;
       window.setTimeout(() => (this.creatures.buildBudgetMs = 6), 2500);
       this.creatures.primeAround(this.camera.position);
+      // DEBUG-PANEL:BEGIN 「選んだ魚だけ」モード（無効なら null で通常どおり。有効なら選んだ種だけを周囲に置く）
+      this.creatures.only = debugOnlySetting();
+      this.creatures.applyOnly(this.camera.position, this.yaw);
+      // DEBUG-PANEL:END
       this.env.lightOn = this.ads;
       this.env.lightPower = this.ads || this.has('light') ? 1.6 : 1;
       this.creatures.stealth = this.has('rebreather') ? 0.5 : 1;
