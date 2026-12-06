@@ -51,7 +51,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     await ev(() => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
     await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 30000, polling: 300 });
     await page.waitForTimeout(1500);
-    await ev(() => document.getElementById('sl-skip')?.click());
+    await ev(() => window.__THREE_GAME_TEST_HOOKS__.sailSkip());
     await page.waitForTimeout(800);
     // 完全に止まるまで「停止」→ 止まったら「潜る」が出る（水上航行の停止ボタン）
     await ev(() => document.getElementById('sl-stop')?.click());
