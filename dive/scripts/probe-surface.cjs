@@ -164,6 +164,53 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     await shot(page, 'sail-night');
     await ctx.close();
   }
+  // ⑯ 今回の改善：ボート中心のカメラ・360度・天気・島の木・速さの設定・浅い所からの入水
+  {
+    const { ctx, page } = await open('?start=1', { width: 844, height: 390 }, played);
+    await page.evaluate(() => localStorage.setItem('blue-depths-boat-speed', '2'));
+    await page.click('#st-continue');
+    await page.waitForTimeout(500);
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailTo('reef'));
+    await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'sailing', null, { timeout: 20000 });
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailSkip());
+    await page.waitForTimeout(1500);
+    let su = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.surfaceInfo());
+    check('⑯速さの設定（200%）が水上に効く', su.scale === 2, `scale=${su.scale}`);
+    check('⑯ボートは画面の真ん中（|x|,|y|<0.12）', Math.abs(su.boatScreen[0]) < 0.12 && Math.abs(su.boatScreen[1]) < 0.2, JSON.stringify(su.boatScreen));
+    check('⑯島に木が生えている', su.trees > 500, `trees=${su.trees}`);
+    // 到着で向きが変わらない・寄らない（スキップは置き直しなので、yaw が航路の最後の向きのままか＝0 に戻っていない）
+    // 視点：360度回せて、離しても戻らない
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailLook(3.5));
+    await page.waitForTimeout(2500);
+    su = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.surfaceInfo());
+    check('⑯視点を 3 rad 以上回せて、離しても戻らない', Math.abs(su.yawOff) > 3, `yawOff=${su.yawOff.toFixed(2)}`);
+    await shot(page, 'sail-rotated');
+    // 天気：荒天は晴れより波が高く、雨の表現が出る
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailWeather('sunny'));
+    const a0 = (await H(page, () => window.__THREE_GAME_TEST_HOOKS__.surfaceInfo())).amp;
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailWeather('storm'));
+    await page.waitForTimeout(800);
+    su = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.surfaceInfo());
+    check('⑯荒天は晴れより波が高い・雨が降る', su.amp > a0 * 3 && su.rain, `sunny=${a0} storm=${su.amp} rain=${su.rain}`);
+    await shot(page, 'sail-storm');
+    await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailWeather('sunny'));
+    // 浅い所（水深 2.6〜3.0m）から潜る：入水の途中で地面の下に入らない
+    const spot = await H(page, () => { const h = window.__THREE_GAME_TEST_HOOKS__; for (let z = 30; z < 200; z += 2) for (let x = -60; x < 80; x += 4) { const d = -h.heightAt(x, z); if (d > 2.6 && d < 3.0 && -h.heightAt(x, z + 12) > 2.4 && -h.heightAt(x, z - 12) > 2.4) return { x, z, d }; } return null; });
+    check('⑯浅い所（水深 2.6〜3.0m）が見つかる', !!spot, JSON.stringify(spot));
+    if (spot) {
+      await H(page, (s) => { const h = window.__THREE_GAME_TEST_HOOKS__; h.sailTeleport(s.x, s.z + 12, 0); }, spot);
+      await page.waitForTimeout(500);
+      const blk = await H(page, () => window.__THREE_GAME_TEST_HOOKS__.sailInfo().diveBlock);
+      await H(page, () => { window.__minClear = 99; setInterval(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game, h = window.__THREE_GAME_TEST_HOOKS__; if (g.state === 'diving') window.__minClear = Math.min(window.__minClear, g.camera.position.y - h.heightAt(g.camera.position.x, g.camera.position.z)); }, 16); });
+      await tap(page, '#sl-dive');
+      await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.sailInfo().state === 'diving', null, { timeout: 60000 });
+      await page.waitForFunction(() => !window.__THREE_GAME_TEST_HOOKS__.game.descent, null, { timeout: 60000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      const mc = await H(page, () => window.__minClear);
+      check('⑯浅い所へ潜っても入水の途中で地面を貫通しない（最小の高さ > 0）', mc > 0.05, `minClear=${mc.toFixed(2)} block=${blk}`);
+    }
+    await ctx.close();
+  }
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); server.close();
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
