@@ -297,7 +297,10 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   if (photo) {
     mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '' };
     mat.alphaTest = 0.5;
-    mat.roughness = Math.min(mat.roughness, 0.4);
+    // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
+    mat.roughness = Math.max(mat.roughness, 0.8);
+    mat.metalness = 0;
+    mat.envMapIntensity = 0.35;
   }
   if (mam) {
     mat.defines = { ...(mat.defines ?? {}), MAMMAL: '' };
@@ -312,7 +315,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   }
   return underwaterMaterial(mat, {
     key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : '') + (photo ? '-ph' : ''),
-    caustic: 0.9,
+    caustic: photo ? 0.3 : 0.9,
     noCaustic: lod1,
     uniforms: {
       uSwim: { value: new THREE.Vector3(...swim) },
@@ -325,7 +328,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       // R-1：海生哺乳類は sheen なし（R-3：ウミガメも同じ）（板状のひれ全体に水面の反射が乗って、黒いひれが白っぽく浮くため。体の光沢は PBR の鏡面のまま）
       uSheen: { value: photo || mam || def.kind === 'turtle' ? 0 : (m.metal ?? 0.05) },
       // R-3：縁の逆光（rim）。平らなひれを真横から見ると白く浮くので、ウミガメは弱める
-      uRim: { value: def.kind === 'turtle' ? 0.15 : 1 },
+      uRim: { value: def.kind === 'turtle' ? 0.15 : photo ? 0.5 : 1 },
       uUvAspect: { value: uvAspect },
       uFishSize: { value: def.size },
       // swim v2: A(q) coefficients (A(1) = 1) and s0; wave number 2π/λ, tail amplitude, pectoral flap, C-bend κ
@@ -663,7 +666,7 @@ export const LURE = { radius: 15, maxFish: 10, maxSpecies: 3, refill: 2, fear: 0
  * 法線の y に t·|t|·ROUND を足す（中央はそのまま、上下の縁だけ上向き／下向きへ寄る）。
  * テクスチャの色は変えない。ひれ・目（aFin≠0）は触らない。
  */
-export const PHOTO_ROUND = { k: 1.0, bins: 40 };
+export const PHOTO_ROUND = { k: 0.5, bins: 40 };
 function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Float32Array): Float32Array {
   const out = Float32Array.from(normal);
   const B = PHOTO_ROUND.bins, n = aFin.length;
