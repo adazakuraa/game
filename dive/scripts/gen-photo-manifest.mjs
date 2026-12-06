@@ -1,0 +1,75 @@
+// dive/fish/ の GLB を検査して src/life/photoManifest.gen.ts を作る（PHOTO-MODEL-INTEGRATION-DESIGN §2.2）。
+// 検査に通らないものがあれば、目録を書かずに終了コード 1 で止める。
+// Usage: node scripts/gen-photo-manifest.mjs [fishDir] [out.ts]
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dir = process.argv[2] ?? join(root, 'fish');
+const out = process.argv[3] ?? join(root, 'src', 'life', 'photoManifest.gen.ts');
+
+// 予算（暫定。設計 §2.2）
+const LIMIT = { hi: { tris: 6000, bytes: 450 * 1024 }, lo: { tris: 900, bytes: 250 * 1024 } };
+
+const speciesIds = new Set();
+for (const f of readdirSync(join(root, 'src', 'life')).filter((f) => /^species\d*\.ts$/.test(f))) {
+  for (const m of readFileSync(join(root, 'src', 'life', f), 'utf8').matchAll(/\bid:\s*'([A-Za-z0-9_-]+)'/g)) speciesIds.add(m[1]);
+}
+
+function webpSize(b) {
+  if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WEBP') throw new Error('画像が WebP ではない');
+  const kind = b.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >>> 14) & 0x3fff) + 1]; }
+  throw new Error('読めない WebP');
+}
+
+function inspect(file, level) {
+  const b = readFileSync(file);
+  if (b.length < 20 || b.toString('ascii', 0, 4) !== 'glTF' || b.readUInt32LE(4) !== 2) throw new Error('GLB ではない');
+  const jl = b.readUInt32LE(12);
+  const j = JSON.parse(b.toString('utf8', 20, 20 + jl));
+  if (j.meshes?.length !== 1 || j.meshes[0].primitives?.length !== 1) throw new Error('メッシュは 1 つだけにする');
+  const p = j.meshes[0].primitives[0];
+  for (const a of ['POSITION', 'NORMAL', 'TEXCOORD_0', '_FIN']) if (p.attributes[a] === undefined) throw new Error(`${a} がない`);
+  const swim = j.nodes?.find((n) => n.mesh === 0)?.extras?.swim;
+  if (!(swim?.length > 0) || !(swim?.snout > 0)) throw new Error('swim.length / swim.snout がない');
+  const tris = j.accessors[p.indices].count / 3;
+  if (tris > LIMIT[level].tris) throw new Error(`三角形 ${tris} が上限 ${LIMIT[level].tris} を超える`);
+  if (b.length > LIMIT[level].bytes) throw new Error(`ファイル ${b.length} バイトが上限 ${LIMIT[level].bytes} を超える`);
+  const iv = j.bufferViews[j.images[0].bufferView];
+  const at = 20 + jl + 8 + (iv.byteOffset ?? 0);
+  return { bytes: b.length, tris, tex: webpSize(b.subarray(at, at + iv.byteLength)), data: b };
+}
+
+const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.glb')).sort() : [];
+const ids = [...new Set(files.map((f) => f.replace(/(_lo)?\.glb$/, '')))];
+const errors = [];
+const rows = [];
+for (const id of ids) {
+  try {
+    if (!speciesIds.has(id)) throw new Error('SPECIES に無い id');
+    for (const f of [`${id}.glb`, `${id}_lo.glb`]) if (!files.includes(f)) throw new Error(`${f} がない（2 つで 1 組）`);
+    const hi = inspect(join(dir, `${id}.glb`), 'hi');
+    const lo = inspect(join(dir, `${id}_lo.glb`), 'lo');
+    const v = createHash('sha256').update(hi.data).update(lo.data).digest('hex').slice(0, 8);
+    const row = (l) => `{ bytes: ${l.bytes}, tris: ${l.tris}, tex: [${l.tex.join(', ')}] }`;
+    rows.push(`  '${id}': { v: '${v}', hi: ${row(hi)}, lo: ${row(lo)} },`);
+  } catch (e) {
+    errors.push(`${id}: ${e.message}`);
+  }
+}
+if (errors.length) {
+  console.error('写真風モデルの検査に失敗しました：\n' + errors.join('\n'));
+  process.exit(1);
+}
+writeFileSync(out, `// 自動生成：scripts/gen-photo-manifest.mjs（手で編集しない）
+export type PhotoFile = { bytes: number; tris: number; tex: [number, number] };
+export const PHOTO_MANIFEST: Record<string, { v: string; hi: PhotoFile; lo: PhotoFile }> = {
+${rows.join('\n')}
+};
+`);
+console.log(`photo manifest: ${rows.length} 種`);

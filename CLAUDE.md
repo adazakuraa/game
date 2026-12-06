@@ -62,7 +62,7 @@ bash scripts/latest-branches.sh climb      # 1 つだけ
 
 共通の方針：
 - **スマホのタッチ操作が主**、PC（キーボード・マウス）も対応。縦横どちらでも崩れないように。
-- **アセットは手続き生成**（モデル・テクスチャ・音は Web Audio で合成）。例外は dive の Poly Haven CC0 の PBR テクスチャ（`dive/src/assets/tex/CREDITS.md` に出典。魚の写真は (123) P-6 で全廃し、生き物はすべて手続き生成）。有料素材・外部 API は使わない。
+- **アセットは手続き生成**（モデル・テクスチャ・音は Web Audio で合成）。例外は dive の Poly Haven CC0 の PBR テクスチャ（`dive/src/assets/tex/CREDITS.md` に出典。(123) P-6 で写真の板は全廃した。2026-12 から dive の生き物は写真風の 3D モデル（画像生成→Blender の GLB、`dive/fish/`）へ段階的に置き換える方針。手続き生成は読み込み前と失敗時の表示として残す。設計は `dive/docs/PHOTO-MODEL-INTEGRATION-DESIGN.md`）。有料素材・外部 API は使わない。
 - ゲーム性の調整は「桜井政博のゲーム作るには」の原則（[kociden/sakurai-skill](https://github.com/kociden/sakurai-skill)）を参考にしていて、各 `README.md` / `DESIGN.md` に「原則 → 問題 → 直したこと」の形で記録している。新しい調整も同じ形で追記する。
 - 制作の流れは [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills)（director / gameplay-systems / aaa-graphics-builder / game-ui-designer / qa-release）を参考にしている。
 - シミュレーション（数値・ルール）と描画（Three.js）を分ける。調整値は定数オブジェクトにまとめる（例: dive `PHOTO` / `SHOP`、racing `DIFFICULTY` / `DRIFT`）。

@@ -2,6 +2,7 @@
 // Usage: node scripts/make-artifact.mjs dist out.html [--page]
 // --page: output for a stand-alone page (dive/play.html on GitHub Pages). It adds the charset and viewport meta
 // tags; without them a phone lays the page out 980 px wide. The Artifact output (no flag) leaves both to its frame.
+// --page also adds <meta name="fish-base">: only that page loads the photo fish models from fish/ next to it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -20,7 +21,7 @@ const head = html.match(/<head>([\s\S]*?)<\/head>/)[1]
   .replace(/<meta name="viewport"[^>]*>/, '');
 const body = html.match(/<body>([\s\S]*?)<\/body>/)[1];
 const meta = page
-  ? '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+  ? '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="fish-base" content="fish/">\n'
   : '';
 writeFileSync(out, `${meta}${head.trim()}\n${body.trim()}\n<script type="module">${js}</script>\n`);
 console.log('wrote', out, (readFileSync(out).length / 1024).toFixed(0) + ' KB');

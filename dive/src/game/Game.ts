@@ -8,6 +8,7 @@ import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDe
 import { RENDER } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
+import { photoAvailable, photoSetting, setPhotoSetting } from '../life/photoModels';
 import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, questThanksLine, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
@@ -1158,6 +1159,15 @@ export class Game {
       this.writeSave();
     });
     syncSound();
+    // 写真風の魚（PHOTO-MODEL-INTEGRATION-DESIGN §3.2）：端末ごとの設定（セーブには入れない）。使えない版では行を出さない
+    const syncPhoto = () => {
+      const on = photoSetting();
+      $('set-photo-val').textContent = on ? 'オン' : 'オフ';
+      $('set-photo').textContent = on ? '写真風の魚をオフにする' : '写真風の魚をオンにする';
+    };
+    $('set-photo-row').classList.toggle('hidden', !photoAvailable());
+    $('set-photo').addEventListener('click', () => { setPhotoSetting(!photoSetting()); syncPhoto(); });
+    syncPhoto();
     $('set-reset').addEventListener('click', () => { this.save.ui = { shutter: UI_SCALE.def, ctl: UI_SCALE.def, base: UI_REBASE.ver }; this.applyUi(); this.writeSave(); });
     const open = (fromPause: boolean) => {
       this.settingsFromPause = fromPause;

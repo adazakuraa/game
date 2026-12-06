@@ -23,6 +23,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
+import { failPhoto, photoAssets, photoIdOf, releasePhoto, requestPhoto, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -71,6 +72,8 @@ type Agent = {
 export type SpeciesRuntime = {
   def: SpeciesDef;
   mesh?: THREE.InstancedMesh;
+  /** この mesh が写真風モデル（photoModels.ts）で作ってある */
+  photo?: boolean;
   agents: Agent[];
   groups: Group[];
   active: boolean;
@@ -249,9 +252,9 @@ function envSamples(lay: FishLayout): number[] {
  * Creature material. `lod1`: the L1 variant (§6.3-③): the same texture and look without the caustic pattern (its
  * average light stays) and without the scale relief (CR_LOD1), which only reads up close.
  */
-function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?: FishLayout, lod1 = false): THREE.MeshStandardMaterial {
+function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?: FishLayout, lod1 = false, photo = false): THREE.MeshStandardMaterial {
   const m = def.mat ?? {};
-  const v2 = !(def.fish?.cet || def.fish?.pin) && (lay ? !!lay.v2 : fishV2(def));
+  const v2 = !photo && !(def.fish?.cet || def.fish?.pin) && (lay ? !!lay.v2 : fishV2(def));
   const mode: SwimMode | null = swimModeOf(def);
   const translucent = m.translucent !== undefined;
   const mat = new THREE.MeshStandardMaterial({
@@ -283,7 +286,13 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   if (sheenMap) mat.defines = { ...(mat.defines ?? {}), SHEEN_MAP: '' };
   const su = mode ? swimUniforms(mode, def) : { a: [0, 0, 0, 0] as [number, number, number, number], k: 0, tail: 0, flap: 0 };
   const mam = !!(def.fish?.cet || def.fish?.pin);
-  const scaly = !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
+  // 写真風：うろこ・ひれの塗り分けは写真にあるので重ねない。ひれの周りは切り抜く
+  const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
+  if (photo) {
+    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '' };
+    mat.alphaTest = 0.5;
+    mat.roughness = Math.min(mat.roughness, 0.4);
+  }
   if (mam) {
     mat.defines = { ...(mat.defines ?? {}), MAMMAL: '' };
     // 濡れた滑らかな肌（うろこの模様・ひれの透け感は使わない）
@@ -296,7 +305,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
     mat.roughness = Math.min(mat.roughness, (m.metal ?? 0) > 0.3 ? 0.28 : 0.38);
   }
   return underwaterMaterial(mat, {
-    key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : ''),
+    key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : '') + (photo ? '-ph' : ''),
     caustic: 0.9,
     noCaustic: lod1,
     uniforms: {
@@ -308,7 +317,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       // Phase 9 S4: eye-only emissive (the estuary's guardian Akame: red eyes caught in the light); 0 for everything else
       uEyeGlow: { value: new THREE.Color(m.emissive ?? 0x000000) },
       // R-1：海生哺乳類は sheen なし（R-3：ウミガメも同じ）（板状のひれ全体に水面の反射が乗って、黒いひれが白っぽく浮くため。体の光沢は PBR の鏡面のまま）
-      uSheen: { value: mam || def.kind === 'turtle' ? 0 : (m.metal ?? 0.05) },
+      uSheen: { value: photo || mam || def.kind === 'turtle' ? 0 : (m.metal ?? 0.05) },
       // R-3：縁の逆光（rim）。平らなひれを真横から見ると白く浮くので、ウミガメは弱める
       uRim: { value: def.kind === 'turtle' ? 0.15 : 1 },
       uUvAspect: { value: uvAspect },
@@ -479,7 +488,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
     fragRough: `
       #ifdef FISH_SCALES
         roughnessFactor = vFin > 1.5 ? 0.06 : vFin > 0.5 ? 0.55 : roughnessFactor;
-      #elif defined( MAMMAL )
+      #elif defined( MAMMAL ) || defined( PHOTO_GLB )
         roughnessFactor = vFin > 1.5 ? 0.06 : roughnessFactor;
       #endif`,
     fragEmissive: `
@@ -610,6 +619,29 @@ export const OCTO = { minSize: 0.3, grabR: 0.5, grabRSize: 0.8, dwell: 1.0, flee
 export const PHOTO_VIS = { fogCut: 1.3, darkSeen: 4, minFit: 0.4, occTests: 8 };
 /** Phase 4: bait lure limits (never too many fish, never more than 2-3 species at once). */
 export const LURE = { radius: 15, maxFish: 10, maxSpecies: 3, refill: 2, fear: 0.3 };
+
+/** 読み込んだ写真風モデルから、今の泳ぎのシェーダが使う属性を持つ形を作る */
+function photoGeometry(l: PhotoLevel): THREE.BufferGeometry {
+  const m = l.model, n = m.aFin.length;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
+  g.setAttribute('aFin', new THREE.BufferAttribute(m.aFin, 1));
+  g.setAttribute('aFlap', new THREE.BufferAttribute(m.aFlap, 1));
+  for (const a of ['aBend', 'aPulse', 'aGlow']) g.setAttribute(a, new THREE.BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+  g.setIndex(new THREE.BufferAttribute(m.index, 1));
+  return g;
+}
+function photoTexture(l: PhotoLevel): THREE.Texture {
+  const tex = new THREE.Texture(l.image);
+  tex.flipY = false; // glTF の UV のまま貼る
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 export class Creatures {
   /** encounters for the game layer (warnings, charges, bites); drained every frame */
@@ -1039,10 +1071,31 @@ export class Creatures {
    * instead of for all ~375 species at start-up.
    */
   private buildMesh(rt: SpeciesRuntime): void {
+    const assets = photoAssets(rt.def.id);
+    if (assets && rt.def.kind === 'fish') {
+      try {
+        this.assemble(rt, assets);
+        return;
+      } catch (err) {
+        console.warn('写真風モデルを組み立てられません:', rt.def.id, err);
+        failPhoto(rt.def.id);
+      }
+    }
+    this.assemble(rt, null);
+  }
+
+  private assemble(rt: SpeciesRuntime, photo: PhotoAssets | null): void {
     const def = rt.def;
     let geo: THREE.BufferGeometry;
     let mat: THREE.MeshStandardMaterial;
     let mat1: THREE.MeshStandardMaterial | undefined;
+    let lay: FishLayout | undefined;
+    if (photo) {
+      geo = photoGeometry(photo.hi);
+      rt.geo1 = photoGeometry(photo.lo);
+      mat = makeMaterial(def, photoTexture(photo.hi), 0.3, undefined, false, true);
+      mat1 = makeMaterial(def, photoTexture(photo.lo), 0.3, undefined, true, true);
+    } else {
     const b = buildGeometry(def);
     geo = b.geo;
     rt.geo1 = b.geo1;
@@ -1052,7 +1105,7 @@ export class Creatures {
     if (def.kind === 'turtle') paintTurtleMarks(b.paint, TURTLE_SPEC[def.id] ?? TURTLE_SPEC.turtle);
     // エイ・カレイの目（MF-E）：画像の左上の隅の見本（角膜の UV が引く。瞳孔の前に小さな切れ込み）
     if (def.kind === 'ray') paintEyeSwatch(b.paint.g, b.paint.W, b.paint.H, { iris: '#3a2c14', ring: '#b8943c', pupil: 'notch' });
-    const lay = b.paint.fish;
+    lay = b.paint.fish;
     if (lay?.shk) paintSharkExtras(b.paint);
     if (lay?.eel) paintEelExtras(b.paint);
     // §3.4: silver flanks and belly marked in the texture's alpha (read by the §5.2 sheen), opaque species only
@@ -1067,6 +1120,8 @@ export class Creatures {
     const uvA = lay ? (2 * lay.yMax) / (lay.zMax - lay.zMin) : 0.3;
     mat = makeMaterial(def, tex, uvA, lay);
     if (rt.geo1) mat1 = makeMaterial(def, tex, uvA, lay, true);
+    }
+    rt.photo = !!photo;
     if (def.fish && def.kind === 'fish') rt.hR = def.fish.H;
     else {
       // seen from above (rays, turtles: the span), from the side (squid: the height), else the larger of the two
@@ -1110,7 +1165,7 @@ export class Creatures {
     }
     // L2 (§1.2): fish and squid from the side, rays and turtles from above; the other kinds have no card
     const card = def.kind === 'fish' || def.kind === 'ray' || def.kind === 'squid' || def.kind === 'turtle';
-    if (card) this.allocCell(rt, geo, mat.map!, FLAT_CARD.has(def.kind));
+    if (card) this.allocCell(rt, geo, mat.map!, FLAT_CARD.has(def.kind), !!photo);
     if (def.mat?.glow) {
       rt.haloPos = new Float32Array(def.count * 3);
       const hg = new THREE.BufferGeometry();
@@ -1134,15 +1189,15 @@ export class Creatures {
   lodFocal = (844 * 1.5) / (2 * Math.tan((74 * Math.PI) / 360));
 
   /** Reserve the species' atlas cell; a full atlas gives up the cell of the species away the longest. */
-  private allocCell(rt: SpeciesRuntime, geo: THREE.BufferGeometry, map: THREE.Texture, flat: boolean): void {
-    let cell = this.imp.alloc(geo, map, { flat });
+  private allocCell(rt: SpeciesRuntime, geo: THREE.BufferGeometry, map: THREE.Texture, flat: boolean, cut = false): void {
+    let cell = this.imp.alloc(geo, map, { flat, cut });
     if (!cell) {
       let victim: SpeciesRuntime | null = null;
       for (const o of this.held) if (o !== rt && o.cell && (!victim || (o.lastNear ?? 0) < (victim.lastNear ?? 0))) victim = o;
       if (victim) {
         this.imp.release(victim.cell);
         victim.cell = undefined;
-        cell = this.imp.alloc(geo, map, { flat });
+        cell = this.imp.alloc(geo, map, { flat, cut });
       }
     }
     rt.cell = cell ?? undefined;
@@ -1163,6 +1218,8 @@ export class Creatures {
     mesh.dispose(); // instance matrices and colours
     if (rt.mesh1) {
       this.group.remove(rt.mesh1);
+      // 写真風は軽量版が別の画像を持つ
+      if (rt.photo) (rt.mesh1.material as THREE.MeshStandardMaterial).map?.dispose();
       (rt.mesh1.material as THREE.Material).dispose();
       rt.mesh1.dispose();
     }
@@ -1185,6 +1242,40 @@ export class Creatures {
     this.held.delete(rt);
   }
 
+  /**
+   * 写真風モデル（§3.2）：近くの種は読み込みを予約し、読めたら（またはオフにしたら）作り直して差し替える。
+   * 差し替えは、その種が画面に見えていない時か、潜り始めの暗転中（buildBudgetMs を上げている間）だけ。
+   */
+  private photoStep(rt: SpeciesRuntime): void {
+    if (rt.def.kind !== 'fish' || !photoIdOf(rt.def.id)) return;
+    const loading = this.buildBudgetMs > 6;
+    if (!rt.mesh) {
+      if (this.drawable(rt)) requestPhoto(rt.def.id);
+      return;
+    }
+    if (!rt.photo) requestPhoto(rt.def.id);
+    if (!!photoAssets(rt.def.id) === !!rt.photo) return;
+    if (!loading && this.onScreen(rt)) return;
+    this.disposeMesh(rt);
+    this.buildMesh(rt);
+  }
+
+  /** その種の個体が L0 / L1 で画面に見えているか（広めに判定する）。同行・演出・ファインダーの対象は常に見えている扱い */
+  private onScreen(rt: SpeciesRuntime): boolean {
+    const id = rt.def.id;
+    if (this.companion?.id === id || this.stage.has(id)) return true;
+    for (const a of rt.agents) {
+      if (a === this.focus) return true;
+      if (rt.groups[a.g].absent || a.taken || a.lod === 2) continue;
+      const dx = a.p.x - this.viewPos.x, dy = a.p.y - this.viewPos.y, dz = a.p.z - this.viewPos.z;
+      const d = Math.hypot(dx, dy, dz);
+      if (d > drawCut(a.s)) continue;
+      // 視線から 70° 以内（横持ちの画面の隅より広い）か、すぐそば
+      if (d <= a.s * 1.5 + 2 || dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z > d * 0.34) return true;
+    }
+    return false;
+  }
+
   /** Keep at most KEEP.species built: drop those that have been away the longest, if away long enough. */
   private evict(): void {
     const overTex = this.heldTexBytes() > KEEP.texMB * 1048576;
@@ -1199,7 +1290,9 @@ export class Creatures {
     away.sort((a, b) => (a.lastNear ?? 0) - (b.lastNear ?? 0));
     for (const rt of away) {
       if (this.held.size <= KEEP.species && !this.texOver()) break;
+      const photo = rt.photo;
       this.disposeMesh(rt);
+      if (photo) releasePhoto(rt.def.id);
     }
   }
 
@@ -1207,6 +1300,7 @@ export class Creatures {
   private heldTexBytes(): number {
     let b = 0;
     for (const rt of this.held) {
+      if (rt.photo) continue; // 写真風は別の予算（PHOTO）
       const map = (rt.mesh?.material as THREE.MeshStandardMaterial | undefined)?.map;
       const im = map?.image as { width?: number; height?: number } | undefined;
       b += (im?.width ?? 0) * (im?.height ?? 0) * 4 * (map?.generateMipmaps ? 4 / 3 : 1); // photo maps keep their mipmaps
@@ -1270,6 +1364,17 @@ export class Creatures {
         const pts = new THREE.Points(geo, this.haloMaterial(def.mat.glow, 0.2));
         pts.frustumCulled = false;
         out.push(pts);
+      }
+    }
+    // 写真風の材質（目録にある種があれば、L0 と L1）
+    const ph = SPECIES.find((d) => d.kind === 'fish' && photoIdOf(d.id));
+    if (ph) {
+      for (const lod1 of [false, true]) {
+        const mesh = new THREE.InstancedMesh(geo, makeMaterial(ph, map, 0.3, undefined, lod1, true), 1);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+        out.push(mesh);
       }
     }
     out.push(this.imp.warmupObject());
@@ -1944,6 +2049,7 @@ export class Creatures {
       for (const g of rt.groups) if (Math.abs(g.c.x - player.x) < 68 && Math.abs(g.c.z - player.z) < 68) { near = true; break; }
       const forced = this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id);
       if (forced) near = true;
+      if (near) this.photoStep(rt);
       if (near && !rt.mesh && rt.def.kind !== 'none') {
         // lazy build, a few species per frame so a dive never stalls on texture painting
         // (the budget counts build time only, and at least one species is built every frame).

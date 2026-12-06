@@ -1,10 +1,16 @@
 import type * as THREE from 'three';
 import type { Creatures } from '../life/creatures';
+import { photoStats } from '../life/photoModels';
 
 /** Separate from the save: switching the readout on must not touch the player's progress. */
 const KEY = 'blue-depths-diag';
 
 type Count = { calls: number; tris: number };
+
+function photoLine(): string {
+  const s = photoStats();
+  return `写真風 ${s.ready}種（読込中 ${s.loading}・失敗 ${s.failed}）${(s.bytes / 1048576).toFixed(1)}MB`;
+}
 
 /**
  * Performance readout for a real device (PHASE8-DESIGN §9.1): fps, draw calls, triangles, canvas pixels,
@@ -71,6 +77,7 @@ export class Diag {
       `画素 ${(v.pixels / 10000).toFixed(1)}万（${v.width}×${v.height}）`,
       `DPR ${v.dpr.toFixed(2)}　画面 ${window.innerWidth}×${window.innerHeight}`,
       `L0/L1/L2 ${v.l0}/${v.l1}/${v.l2}`,
+      photoLine(),
     ].join('\n');
   }
 
