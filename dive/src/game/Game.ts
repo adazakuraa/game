@@ -1788,6 +1788,7 @@ export class Game {
     this.homeDp = pool[Math.floor(Math.random() * pool.length)];
     this.homeBase = this.titleT;
     this.homeCycle = -1;
+    this.homeY = NaN;
   }
   private setupHome(): void {
     const dp = this.homeDp;
@@ -1830,11 +1831,23 @@ export class Game {
     const yaw = dp.yaw ?? Math.PI;
     const x = dp.x - Math.sin(yaw) * p + Math.sin(t * 0.07) * 2;
     const z = dp.z - Math.cos(yaw) * p;
-    this.camera.position.set(x, Math.max(heightAt(x, z) + 3.5, -14), z);
+    // 岩や起伏に合わせて上下しないよう、前方と左右の最も高い地形を見て、ゆっくり追わせる（上がるのは少し早く、下がるのはさらにゆっくり）
+    let top = -1e9;
+    for (let ahead = 0; ahead <= 28; ahead += 4) for (const side of [-5, 0, 5]) {
+      const sx = x - Math.sin(yaw) * ahead - Math.cos(yaw) * side, sz = z - Math.cos(yaw) * ahead + Math.sin(yaw) * side;
+      top = Math.max(top, heightAt(sx, sz));
+    }
+    const target = Math.max(top + 4, -14);
+    const dtH = Math.min(0.1, Math.max(0, t - this.homeLastT)); this.homeLastT = t;
+    if (!Number.isFinite(this.homeY)) this.homeY = target;
+    this.homeY += (target - this.homeY) * (1 - Math.exp(-dtH / (target > this.homeY ? 1.2 : 3.5)));
+    this.camera.position.set(x, this.homeY, z);
     this.camera.rotation.set(-0.1 + Math.sin(t * 0.09) * 0.025, yaw + Math.sin(t * 0.06) * 0.1, 0, 'YXZ');
-    if (this.setupHomeLater) { this.setupHomeLater = false; this.creatures.reshuffle(this.camera.position); this.creatures.primeAround(this.camera.position); }
+    if (this.setupHomeLater) { this.setupHomeLater = false; this.homeY = NaN; this.creatures.reshuffle(this.camera.position); this.creatures.primeAround(this.camera.position); }
   }
   private setupHomeLater = false;
+  private homeY = NaN;
+  private homeLastT = 0;
 
   /** The diner's urchin harvest: straight to the rocks, straight back afterwards. */
   private quickUrchin(): void {
