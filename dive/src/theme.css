@@ -618,11 +618,11 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 @keyframes btSail { from { transform: translateX(-30vw); } to { transform: translateX(var(--bx)); } }
 @keyframes btBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(2px) rotate(1.5deg); } }
 .bt-msg { position: absolute; left: 24px; right: 24px; top: calc(var(--wl) + 64px); margin: 0; text-align: center; font-size: 13px; letter-spacing: .08em; color: rgba(214,247,241,.9); }
-.bt-tip { position: absolute; left: 24px; right: 24px; bottom: calc(36px + var(--safe-b)); max-width: 440px; margin: 0 auto; padding: 14px 18px; border-radius: var(--ts-glass); background: rgba(4,24,32,.5); border: 1.5px solid rgba(214,247,241,.3); color: var(--ts-foam); font-size: 13px; line-height: 1.7; }
-.bt-tip b { display: block; font-size: 12px; color: var(--ts-tq); }
 @media (orientation: landscape) and (max-height: 620px) { #loading { --lf: 56px; --wl: 42%; --bx: calc(27.5vw - .55em - 6px); } .bt-msg { top: calc(var(--wl) + 48px); } }
 @media (prefers-reduced-motion: reduce) { .bt-boat { animation: none; transform: translateX(var(--bx)); } .bt-bob { animation: none; } }
 /* デバッグ（完成版で削除）：開いたら中だけをスクロール（画面の外にはみ出して下まで行けなかった） */
 .dbg-fold[open] { max-height: min(58vh, 520px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .dbg-fold[open] > summary { position: sticky; top: 0; z-index: 1; background: #021820; }
 body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .home-menu { display: none; }
+/* タイトルのサウンドのボタンは右下 */
+#start .st-sub #st-sound { margin-left: auto; }
