@@ -118,9 +118,12 @@ function mkB(id: string, name: string, cfg: Cfg): Song {
       const nm = NM[Math.floor(i / 2)], ch = vo(nm, 50), r = rt(nm, 33), hi = ch.map((m) => m + 12);
       if (i % 2 === 0) { wave(c, b, t, spb * 8, cfg.wave ?? 0.055); chordPad(c, b, cfg.pad, vo(nm, 50), t, spb * 8); }
       // はじめの 4 小節：カリンバ（＋ 2 小節目から軽い伴奏）
-      const kp = [[[0, 74], [1.5, 78], [3, 81]], [[0.5, 83], [2, 81], [3.5, 78]], [[0, 76], [1, 78], [2.5, 74]], [[1, 81], [2, 78], [3, 76]]][i % 4];
-      if (i < 4) kp.forEach(([p, m]) => nt(c, b, cfg.kal, m, t + p * spb, 0.8, 0.5));
-      else if (i % 2 === 0) nt(c, b, cfg.kal, [86, 83, 81, 86][(i >> 1) % 4], t + 3.5 * spb, 0.8, 0.5);
+      // cfg.intro があれば、はじめの 4 小節の楽器・音の高さ・旋律と、5 小節目からの合いの手を差し替える（2026-12-07 ラウンジ風の候補）
+      const iv: Voice = cfg.intro?.v ?? cfg.kal, oct: number = cfg.intro?.oct ?? 0;
+      const kp: number[][] = (cfg.intro?.kp ?? [[[0, 74], [1.5, 78], [3, 81]], [[0.5, 83], [2, 81], [3.5, 78]], [[0, 76], [1, 78], [2.5, 74]], [[1, 81], [2, 78], [3, 76]]])[i % 4];
+      const acc: number[] | null = cfg.intro && 'acc' in cfg.intro ? cfg.intro.acc : [86, 83, 81, 86];
+      if (i < 4) kp.forEach(([p, m, d]) => nt(c, b, iv, m + oct, t + p * spb, d ? spb * d : 0.8, 0.5));
+      else if (i % 2 === 0 && acc) nt(c, b, iv, acc[(i >> 1) % 4] + oct, t + 3.5 * spb, 0.8, 0.5);
       const g = i < 4 ? 0.7 : 1;
       if (i >= 2) {
         if (cfg.style === 'arp8') [0, 2, 1, 3, 2, 1, 3, 2].forEach((n, j) => nt(c, b, [cfg.arp[0], cfg.arp[1] * (j === 0 ? 1.3 : 1) * g], (n < ch.length ? hi[n] : hi[n - ch.length] + 12) - 12 + (j % 8 === 7 ? 12 : 0), t + j * spb / 2, spb * 0.5, 0.45));
@@ -137,11 +140,16 @@ function mkB(id: string, name: string, cfg: Cfg): Song {
     }
   };
 }
+// ラウンジ風 B16 の旋律：はじめの 4 小節はギターの「呼びかけと応え」（2026-12-07 本人決定。元の候補 7）。5 小節目からは MEL_A
+const B16_INTRO = { v: ['acoustic_guitar_nylon', 0.42], oct: 0, acc: null,
+  kp: [[[0, 74, 1], [1, 71, 0.5], [1.5, 69, 0.5], [2, 66, 2]], [[0.5, 64, 0.5], [1, 66, 0.5], [1.5, 69, 0.5], [2, 62, 2]],
+    [[0, 71, 1], [1, 69, 0.5], [1.5, 66, 0.5], [2, 62, 2]], [[0.5, 64, 0.5], [1, 66, 0.5], [1.5, 69, 0.5], [2, 71, 2]]] };
+const B16_CFG: Cfg = { gain: 1.9, insts: ['vibraphone', 'acoustic_guitar_nylon', 'electric_piano_1', 'kalimba', 'pad_2_warm', 'electric_bass_finger', 'woodblock'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.22], ep: ['electric_piano_1', 0.2], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.08], bass: ['electric_bass_finger', 0.4, true], mel: ['vibraphone', 0.5], melSet: MEL_A, perc: [[3, 60, 0.13]], percInst: 'woodblock', bpm: 74, intro: B16_INTRO };
 const MENU_SONGS_LIST: Song[] = [
   mkB('B11', 'B11「原曲・旋律ちがい（やさしい）」', { style: 'arp8', arp: ['syn:pluck', 0.05], kal: ['syn:kalimba', 0.085], pad: ['syn:pad', 0.016], bass: ['syn:bass', 0.15], mel: ['syn:steel', 0.07], melSet: MEL_A, perc: [[1.5, 150, 0.06], [3, 130, 0.05]], percInst: 'syn:conga' }),
   mkB('B12', 'B12「原曲・軽く弾むリズム」', { style: 'offbeat', arp: ['syn:pluck', 0.04], kal: ['syn:kalimba', 0.085], pad: ['syn:pad', 0.016], bass: ['syn:bass', 0.15], mel: ['syn:steel', 0.07], melSet: MEL_B, perc: [[1, 150, 0.05], [3, 130, 0.05]], percInst: 'syn:conga' }),
   mkB('B13', 'B13「実楽器・スチールドラム」', { gain: 2.0, insts: ['steel_drums', 'acoustic_guitar_nylon', 'kalimba', 'pad_2_warm', 'acoustic_bass', 'taiko_drum'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.26], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.09], bass: ['acoustic_bass', 0.4, true], mel: ['steel_drums', 0.5], melSet: MEL_A, perc: [[1.5, 52, 0.16], [3, 48, 0.14]], percInst: 'taiko_drum' }),
-  mkB('B16', 'B16「実楽器・ヴィブラフォンとエレピ」', { gain: 1.9, insts: ['vibraphone', 'acoustic_guitar_nylon', 'electric_piano_1', 'kalimba', 'pad_2_warm', 'electric_bass_finger', 'woodblock'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.22], ep: ['electric_piano_1', 0.2], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.08], bass: ['electric_bass_finger', 0.4, true], mel: ['vibraphone', 0.5], melSet: MEL_A, perc: [[3, 60, 0.13]], percInst: 'woodblock', bpm: 74 })
+  mkB('B16', 'B16「実楽器・ヴィブラフォンとエレピ」', B16_CFG),
 ];
 
 const E1_SONG: Song = {
