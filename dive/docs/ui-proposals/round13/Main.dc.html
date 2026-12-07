@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>見直しの考え方</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;500;700&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.b{transition:transform .08s}.b:active{transform:translateY(2px)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#021820;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+<div style="position:absolute;inset:0;background:linear-gradient(#2c8ea0 0,#0f5a6e 18%,#06303e 42%,#021820 72%,#010c12)"></div><div style="position:absolute;left:24px;top:24px;width:342px;"><div style="font-size:24px;font-weight:900;color:#fff">見直しの考え方</div><div style="font-size:12px;color:#8fb6bf;margin-top:6px">ネットで公開されているゲーム UI のスキル（SKILL.md）から、このゲームに合うものを選んで使った。</div></div><div style="position:absolute;left:24px;top:112px;width:342px;"><div style="display:flex;flex-direction:column;gap:12px"><div><div style="font-size:13.5px;font-weight:700;color:#fff">ゲームの画面は、ゲームの世界の物で作る</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">管理画面のような同じ箱の並びをやめ、メーター・リング・写真・海図・木札など、海と写真家の物で見せる。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：threejs-game-ui-designer／game-ui-frontend</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">いちばん大事な情報から順に</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">潜水中は 深さ・エア → 目的 → お知らせ → 飾り。画面の真ん中と下の真ん中は空ける。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：threejs-game-ui-designer（ui-patterns）</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">今いらないものは隠す</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">お知らせは上の細いチップ、細かい説明は開いたときだけ。全部を一度に出さない。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：game-ui-design（Contextual HUD Visibility・Progressive Disclosure）</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">指で押すところは 44px 以上・下に集める</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">主な操作は親指の届く下半分。押したら必ず見た目が変わる。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：mobile-games／threejs-game-ui-designer</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">数字は幅が変わらない字体で</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">深さ・エア・お金は Barlow Condensed。桁が変わっても位置がずれない。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：threejs-game-ui-designer（ui-patterns）</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">動きは山場にだけ</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">結果の「現像・はんこ・数え上げ」のように、ごほうびの瞬間に 1 回。常に動く飾りはやめる。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：game-ui-frontend（Motion Rules）</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">色だけで区別しない</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">使えない・未入荷は色に加えて文字と線の形（点線）でも分かるように。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：game-ui-design（Color-Only Information）</div></div><div><div style="font-size:13.5px;font-weight:700;color:#fff">今までの決まり</div><div style="font-size:12px;line-height:1.55;color:#c9e3e8">配色は TS2-I、強いオレンジと赤は使わない、メインはシーグラス、ほかはカプセル（帯なし）、英字の飾り文字はやめる。</div><div style="font-size:10.5px;color:#7fd0ea;margin-top:2px">出典：このゲームのトラッカー</div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
