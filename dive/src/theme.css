@@ -412,12 +412,11 @@
   #dive-select .k-head { grid-area: head; } #dive-select .home-hero { grid-area: hero; } #dive-select .ds-main { grid-area: main; overflow-y: auto; }
 }
 
-/* 戻るボタン（錨＋左向きの矢印）：どの専用画面でも左上に */
-.back-anc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 44px; padding: 0; margin-right: 12px; color: var(--t-or); background: rgba(4,10,14,.72); border: 1.5px solid var(--t-or); border-radius: 22px; cursor: pointer; animation: ancPulse 1.4s ease-out 3; transition: transform .08s, background .12s; }
-.back-anc svg { width: 44px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.back-anc:active { transform: scale(.94); background: rgba(255,122,61,.25); }
+/* 戻るボタン：左上の左向きの矢印（控えめに） */
+.back-anc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin-right: 10px; color: #cfe0e6; background: rgba(4,10,14,.45); border: 1px solid rgba(255,255,255,.22); border-radius: 50%; cursor: pointer; transition: transform .08s, background .12s; }
+.back-anc svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.back-anc:active { transform: scale(.92); background: rgba(255,255,255,.18); }
 .back-anc:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@keyframes ancPulse { 0% { box-shadow: 0 0 0 0 rgba(255,122,61,.75); } 100% { box-shadow: 0 0 0 16px rgba(255,122,61,0); } }
 #shop .k-head, #album .k-head { justify-content: flex-start; }
 #kitchen .k-head { flex-wrap: nowrap; }
 .dex-head .back-anc { margin-right: 10px; }
@@ -439,3 +438,158 @@
 /* ホームの部品は、ホーム（メニュー）のときだけ。起動のローディングやタイトル画面には出さない。暗転の幕もホームの中だけに収める */
 #title { z-index: 0; }
 body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidden)) #title .title-wrap, body:has(#loading:not(.hidden)) #title .title-wrap { visibility: hidden; }
+
+/* エリア選択：フレームの角と文字が重ならないように */
+#dive-select .hh-row { left: 34px; right: 34px; bottom: 44px; }
+#dive-select .hh-exif { left: 34px; bottom: 80px; }
+#dive-select .k-head { min-height: 44px; }
+
+/* ホームの右のタブは小さめに。実績・図鑑・設定は「メニュー」にまとめる */
+@media not all and (orientation: landscape) and (max-height: 620px) {
+  .title-wrap.home .dock { width: 54px; gap: 5px; }
+  .title-wrap.home .dock-btn { width: 54px; min-height: 54px; height: 54px; }
+  .title-wrap.home .dock-btn .dk-lbl { font-size: 8px; }
+  .title-wrap.home .dock-btn .dk-ico svg { width: 18px; height: 18px; }
+}
+.home-menu { position: absolute; right: 62px; bottom: 148px; z-index: 3; display: flex; flex-direction: column; gap: 5px; padding: 6px; background: rgba(4,10,14,.88); border: 1px solid rgba(255,255,255,.2); }
+.home-menu .dock-btn { width: 54px; min-height: 54px; height: 54px; margin: 0; background: rgba(255,255,255,.06); color: #e6eff2; outline: 0; border: 1px solid rgba(255,255,255,.15); }
+.home-menu .dock-btn::before { display: none; }
+@media (orientation: landscape) and (max-height: 620px) { .home-menu { right: 112px; bottom: auto; top: 60px; } }
+
+/* ==== タイトル画面（TS2-I：水面の境目・南の島の昼 × ターコイズ）。ボタンを押すと海面が上がって暗くなり、約 3 秒でホームへ ==== */
+#start { background: #021820; padding: 0; overflow: hidden; align-items: stretch; }
+.ts-scene { position: absolute; left: 0; right: 0; top: 0; height: 300%; transition: transform 3s cubic-bezier(.55,.05,.7,.6); }
+.ts-sky { position: absolute; left: 0; right: 0; top: 0; height: 12%; background: linear-gradient(#7fd0ea, #b9e6f0 60%, #e8f6ee); }
+.ts-sea { position: absolute; left: 0; right: 0; top: 12%; bottom: 0; overflow: hidden; background: linear-gradient(#2c8ea0 0, #0f5a6e 14%, #06303e 26%, #021820 40%, #010c12 70%, #00070b 100%); }
+.ts-rays { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(100deg, transparent 18%, rgba(255,255,255,.12) 21%, transparent 27%, transparent 58%, rgba(255,255,255,.1) 61%, transparent 66%); animation: tsLite 6s ease-in-out infinite; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+@keyframes tsLite { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.ts-fish { position: absolute; fill: rgba(2,20,28,.5); animation: tsDrift 7s ease-in-out infinite; }
+.ts-fish.f1 { left: 15%; top: 6%; width: 120px; } .ts-fish.f2 { left: 64%; top: 10%; width: 60px; fill: rgba(2,20,28,.4); animation-delay: -3s; }
+@keyframes tsDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+.ts-wave { position: absolute; left: 0; width: 100%; top: calc(12% - 8px); height: 32px; fill: rgba(44,142,160,.85); }
+.ts-logo { --lf: clamp(56px, 17vw, 84px); position: absolute; left: 0; right: 0; top: 12%; text-align: center; font-family: var(--t-cond); font-weight: 200; font-size: var(--lf); letter-spacing: .18em; line-height: 1; }
+.ts-l1 { position: absolute; left: 0; right: 0; bottom: 6px; color: #163240; padding-left: .18em; }
+.ts-l2 { position: absolute; left: 0; right: 0; top: 10px; color: #fff; padding-left: .18em; }
+.ts-jp { position: absolute; left: 0; right: 0; top: calc(var(--lf) + 24px); letter-spacing: .2em; padding-left: .2em; font-family: var(--t-mono); font-size: 12px; letter-spacing: .2em; color: rgba(255,255,255,.9); }
+/* 帆が「L」：マスト（縦）とブーム（横）で L の字、その上に帆布 */
+.ts-sail { position: relative; display: inline-block; width: .42em; height: .72em; margin-right: .18em; vertical-align: baseline; }
+.ts-sail > svg:first-child { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; }
+.ts-sail .spar { fill: none; stroke: #163240; stroke-width: 3.2; stroke-linecap: square; }
+.ts-sail .cloth { fill: #ffffff; opacity: .95; }
+.ts-hull { position: absolute; left: -.42em; bottom: -.29em; width: 1.25em; height: .40em; fill: #163240; }
+.ts-bubbles i { position: absolute; bottom: 68%; width: 5px; height: 5px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); animation: tsUp 9s linear infinite; opacity: 0; }
+.ts-bubbles i:nth-child(1) { left: 47%; } .ts-bubbles i:nth-child(2) { left: 51%; animation-delay: -2s; width: 4px; height: 4px; } .ts-bubbles i:nth-child(3) { left: 45%; animation-delay: -4.5s; width: 7px; height: 7px; } .ts-bubbles i:nth-child(4) { left: 50%; animation-delay: -6.5s; width: 3px; height: 3px; } .ts-bubbles i:nth-child(5) { left: 30%; animation-delay: -1s; }
+/* 船体の下を水の帯でおおい、水に浮かんで見えるように（手前の波と白い泡） */
+.ts-splash { position: absolute; left: -.6em; bottom: -.31em; width: 1.6em; height: .26em; overflow: visible; }
+.ts-splash .w { fill: #2c8ea0; }
+.ts-splash .foam { fill: none; stroke: rgba(255,255,255,.7); stroke-width: 1.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@keyframes tsUp { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateY(-55vh); opacity: 0; } }
+.ts-dark { position: absolute; inset: 0; background: #00070b; opacity: 0; pointer-events: none; transition: opacity 1.8s ease-in 1.2s; }
+.ts-ui { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 0 24px calc(28px + var(--safe-b)); max-width: 460px; margin: 0 auto; transition: opacity .35s, transform .35s; }
+#start .st-log { font-family: var(--t-mono); font-size: 12px; letter-spacing: .12em; color: rgba(214,247,241,.85); }
+#start .st-main.pri { background: #5fe0cf; color: #03302a; min-height: 60px; }
+#start .st-main.pri .stm-r { font-family: var(--t-cond); font-weight: 700; letter-spacing: .2em; }
+#start .st-main.sec { background: transparent; border: 1px solid rgba(214,247,241,.5); color: #d6f7f1; min-height: 48px; }
+#start .st-sub { display: flex; gap: 8px; }
+#start .st-sub .btn { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: rgba(255,255,255,.85); font-size: 13px; }
+/* 押したあと：画面は沈み（＝海面が上へ）、深くなるほど暗く。ボタンは先に消える */
+#start.ts-go .ts-scene { transform: translateY(-62%); }
+#start.ts-go .ts-dark { opacity: 1; }
+#start.ts-go .ts-ui { opacity: 0; transform: translateY(16px); pointer-events: none; }
+#start.ts-go .ts-bubbles i { animation-duration: 2.2s; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ts-sky { height: 14%; } .ts-sea { top: 14%; } .ts-wave { top: calc(14% - 8px); } .ts-logo { top: 14%; right: 45%; --lf: 56px; }
+  .ts-ui { left: auto; right: 0; width: 44%; max-width: 380px; margin: 0; padding-bottom: calc(18px + var(--safe-b)); }
+}
+@media (prefers-reduced-motion: reduce) { .ts-scene { transition-duration: .8s; } .ts-dark { transition: opacity .6s; } }
+
+/* ============ TS2-I テーマ（2026-12-07）：タイトルの色に全画面を合わせる ============
+   色：海の濃紺 #021820〜#06303e（ベース）／空の水色 #7fd0ea・泡の白 #d6f7f1（アソート）／ターコイズ #5fe0cf（アクセント：押す所だけ）
+   形：メインのボタン（コンティニュー・ダイブ・この海へ潜る・結果の OK）は BS2 シーグラス、ほかのボタンは BS3 浮き（ブイ）。
+   強いオレンジと赤は使わない（空気の残りなど安全の警告色だけは別）。 */
+:root { --t-bg: #021820; --t-ink: #e8f6f4; --t-dim: #8fb3bd; --t-or: #5fe0cf; --t-cy: #9fe3f2; --t-film: #04242e; --t-film-ln: #0d4554;
+  --ts-tq: #5fe0cf; --ts-tq-dn: #3fbfae; --ts-tq-ink: #03302a; --ts-foam: #d6f7f1; --ts-sky: #7fd0ea; --ts-off: #17404b; --ts-off-ink: #86a9b1;
+  --ts-glass: 26px 14px 24px 12px / 22px 12px 26px 14px; }
+.cut { clip-path: none; }
+#title::before { background: linear-gradient(rgba(2,24,32,0) 40%, rgba(2,24,32,.85)); }
+
+/* --- メイン：シーグラス --- */
+.dive-btn, #start .st-main.pri, #res-ok, #recommend .btn.pri, #journal .jr-paper .btn {
+  clip-path: none; border: 0; border-radius: var(--ts-glass);
+  background: linear-gradient(160deg, rgba(255,255,255,.45), rgba(255,255,255,0) 42%), var(--ts-tq); color: var(--ts-tq-ink);
+  box-shadow: inset 0 -4px 0 rgba(3,48,42,.18), 0 6px 18px rgba(0,0,0,.25); transition: transform .08s, background-color .08s; }
+.dive-btn:active, #start .st-main.pri:active, #res-ok:active, #recommend .btn.pri:active, #journal .jr-paper .btn:active {
+  transform: translateY(2px); filter: none; background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,0) 42%), var(--ts-tq-dn); box-shadow: inset 0 -2px 0 rgba(3,48,42,.18); }
+.dive-btn:disabled, .dive-btn.off, #res-ok:disabled { background: var(--ts-off); color: var(--ts-off-ink); box-shadow: none; }
+.dive-btn { height: 60px; }
+
+/* --- ほか：浮き（ブイ） --- */
+.btn { border-radius: 999px; }
+.btn.sec { background: rgba(4,24,32,.45); border: 1.5px solid rgba(214,247,241,.55); color: var(--ts-foam); }
+.btn.sec b { color: var(--ts-sky); }
+.btn.sec:active { background: rgba(214,247,241,.16); }
+/* 主ボタン（メイン以外）：ターコイズのカプセルに、浮きの白い帯 */
+.btn.pri, #quests .btn.pri, #kitchen .btn.pri, #result .btn.pri:not(#res-ok) {
+  clip-path: none; border: 0; border-radius: 999px; color: var(--ts-tq-ink);
+  background: linear-gradient(90deg, transparent 0 16px, #e8f6ee 16px 22px, transparent 22px 27px, #e8f6ee 27px 29px, transparent 29px), var(--ts-tq);
+  padding-left: 40px; }
+.btn.pri:active, #quests .btn.pri:active, #kitchen .btn.pri:active { transform: translateY(2px); background-color: var(--ts-tq-dn); }
+.btn.pri:disabled, .btn.sec:disabled { background: var(--ts-off); color: var(--ts-off-ink); border-color: transparent; }
+.btn.icon-only { padding: 0; }
+#start .st-main.pri { padding-left: 22px; }
+
+/* ホーム：右のタブは丸い浮き */
+.dock-btn { border-radius: 999px; background: rgba(4,24,32,.62); color: var(--ts-foam); outline: 0; border: 1.5px solid rgba(214,247,241,.4); }
+.dock-btn:active { background: rgba(214,247,241,.18); }
+.dock-btn::before { content: none; }
+.dock-btn.locked { background: rgba(4,24,32,.5); color: #5f7f88; border-color: rgba(214,247,241,.15); }
+.dock { background: transparent; }
+.dock::before, .dock::after { content: none; }
+.back-anc { background: rgba(4,24,32,.5); border: 1.5px solid rgba(214,247,241,.5); color: var(--ts-foam); }
+.back-anc:active { background: rgba(214,247,241,.16); }
+.hb-chip, .hb-chip b { color: var(--ts-foam); }
+.dt-inn { border-radius: 999px; color: var(--ts-tq-ink); }
+
+/* フィルムの帯（エリア選択）：海の色のフィルム */
+.film-strip::before, .film-strip::after { background: repeating-linear-gradient(90deg, transparent 0 8px, #021820 8px 16px); }
+.pt { border-radius: 4px; }
+.pt .fno { color: rgba(159,227,242,.8); }
+
+/* ショップ */
+#shop { background: linear-gradient(#0f4a5c 0, #06303e 30%, #021820 70%, #010c12 100%); }
+#shop .k-head .btn { border-radius: 50%; }
+.as-row.sel { background: linear-gradient(90deg, rgba(95,224,207,.16), transparent); }
+.tk-buy { border-radius: 999px; padding: 4px 14px; }
+.tk-buy.can { border-color: var(--ts-tq); color: var(--ts-tq); }
+.as-buy { border-radius: 999px; background: var(--ts-off); color: var(--ts-off-ink); padding-left: 40px; }
+.as-buy.can { background: linear-gradient(90deg, transparent 0 16px, #e8f6ee 16px 22px, transparent 22px 27px, #e8f6ee 27px 29px, transparent 29px), var(--ts-tq); color: var(--ts-tq-ink); }
+.as-buy.can:active { transform: translateY(2px); background-color: var(--ts-tq-dn); }
+.as-detail { background: #021820; }
+
+/* 腕のコンピュータ（一時停止・設定）：海の色に */
+#pause .modal, #settings .modal, #release .modal { background: #031c26; border-color: #1d4a58; box-shadow: inset 0 0 0 8px #052833, 0 20px 60px rgba(0,0,0,.6); }
+#pause .btn, #release .btn, #settings .btn { border-radius: 0; background: none; padding-left: 4px; border-top-color: #12404c; }
+#settings .set-row, #release-list, #settings .set-row + .set-row { border-top-color: #12404c; }
+
+/* 潜る前・潜ったあと */
+#cash b { color: var(--ts-foam); }
+#hud.spear #btn-shutter { background: rgba(4,36,46,.6); border-color: var(--ts-tq); }
+.rh-row .rg, .res-row .rg.gS { color: var(--ts-tq); }
+#res-ok { border-radius: var(--ts-glass); }
+#quests #q-held .k-item::before { background: rgba(95,224,207,.75); }
+#kitchen .k-slips .k-item::before { background: var(--ts-tq); }
+.hb-chip .t-goal b, .hb-chip.dt-now b { color: var(--ts-foam); }
+.money-pop { color: var(--ts-tq); }
+.home-menu { border-radius: 30px; background: rgba(2,24,32,.88); border-color: rgba(214,247,241,.25); }
+.home-menu .dock-btn { border-radius: 999px; background: rgba(4,24,32,.62); color: var(--ts-foam); border: 1.5px solid rgba(214,247,241,.4); }
+#result #res-ok { clip-path: none; border-radius: var(--ts-glass); color: var(--ts-tq-ink); padding-left: 18px;
+  background: linear-gradient(160deg, rgba(255,255,255,.45), rgba(255,255,255,0) 42%), var(--ts-tq); box-shadow: inset 0 -4px 0 rgba(3,48,42,.18), 0 6px 18px rgba(0,0,0,.25); }
+#result #res-ok:active { transform: translateY(2px); background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,0) 42%), var(--ts-tq-dn); }
+#kitchen #k-sleep { border-radius: 999px; }
+#kitchen #k-sleep.pri { color: var(--ts-tq-ink); padding-left: 40px; padding-right: 40px;
+  background: linear-gradient(90deg, transparent 0 16px, #e8f6ee 16px 22px, transparent 22px 27px, #e8f6ee 27px 29px, transparent 29px), var(--ts-tq); }
+.k-story { background: rgba(95,224,207,.08); border-color: rgba(95,224,207,.4); }
+.k-story h4 { color: var(--ts-tq); }
+#kitchen .k-story { border-color: #9fcfcb; }
+#kitchen .k-story h4 { color: #1f6a78; }
+@media (orientation: landscape) and (max-height: 620px) { .dock-btn { padding-left: 8px; padding-right: 8px; } .dock-btn .dk-lbl { font-size: 11px; letter-spacing: 0; white-space: nowrap; } }

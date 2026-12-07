@@ -81,6 +81,8 @@ export type Save = LandSave & {
  found: Record<string, { photo: string; depth: number; t: number; score?: number }>; dives: number; maxDepth: number; muted?: boolean; money?: number; owned?: string[]; earned?: number };
 type Shot = { photo: string; depth: number; score: number; grade: string; value: number; isNew: boolean };
 /** F8 (20)：光景に出会えたときの表示。主役が画面内・dist m 以内に入った瞬間に帯を bannerSec 秒。編集長のひとこと（初回の光景だけ別の文） */
+/** タイトルのコンティニューから潜ってホームに着くまで（ms） */
+const TITLE_DIVE_MS = 3000;
 const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着いて、フレームに収めよう。', 'めったに見られない光景だよ。逃さずに撮ろう。', 'これは撮っておきたい。いい構図を探して。'] };
 
 /** (136)：ウニ漁の初回チュートリアルのステップ（冒頭チュートリアルと同じ #coach の形）。完了条件は updateUrchinTutorial がステップ番号で見る */
@@ -446,6 +448,11 @@ export class Game {
     // DEBUG-PANEL:END
     $('open-quests').addEventListener('click', () => { if (!this.save.boardOn) { this.toast(`依頼の掲示板は、${BOARD_DAY}日目に出る`, '', 2.6); return; } $('quests').classList.remove('hidden'); this.renderQuests(); });
     $('story-card').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button, summary, details')) this.onTodoTap(); });
+    const menu = $('home-menu'), mbtn = $('open-menu');
+    const setMenu = (on: boolean) => { menu.classList.toggle('hidden', !on); mbtn.setAttribute('aria-expanded', String(on)); };
+    mbtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.classList.contains('hidden')); });
+    menu.addEventListener('click', () => setMenu(false));
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) setMenu(false); });
     $('home-go').addEventListener('click', () => { this.renderTitle(); $('dive-select').classList.remove('hidden'); });
     $('ds-close').addEventListener('click', () => $('dive-select').classList.add('hidden'));
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
@@ -1728,7 +1735,7 @@ export class Game {
       syncSnd();
       this.writeSave();
     });
-    $('st-continue').addEventListener('click', () => this.startGame('continue'));
+    $('st-continue').addEventListener('click', () => this.diveFromTitle());
     $('st-new').addEventListener('click', () => {
       this.audio.unlock();
       if (this.hasPlayedSave()) $('st-confirm').classList.remove('hidden');
@@ -1738,6 +1745,20 @@ export class Game {
     $('st-yes').addEventListener('click', () => this.startGame('new'));
     $('rc-fs').addEventListener('click', () => { this.fsEnter(); this.beginNewGame(); });
     $('rc-go').addEventListener('click', () => this.beginNewGame());
+  }
+  /** タイトルのコンティニュー：海面が上がっていき（画面が沈む）、深さとともに暗くなって、約 3 秒でホームへ */
+  private diveFromTitle(): void {
+    const st = $('start');
+    if (this.state !== 'start' || st.classList.contains('ts-go')) return;
+    this.audio.unlock();
+    st.classList.add('ts-go');
+    window.setTimeout(() => {
+      const fade = $('fade');
+      fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
+      this.startGame('continue');
+      st.classList.remove('ts-go');
+      window.setTimeout(() => fade.classList.remove('on'), 60);
+    }, TITLE_DIVE_MS);
   }
   /** スタート画面から。continue＝ボート画面へ。new＝（記録があれば消してから）おすすめの札 → プロローグ */
   private startGame(mode: 'continue' | 'new'): void {
@@ -1780,30 +1801,35 @@ export class Game {
   /** ホームの背景：解放済みのエリアの海を、ゆっくり前へ進みながら映す */
   private homeDp: DivePoint | null = null;
   private homeBase = 0;
-  private homeCycle = -1;
-  private homeRoute = { x: 0, z: 0, yaw: Math.PI, ok: true };
-  /** 水面に出ず、地形にぶつからない道すじを選ぶ：エリアのまわりの出発点と向きを試し、道すじ沿いでいちばん深く開けているものにする */
-  private chooseRoute(dp: DivePoint): { x: number; z: number; yaw: number; ok: boolean } {
-    const LEN = 80;
-    let best = { x: dp.x, z: dp.z, yaw: dp.yaw ?? Math.PI, ok: false };
+  private homeRoute = { cx: 0, cz: 0, r: 30, a0: 0, dir: 1, ok: true };
+  /** 円の道すじ上の点と進む向き（d はそこまでに進んだ距離） */
+  private routeAt(R: { cx: number; cz: number; r: number; a0: number; dir: number }, d: number): { x: number; z: number; yaw: number } {
+    const a = R.a0 + (d / R.r) * R.dir;
+    const fx = -Math.sin(a) * R.dir, fz = Math.cos(a) * R.dir;
+    return { x: R.cx + Math.cos(a) * R.r, z: R.cz + Math.sin(a) * R.r, yaw: Math.atan2(-fx, -fz) };
+  }
+  /** 水面に出ず、地形にぶつからない道すじを選ぶ：エリアのまわりで大きな円を試し、円の上と内外がいちばん深く開けているものにする。円なので終わりがなく、暗転でつなぐ必要もない */
+  private chooseRoute(dp: DivePoint): { cx: number; cz: number; r: number; a0: number; dir: number; ok: boolean } {
+    let best = { cx: dp.x, cz: dp.z, r: 30, a0: 0, dir: 1, ok: false };
     let bestScore = -1e9;
-    for (let ox = -50; ox <= 50; ox += 25) for (let oz = -50; oz <= 50; oz += 25) for (let k = 0; k < 8; k++) {
-      const yaw = (k * Math.PI) / 4;
-      const sx = dp.x + ox, sz = dp.z + oz;
+    for (let ox = -40; ox <= 40; ox += 20) for (let oz = -40; oz <= 40; oz += 20) for (const r of [24, 34, 46]) {
+      const cx = dp.x + ox, cz = dp.z + oz;
       let top = -1e9, outside = 0;
-      for (let d = -6; d <= LEN + 28; d += 4) for (const side of [-6, 0, 6]) {
-        const x = sx - Math.sin(yaw) * d - Math.cos(yaw) * side, z = sz - Math.cos(yaw) * d + Math.sin(yaw) * side;
-        top = Math.max(top, heightAt(x, z));
-        if (d >= 0 && d <= LEN && side === 0 && areaIdAt(x, z) !== dp.id) outside++;
+      const n = Math.ceil((2 * Math.PI * r) / 4);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        for (const dr of [-6, 0, 6]) top = Math.max(top, heightAt(cx + Math.cos(a) * (r + dr), cz + Math.sin(a) * (r + dr)));
+        if (areaIdAt(cx + Math.cos(a) * r, cz + Math.sin(a) * r) !== dp.id) outside++;
       }
-      // 高い地形（岩・浅瀬）が少ないほどよい。エリアの外に出る道すじは避ける。向きはエリアの既定に近いものを少し好む
-      const score = -top - outside * 4 - Math.abs(Math.atan2(Math.sin(yaw - (dp.yaw ?? Math.PI)), Math.cos(yaw - (dp.yaw ?? Math.PI)))) * 1.5;
-      if (score > bestScore) { bestScore = score; best = { x: sx, z: sz, yaw, ok: top <= -4.5 && outside === 0 }; }
+      const score = -top - outside * 4 + r * 0.05;
+      if (score > bestScore) { bestScore = score; best = { cx, cz, r, a0: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1, ok: top <= -4.5 && outside === 0 }; }
     }
     return best;
   }
   private pickHome(): void {
-    const list = DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads');
+    let list = DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads');
+    // 夜は沖の海だと何も見えないので、浅いエリアだけ
+    if (nightOf(this.save.clock ?? 0) >= 0.5) { const sh = list.filter((dp) => heightAt(dp.x, dp.z) > -14); if (sh.length) list = sh; }
     if (!list.length) return;
     const pool = (list.length > 1 ? list.filter((d) => d.id !== this.homeDp?.id) : list).slice().sort(() => Math.random() - 0.5);
     // ぶつからずに水中を進める道すじが取れるエリアだけを使う（浅すぎる川などは外す）
@@ -1817,7 +1843,6 @@ export class Game {
       this.homeRoute = this.chooseRoute(this.homeDp);
     }
     this.homeBase = this.titleT;
-    this.homeCycle = -1;
     this.homeY = NaN;
   }
   private setupHome(): void {
@@ -1850,23 +1875,15 @@ export class Game {
       this.camera.rotation.set(-0.12 + Math.sin(t * 0.1) * 0.03, Math.PI + 0.4 + Math.sin(t * 0.05) * 0.25, 0, 'YXZ');
       return;
     }
-    const LEN = 80, SPEED = 0.7;
+    const SPEED = 0.7;
     const d = Math.max(0, t - this.homeBase) * SPEED;
-    const cycle = Math.floor(d / LEN);
-    const p = d - cycle * LEN;
-    const veil = $('home-veil');
-    if (this.homeCycle < 0) this.homeCycle = cycle;
-    else if (cycle !== this.homeCycle) { this.homeCycle = cycle; this.setupHomeLater = true; }
-    veil.classList.toggle('on', p > LEN - 4 || this.setupHomeLater);
     const R = this.homeRoute;
-    const yaw = R.yaw;
-    const x = R.x - Math.sin(yaw) * p;
-    const z = R.z - Math.cos(yaw) * p;
+    const { x, z, yaw } = this.routeAt(R, d);
     // 岩や起伏に合わせて上下しないよう、前方と左右の最も高い地形を見て、ゆっくり追わせる（上がるのは少し早く、下がるのはさらにゆっくり）
     let top = -1e9;
-    for (let ahead = 0; ahead <= 28; ahead += 4) for (const side of [-5, 0, 5]) {
-      const sx = x - Math.sin(yaw) * ahead - Math.cos(yaw) * side, sz = z - Math.cos(yaw) * ahead + Math.sin(yaw) * side;
-      top = Math.max(top, heightAt(sx, sz));
+    for (let ahead = 0; ahead <= 28; ahead += 4) {
+      const q = this.routeAt(R, d + ahead);
+      for (const side of [-5, 0, 5]) top = Math.max(top, heightAt(q.x - Math.cos(q.yaw) * side, q.z + Math.sin(q.yaw) * side));
     }
     // 水面（0m）に出ないよう、カメラは水面から 1.5m 以上下に置く
     const target = Math.min(Math.max(top + 4, -14), -1.5);
@@ -1875,9 +1892,7 @@ export class Game {
     this.homeY += (target - this.homeY) * (1 - Math.exp(-dtH / (target > this.homeY ? 1.2 : 3.5)));
     this.camera.position.set(x, this.homeY, z);
     this.camera.rotation.set(-0.1 + Math.sin(t * 0.09) * 0.025, yaw + Math.sin(t * 0.06) * 0.1, 0, 'YXZ');
-    if (this.setupHomeLater) { this.setupHomeLater = false; this.homeY = NaN; this.creatures.reshuffle(this.camera.position); this.creatures.primeAround(this.camera.position); }
   }
-  private setupHomeLater = false;
   private homeY = NaN;
   private homeLastT = 0;
 
@@ -2564,6 +2579,7 @@ export class Game {
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
+    $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
   }
 
   /**

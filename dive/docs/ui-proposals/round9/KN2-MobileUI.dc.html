@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>KN2 スマホゲームの UI のスキルから</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+  <div style="position:absolute;inset:0;background:#0a0f13"></div>
+  <div style="position:absolute;left:20px;right:20px;top:20px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#9fe6e0">NOTES ／ MOBILE GAME UI</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:22px;line-height:1.35;margin-top:4px">スマホゲームの UI の決まり</div></div>
+  <div style="position:absolute;left:20px;right:20px;top:92px;font-size:12px;line-height:1.65;color:#c9d9df;display:flex;flex-direction:column;gap:10px"><div><b style="color:#e6eff2">1. 主ボタンは 1 つ、大きく</b><br>主な操作（コンティニュー）は 56px 以上。ほかは枠だけの控えめな形。指で押す所どうしは 8px 以上あける。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：game-ui-design</span></div><div><b style="color:#e6eff2">2. 文字と地の明るさの差</b><br>文字と背景は 4.5:1 以上。写真や海の上に文字を置くときは、2px の縁取りか、半透明の暗い帯を下に敷く。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：game-ui-design</span></div><div><b style="color:#e6eff2">3. 文字の大きさ</b><br>本文は 14px 以上、大事な情報は大きく。いまの TS2 の小さな英字（9px）は実装のときに 12〜14px に上げる。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：game-ui-design</span></div><div><b style="color:#e6eff2">4. 色だけで区別しない</b><br>男性の約 8% は色の見分けがつきにくい。赤と緑の組み合わせを避け、形や文字も添える。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：game-ui-design</span></div><div><b style="color:#e6eff2">5. 画面の端に置かない</b><br>押すものは画面の端から 5〜10% 内側に。ノッチや角の丸みにかからないように。片手・縦持ちで押せるかを確かめる。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：game-ui-design / mobile-games</span></div><div><b style="color:#e6eff2">6. 押した感触を返す</b><br>タッチには必ず見た目の反応を。動きは 300ms 以内。動きは注意を導くが、多すぎると邪魔になる。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：mobile-games / game-ui-design</span></div><div><b style="color:#e6eff2">7. UI は目立ちすぎない</b><br>「UI に気づかれたら負け」。どの要素も画面にいる理由が必要。タイトルは海と空が主役で、ボタンは下にまとめる。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：game-ui-design</span></div><div><b style="color:#e6eff2">8. 暗い画面は電池にもやさしい</b><br>有機 EL のスマホでは暗い色の面が多いほど電池が持つ。夜の案（E・G）はこの点でも有利。<br><span style="font-family:'IBM Plex Mono';font-size:9px;color:#58737e">出典：mobile-games</span></div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

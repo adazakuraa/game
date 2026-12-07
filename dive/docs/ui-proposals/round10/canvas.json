@@ -1,0 +1,81 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第10案（ボタンの形）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "BS1 波の縁",
+   "is_interactive": true
+  },
+  "BS2-SeaGlass.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "BS2 シーグラス",
+   "is_interactive": true
+  },
+  "BS3-Buoy.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "BS3 浮き（ブイ）",
+   "is_interactive": true
+  },
+  "BS4-Slate.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "BS4 ダイブスレート",
+   "is_interactive": true
+  },
+  "BS5-Porthole.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "BS5 舷窓（ポートホール）",
+   "is_interactive": true
+  },
+  "BS6-Finder.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "BS6 ファインダー",
+   "is_interactive": true
+  },
+  "KN-Rules.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "共通の決まり（スキルと色彩検定から）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "BS2-SeaGlass.dc.html",
+  "BS3-Buoy.dc.html",
+  "BS4-Slate.dc.html",
+  "BS5-Porthole.dc.html",
+  "BS6-Finder.dc.html",
+  "KN-Rules.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
