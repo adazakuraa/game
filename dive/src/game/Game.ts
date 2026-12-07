@@ -1793,7 +1793,12 @@ export class Game {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (st.classList.contains('hidden') || reduce) { ld.classList.add('hidden'); return; }
     const wait = Math.max(0, BOOT_MIN_MS - performance.now());
-    window.setTimeout(() => {
+    // 回線が遅いと、最初の描画（ボートが走り出す）は読み込み開始からかなり後になる。performance.now() だけで待つと、
+    // ボートがまだ左から来る途中で着地の動きに入ってしまうので、ボートの走る動きが終わるのも待つ
+    const boat0 = $('bt-boat');
+    const sailed = Promise.all(boat0.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    const waited = new Promise<void>((r) => window.setTimeout(r, wait));
+    void Promise.all([sailed, waited]).then(() => {
       const boat = $('bt-boat');
       const from = boat.querySelector('.ts-sail')!.getBoundingClientRect();
       const to = st.querySelector('.ts-sail')!.getBoundingClientRect();
@@ -1809,7 +1814,7 @@ export class Game {
         ld.classList.add('bt-out');
         window.setTimeout(() => ld.classList.add('hidden'), 520);
       }, 720);
-    }, wait);
+    });
   }
   private showStart(): void {
     this.state = 'start';
