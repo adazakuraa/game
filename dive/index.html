@@ -146,6 +146,7 @@
 
       <!-- ===================== BOAT / TITLE ===================== -->
       <section id="title" class="screen">
+        <div id="home-veil" aria-hidden="true"></div>
         <div class="title-wrap home">
           <header class="home-bar" id="home-bar">
             <div class="hb-top">
@@ -165,18 +166,11 @@
             <p>駆け出しの海中写真家として、雑誌の表紙を飾る一枚を目指そう</p>
           </header>
           <div id="story-card" class="panel story-card todo-card"></div>
-          <div class="home-hero dev" id="home-hero" aria-live="polite">
-            <div class="hh-rays"></div><div class="hh-floor"></div><div class="hh-sils" id="hh-sils"></div><div class="hh-grain"></div>
-            <svg class="hh-marks" viewBox="0 0 354 330" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M14 34V14h20M320 14h20v20M340 296v20h-20M34 316H14v-20"/></g></svg>
-            <div class="hh-exif" id="hh-exif"></div>
-            <div class="hh-row"><span class="hh-name" id="hh-name"></span><span class="hh-tag" id="hh-tag"></span></div>
+          <div class="home-scene" id="home-scene">
+            <div class="hs-cap"><i>NOW DIVING AT</i><b id="hs-name"></b></div>
           </div>
           <div class="home-main" id="home-main">
-            <div class="film-strip"><div class="pts-grid" id="points"></div></div>
-            <div class="dive-row">
-              <div class="dr-stat"><span id="hh-sub"></span></div>
-              <button type="button" id="home-dive" class="cut dive-btn"><span class="db-l">この海へ潜る</span><span class="db-r">DIVE ▾</span></button>
-            </div>
+            <button type="button" id="home-go" class="cut dive-btn go-btn"><span class="db-l">ダイブ</span><span class="db-r">DIVE ▸</span></button>
           <!-- DEBUG-PANEL:BEGIN（テスト用デバッグ。完成版で削除。手順は dive/RESUME.md） -->
           <details id="dbg-fold" class="dbg-fold"><summary>デバッグ（完成版で削除）</summary>
           <div class="debug-row"><span>デバッグ</span><button id="reset-save" type="button" class="reset-link">進行度0にする</button><button id="unlock-all" type="button" class="reset-link">全部解禁済みにする</button><button id="diag-toggle" type="button" class="reset-link" aria-pressed="false">診断表示を出す</button></div>
@@ -213,12 +207,35 @@
         </div>
       </section>
 
+      <!-- ===================== DIVE SELECT（ダイブ先を選ぶ） ===================== -->
+      <section id="dive-select" class="screen full hidden" aria-label="ダイブ先を選ぶ">
+        <div class="full-wrap ds-wrap">
+          <div class="k-head">
+            <button id="ds-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button>
+            <div><div class="res-kicker">DIVE</div><h2>どこへ潜る？</h2></div>
+          </div>
+          <div class="home-hero dev" id="home-hero" aria-live="polite">
+            <div class="hh-rays"></div><div class="hh-floor"></div><div class="hh-sils" id="hh-sils"></div><div class="hh-grain"></div>
+            <svg class="hh-marks" viewBox="0 0 354 330" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M14 34V14h20M320 14h20v20M340 296v20h-20M34 316H14v-20"/></g></svg>
+            <div class="hh-exif" id="hh-exif"></div>
+            <div class="hh-row"><span class="hh-name" id="hh-name"></span><span class="hh-tag" id="hh-tag"></span></div>
+          </div>
+          <div class="ds-main">
+            <div class="film-strip"><div class="pts-grid" id="points"></div></div>
+            <div class="dive-row">
+              <div class="dr-stat"><span id="hh-sub"></span></div>
+              <button type="button" id="home-dive" class="cut dive-btn"><span class="db-l">この海へ潜る</span><span class="db-r">DIVE ▾</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ===================== QUEST BOARD ===================== -->
       <section id="quests" class="screen full hidden" aria-label="依頼の掲示板">
         <div class="full-wrap">
           <div class="k-head">
+            <button id="quests-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button>
             <div><div class="res-kicker">NOTICE BOARD</div><h2>依頼の掲示板</h2></div>
-            <button id="quests-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
           </div>
           <div id="q-intro" class="q-intro hidden"></div>
           <h3 class="k-h">受けている依頼</h3>
@@ -232,8 +249,8 @@
       <section id="album" class="screen full hidden" aria-label="実績">
         <div class="full-wrap">
           <div class="k-head">
+            <button id="album-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button>
             <div><div class="res-kicker">ACHIEVEMENTS</div><h2>特別な光景</h2></div>
-            <button id="album-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
           </div>
           <div id="album-body"></div>
         </div>
@@ -243,8 +260,8 @@
       <section id="shop" class="screen full hidden" aria-label="ダイブショップ">
         <div class="full-wrap">
           <div class="k-head">
+            <button id="shop-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button>
             <div><div class="res-kicker">DIVE SHOP</div><h2>ダイブショップ</h2></div>
-            <button id="shop-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
           </div>
           <div id="shop-status" class="k-status"></div>
           <div class="panel tank" id="tank"></div>
@@ -279,7 +296,7 @@
       <!-- ===================== SETTINGS (修正バッチ2 (1)) ===================== -->
       <section id="settings" class="screen hidden" aria-label="設定">
         <div class="modal">
-          <h2>設定</h2>
+          <div class="set-top"><button id="set-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button><h2>設定</h2></div>
           <p class="note">潜水中のボタンの大きさ、サウンド、全画面表示を変えられる。ボタンの大きさとサウンドはこの端末に保存される。</p>
           <div class="set-row">
             <label for="set-shutter">シャッターの大きさ<b id="set-shutter-val">100%</b></label>
@@ -304,7 +321,6 @@
             <button id="set-photo" type="button" class="btn sec">写真風の魚をオフにする</button>
           </div>
           <button id="set-reset" type="button" class="btn sec">ふつうの大きさにもどす</button>
-          <button id="set-close" type="button" class="btn pri">閉じる</button>
         </div>
       </section>
 
@@ -326,9 +342,9 @@
         <div class="full-wrap kitchen">
           <div class="noren" aria-hidden="true"><span>し</span><span>お</span><span>さ</span><span>い</span><span>亭</span></div>
           <div class="k-head">
+            <button id="k-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button>
             <div><div class="res-kicker">港の食堂</div><h2>しおさい亭</h2></div>
             <div id="k-rep" class="k-rep" aria-label="評判"></div>
-            <button id="k-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
           </div>
           <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
           <div id="k-okami" class="k-okami"></div>
@@ -364,9 +380,9 @@
       <section id="dex" class="screen hidden">
         <div class="dex-wrap">
           <header class="dex-head">
+            <button id="dex-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M9 3L2 12l7 9"/><circle cx="28" cy="5" r="2.6"/><path d="M28 7.6V21M22 11h12M18 14.5c.8 4.6 4.6 6.9 10 6.9s9.2-2.300 10-6.900M18 14.5l-1.600 2.800M38 14.500l1.600 2.800"/></svg></button>
             <h2>海の生き物図鑑</h2>
             <span id="dex-count" class="dex-count"></span>
-            <button id="dex-close" type="button" class="btn sec icon-only" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></button>
           </header>
           <div id="dex-grid"></div>
         </div>

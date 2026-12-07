@@ -382,3 +382,45 @@
 .al-gear .tg-item b { font-family: var(--t-mincho); font-weight: 800; font-size: 16px; } .al-gear .tg-item span { font-size: 12px; color: #9fb6bf; }
 .solo-hide { display: none !important; }
 .as-st { padding-right: 58px; } .as-tk { right: 26px; min-width: 24px; text-align: right; }
+
+/* ---- ホーム刷新（HM3）：解放済みのエリアの海をそのまま背景に。ダイブは別画面で選ぶ ---- */
+#title { background: transparent; }
+#title::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(4,10,14,.82) 0, rgba(4,10,14,.25) 26%, rgba(4,10,14,0) 48%, rgba(4,10,14,.2) 66%, rgba(4,10,14,.9) 100%); }
+#home-veil { position: absolute; inset: 0; z-index: 5; background: #031218; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+#home-veil.on { opacity: 1; }
+.title-wrap.home { position: relative; }
+.home-scene { flex: 1 1 0; min-height: 60px; position: relative; display: flex; align-items: flex-end; pointer-events: none; }
+.hs-cap { padding: 0 6px 4px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.hs-cap i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .24em; color: rgba(255,255,255,.8); }
+.hs-cap b { font-family: var(--t-mincho); font-weight: 800; font-size: 26px; line-height: 1.2; }
+.go-btn { height: 66px; } .go-btn .db-l { font-size: 26px; letter-spacing: .3em; } .go-btn .db-r { font-family: var(--t-mono); font-size: 11px; letter-spacing: .2em; }
+.todo-card { background: rgba(4,10,14,.45); }
+.dock { background: rgba(4,10,14,.55); }
+
+/* ダイブ先を選ぶ画面 */
+#dive-select { background: var(--t-bg); }
+#dive-select.screen.full { overflow: hidden; }
+#dive-select .full-wrap { height: 100%; max-width: 520px; min-height: 0; gap: 8px; padding-bottom: 6px; }
+#dive-select .home-hero { flex: 1 1 0; min-height: 120px; }
+#dive-select .k-head h2 { font-family: var(--t-mincho); font-weight: 800; font-size: 22px; }
+#dive-select .res-kicker { font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-dim); }
+.ds-main { display: flex; flex-direction: column; gap: 8px; flex: none; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .title-wrap.home { grid-template-areas: "bar bar bar" "scene todo dock" "scene main dock"; }
+  .home-scene { grid-area: scene; }
+  #dive-select .full-wrap { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head head" "hero main"; gap: 6px 12px; }
+  #dive-select .k-head { grid-area: head; } #dive-select .home-hero { grid-area: hero; } #dive-select .ds-main { grid-area: main; overflow-y: auto; }
+}
+
+/* 戻るボタン（錨＋左向きの矢印）：どの専用画面でも左上に */
+.back-anc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 44px; padding: 0; margin-right: 12px; color: var(--t-or); background: rgba(4,10,14,.72); border: 1.5px solid var(--t-or); border-radius: 22px; cursor: pointer; animation: ancPulse 1.4s ease-out 3; transition: transform .08s, background .12s; }
+.back-anc svg { width: 44px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.back-anc:active { transform: scale(.94); background: rgba(255,122,61,.25); }
+.back-anc:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes ancPulse { 0% { box-shadow: 0 0 0 0 rgba(255,122,61,.75); } 100% { box-shadow: 0 0 0 16px rgba(255,122,61,0); } }
+#shop .k-head, #album .k-head { justify-content: flex-start; }
+#kitchen .k-head { flex-wrap: nowrap; }
+.dex-head .back-anc { margin-right: 10px; }
+.set-top { display: flex; align-items: center; } .set-top h2 { margin: 0; }
+.set-top h2 { font-size: 20px; margin: 0 0 0 2px; }
+.set-top { margin-bottom: 6px; }
