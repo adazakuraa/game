@@ -435,3 +435,7 @@
   .title-wrap.home .dock-btn .bdg { top: 5px; right: 5px; }
 }
 .as-tk { right: 6px; } .as-st { padding-right: 40px; }
+
+/* ホームの部品は、ホーム（メニュー）のときだけ。起動のローディングやタイトル画面には出さない。暗転の幕もホームの中だけに収める */
+#title { z-index: 0; }
+body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidden)) #title .title-wrap, body:has(#loading:not(.hidden)) #title .title-wrap { visibility: hidden; }

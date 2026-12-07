@@ -29,7 +29,7 @@ import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DE
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
-import { siteOfPoint, type DiveSite } from './diveSite';
+import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { silhouetteHtml } from '../ui/silhouettes';
 import { NorenFx, type NorenTod } from '../ui/noren';
@@ -1781,11 +1781,41 @@ export class Game {
   private homeDp: DivePoint | null = null;
   private homeBase = 0;
   private homeCycle = -1;
+  private homeRoute = { x: 0, z: 0, yaw: Math.PI, ok: true };
+  /** 水面に出ず、地形にぶつからない道すじを選ぶ：エリアのまわりの出発点と向きを試し、道すじ沿いでいちばん深く開けているものにする */
+  private chooseRoute(dp: DivePoint): { x: number; z: number; yaw: number; ok: boolean } {
+    const LEN = 80;
+    let best = { x: dp.x, z: dp.z, yaw: dp.yaw ?? Math.PI, ok: false };
+    let bestScore = -1e9;
+    for (let ox = -50; ox <= 50; ox += 25) for (let oz = -50; oz <= 50; oz += 25) for (let k = 0; k < 8; k++) {
+      const yaw = (k * Math.PI) / 4;
+      const sx = dp.x + ox, sz = dp.z + oz;
+      let top = -1e9, outside = 0;
+      for (let d = -6; d <= LEN + 28; d += 4) for (const side of [-6, 0, 6]) {
+        const x = sx - Math.sin(yaw) * d - Math.cos(yaw) * side, z = sz - Math.cos(yaw) * d + Math.sin(yaw) * side;
+        top = Math.max(top, heightAt(x, z));
+        if (d >= 0 && d <= LEN && side === 0 && areaIdAt(x, z) !== dp.id) outside++;
+      }
+      // 高い地形（岩・浅瀬）が少ないほどよい。エリアの外に出る道すじは避ける。向きはエリアの既定に近いものを少し好む
+      const score = -top - outside * 4 - Math.abs(Math.atan2(Math.sin(yaw - (dp.yaw ?? Math.PI)), Math.cos(yaw - (dp.yaw ?? Math.PI)))) * 1.5;
+      if (score > bestScore) { bestScore = score; best = { x: sx, z: sz, yaw, ok: top <= -4.5 && outside === 0 }; }
+    }
+    return best;
+  }
   private pickHome(): void {
     const list = DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads');
     if (!list.length) return;
-    const pool = list.length > 1 ? list.filter((d) => d.id !== this.homeDp?.id) : list;
-    this.homeDp = pool[Math.floor(Math.random() * pool.length)];
+    const pool = (list.length > 1 ? list.filter((d) => d.id !== this.homeDp?.id) : list).slice().sort(() => Math.random() - 0.5);
+    // ぶつからずに水中を進める道すじが取れるエリアだけを使う（浅すぎる川などは外す）
+    let found = false;
+    for (const dp of pool) {
+      const r = this.chooseRoute(dp);
+      if (r.ok) { this.homeDp = dp; this.homeRoute = r; found = true; break; }
+    }
+    if (!found) {
+      this.homeDp = list.find((d) => d.id === 'lagoon') ?? list[0];
+      this.homeRoute = this.chooseRoute(this.homeDp);
+    }
     this.homeBase = this.titleT;
     this.homeCycle = -1;
     this.homeY = NaN;
@@ -1828,16 +1858,18 @@ export class Game {
     if (this.homeCycle < 0) this.homeCycle = cycle;
     else if (cycle !== this.homeCycle) { this.homeCycle = cycle; this.setupHomeLater = true; }
     veil.classList.toggle('on', p > LEN - 4 || this.setupHomeLater);
-    const yaw = dp.yaw ?? Math.PI;
-    const x = dp.x - Math.sin(yaw) * p + Math.sin(t * 0.07) * 2;
-    const z = dp.z - Math.cos(yaw) * p;
+    const R = this.homeRoute;
+    const yaw = R.yaw;
+    const x = R.x - Math.sin(yaw) * p;
+    const z = R.z - Math.cos(yaw) * p;
     // 岩や起伏に合わせて上下しないよう、前方と左右の最も高い地形を見て、ゆっくり追わせる（上がるのは少し早く、下がるのはさらにゆっくり）
     let top = -1e9;
     for (let ahead = 0; ahead <= 28; ahead += 4) for (const side of [-5, 0, 5]) {
       const sx = x - Math.sin(yaw) * ahead - Math.cos(yaw) * side, sz = z - Math.cos(yaw) * ahead + Math.sin(yaw) * side;
       top = Math.max(top, heightAt(sx, sz));
     }
-    const target = Math.max(top + 4, -14);
+    // 水面（0m）に出ないよう、カメラは水面から 1.5m 以上下に置く
+    const target = Math.min(Math.max(top + 4, -14), -1.5);
     const dtH = Math.min(0.1, Math.max(0, t - this.homeLastT)); this.homeLastT = t;
     if (!Number.isFinite(this.homeY)) this.homeY = target;
     this.homeY += (target - this.homeY) * (1 - Math.exp(-dtH / (target > this.homeY ? 1.2 : 3.5)));
