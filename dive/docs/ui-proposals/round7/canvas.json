@@ -82,6 +82,46 @@
    "title": "BL5 海図の等深線が描かれていく（「海を生成しています」をそのまま見せる）",
    "is_interactive": true
   },
+  "ZB1-Turtle.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB1 斜めに流れる帯＋小さなウミガメが進み具合を泳ぐ（押すと回る）",
+   "is_interactive": true
+  },
+  "ZB2-Press.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB2 雑誌の表紙が4色（C・M・Y・K）で刷られ、版ずれがぴたりと合う",
+   "is_interactive": true
+  },
+  "ZB3-Panels.dc.html": {
+   "x": 940,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB3 斜めのコマが4枚叩き込まれ（出航→ドボン→目が合う→カシャ）、フラッシュで表紙",
+   "is_interactive": true
+  },
+  "ZB4-Tips.dc.html": {
+   "x": 1410,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB4 斜めの縞と大きな数字＋豆知識カード（押すとめくれる）",
+   "is_interactive": true
+  },
+  "ZB5-Shutter.dc.html": {
+   "x": 1880,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB5 シャッターの羽根が開いていく＋斜めの帯（ボタンで空シャッターが切れる）",
+   "is_interactive": true
+  },
   "N7-Duck.dc.html": {
    "x": 0,
    "y": 1264,
@@ -101,7 +141,12 @@
   "BL2-Print.dc.html",
   "BL3-Focus.dc.html",
   "BL4-Dawn.dc.html",
-  "BL5-Chart.dc.html"
+  "BL5-Chart.dc.html",
+  "ZB1-Turtle.dc.html",
+  "ZB2-Press.dc.html",
+  "ZB3-Panels.dc.html",
+  "ZB4-Tips.dc.html",
+  "ZB5-Shutter.dc.html"
  ],
  "notes": {
   "r0": {
@@ -109,21 +154,28 @@
    "y": -300,
    "text": "潜るときのローディング：沈んでいく＋確認 4案（決定は第4案の L1 写真が現像されていく）",
    "kind": "title1",
-   "maxW": 1800
+   "maxW": 2270
   },
   "r1": {
    "x": 0,
    "y": 964,
    "text": "しおさい亭の出入り：N7 改（出るときの太陽が時間帯で変わる）",
    "kind": "title1",
-   "maxW": 1800
+   "maxW": 2270
   },
   "r2": {
    "x": 0,
    "y": 2228,
    "text": "起動してからタイトル（TT1）までのローディング 5案",
    "kind": "title1",
-   "maxW": 1800
+   "maxW": 2270
+  },
+  "r3": {
+   "x": 0,
+   "y": 3492,
+   "text": "起動ローディング：ゼンゼロの良さを入れた 5案",
+   "kind": "title1",
+   "maxW": 2270
   }
  },
  "designSystems": []

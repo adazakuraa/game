@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>起動ローディング：コマ割りで叩き込む</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:#0a0f13;{{loadSt}}">
+    <div style="position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 20%,0 30%);background:linear-gradient(#7ec3e8,#e9e4d8);{{k0}}"><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true"><path d="M120 120h150l-20 30h-110z" fill="none" stroke="#1b2328" stroke-width="6" stroke-linecap="round"/></svg></div><div style="position:absolute;inset:0;clip-path:polygon(0 31%,100% 21%,100% 46%,0 54%);background:linear-gradient(#e6f4f6,#3aa9b8);{{k1}}"><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true"><path d="M150 330c20-40 60-40 80 0 10-30 40-30 50 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/></svg></div><div style="position:absolute;inset:0;clip-path:polygon(0 55%,100% 47%,100% 74%,0 78%);background:linear-gradient(#0f5a6e,#06303e);{{k2}}"><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true"><path d="M180 520a26 26 0 1 0 52 0a26 26 0 1 0-52 0" fill="none" stroke="#e9a86a" stroke-width="6" stroke-linecap="round"/></svg></div><div style="position:absolute;inset:0;clip-path:polygon(0 79%,100% 75%,100% 100%,0 100%);background:linear-gradient(#0a0f13,#16100a);{{k3}}"><svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true"><path d="M195 760m-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0" fill="none" stroke="#ff7a3d" stroke-width="6" stroke-linecap="round"/></svg></div>
+    <div style="position:absolute;left:24px;top:70px;transform:rotate(-7deg);background:#fff;color:#0a0f13;padding:2px 10px;font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:28px;{{w0}}">出航</div><div style="position:absolute;left:174px;top:250px;transform:rotate(-7deg);background:#fff;color:#0a0f13;padding:2px 10px;font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:28px;{{w1}}">ドボン</div><div style="position:absolute;left:24px;top:470px;transform:rotate(-7deg);background:#fff;color:#0a0f13;padding:2px 10px;font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:28px;{{w2}}">目が合う</div><div style="position:absolute;left:174px;top:690px;transform:rotate(-7deg);background:#fff;color:#0a0f13;padding:2px 10px;font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:28px;{{w3}}">カシャ</div>
+    <div style="position:absolute;inset:0;background:#fff;pointer-events:none;{{flash}}"></div>
+  </div>
+  <div style="position:absolute;inset:0;{{coverSt}};pointer-events:none">
+    <div style="position:absolute;inset:0;background:linear-gradient(#3aa9b8 0,#0f5a6e 45%,#06303e 75%,#031820)"></div>
+    <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0"><defs><linearGradient id="t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g fill="url(#t1)"><path d="M70 0h40L20 700H-20z"/><path d="M200 0h24l-40 760h-34z"/><path d="M300 0h30l50 700h-44z"/></g><path transform="translate(150 380) scale(3.2)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(2,20,28,.55)"/></svg>
+    <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M12 30V12h18M360 12h18v18M378 814v18h-18M30 832H12v-18"/></g></svg>
+    <div style="position:absolute;left:28px;top:46px"><div style="font-family:'Barlow Condensed';font-weight:200;font-size:84px;line-height:.85;letter-spacing:.06em">BLUE<br>DEPTHS</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:15px;letter-spacing:.4em;margin-top:12px">海の生き物図鑑</div></div>
+    <div style="position:absolute;left:28px;right:28px;bottom:40px"><div class="cut" style="display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:19px;letter-spacing:.1em">つづきから</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">DAY 12 ▸</span></div><div style="height:46px;margin-top:8px;display:flex;align-items:center;justify-content:center;border:1px solid #3f5f6c;color:#9fb6bf;font-weight:700;font-size:14px">はじめから</div></div>
+  </div>
+  <button type="button" class="btn" onClick="{{replay}}" style="all:unset;cursor:pointer;position:absolute;right:16px;top:16px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#fff;border:1px solid rgba(255,255,255,.5);padding:6px 10px;background:rgba(5,9,12,.35);z-index:5">試す：もう一度 ↻</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0 }; }
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  play() { clearInterval(this.iv); const st = Date.now(), D = 4500; this.setState({ t: 0 });
+    this.iv = setInterval(() => { const t = Math.min(1.35, (Date.now() - st) / D); this.setState({ t }); if (t >= 1.35) clearInterval(this.iv); }, 33); }
+  renderVals() {
+    const t = this.state.t, q = Math.min(1, t), e = q * q * (3 - 2 * q), end = Math.max(0, Math.min(1, (t - 1) / .3));
+    const base = { coverSt: `opacity:${end.toFixed(2)}`, loadSt: `opacity:${(1 - end).toFixed(2)}`, replay: () => this.play() };
+    const v = {}; for (let i = 0; i < 4; i++) { const k = Math.max(0, Math.min(1, (q - i * .24) / .12));
+      v['k' + i] = `opacity:${k.toFixed(2)};transform:translateX(${((1 - k) * (i % 2 ? 60 : -60)).toFixed(0)}px)`; v['w' + i] = `opacity:${k >= 1 ? 1 : 0};transform:rotate(-7deg) scale(${k >= 1 ? 1 : 1.6})`; }
+    const f = Math.max(0, 1 - Math.abs(q - .97) * 20);
+    return { ...base, ...v, flash: `opacity:${f.toFixed(2)}` };
+  }
+}
+</script>
+</body>
+</html>
