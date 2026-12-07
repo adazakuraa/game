@@ -424,3 +424,14 @@
 .set-top { display: flex; align-items: center; } .set-top h2 { margin: 0; }
 .set-top h2 { font-size: 20px; margin: 0 0 0 2px; }
 .set-top { margin-bottom: 6px; }
+
+/* ホームの施設ボタンは右端に縦に並べる（HM3）。横画面は従来の配置 */
+@media not all and (orientation: landscape) and (max-height: 620px) {
+  .title-wrap.home .dock { position: absolute; right: 0; bottom: 142px; width: 64px; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; background: transparent; border: 0; z-index: 2; }
+  .title-wrap.home .dock::before, .title-wrap.home .dock::after { display: none; }
+  .title-wrap.home .dock-btn { width: 64px; min-height: 64px; height: 64px; padding: 0; flex-direction: column; justify-content: center; background: rgba(5,9,12,.6); outline: 0; border: 1px solid rgba(255,255,255,.2); color: #e6eff2; }
+  .title-wrap.home .dock-btn.locked { background: rgba(5,9,12,.5); color: #6b7b82; }
+  .title-wrap.home .dock-btn::before { display: none; }
+  .title-wrap.home .dock-btn .bdg { top: 5px; right: 5px; }
+}
+.as-tk { right: 6px; } .as-st { padding-right: 40px; }
