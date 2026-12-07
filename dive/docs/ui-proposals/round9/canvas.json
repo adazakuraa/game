@@ -1,0 +1,132 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第9案（タイトル画面・配色とボタンの形）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "TS1 雑誌の表紙（目標の「表紙」そのもの。ロゴは誌名、ボタンは表紙の上に）",
+   "is_interactive": true
+  },
+  "TS2-Waterline.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "TS2 水面の境目（上は空とボート、下は海。ロゴが水面で上下に分かれる）",
+   "is_interactive": true
+  },
+  "TS3-Logbook.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "TS3 ダイブログ帳（前回の記録が書かれたページ。続きを書きに行く）",
+   "is_interactive": true
+  },
+  "TS4-Depth.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "TS4 水深の目盛り（深さの物差しを縦に。ロゴは 0m、ボタンは深いところ）",
+   "is_interactive": true
+  },
+  "TS5-Darkroom.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "TS5 暗室（赤い灯りの中で写真が現像される。ロゴは焼き付けた写真の余白）",
+   "is_interactive": true
+  },
+  "CP1-Complement.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "CP1 ／ 補色配色　補色のオレンジ（今の延長）",
+   "is_interactive": true
+  },
+  "CP2-ToneOnTone.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "CP2 ／ トーンオントーン　青のトーンオントーン＋珊瑚色",
+   "is_interactive": true
+  },
+  "CP3-SplitSand.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "CP3 ／ 分裂補色　分裂補色：砂色と黄色",
+   "is_interactive": true
+  },
+  "CP4-Editorial.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "CP4 ／ 無彩色＋1色　雑誌のモノトーン＋赤",
+   "is_interactive": true
+  },
+  "CP5-ToneInTone.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "CP5 ／ トーンイントーン　明るい浅瀬のトーンイントーン",
+   "is_interactive": true
+  },
+  "KN-Notes.dc.html": {
+   "x": 2350,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "KN 決めるときの物差し（色彩検定の配色技法とゲーム UI のスキルから）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "TS2-Waterline.dc.html",
+  "TS3-Logbook.dc.html",
+  "TS4-Depth.dc.html",
+  "TS5-Darkroom.dc.html",
+  "CP1-Complement.dc.html",
+  "CP2-ToneOnTone.dc.html",
+  "CP3-SplitSand.dc.html",
+  "CP4-Editorial.dc.html",
+  "CP5-ToneInTone.dc.html",
+  "KN-Notes.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "タイトル画面 5 案：TS1 雑誌の表紙 ／ TS2 水面の境目 ／ TS3 ダイブログ帳 ／ TS4 水深の目盛り ／ TS5 暗室（どれもホームの「海の中」とは別の見せ方）",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "配色とボタンの形 5 案：CP1 補色（今の延長）／ CP2 トーンオントーン＋珊瑚 ／ CP3 分裂補色（砂と黄）／ CP4 無彩色＋赤（雑誌）／ CP5 トーンイントーン（明るい浅瀬）＋ 物差し",
+   "kind": "title1",
+   "maxW": 2740
+  }
+ },
+ "designSystems": []
+}

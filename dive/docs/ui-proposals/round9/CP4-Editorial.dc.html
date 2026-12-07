@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>雑誌のモノトーン＋赤</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+  <div style="position:absolute;inset:0;background:#0a0f13"></div>
+  <div style="position:absolute;left:20px;right:20px;top:20px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#e8322a">CP4 ／ 無彩色＋1色</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:22px;line-height:1.35;margin-top:4px">雑誌のモノトーン＋赤</div></div>
+  <div style="position:absolute;left:20px;right:20px;top:110px;display:flex;outline:1px solid #1f2a30"><div style="flex:70;height:56px;background:#101214;position:relative"><span style="position:absolute;left:6px;bottom:4px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#f3f1ec">BASE 70%</span></div><div style="flex:25;height:56px;background:#f3f1ec;position:relative"><span style="position:absolute;left:6px;bottom:4px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#111">SUB 25%</span></div><div style="flex:5;height:56px;background:#e8322a;position:relative"><span style="position:absolute;left:6px;bottom:4px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#fff">ACC 5%</span></div></div>
+  <div style="position:absolute;left:20px;right:20px;top:178px;display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:22px;height:22px;background:#101214;outline:1px solid rgba(255,255,255,.2)"></span><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:9px;letter-spacing:.05em">#101214</span><span style="color:#7f9aa5">ベース：墨（ほぼ黒）</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:22px;height:22px;background:#f3f1ec;outline:1px solid rgba(255,255,255,.2)"></span><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:9px;letter-spacing:.05em">#f3f1ec</span><span style="color:#7f9aa5">サブ：紙の白（文字・罫線）</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:22px;height:22px;background:#e8322a;outline:1px solid rgba(255,255,255,.2)"></span><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:9px;letter-spacing:.05em">#e8322a</span><span style="color:#7f9aa5">アクセント：誌名の赤（v トーン）</span></div><div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:22px;height:22px;background:#3aa9b8;outline:1px solid rgba(255,255,255,.2)"></span><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:9px;letter-spacing:.05em">#3aa9b8</span><span style="color:#7f9aa5">海の色は写真（3D の海）だけにまかせる</span></div></div>
+  <div style="position:absolute;left:20px;right:20px;top:294px;font-size:11.5px;line-height:1.7;color:#b9ccd3"><b style="color:#e6eff2">配色技法：</b>無彩色（黒・白）に有彩色を 1 色だけ置く配色。色は写真の中の海と、押すボタンの赤だけ。<br><b style="color:#e6eff2">ねらい：</b>主役の「写真」と「海」がいちばん映える。UI は雑誌の誌面のように、四角いボタンと下線、細い罫線。赤は青と反対の暖色で、無彩色の中でいちばん強く目を引く。</div>
+  <div style="position:absolute;left:20px;right:20px;top:420px"><div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid #1f2a30"><span>文字 / 地</span><span style="font-family:'Barlow Condensed';font-size:14px;color:#5ff0e0">16.6 : 1 ✓</span></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid #1f2a30"><span>ボタン文字 / ボタン</span><span style="font-family:'Barlow Condensed';font-size:14px;color:#ff6a5a">4.3 : 1 △</span></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid #1f2a30"><span>ボタン / 地</span><span style="font-family:'Barlow Condensed';font-size:14px;color:#5ff0e0">4.4 : 1 ✓</span></div><div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid #1f2a30"><span>サブ / 地</span><span style="font-family:'Barlow Condensed';font-size:14px;color:#5ff0e0">16.6 : 1 ✓</span></div></div>
+  <div style="position:absolute;left:20px;right:20px;top:548px;height:276px;background:linear-gradient(#0f5a6e,#101214 70%);overflow:hidden">
+    <div style="position:absolute;left:12px;top:12px"><a href="#" aria-label="戻る" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#f3f1ec"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a></div>
+    <div style="position:absolute;right:12px;top:14px;font-family:'Barlow Condensed';font-weight:300;font-size:24px;color:#f3f1ec">¥18,400</div>
+    <div style="position:absolute;left:14px;top:70px;font-size:11px;color:#f3f1ec;opacity:.85">四角と下線だけ。主ボタンだけ赤ベタ</div>
+    <div style="position:absolute;left:12px;right:12px;bottom:76px;display:flex;gap:8px"><a href="#" class="btn" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #f3f1ec;color:#f3f1ec;font-size:12px;font-weight:700;text-decoration:none">ショップ</a><a href="#" class="btn" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #f3f1ec;color:#f3f1ec;font-size:12px;font-weight:700;text-decoration:none">掲示板</a><a href="#" class="btn" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #f3f1ec;color:#f3f1ec;font-size:12px;font-weight:700;text-decoration:none">メニュー</a></div>
+    <div style="position:absolute;left:12px;right:12px;bottom:12px"><a href="#" class="btn" style="display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 20px;background:#e8322a;color:#fff;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:.15em">ダイブ<span style="font-family:'Barlow Condensed';font-size:12px">DIVE ▸</span></a></div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
