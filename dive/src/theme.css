@@ -412,12 +412,11 @@
   #dive-select .k-head { grid-area: head; } #dive-select .home-hero { grid-area: hero; } #dive-select .ds-main { grid-area: main; overflow-y: auto; }
 }
 
-/* 戻るボタン（錨＋左向きの矢印）：どの専用画面でも左上に */
-.back-anc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 44px; padding: 0; margin-right: 12px; color: var(--t-or); background: rgba(4,10,14,.72); border: 1.5px solid var(--t-or); border-radius: 22px; cursor: pointer; animation: ancPulse 1.4s ease-out 3; transition: transform .08s, background .12s; }
-.back-anc svg { width: 44px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.back-anc:active { transform: scale(.94); background: rgba(255,122,61,.25); }
+/* 戻るボタン：左上の左向きの矢印（控えめに） */
+.back-anc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin-right: 10px; color: #cfe0e6; background: rgba(4,10,14,.45); border: 1px solid rgba(255,255,255,.22); border-radius: 50%; cursor: pointer; transition: transform .08s, background .12s; }
+.back-anc svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.back-anc:active { transform: scale(.92); background: rgba(255,255,255,.18); }
 .back-anc:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@keyframes ancPulse { 0% { box-shadow: 0 0 0 0 rgba(255,122,61,.75); } 100% { box-shadow: 0 0 0 16px rgba(255,122,61,0); } }
 #shop .k-head, #album .k-head { justify-content: flex-start; }
 #kitchen .k-head { flex-wrap: nowrap; }
 .dex-head .back-anc { margin-right: 10px; }
@@ -439,3 +438,20 @@
 /* ホームの部品は、ホーム（メニュー）のときだけ。起動のローディングやタイトル画面には出さない。暗転の幕もホームの中だけに収める */
 #title { z-index: 0; }
 body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidden)) #title .title-wrap, body:has(#loading:not(.hidden)) #title .title-wrap { visibility: hidden; }
+
+/* エリア選択：フレームの角と文字が重ならないように */
+#dive-select .hh-row { left: 34px; right: 34px; bottom: 44px; }
+#dive-select .hh-exif { left: 34px; bottom: 80px; }
+#dive-select .k-head { min-height: 44px; }
+
+/* ホームの右のタブは小さめに。実績・図鑑・設定は「メニュー」にまとめる */
+@media not all and (orientation: landscape) and (max-height: 620px) {
+  .title-wrap.home .dock { width: 54px; gap: 5px; }
+  .title-wrap.home .dock-btn { width: 54px; min-height: 54px; height: 54px; }
+  .title-wrap.home .dock-btn .dk-lbl { font-size: 8px; }
+  .title-wrap.home .dock-btn .dk-ico svg { width: 18px; height: 18px; }
+}
+.home-menu { position: absolute; right: 62px; bottom: 148px; z-index: 3; display: flex; flex-direction: column; gap: 5px; padding: 6px; background: rgba(4,10,14,.88); border: 1px solid rgba(255,255,255,.2); }
+.home-menu .dock-btn { width: 54px; min-height: 54px; height: 54px; margin: 0; background: rgba(255,255,255,.06); color: #e6eff2; outline: 0; border: 1px solid rgba(255,255,255,.15); }
+.home-menu .dock-btn::before { display: none; }
+@media (orientation: landscape) and (max-height: 620px) { .home-menu { right: 112px; bottom: auto; top: 60px; } }
