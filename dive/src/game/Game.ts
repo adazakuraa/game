@@ -1963,6 +1963,7 @@ export class Game {
     this.env.night = homeNight;
     this.env.lightOn = homeNight >= 0.5;
     this.env.lightPower = this.has('light') ? 2.4 : 2;
+    this.env.lightBoost = homeNight >= 0.5 ? 4 : 1;
     this.creatures.night = homeNight >= 0.5;
     this.creatures.ads = false;
     this.creatures.weatherMult = (def) => weatherMultOf(def, this.weather);
@@ -2159,6 +2160,7 @@ export class Game {
       // DEBUG-PANEL:END
       this.env.lightOn = this.ads;
       this.env.lightPower = this.ads || this.has('light') ? 1.6 : 1;
+      this.env.lightBoost = 1;
       this.creatures.stealth = this.has('rebreather') ? 0.5 : 1;
       this.env.night = this.ads ? 0 : nightOf(this.save.clock ?? 0);
       this.creatures.night = this.env.night >= 0.5;
