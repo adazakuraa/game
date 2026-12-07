@@ -1958,8 +1958,11 @@ export class Game {
     this.weather = weatherOf(this.save.day ?? 1);
     const w = WEATHER[this.weather];
     this.env.weatherLight = w.light; this.env.weatherFog = w.fog;
-    this.env.night = nightOf(this.save.clock ?? 0);
-    this.creatures.night = this.env.night >= 0.5;
+    const homeNight = nightOf(this.save.clock ?? 0);
+    // ホーム画面の夜は、ライトをつけて、本番の夜より少し明るめにする（2026-12-07）
+    this.env.night = homeNight * 0.4;
+    this.env.lightOn = homeNight >= 0.5;
+    this.creatures.night = homeNight >= 0.5;
     this.creatures.ads = false;
     this.creatures.weatherMult = (def) => weatherMultOf(def, this.weather);
     this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, dp.x, dp.z) >= GATE.edge));
