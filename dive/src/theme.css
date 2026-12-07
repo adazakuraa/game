@@ -502,3 +502,94 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
   .ts-ui { left: auto; right: 0; width: 44%; max-width: 380px; margin: 0; padding-bottom: calc(18px + var(--safe-b)); }
 }
 @media (prefers-reduced-motion: reduce) { .ts-scene { transition-duration: .8s; } .ts-dark { transition: opacity .6s; } }
+
+/* ============ TS2-I テーマ（2026-12-07）：タイトルの色に全画面を合わせる ============
+   色：海の濃紺 #021820〜#06303e（ベース）／空の水色 #7fd0ea・泡の白 #d6f7f1（アソート）／ターコイズ #5fe0cf（アクセント：押す所だけ）
+   形：メインのボタン（コンティニュー・ダイブ・この海へ潜る・結果の OK）は BS2 シーグラス、ほかのボタンは BS3 浮き（ブイ）。
+   強いオレンジと赤は使わない（空気の残りなど安全の警告色だけは別）。 */
+:root { --t-bg: #021820; --t-ink: #e8f6f4; --t-dim: #8fb3bd; --t-or: #5fe0cf; --t-cy: #9fe3f2; --t-film: #04242e; --t-film-ln: #0d4554;
+  --ts-tq: #5fe0cf; --ts-tq-dn: #3fbfae; --ts-tq-ink: #03302a; --ts-foam: #d6f7f1; --ts-sky: #7fd0ea; --ts-off: #17404b; --ts-off-ink: #86a9b1;
+  --ts-glass: 26px 14px 24px 12px / 22px 12px 26px 14px; }
+.cut { clip-path: none; }
+#title::before { background: linear-gradient(rgba(2,24,32,0) 40%, rgba(2,24,32,.85)); }
+
+/* --- メイン：シーグラス --- */
+.dive-btn, #start .st-main.pri, #res-ok, #recommend .btn.pri, #journal .jr-paper .btn {
+  clip-path: none; border: 0; border-radius: var(--ts-glass);
+  background: linear-gradient(160deg, rgba(255,255,255,.45), rgba(255,255,255,0) 42%), var(--ts-tq); color: var(--ts-tq-ink);
+  box-shadow: inset 0 -4px 0 rgba(3,48,42,.18), 0 6px 18px rgba(0,0,0,.25); transition: transform .08s, background-color .08s; }
+.dive-btn:active, #start .st-main.pri:active, #res-ok:active, #recommend .btn.pri:active, #journal .jr-paper .btn:active {
+  transform: translateY(2px); filter: none; background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,0) 42%), var(--ts-tq-dn); box-shadow: inset 0 -2px 0 rgba(3,48,42,.18); }
+.dive-btn:disabled, .dive-btn.off, #res-ok:disabled { background: var(--ts-off); color: var(--ts-off-ink); box-shadow: none; }
+.dive-btn { height: 60px; }
+
+/* --- ほか：浮き（ブイ） --- */
+.btn { border-radius: 999px; }
+.btn.sec { background: rgba(4,24,32,.45); border: 1.5px solid rgba(214,247,241,.55); color: var(--ts-foam); }
+.btn.sec b { color: var(--ts-sky); }
+.btn.sec:active { background: rgba(214,247,241,.16); }
+/* 主ボタン（メイン以外）：ターコイズのカプセルに、浮きの白い帯 */
+.btn.pri, #quests .btn.pri, #kitchen .btn.pri, #result .btn.pri:not(#res-ok) {
+  clip-path: none; border: 0; border-radius: 999px; color: var(--ts-tq-ink);
+  background: linear-gradient(90deg, transparent 0 16px, #e8f6ee 16px 22px, transparent 22px 27px, #e8f6ee 27px 29px, transparent 29px), var(--ts-tq);
+  padding-left: 40px; }
+.btn.pri:active, #quests .btn.pri:active, #kitchen .btn.pri:active { transform: translateY(2px); background-color: var(--ts-tq-dn); }
+.btn.pri:disabled, .btn.sec:disabled { background: var(--ts-off); color: var(--ts-off-ink); border-color: transparent; }
+.btn.icon-only { padding: 0; }
+#start .st-main.pri { padding-left: 22px; }
+
+/* ホーム：右のタブは丸い浮き */
+.dock-btn { border-radius: 999px; background: rgba(4,24,32,.62); color: var(--ts-foam); outline: 0; border: 1.5px solid rgba(214,247,241,.4); }
+.dock-btn:active { background: rgba(214,247,241,.18); }
+.dock-btn::before { content: none; }
+.dock-btn.locked { background: rgba(4,24,32,.5); color: #5f7f88; border-color: rgba(214,247,241,.15); }
+.dock { background: transparent; }
+.dock::before, .dock::after { content: none; }
+.back-anc { background: rgba(4,24,32,.5); border: 1.5px solid rgba(214,247,241,.5); color: var(--ts-foam); }
+.back-anc:active { background: rgba(214,247,241,.16); }
+.hb-chip, .hb-chip b { color: var(--ts-foam); }
+.dt-inn { border-radius: 999px; color: var(--ts-tq-ink); }
+
+/* フィルムの帯（エリア選択）：海の色のフィルム */
+.film-strip::before, .film-strip::after { background: repeating-linear-gradient(90deg, transparent 0 8px, #021820 8px 16px); }
+.pt { border-radius: 4px; }
+.pt .fno { color: rgba(159,227,242,.8); }
+
+/* ショップ */
+#shop { background: linear-gradient(#0f4a5c 0, #06303e 30%, #021820 70%, #010c12 100%); }
+#shop .k-head .btn { border-radius: 50%; }
+.as-row.sel { background: linear-gradient(90deg, rgba(95,224,207,.16), transparent); }
+.tk-buy { border-radius: 999px; padding: 4px 14px; }
+.tk-buy.can { border-color: var(--ts-tq); color: var(--ts-tq); }
+.as-buy { border-radius: 999px; background: var(--ts-off); color: var(--ts-off-ink); padding-left: 40px; }
+.as-buy.can { background: linear-gradient(90deg, transparent 0 16px, #e8f6ee 16px 22px, transparent 22px 27px, #e8f6ee 27px 29px, transparent 29px), var(--ts-tq); color: var(--ts-tq-ink); }
+.as-buy.can:active { transform: translateY(2px); background-color: var(--ts-tq-dn); }
+.as-detail { background: #021820; }
+
+/* 腕のコンピュータ（一時停止・設定）：海の色に */
+#pause .modal, #settings .modal, #release .modal { background: #031c26; border-color: #1d4a58; box-shadow: inset 0 0 0 8px #052833, 0 20px 60px rgba(0,0,0,.6); }
+#pause .btn, #release .btn, #settings .btn { border-radius: 0; background: none; padding-left: 4px; border-top-color: #12404c; }
+#settings .set-row, #release-list, #settings .set-row + .set-row { border-top-color: #12404c; }
+
+/* 潜る前・潜ったあと */
+#cash b { color: var(--ts-foam); }
+#hud.spear #btn-shutter { background: rgba(4,36,46,.6); border-color: var(--ts-tq); }
+.rh-row .rg, .res-row .rg.gS { color: var(--ts-tq); }
+#res-ok { border-radius: var(--ts-glass); }
+#quests #q-held .k-item::before { background: rgba(95,224,207,.75); }
+#kitchen .k-slips .k-item::before { background: var(--ts-tq); }
+.hb-chip .t-goal b, .hb-chip.dt-now b { color: var(--ts-foam); }
+.money-pop { color: var(--ts-tq); }
+.home-menu { border-radius: 30px; background: rgba(2,24,32,.88); border-color: rgba(214,247,241,.25); }
+.home-menu .dock-btn { border-radius: 999px; background: rgba(4,24,32,.62); color: var(--ts-foam); border: 1.5px solid rgba(214,247,241,.4); }
+#result #res-ok { clip-path: none; border-radius: var(--ts-glass); color: var(--ts-tq-ink); padding-left: 18px;
+  background: linear-gradient(160deg, rgba(255,255,255,.45), rgba(255,255,255,0) 42%), var(--ts-tq); box-shadow: inset 0 -4px 0 rgba(3,48,42,.18), 0 6px 18px rgba(0,0,0,.25); }
+#result #res-ok:active { transform: translateY(2px); background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,0) 42%), var(--ts-tq-dn); }
+#kitchen #k-sleep { border-radius: 999px; }
+#kitchen #k-sleep.pri { color: var(--ts-tq-ink); padding-left: 40px; padding-right: 40px;
+  background: linear-gradient(90deg, transparent 0 16px, #e8f6ee 16px 22px, transparent 22px 27px, #e8f6ee 27px 29px, transparent 29px), var(--ts-tq); }
+.k-story { background: rgba(95,224,207,.08); border-color: rgba(95,224,207,.4); }
+.k-story h4 { color: var(--ts-tq); }
+#kitchen .k-story { border-color: #9fcfcb; }
+#kitchen .k-story h4 { color: #1f6a78; }
+@media (orientation: landscape) and (max-height: 620px) { .dock-btn { padding-left: 8px; padding-right: 8px; } .dock-btn .dk-lbl { font-size: 11px; letter-spacing: 0; white-space: nowrap; } }
