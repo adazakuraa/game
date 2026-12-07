@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>N10 暖簾：揺れ戻って落ち着く</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0b0705;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;inset:0;background:{{bg}}"></div>
+  <sc-if value="{{out}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:0;right:0;top:494px;height:1px;background:rgba(160,200,220,.25)"></div><div style="position:absolute;left:236px;top:494px;width:24px;height:200px;background:repeating-linear-gradient(transparent 0 6px,rgba(255,200,140,.3) 6px 8px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)"></div></sc-if>
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0;{{blur}}">
+    <defs>
+      <linearGradient id="ai" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22355a"/><stop offset="1" stop-color="#17253f"/></linearGradient>
+      <pattern id="wv" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="1" height="3" fill="rgba(255,255,255,.035)"/><rect y="2" width="3" height="1" fill="rgba(0,0,0,.08)"/></pattern>
+      <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
+      <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g transform="{{cam}}">
+      <rect x="0" y="600" width="390" height="244" fill="url(#lamp)" opacity="{{lightOp}}"/>
+      <rect x="14" y="144" width="362" height="9" rx="4" fill="#5a3b22"/><rect x="14" y="144" width="362" height="3" rx="1.5" fill="#8a6440"/>
+      
+      <g><path d="{{p0d}}" fill="url(#ai)"/><path d="{{p0d}}" fill="url(#wv)"/><path d="{{p0d}}" fill="url(#fold)" opacity="{{p0s}}"/>
+        <g transform="{{p0t}}"><text x="79.0" y="320" text-anchor="middle" font-family="Shippori Mincho" font-weight="800" font-size="56" fill="#ebe4d4">しお</text></g></g>
+      <g><path d="{{p1d}}" fill="url(#ai)"/><path d="{{p1d}}" fill="url(#wv)"/><path d="{{p1d}}" fill="url(#fold)" opacity="{{p1s}}"/>
+        <g transform="{{p1t}}"><text x="195.0" y="320" text-anchor="middle" font-family="Shippori Mincho" font-weight="800" font-size="56" fill="#ebe4d4">さい</text></g></g>
+      <g><path d="{{p2d}}" fill="url(#ai)"/><path d="{{p2d}}" fill="url(#wv)"/><path d="{{p2d}}" fill="url(#fold)" opacity="{{p2s}}"/>
+        <g transform="{{p2t}}"><text x="311.0" y="320" text-anchor="middle" font-family="Shippori Mincho" font-weight="800" font-size="56" fill="#ebe4d4">亭</text></g></g>
+      <g transform="{{hand}}" opacity="{{handOp}}"><path d="M-30 200L-26 60C-28 40-30 20-26 0C-24-10-16-10-14 0L-12 30L-10-14C-9-26 1-26 2-14L3 26L6-8C7-20 17-20 17-8L16 30L20 6C22-4 31-2 30 8L26 70C34 60 44 56 48 64C40 80 32 100 30 120L32 200Z" fill="#0c0805"/></g>
+    </g>
+  </svg>
+  <button type="button" class="tap" onClick="{{flip}}" style="all:unset;cursor:pointer;position:absolute;right:16px;top:18px;font-size:12px;font-weight:700;color:#f2f5f3;border:1px solid rgba(255,255,255,.4);padding:8px 12px;background:rgba(5,9,12,.55)">{{mode}}を試す</button>
+  <button type="button" class="tap" onClick="{{replay}}" style="all:unset;cursor:pointer;position:absolute;left:16px;top:18px;font-size:12px;font-weight:700;color:#f2f5f3;border:1px solid rgba(255,255,255,.4);padding:8px 12px;background:rgba(5,9,12,.55)">もう一度</button>
+  <div style="position:absolute;left:28px;right:28px;bottom:70px;text-align:center;{{msgSt}}"><div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px;text-shadow:0 2px 14px rgba(0,0,0,.6)">{{en}}</div><div style="font-size:13px;color:#f1dcc0;margin-top:8px">{{sub}}</div></div>
+  <div style="position:absolute;left:20px;right:20px;bottom:18px;font-size:11px;color:rgba(255,255,255,.6);text-align:center">布の重さが分かるように、揺れが小さくなってから止まる</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0, out: false }; }
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  play() { clearInterval(this.iv); const st = Date.now(), D = 2800;
+    this.setState({ t: 0 });
+    this.iv = setInterval(() => { const t = Math.min(1, (Date.now() - st) / D); this.setState({ t }); if (t >= 1) clearInterval(this.iv); }, 16); }
+  renderVals() {
+    const pose = (t) => { const cl = (x) => Math.max(0, Math.min(1, x)), seg = (t, a, b) => cl((t - a) / (b - a)), ez = (x) => x * x * (3 - 2 * x);
+      const push = ez(seg(t, .05, .3)), u = Math.max(0, t - .32), sw = t < .32 ? push : Math.exp(-5 * u) * Math.cos(16 * u), go = ez(seg(t, .62, 1));
+      return { P: [[0, 0, -30 * sw, 50 * Math.abs(sw), 6 * sw, .4 * Math.abs(sw)], [-10 * sw, 90 * Math.abs(sw), 24 * sw, 120 * Math.abs(sw), 20 * Math.abs(sw), .6 * Math.abs(sw)], [12 * sw, 30 * Math.abs(sw), 0, 0, 0, .2 * Math.abs(sw)]],
+        hand: { x: 210 + 30 * push, y: 900 - 520 * push + 600 * seg(t, .3, .5), op: 1 - seg(t, .32, .45), rot: 4 },
+        s: 1 + 1.4 * go, ty: -60 * go, blur: 5 * seg(t, .75, .95), fade: seg(t, .88, 1), open: .3 * Math.abs(sw) + go }; };
+    const cl = (x) => Math.max(0, Math.min(1, x)), seg = (t, a, b) => cl((t - a) / (b - a)), ez = (x) => x * x * (3 - 2 * x);
+    const PN = [[24,134],[138,252],[256,366]], Y0 = 156, Y1 = 600, h = Y1 - Y0;
+    const r = (n) => Math.round(n * 10) / 10;
+    const cloth = (a, b, p) => { const [dxL, liftL, dxR, liftR, sag] = p, w = b - a;
+      const rx = b + dxR, ry = Y1 - liftR, lx = a + dxL, ly = Y1 - liftL;
+      return `M${a} ${Y0}L${b} ${Y0}C${b} ${r(Y0 + h * .45)} ${r(b + dxR * .75)} ${r(Y0 + h * .8 - liftR * .5)} ${r(rx)} ${r(ry)}C${r(rx - w * .33)} ${r(ry + sag)} ${r(lx + w * .33)} ${r(ly + sag)} ${r(lx)} ${r(ly)}C${r(a + dxL * .75)} ${r(Y0 + h * .8 - liftL * .5)} ${a} ${r(Y0 + h * .45)} ${a} ${Y0}Z`; };
+    const t = this.state.t, out = this.state.out;
+    const ps = pose(t);
+    const panels = PN.map(([a, b], i) => { const p = ps.P[i] || [0,0,0,0,0,0], cx = (a + b) / 2;
+      const tx = r((p[0] + p[2]) / 2 * .3), ty = r(-(p[1] + p[3]) / 2 * .12), sk = r((p[2] - p[0]) * .04);
+      return { d: cloth(a, b, p), shade: String(r(.15 + (p[5] || 0) * .7)),
+        tt: `translate(${tx} ${ty}) translate(${cx} 300) skewX(${sk}) scale(${out ? -1 : 1} 1) translate(${-cx} -300)` }; });
+    const s = ps.s || 1;
+    const flat = {}; panels.forEach((q, i) => { flat['p' + i + 'd'] = q.d; flat['p' + i + 's'] = q.shade; flat['p' + i + 't'] = q.tt; });
+    return { ...flat, cam: `translate(${r(ps.tx || 0)} ${r(ps.ty || 0)}) translate(195 420) scale(${r(s * 100) / 100}) translate(-195 -420)`,
+      blur: `filter:blur(${r(ps.blur || 0)}px);opacity:${r(1 - (ps.fade || 0))}`,
+      hand: `translate(${r((ps.hand || {}).x || 0)} ${r((ps.hand || {}).y || 1200)}) rotate(${(ps.hand || {}).rot || 0})`, handOp: String(r((ps.hand || {}).op || 0)),
+      lightOp: String(r(.55 + .45 * (ps.open || 0))), msgSt: `opacity:${r(seg(t, .82, 1))}`,
+      bg: out ? 'linear-gradient(#050b14 0,#0b1a2a 58%,#0e2436 59%,#04101a)' : 'radial-gradient(ellipse at 50% 62%,#ffcf8f 0,#d98a45 22%,#5a2e14 52%,#160b05 80%)', out, mode: out ? '出るとき' : '入るとき',
+      en: out ? '「また来なよ」' : '「いらっしゃい」', sub: out ? '暖簾の外は、夜の港。' : '港の食堂 しおさい亭',
+      flip: () => { this.setState({ out: !out }); this.play(); }, replay: () => this.play() };
+  }
+}
+</script>
+</body>
+</html>

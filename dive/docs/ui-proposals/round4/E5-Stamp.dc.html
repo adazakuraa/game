@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>E5 しおさい亭の出入り：伝票に時刻の判子</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes stp{0%,25%{transform:scale(2.2) rotate(-18deg);opacity:0}35%{transform:scale(.92) rotate(-12deg);opacity:.95}40%,100%{transform:scale(1) rotate(-12deg);opacity:.9}}.stp{animation:stp 3s ease-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:50%;top:150px;width:240px;height:420px;margin-left:-120px;background:#e9e1d0;color:#1a140c;box-shadow:0 20px 40px rgba(0,0,0,.6);transform:rotate(-2deg);padding:22px 20px;box-sizing:border-box">
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px;text-align:center;letter-spacing:.2em">しおさい亭</div>
+    <div style="font-family:'IBM Plex Mono';font-size:9px;text-align:center;letter-spacing:.2em;color:#6b5f50;margin-top:4px">港の食堂 ／ 御伝票</div>
+    <div style="border-top:1px dashed #a89d8a;margin:16px 0"></div>
+    <div style="font-family:'IBM Plex Mono';font-size:11px;line-height:2.1;color:#3a3026">DAY ……… 12<br>天気 …… 晴<br>評判 …… ★★☆☆☆<br>注文 …… 4件</div>
+    <div class="stp" style="position:absolute;left:50%;bottom:52px;margin-left:-62px;width:124px;height:124px;border-radius:50%;border:3px solid #c0392b;color:#c0392b;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:22px">{{ja}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:26px;line-height:1">{{t}}</span></div>
+  </div>
+  <button type="button" class="btn" onClick="{{flip}}" style="all:unset;cursor:pointer;position:absolute;right:16px;top:16px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5;border:1px solid #2c3e46;padding:6px 10px;z-index:5">試す：{{mode}} ⇄</button>
+  <div style="position:absolute;left:28px;right:28px;bottom:70px;text-align:center"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#c9a27e">{{en}}</div><div style="font-size:12px;color:#9fb6bf;margin-top:6px">{{sub}}</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+    constructor(p){ super(p); this.state = { out: false }; }
+  renderVals() {
+    const out = this.state.out;
+    return { flip: () => this.setState({ out: !out }), mode: out ? '出るとき' : '入るとき', ...[{ en:'CLOCK IN', ja:'入店', t:'19:40', sub:'判子が押されて、しおさい亭へ。' }, { en:'CLOCK OUT', ja:'退店', t:'22:10', sub:'判子が押されて、ボートへ。' }][out ? 1 : 0] };
+  }
+}
+</script>
+</body>
+</html>

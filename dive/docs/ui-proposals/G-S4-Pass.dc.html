@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>GS4 入荷ロード（報酬の道）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&amp;family=M+PLUS+Rounded+1c:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ol{text-shadow:2px 0 0 #0b2236,-2px 0 0 #0b2236,0 2px 0 #0b2236,0 -2px 0 #0b2236,2px 2px 0 #0b2236,-2px 2px 0 #0b2236,2px -2px 0 #0b2236,-2px -2px 0 #0b2236,0 4px 0 #0b2236}
+.gbtn{transition:transform .08s,box-shadow .08s}.gbtn:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 0 0 #0b2236 !important}
+.shine{position:relative;overflow:hidden}.shine::after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shn 2.4s infinite}
+@keyframes shn{0%,55%{left:-60%}100%{left:130%}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px #0b2236,0 0 6px 2px #ffcf3a}50%{box-shadow:0 0 0 3px #0b2236,0 0 18px 6px #ffcf3a}}.glow{animation:glow 1.3s ease-in-out infinite}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.bnc{animation:bnc .9s ease-in-out infinite}
+@keyframes stp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}60%{transform:scale(.9) rotate(-10deg);opacity:1}100%{transform:scale(1) rotate(-10deg)}}.stp{animation:stp .3s ease-out both}
+.scr{scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'M PLUS Rounded 1c',sans-serif;color:#0b2236;background:linear-gradient(#1a6fa8,#0b2c4f 60%,#071a33)">
+  <!-- ヘッダー -->
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 10px 0">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button type="button" aria-label="戻る" style="all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid #0b2236;box-shadow:0 3px 0 #0b2236;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#0b2236" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div style="background:#ff6a2b;border:3px solid #0b2236;padding:2px 14px;transform:skewX(-10deg);box-shadow:0 3px 0 #0b2236"><span class="ol" style="display:block;transform:skewX(10deg);font-family:'Mochiy Pop One';font-size:18px;color:#fff">ダイブショップ</span></div>
+    </div>
+    <div style="display:flex;align-items:center;background:rgba(0,0,0,.4);border:2px solid #0b2236;border-radius:999px;padding:3px 10px 3px 4px;gap:6px">
+      <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#ffcf3a" stroke="#0b2236" stroke-width="2.5"/><circle cx="13" cy="13" r="6.5" fill="none" stroke="#e59a10" stroke-width="2"/></svg>
+      <span style="font-family:'Mochiy Pop One';font-size:16px;color:#fff">{{money}}</span>
+    </div>
+  </div>
+  <!-- 図鑑の進み：大きな数字 -->
+  <div style="margin:12px 10px 0;background:linear-gradient(#fff,#d9f3fb);border:3px solid #0b2236;border-radius:18px;box-shadow:0 5px 0 #0b2236;padding:10px 12px;display:flex;align-items:center;gap:12px">
+    <div style="text-align:center">
+      <div style="font-size:11px;font-weight:900;color:#2a6f8f">図鑑</div>
+      <div class="ol" style="font-family:'Mochiy Pop One';font-size:40px;line-height:1;color:#ffcf3a">62</div>
+    </div>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:900">次の入荷まで あと <span style="font-family:'Mochiy Pop One';font-size:20px;color:#e2531f">8</span> 種</div>
+      <div style="display:flex;gap:3px;margin-top:6px">
+        <span style="flex:1;height:14px;border-radius:4px;border:2px solid #0b2236;background:linear-gradient(#8cff9e,#2fb84a)"></span><span style="flex:1;height:14px;border-radius:4px;border:2px solid #0b2236;background:linear-gradient(#8cff9e,#2fb84a)"></span><span style="flex:1;height:14px;border-radius:4px;border:2px solid #0b2236;background:#cfe0e8"></span><span style="flex:1;height:14px;border-radius:4px;border:2px solid #0b2236;background:#cfe0e8"></span><span style="flex:1;height:14px;border-radius:4px;border:2px solid #0b2236;background:#cfe0e8"></span>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#3b5560;margin-top:4px">60種 ─────── 70種で「強いライト？」</div>
+    </div>
+  </div>
+  <!-- タンク：レベルの点 -->
+  <div style="margin:12px 10px 0;background:rgba(0,0,0,.35);border:2px solid #2f5470;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:10px">
+    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-6zM7 6h10v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#ffcf3a" stroke="#0b2236" stroke-width="1.6"/></svg>
+    <div style="flex:1">
+      <div style="font-size:12px;font-weight:900;color:#fff">エアタンク <span style="color:#9ff0ff">{{cap}}</span> → <span style="color:#8cff9e">{{nextCap}} bar</span></div>
+      <div style="display:flex;gap:4px;margin-top:4px"><sc-for list="{{pips}}" as="p" hint-placeholder-count="7"><span style="{{p.st}}"></span></sc-for></div>
+    </div>
+    <button type="button" class="gbtn" onClick="{{upTank}}" style="all:unset;cursor:pointer;background:linear-gradient(#ffb15c,#ff6a2b);border:3px solid #0b2236;border-radius:10px;padding:6px 10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 #0b2236"><span class="ol" style="font-family:'Mochiy Pop One';font-size:13px;color:#fff">強化 ¥{{tankPrice}}</span></button>
+  </div>
+  <!-- 報酬の道 -->
+  <div class="scr" style="position:absolute;left:0;right:0;top:250px;bottom:0;overflow-y:auto;padding:10px 10px 30px;box-sizing:border-box">
+    <div style="position:relative">
+      <div style="position:absolute;left:25px;top:0;bottom:0;width:8px;border-radius:4px;background:#1d3b55;border:2px solid #0b2236"></div>
+      <div style="position:absolute;left:25px;top:0;height:{{fillH}};width:8px;border-radius:4px;background:linear-gradient(#8cff9e,#2fb84a);border:2px solid #0b2236"></div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+        <div style="position:relative;display:flex;align-items:center;gap:10px;height:{{r.h}};margin-bottom:8px">
+          <span style="{{r.medal}}">{{r.need}}</span>
+          <button type="button" class="{{r.cls}}" onClick="{{r.pick}}" style="{{r.card}}">
+            <span style="{{r.ibox}}"><svg width="{{r.is}}" height="{{r.is}}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icon}}" fill="{{r.icf}}" stroke="#0b2236" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+            <span style="flex:1;min-width:0;text-align:left">
+              <span style="display:block;font-weight:900;font-size:{{r.fs}};color:{{r.nc}}">{{r.name}}</span>
+              <sc-if value="{{r.isCan}}" hint-placeholder-val="{{false}}"><span style="display:block;font-size:11px;font-weight:800;color:#3b5560">{{r.desc}}</span></sc-if>
+            </span>
+            <span style="{{r.right}}">{{r.state}}</span>
+            <sc-if value="{{r.justGot}}" hint-placeholder-val="{{false}}"><span class="stp ol" style="position:absolute;right:70px;top:6px;font-family:'Mochiy Pop One';font-size:22px;color:#ffcf3a">GET!</span></sc-if>
+          </button>
+        </div>
+      </sc-for>
+      <div class="bnc" style="position:absolute;left:-4px;top:{{youY}};background:#ffcf3a;border:3px solid #0b2236;border-radius:8px;padding:0 4px;font-family:'Mochiy Pop One';font-size:10px">いま</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, own: { fins:1, torch:1, drysuit:1, spear:1 }, lv: 3, last: '' }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000];
+    const lv = this.state.lv, found = 62;
+    const I = [
+      { id:'drysuit', need:35, name:'ドライスーツ', price:4000, r:1, icon:'M8 3h8l2 6-2 1v11h-3v-7h-2v7H8V10L6 9z' },
+      { id:'spear', need:50, name:'手銛', price:2500, r:1, icon:'M3 21L18 6M15 3.5l5.5-1-1 5.5z' },
+      { id:'map_cold', need:25, name:'海図：流氷の入り江', price:3000, r:1, desc:'流氷の入り江へ直接行ける', icon:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z' },
+      { id:'macro', need:60, name:'マクロレンズ', price:6000, r:2, desc:'20cm未満の生き物を大きく写せる', icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 2.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zM15.5 16.5l1.8-1.8 5 5-1.8 1.8z' },
+      { id:'light', need:70, name:'？？？', price:2500, r:2, icon:'M9 2h6l-1 6h-4zM8 9h8l-2 4v7a2 2 0 0 1-4 0v-7z' },
+      { id:'map_bh', need:80, name:'？？？', price:9000, r:3, icon:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z' },
+      { id:'wide', need:85, name:'？？？', price:8000, r:3, icon:'M3 12c4-6 14-6 18 0-4 6-14 6-18 0z' },
+      { id:'reb', need:95, name:'？？？', price:9000, r:3, icon:'M8 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM16 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 15h14v3H5z' },
+    ].sort((a, b) => a.need - b.need);
+    const rc = ['', '#4fa8ff', '#c56cff', '#ffb02e'];
+    let y = 0, youY = 0, fillH = 0;
+    const rows = I.map((g) => {
+      const own = !!this.state.own[g.id], stocked = found >= g.need, can = stocked && !own;
+      const h = can ? 76 : 52;
+      if (stocked) fillH = y + h / 2;
+      y += h + 8;
+      if (stocked) youY = y - 6;
+      return { name: g.name, need: g.need, desc: g.desc || '', isCan: can, justGot: this.state.last === g.id,
+        h: h + 'px', fs: can ? '16px' : '13px', nc: can ? '#0b2236' : stocked ? '#7fa3b6' : '#cfe0e8',
+        cls: can ? 'glow' : '', is: can ? 34 : 24, icf: stocked ? '#fff' : '#3d6a82',
+        medal:`position:relative;z-index:1;flex:none;width:${stocked ? 40 : 34}px;height:${stocked ? 40 : 34}px;margin-left:${stocked ? 9 : 12}px;border-radius:50%;box-sizing:border-box;border:3px solid #0b2236;display:flex;align-items:center;justify-content:center;font-family:'Mochiy Pop One';font-size:13px;background:${stocked ? 'radial-gradient(circle at 35% 30%,#fff3a6,#ffbf2e 60%)' : '#1d3b55'};color:${stocked ? '#0b2236' : '#7fa3b6'}`,
+        card:`all:unset;cursor:pointer;position:relative;flex:1;height:100%;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 10px;` + (can ? 'background:linear-gradient(#fffbe6,#ffe9a6);border:3px solid #0b2236;' : own ? 'background:rgba(255,255,255,.08);border:2px solid #2f5470;' : 'background:#122d47;border:2px dashed #3d6a82;'),
+        ibox:`flex:none;width:${can ? 54 : 38}px;height:${can ? 54 : 38}px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:2px solid #0b2236;background:${stocked ? `linear-gradient(135deg,${rc[g.r]},#0b2236 170%)` : '#0b2236'}`,
+        state: own ? '✓ 入手済み' : can ? '¥' + fmt(g.price) : `あと${g.need - found}種`,
+        right: can ? "background:linear-gradient(#ffb15c,#ff6a2b);border:3px solid #0b2236;border-radius:10px;padding:6px 8px;color:#fff;font-family:'Mochiy Pop One';font-size:14px;box-shadow:0 3px 0 #0b2236;white-space:nowrap" : `font-size:12px;font-weight:900;white-space:nowrap;color:${own ? '#8cff9e' : '#ffcf3a'}`,
+        pick: () => { if (!can || this.state.money < g.price) return; this.setState({ money: this.state.money - g.price, own: { ...this.state.own, [g.id]: 1 }, last: g.id }); } };
+    });
+    return { rows, money: fmt(this.state.money), youY: youY + 'px', fillH: fillH + 'px',
+      cap: caps[lv - 1], nextCap: caps[lv] ?? caps[lv - 1], tankPrice: fmt(prices[lv] ?? 0),
+      pips: caps.map((_, i) => ({ st: `flex:1;height:10px;border-radius:3px;border:2px solid #0b2236;background:${i < lv ? 'linear-gradient(#9ff0ff,#2aa6d6)' : i === lv ? '#8cff9e' : '#1d3b55'}` })),
+      upTank: () => { const p = prices[lv]; if (lv >= 7 || this.state.money < p) return; this.setState({ lv: lv + 1, money: this.state.money - p }); } };
+  }
+}
+</script>
+</body>
+</html>

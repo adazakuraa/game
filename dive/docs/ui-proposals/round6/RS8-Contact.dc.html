@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>結果：ベタ焼きと赤い丸</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0d2a3a;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;left:20px;right:20px;top:24px"><div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px">ベタ焼き</div><div style="margin-top:6px"><div style="font-size:12px;color:#9db4bd;line-height:1.6">撮ったのは{{n}}枚。売れるのは1種につきいちばん良い1枚で、{{ns}}枚が売れた。</div></div></div>
+  <div style="position:absolute;left:12px;right:12px;top:120px;height:430px;background:#0b0b0a;padding:10px 8px;box-sizing:border-box;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;align-content:start">
+    <sc-for list="{{cells}}" as="c" hint-placeholder-count="40"><button type="button" class="tap" onClick="{{c.pick}}" aria-label="{{c.name}}" style="{{c.st}}"><sc-if value="{{c.sold}}" hint-placeholder-val="{{false}}"><span style="{{c.ring}}"></span></sc-if></button></sc-for>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;top:566px;display:flex;gap:14px;align-items:center;min-height:90px">
+    <span style="flex:none;width:120px;height:88px;background:{{selBg}};outline:1px solid #24485a"></span>
+    <span><span style="display:block;font-family:'Shippori Mincho';font-weight:800;font-size:22px">{{selName}}</span><span style="display:block;font-size:13px;color:#9db4bd;margin-top:4px">{{selInfo}}</span></span>
+  </div>
+  <button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;bottom:24px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)"><span style="font-family:'Dela Gothic One';font-size:24px">ボートに戻る</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:24px">{{total}}円</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const SP = [['ナンヨウハギ',1500,'#3aa9b8'],['カクレクマノミ',1200,'#46b4c0'],['ツノダシ',900,'#2f8fa0'],['チョウチョウウオ',600,'#5ab8c4'],['ハナヒゲウツボ',2600,'#1f6f86'],
+      ['マンタ',4800,'#1d5f8f'],['アオウミガメ',3800,'#2c7f9a'],['ミノカサゴ',1800,'#3a7f8a'],['キンメモドキ',500,'#4a9aa6'],['ハタタテダイ',800,'#3aa0b0'],
+      ['モンガラカワハギ',1400,'#2a8496'],['ニシキヤッコ',1600,'#3696a8'],['コブシメ',2000,'#2c6f80'],['ウミウシの一種',700,'#4fa6b0'],['ガーデンイール',1100,'#7fbcc0'],
+      ['イソギンチャクエビ',900,'#5aa8b4'],['ヘコアユ',1000,'#3a8a9a'],['アカククリ',1300,'#286e86']];
+    const CNT = [14,9,8,7,6,2,3,5,9,4,3,3,2,4,2,2,1,2];
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const GM = { S: 2.2, A: 1.4, B: 1, C: .5 }, GR = ['S','A','B','C'];
+    const shots = []; SP.forEach((s, i) => { for (let k = 0; k < CNT[i]; k++) { const v = rnd(); const g = v < .04 ? 'S' : v < .22 ? 'A' : v < .7 ? 'B' : 'C';
+      shots.push({ sp: i, name: s[0], col: s[2], g, y: Math.round(s[1] * GM[g] / 100) * 100, min: Math.round(rnd() * 46 + 1), dep: +(4 + rnd() * 14).toFixed(1) }); } });
+    shots.sort((a, b) => a.min - b.min);
+    const best = SP.map((s, i) => shots.filter((x) => x.sp === i).sort((a, b) => GR.indexOf(a.g) - GR.indexOf(b.g) || b.y - a.y)[0]);
+    best.forEach((b) => { b.sold = true; });
+    const total = best.reduce((a, b) => a + b.y, 0), fmt = (n) => n.toLocaleString('ja-JP');
+    const GC = { S: '#ff6a2b', A: '#f2f5f3', B: '#9db4bd', C: '#5f7a86' };
+    const cells = shots.map((x, i) => ({ name: x.name, sold: !!x.sold, pick: () => this.setState({ sel: i }),
+      st: `all:unset;cursor:pointer;position:relative;height:30px;background:linear-gradient(${x.col},#0d2a3a);opacity:${x.sold ? 1 : .7};outline:${this.state.sel === i ? '2px solid #fff' : 'none'}`,
+      ring: `position:absolute;left:-5px;top:-5px;right:-5px;bottom:-5px;border:2.5px solid #e0322a;border-radius:50% 45% 52% 40%;transform:rotate(${(i * 37) % 20 - 10}deg);opacity:.9` }));
+    const s = shots[this.state.sel];
+    return { cells, selBg: `linear-gradient(${s.col},#0d2a3a)`, selName: s.name, selInfo: `${s.min}分　水深${s.dep}m　評価${s.g}　${s.sold ? fmt(s.y) + '円で売れた' : '記録だけ'}`,
+      n: shots.length, ns: best.length, total: fmt(total) };
+  }
+}
+</script>
+</body>
+</html>

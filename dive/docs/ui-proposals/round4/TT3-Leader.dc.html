@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>TT3 タイトル：フィルムのリーダー</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes sweep{to{transform:rotate(360deg)}}.sweep{animation:sweep 1s linear infinite}
+@keyframes cnt{0%{content:"3"}33%{content:"2"}66%{content:"1"}}.cnt::after{content:"3";animation:cnt 3s steps(1) infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:0;right:0;top:110px;height:430px;background:#16100a;border-top:1px solid #2a2016;border-bottom:1px solid #2a2016">
+    <div style="position:absolute;left:0;right:0;top:6px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#0a0f13 8px 16px)"></div><div style="position:absolute;left:0;right:0;bottom:6px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#0a0f13 8px 16px)"></div>
+    <div style="position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px">
+      <svg width="250" height="250" viewBox="0 0 250 250" aria-hidden="true" style="position:absolute;inset:0"><g fill="none" stroke="#6b5a46"><circle cx="125" cy="125" r="110"/><circle cx="125" cy="125" r="90"/><path d="M125 0v250M0 125h250"/></g></svg>
+      <div class="sweep" style="position:absolute;inset:15px;border-radius:50%;background:conic-gradient(rgba(255,200,120,.25),transparent 90deg)"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span class="cnt" style="font-family:'Barlow Condensed';font-weight:200;font-size:130px;color:#e9d6b8"></span></div>
+    </div>
+    <div style="position:absolute;left:14px;top:22px;font-family:'IBM Plex Mono';font-size:9px;color:rgba(255,200,120,.7)">ROLL 012 ／ BLUE DEPTHS</div>
+  </div>
+  <div style="position:absolute;left:28px;top:30px"><div style="font-family:'Barlow Condensed';font-weight:200;font-size:54px;line-height:.85;letter-spacing:.06em">BLUE<br>DEPTHS</div></div>
+  <div style="position:absolute;left:28px;top:560px;font-family:'Shippori Mincho';font-weight:800;font-size:15px;letter-spacing:.4em;color:#c9d8dd">海の生き物図鑑</div>
+  <div style="position:absolute;left:28px;right:28px;bottom:40px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.15em;color:#7f9aa5;margin-bottom:10px">LOG 012 ／ 図鑑 62種 ／ ¥18,400</div><button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:56px;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:19px;letter-spacing:.1em">つづきから</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">DAY 12 ▸</span></button><button type="button" class="btn" style="all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;height:46px;margin-top:8px;text-align:center;border:1px solid #3f5f6c;color:#9fb6bf;font-weight:700;font-size:14px">はじめから</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

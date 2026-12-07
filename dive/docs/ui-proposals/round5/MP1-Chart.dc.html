@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>MP1 海図：等深線と現在地</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}.ping{animation:ping 1.8s ease-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#030c13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:0;right:0;top:70px;height:600px"><svg width="390" height="600" viewBox="0 0 390 600" aria-hidden="true" style="position:absolute;inset:0"><g fill="none" stroke="rgba(120,200,215,.2)"><path d="M-20 140C80 100 200 160 410 110"/><path d="M-20 230C100 200 220 260 410 210"/><path d="M-20 330C120 300 240 360 410 320"/><path d="M-20 440C120 410 260 470 410 430"/></g><g font-family="IBM Plex Mono" font-size="9" fill="#3f6472"><text x="10" y="135">5m</text><text x="10" y="226">10m</text><text x="10" y="325">20m</text><text x="10" y="436">30m</text></g><circle cx="250" cy="330" r="46" fill="rgba(255,190,90,.12)" stroke="#e9a86a" stroke-dasharray="4 4"/><text x="214" y="390" font-family="IBM Plex Mono" font-size="9" fill="#e9a86a">依頼の範囲</text><g transform="translate(120 120)"><path d="M-10 -6h20l-4 10h-12z" fill="#e6eff2"/></g><text x="104" y="144" font-family="IBM Plex Mono" font-size="9" fill="#9fb6bf">BOAT</text><g fill="#5ff0e0"><path d="M300 200l5 5-5 5-5-5z"/><path d="M80 380l5 5-5 5-5-5z"/></g><text x="310" y="208" font-family="IBM Plex Mono" font-size="9" fill="#5ff0e0">目印 01</text><path d="M120 120C150 180 170 250 190 300" fill="none" stroke="#ff7a3d" stroke-width="1.5" stroke-dasharray="3 4"/></svg>
+    <div style="position:absolute;left:180px;top:290px;width:20px;height:20px"><span class="ping" style="position:absolute;inset:0;border-radius:50%;border:1px solid #ff7a3d"></span><span style="position:absolute;inset:5px;border-radius:50%;background:#ff7a3d"></span></div>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">CHART ／ サンゴ礁</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:24px">海図</div></div><button type="button" class="btn" style="all:unset;cursor:pointer;border:1px solid #3f5f6c;padding:8px 14px;font-size:12px;font-weight:700">閉じる ✕</button></div>
+  <div style="position:absolute;left:18px;right:18px;bottom:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"><div style="border-left:1px solid #1f2a30;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DEPTH</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:28px">14.1m</div></div><div style="border-left:1px solid #1f2a30;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">TO BOAT</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:28px">62m</div></div><div style="border-left:1px solid #1f2a30;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">AIR</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:28px">168</div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

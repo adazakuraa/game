@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AS5 帳場の台帳（夜の灯り）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.buy{transition:transform .08s,filter .08s}.buy:active{transform:translateY(2px);filter:brightness(1.25)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+.row{transition:background .15s}.row:active{background:rgba(255,190,120,.06)}
+@keyframes lamp{0%,100%{opacity:.9}45%{opacity:1}50%{opacity:.82}55%{opacity:1}}.lamp{animation:lamp 5s ease-in-out infinite}
+@keyframes stamp{0%{transform:rotate(-12deg) scale(1.8);opacity:0}70%{transform:rotate(-12deg) scale(.92);opacity:1}100%{transform:rotate(-12deg) scale(1)}}.stamp{animation:stamp .3s ease-out both}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:linear-gradient(#0a1419,#05090c);font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <!-- 帳場のランプ：海の青に一点だけ暖色 -->
+  <div class="lamp" style="position:absolute;left:-120px;top:-140px;width:520px;height:460px;background:radial-gradient(closest-side,rgba(255,170,90,.2),rgba(255,140,60,.06) 60%,transparent);pointer-events:none"></div>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:.1;mix-blend-mode:screen;pointer-events:none"><filter id="n9"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#n9)"/></svg>
+  <!-- 見出し -->
+  <div style="position:absolute;left:22px;right:22px;top:20px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.22em;color:#c9a27e">LEDGER ／ 第三十二丁</div>
+      <div style="font-family:'Shippori Mincho';font-weight:800;font-size:30px;line-height:1.15;letter-spacing:.06em">道具の台帳</div>
+      <div style="font-size:12px;color:#9fb6bf;margin-top:4px">「図鑑が埋まれば、奥から出してやる」</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS ／ HOLD</div>
+      <div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥{{money}}</div>
+      <div style="font-family:'Barlow Condensed';font-weight:300;font-size:18px;color:#9fb6bf">魚 {{kg}}<small>kg</small></div>
+    </div>
+  </div>
+  <!-- 台帳の行 -->
+  <div style="position:absolute;left:22px;right:22px;top:132px;border-top:1px solid #3a2f25">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+      <div style="border-bottom:1px solid {{r.rule}};position:relative">
+        <button type="button" class="row" onClick="{{r.pick}}" style="all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;width:100%;box-sizing:border-box;padding:{{r.pad}}">
+          <span style="font-family:'IBM Plex Mono';font-size:10px;color:#5d6b70;width:18px">{{r.no}}</span>
+          <span style="{{r.nameSt}}">{{r.name}}</span>
+          <span style="flex:1;border-bottom:1px dotted {{r.lead}};transform:translateY(-4px)"></span>
+          <span style="{{r.priceSt}}">{{r.price}}</span>
+        </button>
+        <sc-if value="{{r.stamped}}" hint-placeholder-val="{{false}}"><span class="stamp" style="{{r.stampSt}}">{{r.stamp}}</span></sc-if>
+        <sc-if value="{{r.on}}" hint-placeholder-val="{{false}}">
+          <div class="rise" style="padding:0 0 12px 28px">
+            <div style="font-size:12px;color:#b8c7cc;line-height:1.6">{{r.desc}}</div>
+            <sc-if value="{{r.isTank}}" hint-placeholder-val="{{false}}">
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <button type="button" onClick="{{payCash}}" style="{{cashSt}}">現金 ¥{{tankPrice}}</button>
+                <button type="button" onClick="{{payFish}}" style="{{fishSt}}">魚 {{tankKg}}kg ＋ ¥{{tankHalf}}</button>
+              </div>
+            </sc-if>
+            <button type="button" class="buy cut" onClick="{{buy}}" style="{{btnSt}}"><span style="font-weight:700;font-size:17px;letter-spacing:.1em">{{btn}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:22px">{{btnPrice}}</span></button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.15em;color:#5d6b70"><span>図鑑 62 種</span><span>次の入荷まで あと 8 種</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, kg: 4.2, sel: 'tank', own: { fins:1, torch:1, map_cold:1, drysuit:1, spear:1 }, lv: 3, pay: 'cash' }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000], kgs = [0, 1, 2, 3, 5, 8, 12];
+    const found = 62;
+    const I = [
+      { id:'fins', ic:'fins', need:10, name:'フィン', price:1500, desc:'泳ぐ速さが上がる。', stat:['SPEED', 3, 5] },
+      { id:'torch', ic:'torch', need:20, name:'水中トーチ', price:800, desc:'暗がりの生き物が見える。', stat:['LIGHT', 0, 3] },
+      { id:'map_cold', ic:'map', need:25, name:'北の海図', price:3000, desc:'流氷の入り江へ船を出せる。', stat:['AREA', 4, 5] },
+      { id:'drysuit', ic:'suit', need:35, name:'ドライスーツ', price:4000, desc:'冷たい海でもエアが普通にもつ。', stat:['WARM', 2, 8] },
+      { id:'spear', ic:'spear', need:50, name:'手銛', price:2500, desc:'魚を獲れる。しおさい亭から頼まれごとが来る。', stat:['CATCH', 0, 6] },
+      { id:'macro', ic:'macro', need:60, name:'マクロレンズ', price:6000, desc:'20cm未満の生き物を、画面いっぱいに。', stat:['ZOOM', 3, 7] },
+      { id:'light', ic:'light', need:70, name:'水中ライト', price:2500, desc:'夜の海で、写真が撮れる明るさに。', stat:['LIGHT', 3, 8] },
+      { id:'map_bh', ic:'map2', need:80, name:'青い穴の海図', price:9000, desc:'島の外れの、底の見えない穴へ。', stat:['AREA', 5, 6] },
+      { id:'wide', ic:'wide', need:85, name:'ワイドレンズ', price:8000, desc:'大きな生き物も、群れも、ひと画面に。', stat:['FOV', 4, 9] },
+    ];
+    const lv = this.state.lv;
+    const tank = { id:'tank', need:0, name:'エアタンク Lv' + (lv + 1), price: prices[lv], desc:`容量 ${caps[lv - 1]} → ${caps[lv]} bar。長く潜れる。魚で払うと半額になる。`, isTank:true };
+    const L = [tank, ...I.filter((g) => !this.state.own[g.id]), ...I.filter((g) => this.state.own[g.id])];
+    const st = (g) => g.isTank ? 'can' : this.state.own[g.id] ? 'own' : found >= g.need ? 'can' : 'lock';
+    const fish = this.state.pay === 'fish';
+    const tCost = fish ? Math.ceil(tank.price / 2) : tank.price, tKg = kgs[lv];
+    let cur = null, can = false;
+    const rows = L.map((g, i) => { const k = st(g), on = this.state.sel === g.id && k === 'can';
+      if (on) { cur = g; can = g.isTank ? (this.state.money >= tCost && (!fish || this.state.kg >= tKg)) : this.state.money >= g.price; }
+      const big = k === 'can';
+      return { no: String(i + 1).padStart(2, '0'), on, desc: g.desc, isTank: !!g.isTank,
+        name: k === 'lock' ? '＊＊＊＊＊' : g.name,
+        nameSt:`font-family:'Shippori Mincho';font-weight:${big ? 800 : 600};font-size:${big ? 20 : 15}px;white-space:nowrap;color:${k === 'lock' ? '#46555b' : k === 'own' ? '#6f8188' : '#f3ece4'};${k === 'own' ? 'text-decoration:line-through;text-decoration-color:#6f8188' : ''}`,
+        price: k === 'lock' ? 'あと' + (g.need - found) + '種' : k === 'own' ? '' : '¥' + fmt(g.isTank ? tCost : g.price),
+        priceSt:`font-family:'Barlow Condensed';font-weight:${big ? 300 : 500};font-size:${big ? 26 : 13}px;white-space:nowrap;color:${k === 'lock' ? '#c9763f' : '#f3ece4'}`,
+        lead: k === 'can' ? '#5a4a3a' : '#1f2a2f', rule: on ? '#c9763f' : '#1a2328',
+        pad: big ? '12px 0 10px' : '7px 0 5px',
+        stamped: k !== 'lock' && (k === 'own' || g.isTank || g.id === 'macro'), stamp: k === 'own' ? '済' : g.isTank ? '推' : '新',
+        stampSt:`position:absolute;right:${k === 'own' ? 4 : 92}px;top:${big ? 8 : 3}px;width:${big ? 26 : 20}px;height:${big ? 26 : 20}px;border-radius:50%;border:1.5px solid ${k === 'own' ? '#6f8188' : '#e0583a'};color:${k === 'own' ? '#6f8188' : '#e0583a'};font-family:'Shippori Mincho';font-weight:800;font-size:${big ? 13 : 11}px;display:flex;align-items:center;justify-content:center;opacity:.85`,
+        pick: () => { if (k === 'can') this.setState({ sel: on ? '' : g.id }); } }; });
+    const chip = (on) => `all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 0;font-size:12px;font-weight:700;border:1px solid ${on ? '#c9763f' : '#2a3338'};color:${on ? '#f3ece4' : '#7f9aa5'};background:${on ? 'rgba(201,118,63,.14)' : 'transparent'}`;
+    return { rows, money: fmt(this.state.money), kg: this.state.kg.toFixed(1),
+      tankPrice: fmt(tank.price), tankKg: tKg, tankHalf: fmt(Math.ceil(tank.price / 2)),
+      cashSt: chip(!fish), fishSt: chip(fish), payCash: () => this.setState({ pay: 'cash' }), payFish: () => this.setState({ pay: 'fish' }),
+      btn: can ? (cur && cur.isTank ? '交換する' : '帳面に付ける') : '足りない', btnPrice: cur ? '¥' + fmt(cur.isTank ? tCost : cur.price) : '',
+      btnSt:`all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;height:50px;padding:0 18px;${can ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : 'background:#141c20;color:#58737e'}`,
+      buy: () => { if (!can || !cur) return;
+        if (cur.isTank) this.setState({ lv: Math.min(7, lv + 1), money: this.state.money - tCost, kg: fish ? +(this.state.kg - tKg).toFixed(1) : this.state.kg });
+        else this.setState({ money: this.state.money - cur.price, own: { ...this.state.own, [cur.id]: 1 }, sel: '' }); } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M1 魚を放す</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:linear-gradient(#1e7a8e,#06202c)"></div><div style="position:absolute;inset:0;background:rgba(2,8,12,.55)"></div>
+  <div style="position:absolute;left:18px;top:24px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">RELEASE ／ 網の中 3匹</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">放す魚を選んで</div></div>
+  <div style="position:absolute;left:18px;right:18px;top:110px;display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{fish}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" style="{{f.st}}"><svg width="64" height="26" viewBox="0 0 60 24" aria-hidden="true"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(230,240,245,.75)"/></svg><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">{{f.en}}</span><span style="font-size:16px;font-weight:700">{{f.name}}</span></span><span style="font-family:'Barlow Condensed';font-size:20px">{{f.size}}</span></button></sc-for>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:430px;font-size:12px;color:#9fb6bf;line-height:1.8">放した魚は泳いで去っていく。食べたい魚だけ網に残そう。</div>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:18px;letter-spacing:.1em">{{label}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">RELEASE</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { s: 0 }; }
+  renderVals() {
+    const F = [{ name:'アカハタ', en:'GROUPER', size:'28cm' }, { name:'イセエビ', en:'LOBSTER', size:'22cm' }, { name:'トラフグ', en:'PUFFER', size:'34cm' }];
+    const fish = F.map((f, i) => ({ ...f, pick: () => this.setState({ s: i }), st:`all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 14px;background:rgba(5,12,16,.7);border:1px solid ${i === this.state.s ? '#ff7a3d' : '#2c3e46'};box-shadow:${i === this.state.s ? 'inset 4px 0 0 #ff7a3d' : 'none'}` }));
+    return { fish, label: F[this.state.s].name + 'を放す' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M7 新しいマップを発見</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes mp{0%{transform:scaleX(.05);opacity:0}40%,100%{transform:none;opacity:1}}.mp{animation:mp 3s cubic-bezier(.2,.8,.2,1) infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:#0a0f13"></div>
+  <div class="mp" style="position:absolute;left:24px;right:24px;top:150px;height:360px;background:#e8eee9;transform-origin:0 50%"><svg width="100%" height="100%" viewBox="0 0 342 360" aria-hidden="true"><g fill="none" stroke="#7a9aa8"><path d="M-10 90C80 60 200 120 360 70"/><path d="M-10 190C100 160 220 230 360 180"/><path d="M-10 290C120 260 240 320 360 280"/></g><path d="M60 300C120 230 180 180 270 90" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 5"/><circle cx="270" cy="90" r="10" fill="none" stroke="#c0392b" stroke-width="2"/><text x="214" y="70" font-family="Shippori Mincho" font-weight="800" font-size="14" fill="#c0392b">沈船の入り江</text></svg></div>
+  <div style="position:absolute;left:24px;top:56px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#5ff0e0">NEW POINT</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">新しいマップを発見！</div></div>
+  <div style="position:absolute;left:24px;right:24px;top:540px;font-size:12px;color:#9fb6bf;line-height:1.8">手記の地図をたどった先。ボートの行き先に<b style="color:#e6eff2">「沈船の入り江」</b>が増えた。</div>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:18px;letter-spacing:.1em">ボートで行く</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">SET SAIL</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

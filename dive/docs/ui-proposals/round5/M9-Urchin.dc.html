@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M9 ウニの選別</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes pp{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}.pa,.pb{animation:pp .5s ease-out}.pb{animation-name:pp2}@keyframes pp2{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#3a2a1c,#0a0805 70%)"></div>
+  <div style="position:absolute;left:18px;top:24px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#c9a27e">SHIOSAI-TEI ／ 仕込み</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:24px">ウニの選別</div></div>
+  <div style="position:absolute;right:18px;top:24px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#c9a27e">LEFT</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:36px;line-height:1">0:{{sec}}</div></div>
+  <div style="position:absolute;left:50%;top:230px;width:180px;height:180px;margin-left:-90px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9a640,#b8641a 60%,#4a2410);box-shadow:0 0 0 10px #1a120a,0 0 0 11px #3a2a1c"></div>
+  <div style="position:absolute;left:0;right:0;top:440px;text-align:center"><span class="{{jc}}" style="display:inline-block;font-family:'Shippori Mincho';font-weight:800;font-size:44px;color:{{col}}">{{judge}}</span></div>
+  <div style="position:absolute;left:18px;right:18px;bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button type="button" onClick="{{bad}}" style="all:unset;cursor:pointer;height:64px;text-align:center;border:1px solid #5a4632;font-size:17px;font-weight:700;color:#c9b8a0">はねる</button>
+    <button type="button" onClick="{{good}}" class="cut" style="all:unset;cursor:pointer;height:64px;text-align:center;background:linear-gradient(#ff8a4f,#f0601f);color:#120802;font-size:17px;font-weight:700">良品</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { j: '', k: 0 }; }
+  renderVals() {
+    const s = this.state, set = (j) => () => this.setState({ j, k: s.k + 1 });
+    return { sec: '24', judge: s.j === 'g' ? '上物' : s.j === 'b' ? 'はねた' : '　', col: s.j === 'g' ? '#ff7a3d' : '#9fb6bf', jc: s.k % 2 ? 'pa' : 'pb', good: set('g'), bad: set('b') };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>結果：評価ごとの箱に仕分ける</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0d2a3a;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;left:20px;right:20px;top:24px"><div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px">仕分け</div><div style="margin-top:6px"><div style="font-size:12px;color:#9db4bd;line-height:1.6">撮ったのは{{n}}枚。売れるのは1種につきいちばん良い1枚で、{{ns}}枚が売れた。</div></div></div>
+  <div style="position:absolute;left:20px;right:20px;top:128px;height:230px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end">
+    <sc-for list="{{trays}}" as="b" hint-placeholder-count="4"><button type="button" class="tap" onClick="{{b.pick}}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;height:230px;justify-content:flex-end">
+      <span style="{{b.pile}}"></span>
+      <span style="{{b.box}}"><span style="{{b.gst}}">{{b.g}}</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:20px">{{b.n}}<small style="font-size:12px">枚</small></span></span></button></sc-for>
+  </div>
+  <div style="position:absolute;left:20px;right:20px;top:378px;font-size:13px;font-weight:700">{{selTitle}}</div>
+  <div style="position:absolute;left:20px;right:20px;top:404px;bottom:104px;overflow-y:auto">
+    <sc-for list="{{list}}" as="x" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:12px;height:42px;border-bottom:1px solid #1d4254;font-size:14px"><span style="{{x.sw}}"></span><span style="flex:1">{{x.name}}</span><span style="font-size:12px;color:{{x.sc}}">{{x.st}}</span></div></sc-for>
+  </div>
+  <button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;bottom:24px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)"><span style="font-family:'Dela Gothic One';font-size:24px">ボートに戻る</span><span style="font-family:'Barlow Condensed';font-weight:600;font-size:24px">{{total}}円</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { g: 'A', t: 0 }; }
+  componentDidMount() { const st = Date.now(); this.iv = setInterval(() => { const t = Math.min(1, (Date.now() - st) / 1400); this.setState({ t }); if (t >= 1) clearInterval(this.iv); }, 33); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const SP = [['ナンヨウハギ',1500,'#3aa9b8'],['カクレクマノミ',1200,'#46b4c0'],['ツノダシ',900,'#2f8fa0'],['チョウチョウウオ',600,'#5ab8c4'],['ハナヒゲウツボ',2600,'#1f6f86'],
+      ['マンタ',4800,'#1d5f8f'],['アオウミガメ',3800,'#2c7f9a'],['ミノカサゴ',1800,'#3a7f8a'],['キンメモドキ',500,'#4a9aa6'],['ハタタテダイ',800,'#3aa0b0'],
+      ['モンガラカワハギ',1400,'#2a8496'],['ニシキヤッコ',1600,'#3696a8'],['コブシメ',2000,'#2c6f80'],['ウミウシの一種',700,'#4fa6b0'],['ガーデンイール',1100,'#7fbcc0'],
+      ['イソギンチャクエビ',900,'#5aa8b4'],['ヘコアユ',1000,'#3a8a9a'],['アカククリ',1300,'#286e86']];
+    const CNT = [14,9,8,7,6,2,3,5,9,4,3,3,2,4,2,2,1,2];
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const GM = { S: 2.2, A: 1.4, B: 1, C: .5 }, GR = ['S','A','B','C'];
+    const shots = []; SP.forEach((s, i) => { for (let k = 0; k < CNT[i]; k++) { const v = rnd(); const g = v < .04 ? 'S' : v < .22 ? 'A' : v < .7 ? 'B' : 'C';
+      shots.push({ sp: i, name: s[0], col: s[2], g, y: Math.round(s[1] * GM[g] / 100) * 100, min: Math.round(rnd() * 46 + 1), dep: +(4 + rnd() * 14).toFixed(1) }); } });
+    shots.sort((a, b) => a.min - b.min);
+    const best = SP.map((s, i) => shots.filter((x) => x.sp === i).sort((a, b) => GR.indexOf(a.g) - GR.indexOf(b.g) || b.y - a.y)[0]);
+    best.forEach((b) => { b.sold = true; });
+    const total = best.reduce((a, b) => a + b.y, 0), fmt = (n) => n.toLocaleString('ja-JP');
+    const GC = { S: '#ff6a2b', A: '#f2f5f3', B: '#9db4bd', C: '#5f7a86' };
+    const t = this.state.t, max = Math.max(...GR.map((g) => shots.filter((x) => x.g === g).length));
+    const trays = GR.map((g) => { const n = shots.filter((x) => x.g === g).length, on = this.state.g === g, shown = Math.round(n * t);
+      return { g, n: shown, pick: () => this.setState({ g }),
+        pile: `display:block;margin:0 8px;height:${Math.round(150 * shown / max)}px;background:repeating-linear-gradient(#e9e1d0 0 2px,#b9ae98 2px 3px);transform:rotate(${g === 'S' ? -2 : 1}deg)`,
+        box: `display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;background:${on ? '#173a4c' : '#0f3142'};border-top:3px solid ${on ? '#ff6a2b' : '#24485a'}`,
+        gst: `font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-size:30px;line-height:1;color:${GC[g]}` }; });
+    const sel = shots.filter((x) => x.g === this.state.g);
+    const list = sel.map((x) => ({ name: x.name, st: x.sold ? fmt(x.y) + '円で売れた' : '記録だけ', sc: x.sold ? '#f2f5f3' : '#6f8c98', sw: `flex:none;width:34px;height:24px;background:${x.col}` }));
+    return { trays, list, selTitle: `${this.state.g}の箱　${sel.length}枚`, n: shots.length, ns: best.length, total: fmt(total) };
+  }
+}
+</script>
+</body>
+</html>

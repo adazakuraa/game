@@ -1,0 +1,234 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第7案（沈んでいく＋確認のローディング・N7 改）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD1 沈みながら、水中ノート（白い板）の確認に印が付く",
+   "is_interactive": true
+  },
+  "LD2-Computer.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD2 腕のコンピュータ（H2）に確認が順に出て、OK になる",
+   "is_interactive": true
+  },
+  "LD3-Marks.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD3 深さの目盛りが上へ流れ、その深さでやることが出る（先に押してもいい）",
+   "is_interactive": true
+  },
+  "LD4-Rope.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD4 アンカーロープの札が上へ流れ、通りすぎると OK の判子",
+   "is_interactive": true
+  },
+  "BL1-Film.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "BL1 フィルムを装填：カウンターが S→0→1 になったら表紙",
+   "is_interactive": true
+  },
+  "BL2-Print.dc.html": {
+   "x": 470,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "BL2 赤い暗室で表紙の写真が浮かび、そのまま表紙になる",
+   "is_interactive": true
+  },
+  "BL3-Focus.dc.html": {
+   "x": 940,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "BL3 ファインダー越しにピントが合い、AF の枠が橙になったら表紙",
+   "is_interactive": true
+  },
+  "BL4-Dawn.dc.html": {
+   "x": 1410,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "BL4 夜の海が明けて朝日が昇り、表紙の水中へ",
+   "is_interactive": true
+  },
+  "BL5-Chart.dc.html": {
+   "x": 1880,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "BL5 海図の等深線が描かれていく（「海を生成しています」をそのまま見せる）",
+   "is_interactive": true
+  },
+  "ZB1-Turtle.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB1 斜めに流れる帯＋小さなウミガメが進み具合を泳ぐ（押すと回る）",
+   "is_interactive": true
+  },
+  "ZB2-Press.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB2 雑誌の表紙が4色（C・M・Y・K）で刷られ、版ずれがぴたりと合う",
+   "is_interactive": true
+  },
+  "ZB3-Panels.dc.html": {
+   "x": 940,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB3 斜めのコマが4枚叩き込まれ（出航→ドボン→目が合う→カシャ）、フラッシュで表紙",
+   "is_interactive": true
+  },
+  "ZB4-Tips.dc.html": {
+   "x": 1410,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB4 斜めの縞と大きな数字＋豆知識カード（押すとめくれる）",
+   "is_interactive": true
+  },
+  "ZB5-Shutter.dc.html": {
+   "x": 1880,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "ZB5 シャッターの羽根が開いていく＋斜めの帯（ボタンで空シャッターが切れる）",
+   "is_interactive": true
+  },
+  "WB1-Gauge.dc.html": {
+   "x": 0,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB1 残圧計の針が 0→200bar に上がったら表紙",
+   "is_interactive": true
+  },
+  "WB2-Housing.dc.html": {
+   "x": 470,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB2 カメラのハウジングの留め具が1つずつパチンと閉まる",
+   "is_interactive": true
+  },
+  "WB3-Mask.dc.html": {
+   "x": 940,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB3 マスク越しに、くもりが晴れて海が見えてくる",
+   "is_interactive": true
+  },
+  "WB4-Zip.dc.html": {
+   "x": 1410,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB4 ウェットスーツの背中のジッパーが下から上がる（開いた所から海の色）",
+   "is_interactive": true
+  },
+  "WB5-Logbook.dc.html": {
+   "x": 1880,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB5 ログブックがめくれていき、きょうのページに日付の判子",
+   "is_interactive": true
+  },
+  "N7-Duck.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N7 改：出るときの太陽が時間帯で変わる（朝方・昼・夕方・夜）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LD2-Computer.dc.html",
+  "LD3-Marks.dc.html",
+  "LD4-Rope.dc.html",
+  "N7-Duck.dc.html",
+  "BL1-Film.dc.html",
+  "BL2-Print.dc.html",
+  "BL3-Focus.dc.html",
+  "BL4-Dawn.dc.html",
+  "BL5-Chart.dc.html",
+  "ZB1-Turtle.dc.html",
+  "ZB2-Press.dc.html",
+  "ZB3-Panels.dc.html",
+  "ZB4-Tips.dc.html",
+  "ZB5-Shutter.dc.html",
+  "WB1-Gauge.dc.html",
+  "WB2-Housing.dc.html",
+  "WB3-Mask.dc.html",
+  "WB4-Zip.dc.html",
+  "WB5-Logbook.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "潜るときのローディング：沈んでいく＋確認 4案（決定は第4案の L1 写真が現像されていく）",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "しおさい亭の出入り：N7 改（出るときの太陽が時間帯で変わる）",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r2": {
+   "x": 0,
+   "y": 2228,
+   "text": "起動してからタイトル（TT1）までのローディング 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r3": {
+   "x": 0,
+   "y": 3492,
+   "text": "起動ローディング：ゼンゼロの良さを入れた 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r4": {
+   "x": 0,
+   "y": 4756,
+   "text": "起動ローディング：BL1 のように、その世界の物を使う 5案",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

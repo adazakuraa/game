@@ -8,7 +8,7 @@
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@300;500;700&family=IBM+Plex+Mono:wght@400;600&family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <title>BLUE DEPTHS</title>
   </head>
   <body>
@@ -103,9 +103,11 @@
       <!-- ===================== START（タイトル画面。S-2） ===================== -->
       <section id="start" class="screen hidden" aria-label="タイトル">
         <div class="st-wrap">
-          <div class="st-logo"><small>DIVE LOG</small><h1>BLUE<span>DEPTHS</span></h1></div>
+          <div class="st-logo"><small>DIVE LOG</small><h1>BLUE<span>DEPTHS</span></h1><div class="st-jp">海の生き物図鑑</div></div>
+          <div class="st-exif">F/8　1/125　ISO 400　— COVER</div>
           <div class="st-btns">
-            <button id="st-continue" type="button" class="btn pri st-main">つづきから</button>
+            <div id="st-log" class="st-log"></div>
+            <button id="st-continue" type="button" class="btn pri st-main cut"><span class="stm-l">コンティニュー</span><span id="st-day" class="stm-r"></span></button>
             <button id="st-new" type="button" class="btn sec st-main">はじめから</button>
           </div>
           <div class="st-sub">
@@ -133,10 +135,12 @@
       <section id="dive-loading" class="hidden" aria-live="polite">
         <div class="ld-wrap">
           <div class="ld-brand"><b>BLUE</b><span>DEPTHS</span></div>
+          <div class="ld-kick">DEVELOPING</div>
           <div id="ld-name" class="ld-name"></div>
+          <div id="ld-photo" class="ld-photo"><svg viewBox="0 0 334 420" preserveAspectRatio="none" aria-hidden="true"><path d="M12 30V12h18M304 12h18v18M322 390v18h-18M30 408H12v-18" stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"/></svg></div>
           <div id="ld-depth" class="ld-depth"></div>
           <div class="ld-bar"><div id="ld-bar-fill"></div></div>
-          <div class="ld-msg">潜る準備をしています…</div>
+          <div class="ld-msg"><i>編集長のひとこと</i>生き物の正面から、画面いっぱいに。近づきすぎると逃げるぞ。</div>
         </div>
       </section>
 
@@ -161,9 +165,18 @@
             <p>駆け出しの海中写真家として、雑誌の表紙を飾る一枚を目指そう</p>
           </header>
           <div id="story-card" class="panel story-card todo-card"></div>
+          <div class="home-hero dev" id="home-hero" aria-live="polite">
+            <div class="hh-rays"></div><div class="hh-floor"></div><div class="hh-grain"></div>
+            <svg class="hh-marks" viewBox="0 0 354 330" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M14 34V14h20M320 14h20v20M340 296v20h-20M34 316H14v-20"/></g></svg>
+            <div class="hh-exif" id="hh-exif"></div>
+            <div class="hh-row"><span class="hh-name" id="hh-name"></span><span class="hh-tag" id="hh-tag"></span></div>
+          </div>
           <div class="home-main" id="home-main">
-            <h2 class="sec-h">潜る場所</h2>
-            <div class="pts-grid" id="points"></div>
+            <div class="film-strip"><div class="pts-grid" id="points"></div></div>
+            <div class="dive-row">
+              <div class="dr-stat"><span id="hh-sub"></span></div>
+              <button type="button" id="home-dive" class="cut dive-btn"><span class="db-l">この海へ潜る</span><span class="db-r">DIVE ▾</span></button>
+            </div>
           <!-- DEBUG-PANEL:BEGIN（テスト用デバッグ。完成版で削除。手順は dive/RESUME.md） -->
           <details id="dbg-fold" class="dbg-fold"><summary>デバッグ（完成版で削除）</summary>
           <div class="debug-row"><span>デバッグ</span><button id="reset-save" type="button" class="reset-link">進行度0にする</button><button id="unlock-all" type="button" class="reset-link">全部解禁済みにする</button><button id="diag-toggle" type="button" class="reset-link" aria-pressed="false">診断表示を出す</button></div>
@@ -191,11 +204,11 @@
           <!-- DEBUG-PANEL:END -->
           </div>
           <nav class="dock" id="dock" aria-label="施設">
-            <button id="open-shop" type="button" class="dock-btn" data-fac="shop"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12h-13zM8 7a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="shop-badge" class="bdg"></small></span><span class="dk-lbl">ショップ</span></button>
-            <button id="open-quests" type="button" class="dock-btn" data-fac="quests"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="quest-badge" class="bdg"></small></span><span class="dk-lbl">掲示板</span></button>
-            <button id="open-kitchen" type="button" class="dock-btn" data-fac="kitchen"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="k-badge" class="bdg"></small></span><span class="dk-lbl">しおさい亭</span></button>
-            <button id="open-album" type="button" class="dock-btn" data-fac="album"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="album-badge" class="bdg"></small></span><span class="dk-lbl">実績</span></button>
-            <button id="open-dex" type="button" class="dock-btn" data-fac="dex"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="dex-badge" class="bdg"></small></span><span class="dk-lbl">図鑑</span></button>
+            <button id="open-shop" type="button" class="dock-btn" data-fac="shop" data-no="13A"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12h-13zM8 7a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="shop-badge" class="bdg"></small></span><span class="dk-lbl">ショップ</span></button>
+            <button id="open-quests" type="button" class="dock-btn" data-fac="quests" data-no="13B"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="quest-badge" class="bdg"></small></span><span class="dk-lbl">掲示板</span></button>
+            <button id="open-kitchen" type="button" class="dock-btn" data-fac="kitchen" data-no="13C"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="k-badge" class="bdg"></small></span><span class="dk-lbl">しおさい亭</span></button>
+            <button id="open-album" type="button" class="dock-btn" data-fac="album" data-no="13D"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z" fill="none" stroke="currentColor" stroke-width="2"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="album-badge" class="bdg"></small></span><span class="dk-lbl">実績</span></button>
+            <button id="open-dex" type="button" class="dock-btn" data-fac="dex" data-no="13E"><span class="dk-ico"><svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><i class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3h1.5v10h-13V11zM9 11h6V8a3 3 0 0 0-6 0z"/></svg></i><small id="dex-badge" class="bdg"></small></span><span class="dk-lbl">図鑑</span></button>
           </nav>
         </div>
       </section>
@@ -235,7 +248,8 @@
           </div>
           <div id="shop-status" class="k-status"></div>
           <div class="panel tank" id="tank"></div>
-          <div class="panel gear" id="gear"></div>
+          <div class="gauge" id="gear"></div>
+          <div class="as-detail" id="shop-detail"></div>
           <div class="panel hidden" id="treasure-gear"></div>
           <p class="note">装備は図鑑を埋めると入荷し、写真や料理で稼いだお金で買う。漁具はしおさい亭の評判で入荷する。</p>
         </div>
@@ -298,6 +312,7 @@
       <!-- ===================== RESULT ===================== -->
       <section id="result" class="screen hidden">
         <div class="modal wide">
+          <div id="res-hero" class="res-hero hidden"></div>
           <div class="res-kicker" id="res-kicker">ダイブ終了</div>
           <h2 id="res-title">お疲れさまでした</h2>
           <div class="res-stats" id="res-stats"></div>

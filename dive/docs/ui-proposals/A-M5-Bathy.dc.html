@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AM5 等深線の海図（夜）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.dive{transition:transform .08s,filter .08s}.dive:active{transform:translateY(2px);filter:brightness(1.25)}
+.tb:active{transform:translateY(1px)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes ping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.4);opacity:0}}.ping{animation:ping 2s ease-out infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-40px)}}.drift{animation:drift 30s linear infinite alternate}
+.mk{transition:transform .1s}.mk:active{transform:scale(.88)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#030c13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <!-- 等深線：深いほど暗く、線は細く -->
+  <svg width="440" height="520" viewBox="0 0 440 520" aria-hidden="true" style="position:absolute;left:0;top:70px">
+    <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2a3a3c" stroke-width="1.2"/></pattern></defs>
+    <path d="{{r0.d}}" fill="{{r0.fill}}" stroke="{{r0.stroke}}" stroke-width="{{r0.w}}"/><path d="{{r1.d}}" fill="{{r1.fill}}" stroke="{{r1.stroke}}" stroke-width="{{r1.w}}"/><path d="{{r2.d}}" fill="{{r2.fill}}" stroke="{{r2.stroke}}" stroke-width="{{r2.w}}"/><path d="{{r3.d}}" fill="{{r3.fill}}" stroke="{{r3.stroke}}" stroke-width="{{r3.w}}"/><path d="{{r4.d}}" fill="{{r4.fill}}" stroke="{{r4.stroke}}" stroke-width="{{r4.w}}"/><path d="{{r5.d}}" fill="{{r5.fill}}" stroke="{{r5.stroke}}" stroke-width="{{r5.w}}"/><path d="{{r6.d}}" fill="{{r6.fill}}" stroke="{{r6.stroke}}" stroke-width="{{r6.w}}"/>
+    <path d="{{land}}" fill="url(#hatch)" stroke="#8aa3a0" stroke-width="1"/>
+    <text x="40" y="246" font-family="IBM Plex Mono" font-size="9" fill="#3f6472">40m</text><text x="110" y="246" font-family="IBM Plex Mono" font-size="9" fill="#3f6472">20m</text><text x="170" y="246" font-family="IBM Plex Mono" font-size="9" fill="#3f6472">10m</text>
+    <text x="200" y="262" font-family="Shippori Mincho" font-weight="800" font-size="13" fill="#9fb6bf" letter-spacing="6">潮見島</text>
+  </svg>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:.09;mix-blend-mode:screen;pointer-events:none"><filter id="n8"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#n8)"/></svg>
+  <div style="position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(#030c13 40%,transparent)"></div>
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">CH.03 — OBJECTIVE</div>
+      <div style="font-size:13px;font-weight:700;margin-top:3px">S評価の写真を1枚撮る</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DAY 12 ／ 晴</div>
+      <div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥18,400</div>
+    </div>
+  </div>
+  <!-- 方位と縮尺 -->
+  <div style="position:absolute;right:18px;top:84px;font-family:'IBM Plex Mono';font-size:9px;color:#4f7381;text-align:right;line-height:1.6">N ▲<br>0 — 200m</div>
+  <!-- ポイント -->
+  <sc-for list="{{pts}}" as="p" hint-placeholder-count="6">
+    <button type="button" class="mk" onClick="{{p.pick}}" style="{{p.pos}}">
+      <span style="position:relative;display:block;width:14px;height:14px">
+        <sc-if value="{{p.on}}" hint-placeholder-val="{{false}}"><span class="ping" style="position:absolute;inset:0;border-radius:50%;border:1px solid #ff7a3d"></span></sc-if>
+        <span style="{{p.dot}}"></span>
+      </span>
+      <span style="{{p.lab}}">{{p.label}}</span>
+    </button>
+  </sc-for>
+  <!-- 選んだ海 -->
+  <div class="rise" style="position:absolute;left:0;right:0;top:560px;height:206px;background:linear-gradient(rgba(3,12,19,0),#030c13 24%);padding:26px 18px 0;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:{{tagC}}">{{tag}}</div>
+        <div style="font-family:'Shippori Mincho';font-weight:800;font-size:30px;line-height:1.2">{{name}}</div>
+      </div>
+      <div style="font-family:'Barlow Condensed';font-weight:200;font-size:54px;line-height:.9">{{depth}}<small style="font-size:15px;font-weight:300">m</small></div>
+    </div>
+    <div style="display:flex;gap:14px;margin-top:6px;font-family:'IBM Plex Mono';font-size:10px;color:#7f9aa5"><span>{{coord}}</span><span style="color:#ff9a66">未撮影 {{unshot}}</span><span>図鑑 {{pct}}%</span></div>
+    <button type="button" class="dive cut" style="all:unset;cursor:pointer;box-sizing:border-box;margin-top:14px;width:100%;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802">
+      <span style="font-weight:700;font-size:20px;letter-spacing:.12em">ここへ船を出す</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:14px;letter-spacing:.2em">SET COURSE ▸</span>
+    </button>
+  </div>
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:78px;border-top:1px solid #1f4252;background:rgba(1,4,7,.92);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button type="button" class="tb" onClick="{{t.pick}}" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{t.c}}">
+        <span style="position:absolute;top:-1px;left:22%;right:22%;height:2px;background:{{t.line}}"></span>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span style="font-size:11px;font-weight:700;white-space:nowrap">{{t.label}}</span>
+        <span style="font-family:'IBM Plex Mono';font-size:8px;letter-spacing:.15em;color:{{t.bc}};height:10px">{{t.badge}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 2, tab: -1 }; }
+  renderVals() {
+    const cx = 210, cy = 250;
+    const blob = (R, k) => { let d = ''; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2;
+      const r = R * (1 + .13 * Math.sin(3 * a + k) + .07 * Math.sin(5 * a + 2 * k) + .04 * Math.cos(7 * a));
+      d += (i ? 'L' : 'M') + (cx + Math.cos(a) * r * 1.15).toFixed(1) + ' ' + (cy + Math.sin(a) * r * .9).toFixed(1); } return d + 'Z'; };
+    const R = [300, 250, 205, 165, 130, 100, 76];
+    const rings = R.map((r, i) => ({ d: blob(r, i * .35), fill: `rgba(${20 + i * 8},${70 + i * 16},${90 + i * 14},${.06 + i * .03})`, stroke: `rgba(120,200,215,${.12 + i * .06})`, w: i > 4 ? 1.1 : .7 }));
+    const land = blob(52, 2.1);
+    const rlabels = [[30, '40m'], [100, '20m'], [160, '10m'], [210, '5m']].map(([x, t]) => ({ x: x + 10, y: cy - 4, t }));
+    const P = [
+      { label:'浅瀬ラグーン', x:250, y:340, depth:'04', unshot:3, pct:88, coord:'24°18′N 153°58′E' },
+      { label:'岩礁', x:96, y:300, depth:'10', unshot:9, pct:61 , coord:'24°17′N 153°56′E' },
+      { label:'サンゴ礁', x:300, y:250, depth:'12', unshot:14, pct:52, rec:true, coord:'24°18′N 153°59′E' },
+      { label:'流氷の入り江', x:120, y:150, depth:'12', unshot:17, pct:23, coord:'24°20′N 153°56′E' },
+      { label:'ドロップオフ／沖', x:250, y:452, depth:'30', unshot:21, pct:18, coord:'24°15′N 153°58′E' },
+      { label:'？？？', x:40, y:440, depth:'??', unshot:'—', pct:0, lock:true, coord:'NO DATA' },
+    ];
+    const pts = P.map((p, i) => { const on = this.state.sel === i;
+      return { label: p.label, on,
+        pos:`all:unset;cursor:pointer;position:absolute;left:${p.x - 7}px;top:${p.y + 63}px;display:flex;align-items:center;gap:6px;opacity:${p.lock ? .45 : 1}`,
+        dot:`position:absolute;inset:${on ? 0 : 3}px;${p.lock ? 'border:1px dashed #58737e' : on ? 'background:#ff7a3d' : p.rec ? 'border:1.5px solid #ff7a3d' : 'border:1px solid #5ff0e0'};transform:rotate(45deg)`,
+        lab:`font-size:${on ? 14 : 11}px;font-weight:700;white-space:nowrap;color:${on ? '#fff' : '#9fb6bf'};text-shadow:0 0 6px #030c13,0 0 2px #030c13;${on ? "font-family:'Shippori Mincho'" : ''}`,
+        pick: () => { if (!p.lock) this.setState({ sel: i }); } }; });
+    const cur = P[this.state.sel];
+    const T = [
+      { label:'ショップ', badge:'BUY', icon:'M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0' },
+      { label:'掲示板', badge:'NEW', icon:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5' },
+      { label:'しおさい亭', badge:'READY', icon:'M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0' },
+      { label:'実績', badge:'', icon:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z' },
+      { label:'図鑑', badge:'', icon:'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z' },
+    ];
+    const tabs = T.map((t, i) => { const on = this.state.tab === i; return { ...t, c: on ? '#e6eff2' : '#7f9aa5', line: on ? '#ff7a3d' : 'transparent', bc: t.badge === 'NEW' ? '#ff7a3d' : '#5ff0e0', pick: () => this.setState({ tab: on ? -1 : i }) }; });
+    return { ...Object.fromEntries(rings.map((r, i) => ['r' + i, r])), land, pts, tabs, sel: this.state.sel, name: cur.label, depth: cur.depth, unshot: cur.unshot, pct: cur.pct, coord: cur.coord,
+      tag: cur.rec ? '● 目標に向いている' : 'POINT 0' + (this.state.sel + 1), tagC: cur.rec ? '#ff7a3d' : '#7f9aa5' };
+  }
+}
+</script>
+</body>
+</html>

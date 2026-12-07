@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>R3 潜るとき：魚探の画面で海底を見ながら</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:14px;right:14px;top:80px;height:470px;border-radius:14px;background:#05080a;border:1px solid #2c3e46;box-shadow:inset 0 0 0 6px #0b1418;overflow:hidden">
+    <div style="position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:#7f9aa5"><span>SOUNDER ／ 200kHz</span><span>{{state}}</span></div>
+    <div style="position:absolute;left:14px;top:30px;font-family:'Barlow Condensed';font-weight:300;font-size:58px;line-height:1;color:#5ff0e0">{{depth}}<small style="font-size:16px">m</small></div>
+    <svg width="360" height="330" viewBox="0 0 360 330" aria-hidden="true" style="position:absolute;left:0;bottom:0"><defs><linearGradient id="bt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".15" stop-color="#d9a23a"/><stop offset=".4" stop-color="#2a6a5a"/><stop offset="1" stop-color="#05080a"/></linearGradient></defs>
+      <g stroke="#16323f" stroke-dasharray="2 5"><line x1="0" x2="360" y1="80" y2="80"/><line x1="0" x2="360" y1="160" y2="160"/><line x1="0" x2="360" y1="240" y2="240"/></g>
+      <g font-family="IBM Plex Mono" font-size="9" fill="#3f6472"><text x="330" y="76">10m</text><text x="330" y="156">20m</text><text x="330" y="236">30m</text></g>
+      <path d="{{bottom}}" fill="url(#bt)"/>
+      <g fill="#ffd9a8"><circle cx="80" cy="110" r="2"/><circle cx="86" cy="114" r="2"/><circle cx="92" cy="108" r="2"/><circle cx="210" cy="150" r="2"/><circle cx="216" cy="146" r="2"/><circle cx="222" cy="152" r="2"/><circle cx="300" cy="120" r="2"/></g>
+    </svg>
+    <div style="position:absolute;right:14px;top:34px;text-align:right;font-family:'IBM Plex Mono';font-size:10px;color:#c9d8dd;line-height:1.7">SPEED 14kn<br>TEMP 27℃<br>DIST {{km}}km</div>
+  </div>
+  <div style="position:absolute;left:24px;top:24px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">EN ROUTE ／ POINT 03</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">サンゴ礁へ</div></div>
+  <div style="position:absolute;left:24px;right:24px;bottom:34px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">船長のひとこと</div><div style="font-size:12px;color:#9fb6bf;line-height:1.7;margin-top:4px">魚の群れの反応が出てる。今日は当たりの日かもな。</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ t: (this.state.t + 1) % 60 }), 80); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const t = this.state.t, p = Math.min(1, t / 48), arrived = t >= 48;
+    const km = (1.8 * (1 - p)).toFixed(1), eta = Math.ceil(4 * (1 - p));
+    const prof = (x) => { const u = x / 360 + p * 1.2; return 300 - 220 * Math.min(1, u * 0.9) + 14 * Math.sin(x / 20 + p * 30); };
+    let d = 'M0 330'; for (let x = 0; x <= 360; x += 12) d += ` L${x} ${Math.max(70, prof(x)).toFixed(0)}`; d += ' L360 330Z';
+    const depth = (Math.max(70, prof(330)) / 8).toFixed(1);
+    return { km, bottom: d, depth: arrived ? '12.0' : depth, state: arrived ? 'ARRIVED ／ ポイント上' : `ETA ${eta} MIN` };
+  }
+}
+</script>
+</body>
+</html>

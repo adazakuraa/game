@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>RS2 結果：編集部の査定票</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes stp{0%,30%{transform:scale(2) rotate(-18deg);opacity:0}40%{transform:scale(.92) rotate(-12deg);opacity:.95}45%,100%{transform:scale(1) rotate(-12deg);opacity:.9}}.stp{animation:stp 3s ease-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:18px;right:18px;top:20px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE 012 ／ サンゴ礁</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px">お疲れさまでした</div></div>
+  <div style="position:absolute;left:22px;right:22px;top:92px;background:#e9e1d0;color:#1a140c;box-shadow:0 2px 0 rgba(0,0,0,.5);padding:16px 16px 12px;transform:rotate(-.6deg)">
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:#6b5f50"><span>月刊うみなか 編集部 ／ 査定票</span><span>No.012</span></div>
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:20px;margin-top:4px">写真の買い取り</div>
+    <div style="border-top:1px solid #a89d8a;margin-top:8px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div style="display:flex;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed #c9bfab"><span style="{{r.gst}}">{{r.g}}</span><span style="font-size:13px;font-weight:700;flex:1">{{r.name}}<span style="font-size:10px;color:#a0461c;margin-left:6px">{{r.tag}}</span></span><span style="font-family:'Barlow Condensed';font-size:18px;font-weight:500">¥{{r.y}}</span></div></sc-for>
+      <div style="display:flex;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed #c9bfab"><span style="width:22px"></span><span style="font-size:13px;font-weight:700;flex:1">依頼の報酬（ハナヒゲウツボ）</span><span style="font-family:'Barlow Condensed';font-size:18px;font-weight:500">¥6,000</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px"><span style="font-family:'IBM Plex Mono';font-size:9px;color:#6b5f50">合計</span><span style="font-family:'Barlow Condensed';font-weight:300;font-size:46px;line-height:.9">¥{{sum}}</span></div>
+    <div class="stp" style="position:absolute;right:20px;bottom:64px;width:78px;height:78px;border-radius:50%;border:3px solid #c0392b;color:#c0392b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Shippori Mincho';font-weight:800;font-size:15px;line-height:1.2">買取<br><span style="font-family:'Barlow Condensed';font-size:13px">DAY 12</span></div>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;top:640px;font-size:12px;color:#9fb6bf">所持金 ¥18,400 → <b style="color:#e6eff2">¥{{after}}</b>　／　新種 2</div>
+  <button type="button" class="btn cut" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:18px;right:18px;bottom:24px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802"><span style="font-weight:700;font-size:19px;letter-spacing:.1em">ボートへ戻る</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.25em">BACK ▸</span></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const SH = [
+      { name:'ナンヨウハギ', g:'S', y:3400, sea:'reef', first:0 },
+      { name:'マンタ', g:'A', y:6800, sea:'reef', first:1 },
+      { name:'カクレクマノミ', g:'B', y:900, sea:'reef', first:0 },
+      { name:'ハナヒゲウツボ', g:'A', y:4200, sea:'reef', first:1, quest:1 },
+      { name:'チョウチョウウオ', g:'C', y:300, sea:'reef', first:0 },
+      { name:'ツノダシ', g:'B', y:800, sea:'reef', first:0 },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const total = SH.reduce((a, s) => a + s.y, 0);
+const GCOL = { S:'#d9541c', A:'#e9a86a', B:'#9fb6bf', C:'#58737e' };
+    const rows = SH.map((s) => ({ name: s.name, g: s.g, y: fmt(s.y), tag: s.first ? '新種' : '', gst:`width:22px;text-align:center;font-family:'Barlow Condensed';font-weight:700;font-size:20px;color:${GCOL[s.g]}` }));
+    return { rows, sum: fmt(total + 6000), after: fmt(18400 + total + 6000) };
+  }
+}
+</script>
+</body>
+</html>

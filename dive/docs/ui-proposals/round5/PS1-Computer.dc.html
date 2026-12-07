@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>PS1 一時停止：ダイブコンピュータのメニュー</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;inset:0;background:linear-gradient(#145a6e,#06202c);filter:blur(2px)"></div><div style="position:absolute;inset:0;background:rgba(2,8,12,.6)"></div>
+  <div style="position:absolute;left:30px;right:30px;top:150px;border-radius:30px;background:#05080a;border:1px solid #2c3e46;box-shadow:inset 0 0 0 8px #0b1418;padding:26px 24px 20px">
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5"><span>PAUSED</span><span>12.4m ／ AIR 168</span></div>
+    <div style="font-family:'Barlow Condensed';font-weight:300;font-size:46px;color:#5ff0e0;line-height:1;margin:6px 0 14px">48:12</div>
+    <button type="button" class="btn" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-top:1px solid #1f2a30;color:#ff7a3d"><span style="font-family:'Barlow Condensed';font-size:14px;color:#3f6472;width:20px">01</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5">RESUME</span><span style="font-size:16px;font-weight:700">潜水に戻る</span></span><span>▸</span></button><button type="button" class="btn" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-top:1px solid #1f2a30;color:#e6eff2"><span style="font-family:'Barlow Condensed';font-size:14px;color:#3f6472;width:20px">02</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5">RELEASE</span><span style="font-size:16px;font-weight:700">持っている魚を放す</span></span><span></span></button><button type="button" class="btn" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-top:1px solid #1f2a30;color:#e6eff2"><span style="font-family:'Barlow Condensed';font-size:14px;color:#3f6472;width:20px">03</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5">SETTINGS</span><span style="font-size:16px;font-weight:700">設定</span></span><span></span></button><button type="button" class="btn" style="all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-top:1px solid #1f2a30;color:#e6eff2"><span style="font-family:'Barlow Condensed';font-size:14px;color:#3f6472;width:20px">04</span><span style="flex:1"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;font-size:8px;color:#7f9aa5">SURFACE</span><span style="font-size:16px;font-weight:700">浮上して終了</span></span><span></span></button>
+  </div>
+  <div style="position:absolute;left:30px;right:30px;top:620px;font-size:12px;color:#9fb6bf;text-align:center">浮上するには水面近く（水深1.6mより浅く）まで上がろう。</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

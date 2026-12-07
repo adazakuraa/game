@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>メニュー：AM3 改（AIっぽさを抜いた版）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0d2a3a;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div class="dev" style="position:absolute;left:0;right:0;top:0;height:500px;background:{{bg}}">
+    <svg width="390" height="500" viewBox="0 0 390 500" aria-hidden="true" style="position:absolute;inset:0">
+      <defs><linearGradient id="ry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <g fill="url(#ry)"><path d="M70 0h34L36 420H0z"/><path d="M190 0h20l-34 420h-34z"/><path d="M300 0h26l26 420h-40z"/></g>
+      <path d="{{floor}}" fill="rgba(0,0,0,.4)"/>
+      <g fill="rgba(0,0,0,.5)"><path d="M150 200c16-14 46-16 64-2l16-10-3 14 3 14-16-10c-18 14-48 12-64-6z"/><path d="M240 160c9-8 25-9 37-1l9-6-2 8 2 8-9-6c-12 8-28 7-37-3z"/><path d="M110 260c7-6 19-7 27-1l7-5-1 6 1 6-7-5c-8 6-20 6-27-1z"/></g>
+    </svg>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(transparent,#0d2a3a)"></div>
+  </div>
+  <div style="position:absolute;left:20px;top:18px;right:20px;display:flex;justify-content:space-between;align-items:baseline;text-shadow:0 1px 8px rgba(0,0,0,.45)">
+    <span style="font-size:12px;font-weight:700">12日目　晴れ</span>
+    <span style="font-size:12px;font-weight:700">所持金 <b style="font-family:'Barlow Condensed';font-weight:600;font-size:24px">18,400</b>円</span>
+  </div>
+  <div style="position:absolute;left:20px;top:300px;right:20px;text-shadow:0 2px 14px rgba(0,0,0,.5)">
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:44px;line-height:1">{{name}}</div>
+    <div style="font-size:13px;font-weight:700;margin-top:10px">水深{{depth}}。まだ撮っていない魚が{{left}}種いる。</div>
+  </div>
+  <div style="position:absolute;right:16px;top:92px;width:176px;transform:rotate(3deg);background:#efe6d2;color:#1c1712;padding:14px 14px 12px;box-shadow:0 6px 16px rgba(0,0,0,.35)">
+    <div style="position:absolute;left:50%;top:-9px;width:64px;height:18px;margin-left:-32px;background:rgba(240,232,200,.55);transform:rotate(-4deg)"></div>
+    <div style="font-size:11px;color:#6a5a44">編集部から</div>
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:19px;line-height:1.4;margin-top:2px">S評価の一枚を、撮ってこい。</div>
+    <sc-if value="{{rec}}" hint-placeholder-val="{{true}}"><div style="font-size:11px;font-weight:700;color:#b8400f;margin-top:6px">この海なら狙える</div></sc-if>
+  </div>
+  <div style="position:absolute;left:0;right:0;top:508px;height:92px;background:#17110b">
+    <div style="position:absolute;left:0;right:0;top:4px;height:7px;background:repeating-linear-gradient(90deg,transparent 0 9px,#0d2a3a 9px 16px)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:4px;height:7px;background:repeating-linear-gradient(90deg,transparent 0 9px,#0d2a3a 9px 16px)"></div>
+    <div style="position:absolute;left:10px;right:0;top:15px;display:flex;gap:6px">
+      <sc-for list="{{frames}}" as="f" hint-placeholder-count="5"><button type="button" class="tap" onClick="{{f.pick}}" aria-label="{{f.name}}" style="{{f.st}}"><span style="position:absolute;left:5px;bottom:4px;right:4px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)">{{f.name}}</span></button></sc-for>
+    </div>
+  </div>
+  <button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;top:624px;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)">
+    <span style="font-family:'Dela Gothic One';font-size:34px;line-height:1">潜る</span><span style="font-size:14px;font-weight:700">{{name}}へ</span>
+  </button>
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:80px;background:#08202e;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))"><button type="button" class="tap" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9db4bd"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span style="font-size:11px;font-weight:700;white-space:nowrap">ショップ</span></button><button type="button" class="tap" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9db4bd"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span style="font-size:11px;font-weight:700;white-space:nowrap">掲示板</span><span style="position:absolute;top:12px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:#ff6a2b" aria-label="新しい依頼あり"></span></button><button type="button" class="tap" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9db4bd"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span style="font-size:11px;font-weight:700;white-space:nowrap">しおさい亭</span></button><button type="button" class="tap" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9db4bd"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span style="font-size:11px;font-weight:700;white-space:nowrap">実績</span></button><button type="button" class="tap" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9db4bd"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span style="font-size:11px;font-weight:700;white-space:nowrap">図鑑</span></button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const P = [
+      { name:'サンゴ礁', d:'8〜18m', left:14, rec:true, bg:'linear-gradient(#46b4c0,#14687a 55%,#0d2a3a)', floor:'M0 420c50-24 90 12 140-6s90-34 140-8 70 10 110-2V500H0z' },
+      { name:'浅瀬ラグーン', d:'2〜6m', left:3, bg:'linear-gradient(#9ae0d4,#44a2a4 55%,#0d2a3a)', floor:'M0 440c70-10 140 6 210-2s120-8 180 0V500H0z' },
+      { name:'岩礁', d:'5〜15m', left:9, bg:'linear-gradient(#679a92,#2f5c58 55%,#0d2a3a)', floor:'M0 400l50-36 36 24 46-46 60 56 46-24 70 34 40-12 42 24V500H0z' },
+      { name:'ドロップオフ', d:'20〜40m', left:21, bg:'linear-gradient(#2a6c98,#0f3556 55%,#0d2a3a)', floor:'M0 500V300c40 0 56 60 80 200z' },
+      { name:'流氷の入り江', d:'4〜20m', left:17, bg:'linear-gradient(#e8f5f6,#86b8c6 30%,#0d2a3a)', floor:'M0 0h390v50c-50 12-90-6-140 6s-100 4-150-6S20 56 0 50z' },
+    ];
+    const s = P[this.state.sel];
+    const frames = P.map((p, i) => { const on = this.state.sel === i;
+      return { name: p.name, pick: () => this.setState({ sel: i }),
+        st:`all:unset;cursor:pointer;position:relative;flex:none;width:${on ? 96 : 80}px;height:62px;background:${p.bg};transform:${on ? 'translateY(-3px)' : 'none'};filter:${on ? 'none' : 'saturate(.45) brightness(.65)'};box-shadow:${on ? 'inset 0 -3px 0 #ff6a2b' : 'none'};transition:width .15s,transform .15s` }; });
+    return { frames, name: s.name, bg: s.bg, floor: s.floor, depth: s.d, left: s.left, rec: !!s.rec };
+  }
+}
+</script>
+</body>
+</html>

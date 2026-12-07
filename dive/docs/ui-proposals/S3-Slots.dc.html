@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>S3 装備スロット</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes s3-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,207,74,.8)}50%{box-shadow:0 0 0 8px rgba(255,207,74,0)}}
+.s3-glow{animation:s3-glow 1.4s ease-out infinite}
+.s3-slot{transition:transform .12s}
+.s3-slot:active{transform:scale(.9)}
+@keyframes s3-pop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.s3-pop{animation:s3-pop .4s ease-out}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 35%,#1b6f99 0,#0d3b5c 45%,#061a2b 100%);font-family:'M PLUS Rounded 1c',sans-serif;color:#e9f6fb;position:relative;overflow:hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px">
+    <div><div style="font-size:11px;color:#8fd0e6;letter-spacing:.15em">DIVE SHOP</div><div style="font-weight:800;font-size:20px">きみの装備</div></div>
+    <div style="text-align:right"><div style="font-size:10px;color:#8fd0e6">所持金</div><div style="font-weight:800;font-size:24px;color:#ffe08a">¥{{money}}</div></div>
+  </div>
+  <!-- ダイバーの影と装備の枠 -->
+  <svg width="390" height="440" viewBox="0 0 390 440" aria-hidden="true" style="position:absolute;left:0;top:70px">
+    <g fill="#0a2a40" stroke="#3d8db5" stroke-width="2">
+      <rect x="208" y="96" width="34" height="120" rx="14"/>
+      <circle cx="195" cy="70" r="30"/>
+      <path d="M160 110 h70 l10 120 h-90z"/>
+      <path d="M160 116 l-40 70 14 8 36-52M230 116 l40 70 -14 8 -36-52"/>
+      <path d="M166 230 l-10 120 h18 l18-110 18 110 h18 l-10-120z"/>
+      <path d="M150 350 l-14 50 h44 l-6-50zM210 350 l6 50 h44 l-14-50z"/>
+    </g>
+    <g stroke="#3d8db5" stroke-width="1.5" stroke-dasharray="4 4" fill="none">
+      <path d="M195 60 L80 30"/><path d="M128 190 L60 200"/><path d="M225 140 L320 110"/><path d="M195 170 L320 240"/><path d="M160 395 L70 360"/><path d="M262 186 L330 330"/>
+    </g>
+  </svg>
+  <sc-for list="{{slots}}" as="s" hint-placeholder-count="6">
+    <button type="button" class="s3-slot" onClick="{{s.pick}}" aria-label="{{s.name}}" style="{{s.pos}}">
+      <span class="{{s.cls}}" style="{{s.disc}}">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{s.icon}}" fill="{{s.ic}}"/></svg>
+      </span>
+      <span style="display:block;margin-top:4px;font-size:11px;font-weight:700;white-space:nowrap;color:{{s.lc}}">{{s.short}}</span>
+    </button>
+  </sc-for>
+  <!-- 凡例 -->
+  <div style="position:absolute;left:16px;top:568px;display:flex;gap:14px;font-size:11px;color:#bfe0ee">
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:50%;background:#5fe3f0"></span>持っている</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:50%;border:2px solid #ffcf4a;box-sizing:border-box"></span>買える</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:50%;border:2px dashed #5a7f93;box-sizing:border-box"></span>入荷待ち</span>
+  </div>
+  <!-- 選んだ装備の詳細 -->
+  <div style="position:absolute;left:12px;right:12px;bottom:14px;background:#f2fbff;color:#0b2a3a;border-radius:20px;padding:16px;box-shadow:0 -6px 24px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:11px;font-weight:800;color:{{tagColor}}">{{tag}}</span><span style="font-size:11px;color:#4b6570">{{where}}</span></div>
+    <div style="font-weight:800;font-size:24px;margin-top:2px">{{name}}</div>
+    <div style="font-size:13px;color:#3b5560;margin-top:4px;line-height:1.5;min-height:40px">{{desc}}</div>
+    <sc-if value="{{canBuy}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{buy}}" style="all:unset;cursor:pointer;display:block;text-align:center;margin-top:10px;background:#ff8a4c;color:#fff;font-weight:800;font-size:18px;padding:13px;border-radius:999px;box-shadow:0 4px 0 #a2461c">{{btn}}</button>
+    </sc-if>
+    <sc-if value="{{noBuy}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:10px;text-align:center;background:#dbe9ef;color:#4b6570;font-weight:700;font-size:14px;padding:13px;border-radius:999px">{{btn}}</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, sel: 'macro', own: { torch:1, suit:1, fins:1, spear:1 }, lv: 3, pop: '' }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000];
+    const lv = this.state.lv;
+    const S = [
+      { id:'macro', short:'レンズ', name:'マクロレンズ', where:'カメラ', x:52, y:72, price:6000, desc:'20cm未満の生き物を大きく写せる', icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 2.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zM15.5 16.5l1.8-1.8 5 5-1.8 1.8z' },
+      { id:'torch', short:'ライト', name:'水中ライト', where:'手', x:30, y:240, price:800, desc:'暗い所や夜の海を照らせる。強力ライトへの強化は図鑑あと8種で入荷', icon:'M9 3h6l-1 5h-4zM9 9h6v3l-1 1v8a2 2 0 0 1-4 0v-8l-1-1z' },
+      { id:'tank', short:'タンク', name:'エアタンク Lv' + lv, where:'背中', x:302, y:150, price:prices[lv], desc:`いま ${caps[lv-1]} bar → 強化すると ${caps[lv] ?? caps[lv-1]} bar（魚3kg＋¥3,500 でも可）`, icon:'M9 2h6v3h-6zM7 6h10v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z' },
+      { id:'suit', short:'スーツ', name:'ドライスーツ', where:'体', x:302, y:280, price:4000, desc:'冷たい海でもエアが普通にもつ', icon:'M8 3h8l2 6-2 1v11h-3v-7h-2v7H8V10L6 9z' },
+      { id:'fins', short:'フィン', name:'ロングフィン', where:'足', x:40, y:400, price:1500, desc:'泳ぐ速さ +30%', icon:'M7 3h4l1 8 4 8-3 2-5-7z' },
+      { id:'wide', short:'？？？', name:'？？？（カメラの何か）', where:'カメラ', x:310, y:390, price:8000, desc:'図鑑をあと23種埋めると入荷する', icon:'M3 12c4-6 14-6 18 0-4 6-14 6-18 0z', lock:true },
+    ];
+    const state = (s) => s.lock ? 'lock' : s.id === 'tank' ? 'can' : this.state.own[s.id] ? 'own' : 'can';
+    const slots = S.map((s) => {
+      const st = state(s), on = this.state.sel === s.id;
+      const disc = `position:relative;display:flex;align-items:center;justify-content:center;width:${s.id === 'tank' ? 64 : 54}px;height:${s.id === 'tank' ? 64 : 54}px;border-radius:50%;box-sizing:border-box;margin:0 auto;` +
+        (st === 'own' ? 'background:#5fe3f0;border:2px solid #e9f6fb;' : st === 'can' ? 'background:#123a55;border:3px solid #ffcf4a;' : 'background:rgba(10,30,50,.6);border:2px dashed #5a7f93;') + (on ? 'outline:3px solid #fff;outline-offset:3px;' : '');
+      return { ...s, disc, cls: (st === 'can' ? 's3-glow ' : '') + (this.state.pop === s.id ? 's3-pop' : ''), ic: st === 'own' ? '#0b2a3a' : st === 'can' ? '#ffcf4a' : '#5a7f93', lc: st === 'lock' ? '#7fa3b6' : '#e9f6fb',
+        pos: `all:unset;cursor:pointer;position:absolute;left:${s.x}px;top:${s.y + 70}px;width:70px;text-align:center`,
+        pick: () => this.setState({ sel: s.id }) };
+    });
+    const cur = S.find((s) => s.id === this.state.sel), st = state(cur);
+    const canBuy = st === 'can' && this.state.money >= cur.price;
+    return { slots, money: fmt(this.state.money), name: cur.name, desc: cur.desc, where: '装備する場所：' + cur.where,
+      tag: st === 'own' ? '持っている' : st === 'can' ? '買える' : '入荷待ち', tagColor: st === 'can' ? '#d9661f' : '#4b6570',
+      canBuy, noBuy: !canBuy, btn: st === 'own' ? '装備中' : st === 'lock' ? 'まだ入荷していない' : canBuy ? (cur.id === 'tank' ? '強化する' : '買う') + ` ¥${fmt(cur.price)}` : 'お金が足りない',
+      buy: () => { if (!canBuy) return; const own = { ...this.state.own }; let lv2 = lv; if (cur.id === 'tank') lv2 = Math.min(7, lv + 1); else own[cur.id] = 1; this.setState({ money: this.state.money - cur.price, own, lv: lv2, pop: cur.id }); } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AS2 入荷ゲージ（図鑑＝深度）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.buy{transition:transform .08s,filter .08s}.buy:active{transform:translateY(2px);filter:brightness(1.25)}
+.it{transition:opacity .12s}.it:active{opacity:.6}
+@keyframes mk{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}.mk{animation:mk 1.6s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:linear-gradient(#0e2f42 0,#071a28 40%,#020810 100%);font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:.08;mix-blend-mode:screen"><filter id="n5"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#n5)"/></svg>
+  <!-- 上：大きな数字 -->
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5"><span>DIVE SHOP ／ STOCK GAUGE</span><span>FUNDS <b style="font-family:'Barlow Condensed';font-weight:300;font-size:20px;color:#e6eff2;letter-spacing:0">¥{{money}}</b></span></div>
+  <div style="position:absolute;left:14px;top:34px;display:flex;align-items:flex-end;gap:8px">
+    <span style="font-family:'Barlow Condensed';font-weight:200;font-size:118px;line-height:.82;letter-spacing:-.03em">62</span>
+    <span style="padding-bottom:6px"><span style="display:block;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">SPECIES LOGGED</span><span style="display:block;font-size:13px;font-weight:700">図鑑の種数</span><span style="display:block;font-size:12px;color:#9fb6bf;margin-top:4px">次の入荷まで <b style="font-family:'Barlow Condensed';font-size:22px;font-weight:500;color:#ff7a3d">8</b> 種</span></span>
+  </div>
+  <!-- タンク -->
+  <div style="position:absolute;left:18px;right:18px;top:150px;display:flex;align-items:center;gap:12px;border-top:1px solid #1f4252;border-bottom:1px solid #1f4252;padding:8px 0">
+    <span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.18em;color:#7f9aa5;width:44px">TANK<br>Lv{{lv}}</span>
+    <span style="flex:1;display:flex;gap:3px"><sc-for list="{{pips}}" as="p" hint-placeholder-count="7"><span style="{{p.st}}"></span></sc-for></span>
+    <span style="font-family:'Barlow Condensed';font-size:18px;font-weight:500;white-space:nowrap">{{cap}}<span style="color:#5ff0e0"> → {{nextCap}}</span><small style="font-size:11px;color:#7f9aa5"> bar</small></span>
+    <button type="button" class="buy" onClick="{{upTank}}" style="all:unset;cursor:pointer;border:1px solid #ff7a3d;color:#ff9a66;font-family:'Barlow Condensed';font-weight:700;font-size:15px;padding:4px 10px;letter-spacing:.05em">¥{{tankPrice}}</button>
+  </div>
+  <!-- ゲージ -->
+  <div style="position:absolute;left:0;right:0;top:208px;height:420px">
+    <sc-for list="{{ticks}}" as="t" hint-placeholder-count="15">
+      <div style="{{t.st}}"><span style="{{t.lb}}">{{t.n}}</span></div>
+    </sc-for>
+    <div style="position:absolute;right:18px;top:0;bottom:0;width:1px;background:#1f4252"></div>
+    <div style="position:absolute;right:18px;top:0;height:{{fillH}};width:3px;margin-right:-1px;background:linear-gradient(#5ff0e0,#2a8f9a)"></div>
+    <!-- いまの位置 -->
+    <div style="position:absolute;left:18px;right:18px;top:{{nowY}};border-top:1px solid #ff7a3d"></div>
+    <div class="mk" style="position:absolute;right:26px;top:{{nowY2}};font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.18em;color:#ff7a3d">NOW 62 ◂</div>
+    <sc-for list="{{items}}" as="g" hint-placeholder-count="7">
+      <button type="button" class="it" onClick="{{g.pick}}" style="{{g.pos}}">
+        <span style="{{g.mark}}"></span>
+        <span style="font-size:{{g.fs}};font-weight:700;color:{{g.nc}};white-space:nowrap">{{g.name}}</span>
+        <span style="font-family:'IBM Plex Mono';font-size:10px;color:{{g.sc}};white-space:nowrap">{{g.state}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <!-- 詳細 -->
+  <div class="rise" style="position:absolute;left:18px;right:18px;bottom:20px;border-top:1px solid #1f4252;padding-top:12px">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:{{tagC}}">{{tag}}</div>
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px;line-height:1.2;margin-top:2px">{{name}}</div>
+    <div style="font-size:12px;color:#9fb6bf;margin-top:2px;min-height:18px">{{desc}}</div>
+    <button type="button" class="buy cut" onClick="{{buy}}" style="{{btnSt}}"><span style="font-weight:700;font-size:18px;letter-spacing:.08em">{{btn}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:22px">{{price}}</span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, sel: 'macro', own: { drysuit:1, spear:1 }, lv: 3 }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const caps = [105, 140, 170, 210, 260, 320, 400], prices = [0, 2000, 4000, 7000, 11000, 16000, 24000];
+    const lv = this.state.lv, found = 62, lo = 30, hi = 100, H = 420;
+    const Y = (n) => Math.round((n - lo) / (hi - lo) * H);
+    const I = [
+      { id:'drysuit', need:35, name:'ドライスーツ', price:4000, desc:'冷たい海でもエアが普通にもつ。' },
+      { id:'spear', need:50, name:'手銛', price:2500, desc:'魚を獲れる。しおさい亭から頼まれごとが来る。' },
+      { id:'macro', need:60, name:'マクロレンズ', price:6000, desc:'20cm未満の生き物を、画面いっぱいに。' },
+      { id:'light', need:70, name:'— 光に関わる何か', price:2500, desc:'図鑑をあと8種埋めると入荷する。' },
+      { id:'map_bh', need:80, name:'— 青い穴の海図', price:9000, desc:'図鑑をあと18種埋めると入荷する。' },
+      { id:'wide', need:85, name:'— 未入荷', price:8000, desc:'図鑑をあと23種埋めると入荷する。' },
+      { id:'reb', need:95, name:'— 未入荷', price:9000, desc:'図鑑をあと33種埋めると入荷する。' },
+    ];
+    const ticks = [];
+    for (let n = lo; n <= hi; n += 5) ticks.push({ n: n % 10 ? '' : String(n),
+      st:`position:absolute;right:18px;top:${Y(n)}px;width:${n % 10 ? 8 : 16}px;height:1px;background:${n <= found ? '#5ff0e0' : '#2c5262'}`,
+      lb:`position:absolute;right:20px;top:-7px;font-family:'Barlow Condensed';font-size:12px;color:${n <= found ? '#9fd8de' : '#3f5f6c'}` });
+    const st = (g) => this.state.own[g.id] ? 'own' : found >= g.need ? 'can' : 'lock';
+    const items = I.map((g) => {
+      const k = st(g), on = this.state.sel === g.id;
+      return { name: g.name, fs: k === 'can' ? '17px' : '13px', nc: k === 'lock' ? '#58737e' : on ? '#fff' : '#c9d8dd',
+        state: k === 'own' ? 'OWNED' : k === 'can' ? '¥' + fmt(g.price) : '−' + (g.need - found),
+        sc: k === 'can' ? '#5ff0e0' : k === 'lock' ? '#ff7a3d' : '#58737e',
+        pos:`all:unset;cursor:pointer;position:absolute;left:18px;right:60px;top:${Y(g.need) - 11}px;height:22px;display:flex;align-items:center;gap:10px;${on ? 'background:linear-gradient(90deg,rgba(255,122,61,.14),transparent)' : ''}`,
+        mark:`flex:none;width:${k === 'can' ? 10 : 6}px;height:${k === 'can' ? 10 : 6}px;transform:rotate(45deg);background:${k === 'can' ? '#5ff0e0' : 'transparent'};border:1px solid ${k === 'lock' ? '#3f5f6c' : '#5ff0e0'}`,
+        pick: () => this.setState({ sel: g.id }) };
+    });
+    const cur = I.find((g) => g.id === this.state.sel), k = st(cur);
+    const can = k === 'can' && this.state.money >= cur.price;
+    return { ticks, items, money: fmt(this.state.money), lv, cap: caps[lv - 1], nextCap: caps[lv] ?? caps[lv - 1], tankPrice: fmt(prices[lv] ?? 0),
+      pips: caps.map((_, i) => ({ st:`flex:1;height:6px;background:${i < lv ? '#c9d8dd' : i === lv ? '#5ff0e0' : '#173040'}` })),
+      fillH: Y(found) + 'px', nowY: Y(found) + 'px', nowY2: (Y(found) + 4) + 'px',
+      name: cur.name, desc: cur.desc, tag: k === 'own' ? 'OWNED ／ 入手済み' : k === 'can' ? 'IN STOCK ／ 入荷中' : `LOCKED ／ ${cur.need}種で入荷`, tagC: k === 'can' ? '#5ff0e0' : '#7f9aa5',
+      btn: k === 'own' ? '入手済み' : k === 'lock' ? '未入荷' : can ? '購入する' : '資金が足りない', price: k === 'can' ? '¥' + fmt(cur.price) : '',
+      btnSt:`all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;height:54px;padding:0 20px;${can ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : 'background:#122634;color:#58737e'}`,
+      buy: () => { if (!can) return; this.setState({ money: this.state.money - cur.price, own: { ...this.state.own, [cur.id]: 1 } }); },
+      upTank: () => { const p = prices[lv]; if (lv >= 7 || this.state.money < p) return; this.setState({ lv: lv + 1, money: this.state.money - p }); } };
+  }
+}
+</script>
+</body>
+</html>

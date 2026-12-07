@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>B2 掲示板：依頼のコンタクトシート</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;line-height:1.6">CONTACT SHEET ／ 依頼 6件</div><div style="text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">HELD</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">{{n}}<small style="font-size:16px;color:#7f9aa5">/3</small></div></div></div>
+  <div style="position:absolute;left:0;right:0;top:66px;height:330px;background:#16100a;border-top:1px solid #2a2016;border-bottom:1px solid #2a2016">
+    <div style="position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px">
+      <sc-for list="{{rows}}" as="q" hint-placeholder-count="6">
+        <button type="button" class="pr" onClick="{{q.pick}}" aria-label="{{q.title}}" style="{{q.st}}">
+          <span style="position:absolute;left:4px;top:3px;font-family:'IBM Plex Mono';font-size:8px;color:rgba(255,200,120,.85)">{{q.no}}</span>
+          <span style="position:absolute;left:5px;right:5px;bottom:4px;font-size:10px;font-weight:700;line-height:1.25;text-shadow:0 1px 4px rgba(0,0,0,.8)">{{q.title}}</span>
+          <sc-if value="{{q.held}}" hint-placeholder-val="{{false}}"><svg width="112" height="150" viewBox="0 0 112 150" aria-hidden="true" style="position:absolute;inset:-6px;pointer-events:none"><path d="M60 10C26 6 8 34 10 76s18 66 52 64 42-34 40-70S82 12 50 14" fill="none" stroke="#ff7a3d" stroke-width="2.4" stroke-linecap="round"/></svg></sc-if>
+          <sc-if value="{{q.fresh}}" hint-placeholder-val="{{false}}"><span style="position:absolute;right:4px;top:2px;font-family:'Shippori Mincho';font-weight:800;font-size:13px;color:#ff7a3d">新</span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="position:absolute;left:18px;top:408px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">橙の丸 ＝ 受けている依頼</div>
+  <div class="rise" style="position:absolute;left:18px;right:18px;top:440px">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">{{kind}} — {{giver}}</div>
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:28px;line-height:1.3;margin-top:4px">{{title}}</div>
+    <div style="font-size:12px;color:#9fb6bf;margin-top:6px;line-height:1.6;min-height:38px">{{desc}}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin:14px 0">
+      <div style="font-family:'IBM Plex Mono';font-size:10px;color:#7f9aa5;line-height:1.8">{{area}}<br>DEPTH {{depth}}m</div>
+      <div style="text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">REWARD</div><div style="font-family:'Barlow Condensed';font-weight:200;font-size:56px;line-height:.9">¥{{pay}}</div></div>
+    </div>
+    <button type="button" class="btn cut" onClick="{{act}}" style="{{btnSt}}"><span style="font-weight:700;font-size:17px;letter-spacing:.08em">{{btn}}</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:22px">¥{{pay}}</span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 1, held: { 1:1, 4:1 } }; }
+  renderVals() {
+    const Q = [
+      { id:1, giver:'月刊うみなか 編集部', title:'ハナヒゲウツボの写真', area:'サンゴ礁', depth:12, pay:6000, kind:'PHOTO', desc:'青い体に黄色い口。誌面の見開きに使える一枚を。', sea:'reef' },
+      { id:2, giver:'漁協', title:'ウニ漁', area:'岩礁', depth:10, pay:3000, kind:'FISHING', desc:'増えすぎたウニを獲ってほしい。ヤスは貸す。夜に潜ると報酬が増える。', sea:'rocky' },
+      { id:3, giver:'海洋研究所', title:'サンゴ礁の生き物調査', area:'サンゴ礁', depth:12, pay:4500, kind:'SURVEY', desc:'円の中で、違う種類を5種撮ってきてほしい。', sea:'reef' },
+      { id:4, giver:'観光客のダイバー', title:'落とし物の水中カメラ', area:'ドロップオフ', depth:30, pay:5000, kind:'SEARCH', desc:'大事なカメラなんだ。この辺りで落としたはず。', sea:'drop' },
+      { id:5, giver:'町内会', title:'海のごみ拾い', area:'浅瀬ラグーン', depth:4, pay:2000, kind:'CLEAN', desc:'砂地にたまったごみを拾ってほしい。', sea:'lagoon' },
+      { id:6, giver:'骨董屋', title:'遺跡の宝探し', area:'海底遺跡', depth:18, pay:8000, kind:'TREASURE', desc:'古い地図の場所に、箱が沈んでいるはずだ。', sea:'ruins', fresh:true },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const held = this.state.held, n = Object.keys(held).length, cur = Q.find((q) => q.id === this.state.sel), isHeld = !!held[cur.id];
+    const canTake = !isHeld && n < 3;
+    const act = () => { const h = { ...held }; if (isHeld) delete h[cur.id]; else if (n < 3) h[cur.id] = 1; else return; this.setState({ held: h }); };
+    const btn = isHeld ? 'やめる（掲示板に戻す）' : canTake ? '受ける' : '受けられるのは3件まで';
+    const btnSt = `all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;padding:0 20px;${canTake ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : isHeld ? 'background:transparent;border:1px solid #3f5f6c;color:#9fb6bf' : 'background:#122634;color:#58737e'}`;
+    const rows = Q.map((q, i) => { const on = this.state.sel === q.id, h = !!held[q.id];
+      return { ...q, no: '12' + 'ABCDEF'[i], held: h, fresh: !!q.fresh,
+        st:`all:unset;cursor:pointer;position:relative;height:138px;background:${SEA[q.sea]};outline:${on ? '2px solid #fff' : '1px solid rgba(255,255,255,.12)'};outline-offset:${on ? 2 : 0}px;filter:${on || h ? 'none' : 'saturate(.55) brightness(.75)'}`,
+        pick: () => this.setState({ sel: q.id }) }; });
+    return { rows, giver: cur.giver, title: cur.title, desc: cur.desc, area: cur.area, depth: cur.depth, kind: cur.kind, act, btn, btnSt, pay: fmt(cur.pay), n };
+  }
+}
+</script>
+</body>
+</html>

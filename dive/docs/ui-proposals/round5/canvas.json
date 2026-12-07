@@ -1,0 +1,486 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第5案（暖簾の動き・図鑑・ボートで向かうローディング・残りの画面）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "N1-Part.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N1 たなびいて、左右に分かれる",
+   "is_interactive": true
+  },
+  "N2-Lift.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N2 めくれ上がって、奥へ踏み込む",
+   "is_interactive": true
+  },
+  "N3-Light.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N3 切れ目から光が差して、奥にピントが合う",
+   "is_interactive": true
+  },
+  "N4-Through.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N4 手前に大きく寄って、横へ流れて通り抜ける",
+   "is_interactive": true
+  },
+  "N5-Wave.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N5 細い5枚が順番に波打って開く",
+   "is_interactive": true
+  },
+  "Z1-Lightbox.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Z1 ライトボックスのネガとルーペ",
+   "is_interactive": true
+  },
+  "Z2-Notebook.dc.html": {
+   "x": 470,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Z2 フィールドノート（写真を貼って書き込む）",
+   "is_interactive": true
+  },
+  "Z3-Shelves.dc.html": {
+   "x": 940,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Z3 仲間ごとのフィルムの棚",
+   "is_interactive": true
+  },
+  "Z4-Drawers.dc.html": {
+   "x": 1410,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Z4 エリアごとの標本の引き出し",
+   "is_interactive": true
+  },
+  "Z5-Prints.dc.html": {
+   "x": 1880,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Z5 プリントの束をめくる（A1 の写真集と同じ紙）",
+   "is_interactive": true
+  },
+  "R1-Chart.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "R1 真上から：海図の上を進み、航跡が伸びる",
+   "is_interactive": true
+  },
+  "R2-Stern.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "R2 船尾から：島が遠ざかり、距離のゲージが進む（AS2）",
+   "is_interactive": true
+  },
+  "R3-Sounder.dc.html": {
+   "x": 940,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "R3 魚探の画面：海底がだんだん浅くなりポイントへ（H2 と揃う計器）",
+   "is_interactive": true
+  },
+  "R4-Logstrip.dc.html": {
+   "x": 1410,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "R4 航海をフィルムのコマで（港→沖→ブイ→水の下、AM3）"
+  },
+  "R5-Deck.dc.html": {
+   "x": 1880,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "R5 甲板で準備しながら向かう（着いたら潜れる）",
+   "is_interactive": true
+  },
+  "RS1-Contact.dc.html": {
+   "x": 0,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "RS1 コンタクトシートで精算（1枚ずつ評価が付く）"
+  },
+  "RS2-Slip.dc.html": {
+   "x": 470,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "RS2 編集部の査定票と「買取」の判子（B1 の紙）"
+  },
+  "RS3-Gauge.dc.html": {
+   "x": 940,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "RS3 売上が目盛りを上がる（自己最高の線つき、AS2）"
+  },
+  "MP1-Chart.dc.html": {
+   "x": 0,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "MP1 等深線の海図（現在地・ボート・目印・依頼の範囲）"
+  },
+  "MP2-Computer.dc.html": {
+   "x": 470,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "MP2 腕のコンピュータのコンパス（H2 を大きく）"
+  },
+  "MP3-Paper.dc.html": {
+   "x": 940,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "MP3 防水紙のスレート（鉛筆の書き込み）"
+  },
+  "PS1-Computer.dc.html": {
+   "x": 0,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "PS1 腕のコンピュータのメニュー（H2）"
+  },
+  "PS2-Slate.dc.html": {
+   "x": 470,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "PS2 止まった水中を写真に見立てる（トンボつき）"
+  },
+  "PS3-Film.dc.html": {
+   "x": 940,
+   "y": 7584,
+   "w": 390,
+   "h": 844,
+   "title": "PS3 フィルムのコマが止まる（T1 と同じ帯）"
+  },
+  "ST1-Gauges.dc.html": {
+   "x": 0,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "ST1 目盛りとつまみ（大きさは見本で確かめる、AS2）",
+   "is_interactive": true
+  },
+  "ST2-Computer.dc.html": {
+   "x": 470,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "ST2 腕のコンピュータの設定画面（H2）",
+   "is_interactive": true
+  },
+  "ST3-Card.dc.html": {
+   "x": 940,
+   "y": 8848,
+   "w": 390,
+   "h": 844,
+   "title": "ST3 紙の点検カード（B1 の紙）",
+   "is_interactive": true
+  },
+  "M1-Release.dc.html": {
+   "x": 0,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "M1 魚を放す（選んだ札だけ橙）",
+   "is_interactive": true
+  },
+  "M2-Journal.dc.html": {
+   "x": 470,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "M2 手記の切れはし（破れた紙に縦書き）"
+  },
+  "M3-Recommend.dc.html": {
+   "x": 940,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "M3 横向きのおすすめ（端末がくるりと回る）"
+  },
+  "M4-Dawn.dc.html": {
+   "x": 1410,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "M4 ◯日目の朝（大きな日付と天気、写真の日付写し込み）"
+  },
+  "M5-Scene.dc.html": {
+   "x": 1880,
+   "y": 10112,
+   "w": 390,
+   "h": 844,
+   "title": "M5 光景発見（白フチの1枚が焼き付く、A1 の写真集へ）"
+  },
+  "M6-NewSpecies.dc.html": {
+   "x": 0,
+   "y": 11376,
+   "w": 390,
+   "h": 844,
+   "title": "M6 新種発見（フラッシュ→「初」の判子）"
+  },
+  "M7-NewMap.dc.html": {
+   "x": 470,
+   "y": 11376,
+   "w": 390,
+   "h": 844,
+   "title": "M7 新しいマップ（紙の海図が広がり、赤い航路）"
+  },
+  "M8-Talk.dc.html": {
+   "x": 940,
+   "y": 11376,
+   "w": 390,
+   "h": 844,
+   "title": "M8 会話（下の帯・橙の線）とストーリーカード（紙）"
+  },
+  "M9-Urchin.dc.html": {
+   "x": 1410,
+   "y": 11376,
+   "w": 390,
+   "h": 844,
+   "title": "M9 ウニの選別（大きな判定文字、暖簾の店の色）",
+   "is_interactive": true
+  },
+  "M10-Fugu.dc.html": {
+   "x": 1880,
+   "y": 11376,
+   "w": 390,
+   "h": 844,
+   "title": "M10 ふぐ調理（部位の札：食べる＝白い紙／捨てる＝線で消す）",
+   "is_interactive": true
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 メニュー：AM3 撮影記録",
+   "is_interactive": true
+  },
+  "A-S2-Gauge.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 ショップ：AS2 入荷ゲージ",
+   "is_interactive": true
+  },
+  "T1-Film.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 300,
+   "title": "決定 タブ：T1 フィルムのコマ",
+   "is_interactive": true
+  },
+  "B1-Slips.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 掲示板：B1 依頼票の束",
+   "is_interactive": true
+  },
+  "K1-Noren.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 しおさい亭：K1 暖簾と伝票",
+   "is_interactive": true
+  },
+  "A1-Book.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 実績：A1 写真集",
+   "is_interactive": true
+  },
+  "H2-Computer.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 ダイビング中：H2 腕のダイブコンピュータ",
+   "is_interactive": true
+  },
+  "TT1-Cover.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 タイトル：TT1 写真の表紙",
+   "is_interactive": true
+  },
+  "E1-Noren.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 出入り：E1 暖簾（動きは下の N1〜N5 から）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A-S2-Gauge.dc.html",
+  "T1-Film.dc.html",
+  "B1-Slips.dc.html",
+  "K1-Noren.dc.html",
+  "A1-Book.dc.html",
+  "H2-Computer.dc.html",
+  "TT1-Cover.dc.html",
+  "E1-Noren.dc.html",
+  "N1-Part.dc.html",
+  "N2-Lift.dc.html",
+  "N3-Light.dc.html",
+  "N4-Through.dc.html",
+  "N5-Wave.dc.html",
+  "Z1-Lightbox.dc.html",
+  "Z2-Notebook.dc.html",
+  "Z3-Shelves.dc.html",
+  "Z4-Drawers.dc.html",
+  "Z5-Prints.dc.html",
+  "R1-Chart.dc.html",
+  "R2-Stern.dc.html",
+  "R3-Sounder.dc.html",
+  "R4-Logstrip.dc.html",
+  "R5-Deck.dc.html",
+  "RS1-Contact.dc.html",
+  "RS2-Slip.dc.html",
+  "RS3-Gauge.dc.html",
+  "MP1-Chart.dc.html",
+  "MP2-Computer.dc.html",
+  "MP3-Paper.dc.html",
+  "PS1-Computer.dc.html",
+  "PS2-Slate.dc.html",
+  "PS3-Film.dc.html",
+  "ST1-Gauges.dc.html",
+  "ST2-Computer.dc.html",
+  "ST3-Card.dc.html",
+  "M1-Release.dc.html",
+  "M2-Journal.dc.html",
+  "M3-Recommend.dc.html",
+  "M4-Dawn.dc.html",
+  "M5-Scene.dc.html",
+  "M6-NewSpecies.dc.html",
+  "M7-NewMap.dc.html",
+  "M8-Talk.dc.html",
+  "M9-Urchin.dc.html",
+  "M10-Fugu.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "決定した案（基準）",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "しおさい亭の出入り：暖簾の動き 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r2": {
+   "x": 0,
+   "y": 2228,
+   "text": "図鑑 ほかの5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r3": {
+   "x": 0,
+   "y": 3492,
+   "text": "潜るときのローディング：ボートで向かう 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r4": {
+   "x": 0,
+   "y": 4756,
+   "text": "結果画面（浮上したあと） 3案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r5": {
+   "x": 0,
+   "y": 6020,
+   "text": "海図（潜水中の地図） 3案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r6": {
+   "x": 0,
+   "y": 7284,
+   "text": "一時停止 3案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r7": {
+   "x": 0,
+   "y": 8548,
+   "text": "設定 3案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r8": {
+   "x": 0,
+   "y": 9812,
+   "text": "小さな画面 1案ずつ（魚を放す・手記・横向きのおすすめ・朝・光景発見）",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r9": {
+   "x": 0,
+   "y": 11076,
+   "text": "小さな画面 1案ずつ（新種発見・新しいマップ・会話・ウニの選別・ふぐ調理）",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

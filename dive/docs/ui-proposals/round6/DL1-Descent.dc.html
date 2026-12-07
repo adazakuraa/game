@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>潜るときのローディング：沈んでいく</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&amp;family=Dela+Gothic+One&amp;family=Yomogi&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.push{transition:transform .07s}.push:active{transform:translateY(3px) scale(.98)}
+.tap{transition:transform .1s}.tap:active{transform:scale(.95)}
+@keyframes bub{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-560px) translateX(12px);opacity:0}}.bub{animation:bub linear infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#06202e;font-family:'Zen Kaku Gothic New',sans-serif;color:#f2f5f3">
+  <div style="position:absolute;left:0;right:0;top:{{bgY}};height:2200px;background:linear-gradient(#a8e4ec 0,#4fb0c4 12%,#1a6f8a 35%,#0d3a52 65%,#06202e 100%)"></div>
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;inset:0;opacity:{{rays}}"><g fill="rgba(255,255,255,.22)"><path d="M60 0h40L20 844H-30z"/><path d="M190 0h22l-40 844h-44z"/><path d="M300 0h30l30 844h-50z"/></g></svg>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:600px"><span class="bub" style="position:absolute;left:170px;bottom:-20px;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);animation-delay:0s;animation-duration:2.6s"></span><span class="bub" style="position:absolute;left:186px;bottom:-20px;width:6px;height:6px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);animation-delay:0.4s;animation-duration:2.2s"></span><span class="bub" style="position:absolute;left:178px;bottom:-20px;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);animation-delay:1.1s;animation-duration:3s"></span><span class="bub" style="position:absolute;left:196px;bottom:-20px;width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);animation-delay:1.6s;animation-duration:2.4s"></span><span class="bub" style="position:absolute;left:164px;bottom:-20px;width:5px;height:5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);animation-delay:2s;animation-duration:2s"></span></div>
+  <svg width="390" height="200" viewBox="0 0 390 200" aria-hidden="true" style="position:absolute;left:0;bottom:120px;opacity:{{fishOp}}"><path transform="translate(60 60) scale(2.6)" d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(0,10,20,.55)"/></svg>
+  <div style="position:absolute;left:22px;top:300px"><div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.85)">水深</div><div style="font-family:'Barlow Condensed';font-weight:600;font-size:110px;line-height:.9">{{depth}}<small style="font-size:34px">m</small></div></div>
+  <div style="position:absolute;left:22px;right:22px;top:440px;font-size:14px;line-height:1.8;color:rgba(255,255,255,.88);{{msgSt}}">着底。サンゴ礁、見通しは18mほど。</div>
+  <button type="button" class="tap" onClick="{{replay}}" style="all:unset;cursor:pointer;position:absolute;right:16px;top:18px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.45);padding:7px 12px;background:rgba(0,0,0,.25);z-index:5">もう一度</button><sc-if value="{{done}}" hint-placeholder-val="{{false}}"><button type="button" class="push" style="all:unset;cursor:pointer;box-sizing:border-box;position:absolute;left:20px;right:20px;bottom:28px;height:68px;display:flex;align-items:center;padding:0 24px;background:#ff6a2b;color:#1a0a02;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)"><span style="font-family:'Dela Gothic One';font-size:28px">撮影を始める</span></button></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { t: 0, tap: {}, roll: 0 }; }
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { clearInterval(this.iv); clearInterval(this.rv); }
+  play() { clearInterval(this.iv); clearInterval(this.rv); const st = Date.now(), D = 4800; this.setState({ t: 0, tap: {}, roll: 0 });
+    this.iv = setInterval(() => { const t = Math.min(1, (Date.now() - st) / D); this.setState({ t }); if (t >= 1) clearInterval(this.iv); }, 33); }
+  renderVals() {
+    const t = this.state.t, p = 1 - Math.pow(1 - t, 2);
+    return { bgY: -Math.round(p * 1356) + 'px', rays: String(Math.max(0, 1 - p * 1.4).toFixed(2)), depth: (12.4 * p).toFixed(1), fishOp: String(Math.max(0, (p - .7) / .3).toFixed(2)),
+      msgSt: `opacity:${t >= 1 ? 1 : 0};transition:opacity .4s`, done: t >= 1, replay: () => this.play() };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AS3 プロ機材カタログ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.buy{transition:transform .08s,filter .08s}.buy:active{transform:translateY(2px);filter:brightness(1.25)}
+.th{transition:transform .12s}.th:active{transform:scale(.92)}
+.ar:active{transform:scale(.9)}
+@keyframes inl{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}.inl{animation:inl .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes turn{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}.turn{animation:turn 7s ease-in-out infinite}
+@keyframes sold{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}.sold{animation:sold .35s ease-out both;transform-origin:left}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#05090c;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <!-- スタジオの光 -->
+  <div style="position:absolute;left:-60px;right:-60px;top:40px;height:420px;background:radial-gradient(ellipse at 50% 40%,rgba(120,190,210,.22),rgba(5,9,12,0) 60%)"></div>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:.07;mix-blend-mode:screen"><filter id="n6"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#n6)"/></svg>
+  <!-- 上 -->
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;line-height:1.6">DIVE SHOP<br>EQUIPMENT CATALOGUE</div>
+    <div style="text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1">¥{{money}}</div></div>
+  </div>
+  <!-- 番号 -->
+  <div style="position:absolute;left:16px;top:66px;font-family:'Barlow Condensed';font-weight:200;font-size:84px;line-height:.85;color:rgba(230,239,242,.16)">{{idx}}</div>
+  <div style="position:absolute;right:18px;top:76px;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5;text-align:right">{{cat}}<br>{{idx}} ／ {{total}}</div>
+  <!-- 商品：大きく -->
+  <div class="inl" style="position:absolute;left:0;right:0;top:110px;height:250px;display:flex;align-items:center;justify-content:center">
+    <svg class="turn" width="190" height="190" viewBox="0 0 24 24" aria-hidden="true" style="filter:drop-shadow(0 18px 18px rgba(0,0,0,.7))">
+      <defs><linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef6f8"/><stop offset=".45" stop-color="#7d97a1"/><stop offset=".55" stop-color="#3a4d55"/><stop offset="1" stop-color="#9fb6bf"/></linearGradient></defs>
+      <path d="{{icon}}" fill="{{fill}}" stroke="rgba(255,255,255,.35)" stroke-width=".15" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div style="position:absolute;left:60px;right:60px;top:348px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.8),transparent)"></div>
+  <button type="button" class="ar" onClick="{{prev}}" aria-label="前の品" style="all:unset;cursor:pointer;position:absolute;left:10px;top:220px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid #2c4552"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#c9d8dd" stroke-width="2"/></svg></button>
+  <button type="button" class="ar" onClick="{{next}}" aria-label="次の品" style="all:unset;cursor:pointer;position:absolute;right:10px;top:220px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid #2c4552"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#c9d8dd" stroke-width="2"/></svg></button>
+  <!-- 名前と仕様 -->
+  <div style="position:absolute;left:18px;right:18px;top:376px">
+    <div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:{{tagC}}">{{tag}}</div>
+    <div style="font-family:'Shippori Mincho';font-weight:800;font-size:32px;line-height:1.2;margin-top:2px">{{name}}</div>
+    <div style="font-size:13px;color:#9fb6bf;margin-top:4px;line-height:1.6">{{copy}}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;border-top:1px solid #1d2d35">
+      <sc-for list="{{spec}}" as="s" hint-placeholder-count="4">
+        <div style="padding:7px 0;border-bottom:1px solid #1d2d35"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.16em;color:#7f9aa5">{{s.k}}</div><div style="font-size:13px;font-weight:700;margin-top:1px">{{s.v}}</div></div>
+      </sc-for>
+    </div>
+    <div style="position:relative;display:flex;align-items:center;gap:14px;margin-top:14px">
+      <span style="font-family:'Barlow Condensed';font-weight:300;font-size:40px;line-height:1">{{price}}</span>
+      <button type="button" class="buy cut" onClick="{{buy}}" style="{{btnSt}}">{{btn}}</button>
+      <sc-if value="{{justSold}}" hint-placeholder-val="{{false}}"><span class="sold" style="position:absolute;left:0;top:50%;width:120px;height:2px;background:#ff7a3d"></span></sc-if>
+    </div>
+  </div>
+  <!-- 品の並び -->
+  <div style="position:absolute;left:0;right:0;bottom:0;height:92px;border-top:1px solid #1d2d35;background:#030608;display:flex;gap:8px;align-items:center;padding:0 12px;overflow:hidden">
+    <sc-for list="{{thumbs}}" as="t" hint-placeholder-count="7">
+      <button type="button" class="th" onClick="{{t.pick}}" aria-label="{{t.name}}" style="{{t.st}}">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="{{t.f}}"/></svg>
+        <span style="font-family:'IBM Plex Mono';font-size:8px;color:{{t.sc}};margin-top:4px">{{t.s}}</span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { money: 18400, i: 0, own: { torch:1, drysuit:1, fins:1, spear:1 }, sold: '' }; }
+  renderVals() {
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const found = 62;
+    const I = [
+      { id:'macro', cat:'OPTICS', name:'マクロレンズ', need:60, price:6000, copy:'指先ほどの命に、ピントを。20cm未満の生き物を画面いっぱいに写す。', spec:[['対象','20cm未満'],['効果','大きく写る'],['入荷','図鑑60種'],['装備','カメラ']], icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 2.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zM15.5 16.5l1.8-1.8 5 5-1.8 1.8z' },
+      { id:'map_cold', cat:'CHART', name:'海図：流氷の入り江', need:25, price:3000, copy:'白い天井の下へ、まっすぐ。流氷の入り江へ直接行ける。', spec:[['行き先','流氷の入り江'],['水温','2℃'],['推奨','ドライスーツ'],['入荷','図鑑25種']], icon:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 5v14l6 2V7z' },
+      { id:'tank', cat:'LIFE SUPPORT', name:'エアタンク Lv4', need:0, price:7000, copy:'一呼吸ぶん、深く長く。170 bar から 210 bar へ。', spec:[['容量','170 → 210 bar'],['魚で払う','3kg＋¥3,500'],['段階','4 / 7'],['装備','背中']], icon:'M9 2h6v3h-6zM7 6h10v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z' },
+      { id:'torch', cat:'LIGHTING', name:'水中ライト', need:20, price:800, copy:'夜の海に、自分だけの光を。', spec:[['用途','暗所・夜'],['強化','強力ライト'],['入荷','図鑑20種'],['装備','手']], icon:'M9 3h6l-1 5h-4zM9 9h6v3l-1 1v8a2 2 0 0 1-4 0v-8l-1-1z' },
+      { id:'drysuit', cat:'EXPOSURE', name:'ドライスーツ', need:35, price:4000, copy:'冷たい海でも、エアが普通にもつ。', spec:[['用途','冷たい海'],['効果','エアの消費が普通に'],['入荷','図鑑35種'],['装備','体']], icon:'M8 3h8l2 6-2 1v11h-3v-7h-2v7H8V10L6 9z' },
+      { id:'light', cat:'LIGHTING', name:'— — —', need:70, price:2500, copy:'まだ入荷していない。図鑑をあと8種埋めると、店に並ぶ。', spec:[['入荷','図鑑70種'],['あと','8種'],['分類','光'],['価格','？']], icon:'M9 2h6l-1 6h-4zM8 9h8l-2 4v7a2 2 0 0 1-4 0v-7z' },
+      { id:'wide', cat:'OPTICS', name:'— — —', need:85, price:8000, copy:'まだ入荷していない。図鑑をあと23種埋めると、店に並ぶ。', spec:[['入荷','図鑑85種'],['あと','23種'],['分類','光学'],['価格','？']], icon:'M3 12c4-6 14-6 18 0-4 6-14 6-18 0z' },
+    ];
+    const st = (g) => this.state.own[g.id] ? 'own' : found >= g.need ? 'can' : 'lock';
+    const cur = I[this.state.i], k = st(cur);
+    const can = k === 'can' && this.state.money >= cur.price;
+    const thumbs = I.map((g, i) => {
+      const kk = st(g), on = this.state.i === i;
+      return { name: g.name, icon: g.icon, f: kk === 'lock' ? '#26363e' : on ? '#e6eff2' : '#7f9aa5',
+        s: kk === 'own' ? 'OWNED' : kk === 'can' ? 'IN STOCK' : '−' + (g.need - found), sc: kk === 'can' ? '#5ff0e0' : kk === 'lock' ? '#ff7a3d' : '#58737e',
+        st:`all:unset;cursor:pointer;flex:none;width:58px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid ${on ? '#ff7a3d' : '#1d2d35'};background:${on ? 'rgba(255,122,61,.08)' : 'transparent'}`,
+        pick: () => this.setState({ i, sold: '' }) };
+    });
+    const n = I.length, pad = (x) => String(x).padStart(2, '0');
+    return { thumbs, money: fmt(this.state.money), idx: pad(this.state.i + 1), total: pad(n), cat: cur.cat, name: cur.name, copy: cur.copy, icon: cur.icon,
+      fill: k === 'lock' ? '#1a262c' : 'url(#mt)', spec: cur.spec.map(([a, b]) => ({ k: a, v: b })),
+      tag: k === 'own' ? 'OWNED ／ 入手済み' : k === 'can' ? 'IN STOCK ／ 入荷中' : 'NOT IN STOCK ／ 未入荷', tagC: k === 'can' ? '#5ff0e0' : k === 'lock' ? '#ff7a3d' : '#7f9aa5',
+      price: k === 'lock' ? '¥ —' : '¥' + fmt(cur.price), justSold: this.state.sold === cur.id,
+      btn: k === 'own' ? '入手済み' : k === 'lock' ? '未入荷' : can ? '購入する' : '資金不足',
+      btnSt:`all:unset;cursor:pointer;flex:1;height:54px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;letter-spacing:.1em;${can ? 'background:linear-gradient(#ff8a4f,#f0601f);color:#120802' : 'background:#122634;color:#58737e'}`,
+      prev: () => this.setState({ i: (this.state.i + n - 1) % n, sold: '' }), next: () => this.setState({ i: (this.state.i + 1) % n, sold: '' }),
+      buy: () => { if (!can) return; this.setState({ money: this.state.money - cur.price, own: { ...this.state.own, [cur.id]: 1 }, sold: cur.id }); } };
+  }
+}
+</script>
+</body>
+</html>

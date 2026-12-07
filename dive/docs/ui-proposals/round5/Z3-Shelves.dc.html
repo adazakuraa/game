@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Z3 図鑑：仲間ごとのフィルムの棚</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+  <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-end"><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FIELD GUIDE ／ 海の生き物図鑑</span><span style="font-family:'Barlow Condensed';font-weight:200;font-size:40px;line-height:1">62<small style="font-size:16px;color:#7f9aa5"> / 600</small></span></div>
+  <div style="position:absolute;left:0;right:0;top:64px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;padding:0 18px;margin-bottom:4px"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:15px">{{g.name}}</span><span style="font-family:'IBM Plex Mono';font-size:10px;color:#7f9aa5">{{g.got}} / {{g.all}}</span></div>
+        <div style="position:relative;height:66px;background:#16100a;border-top:1px solid #2a2016;border-bottom:1px solid #2a2016;overflow:hidden">
+          <div style="position:absolute;left:0;right:0;top:3px;height:5px;background:repeating-linear-gradient(90deg,transparent 0 7px,#0a0f13 7px 13px)"></div>
+          <div style="position:absolute;left:10px;top:11px;display:flex;gap:5px"><sc-for list="{{g.items}}" as="x" hint-placeholder-count="6"><button type="button" class="pr" onClick="{{x.pick}}" aria-label="{{x.name}}" style="{{x.st}}"><span style="position:absolute;left:3px;bottom:2px;font-size:8px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000">{{x.short}}</span></button></sc-for></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div class="rise" style="position:absolute;left:18px;right:18px;bottom:20px;border-top:1px solid #1f2a30;padding-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">{{cno}} ／ {{carea}}</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:26px;line-height:1.3">{{cname}}</div></div><div style="font-family:'Barlow Condensed';font-weight:200;font-size:52px;line-height:.85;color:#ff7a3d">{{cbest}}</div></div>
+    <div style="font-size:12px;color:#9fb6bf;margin-top:6px">{{cnote}}　／　{{csize}}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 8 }; }
+  renderVals() {
+    const D = [
+      { no:1, name:'カクレクマノミ', area:'サンゴ礁', d:5, cm:8, sea:'reef', got:1, best:'A', price:1200, day:2 },
+      { no:2, name:'ナンヨウハギ', area:'サンゴ礁', d:8, cm:25, sea:'reef', got:1, best:'S', price:3400, day:3 },
+      { no:3, name:'ハナヒゲウツボ', area:'サンゴ礁', d:12, cm:110, sea:'reef', got:0 },
+      { no:4, name:'ミノカサゴ', area:'岩礁', d:10, cm:30, sea:'rocky', got:1, best:'B', price:900, day:5 },
+      { no:5, name:'アオウミガメ', area:'浅瀬ラグーン', d:4, cm:100, sea:'lagoon', got:1, best:'A', price:4800, day:4 },
+      { no:6, name:'ハダカカメガイ', area:'流氷の入り江', d:6, cm:3, sea:'cold', got:1, best:'S', price:5200, day:9 },
+      { no:7, name:'イソマグロ', area:'ドロップオフ', d:25, cm:150, sea:'drop', got:0 },
+      { no:8, name:'ナポレオンフィッシュ', area:'ドロップオフ', d:20, cm:180, sea:'drop', got:1, best:'B', price:2600, day:8 },
+      { no:9, name:'ウミウシカクレエビ', area:'岩礁', d:14, cm:2, sea:'rocky', got:0 },
+      { no:10, name:'ヒカリキンメダイ', area:'夜の海', d:20, cm:10, sea:'night', got:0 },
+      { no:11, name:'タツノオトシゴ', area:'浅瀬ラグーン', d:3, cm:8, sea:'lagoon', got:1, best:'C', price:700, day:6 },
+      { no:12, name:'マンタ', area:'サンゴ礁', d:10, cm:450, sea:'reef', got:1, best:'A', price:6800, day:7 },
+    ];
+    const SEA = {"reef": "linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)", "lagoon": "linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)", "rocky": "linear-gradient(#5a8f8a,#2c5652 60%,#14302d)", "drop": "linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)", "cold": "linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)", "night": "linear-gradient(#0c2238,#06101c 60%,#02060c)", "kelp": "linear-gradient(#4f8a6a,#1f4a3a 60%,#0b2219)", "ruins": "linear-gradient(#3f7f95,#1b4558 60%,#0a1f2b)"};
+    const fmt = (n) => n.toLocaleString('ja-JP');
+    const cur = D.find((x) => x.no === this.state.sel);
+    const num = (n) => 'No.' + String(n).padStart(3, '0');
+    const G = [['スズメダイ・チョウチョウウオの仲間', [1, 2], 64], ['ハタ・カサゴの仲間', [4, 9], 38], ['大きな魚・回遊魚', [7, 8, 12], 52], ['ウミガメ・ウミウシ・小さな生き物', [5, 6, 11], 71], ['夜と深い海', [10, 3], 44]];
+    const groups = G.map(([name, ids, all]) => { const xs = ids.map((n) => D.find((x) => x.no === n));
+      const pad = Array.from({ length: 6 - xs.length }, (_, k) => ({ no: 900 + k, name: '未撮影', got: 0, sea: 'night' }));
+      return { name, all, got: xs.filter((x) => x.got).length + Math.round(all / 7), items: [...xs, ...pad].map((x) => { const on = x.no === this.state.sel;
+        return { name: x.got ? x.name : '未撮影', short: x.got ? x.name.slice(0, 6) : '', st:`all:unset;cursor:pointer;position:relative;flex:none;width:58px;height:44px;background:${x.got ? SEA[x.sea] : '#050505'};outline:${on ? '2px solid #ff7a3d' : '1px solid rgba(255,255,255,.08)'};outline-offset:${on ? 1 : 0}px`,
+          pick: () => { if (x.no < 900) this.setState({ sel: x.no }); } }; }) }; });
+    return { groups, cname: cur.got ? cur.name : '？？？', cno: num(cur.no), carea: cur.area, cd: cur.d, csize: cur.got ? (cur.cm >= 100 ? (cur.cm / 100).toFixed(1) + 'm' : cur.cm + 'cm') : '—', cbest: cur.got ? cur.best : '—', cprice: cur.got ? '¥' + fmt(cur.price) : '—', cbg: cur.got ? SEA[cur.sea] : '#05080a', cgot: !!cur.got, cnote: cur.got ? `DAY ${cur.day} に初めて撮影` : `${cur.area}、水深${cur.d}m あたりで見かけるらしい` };
+  }
+}
+</script>
+</body>
+</html>

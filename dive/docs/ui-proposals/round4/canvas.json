@@ -1,0 +1,502 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 ほかの画面（AM3・AS2 に合わせる）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "T1-Film.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 300,
+   "title": "T1 フィルムのコマ（押すとコマが焼き付く）",
+   "is_interactive": true
+  },
+  "T2-Gauge.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 300,
+   "title": "T2 目盛りと針（AS2 のゲージ）",
+   "is_interactive": true
+  },
+  "T3-Contact.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 300,
+   "title": "T3 コンタクトシートに橙の丸",
+   "is_interactive": true
+  },
+  "T4-Type.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 300,
+   "title": "T4 文字だけ（選んだ施設を明朝で大きく）",
+   "is_interactive": true
+  },
+  "T5-Dial.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 300,
+   "title": "T5 モードダイヤル（回して選ぶ）",
+   "is_interactive": true
+  },
+  "B1-Slips.dc.html": {
+   "x": 0,
+   "y": 1984,
+   "w": 390,
+   "h": 844,
+   "title": "B1 依頼票の束（受けた票に橙のテープ）",
+   "is_interactive": true
+  },
+  "B2-Contact.dc.html": {
+   "x": 470,
+   "y": 1984,
+   "w": 390,
+   "h": 844,
+   "title": "B2 依頼のコンタクトシート（受けたら橙の丸）",
+   "is_interactive": true
+  },
+  "B3-Gauge.dc.html": {
+   "x": 940,
+   "y": 1984,
+   "w": 390,
+   "h": 844,
+   "title": "B3 深さの目盛りに依頼を並べる（AS2 のゲージ）",
+   "is_interactive": true
+  },
+  "B4-Held.dc.html": {
+   "x": 1410,
+   "y": 1984,
+   "w": 390,
+   "h": 844,
+   "title": "B4 受けている3枠（フィルム）と貼り紙の列",
+   "is_interactive": true
+  },
+  "B5-Wire.dc.html": {
+   "x": 1880,
+   "y": 1984,
+   "w": 390,
+   "h": 844,
+   "title": "B5 無線の受信記録（等幅の文字）",
+   "is_interactive": true
+  },
+  "K1-Noren.dc.html": {
+   "x": 0,
+   "y": 3248,
+   "w": 390,
+   "h": 844,
+   "title": "K1 暖簾と縦書きの伝票",
+   "is_interactive": true
+  },
+  "K2-Scale.dc.html": {
+   "x": 470,
+   "y": 3248,
+   "w": 390,
+   "h": 844,
+   "title": "K2 はかりの目盛り（AS2 のゲージ）",
+   "is_interactive": true
+  },
+  "K3-Menu.dc.html": {
+   "x": 940,
+   "y": 3248,
+   "w": 390,
+   "h": 844,
+   "title": "K3 献立の写真とフィルム（AM3）",
+   "is_interactive": true
+  },
+  "K4-Counter.dc.html": {
+   "x": 1410,
+   "y": 3248,
+   "w": 390,
+   "h": 844,
+   "title": "K4 夜のカウンターと黒板",
+   "is_interactive": true
+  },
+  "K5-Rail.dc.html": {
+   "x": 1880,
+   "y": 3248,
+   "w": 390,
+   "h": 844,
+   "title": "K5 厨房のチケットレール",
+   "is_interactive": true
+  },
+  "A1-Book.dc.html": {
+   "x": 0,
+   "y": 4512,
+   "w": 390,
+   "h": 844,
+   "title": "A1 写真集（大きな1枚と16コマ）",
+   "is_interactive": true
+  },
+  "A2-Contact.dc.html": {
+   "x": 470,
+   "y": 4512,
+   "w": 390,
+   "h": 844,
+   "title": "A2 コンタクトシートに橙の丸（未撮影は真っ黒のコマ）",
+   "is_interactive": true
+  },
+  "A3-Gauge.dc.html": {
+   "x": 940,
+   "y": 4512,
+   "w": 390,
+   "h": 844,
+   "title": "A3 大きな数と深さの目盛り（AS2）",
+   "is_interactive": true
+  },
+  "A4-Gallery.dc.html": {
+   "x": 1410,
+   "y": 4512,
+   "w": 390,
+   "h": 844,
+   "title": "A4 ギャラリーの壁（額と解説の札）",
+   "is_interactive": true
+  },
+  "A5-Stars.dc.html": {
+   "x": 1880,
+   "y": 4512,
+   "w": 390,
+   "h": 844,
+   "title": "A5 夜の海の星図（見た光景だけ光る）",
+   "is_interactive": true
+  },
+  "D1-Cards.dc.html": {
+   "x": 0,
+   "y": 5776,
+   "w": 390,
+   "h": 844,
+   "title": "D1 標本カード（紙のカード）",
+   "is_interactive": true
+  },
+  "D2-Gauge.dc.html": {
+   "x": 470,
+   "y": 5776,
+   "w": 390,
+   "h": 844,
+   "title": "D2 深さの目盛りに影を置く（AS2）",
+   "is_interactive": true
+  },
+  "D3-Contact.dc.html": {
+   "x": 940,
+   "y": 5776,
+   "w": 390,
+   "h": 844,
+   "title": "D3 コンタクトシートと1枚（AM3）",
+   "is_interactive": true
+  },
+  "D4-Areas.dc.html": {
+   "x": 1410,
+   "y": 5776,
+   "w": 390,
+   "h": 844,
+   "title": "D4 大きな数とエリアごとの帯",
+   "is_interactive": true
+  },
+  "D5-Loupe.dc.html": {
+   "x": 1880,
+   "y": 5776,
+   "w": 390,
+   "h": 844,
+   "title": "D5 1種ずつの大写しとフィルム（AM3）",
+   "is_interactive": true
+  },
+  "H1-Finder.dc.html": {
+   "x": 0,
+   "y": 7040,
+   "w": 390,
+   "h": 844,
+   "title": "H1 ファインダー（数値は撮影データの1行に）",
+   "is_interactive": true
+  },
+  "H2-Computer.dc.html": {
+   "x": 470,
+   "y": 7040,
+   "w": 390,
+   "h": 844,
+   "title": "H2 腕のダイブコンピュータとエアの弧",
+   "is_interactive": true
+  },
+  "H3-Gauges.dc.html": {
+   "x": 940,
+   "y": 7040,
+   "w": 390,
+   "h": 844,
+   "title": "H3 左に水深・右にエアの目盛り（AS2）",
+   "is_interactive": true
+  },
+  "H4-Minimal.dc.html": {
+   "x": 1410,
+   "y": 7040,
+   "w": 390,
+   "h": 844,
+   "title": "H4 ほぼ何も出さない（危ないときだけ色が出る）",
+   "is_interactive": true
+  },
+  "H5-Roll.dc.html": {
+   "x": 1880,
+   "y": 7040,
+   "w": 390,
+   "h": 844,
+   "title": "H5 撮った写真が上のフィルムに並ぶ（AM3）",
+   "is_interactive": true
+  },
+  "TT1-Cover.dc.html": {
+   "x": 0,
+   "y": 8304,
+   "w": 390,
+   "h": 844,
+   "title": "TT1 写真の表紙（トンボと撮影データ）"
+  },
+  "TT2-Sink.dc.html": {
+   "x": 470,
+   "y": 8304,
+   "w": 390,
+   "h": 844,
+   "title": "TT2 沈んでいく（水深の目盛りが上へ流れる）"
+  },
+  "TT3-Leader.dc.html": {
+   "x": 940,
+   "y": 8304,
+   "w": 390,
+   "h": 844,
+   "title": "TT3 フィルムのリーダー（3・2・1）"
+  },
+  "TT4-Logbook.dc.html": {
+   "x": 1410,
+   "y": 8304,
+   "w": 390,
+   "h": 844,
+   "title": "TT4 ログブックの表紙（型押しとラベル）"
+  },
+  "TT5-Night.dc.html": {
+   "x": 1880,
+   "y": 8304,
+   "w": 390,
+   "h": 844,
+   "title": "TT5 夜の海面とボートの灯りひとつ"
+  },
+  "L1-Develop.dc.html": {
+   "x": 0,
+   "y": 9568,
+   "w": 390,
+   "h": 844,
+   "title": "L1 写真が現像されていく（AM3）"
+  },
+  "L2-Count.dc.html": {
+   "x": 470,
+   "y": 9568,
+   "w": 390,
+   "h": 844,
+   "title": "L2 水深の数字が増えていく（AS2）"
+  },
+  "L3-Wind.dc.html": {
+   "x": 940,
+   "y": 9568,
+   "w": 390,
+   "h": 844,
+   "title": "L3 フィルムを巻き上げる（S → 0 → 1）"
+  },
+  "L4-Check.dc.html": {
+   "x": 1410,
+   "y": 9568,
+   "w": 390,
+   "h": 844,
+   "title": "L4 潜る前の点検が1つずつ OK になる"
+  },
+  "L5-Route.dc.html": {
+   "x": 1880,
+   "y": 9568,
+   "w": 390,
+   "h": 844,
+   "title": "L5 海図に航跡を引く"
+  },
+  "E1-Noren.dc.html": {
+   "x": 0,
+   "y": 10832,
+   "w": 390,
+   "h": 844,
+   "title": "E1 暖簾をくぐる（奥に灯り）",
+   "is_interactive": true
+  },
+  "E2-Door.dc.html": {
+   "x": 470,
+   "y": 10832,
+   "w": 390,
+   "h": 844,
+   "title": "E2 障子の引き戸が開く",
+   "is_interactive": true
+  },
+  "E3-Strip.dc.html": {
+   "x": 940,
+   "y": 10832,
+   "w": 390,
+   "h": 844,
+   "title": "E3 フィルムの3コマで場面転換（AM3）",
+   "is_interactive": true
+  },
+  "E4-Lantern.dc.html": {
+   "x": 1410,
+   "y": 10832,
+   "w": 390,
+   "h": 844,
+   "title": "E4 提灯がともる（出るときは灯が落ちる）",
+   "is_interactive": true
+  },
+  "E5-Stamp.dc.html": {
+   "x": 1880,
+   "y": 10832,
+   "w": 390,
+   "h": 844,
+   "title": "E5 伝票に時刻の判子（入店・退店）",
+   "is_interactive": true
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 メニュー：AM3 撮影記録（フィルム）",
+   "is_interactive": true
+  },
+  "A-S2-Gauge.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "決定 ショップ：AS2 入荷ゲージ",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A-S2-Gauge.dc.html",
+  "T1-Film.dc.html",
+  "T2-Gauge.dc.html",
+  "T3-Contact.dc.html",
+  "T4-Type.dc.html",
+  "T5-Dial.dc.html",
+  "B1-Slips.dc.html",
+  "B2-Contact.dc.html",
+  "B3-Gauge.dc.html",
+  "B4-Held.dc.html",
+  "B5-Wire.dc.html",
+  "K1-Noren.dc.html",
+  "K2-Scale.dc.html",
+  "K3-Menu.dc.html",
+  "K4-Counter.dc.html",
+  "K5-Rail.dc.html",
+  "A1-Book.dc.html",
+  "A2-Contact.dc.html",
+  "A3-Gauge.dc.html",
+  "A4-Gallery.dc.html",
+  "A5-Stars.dc.html",
+  "D1-Cards.dc.html",
+  "D2-Gauge.dc.html",
+  "D3-Contact.dc.html",
+  "D4-Areas.dc.html",
+  "D5-Loupe.dc.html",
+  "H1-Finder.dc.html",
+  "H2-Computer.dc.html",
+  "H3-Gauges.dc.html",
+  "H4-Minimal.dc.html",
+  "H5-Roll.dc.html",
+  "TT1-Cover.dc.html",
+  "TT2-Sink.dc.html",
+  "TT3-Leader.dc.html",
+  "TT4-Logbook.dc.html",
+  "TT5-Night.dc.html",
+  "L1-Develop.dc.html",
+  "L2-Count.dc.html",
+  "L3-Wind.dc.html",
+  "L4-Check.dc.html",
+  "L5-Route.dc.html",
+  "E1-Noren.dc.html",
+  "E2-Door.dc.html",
+  "E3-Strip.dc.html",
+  "E4-Lantern.dc.html",
+  "E5-Stamp.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "決定した2案（基準）",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "下のタブ 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r2": {
+   "x": 0,
+   "y": 1684,
+   "text": "掲示板 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r3": {
+   "x": 0,
+   "y": 2948,
+   "text": "しおさい亭 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r4": {
+   "x": 0,
+   "y": 4212,
+   "text": "実績（特別な光景） 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r5": {
+   "x": 0,
+   "y": 5476,
+   "text": "図鑑 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r6": {
+   "x": 0,
+   "y": 6740,
+   "text": "ダイビング中 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r7": {
+   "x": 0,
+   "y": 8004,
+   "text": "タイトル 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r8": {
+   "x": 0,
+   "y": 9268,
+   "text": "潜るときのローディング 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r9": {
+   "x": 0,
+   "y": 10532,
+   "text": "しおさい亭に出入りするとき 5案",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

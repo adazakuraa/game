@@ -13,7 +13,7 @@ import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, q
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
-import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId } from './photoScore';
+import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
@@ -31,8 +31,8 @@ import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
 import { siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
+import { NorenFx, type NorenTod } from '../ui/noren';
 import { Minimap } from '../ui/minimap';
-import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
 import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
@@ -133,6 +133,14 @@ export function freshSave(): Save {
   return { found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['lagoon', 'reef'], visited: ['lagoon', 'reef'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, talked: [], talkMig: 1 };
 }
 
+/** 場所ごとの「写真」の背景（ホーム・潜る前のローディングで使う） */
+const AREA_BG: Record<string, string> = {
+  lagoon: 'linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)', reef: 'linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)', rocky: 'linear-gradient(#5a8f8a,#2c5652 60%,#14302d)',
+  dropoff: 'linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)', deep: 'linear-gradient(#17407a,#091a3a 60%,#01050e)', cold: 'linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)',
+  ruins: 'linear-gradient(#a99c78,#4d5a52 60%,#1c2a2c)', bluehole: 'linear-gradient(#2a6ad8,#0d2f78 60%,#020a24)', cave: 'linear-gradient(#566a70,#27353a 60%,#0a1114)',
+  kelp: 'linear-gradient(#8ab060,#3c6a3a 60%,#16301c)', estuary: 'linear-gradient(#a3a56a,#5a6a3c 60%,#26301c)', river: 'linear-gradient(#7cc0cc,#36707c 60%,#16363e)',
+};
+
 export class Game {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -223,6 +231,9 @@ export class Game {
   /** dish eaten before this dive */
   private buff: DishId | null = null;
   private kitchen!: Kitchen;
+  private noren!: NorenFx;
+  /** いまの時間帯（朝方・昼・夕方・夜）。暖簾の外の空の色に使う */
+  private norenTod(): NorenTod { const l = timeLabel(this.save.clock ?? 0); return l === '朝' ? 'asa' : l === '昼' ? 'hiru' : l === '夕方' ? 'yu' : 'yoru'; }
   private scenes!: Scenes;
   private partView: SceneId | null = null;
   /** (116改)：ズームインの最中（対象のキー・経過秒・元の向きと視野・寄せ先の向き・対象位置の取り直し） */
@@ -424,8 +435,11 @@ export class Game {
     this.topLane.watchAnchor($('home-bar'));
     this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
+    this.noren = new NorenFx($('app') ?? document.body);
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
-    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } this.kitchen.open(); });
+    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } if (this.noren.playing) return; void this.noren.play('in', this.norenTod(), () => this.kitchen.open()); });
+    // 食堂から出るときも暖簾をくぐる（外の空は今の時間帯の色）
+    $('k-close').addEventListener('click', (e) => { if (this.noren.playing) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); void this.noren.play('out', this.norenTod(), () => this.kitchen.close()); }, true);
     // DEBUG-PANEL:BEGIN（テスト用。完成版で削除。リセット・最大・各種デバッグ操作は game/debug.ts）
     installDebugPanel({ save: this.save, write: () => this.writeSave() });
     // DEBUG-PANEL:END
@@ -776,6 +790,7 @@ export class Game {
   /** Achievements: the special sights, on their own screen. */
   private albumTab: 'scenes' | 'journals' = 'scenes';
 
+  private albumSel = '';
   private renderAlbum(): void {
     const all = Object.keys(SCENES) as SceneId[];
     const jr = this.save.journals ?? [];
@@ -789,17 +804,26 @@ export class Game {
       return;
     }
     const got = all.filter((id) => this.save.scenes?.[id]);
-    $('album-body').innerHTML = `<div class="al-count">出会えた光景 <b>${got.length}</b> / ${all.length}</div><div class="sc-photos">${all.map((id) => this.save.scenes?.[id]
-      ? `<figure><img src="${this.save.scenes[id]!.photo}" alt=""><figcaption><b>${SCENES[id].name}</b>${SCENES[id].desc}</figcaption></figure>`
-      : (this.save.sceneHints ?? []).includes(id)
-        ? `<figure class="locked"><div>？</div><figcaption><b>${SCENES[id].name}</b>手記のヒント：${SCENES[id].note}</figcaption></figure>`
-        : `<figure class="locked"><div>？</div><figcaption><b>？？？</b>${SCENES[id].hint}<br>出会えるかは運しだい</figcaption></figure>`).join('')}</div>`
+    // A1：写真集。選んだ光景を大きな一枚で見せ、全部の光景は 4 列のコマで並べる
+    if (!all.includes(this.albumSel as SceneId)) this.albumSel = (got[0] ?? all[0]) as string;
+    const selId = this.albumSel as SceneId;
+    const sc = SCENES[selId];
+    const hasSel = !!this.save.scenes?.[selId];
+    const hinted = (this.save.sceneHints ?? []).includes(selId);
+    const heroBg = hasSel ? `background:#04202e url(${this.save.scenes![selId]!.photo}) center/cover` : 'background:linear-gradient(#0c2238,#06101c 60%,#02060c)';
+    const nm = hasSel || hinted ? sc.name : '？？？';
+    const ds = hasSel ? sc.desc : hinted ? `手記のヒント：${sc.note}` : `${sc.hint}　出会えるかは運しだい`;
+    $('album-body').innerHTML = `<div class="al-top"><span>ACHIEVEMENTS ／ 特別な光景</span><b>${got.length}<small> / ${all.length}</small></b></div>
+      <div class="al-hero dev" style="${heroBg}"><div class="hh-grain"></div><svg viewBox="0 0 354 300" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M12 30V12h18M324 12h18v18M342 270v18h-18M30 288H12v-18"/></g></svg><div class="al-cap"><i class="${hasSel ? 'got' : ''}">${hasSel ? 'COLLECTED ／ 出会えた' : 'UNDISCOVERED ／ 未発見'}</i><b>${nm}</b></div></div>
+      <div class="al-desc">${ds}</div>
+      <div class="sc-photos">${all.map((id, i) => { const on = !!this.save.scenes?.[id]; return `<button type="button" class="al-th${on ? ' got' : ''}${id === selId ? ' sel' : ''}" data-alsel="${id}" aria-label="${on ? SCENES[id].name : '未発見'}" ${on ? `style="background-image:url(${this.save.scenes![id]!.photo})"` : ''}><span>14${String.fromCharCode(65 + i)}</span></button>`; }).join('')}</div>`
       // Phase 3: photo spots (pay once, the first time)
       // F4-1 (91)：見出しは区切りの節（.al-sec）にし、説明と未撮影スポットの ¥ 表記は出さない（報酬の支払いは今までどおり）
       + `<div class="al-count al-sec">写真スポット <b>${SPOTS.filter((s) => this.save.spots?.includes(s.id)).length}</b> / ？</div><div class="al-spots">${SPOTS.filter((s) => this.save.spots?.includes(s.id) || this.discovered.has(s.point)).map((s) => this.save.spots?.includes(s.id)
         ? `<div class="al-spot done"><b>${s.name}</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}・撮影済み</span></div>`
         : `<div class="al-spot"><b>？？？</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}</span></div>`).join('')}</div>`;
     $('album-body').insertAdjacentHTML('afterbegin', tabs);
+    $('album-body').querySelectorAll<HTMLElement>('[data-alsel]').forEach((b) => b.addEventListener('click', () => { this.albumSel = b.dataset.alsel!; this.renderAlbum(); }));
     this.bindAlbumTabs();
   }
 
@@ -1226,33 +1250,49 @@ export class Game {
     el.className = `bdg ${kind}${text ? '' : ' empty'}`;
   }
 
+  private selDp = 'lagoon';
   private renderTitle(): void {
     this.advanceStory();
     this.renderStory();
-    const colors: Record<string, string> = { lagoon: '#9fe8d8', reef: '#5fe3f0', rocky: '#a8c8b0', dropoff: '#4aa8e8', deep: '#3a5ab8', cold: '#d6eef6', ruins: '#c8b890', bluehole: '#2a6ad8', cave: '#5a6a70', kelp: '#8ab060', estuary: '#8a9a60', river: '#5aa8b8' };
     const pts = $('points');
     pts.innerHTML = '';
     const known = this.discovered;
     const dark = !!this.save.tutorial && nightOf(this.save.clock ?? 0) >= 0.5 && !this.hasTorch();
-    for (const dp of DIVE_POINTS) {
-      if (!known.has(dp.id)) continue;
+    // AM3：選んだ場所を大きな一枚で見せ、ほかの場所はフィルムのコマで並べる。潜るのはオレンジのボタン
+    const usable = DIVE_POINTS.filter((dp) => known.has(dp.id));
+    if (!usable.some((dp) => dp.id === this.selDp && !(dp.requires === 'ads' && !this.has('ads')))) this.selDp = (usable.find((dp) => !(dp.requires === 'ads' && !this.has('ads'))) ?? usable[0] ?? DIVE_POINTS[0]).id;
+    let n = 0;
+    for (const dp of usable) {
+      n++;
       const locked = dp.requires === 'ads' && !this.has('ads');
       const b = document.createElement('button');
-      b.className = 'pt' + (dark && !locked ? ' dim' : '') + (locked ? ' lockd' : '');
+      b.className = 'pt fr' + (dark && !locked ? ' dim' : '') + (locked ? ' lockd' : '') + (dp.id === this.selDp ? ' on' : '');
       b.type = 'button';
       b.dataset.dp = dp.id;
-      b.disabled = locked;
-      b.innerHTML = `<span class="ico" style="--ico-bg:${colors[dp.id]};background:${colors[dp.id]}">${areaIconSvg(dp.id)}</span>
-        <span class="pt-tx"><span class="nm">${dp.name}</span><span class="sb">${locked ? '大気圧潜水服が必要' : dp.sub}</span></span>`;
-      b.addEventListener('click', () => this.startDive(dp));
+      b.setAttribute('aria-label', dp.name);
+      b.style.setProperty('--bg', AREA_BG[dp.id] ?? AREA_BG.reef);
+      b.innerHTML = `<span class="fno">12${String.fromCharCode(64 + n)}</span><span class="nm">${dp.name}</span>`;
+      b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
     {
       // always shown, and never with a count: the sea may always hide one more place (§1.4)
       const d = document.createElement('div');
       d.className = 'pt unknown';
-      d.innerHTML = `<span class="ico" style="--ico-bg:#2a3a44;background:#2a3a44;color:#9fb6c0">？</span><span class="pt-tx"><span class="nm">未発見のポイント</span><span class="sb">海は広い。まだ何かあるかもしれない</span></span>`;
+      d.title = '海は広い。まだ何かあるかもしれない';
+      d.innerHTML = `<span class="fno">？</span><span class="nm">未発見</span>`;
       pts.appendChild(d);
+    }
+    {
+      const sel = DIVE_POINTS.find((d) => d.id === this.selDp) ?? DIVE_POINTS[0];
+      const hero = $('home-hero');
+      hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
+      $('hh-name').textContent = sel.name;
+      $('hh-sub').textContent = sel.sub;
+      $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
+      $('hh-tag').textContent = '';
+      hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
+      ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
     }
     this.renderDaytime();
     const spear = this.has('spear');
@@ -1306,15 +1346,15 @@ export class Game {
     const cur = AIR_TANK[lv], next = AIR_TANK[lv + 1];
     const money = this.save.money ?? 0;
     const el = $('tank');
-    if (!next) { el.innerHTML = `<div class="tk-head">エアタンク Lv${lv + 1}（最大）<b>${cur.cap} bar</b></div>`; return; }
+    const pips = AIR_TANK.map((_, i) => `<span class="${i <= lv ? 'f' : i === lv + 1 ? 'n' : ''}"></span>`).join('');
+    if (!next) { el.innerHTML = `<span class="tk-l">TANK<br>Lv${lv + 1}</span><span class="tk-pips">${pips}</span><span class="tk-cap">${cur.cap}<small> bar（最大）</small></span>`; return; }
     const fish = this.has('spear') ? this.fishFor(next.kg) : null;
     const half = Math.round(next.price / 2 / 100) * 100;
     const coolerKg = (this.save.cooler ?? []).filter((c) => isGoodCatch(SPECIES_BY_ID.get(c.id)!)).reduce((a, c) => a + c.kg, 0);
-    el.innerHTML = `<div class="tk-head">エアタンク Lv${lv + 1}　<b>${cur.cap} bar</b></div>
-      <div class="tk-next">強化すると Lv${lv + 2}：<b>${next.cap} bar</b></div>
-      <div class="tk-acts"><button type="button" class="btn ${money >= next.price ? 'pri' : 'sec'}" id="tk-money" ${money >= next.price ? '' : 'disabled'}>お金で強化 ${yen(next.price)}</button>
-      ${this.has('spear') ? `<button type="button" class="btn ${fish && money >= half ? 'pri' : 'sec'}" id="tk-fish" ${fish && money >= half ? '' : 'disabled'}>魚${next.kg}kg＋${yen(half)}で強化</button>` : ''}</div>
-      ${this.has('spear') ? `<small class="tk-note">店の親父は魚が大好き。クーラーの魚（食べられる魚 ${coolerKg.toFixed(1)}kg）を素材として受け取ってくれる</small>` : '<small class="tk-note">手銛を手に入れると、魚を素材にして安く強化できるようになる</small>'}`;
+    el.innerHTML = `<span class="tk-l">TANK<br>Lv${lv + 1}</span><span class="tk-pips">${pips}</span><span class="tk-cap">${cur.cap}<i> → ${next.cap}</i><small> bar</small></span>
+      <button type="button" class="tk-buy ${money >= next.price ? 'can' : ''}" id="tk-money" ${money >= next.price ? '' : 'disabled'}>${yen(next.price)}</button>
+      ${this.has('spear') ? `<button type="button" class="tk-buy tk-fishb ${fish && money >= half ? 'can' : ''}" id="tk-fish" ${fish && money >= half ? '' : 'disabled'}>魚${next.kg}kg＋${yen(half)}</button>` : ''}
+      <small class="tk-note">${this.has('spear') ? `魚を素材にして安く強化できる（クーラーの食べられる魚 ${coolerKg.toFixed(1)}kg）` : '手銛を手に入れると、魚を素材にして安く強化できる'}</small>`;
     document.getElementById('tk-money')?.addEventListener('click', () => this.upgradeTank(false));
     document.getElementById('tk-fish')?.addEventListener('click', () => this.upgradeTank(true));
   }
@@ -1339,48 +1379,68 @@ export class Game {
     this.renderTitle();
   }
 
-  /** Gear, fishing tackle and charts: bought on their own screen. */
+  private shopSel = '';
+  /** Gear, fishing tackle and charts: bought on their own screen (AS2：入荷ゲージ). */
   private renderShop(): void {
-    const gear = $('gear');
     const money = this.save.money ?? 0;
-    $('shop-status').innerHTML = `<span>所持金 <b>${yen(money)}</b></span><span>図鑑 <b>${this.foundCount}種</b></span>${this.has('spear') ? `<span>しおさい亭の評判 Lv<b>${repLevel(this.save.rep ?? 0)}</b></span>` : ''}`;
-    this.renderTank();
+    const found = this.foundCount;
     const upgrades = new Set(SHOP.filter((x) => x.upgrade).map((x) => x.upgrade));
-    gear.innerHTML = SHOP.filter((u) => (!u.rep || this.has('spear')) && !upgrades.has(u.id)).map((u) => {
-      const on = this.owns(u);
+    const list = SHOP.filter((u) => (!u.rep || this.has('spear')) && !upgrades.has(u.id));
+    list.sort((a, b) => (a.rep ? 1 : 0) - (b.rep ? 1 : 0) || (a.need ?? 0) - (b.need ?? 0));
+    const nextGap = Math.min(...SHOP.filter((u) => !u.rep && !this.owns(u) && this.stockGap(u) > 0).map((u) => this.stockGap(u)), Infinity);
+    $('shop-status').innerHTML = `<div class="as-top"><span>DIVE SHOP ／ STOCK GAUGE</span><span>FUNDS <b>${yen(money)}</b></span></div>
+      <div class="as-big"><span class="as-num">${found}</span><span class="as-cap"><i>SPECIES LOGGED</i><b>図鑑の種数</b>${nextGap < Infinity ? `<em>次の入荷まで <b>${nextGap}</b> 種</em>` : '<em>すべて入荷済み</em>'}</span></div>`;
+    this.renderTank();
+    if (!list.some((u) => u.id === this.shopSel)) this.shopSel = (list.find((u) => !this.owns(u) && this.stockGap(u) === 0) ?? list[0]).id;
+    const kind = (u: ShopItem) => (this.owns(u) ? 'own' : this.stockGap(u) === 0 ? 'can' : 'lock');
+    // ゲージ：入荷した所までシアンで満たす（行の高さ 38px で等間隔）
+    const ROW = 38;
+    const idxNeed = list.map((u) => u.need ?? 9999);
+    let fillRows = 0;
+    for (let i = 0; i < list.length; i++) {
+      const prev = i ? Math.min(idxNeed[i - 1], found) : 0, cur = idxNeed[i];
+      if (found >= cur) fillRows = i + 1; else { fillRows = i + (cur > prev ? Math.max(0, Math.min(1, (found - (i ? idxNeed[i - 1] : 0)) / (cur - (i ? idxNeed[i - 1] : 0)))) : 0); break; }
+    }
+    const rows = list.map((u) => {
+      const k = kind(u), on = u.id === this.shopSel;
       const gap = this.stockGap(u);
-      const stocked = gap === 0;
-      const needReq = !!u.req && !this.has(u.req);
-      const can = !on && stocked && money >= u.price && !needReq;
-      const req = on ? (u.map ? '場所は分かっている' : '入手済み') : !stocked ? (u.rep ? `食堂の評判Lv${u.rep}で入荷` : `図鑑${u.need}種で入荷<br>（あと${gap}種）`) : needReq ? `先に${SHOP.find((x) => x.id === u.req)!.name}` : can ? `購入 ${yen(u.price)}` : yen(u.price);
-      const show = stocked || on || !!u.rep;
-      const up = u.upgrade ? SHOP.find((x) => x.id === u.upgrade) : undefined;
-      const upOn = !!up && this.has(up.id);
-      const icon = upOn && u.iconUp ? u.iconUp : u.icon;
-      const main = `<button type="button" class="gear-item ${on ? 'on' : ''} ${can ? 'can' : ''} ${stocked ? '' : 'locked'}${upOn ? ' upgraded' : ''}" data-buy="${u.id}" ${on || !can ? 'aria-disabled="true"' : ''}><div class="gi"><svg viewBox="0 0 24 24"${show ? '' : ' class="sil" aria-hidden="true"'}>${icon}</svg></div>${show ? u.name : '？？？'}<span class="req">${req}</span><span class="gdesc">${show ? u.desc : ''}</span></button>`;
-      // 修正バッチ3 (61)：強化の行は、水中ライトを買ってから出す
-      if (!up || !show || !on) return main;
-      // F6：強化（強力ライト）は水中ライトの枠の中に出す。買うと水中ライトのアイコンが強化済みの印に変わる
-      const upGap = this.stockGap(up);
-      const upCan = !upOn && upGap === 0 && on && money >= up.price;
-      const upText = upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（図鑑${up.need}種で入荷・${yen(up.price)}・あと${upGap}種）` : upCan ? `強化する：${up.name} ${yen(up.price)}` : `強化：${up.name}（${yen(up.price)}）`;
-      return `<div class="gear-cell${upOn ? ' upgraded' : ''}">${main}<button type="button" class="gear-upg ${upOn ? 'on' : ''} ${upCan ? 'can' : ''}" data-buy="${up.id}" ${upOn || !upCan ? 'aria-disabled="true"' : ''}>${upText}</button></div>`;
+      const state = k === 'own' ? 'OWNED' : k === 'can' ? yen(u.price) : u.rep ? `評判Lv${u.rep}` : `−${gap}`;
+      const nm = k === 'lock' && !u.rep && gap > 12 ? '— 未入荷' : u.name;
+      return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><span class="as-st">${state}</span></button>`;
     }).join('');
+    const fillPx = Math.round(fillRows * ROW);
+    $('gear').innerHTML = `<div class="as-line"></div><div class="as-fill" style="height:${fillPx}px"></div><div class="as-now" style="top:${fillPx}px"><span>NOW ${found} ◂</span></div>${rows}`;
+    const cur = list.find((u) => u.id === this.shopSel)!;
+    const ck = kind(cur), cgap = this.stockGap(cur);
+    const needReq = !!cur.req && !this.has(cur.req);
+    const can = ck === 'can' && !needReq && money >= cur.price;
+    const up = cur.upgrade ? SHOP.find((x) => x.id === cur.upgrade) : undefined;
+    const upOn = !!up && this.has(up.id);
+    const tag = ck === 'own' ? 'OWNED ／ 入手済み' : ck === 'can' ? 'IN STOCK ／ 入荷中' : cur.rep ? `LOCKED ／ 食堂の評判Lv${cur.rep}で入荷` : `LOCKED ／ 図鑑${cur.need}種で入荷（あと${cgap}種）`;
+    const btn = ck === 'own' ? (up && !upOn ? '' : '入手済み') : ck === 'lock' ? '未入荷' : needReq ? `先に${SHOP.find((x) => x.id === cur.req)!.name}` : can ? '購入する' : '資金が足りない';
+    let upBlock = '';
+    if (up && ck === 'own') {
+      const upGap = this.stockGap(up);
+      const upCan = !upOn && upGap === 0 && money >= up.price;
+      upBlock = `<button type="button" class="as-buy cut ${upCan ? 'can' : ''}" id="as-up" data-buy="${up.id}" ${upOn || !upCan ? 'aria-disabled="true"' : ''}><span>${upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（あと${upGap}種）` : `強化する：${up.name}`}</span><b>${upOn ? '' : yen(up.price)}</b></button>`;
+    }
+    $('shop-detail').innerHTML = `<div class="as-tag ${ck}">${tag}</div><div class="as-dn">${ck === 'lock' && !cur.rep && cgap > 12 ? '— 未入荷' : cur.name}</div><div class="as-dd">${ck === 'lock' && !cur.rep && cgap > 12 ? `図鑑をあと${cgap}種埋めると入荷する。` : cur.desc}</div>` +
+      (btn ? `<button type="button" class="as-buy cut ${can ? 'can' : ''}" id="as-buy" ${can ? '' : 'aria-disabled="true"'}><span>${btn}</span><b>${ck === 'can' ? yen(cur.price) : ''}</b></button>` : '') + upBlock;
     const tg = $('treasure-gear');
     const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
     tg.classList.toggle('hidden', mine.length === 0);
     tg.innerHTML = mine.length ? `<div class="tg-head">宝箱で見つけた装備</div>` + mine.map((id) => `<div class="tg-item"><b>${CHEST_GEAR[id].name}</b><span>${CHEST_GEAR[id].desc}</span></div>`).join('') : '';
-    gear.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const id = b.dataset.buy as GearId;
-        const g = SHOP.find((x) => x.id === id)!;
-        if (this.owns(g)) return;
-        if (this.stockGap(g) > 0) { this.toast(g.rep ? `しおさい亭の評判がLv${g.rep}になると入荷する` : `図鑑をあと${this.stockGap(g)}種埋めると入荷する`); return; }
-        if (g.req && !this.has(g.req)) { this.toast(`先に「${SHOP.find((x) => x.id === g.req)!.name}」が必要`); return; }
-        if ((this.save.money ?? 0) < g.price) { this.toast('写真で稼いで買おう。いい写真ほど高く売れる'); return; }
-        this.buy(id);
-      }),
-    );
+    $('gear').querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopSel = b.dataset.sel!; this.renderShop(); }));
+    const tryBuy = (id: GearId) => {
+      const g = SHOP.find((x) => x.id === id)!;
+      if (this.owns(g)) return;
+      if (this.stockGap(g) > 0) { this.toast(g.rep ? `しおさい亭の評判がLv${g.rep}になると入荷する` : `図鑑をあと${this.stockGap(g)}種埋めると入荷する`); return; }
+      if (g.req && !this.has(g.req)) { this.toast(`先に「${SHOP.find((x) => x.id === g.req)!.name}」が必要`); return; }
+      if ((this.save.money ?? 0) < g.price) { this.toast('写真で稼いで買おう。いい写真ほど高く売れる'); return; }
+      this.buy(id);
+    };
+    document.getElementById('as-buy')?.addEventListener('click', () => tryBuy(cur.id as GearId));
+    document.getElementById('as-up')?.addEventListener('click', () => up && tryBuy(up.id as GearId));
   }
 
   /** Time of day on the boat: shown here, changed in the diner (sleep till morning / go out at night). */
@@ -1629,8 +1689,9 @@ export class Game {
     $('st-continue').classList.toggle('hidden', !has);
     $('st-new').className = has ? 'btn sec st-main' : 'btn pri st-main';
     $('st-new').textContent = has ? 'はじめから' : 'ニューゲーム';
-    $('st-continue').textContent = 'コンティニュー';
     $('st-confirm').classList.add('hidden');
+    $('st-log').textContent = has ? `LOG ${String(this.save.dives ?? 0).padStart(3, '0')} ／ 図鑑 ${this.foundCount}種 ／ ${yen(this.save.money ?? 0)}` : '';
+    $('st-day').textContent = has ? `DAY ${this.save.day ?? 1} ▸` : '';
   }
   private bindStart(): void {
     const syncSnd = () => { $('st-sound').textContent = this.save.muted ? 'サウンド：オフ' : 'サウンド：オン'; };
@@ -1729,6 +1790,7 @@ export class Game {
     this.traveling = true;
     const ld = $('dive-loading');
     $('ld-name').textContent = dp.name;
+    $('ld-photo').style.background = AREA_BG[dp.id] ?? AREA_BG.reef;
     $('ld-depth').textContent = `水深 約${Math.max(1, Math.round(-heightAt(dp.x, dp.z)))}m`;
     const bar = $('ld-bar-fill');
     bar.style.transition = 'none'; bar.style.width = '0%';
@@ -2320,8 +2382,16 @@ export class Game {
     };
     requestAnimationFrame(step);
     const list = $('res-list');
+    // RS4：いちばんの一枚を大きく、あとは種ごとの束（1 種につき売れるのは一番良い 1 枚）
+    const ranked = [...shots].sort((a, b) => b[1].value - a[1].value);
+    const hero = $('res-hero');
+    hero.classList.toggle('hidden', !ranked.length);
+    if (ranked.length) {
+      const [hid, hf] = ranked[0];
+      hero.innerHTML = `<img src="${hf.photo}" alt=""><div class="rh-fade"></div><div class="rh-row"><div><small>今回いちばんの一枚</small><b>${SPECIES_BY_ID.get(hid)!.name}</b></div><i class="rg g${hf.grade}">${hf.grade}</i></div>`;
+    }
     list.innerHTML = shots.length
-      ? shots.map(([id, f]) => `<div class="res-card" data-dex="${id}"><img src="${f.photo}" alt=""><i class="rg g${f.grade}">${f.grade}</i>${f.isNew ? '<i class="rnew">NEW</i>' : ''}<div>${SPECIES_BY_ID.get(id)!.name}<small>${yen(f.value)}</small></div></div>`).join('')
+      ? `<p class="res-sum">撮ったのは${this.diveShots}枚。売れるのは1種につきいちばん良い1枚で、${shots.length}枚が売れた。</p>` + ranked.map(([id, f]) => `<div class="res-card res-row" data-dex="${id}"><span class="rr-th"><img src="${f.photo}" alt=""></span><span class="rr-nm">${SPECIES_BY_ID.get(id)!.name}${f.isNew ? '<i class="rnew">NEW</i>' : ''}</span><i class="rg g${f.grade}">${f.grade}</i><small>${yen(f.value)}</small></div>`).join('')
       : `<div class="res-empty">${this.diveShots ? '新しい生き物は撮れませんでした。' : '今回は写真を撮りませんでした。'}</div>`;
     if (this.bonuses.length) list.insertAdjacentHTML('beforeend', this.bonuses.map((b) => `<div class="res-bonus">${b.label}<b>${yen(b.value)}</b></div>`).join(''));
     // Phase 3: the editor's chapter was cleared on this dive — the reward is received on the boat

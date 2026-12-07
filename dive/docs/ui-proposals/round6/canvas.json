@@ -1,0 +1,223 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第6案（AIっぽさを抜く・リアルな暖簾・ローディング・結果画面）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Before-AM3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "元の AM3（比較用）",
+   "is_interactive": true
+  },
+  "Before-AS2.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "元の AS2（比較用）",
+   "is_interactive": true
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "メニュー AM3 改：英字ラベル・等幅・トンボを外し、写真を画面いっぱいに",
+   "is_interactive": true
+  },
+  "A-S2-Revised.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "ショップ AS2 改：店主のひとこと・値札・鉛筆書きの未入荷",
+   "is_interactive": true
+  },
+  "N6-Hand.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N6 手で切れ目をかき分ける（布がたわんで持ち上がる）",
+   "is_interactive": true
+  },
+  "N7-Duck.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N7 かがんで頭でくぐる（布が頭の上を流れていく）",
+   "is_interactive": true
+  },
+  "N8-Wind.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N8 海風が裾をめくって、中が一瞬見える",
+   "is_interactive": true
+  },
+  "N9-Side.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N9 端の一枚をよけて、脇から入る",
+   "is_interactive": true
+  },
+  "N10-Swing.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N10 押して離すと、重い布が揺れ戻る",
+   "is_interactive": true
+  },
+  "DL1-Descent.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "DL1 沈んでいく：水深の数字が進み具合のかわり（％を出さない）",
+   "is_interactive": true
+  },
+  "DL2-Check.dc.html": {
+   "x": 470,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "DL2 潜る前の確認：準備ができたものから赤い印。先に押して遊べる",
+   "is_interactive": true
+  },
+  "DL3-Darkroom.dc.html": {
+   "x": 940,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "DL3 暗室：前回の一枚が赤い光の下で浮かび上がる（写真家の場面）",
+   "is_interactive": true
+  },
+  "DL4-Board.dc.html": {
+   "x": 1410,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "DL4 店のホワイトボード：今日の海況が手書きで増えていく（最後に赤丸）",
+   "is_interactive": true
+  },
+  "DL5-Backroll.dc.html": {
+   "x": 1880,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "DL5 船べりに座って、準備ができたら自分で後ろへ倒れ込む",
+   "is_interactive": true
+  },
+  "RS4-Stacks.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "RS4 いちばんの一枚＋種ごとの束（枚数が多くても行は種の数だけ）"
+  },
+  "RS5-Trays.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "RS5 評価ごとの箱に積もる（箱を押すと中身、売れた1枚が分かる）",
+   "is_interactive": true
+  },
+  "RS6-Profile.dc.html": {
+   "x": 940,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "RS6 潜った軌跡の上に撮った場所の点（売れた写真を押すと点が光る）",
+   "is_interactive": true
+  },
+  "RS7-Receipt.dc.html": {
+   "x": 1410,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "RS7 レシート：同じ種は「×14」でまとめ、合計は最後に"
+  },
+  "RS8-Contact.dc.html": {
+   "x": 1880,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "RS8 ベタ焼き：全部を小さく並べ、売れた1枚に赤い丸（100枚でも1画面）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A-S2-Revised.dc.html",
+  "Before-AM3.dc.html",
+  "Before-AS2.dc.html",
+  "N6-Hand.dc.html",
+  "N7-Duck.dc.html",
+  "N8-Wind.dc.html",
+  "N9-Side.dc.html",
+  "N10-Swing.dc.html",
+  "DL1-Descent.dc.html",
+  "DL2-Check.dc.html",
+  "DL3-Darkroom.dc.html",
+  "DL4-Board.dc.html",
+  "DL5-Backroll.dc.html",
+  "RS4-Stacks.dc.html",
+  "RS5-Trays.dc.html",
+  "RS6-Profile.dc.html",
+  "RS7-Receipt.dc.html",
+  "RS8-Contact.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "AIっぽさを抜く：メニューとショップで試した改訂（右2枚が元）",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "しおさい亭の出入り：暖簾をリアルにめくる 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r2": {
+   "x": 0,
+   "y": 2228,
+   "text": "潜るときのローディング：ボート以外も 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r3": {
+   "x": 0,
+   "y": 3492,
+   "text": "結果画面：写真がとても多いとき 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "rules": {
+   "x": 1880,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "AIっぽさを抜くためにやめたこと\n・見出しの上の英字の小さいラベル（ROLL 012 ／ DAY 12 など）\n・「A ／ B ／ C」の情報の羅列\n・等幅フォントのラベル\n・どの画面にもトンボと粒子ノイズ\n・ボタンの ▸ や英字の副題\n・青みがかった黒の背景\n・ゲームに無い数値の飾り\n\n残したゼンゼロの良さ\n・大きさの差がはっきりした文字\n・斜めに切った大きなボタン（押すと沈む）\n・一画面に強いものは一つ\n・店主や編集部など、人の気配"
+  }
+ },
+ "designSystems": []
+}

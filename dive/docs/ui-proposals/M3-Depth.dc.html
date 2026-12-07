@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>M3 水深の断面</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes m3-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes m3-wob{0%{transform:scale(1)}30%{transform:scale(1.18,.86)}60%{transform:scale(.92,1.08)}100%{transform:scale(1)}}
+.m3-bob{animation:m3-bob 3s ease-in-out infinite}
+.m3-card{transition:transform .12s}
+.m3-card:active{transform:scale(.97)}
+.m3-wob{animation:m3-wob .5s ease-out}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:linear-gradient(#bfeef5 0,#58c3dd 90px,#1f86b4 300px,#0f4e7a 520px,#06182a 780px);font-family:'M PLUS Rounded 1c',sans-serif;color:#0b2a3a;position:relative;overflow:hidden">
+  <!-- 水面とボート -->
+  <svg width="390" height="80" viewBox="0 0 390 80" aria-hidden="true" style="position:absolute;top:0;left:0">
+    <path d="M0 52 Q30 46 60 52 T120 52 T180 52 T240 52 T300 52 T360 52 T420 52 V80 H0z" fill="rgba(255,255,255,.35)"/>
+    <path d="M150 40 h86 l-12 14 h-62z" fill="#f5f0e6"/><rect x="176" y="26" width="30" height="14" rx="2" fill="#f5f0e6"/><path d="M192 26 V8" stroke="#f5f0e6" stroke-width="2"/>
+  </svg>
+  <div style="position:absolute;left:14px;top:12px;font-size:12px;font-weight:700;color:#0d4a63">12日目・昼・晴れ</div>
+  <div style="position:absolute;right:14px;top:8px;font-weight:800;font-size:22px;color:#0b2a3a">¥18,400</div>
+  <!-- 目標：ボートから垂れるロープの先 -->
+  <div style="position:absolute;left:192px;top:54px;width:2px;height:22px;background:#f5f0e6"></div>
+  <div class="m3-bob" style="position:absolute;left:40px;right:40px;top:74px;background:#fff;border-radius:18px;padding:10px 14px;text-align:center;box-shadow:0 6px 16px rgba(0,40,60,.3)">
+    <div style="font-size:11px;font-weight:800;color:#e0663a;letter-spacing:.08em">第3章　いまの目標</div>
+    <div style="font-size:19px;font-weight:800;line-height:1.3">S評価の写真を1枚撮る</div>
+    <div style="font-size:11px;color:#4b6570">報酬 ¥5,000</div>
+  </div>
+  <!-- 水深の目盛り -->
+  <div style="position:absolute;left:8px;top:170px;bottom:120px;width:30px;border-right:1px dashed rgba(255,255,255,.5);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-right:4px;font-size:10px;color:rgba(255,255,255,.85)">
+    <span>5m</span><span>15m</span><span>30m</span><span>50m</span><span>?</span>
+  </div>
+  <!-- ポイント：深さの位置に置く。目標向きは大きく -->
+  <div style="position:absolute;left:48px;right:14px;top:166px;display:flex;flex-direction:column;gap:10px">
+    <button type="button" class="m3-card" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.82);border-radius:14px;padding:8px 12px">
+      <span style="width:12px;height:12px;border-radius:50%;background:#9fe8d8;border:2px solid #0b2a3a"></span>
+      <span style="font-weight:700;font-size:15px">浅瀬ラグーン</span><span style="font-size:11px;color:#4b6570">砂地と海草</span>
+    </button>
+    <button type="button" class="m3-card" style="all:unset;cursor:pointer;display:block;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 0 0 3px #ffb35c,0 8px 20px rgba(0,30,50,.35)">
+      <span style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:800;color:#e0663a">目標向き</span><span style="font-size:11px;color:#4b6570">水深 8〜18m</span></span>
+      <span style="display:block;font-weight:800;font-size:26px;margin-top:2px">サンゴ礁</span>
+      <span style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="font-size:12px;color:#4b6570">色とりどりの魚・未撮影 あと14種</span><span style="background:#ff8a4c;color:#fff;font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px">潜る</span></span>
+    </button>
+    <button type="button" class="m3-card" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.7);border-radius:14px;padding:8px 12px;margin-top:6px">
+      <span style="width:12px;height:12px;border-radius:50%;background:#a8c8b0;border:2px solid #0b2a3a"></span>
+      <span style="font-weight:700;font-size:15px">岩礁</span><span style="font-size:11px;color:#4b6570">岩の隙間に潜む</span>
+    </button>
+    <button type="button" class="m3-card" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#e9f6fb;border-radius:14px;padding:8px 12px;margin-top:22px">
+      <span style="width:12px;height:12px;border-radius:50%;background:#4aa8e8;border:2px solid #e9f6fb"></span>
+      <span style="font-weight:700;font-size:15px">ドロップオフ／沖</span><span style="font-size:11px;color:#bfe0ee">大物と出会う</span>
+    </button>
+    <button type="button" class="m3-card" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);color:#e9f6fb;border-radius:14px;padding:8px 12px">
+      <span style="width:12px;height:12px;border-radius:50%;background:#d6eef6;border:2px solid #e9f6fb"></span>
+      <span style="font-weight:700;font-size:15px">流氷の入り江</span><span style="font-size:11px;color:#bfe0ee">水温2℃</span>
+    </button>
+    <div style="color:rgba(220,235,245,.6);font-size:12px;padding:16px 12px 0">…この先は、まだ光が届かない</div>
+  </div>
+  <!-- 下のタブ：泡。よく使う図鑑とショップは大きい泡 -->
+  <nav aria-label="施設" style="position:absolute;left:0;right:0;bottom:0;height:118px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 8px 14px;box-sizing:border-box">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button type="button" onClick="{{t.pick}}" class="{{t.cls}}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="{{t.bub}}">
+          <svg width="{{t.ic}}" height="{{t.ic}}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/></svg>
+          <sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:-8px;right:-14px;background:#ffcf5a;color:#3a2a00;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px">{{t.badge}}</span></sc-if>
+        </span>
+        <span style="font-size:11px;font-weight:700;color:#e9f6fb;white-space:nowrap">{{t.label}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: -1, n: 0 }; }
+  renderVals() {
+    const T = [
+      { label:'ショップ', size:62, badge:'買える', icon:'M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0' },
+      { label:'掲示板', size:48, badge:'NEW', icon:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5' },
+      { label:'しおさい亭', size:52, badge:'作れる', icon:'M3 11h18l-2 9H5zM6 11a6 6 0 0 1 12 0' },
+      { label:'実績', size:44, badge:'', icon:'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z' },
+      { label:'図鑑', size:66, badge:'', icon:'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z' },
+    ];
+    const tabs = T.map((t, i) => {
+      const on = this.state.sel === i;
+      return { ...t, hasBadge: !!t.badge, ic: Math.round(t.size * 0.4),
+        cls: on ? 'm3-wob' : '',
+        bub: `position:relative;width:${t.size}px;height:${t.size}px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0 6%,rgba(160,225,245,${on ? .55 : .25}) 30%,rgba(40,120,170,${on ? .6 : .35}) 100%);border:${on ? 2 : 1.5}px solid rgba(255,255,255,${on ? .95 : .6})`,
+        pick: () => this.setState({ sel: on ? -1 : i, n: this.state.n + 1 }) };
+    });
+    return { tabs };
+  }
+}
+</script>
+</body>
+</html>
