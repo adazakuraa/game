@@ -122,6 +122,46 @@
    "title": "ZB5 シャッターの羽根が開いていく＋斜めの帯（ボタンで空シャッターが切れる）",
    "is_interactive": true
   },
+  "WB1-Gauge.dc.html": {
+   "x": 0,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB1 残圧計の針が 0→200bar に上がったら表紙",
+   "is_interactive": true
+  },
+  "WB2-Housing.dc.html": {
+   "x": 470,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB2 カメラのハウジングの留め具が1つずつパチンと閉まる",
+   "is_interactive": true
+  },
+  "WB3-Mask.dc.html": {
+   "x": 940,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB3 マスク越しに、くもりが晴れて海が見えてくる",
+   "is_interactive": true
+  },
+  "WB4-Zip.dc.html": {
+   "x": 1410,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB4 ウェットスーツの背中のジッパーが下から上がる（開いた所から海の色）",
+   "is_interactive": true
+  },
+  "WB5-Logbook.dc.html": {
+   "x": 1880,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "WB5 ログブックがめくれていき、きょうのページに日付の判子",
+   "is_interactive": true
+  },
   "N7-Duck.dc.html": {
    "x": 0,
    "y": 1264,
@@ -146,7 +186,12 @@
   "ZB2-Press.dc.html",
   "ZB3-Panels.dc.html",
   "ZB4-Tips.dc.html",
-  "ZB5-Shutter.dc.html"
+  "ZB5-Shutter.dc.html",
+  "WB1-Gauge.dc.html",
+  "WB2-Housing.dc.html",
+  "WB3-Mask.dc.html",
+  "WB4-Zip.dc.html",
+  "WB5-Logbook.dc.html"
  ],
  "notes": {
   "r0": {
@@ -174,6 +219,13 @@
    "x": 0,
    "y": 3492,
    "text": "起動ローディング：ゼンゼロの良さを入れた 5案",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r4": {
+   "x": 0,
+   "y": 4756,
+   "text": "起動ローディング：BL1 のように、その世界の物を使う 5案",
    "kind": "title1",
    "maxW": 2270
   }
