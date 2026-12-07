@@ -1,0 +1,96 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第8案（ホーム画面の刷新・錨の戻るボタン）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "HM1 船のデッキ：夕方のデッキ。空と海はいまの時間帯の色。真ん中下に大きな「ダイブ」、その下にコマ型の施設ボタン、左上に歯車",
+   "is_interactive": true
+  },
+  "HM2-Porthole.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "HM2 船底の窓：丸い窓越しにいまの海が見え、窓の下に丸い「ダイブ」。施設はコマ型の帯",
+   "is_interactive": true
+  },
+  "HM3-BestShot.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "HM3 いちばんの一枚：自己ベストの写真が表紙。右の縁に施設ボタンを縦に並べ、下いっぱいに「ダイブ」",
+   "is_interactive": true
+  },
+  "HM4-Chart.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "HM4 港の海図：港の地図に施設が地点として置かれ、タップで行く。外洋へ向けて「ダイブ」",
+   "is_interactive": true
+  },
+  "HM5-Desk.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "HM5 机の上：掲示板・図鑑・メダル・かばん・どんぶり、そして大きなカメラ（＝ダイブ）。道具そのものがボタン",
+   "is_interactive": true
+  },
+  "BK-Back.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "BK 戻るボタン：錨を使った 4 案（左上。文字は使わない）",
+   "is_interactive": true
+  },
+  "DV1-Select.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "DV1 ホームの「ダイブ」を押したあとのエリア選択（今の AM3 に錨の戻るボタンを付けたもの）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "HM2-Porthole.dc.html",
+  "HM3-BestShot.dc.html",
+  "HM4-Chart.dc.html",
+  "HM5-Desk.dc.html",
+  "BK-Back.dc.html",
+  "DV1-Select.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "ホーム画面 5案：HM1 船のデッキ ／ HM2 船底の窓 ／ HM3 いちばんの一枚 ／ HM4 港の海図 ／ HM5 机の上（どれも「ダイブ」ボタン＋施設ボタン＋左上に歯車）",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "戻るボタン（錨）4案 と、「ダイブ」を押したあとの画面 DV1",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>DV1 ダイブ：ホームから「ダイブ」を押したあとのエリア選択（錨の戻るボタン）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+.bk{transition:transform .15s}.bk:active{transform:translateX(-4px)}.bkd:active svg{transform:translateY(5px) rotate(-12deg)}.bkd svg{transition:transform .2s}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+  <div style="position:absolute;right:18px;top:14px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DAY 12 ／ 13:40 ／ 晴</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1;color:#e6eff2">¥18,400</div></div>
+  <div style="position:absolute;left:16px;top:16px"><div class="bk bkd" style="width:44px;height:44px;border-radius:50%;border:1px solid #2c3e46;background:rgba(5,9,12,.6);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6eff2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="4.6" r="2.2"/><path d="M12 6.8V21M8 10h8M4.5 13.5c.4 4 3.4 7 7.5 7s7.1-3 7.5-7M2.5 13.5l2 2.6 2.6-2.4M21.5 13.5l-2 2.6-2.6-2.4"/></svg></div></div>
+  <div style="position:absolute;left:18px;top:74px;border-left:2px solid #ff7a3d;padding-left:10px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">SELECT ／ どの海へ潜る？</div><div style="font-family:'Shippori Mincho';font-weight:800;font-size:22px;line-height:1.35;margin-top:2px">S評価の一枚を、撮ってこい。</div></div>
+  <div style="position:absolute;left:18px;right:18px;top:140px;height:330px;overflow:hidden;background:linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)"><svg class="lite" width="354" height="330" viewBox="0 0 354 330" aria-hidden="true" style="position:absolute;inset:0"><defs><linearGradient id="ry17" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g fill="url(#ry17)"><path d="M71 0h40L18 297H-35z"/><path d="M177 0h24l-40 314h-34z"/><path d="M276 0h30l50 297h-44z"/></g></svg><svg class="drift" width="60" height="30" viewBox="0 0 50 24" style="position:absolute;left:90px;top:120px;width:120.0px;height:57.599999999999994px;overflow:visible" aria-hidden="true"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z" fill="rgba(2,20,28,0.5)"/></svg><svg width="354" height="330" viewBox="0 0 354 330" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M12 30V12h18M324 12h18v18M342 300v18h-18M30 318H12v-18"/></g></svg>
+    <div style="position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end"><span style="font-family:'Shippori Mincho';font-weight:800;font-size:30px">サンゴ礁</span><span style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">● 目標向き</span></div></div>
+  <div style="position:absolute;left:0;right:0;top:486px;height:96px;background:#16100a;border-top:1px solid #2a2016;border-bottom:1px solid #2a2016"><div style="position:absolute;left:0;right:0;top:4px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#0a0f13 8px 16px)"></div><div style="position:absolute;left:0;right:0;bottom:4px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,#0a0f13 8px 16px)"></div><div style="position:absolute;left:10px;right:0;top:16px;display:flex;gap:6px"><div style="position:relative;flex:none;width:84px;height:62px;background:linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e);outline:2px solid #ff7a3d;outline-offset:2px;filter:none"><span style="position:absolute;left:4px;bottom:3px;font-size:9px;font-weight:700">サンゴ礁</span></div><div style="position:relative;flex:none;width:84px;height:62px;background:linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66);outline:1px solid rgba(255,255,255,.12);outline-offset:0px;filter:saturate(.5) brightness(.7)"><span style="position:absolute;left:4px;bottom:3px;font-size:9px;font-weight:700">浅瀬ラグーン</span></div><div style="position:relative;flex:none;width:84px;height:62px;background:linear-gradient(#5a8f8a,#2c5652 60%,#14302d);outline:1px solid rgba(255,255,255,.12);outline-offset:0px;filter:saturate(.5) brightness(.7)"><span style="position:absolute;left:4px;bottom:3px;font-size:9px;font-weight:700">岩礁</span></div><div style="position:relative;flex:none;width:84px;height:62px;background:linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18);outline:1px solid rgba(255,255,255,.12);outline-offset:0px;filter:saturate(.5) brightness(.7)"><span style="position:absolute;left:4px;bottom:3px;font-size:9px;font-weight:700">ドロップオフ</span></div><div style="position:relative;flex:none;width:84px;height:62px;background:linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66);outline:1px solid rgba(255,255,255,.12);outline-offset:0px;filter:saturate(.5) brightness(.7)"><span style="position:absolute;left:4px;bottom:3px;font-size:9px;font-weight:700">流氷の入り江</span></div></div></div>
+  <div style="position:absolute;left:18px;right:18px;top:604px"><div class="btn cut" style="display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;background:linear-gradient(#ff8a4f,#f0601f);color:#120802;"><span style="font-weight:700;font-size:24px;letter-spacing:.2em">この海へ潜る</span><span style="font-family:'Barlow Condensed';font-weight:700;font-size:14px;letter-spacing:.25em">DIVE ▾</span></div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

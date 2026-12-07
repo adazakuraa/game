@@ -446,6 +446,8 @@ export class Game {
     // DEBUG-PANEL:END
     $('open-quests').addEventListener('click', () => { if (!this.save.boardOn) { this.toast(`依頼の掲示板は、${BOARD_DAY}日目に出る`, '', 2.6); return; } $('quests').classList.remove('hidden'); this.renderQuests(); });
     $('story-card').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button, summary, details')) this.onTodoTap(); });
+    $('home-go').addEventListener('click', () => { this.renderTitle(); $('dive-select').classList.remove('hidden'); });
+    $('ds-close').addEventListener('click', () => $('dive-select').classList.add('hidden'));
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
     $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.renderAlbum(); });
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
@@ -789,13 +791,22 @@ export class Game {
   }
 
   /** Achievements: the special sights, on their own screen. */
-  private albumTab: 'scenes' | 'journals' = 'scenes';
+  private albumTab: 'scenes' | 'journals' | 'gear' = 'scenes';
 
   private albumSel = '';
   private renderAlbum(): void {
     const all = Object.keys(SCENES) as SceneId[];
     const jr = this.save.journals ?? [];
-    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景・スポット</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記（${jr.length}）</button></div>`;
+    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景・スポット</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記（${jr.length}）</button><button type="button" class="al-tab${this.albumTab === 'gear' ? ' on' : ''}" data-altab="gear" role="tab">装備</button></div>`;
+    if (this.albumTab === 'gear') {
+      // 宝箱で見つけた装備
+      const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
+      $('album-body').innerHTML = tabs + (mine.length
+        ? `<div class="al-gear">${mine.map((id) => `<div class="tg-item"><b>${CHEST_GEAR[id].name}</b><span>${CHEST_GEAR[id].desc}</span></div>`).join('')}</div>`
+        : '<p class="al-count">宝箱で見つけた装備は、まだない。</p>');
+      this.bindAlbumTabs();
+      return;
+    }
     if (this.albumTab === 'journals') {
       // F8 (3)：拾った順に一覧。タップで本文。光景を撮った後は「◯◯に出会えた」の印
       $('album-body').innerHTML = tabs + (jr.length
@@ -829,7 +840,7 @@ export class Game {
   }
 
   private bindAlbumTabs(): void {
-    $('album-body').querySelectorAll<HTMLElement>('[data-altab]').forEach((b) => b.addEventListener('click', () => { this.albumTab = b.dataset.altab as 'scenes' | 'journals'; this.renderAlbum(); }));
+    $('album-body').querySelectorAll<HTMLElement>('[data-altab]').forEach((b) => b.addEventListener('click', () => { this.albumTab = b.dataset.altab as 'scenes' | 'journals' | 'gear'; this.renderAlbum(); }));
     $('album-body').querySelectorAll<HTMLElement>('[data-jr]').forEach((b) => b.addEventListener('click', () => this.openJournal(b.dataset.jr as SceneId)));
   }
 
@@ -1295,6 +1306,7 @@ export class Game {
       $('hh-sils').innerHTML = silhouetteHtml(sel.id);
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
       ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
+      $('hs-name').textContent = (this.homeDp ?? sel).name;
     }
     this.renderDaytime();
     const spear = this.has('spear');
@@ -1409,7 +1421,7 @@ export class Game {
       const gap = this.stockGap(u);
       const state = k === 'own' ? 'OWNED' : k === 'can' ? yen(u.price) : u.rep ? `評判Lv${u.rep}` : `−${gap}`;
       const nm = k === 'lock' && !u.rep && gap > 12 ? '— 未入荷' : u.name;
-      return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><span class="as-st">${state}</span></button>`;
+      return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><i class="as-tk">${u.rep ? '' : u.need}</i><span class="as-st">${state}</span></button>`;
     }).join('');
     const fillPx = Math.round(fillRows * ROW);
     const gearEl = $('gear'), keep = gearEl.scrollTop;
@@ -1438,10 +1450,6 @@ export class Game {
     }
     $('shop-detail').innerHTML = `<div class="as-tag ${ck}">${tag}</div><div class="as-dn">${ck === 'lock' && !cur.rep && cgap > 12 ? '— 未入荷' : cur.name}</div><div class="as-dd">${ck === 'lock' && !cur.rep && cgap > 12 ? `図鑑をあと${cgap}種埋めると入荷する。` : cur.desc}</div>` +
       (btn ? `<button type="button" class="as-buy cut ${can ? 'can' : ''}" id="as-buy" ${can ? '' : 'aria-disabled="true"'}><span>${btn}</span><b>${ck === 'can' ? yen(cur.price) : ''}</b></button>` : '') + upBlock;
-    const tg = $('treasure-gear');
-    const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
-    tg.classList.toggle('hidden', mine.length === 0);
-    tg.innerHTML = mine.length ? `<div class="tg-head">宝箱で見つけた装備</div>` + mine.map((id) => `<div class="tg-item"><b>${CHEST_GEAR[id].name}</b><span>${CHEST_GEAR[id].desc}</span></div>`).join('') : '';
     $('gear').querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopSel = b.dataset.sel!; this.renderShop(); }));
     const tryBuy = (id: GearId) => {
       const g = SHOP.find((x) => x.id === id)!;
@@ -1536,7 +1544,7 @@ export class Game {
       grid.appendChild(title);
       const g = document.createElement('div');
       g.className = 'dz-grid';
-      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; if (on) title.scrollIntoView({ block: 'start' }); });
+      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; grid.classList.toggle('one', on); grid.querySelectorAll('.dz-title,.dz-grid').forEach((el) => el.classList.toggle('solo-hide', on && el !== title && el !== g)); if (on) grid.scrollTop = 0; });
       for (const s of list) {
         const f = this.save.found[s.id] ?? this.pending.get(s.id);
         const c = document.createElement('button');
@@ -1655,8 +1663,10 @@ export class Game {
     const B = (window as unknown as Record<string, Record<string, number>>).__BOOT_MS__;
     let tm = performance.now();
     const mark = (k: string) => { const n = performance.now(); B[k] = Math.round(n - tm); tm = n; };
+    this.pickHome();
     this.titleCamera(0);
     this.terrain.prime(this.camera.position.x, this.camera.position.z, 90);
+    this.setupHome();
     mark('terrainPrime');
     $('loading').classList.add('hidden');
     this.state = 'title';
@@ -1767,14 +1777,64 @@ export class Game {
     this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
   }
 
-  private titleCamera(t: number): void {
-    // slow drift over the reef
-    const x = -20 + Math.sin(t * 0.03) * 14;
-    const z = 205 + t * 0.6 % 40;
-    const ground = heightAt(x, z);
-    this.camera.position.set(x, Math.max(ground + 4.5, -9), z);
-    this.camera.rotation.set(-0.12 + Math.sin(t * 0.1) * 0.03, Math.PI + 0.4 + Math.sin(t * 0.05) * 0.25, 0, 'YXZ');
+  /** ホームの背景：解放済みのエリアの海を、ゆっくり前へ進みながら映す */
+  private homeDp: DivePoint | null = null;
+  private homeBase = 0;
+  private homeCycle = -1;
+  private pickHome(): void {
+    const list = DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads');
+    if (!list.length) return;
+    const pool = list.length > 1 ? list.filter((d) => d.id !== this.homeDp?.id) : list;
+    this.homeDp = pool[Math.floor(Math.random() * pool.length)];
+    this.homeBase = this.titleT;
+    this.homeCycle = -1;
   }
+  private setupHome(): void {
+    const dp = this.homeDp;
+    if (!dp) return;
+    this.titleCamera(this.titleT);
+    const cp = this.camera.position;
+    this.terrain.prime(cp.x, cp.z, 80);
+    this.weather = weatherOf(this.save.day ?? 1);
+    const w = WEATHER[this.weather];
+    this.env.weatherLight = w.light; this.env.weatherFog = w.fog;
+    this.env.night = nightOf(this.save.clock ?? 0);
+    this.creatures.night = this.env.night >= 0.5;
+    this.creatures.ads = false;
+    this.creatures.weatherMult = (def) => weatherMultOf(def, this.weather);
+    this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, dp.x, dp.z) >= GATE.edge));
+    this.creatures.gate = {
+      zone: (z) => (GATE.areas as readonly string[]).includes(z) && !this.discovered.has(z) && !this.gateFree.has(z),
+      inside: (x, z) => this.gateBlocked(x, z, GATE.soft),
+    };
+    this.creatures.reshuffle(cp);
+    this.creatures.primeAround(cp);
+  }
+  private titleCamera(t: number): void {
+    const dp = this.homeDp;
+    if (!dp) {
+      const x = -20 + Math.sin(t * 0.03) * 14;
+      const z = 205 + t * 0.6 % 40;
+      this.camera.position.set(x, Math.max(heightAt(x, z) + 4.5, -9), z);
+      this.camera.rotation.set(-0.12 + Math.sin(t * 0.1) * 0.03, Math.PI + 0.4 + Math.sin(t * 0.05) * 0.25, 0, 'YXZ');
+      return;
+    }
+    const LEN = 80, SPEED = 0.7;
+    const d = Math.max(0, t - this.homeBase) * SPEED;
+    const cycle = Math.floor(d / LEN);
+    const p = d - cycle * LEN;
+    const veil = $('home-veil');
+    if (this.homeCycle < 0) this.homeCycle = cycle;
+    else if (cycle !== this.homeCycle) { this.homeCycle = cycle; this.setupHomeLater = true; }
+    veil.classList.toggle('on', p > LEN - 4 || this.setupHomeLater);
+    const yaw = dp.yaw ?? Math.PI;
+    const x = dp.x - Math.sin(yaw) * p + Math.sin(t * 0.07) * 2;
+    const z = dp.z - Math.cos(yaw) * p;
+    this.camera.position.set(x, Math.max(heightAt(x, z) + 3.5, -14), z);
+    this.camera.rotation.set(-0.1 + Math.sin(t * 0.09) * 0.025, yaw + Math.sin(t * 0.06) * 0.1, 0, 'YXZ');
+    if (this.setupHomeLater) { this.setupHomeLater = false; this.creatures.reshuffle(this.camera.position); this.creatures.primeAround(this.camera.position); }
+  }
+  private setupHomeLater = false;
 
   /** The diner's urchin harvest: straight to the rocks, straight back afterwards. */
   private quickUrchin(): void {
@@ -1786,6 +1846,7 @@ export class Game {
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
     if (dp.requires !== 'ads' && this.nightBlocked()) {
+      $('dive-select').classList.add('hidden');
       // F4-3 (88)：押すたびに女将さんの小型吹き出し（しおさい亭を指す）。表示中は出し直さない
       if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen');
       return;
@@ -1986,6 +2047,7 @@ export class Game {
       $('btn-light').classList.toggle('dim', !this.ads && !this.hasTorch());
       $('btn-boost').classList.toggle('hidden', !this.has('scooter'));
       $('title').classList.add('hidden');
+      $('dive-select').classList.add('hidden');
       $('result').classList.add('hidden');
       $('hud').classList.remove('hidden');
       $('mask').classList.add('on');
@@ -2543,6 +2605,8 @@ export class Game {
     $('title').classList.remove('hidden');
     $('title').scrollTop = 0; // F7 (37)：ボート画面に戻るときは一番上から
     this.state = 'title';
+    this.pickHome();
+    this.setupHome();
     this.env.lightOn = false;
     this.boatTalks = 0;
     this.visitRest = false;
