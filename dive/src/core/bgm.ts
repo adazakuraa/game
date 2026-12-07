@@ -80,6 +80,24 @@ function taiko(c: BaseAudioContext, bus: Bus, t: number, vol = 0.28, pitch = 80)
   o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.25; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 0.5);
   const s = c.createBufferSource(); s.buffer = bus.nb; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g2 = c.createGain(); env(g2, t, 0.001, vol * 0.5, 0.06); s.connect(lp).connect(g2).connect(bus.dry); s.start(t, rnd(0, 0.5), 0.1);
 }
+/** 水の音（泡・ソナー・クジラのような低いうねり）。海の中の音を楽器にした曲（G11〜G13）で使う */
+function bubble(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.06): void { // ぽこっと上がる泡
+  const o = c.createOscillator(), g = c.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(mtof(m) * 0.7, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * 1.25, t + 0.09);
+  env(g, t, 0.006, vol, 0.16); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.7; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 0.3);
+}
+function ping(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.05): void { // ソナーのような、長く尾を引く丸い音
+  for (const [r, v] of [[1, 1], [2, 0.18]]) {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m) * r * 1.01, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * r, t + 0.25);
+    env(g, t, 0.01, vol * v, 2.4); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.9; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 2.8);
+  }
+}
+function swell(c: BaseAudioContext, bus: Bus, t: number, m: number, dur: number, vol = 0.06): void { // クジラのような、ゆっくり上がって消える低いうねり
+  const o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; lp.type = 'lowpass'; lp.frequency.value = 380;
+  for (const x of [o, o2]) { x.frequency.setValueAtTime(mtof(m) * 0.94, t); x.frequency.linearRampToValueAtTime(mtof(m), t + dur * 0.6); x.frequency.linearRampToValueAtTime(mtof(m) * 0.98, t + dur); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  const g2 = c.createGain(); g2.gain.value = 0.35; o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g); g.connect(bus.dry); g.connect(bus.wet); o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1);
+}
 function sp(c: BaseAudioContext, bus: Bus, inst: string, m: number, t: number, o: SpOpt = {}): void {
   const e = bus.buf && bus.buf[inst]; if (!e) return;
   let best = e.notes[0]; for (const n of e.notes) if (Math.abs(n - m) < Math.abs(best - m)) best = n;
@@ -98,7 +116,7 @@ function nt(c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: nu
   const [inst, vol, sus] = v;
   if (inst.startsWith('syn:')) {
     const k = inst.slice(4);
-    if (k === 'pluck') pluck(c, b, t, m, vol, 'triangle', 0.9, 0.5); else if (k === 'kalimba') kalimba(c, b, t, m, vol); else if (k === 'steel') steelpan(c, b, t, m, vol, dur || 0.8); else if (k === 'bass') bass(c, b, t, m, dur || 0.5, vol); else if (k === 'conga') taiko(c, b, t, vol, m); else if (k === 'square') pluck(c, b, t, m, vol, 'square', Math.max(0.25, dur * 1.1), 0.3);
+    if (k === 'pluck') pluck(c, b, t, m, vol, 'triangle', 0.9, 0.5); else if (k === 'kalimba') kalimba(c, b, t, m, vol); else if (k === 'steel') steelpan(c, b, t, m, vol, dur || 0.8); else if (k === 'bass') bass(c, b, t, m, dur || 0.5, vol); else if (k === 'conga') taiko(c, b, t, vol, m); else if (k === 'bubble') bubble(c, b, t, m, vol); else if (k === 'ping') ping(c, b, t, m, vol); else if (k === 'square') pluck(c, b, t, m, vol, 'square', Math.max(0.25, dur * 1.1), 0.3);
     return;
   }
   sp(c, b, inst, m, t, { vol, wet, ...(sus && dur ? { dur: dur * 0.95, att: 0.05, rel: 0.25 } : {}) });
@@ -170,19 +188,24 @@ const MOT: Record<string, number[][]> = {
   M6: [[0, 2, 0.5], [0.5, 3, 0.5], [1, 4, 1], [2, 4, 0.5], [2.5, 5, 0.5], [3, 4, 0.5], [3.5, 2, 0.5]], // 順に動く
   M7: [[0, 4, 1], [1, 2, 0.5], [1.5, 4, 0.5], [2, 7, 2]],                                   // 息継ぎのある旋律（T2 のはじめの合言葉）
   M8: [[0, 0, 0.5], [0.5, 2, 0.5], [1, 4, 0.5], [1.5, 7, 0.5], [2, 9, 2]],                  // 分散和音で上る
+  M9: [[0.5, 2, 0.5], [1, 4, 1], [2, 7, 1], [3, 6, 0.5], [3.5, 4, 0.5]],                   // 軽いシンコペ（7 度の音を通る）
+  M10: [[0, 6, 2], [2, 4, 1], [3, 2, 1]],                                                   // 7 度の長い音からおりる
   E1: [[0, 4, 1], [1, 2, 1], [2, 0, 2]],                                                    // 終わり（根の音で止まる）
   E2: [[0, 2, 1.5], [1.5, 0, 0.5], [2, 0, 2]],
 };
 interface Theme { prog: number[]; form: string[]; bprog: number[]; bform: string[] }
 const THEMES: Record<string, Theme> = {
   T1: { prog: [0, 4, 5, 3, 0, 4, 3, 4], form: ['M2', 'M4', 'M2', 'M3', 'M2', 'M4', 'M6', 'E1'], bprog: [5, 3, 0, 4, 5, 3, 4, 4], bform: ['M7', 'M8', 'M7', 'M5', 'M7', 'M8', 'M1', 'E2'] },
+  T3: { prog: [0, 5, 1, 4, 0, 5, 3, 4], form: ['M9', 'M10', 'M9', 'M3', 'M9', 'M10', 'M1', 'E2'], bprog: [3, 2, 1, 4, 3, 5, 1, 4], bform: ['M10', 'M5', 'M10', 'M5', 'M10', 'M9', 'M1', 'E1'] },
   T2: { prog: [3, 4, 2, 5, 3, 4, 0, 4], form: ['M7', 'M8', 'M7', 'M3', 'M7', 'M8', 'M1', 'E2'], bprog: [0, 5, 3, 4, 0, 5, 3, 4], bform: ['M5', 'M6', 'M5', 'M6', 'M5', 'M3', 'M1', 'E1'] },
 };
 function mkG(id: string, name: string, cfg: Cfg): Song {
   const th = THEMES[cfg.theme];
   // 音の強さと出だしを少しだけばらつかせる（機械的に聞こえないように）。残響は控えめに
-  const hn = (c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet: number): void =>
+  const hn = (c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet: number, echo = false, spb = 0.6): void => {
     nt(c, b, [v[0], v[1] * rnd(0.9, 1.08), v[2]], m, t + rnd(0, 0.01), dur, wet * 0.7);
+    if (echo) for (let n = 1; n <= 2; n++) nt(c, b, [v[0], v[1] * Math.pow(0.42, n), v[2]], m, t + n * spb * 0.75, dur, 0.8); // 水の中のこだま（やまびこ）
+  };
   return {
     id, name, gain: cfg.gain || 1.8, insts: cfg.insts || [], bpm: cfg.bpm, beats: 4, bars: 32,
     bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void {
@@ -194,7 +217,11 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
       for (const L of cfg.comp || []) {
         if (!on(L, [0, 1, 2, 3]) || i < (L.from ?? 0)) continue;
         const base = -12 + (L.oct ?? 0);
-        if (L.t === 'arp') (L.pat as number[]).forEach((j, k) => hn(c, b, L.v, tone(j, base), t + k * spb / 2, spb * 0.5, 0.4));
+        if (L.t === 'arp') (L.pat as number[]).forEach((j, k) => { if (j >= 0) hn(c, b, L.v, tone(j, base), t + k * spb / 2, spb * 0.5, 0.4, !!L.echo, spb); });
+        else if (L.t === 'bubbles') { for (let q = 0; q < (L.n ?? 2); q++) if (Math.random() < (L.prob ?? 0.8)) nt(c, b, ['syn:bubble', (L.vol ?? 0.05) * rnd(0.6, 1.1)], tone(Math.floor(rnd(0, 4)), 12 + (L.oct ?? 12)), t + rnd(0, 3.8) * spb, 0.2, 0.5); }
+        else if (L.t === 'ping') { if (bi % (L.every ?? 2) === 0) nt(c, b, ['syn:ping', L.vol ?? 0.05], tone(L.idx ?? 2, base + 12), t + (L.at ?? 0) * spb, 2, 0.8); }
+        else if (L.t === 'swell') { if (bi % (L.every ?? 2) === 0) swell(c, b, t, tone(0, -12 + (L.oct ?? 0)), spb * 4 * (L.every ?? 2), L.vol ?? 0.06); }
+        else if (L.t === 'wave') { if (bi % (L.every ?? 2) === 0) wave(c, b, t, spb * 4 * (L.every ?? 2), L.vol ?? 0.04); }
         else if (L.t === 'stab') for (const p of L.at as number[]) (L.tones ?? [0, 1, 2]).forEach((j: number, q: number) => hn(c, b, L.v, tone(j, base), t + p * spb + q * (L.strum ?? 0.01), spb * (L.len ?? 0.5), 0.35));
         else if (L.t === 'pad') chordPad(c, b, L.v, [0, 1, 2].map((j) => tone(j, base)), t, spb * 4);
       }
@@ -209,7 +236,7 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
       }
       if (sec === 0 && bi < 2) return;                              // はじめの 2 小節は伴奏だけ
       const m = MOT[form[bi]], v: Voice = bridge ? (cfg.mel2 ?? cfg.mel) : cfg.mel, oct = 12 * (cfg.melOct ?? 0) + (bridge ? (cfg.bOct ?? 0) : 0);
-      if (m) m.forEach(([p, off, d]) => hn(c, b, v, sn(cfg.key + oct, cfg.sc, r + off), t + p * spb, spb * d, 0.45));
+      if (m) m.forEach(([p, off, d]) => hn(c, b, v, sn(cfg.key + oct, cfg.sc, r + off), t + p * spb, spb * d, 0.45, !!cfg.melEcho, spb));
     }
   };
 }
@@ -259,6 +286,19 @@ const CANDIDATE_LIST: Song[] = [
     comp: [{ t: 'stab', v: ['electric_piano_1', 0.22], at: [0.75, 1.5, 2.5, 3.25], tones: [1, 2, 3], oct: 12, len: 0.3, s: [0, 1, 3] }, { t: 'arp', v: ['acoustic_guitar_nylon', 0.26], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 12, s: [2] }],
     bass: { v: ['electric_bass_finger', 0.42, true], pat: [[0, 0, 0.4], [0.75, 7, 0.25], [1.5, 0, 0.4], [2, 4, 0.4], [3, 0, 0.4], [3.5, 4, 0.4]] },
     drums: { kick: [0, 1.5, 2.5], snare: [1, 3], sv: 0.04, hat: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] } }),
+  // ---- 主旋律 C（海の中の音を音楽にした雰囲気。7 度の和音がゆらぐ：Imaj7 vi7 ii7 V7…）のアレンジ。泡・ソナー・クジラのうねり・こだまを楽器にした ----
+  mkG('G11', 'G11「水のきらめき」（主旋律 C・ヴィブラフォンのこだまと泡）', { theme: 'T3', key: 65, sc: 'maj', bpm: 86, gain: 2.37, sev: true, melEcho: true,
+    insts: ['vibraphone', 'celesta', 'electric_piano_1', 'pad_2_warm', 'acoustic_bass'], mel: ['vibraphone', 0.5], mel2: ['celesta', 0.45],
+    comp: [{ t: 'arp', v: ['electric_piano_1', 0.18], pat: [0, -1, 1, -1, 2, -1, 3, -1], oct: 12, echo: true, s: [0, 1, 3] }, { t: 'pad', v: ['pad_2_warm', 0.08] }, { t: 'bubbles', n: 3, vol: 0.05, s: [1, 2, 3] }, { t: 'ping', every: 4, vol: 0.04, idx: 2 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 3.5]], from: 2 } }),
+  mkG('G12', 'G12「深い青のうねり」（主旋律 C・クジラの低いうねりとソナー）', { theme: 'T3', key: 62, sc: 'maj', bpm: 80, gain: 1.24, sev: true, melEcho: true,
+    insts: ['electric_piano_1', 'vibraphone', 'pad_2_warm', 'electric_bass_finger'], mel: ['electric_piano_1', 0.45], mel2: ['vibraphone', 0.45],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.09] }, { t: 'ping', every: 2, at: 0, vol: 0.045, idx: 4 }, { t: 'arp', v: ['syn:pluck', 0.04], pat: [0, -1, -1, 2, -1, 1, -1, -1], oct: 12, echo: true, s: [1, 3] }, { t: 'wave', every: 4, vol: 0.035 }],
+    bass: { v: ['electric_bass_finger', 0.38, true], pat: [[0, 0, 2.5]], from: 4 } }),
+  mkG('G13', 'G13「ゆれる光」（主旋律 C・カリンバとマリンバの水玉）', { theme: 'T3', key: 67, sc: 'maj', bpm: 90, gain: 2.26, sev: true, melEcho: true,
+    insts: ['kalimba', 'marimba', 'vibraphone', 'pad_2_warm', 'acoustic_bass', 'woodblock'], mel: ['marimba', 0.5], mel2: ['vibraphone', 0.45],
+    comp: [{ t: 'arp', v: ['kalimba', 0.36], pat: [0, 2, 1, 3, 2, 1, 3, 2], oct: 24, echo: true, s: [0, 1, 3] }, { t: 'arp', v: ['marimba', 0.28], pat: [-1, 1, -1, 3, -1, 2, -1, 0], oct: 12, s: [2] }, { t: 'pad', v: ['pad_2_warm', 0.07], s: [2, 3] }, { t: 'bubbles', n: 2, vol: 0.045 }, { t: 'wave', every: 4, vol: 0.03 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 1.8], [2, 4, 1.8]], from: 4 }, drums: { wood: [1.5, 3.5], wv: 0.08 } }),
 ];
 /** 候補曲（設定の BGM の曲で選べる。ランダムには入れない。選ばれたものを既定の曲にして、残りは消す） */
 export const CANDIDATE_SONGS: { id: string; name: string }[] = CANDIDATE_LIST.map((s) => ({ id: s.id, name: `【候補】${s.name}` }));
