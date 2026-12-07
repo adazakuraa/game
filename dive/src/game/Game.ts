@@ -1151,6 +1151,10 @@ export class Game {
     const unlockAudio = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlockAudio, { capture: true });
     window.addEventListener('keydown', unlockAudio, { capture: true });
+    // タッチでは pointerdown だけだと再生が許可されず、AudioContext が止まったまま作られる（タイトルで BGM が鳴らない）。指を離す・クリックでも再開する
+    window.addEventListener('pointerup', unlockAudio, { capture: true });
+    window.addEventListener('touchend', unlockAudio, { capture: true });
+    window.addEventListener('click', unlockAudio, { capture: true });
     this.input.bindButton($('btn-up'), 'up', true);
     this.input.bindButton($('btn-down'), 'down', true);
     this.input.bindButton($('btn-boost'), 'boost', true);
