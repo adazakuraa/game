@@ -97,6 +97,54 @@
    "h": 844,
    "title": "KN 決めるときの物差し（色彩検定の配色技法とゲーム UI のスキルから）",
    "is_interactive": true
+  },
+  "TS2-A-Lilac.dc.html": {
+   "x": 0,
+   "y": 2700,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-A 夕方 × 薄紫（ラベンダー）",
+   "is_interactive": true
+  },
+  "TS2-B-Sand.dc.html": {
+   "x": 470,
+   "y": 2700,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-B 昼 × 砂色",
+   "is_interactive": true
+  },
+  "TS2-C-Lemon.dc.html": {
+   "x": 940,
+   "y": 2700,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-C 朝 × 淡い黄",
+   "is_interactive": true
+  },
+  "TS2-D-Foam.dc.html": {
+   "x": 1410,
+   "y": 2700,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-D 曇りの昼 × 泡の白",
+   "is_interactive": true
+  },
+  "TS2-E-Moon.dc.html": {
+   "x": 1880,
+   "y": 2700,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-E 月夜 × 夜光の水色",
+   "is_interactive": true
+  },
+  "TS2-F-Mint.dc.html": {
+   "x": 2350,
+   "y": 2700,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-F 晴れの浅瀬 × ミント",
+   "is_interactive": true
   }
  },
  "order": [
@@ -110,7 +158,13 @@
   "CP3-SplitSand.dc.html",
   "CP4-Editorial.dc.html",
   "CP5-ToneInTone.dc.html",
-  "KN-Notes.dc.html"
+  "KN-Notes.dc.html",
+  "TS2-A-Lilac.dc.html",
+  "TS2-B-Sand.dc.html",
+  "TS2-C-Lemon.dc.html",
+  "TS2-D-Foam.dc.html",
+  "TS2-E-Moon.dc.html",
+  "TS2-F-Mint.dc.html"
  ],
  "notes": {
   "r0": {
@@ -118,15 +172,25 @@
    "y": -300,
    "text": "タイトル画面 5 案：TS1 雑誌の表紙 ／ TS2 水面の境目 ／ TS3 ダイブログ帳 ／ TS4 水深の目盛り ／ TS5 暗室（どれもホームの「海の中」とは別の見せ方）",
    "kind": "title1",
-   "maxW": 2740
+   "maxW": 2740,
+   "w": 240
   },
   "r1": {
    "x": 0,
-   "y": 964,
+   "y": 1324,
    "text": "配色とボタンの形 5 案：CP1 補色（今の延長）／ CP2 トーンオントーン＋珊瑚 ／ CP3 分裂補色（砂と黄）／ CP4 無彩色＋赤（雑誌）／ CP5 トーンイントーン（明るい浅瀬）＋ 物差し",
+   "kind": "title1",
+   "maxW": 2740,
+   "w": 240
+  },
+  "r2": {
+   "x": 0,
+   "y": 2400,
+   "text": "TS2 の色違い 6 案（形はそのまま。ボタンは強いオレンジ・赤を使わない）",
    "kind": "title1",
    "maxW": 2740
   }
  },
- "designSystems": []
+ "designSystems": [],
+ "attachments": {}
 }
