@@ -350,3 +350,24 @@
   .dbg-fold { display: none; }
 }
 .dock { padding: 14px 4px; } .dock-btn { min-width: 0; overflow: hidden; }
+
+/* 場所ごとのシルエット */
+.hh-sils { position: absolute; inset: 0; pointer-events: none; }
+.hh-sil { position: absolute; height: auto; color: rgba(0,25,35,.5); fill: currentColor; animation: tDrift 7s ease-in-out infinite; }
+@keyframes tDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+.nf-notext .nf-t { display: none; }
+
+/* 図鑑：エリアの見出しをタップすると、そのエリアの一覧（折り返し）に */
+.dz-title { cursor: pointer; }
+.dz-open { color: var(--t-or); margin-left: 4px; }
+#dex-grid .dz-grid.open { flex-wrap: wrap; overflow: visible; padding: 14px 10px; }
+#dex-grid .dz-grid.open .dcard { width: calc(25% - 4px); height: auto; aspect-ratio: 4 / 3; }
+#dex-grid .dz-grid.open .dcard .nm { font-size: 9px; }
+
+/* ショップ：アイテムの並びだけがスクロールする */
+#shop.screen.full { overflow: hidden; }
+#shop .full-wrap { height: 100%; min-height: 0; }
+#shop .gauge { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0; }
+.as-in { position: relative; }
+#shop .as-detail { position: static; flex: none; }
+#shop #treasure-gear { flex: none; max-height: 90px; overflow-y: auto; }
