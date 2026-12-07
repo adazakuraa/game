@@ -28,7 +28,7 @@ import { surfaceAt } from '../world/surface';
 import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
-import { Bgm, MENU_SONGS, type BgmMode } from '../core/bgm';
+import { Bgm, MENU_SONGS, CANDIDATE_SONGS, type BgmMode } from '../core/bgm';
 import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
@@ -1244,10 +1244,10 @@ export class Game {
         $('set-bgm-vol-val').textContent = String(n); this.bgm.setVolume(n / 100);
         try { localStorage.setItem('blue-depths-bgm-vol', String(n)); } catch { /* 今回だけ有効 */ }
       });
-      songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
+      songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS, ...CANDIDATE_SONGS].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
       // 既定の曲はラウンジ風（B16。2026-12-07 本人決定）。自分で選んだ曲（ランダムを含む）はそのまま
       let pref = BGM_DEFAULT_SONG; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? BGM_DEFAULT_SONG; } catch { /* 既定 */ }
-      if (pref !== 'random' && !MENU_SONGS.some((s) => s.id === pref)) pref = BGM_DEFAULT_SONG;
+      if (pref !== 'random' && !MENU_SONGS.some((s) => s.id === pref) && !CANDIDATE_SONGS.some((s) => s.id === pref)) pref = BGM_DEFAULT_SONG;
       songEl.value = pref; this.bgm.pref = pref;
       songEl.addEventListener('change', () => {
         this.bgm.pref = songEl.value;
