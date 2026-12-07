@@ -622,3 +622,7 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 .bt-tip b { display: block; font-size: 12px; color: var(--ts-tq); }
 @media (orientation: landscape) and (max-height: 620px) { #loading { --lf: 56px; --wl: 42%; --bx: calc(27.5vw - .55em - 6px); } .bt-msg { top: calc(var(--wl) + 48px); } }
 @media (prefers-reduced-motion: reduce) { .bt-boat { animation: none; transform: translateX(var(--bx)); } .bt-bob { animation: none; } }
+/* デバッグ（完成版で削除）：開いたら中だけをスクロール（画面の外にはみ出して下まで行けなかった） */
+.dbg-fold[open] { max-height: min(58vh, 520px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.dbg-fold[open] > summary { position: sticky; top: 0; z-index: 1; background: #021820; }
+body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .home-menu { display: none; }
