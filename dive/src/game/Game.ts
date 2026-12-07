@@ -783,6 +783,7 @@ export class Game {
   /** Achievements: the special sights, on their own screen. */
   private albumTab: 'scenes' | 'journals' = 'scenes';
 
+  private albumSel = '';
   private renderAlbum(): void {
     const all = Object.keys(SCENES) as SceneId[];
     const jr = this.save.journals ?? [];
@@ -796,17 +797,26 @@ export class Game {
       return;
     }
     const got = all.filter((id) => this.save.scenes?.[id]);
-    $('album-body').innerHTML = `<div class="al-count">出会えた光景 <b>${got.length}</b> / ${all.length}</div><div class="sc-photos">${all.map((id) => this.save.scenes?.[id]
-      ? `<figure><img src="${this.save.scenes[id]!.photo}" alt=""><figcaption><b>${SCENES[id].name}</b>${SCENES[id].desc}</figcaption></figure>`
-      : (this.save.sceneHints ?? []).includes(id)
-        ? `<figure class="locked"><div>？</div><figcaption><b>${SCENES[id].name}</b>手記のヒント：${SCENES[id].note}</figcaption></figure>`
-        : `<figure class="locked"><div>？</div><figcaption><b>？？？</b>${SCENES[id].hint}<br>出会えるかは運しだい</figcaption></figure>`).join('')}</div>`
+    // A1：写真集。選んだ光景を大きな一枚で見せ、全部の光景は 4 列のコマで並べる
+    if (!all.includes(this.albumSel as SceneId)) this.albumSel = (got[0] ?? all[0]) as string;
+    const selId = this.albumSel as SceneId;
+    const sc = SCENES[selId];
+    const hasSel = !!this.save.scenes?.[selId];
+    const hinted = (this.save.sceneHints ?? []).includes(selId);
+    const heroBg = hasSel ? `background:#04202e url(${this.save.scenes![selId]!.photo}) center/cover` : 'background:linear-gradient(#0c2238,#06101c 60%,#02060c)';
+    const nm = hasSel || hinted ? sc.name : '？？？';
+    const ds = hasSel ? sc.desc : hinted ? `手記のヒント：${sc.note}` : `${sc.hint}　出会えるかは運しだい`;
+    $('album-body').innerHTML = `<div class="al-top"><span>ACHIEVEMENTS ／ 特別な光景</span><b>${got.length}<small> / ${all.length}</small></b></div>
+      <div class="al-hero dev" style="${heroBg}"><div class="hh-grain"></div><svg viewBox="0 0 354 300" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M12 30V12h18M324 12h18v18M342 270v18h-18M30 288H12v-18"/></g></svg><div class="al-cap"><i class="${hasSel ? 'got' : ''}">${hasSel ? 'COLLECTED ／ 出会えた' : 'UNDISCOVERED ／ 未発見'}</i><b>${nm}</b></div></div>
+      <div class="al-desc">${ds}</div>
+      <div class="sc-photos">${all.map((id, i) => { const on = !!this.save.scenes?.[id]; return `<button type="button" class="al-th${on ? ' got' : ''}${id === selId ? ' sel' : ''}" data-alsel="${id}" aria-label="${on ? SCENES[id].name : '未発見'}" ${on ? `style="background-image:url(${this.save.scenes![id]!.photo})"` : ''}><span>14${String.fromCharCode(65 + i)}</span></button>`; }).join('')}</div>`
       // Phase 3: photo spots (pay once, the first time)
       // F4-1 (91)：見出しは区切りの節（.al-sec）にし、説明と未撮影スポットの ¥ 表記は出さない（報酬の支払いは今までどおり）
       + `<div class="al-count al-sec">写真スポット <b>${SPOTS.filter((s) => this.save.spots?.includes(s.id)).length}</b> / ？</div><div class="al-spots">${SPOTS.filter((s) => this.save.spots?.includes(s.id) || this.discovered.has(s.point)).map((s) => this.save.spots?.includes(s.id)
         ? `<div class="al-spot done"><b>${s.name}</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}・撮影済み</span></div>`
         : `<div class="al-spot"><b>？？？</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}</span></div>`).join('')}</div>`;
     $('album-body').insertAdjacentHTML('afterbegin', tabs);
+    $('album-body').querySelectorAll<HTMLElement>('[data-alsel]').forEach((b) => b.addEventListener('click', () => { this.albumSel = b.dataset.alsel!; this.renderAlbum(); }));
     this.bindAlbumTabs();
   }
 
