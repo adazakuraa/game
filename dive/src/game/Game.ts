@@ -31,6 +31,7 @@ import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
 import { siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
+import { silhouetteHtml } from '../ui/silhouettes';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
@@ -448,7 +449,7 @@ export class Game {
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
     $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.renderAlbum(); });
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
-    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) { this.toast('ダイブショップは、図鑑を埋めると開く', '', 2.6); return; } $('shop').classList.remove('hidden'); this.renderShop(); });
+    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) { this.toast('ダイブショップは、図鑑を埋めると開く', '', 2.6); return; } $('shop').classList.remove('hidden'); this.shopFirst = true; this.renderShop(); });
     $('shop-close').addEventListener('click', () => { $('shop').classList.add('hidden'); this.renderTitle(); });
     $('jr-ok').addEventListener('click', () => this.closeJournal());
     window.addEventListener('resize', () => this.resize());
@@ -1291,6 +1292,7 @@ export class Game {
       $('hh-sub').textContent = sel.sub;
       $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
       $('hh-tag').textContent = '';
+      $('hh-sils').innerHTML = silhouetteHtml(sel.id);
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
       ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
     }
@@ -1380,6 +1382,7 @@ export class Game {
   }
 
   private shopSel = '';
+  private shopFirst = false;
   /** Gear, fishing tackle and charts: bought on their own screen (AS2：入荷ゲージ). */
   private renderShop(): void {
     const money = this.save.money ?? 0;
@@ -1409,7 +1412,16 @@ export class Game {
       return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><span class="as-st">${state}</span></button>`;
     }).join('');
     const fillPx = Math.round(fillRows * ROW);
-    $('gear').innerHTML = `<div class="as-line"></div><div class="as-fill" style="height:${fillPx}px"></div><div class="as-now" style="top:${fillPx}px"><span>NOW ${found} ◂</span></div>${rows}`;
+    const gearEl = $('gear'), keep = gearEl.scrollTop;
+    $('gear').innerHTML = `<div class="as-in"><div class="as-line"></div><div class="as-fill" style="height:${fillPx}px"></div><div class="as-now" style="top:${fillPx}px"><span>NOW ${found} ◂</span></div>${rows}</div>`;
+    if (this.shopFirst) {
+      // 開くたびに、解放されている（入荷済みか入手済みの）いちばん下の行が一番上に来るようにスクロールしておく
+      this.shopFirst = false;
+      let last = 0;
+      list.forEach((u, i) => { if (!u.rep && this.stockGap(u) === 0) last = i; });
+      gearEl.scrollTop = last * ROW;
+      requestAnimationFrame(() => { gearEl.scrollTop = last * ROW; });
+    } else gearEl.scrollTop = keep;
     const cur = list.find((u) => u.id === this.shopSel)!;
     const ck = kind(cur), cgap = this.stockGap(cur);
     const needReq = !!cur.req && !this.has(cur.req);
@@ -1520,10 +1532,11 @@ export class Game {
       const got = list.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
       const title = document.createElement('div');
       title.className = 'dz-title';
-      title.innerHTML = `${ZONE_NAMES[z]}<small class="dz-n">${got} / ${list.length}</small>`;
+      title.innerHTML = `${ZONE_NAMES[z]}<small class="dz-n">${got} / ${list.length}　<span class="dz-open">一覧 ▾</span></small>`;
       grid.appendChild(title);
       const g = document.createElement('div');
       g.className = 'dz-grid';
+      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; if (on) title.scrollIntoView({ block: 'start' }); });
       for (const s of list) {
         const f = this.save.found[s.id] ?? this.pending.get(s.id);
         const c = document.createElement('button');
@@ -3339,6 +3352,17 @@ export class Game {
     return this.ads || this.has('float');
   }
 
+  /** 光景用の大きい写真：画面の中央を 4:3 で切り出し、最大 800×600 で JPEG に（保存の重さは 1 枚 約 80KB。光景は 16 枚まで） */
+  private hiResPhoto(src: HTMLCanvasElement, aspect: number): string {
+    let sw = src.width * 0.62, sh = sw / aspect;
+    if (sh > src.height * 0.8) { sh = src.height * 0.8; sw = sh * aspect; }
+    const c = document.createElement('canvas');
+    const k = Math.min(1, 800 / sw);
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    c.getContext('2d')!.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+
   private takePhoto(t: PhotoTarget | null): void {
     // capture center crop of the freshly rendered frame
     const src = this.renderer.domElement;
@@ -3357,8 +3381,10 @@ export class Game {
     // special sights: the sleeping whales (any in-range shot of a staged one) or coral spawn filling the lens
     const particle = this.scenes.particlesInView(this.camera);
     const staged = t && t.inRange ? this.scenes.sceneOf(t.rt.def.id, t.rt.agents.indexOf(t.agent)) : null;
-    if (particle) this.sceneShot(particle, photo);
-    else if (staged) this.sceneShot(staged, photo);
+    // 特別な光景の写真は拡大して見るので、通常の写真（320×240）より大きく撮り直す
+    const scenePhoto = particle || staged ? this.hiResPhoto(src, aspect) : photo;
+    if (particle) this.sceneShot(particle, scenePhoto);
+    else if (staged) this.sceneShot(staged, scenePhoto);
     const spot = particle || staged ? false : this.spotShot(photo, !!t && t.inRange);
     if (!t) {
       if (!this.pendingScenes.size && !spot) this.toast('何も写っていない…');

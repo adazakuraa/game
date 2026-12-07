@@ -106,6 +106,7 @@ export class NorenFx {
     this.horizon.style.display = out ? 'block' : 'none';
     this.refl.style.cssText = `display:${out ? 'block' : 'none'};left:calc(${(sx / 390) * 100}% - ${sr * 0.35}px);width:${sr * 0.7}px;background:repeating-linear-gradient(transparent 0 7px,${T.refl} 7px 9px);opacity:${sy > 400 ? 0.7 : 0.35}`;
     this.root.classList.remove('hidden', 'nf-out');
+    this.root.classList.toggle('nf-notext', out); // 出るとき（裏から見る）は文字なし
     this.root.style.opacity = '1';
     this.draw(0, out);
     swap();
