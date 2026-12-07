@@ -13,7 +13,7 @@ import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, q
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
-import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId } from './photoScore';
+import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
@@ -1327,15 +1327,15 @@ export class Game {
     const cur = AIR_TANK[lv], next = AIR_TANK[lv + 1];
     const money = this.save.money ?? 0;
     const el = $('tank');
-    if (!next) { el.innerHTML = `<div class="tk-head">エアタンク Lv${lv + 1}（最大）<b>${cur.cap} bar</b></div>`; return; }
+    const pips = AIR_TANK.map((_, i) => `<span class="${i <= lv ? 'f' : i === lv + 1 ? 'n' : ''}"></span>`).join('');
+    if (!next) { el.innerHTML = `<span class="tk-l">TANK<br>Lv${lv + 1}</span><span class="tk-pips">${pips}</span><span class="tk-cap">${cur.cap}<small> bar（最大）</small></span>`; return; }
     const fish = this.has('spear') ? this.fishFor(next.kg) : null;
     const half = Math.round(next.price / 2 / 100) * 100;
     const coolerKg = (this.save.cooler ?? []).filter((c) => isGoodCatch(SPECIES_BY_ID.get(c.id)!)).reduce((a, c) => a + c.kg, 0);
-    el.innerHTML = `<div class="tk-head">エアタンク Lv${lv + 1}　<b>${cur.cap} bar</b></div>
-      <div class="tk-next">強化すると Lv${lv + 2}：<b>${next.cap} bar</b></div>
-      <div class="tk-acts"><button type="button" class="btn ${money >= next.price ? 'pri' : 'sec'}" id="tk-money" ${money >= next.price ? '' : 'disabled'}>お金で強化 ${yen(next.price)}</button>
-      ${this.has('spear') ? `<button type="button" class="btn ${fish && money >= half ? 'pri' : 'sec'}" id="tk-fish" ${fish && money >= half ? '' : 'disabled'}>魚${next.kg}kg＋${yen(half)}で強化</button>` : ''}</div>
-      ${this.has('spear') ? `<small class="tk-note">店の親父は魚が大好き。クーラーの魚（食べられる魚 ${coolerKg.toFixed(1)}kg）を素材として受け取ってくれる</small>` : '<small class="tk-note">手銛を手に入れると、魚を素材にして安く強化できるようになる</small>'}`;
+    el.innerHTML = `<span class="tk-l">TANK<br>Lv${lv + 1}</span><span class="tk-pips">${pips}</span><span class="tk-cap">${cur.cap}<i> → ${next.cap}</i><small> bar</small></span>
+      <button type="button" class="tk-buy ${money >= next.price ? 'can' : ''}" id="tk-money" ${money >= next.price ? '' : 'disabled'}>${yen(next.price)}</button>
+      ${this.has('spear') ? `<button type="button" class="tk-buy tk-fishb ${fish && money >= half ? 'can' : ''}" id="tk-fish" ${fish && money >= half ? '' : 'disabled'}>魚${next.kg}kg＋${yen(half)}</button>` : ''}
+      <small class="tk-note">${this.has('spear') ? `魚を素材にして安く強化できる（クーラーの食べられる魚 ${coolerKg.toFixed(1)}kg）` : '手銛を手に入れると、魚を素材にして安く強化できる'}</small>`;
     document.getElementById('tk-money')?.addEventListener('click', () => this.upgradeTank(false));
     document.getElementById('tk-fish')?.addEventListener('click', () => this.upgradeTank(true));
   }
@@ -1360,48 +1360,68 @@ export class Game {
     this.renderTitle();
   }
 
-  /** Gear, fishing tackle and charts: bought on their own screen. */
+  private shopSel = '';
+  /** Gear, fishing tackle and charts: bought on their own screen (AS2：入荷ゲージ). */
   private renderShop(): void {
-    const gear = $('gear');
     const money = this.save.money ?? 0;
-    $('shop-status').innerHTML = `<span>所持金 <b>${yen(money)}</b></span><span>図鑑 <b>${this.foundCount}種</b></span>${this.has('spear') ? `<span>しおさい亭の評判 Lv<b>${repLevel(this.save.rep ?? 0)}</b></span>` : ''}`;
-    this.renderTank();
+    const found = this.foundCount;
     const upgrades = new Set(SHOP.filter((x) => x.upgrade).map((x) => x.upgrade));
-    gear.innerHTML = SHOP.filter((u) => (!u.rep || this.has('spear')) && !upgrades.has(u.id)).map((u) => {
-      const on = this.owns(u);
+    const list = SHOP.filter((u) => (!u.rep || this.has('spear')) && !upgrades.has(u.id));
+    list.sort((a, b) => (a.rep ? 1 : 0) - (b.rep ? 1 : 0) || (a.need ?? 0) - (b.need ?? 0));
+    const nextGap = Math.min(...SHOP.filter((u) => !u.rep && !this.owns(u) && this.stockGap(u) > 0).map((u) => this.stockGap(u)), Infinity);
+    $('shop-status').innerHTML = `<div class="as-top"><span>DIVE SHOP ／ STOCK GAUGE</span><span>FUNDS <b>${yen(money)}</b></span></div>
+      <div class="as-big"><span class="as-num">${found}</span><span class="as-cap"><i>SPECIES LOGGED</i><b>図鑑の種数</b>${nextGap < Infinity ? `<em>次の入荷まで <b>${nextGap}</b> 種</em>` : '<em>すべて入荷済み</em>'}</span></div>`;
+    this.renderTank();
+    if (!list.some((u) => u.id === this.shopSel)) this.shopSel = (list.find((u) => !this.owns(u) && this.stockGap(u) === 0) ?? list[0]).id;
+    const kind = (u: ShopItem) => (this.owns(u) ? 'own' : this.stockGap(u) === 0 ? 'can' : 'lock');
+    // ゲージ：入荷した所までシアンで満たす（行の高さ 38px で等間隔）
+    const ROW = 38;
+    const idxNeed = list.map((u) => u.need ?? 9999);
+    let fillRows = 0;
+    for (let i = 0; i < list.length; i++) {
+      const prev = i ? Math.min(idxNeed[i - 1], found) : 0, cur = idxNeed[i];
+      if (found >= cur) fillRows = i + 1; else { fillRows = i + (cur > prev ? Math.max(0, Math.min(1, (found - (i ? idxNeed[i - 1] : 0)) / (cur - (i ? idxNeed[i - 1] : 0)))) : 0); break; }
+    }
+    const rows = list.map((u) => {
+      const k = kind(u), on = u.id === this.shopSel;
       const gap = this.stockGap(u);
-      const stocked = gap === 0;
-      const needReq = !!u.req && !this.has(u.req);
-      const can = !on && stocked && money >= u.price && !needReq;
-      const req = on ? (u.map ? '場所は分かっている' : '入手済み') : !stocked ? (u.rep ? `食堂の評判Lv${u.rep}で入荷` : `図鑑${u.need}種で入荷<br>（あと${gap}種）`) : needReq ? `先に${SHOP.find((x) => x.id === u.req)!.name}` : can ? `購入 ${yen(u.price)}` : yen(u.price);
-      const show = stocked || on || !!u.rep;
-      const up = u.upgrade ? SHOP.find((x) => x.id === u.upgrade) : undefined;
-      const upOn = !!up && this.has(up.id);
-      const icon = upOn && u.iconUp ? u.iconUp : u.icon;
-      const main = `<button type="button" class="gear-item ${on ? 'on' : ''} ${can ? 'can' : ''} ${stocked ? '' : 'locked'}${upOn ? ' upgraded' : ''}" data-buy="${u.id}" ${on || !can ? 'aria-disabled="true"' : ''}><div class="gi"><svg viewBox="0 0 24 24"${show ? '' : ' class="sil" aria-hidden="true"'}>${icon}</svg></div>${show ? u.name : '？？？'}<span class="req">${req}</span><span class="gdesc">${show ? u.desc : ''}</span></button>`;
-      // 修正バッチ3 (61)：強化の行は、水中ライトを買ってから出す
-      if (!up || !show || !on) return main;
-      // F6：強化（強力ライト）は水中ライトの枠の中に出す。買うと水中ライトのアイコンが強化済みの印に変わる
-      const upGap = this.stockGap(up);
-      const upCan = !upOn && upGap === 0 && on && money >= up.price;
-      const upText = upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（図鑑${up.need}種で入荷・${yen(up.price)}・あと${upGap}種）` : upCan ? `強化する：${up.name} ${yen(up.price)}` : `強化：${up.name}（${yen(up.price)}）`;
-      return `<div class="gear-cell${upOn ? ' upgraded' : ''}">${main}<button type="button" class="gear-upg ${upOn ? 'on' : ''} ${upCan ? 'can' : ''}" data-buy="${up.id}" ${upOn || !upCan ? 'aria-disabled="true"' : ''}>${upText}</button></div>`;
+      const state = k === 'own' ? 'OWNED' : k === 'can' ? yen(u.price) : u.rep ? `評判Lv${u.rep}` : `−${gap}`;
+      const nm = k === 'lock' && !u.rep && gap > 12 ? '— 未入荷' : u.name;
+      return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><span class="as-st">${state}</span></button>`;
     }).join('');
+    const fillPx = Math.round(fillRows * ROW);
+    $('gear').innerHTML = `<div class="as-line"></div><div class="as-fill" style="height:${fillPx}px"></div><div class="as-now" style="top:${fillPx}px"><span>NOW ${found} ◂</span></div>${rows}`;
+    const cur = list.find((u) => u.id === this.shopSel)!;
+    const ck = kind(cur), cgap = this.stockGap(cur);
+    const needReq = !!cur.req && !this.has(cur.req);
+    const can = ck === 'can' && !needReq && money >= cur.price;
+    const up = cur.upgrade ? SHOP.find((x) => x.id === cur.upgrade) : undefined;
+    const upOn = !!up && this.has(up.id);
+    const tag = ck === 'own' ? 'OWNED ／ 入手済み' : ck === 'can' ? 'IN STOCK ／ 入荷中' : cur.rep ? `LOCKED ／ 食堂の評判Lv${cur.rep}で入荷` : `LOCKED ／ 図鑑${cur.need}種で入荷（あと${cgap}種）`;
+    const btn = ck === 'own' ? (up && !upOn ? '' : '入手済み') : ck === 'lock' ? '未入荷' : needReq ? `先に${SHOP.find((x) => x.id === cur.req)!.name}` : can ? '購入する' : '資金が足りない';
+    let upBlock = '';
+    if (up && ck === 'own') {
+      const upGap = this.stockGap(up);
+      const upCan = !upOn && upGap === 0 && money >= up.price;
+      upBlock = `<button type="button" class="as-buy cut ${upCan ? 'can' : ''}" id="as-up" data-buy="${up.id}" ${upOn || !upCan ? 'aria-disabled="true"' : ''}><span>${upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（あと${upGap}種）` : `強化する：${up.name}`}</span><b>${upOn ? '' : yen(up.price)}</b></button>`;
+    }
+    $('shop-detail').innerHTML = `<div class="as-tag ${ck}">${tag}</div><div class="as-dn">${ck === 'lock' && !cur.rep && cgap > 12 ? '— 未入荷' : cur.name}</div><div class="as-dd">${ck === 'lock' && !cur.rep && cgap > 12 ? `図鑑をあと${cgap}種埋めると入荷する。` : cur.desc}</div>` +
+      (btn ? `<button type="button" class="as-buy cut ${can ? 'can' : ''}" id="as-buy" ${can ? '' : 'aria-disabled="true"'}><span>${btn}</span><b>${ck === 'can' ? yen(cur.price) : ''}</b></button>` : '') + upBlock;
     const tg = $('treasure-gear');
     const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
     tg.classList.toggle('hidden', mine.length === 0);
     tg.innerHTML = mine.length ? `<div class="tg-head">宝箱で見つけた装備</div>` + mine.map((id) => `<div class="tg-item"><b>${CHEST_GEAR[id].name}</b><span>${CHEST_GEAR[id].desc}</span></div>`).join('') : '';
-    gear.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const id = b.dataset.buy as GearId;
-        const g = SHOP.find((x) => x.id === id)!;
-        if (this.owns(g)) return;
-        if (this.stockGap(g) > 0) { this.toast(g.rep ? `しおさい亭の評判がLv${g.rep}になると入荷する` : `図鑑をあと${this.stockGap(g)}種埋めると入荷する`); return; }
-        if (g.req && !this.has(g.req)) { this.toast(`先に「${SHOP.find((x) => x.id === g.req)!.name}」が必要`); return; }
-        if ((this.save.money ?? 0) < g.price) { this.toast('写真で稼いで買おう。いい写真ほど高く売れる'); return; }
-        this.buy(id);
-      }),
-    );
+    $('gear').querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopSel = b.dataset.sel!; this.renderShop(); }));
+    const tryBuy = (id: GearId) => {
+      const g = SHOP.find((x) => x.id === id)!;
+      if (this.owns(g)) return;
+      if (this.stockGap(g) > 0) { this.toast(g.rep ? `しおさい亭の評判がLv${g.rep}になると入荷する` : `図鑑をあと${this.stockGap(g)}種埋めると入荷する`); return; }
+      if (g.req && !this.has(g.req)) { this.toast(`先に「${SHOP.find((x) => x.id === g.req)!.name}」が必要`); return; }
+      if ((this.save.money ?? 0) < g.price) { this.toast('写真で稼いで買おう。いい写真ほど高く売れる'); return; }
+      this.buy(id);
+    };
+    document.getElementById('as-buy')?.addEventListener('click', () => tryBuy(cur.id as GearId));
+    document.getElementById('as-up')?.addEventListener('click', () => up && tryBuy(up.id as GearId));
   }
 
   /** Time of day on the boat: shown here, changed in the diner (sleep till morning / go out at night). */
