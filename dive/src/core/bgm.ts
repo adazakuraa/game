@@ -140,59 +140,16 @@ function mkB(id: string, name: string, cfg: Cfg): Song {
     }
   };
 }
-const B16_CFG: Cfg = { gain: 1.9, insts: ['vibraphone', 'acoustic_guitar_nylon', 'electric_piano_1', 'kalimba', 'pad_2_warm', 'electric_bass_finger', 'woodblock'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.22], ep: ['electric_piano_1', 0.2], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.08], bass: ['electric_bass_finger', 0.4, true], mel: ['vibraphone', 0.5], melSet: MEL_A, perc: [[3, 60, 0.13]], percInst: 'woodblock', bpm: 74 };
-// 候補 7（B16g）のはじめの 4 小節。2026-12-07「7改好き」→ これはそのままに、5 小節目からのアレンジ違い（B16g1〜g5）を作る
-const B16G_INTRO = { v: ['acoustic_guitar_nylon', 0.42], oct: 0, acc: null,
+// ラウンジ風 B16 の旋律：はじめの 4 小節はギターの「呼びかけと応え」（2026-12-07 本人決定。元の候補 7）。5 小節目からは MEL_A
+const B16_INTRO = { v: ['acoustic_guitar_nylon', 0.42], oct: 0, acc: null,
   kp: [[[0, 74, 1], [1, 71, 0.5], [1.5, 69, 0.5], [2, 66, 2]], [[0.5, 64, 0.5], [1, 66, 0.5], [1.5, 69, 0.5], [2, 62, 2]],
     [[0, 71, 1], [1, 69, 0.5], [1.5, 66, 0.5], [2, 62, 2]], [[0.5, 64, 0.5], [1, 66, 0.5], [1.5, 69, 0.5], [2, 71, 2]]] };
-// 5 小節目からの和音は 2 小節ずつ G・A・D・G・Bm・A。旋律は真ん中の高さ（D4〜E5）で、和音の音を中心に順に動く
-const lowerMel = (m: number[][][], d: number): number[][][] => m.map((bar) => bar.map(([p, n, l]) => [p, n + d, l]));
-/** やさしい旋律（ヴィブラフォン向け） */
-const MEL_G7: number[][][] = [[[0, 71, 2], [2, 74, 1], [3, 71, 1]], [[0, 67, 2], [2, 69, 1], [3, 71, 1]], [[0, 69, 2], [2, 73, 1], [3, 76, 1]], [[0, 73, 2], [2, 69, 2]],
-  [[0, 66, 2], [2, 69, 1], [3, 74, 1]], [[0, 74, 2], [2, 69, 2]], [[0, 71, 2], [2, 67, 1], [3, 71, 1]], [[0, 74, 2], [2, 71, 2]],
-  [[0, 66, 2], [2, 71, 1], [3, 69, 1]], [[0, 71, 2], [2, 66, 2]], [[0, 69, 1], [1, 73, 1], [2, 76, 2]], [[0, 73, 2], [2, 69, 2]]];
-/** 呼びかけ（下りる）と応え（上る）を続ける旋律。偶数小節の 4 拍目はギターの合いの手のために空ける */
-const MEL_CR: number[][][] = [[[0, 71, 1], [1, 69, 0.5], [1.5, 67, 1.5]], [[0, 62, 1], [1, 67, 1], [2, 71, 2]], [[0, 73, 1], [1, 71, 0.5], [1.5, 69, 1.5]], [[0, 64, 1], [1, 69, 1], [2, 73, 2]],
-  [[0, 74, 1], [1, 71, 0.5], [1.5, 69, 1.5]], [[0, 66, 1], [1, 69, 1], [2, 74, 2]], [[0, 71, 1], [1, 69, 0.5], [1.5, 67, 1.5]], [[0, 67, 1], [1, 71, 1], [2, 74, 2]],
-  [[0, 74, 1], [1, 73, 0.5], [1.5, 71, 1.5]], [[0, 66, 1], [1, 71, 1], [2, 74, 2]], [[0, 73, 1], [1, 71, 0.5], [1.5, 69, 1.5]], [[0, 76, 1], [1, 73, 1], [2, 69, 2]]];
-/** 長い音だけの静かな旋律 */
-const MEL_LONG: number[][][] = [[[0, 71, 3], [3, 69, 1]], [[0, 67, 4]], [[0, 69, 3], [3, 71, 1]], [[0, 73, 4]], [[0, 74, 3], [3, 73, 1]], [[0, 69, 4]],
-  [[0, 71, 3], [3, 69, 1]], [[0, 67, 4]], [[0, 66, 3], [3, 69, 1]], [[0, 71, 4]], [[0, 69, 2], [2, 73, 2]], [[0, 69, 4]]];
+const B16_CFG: Cfg = { gain: 1.9, insts: ['vibraphone', 'acoustic_guitar_nylon', 'electric_piano_1', 'kalimba', 'pad_2_warm', 'electric_bass_finger', 'woodblock'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.22], ep: ['electric_piano_1', 0.2], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.08], bass: ['electric_bass_finger', 0.4, true], mel: ['vibraphone', 0.5], melSet: MEL_A, perc: [[3, 60, 0.13]], percInst: 'woodblock', bpm: 74, intro: B16_INTRO };
 const MENU_SONGS_LIST: Song[] = [
   mkB('B11', 'B11「原曲・旋律ちがい（やさしい）」', { style: 'arp8', arp: ['syn:pluck', 0.05], kal: ['syn:kalimba', 0.085], pad: ['syn:pad', 0.016], bass: ['syn:bass', 0.15], mel: ['syn:steel', 0.07], melSet: MEL_A, perc: [[1.5, 150, 0.06], [3, 130, 0.05]], percInst: 'syn:conga' }),
   mkB('B12', 'B12「原曲・軽く弾むリズム」', { style: 'offbeat', arp: ['syn:pluck', 0.04], kal: ['syn:kalimba', 0.085], pad: ['syn:pad', 0.016], bass: ['syn:bass', 0.15], mel: ['syn:steel', 0.07], melSet: MEL_B, perc: [[1, 150, 0.05], [3, 130, 0.05]], percInst: 'syn:conga' }),
   mkB('B13', 'B13「実楽器・スチールドラム」', { gain: 2.0, insts: ['steel_drums', 'acoustic_guitar_nylon', 'kalimba', 'pad_2_warm', 'acoustic_bass', 'taiko_drum'], style: 'arp8', arp: ['acoustic_guitar_nylon', 0.26], kal: ['kalimba', 0.45], pad: ['pad_2_warm', 0.09], bass: ['acoustic_bass', 0.4, true], mel: ['steel_drums', 0.5], melSet: MEL_A, perc: [[1.5, 52, 0.16], [3, 48, 0.14]], percInst: 'taiko_drum' }),
   mkB('B16', 'B16「実楽器・ヴィブラフォンとエレピ」', B16_CFG),
-  // ---- 2026-12-07：B16 のはじめの高い音（カリンバ）を差し替えた候補。気に入ったものを B16 にして、残りは消す ----
-  mkB('B16a', 'B16a「はじめをギターで、1 オクターブ下」', { ...B16_CFG, intro: { v: ['acoustic_guitar_nylon', 0.42], oct: -12 } }),
-  mkB('B16b', 'B16b「はじめをエレピで、1 オクターブ下」', { ...B16_CFG, intro: { v: ['electric_piano_1', 0.34], oct: -12 } }),
-  mkB('B16c', 'B16c「はじめをヴィブラフォンで、1 オクターブ下」', { ...B16_CFG, intro: { v: ['vibraphone', 0.36], oct: -12 } }),
-  mkB('B16d', 'B16d「ギターで、低くゆったりした旋律」', { ...B16_CFG, intro: { v: ['acoustic_guitar_nylon', 0.42], oct: 0, acc: null,
-    kp: [[[0, 66, 1.5], [1.5, 69, 1.5], [3, 71, 1]], [[0.5, 69, 1.5], [2, 66, 1], [3, 62, 1]], [[0, 62, 1], [1, 66, 1.5], [2.5, 71, 1.5]], [[1, 69, 1], [2, 66, 1], [3, 64, 1]]] } }),
-  mkB('B16e', 'B16e「エレピの和音だけ（旋律なし）」', { ...B16_CFG, intro: { v: ['electric_piano_1', 0.22], oct: 0, acc: null,
-    kp: [[[0, 62, 2], [0.02, 66, 2], [0.04, 69, 2], [2, 62, 2], [2.02, 66, 2], [2.04, 69, 2]], [[0, 62, 2], [0.02, 66, 2], [0.04, 69, 2], [2, 64, 2], [2.02, 66, 2], [2.04, 69, 2]],
-      [[0, 59, 2], [0.02, 62, 2], [0.04, 66, 2], [2, 59, 2], [2.02, 62, 2], [2.04, 66, 2]], [[0, 59, 2], [0.02, 62, 2], [0.04, 66, 2], [2, 61, 2], [2.02, 64, 2], [2.04, 66, 2]]] } }),
-  // メロディも少し変えた版（はじめの 4 小節＝D・D・Bm・Bm の上。高さは真ん中あたり）
-  // 2026-12-07 改：「不安になる・落ち着かない」との声で、和音の音（D: D F# A ／ Bm: B D F#）を中心に、順に動き、フレーズの終わりを D など安定した音にした。
-  // 合いの手（5 小節目から 2 小節ごと）も、その時の和音（D・G・G・A の順）の音にする
-  mkB('B16f', 'B16f「さざ波（上下にゆれる旋律）・エレピ」', { ...B16_CFG, intro: { v: ['electric_piano_1', 0.32], oct: 0, acc: [74, 71, 71, 69],
-    kp: [[[0, 66, 0.5], [0.5, 69, 0.5], [1, 74, 1], [2, 69, 0.5], [2.5, 66, 0.5], [3, 69, 1]], [[0, 66, 1.5], [1.5, 64, 0.5], [2, 62, 2]],
-      [[0, 62, 0.5], [0.5, 66, 0.5], [1, 71, 1], [2, 66, 0.5], [2.5, 62, 0.5], [3, 66, 1]], [[0, 62, 1.5], [1.5, 64, 0.5], [2, 62, 2]]] } }),
-  mkB('B16g', 'B16g「呼びかけと応え（下りて、上る）・ギター」', { ...B16_CFG, intro: B16G_INTRO }),
-  // ---- 2026-12-07：候補 7 のはじめはそのまま、5 小節目からのアレンジ違い ----
-  mkB('B16g1', 'B16g1「旋律もギターで（元の旋律を 1 オクターブ下）」', { ...B16_CFG, intro: B16G_INTRO, mel: ['acoustic_guitar_nylon', 0.46], melSet: lowerMel(MEL_A, -12) }),
-  mkB('B16g2', 'B16g2「ヴィブラフォンで、やさしい旋律」', { ...B16_CFG, intro: B16G_INTRO, mel: ['vibraphone', 0.42], melSet: MEL_G7 }),
-  mkB('B16g3', 'B16g3「エレピの旋律とギターの合いの手（呼びかけと応えの続き）」', { ...B16_CFG, intro: { ...B16G_INTRO, acc: [74, 71, 74, 69] }, mel: ['electric_piano_1', 0.36], melSet: MEL_CR }),
-  mkB('B16g4', 'B16g4「ボサノバ風の伴奏、旋律はヴィブラフォンで低め」', { ...B16_CFG, intro: B16G_INTRO, style: 'bossa', arp: ['acoustic_guitar_nylon', 0.2], mel: ['vibraphone', 0.46], melSet: lowerMel(MEL_A, -12), perc: [[1.5, 64, 0.08], [3, 60, 0.1]] }),
-  mkB('B16g5', 'B16g5「静かに（打楽器なし、長い音の旋律・エレピ）」', { ...B16_CFG, intro: B16G_INTRO, mel: ['electric_piano_1', 0.34], melSet: MEL_LONG, perc: null, shaker: false, ep: ['electric_piano_1', 0.14] }),
-  mkB('B16h', 'B16h「軽く弾む（ボサノバ風）・ヴィブラフォン」', { ...B16_CFG, intro: { v: ['vibraphone', 0.36], oct: 0, acc: [74, 71, 71, 69],
-    kp: [[[0, 69, 1], [1.5, 66, 0.5], [2, 69, 1.5], [3.5, 71, 0.5]], [[0, 74, 2], [2, 69, 2]],
-      [[0, 66, 1], [1.5, 62, 0.5], [2, 66, 1.5], [3.5, 69, 0.5]], [[0, 71, 2], [2, 66, 2]]] } }),
-  mkB('B16i', 'B16i「長い音でゆったり・エレピ」', { ...B16_CFG, intro: { v: ['electric_piano_1', 0.32], oct: 0, acc: null,
-    kp: [[[0, 69, 3], [3, 66, 1]], [[0, 62, 2], [2, 66, 2]], [[0, 66, 3], [3, 62, 1]], [[0, 59, 2], [2, 62, 2]]] } }),
-  mkB('B16j', 'B16j「分散和音で上って、下りる・ギター」', { ...B16_CFG, intro: { v: ['acoustic_guitar_nylon', 0.42], oct: 0, acc: [66, 71, 67, 69],
-    kp: [[[0, 62, 0.5], [0.5, 66, 0.5], [1, 69, 0.5], [1.5, 74, 1.5], [3, 69, 1]], [[0, 66, 1], [1, 64, 1], [2, 62, 2]],
-      [[0, 59, 0.5], [0.5, 62, 0.5], [1, 66, 0.5], [1.5, 71, 1.5], [3, 66, 1]], [[0, 66, 1], [1, 64, 1], [2, 62, 2]]] } }),
 ];
 
 const E1_SONG: Song = {
@@ -222,24 +179,7 @@ export const MENU_SONGS: { id: string; name: string }[] = [
   { id: 'B12', name: '波打ち際の午後（軽く弾む）' },
   { id: 'B13', name: '波打ち際の午後（スチールドラム）' },
   { id: 'B16', name: '波打ち際の午後（ラウンジ風）' },
-  { id: 'B16a', name: 'ラウンジ風・候補1（はじめをギターで、1 オクターブ下）' },
-  { id: 'B16b', name: 'ラウンジ風・候補2（はじめをエレピで、1 オクターブ下）' },
-  { id: 'B16c', name: 'ラウンジ風・候補3（はじめをヴィブラフォンで、1 オクターブ下）' },
-  { id: 'B16d', name: 'ラウンジ風・候補4（ギターで、低くゆったりした旋律）' },
-  { id: 'B16e', name: 'ラウンジ風・候補5（エレピの和音だけ、旋律なし）' },
-  { id: 'B16f', name: 'ラウンジ風・候補6（さざ波の旋律・エレピ）' },
-  { id: 'B16g', name: 'ラウンジ風・候補7（呼びかけと応え・ギター）' },
-  { id: 'B16g1', name: '候補7・後半アレンジ1（旋律もギターで）' },
-  { id: 'B16g2', name: '候補7・後半アレンジ2（ヴィブラフォンのやさしい旋律）' },
-  { id: 'B16g3', name: '候補7・後半アレンジ3（エレピとギターの呼びかけと応え）' },
-  { id: 'B16g4', name: '候補7・後半アレンジ4（ボサノバ風の伴奏）' },
-  { id: 'B16g5', name: '候補7・後半アレンジ5（静かに、打楽器なし）' },
-  { id: 'B16h', name: 'ラウンジ風・候補8（軽く弾む・ヴィブラフォン）' },
-  { id: 'B16i', name: 'ラウンジ風・候補9（長い音でゆったり・エレピ）' },
-  { id: 'B16j', name: 'ラウンジ風・候補10（分散和音で上って下りる・ギター）' },
 ];
-/** 候補（B16a〜j・B16g1〜g5）はランダムには入れない */
-const IS_CANDIDATE = (id: string): boolean => /^B16([a-j]|g[1-5])$/.test(id);
 export type BgmMode = 'menu' | 'inn' | 'off';
 const SONG_BY_ID: Record<string, Song> = Object.fromEntries([...MENU_SONGS_LIST, E1_SONG].map((s) => [s.id, s]));
 
@@ -284,7 +224,7 @@ export class Bgm {
 
   private pickMenu(): string {
     if (this.pref !== 'random' && MENU_SONGS.some((s) => s.id === this.pref)) return this.pref;
-    const pool = MENU_SONGS.filter((s) => s.id !== this.lastMenu && !IS_CANDIDATE(s.id));
+    const pool = MENU_SONGS.filter((s) => s.id !== this.lastMenu);
     return pool[Math.floor(Math.random() * pool.length)].id;
   }
 

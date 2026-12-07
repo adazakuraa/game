@@ -48,12 +48,6 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'B13' && window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
   check('設定で曲を B13 に固定できる', true);
   check('固定は端末に保存される', (await H(() => localStorage.getItem('blue-depths-bgm-song'))) === 'B13');
-  // 2026-12-07：ラウンジ風の候補（はじめの高い音を差し替え）も鳴る
-  for (const id of ['B16a', 'B16b', 'B16c', 'B16d', 'B16e', 'B16f', 'B16g', 'B16h', 'B16i', 'B16j', 'B16g1', 'B16g2', 'B16g3', 'B16g4', 'B16g5']) {
-    await H((v) => { const e = document.getElementById('set-bgm-song'); e.value = v; e.dispatchEvent(new Event('change')); }, id);
-    let ok = true; try { await page.waitForFunction((v) => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === v && window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, id, { timeout: 60000 }); } catch { ok = false; }
-    check(`候補 ${id} を選ぶと鳴る`, ok);
-  }
   await H(() => { const e = document.getElementById('set-bgm-song'); e.value = 'random'; e.dispatchEvent(new Event('change')); });
   // 音量
   await H(() => { const e = document.getElementById('set-bgm-vol'); e.value = '40'; e.dispatchEvent(new Event('input')); });
