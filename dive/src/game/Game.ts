@@ -2364,8 +2364,16 @@ export class Game {
     };
     requestAnimationFrame(step);
     const list = $('res-list');
+    // RS4：いちばんの一枚を大きく、あとは種ごとの束（1 種につき売れるのは一番良い 1 枚）
+    const ranked = [...shots].sort((a, b) => b[1].value - a[1].value);
+    const hero = $('res-hero');
+    hero.classList.toggle('hidden', !ranked.length);
+    if (ranked.length) {
+      const [hid, hf] = ranked[0];
+      hero.innerHTML = `<img src="${hf.photo}" alt=""><div class="rh-fade"></div><div class="rh-row"><div><small>今回いちばんの一枚</small><b>${SPECIES_BY_ID.get(hid)!.name}</b></div><i class="rg g${hf.grade}">${hf.grade}</i></div>`;
+    }
     list.innerHTML = shots.length
-      ? shots.map(([id, f]) => `<div class="res-card" data-dex="${id}"><img src="${f.photo}" alt=""><i class="rg g${f.grade}">${f.grade}</i>${f.isNew ? '<i class="rnew">NEW</i>' : ''}<div>${SPECIES_BY_ID.get(id)!.name}<small>${yen(f.value)}</small></div></div>`).join('')
+      ? `<p class="res-sum">撮ったのは${this.diveShots}枚。売れるのは1種につきいちばん良い1枚で、${shots.length}枚が売れた。</p>` + ranked.map(([id, f]) => `<div class="res-card res-row" data-dex="${id}"><span class="rr-th"><img src="${f.photo}" alt=""></span><span class="rr-nm">${SPECIES_BY_ID.get(id)!.name}${f.isNew ? '<i class="rnew">NEW</i>' : ''}</span><i class="rg g${f.grade}">${f.grade}</i><small>${yen(f.value)}</small></div>`).join('')
       : `<div class="res-empty">${this.diveShots ? '新しい生き物は撮れませんでした。' : '今回は写真を撮りませんでした。'}</div>`;
     if (this.bonuses.length) list.insertAdjacentHTML('beforeend', this.bonuses.map((b) => `<div class="res-bonus">${b.label}<b>${yen(b.value)}</b></div>`).join(''));
     // Phase 3: the editor's chapter was cleared on this dive — the reward is received on the boat
