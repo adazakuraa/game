@@ -51,7 +51,10 @@ function hat(c: BaseAudioContext, bus: Bus, t: number, vol = 0.03, dur = 0.05, f
   const s = c.createBufferSource(); s.buffer = bus.nb; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = f; const g = c.createGain(); env(g, t, 0.002, vol, dur);
   s.connect(hp).connect(g).connect(bus.dry); s.start(t, rnd(0, 0.5), dur + 0.05);
 }
+/** BGM の中の波の音の大きさ（曲ごとの値にかける）。2026-12-07：波の音だけ大きすぎたので半分に */
+const WAVE_GAIN = 0.5;
 function wave(c: BaseAudioContext, bus: Bus, t: number, dur: number, vol = 0.05): void { // 寄せては返す波（ノイズのうねり）
+  vol *= WAVE_GAIN;
   const s = c.createBufferSource(); s.buffer = bus.nb; s.loop = true;
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(350, t); lp.frequency.linearRampToValueAtTime(1500, t + dur * 0.45); lp.frequency.linearRampToValueAtTime(300, t + dur);
   const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + dur);
@@ -176,8 +179,8 @@ interface Playing { song: Song; gain: GainNode; conv: ConvolverNode; bus: Bus; t
 
 export class Bgm {
   mode: BgmMode = 'off';
-  /** 'random' か MENU_SONGS の id（端末ごとの設定） */
-  pref = 'random';
+  /** 'random' か MENU_SONGS の id（端末ごとの設定。既定はラウンジ風 B16） */
+  pref = 'B16';
   private volume = 0.7;
   private muted = false;
   private out: GainNode | null = null;

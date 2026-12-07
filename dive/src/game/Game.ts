@@ -84,6 +84,10 @@ type Shot = { photo: string; depth: number; score: number; grade: string; value:
 /** F8 (20)：光景に出会えたときの表示。主役が画面内・dist m 以内に入った瞬間に帯を bannerSec 秒。編集長のひとこと（初回の光景だけ別の文） */
 /** タイトルのコンティニューから潜ってホームに着くまで（ms） */
 const TITLE_DIVE_MS = 3000;
+/** タイトル・メニューの BGM の既定（ラウンジ風） */
+const BGM_DEFAULT_SONG = 'B16';
+/** しおさい亭に出入りするときの BGM のフェード（秒） */
+const BGM_INN_FADE = { out: 2.4, in: 2.6 };
 /** 起動のローディング（LD1）を少なくとも出しておく時間（ヨットが真ん中まで走る長さ） */
 const BOOT_MIN_MS = 2800;
 const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着いて、フレームに収めよう。', 'めったに見られない光景だよ。逃さずに撮ろう。', 'これは撮っておきたい。いい構図を探して。'] };
@@ -1241,8 +1245,9 @@ export class Game {
         try { localStorage.setItem('blue-depths-bgm-vol', String(n)); } catch { /* 今回だけ有効 */ }
       });
       songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
-      let pref = 'random'; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? 'random'; } catch { /* 既定 */ }
-      if (!MENU_SONGS.some((s) => s.id === pref)) pref = 'random';
+      // 既定の曲はラウンジ風（B16。2026-12-07 本人決定）。自分で選んだ曲（ランダムを含む）はそのまま
+      let pref = BGM_DEFAULT_SONG; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? BGM_DEFAULT_SONG; } catch { /* 既定 */ }
+      if (pref !== 'random' && !MENU_SONGS.some((s) => s.id === pref)) pref = BGM_DEFAULT_SONG;
       songEl.value = pref; this.bgm.pref = pref;
       songEl.addEventListener('change', () => {
         this.bgm.pref = songEl.value;
@@ -1986,8 +1991,12 @@ export class Game {
     if (this.bgmHold || !this.audio.ctx) return;
     this.bgm.setMuted(this.audio.muted);
     const underwater = this.state === 'diving' || this.state === 'paused' || this.traveling;
-    const mode: BgmMode = underwater ? 'off' : this.kitchen.isOpen ? 'inn' : 'menu';
-    this.bgm.setMode(mode, underwater ? 1.2 : 0.8, 1.8);
+    // 起動のローディング中は鳴らさない（タイトル画面が出たところから始める）
+    const booting = !$('loading').classList.contains('hidden');
+    const mode: BgmMode = underwater || booting ? 'off' : this.kitchen.isOpen ? 'inn' : 'menu';
+    // しおさい亭の出入り（メニューの曲 ↔ 亭の曲）は、ゆっくり消して、ゆっくり入れる（2026-12-07：速すぎたので）
+    const innSwitch = (mode === 'inn') !== (this.bgm.mode === 'inn') && mode !== 'off' && this.bgm.mode !== 'off';
+    this.bgm.setMode(mode, underwater ? 1.2 : innSwitch ? BGM_INN_FADE.out : 0.8, innSwitch ? BGM_INN_FADE.in : 1.8);
   }
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
