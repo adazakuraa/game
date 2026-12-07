@@ -164,3 +164,22 @@
 .ld-msg { font-size: 12px; color: #9fb6bf; line-height: 1.7; opacity: 1; margin-top: 10px; }
 .ld-msg i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-or); }
 @media (orientation: landscape) and (max-height: 520px) { .ld-photo { height: 40vh; } .ld-msg { display: none; } }
+
+/* ---- 潜水中の HUD（H2：腕のダイブコンピュータ） ---- */
+#hud .glass { background: rgba(4,10,14,.82); border: 1px solid #2c3e46; box-shadow: inset 0 0 0 4px #0b1418; }
+#hud-depth { border-radius: 22px; padding: 10px 16px 10px; min-width: 150px; }
+#hud-depth .sub-row { font-family: var(--t-mono); font-size: 8px; letter-spacing: .2em; font-weight: 400; color: var(--t-dim); margin: 0 0 2px; justify-content: space-between; }
+.depth-row { font-family: var(--t-cond); }
+.depth-row b { font-family: var(--t-cond); font-weight: 300; font-size: 54px; line-height: .9; color: var(--t-cy); }
+.depth-row .unit { font-size: 16px; color: var(--t-cy); }
+#air { border-radius: 50%; }
+#air .track { stroke: #1f3a44; stroke-width: 6; } #air .fill { stroke: var(--t-ink); stroke-width: 6; stroke-linecap: butt; }
+#air.low .fill { stroke: var(--warn); } #air.crit .fill { stroke: var(--danger); }
+.air-text b { font-family: var(--t-cond); font-weight: 300; font-size: 30px; }
+.air-text small, .air-label { font-family: var(--t-mono); font-size: 8px; letter-spacing: .2em; color: var(--t-dim); }
+.chip { border-radius: 14px; font-family: var(--t-cond); }
+.chip svg { color: var(--t-dim); }
+#cash b { font-family: var(--t-cond); font-weight: 300; font-size: 18px; color: #ffd9a8; }
+#btn-shutter { background: rgba(4,10,14,.6); border: 2px solid var(--t-ink); }
+#btn-shutter svg { color: #fff; fill: none; stroke: #fff; stroke-width: 1.2; }
+#hud.spear #btn-shutter { background: rgba(40,20,4,.6); border-color: #ffb36a; }
