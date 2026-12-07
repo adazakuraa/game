@@ -626,3 +626,36 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .home-menu { display: none; }
 /* タイトルのサウンドのボタンは右下 */
 #start .st-sub #st-sound { margin-left: auto; }
+
+/* ==== ショップ（G1：装備／漁具のタブ・縦の目盛りは線だけ・行の中で説明と購入。2026-12-07） ==== */
+#shop .as-num { font-size: 76px; }
+.shop-tabs { display: flex; gap: 18px; border-bottom: 1px solid #1f4252; flex: none; margin-top: 2px; }
+.shop-tabs button { cursor: pointer; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 11px 0 8px; font-family: var(--t-mono); font-size: 11px; letter-spacing: .16em; color: var(--t-dim); }
+.shop-tabs button.on { color: var(--t-ink); border-bottom-color: var(--ts-tq); }
+.shop-tabs sup { color: var(--warn); font-size: 9px; margin-left: 2px; }
+#shop #tank.tank { display: block; border: 0; border-bottom: 1px solid #1f4252; padding: 0; flex: none; }
+.tk-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.tk-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tk-n { font-size: 17px; font-weight: 900; color: #fff; }
+.tk-t small { font-size: 12px; color: #9fb6bf; line-height: 1.4; }
+.tk-pr { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.tk-buy { min-height: 40px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tk-buy.ask { background: var(--ts-tq); color: var(--ts-tq-ink); border-color: var(--ts-tq); }
+#shop .as-tk { display: none; }
+#shop .as-row { min-height: 46px; }
+#shop .as-nm { font-size: 14.5px; }
+#shop .as-row.can .as-nm { font-size: 17px; }
+#shop .as-st { font-size: 11px; padding-right: 30px; }
+#shop .as-row.can .as-st { font-family: var(--t-cond); font-size: 17px; font-weight: 500; }
+#shop .as-now { position: relative; top: auto; left: auto; right: auto; height: 22px; width: calc(100% - 26px); margin: 1px 0; }
+#shop .as-now span { top: 2px; right: 26px; font-size: 10px; }
+.as-sp { margin: 0 26px 8px 0; padding: 6px 0 8px 18px; display: flex; flex-direction: column; gap: 3px; }
+.as-sp .as-dd { font-size: 12.5px; }
+.as-sp .as-buy { margin-top: 6px; }
+.as-end { height: 14px; }
+
+/* ホームの右のタブは、画面の真ん中よりやや上に（掲示板はメニューの中へ移した）。メニューは「メニュー」ボタンの高さに合わせて左へ開く */
+@media not all and (orientation: landscape) and (max-height: 620px) {
+  .title-wrap.home .dock { bottom: auto; top: 45%; transform: translateY(-50%); }
+  .home-menu { bottom: auto; top: calc(45% + 59px); transform: translateY(-50%); }
+}
