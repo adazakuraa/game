@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LD4 シーグラスを拾う</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(3px) rotate(1.5deg)}}.bob{animation:bob 3s ease-in-out infinite}
+@keyframes sail{from{left:-70px}to{left:163px}}.sail{animation:sail 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes fill{from{width:4%}to{width:96%}}.fill{animation:fill 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes tide{from{top:100%}to{top:12%}}.tide{animation:tide 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes pop{0%,10%{opacity:0;transform:scale(.6) rotate(-20deg)}20%,100%{opacity:1;transform:none}}.pop{animation:pop 6s ease-out infinite both}
+@keyframes up{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-500px);opacity:0}}.bub{animation:up 7s linear infinite}
+@keyframes ltr{0%,8%{opacity:0;transform:translateY(14px)}18%,100%{opacity:1;transform:none}}.ltr{animation:ltr 6s ease-out infinite both}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}.blink{animation:blink 1.6s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#efe7d4;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+<div style="position:absolute;inset:0;background:linear-gradient(#e8f6ee,#efe7d4 55%,#e2d3b4)"></div>
+<svg width="390" height="300" viewBox="0 0 390 300" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;top:0"><path d="M0 0H390V170c-40 18-80-6-130 8s-90 26-140 8S20 170 0 182z" fill="#2c8ea0"/><path d="M0 170c40 14 80-6 120 6s90 22 140 6 90-20 130-10" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/></svg>
+<div style="position:absolute;left:0;right:0;top:56px;text-align:center;font-family:'Barlow Condensed';font-weight:200;font-size:52px;letter-spacing:.18em;color:#fff;line-height:1.05">BLUE<br>DEPTHS</div>
+<div style="position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;align-items:center;gap:12px"><span class="pop" style="width:50px;height:38px;border-radius:30px 16px 26px 12px / 24px 12px 28px 16px;background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,0) 45%),#5fe0cf;opacity:1;animation-delay:-2.6s;box-shadow:inset 0 -3px 0 rgba(3,48,42,.15)"></span><span class="pop" style="width:50px;height:46px;border-radius:18px 28px 14px 24px / 26px 14px 22px 12px;background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,0) 45%),#9fe3f2;opacity:1;animation-delay:-1.7000000000000002s;box-shadow:inset 0 -3px 0 rgba(3,48,42,.15)"></span><span class="pop" style="width:50px;height:38px;border-radius:24px 12px 30px 16px / 14px 26px 12px 24px;background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,0) 45%),#d6f7f1;opacity:1;animation-delay:-0.8s;box-shadow:inset 0 -3px 0 rgba(3,48,42,.15)"></span><span class="pop" style="width:50px;height:46px;border-radius:12px 24px 18px 30px / 22px 28px 14px 18px;background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,0) 45%),#7fd0ea;opacity:0.18;animation-delay:0.10000000000000009s;box-shadow:inset 0 -3px 0 rgba(3,48,42,.15)"></span><span class="pop" style="width:50px;height:38px;border-radius:26px 20px 12px 22px / 12px 18px 26px 22px;background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,0) 45%),#b9e6f0;opacity:0.18;animation-delay:1.0s;box-shadow:inset 0 -3px 0 rgba(3,48,42,.15)"></span></div>
+<div style="position:absolute;left:0;right:0;top:500px;text-align:center;font-size:13px;color:#163240;letter-spacing:.06em">海の準備をしています…（3 / 5）</div>
+<div style="position:absolute;left:28px;right:28px;bottom:60px"><div style="border-radius:26px 14px 24px 12px / 22px 12px 26px 14px;background:rgba(255,255,255,.55);border:1.5px solid rgba(214,247,241,.35);padding:14px 18px;font-size:13px;line-height:1.7;color:#163240"><div style="font-size:12px;font-weight:700;color:#1f6a78;margin-bottom:2px">海の豆知識</div>シーグラスは、海に流れたびんのかけら。波と砂にもまれて、何十年もかけて角が取れる。</div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
