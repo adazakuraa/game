@@ -1269,6 +1269,7 @@ export class Game {
     };
     this.bindFullscreen();
     this.bindStart();
+    this.bindHomeSwap();
     $('open-settings').addEventListener('click', () => open(false));
     $('pause-settings').addEventListener('click', () => open(true));
     $('set-title').addEventListener('click', () => {
@@ -1905,6 +1906,7 @@ export class Game {
   /** ホームの背景：解放済みのエリアの海を、ゆっくり前へ進みながら映す */
   private homeDp: DivePoint | null = null;
   private homeBase = 0;
+  private homeSwapping = false;
   private homeRoute = { cx: 0, cz: 0, r: 30, a0: 0, dir: 1, ok: true };
   /** 円の道すじ上の点と進む向き（d はそこまでに進んだ距離） */
   private routeAt(R: { cx: number; cz: number; r: number; a0: number; dir: number }, d: number): { x: number; z: number; yaw: number } {
@@ -1929,6 +1931,25 @@ export class Game {
       if (score > bestScore) { bestScore = score; best = { cx, cz, r, a0: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1, ok: top <= -4.5 && outside === 0 }; }
     }
     return best;
+  }
+  /** ホーム画面の何もない所をタップしたら、映る海をランダムに切り替える（海の絵だけを暗くしてから入れ替える。ボタンはそのまま） */
+  private bindHomeSwap(): void {
+    $('title').addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (this.state !== 'title' || this.homeSwapping || this.traveling || this.dawning || this.talk.active) return;
+      if (!$('home-menu').classList.contains('hidden')) return; // メニューが開いているときのタップは閉じるだけ
+      if (t.closest('button, a, input, select, summary, details, label, .dock, .home-menu, .home-bar, #q-board, .panel, [role="dialog"]')) return;
+      if (!$('title').contains(t) || t.closest('section.screen') !== $('title')) return;
+      if (DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads').length < 2) return;
+      this.homeSwapping = true;
+      const cv = this.renderer.domElement;
+      cv.style.transition = 'opacity .45s ease'; cv.style.opacity = '0';
+      window.setTimeout(() => {
+        this.pickHome(); this.setupHome();
+        if (this.homeDp) $('hs-name').textContent = this.homeDp.name;
+        window.setTimeout(() => { cv.style.opacity = '1'; window.setTimeout(() => { cv.style.transition = ''; this.homeSwapping = false; }, 480); }, 250);
+      }, 480);
+    });
   }
   private pickHome(): void {
     let list = DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads');
@@ -1958,8 +1979,13 @@ export class Game {
     this.weather = weatherOf(this.save.day ?? 1);
     const w = WEATHER[this.weather];
     this.env.weatherLight = w.light; this.env.weatherFog = w.fog;
-    this.env.night = nightOf(this.save.clock ?? 0);
-    this.creatures.night = this.env.night >= 0.5;
+    const homeNight = nightOf(this.save.clock ?? 0);
+    // ホーム画面の夜は、ダイビング中と同じライトをつけて、照らした範囲だけ明るくする（全体は本番の夜のまま。2026-12-07）
+    this.env.night = homeNight;
+    this.env.lightOn = homeNight >= 0.5;
+    this.env.lightPower = this.has('light') ? 2.4 : 2;
+    this.env.lightBoost = homeNight >= 0.5 ? 4 : 1;
+    this.creatures.night = homeNight >= 0.5;
     this.creatures.ads = false;
     this.creatures.weatherMult = (def) => weatherMultOf(def, this.weather);
     this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, dp.x, dp.z) >= GATE.edge));
@@ -2155,6 +2181,7 @@ export class Game {
       // DEBUG-PANEL:END
       this.env.lightOn = this.ads;
       this.env.lightPower = this.ads || this.has('light') ? 1.6 : 1;
+      this.env.lightBoost = 1;
       this.creatures.stealth = this.has('rebreather') ? 0.5 : 1;
       this.env.night = this.ads ? 0 : nightOf(this.save.clock ?? 0);
       this.creatures.night = this.env.night >= 0.5;

@@ -83,6 +83,8 @@ export class Environment {
   get pointScale(): { value: number } { return this.snowMat.uniforms.uScale as { value: number }; }
   lightOn = false;
   lightPower = 1;
+  /** ライトの明るさの倍率（ホーム画面の夜だけ上げる。ダイブ開始で 1 に戻す） */
+  lightBoost = 1;
   /** the day's weather (Phase 4): sunlight multiplier and haze multiplier, set by the game */
   weatherLight = 1;
   weatherFog = 1;
@@ -460,7 +462,7 @@ export class Environment {
 
     // diver light
     const target = this.lightOn ? (depth > 120 ? 1.0 : 0.75) * this.lightPower : 0;
-    this.diverLight.intensity = lerp(this.diverLight.intensity, target * 30, 1 - Math.exp(-dt * 10));
+    this.diverLight.intensity = lerp(this.diverLight.intensity, target * 30 * this.lightBoost, 1 - Math.exp(-dt * 10));
     this.diverLight.distance = 30 + 14 * this.lightPower;
 
     // exposure: eyes adapt somewhat to darkness
