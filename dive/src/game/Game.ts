@@ -81,6 +81,8 @@ export type Save = LandSave & {
  found: Record<string, { photo: string; depth: number; t: number; score?: number }>; dives: number; maxDepth: number; muted?: boolean; money?: number; owned?: string[]; earned?: number };
 type Shot = { photo: string; depth: number; score: number; grade: string; value: number; isNew: boolean };
 /** F8 (20)：光景に出会えたときの表示。主役が画面内・dist m 以内に入った瞬間に帯を bannerSec 秒。編集長のひとこと（初回の光景だけ別の文） */
+/** タイトルのコンティニューから潜ってホームに着くまで（ms） */
+const TITLE_DIVE_MS = 3000;
 const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着いて、フレームに収めよう。', 'めったに見られない光景だよ。逃さずに撮ろう。', 'これは撮っておきたい。いい構図を探して。'] };
 
 /** (136)：ウニ漁の初回チュートリアルのステップ（冒頭チュートリアルと同じ #coach の形）。完了条件は updateUrchinTutorial がステップ番号で見る */
@@ -1733,7 +1735,7 @@ export class Game {
       syncSnd();
       this.writeSave();
     });
-    $('st-continue').addEventListener('click', () => this.startGame('continue'));
+    $('st-continue').addEventListener('click', () => this.diveFromTitle());
     $('st-new').addEventListener('click', () => {
       this.audio.unlock();
       if (this.hasPlayedSave()) $('st-confirm').classList.remove('hidden');
@@ -1743,6 +1745,20 @@ export class Game {
     $('st-yes').addEventListener('click', () => this.startGame('new'));
     $('rc-fs').addEventListener('click', () => { this.fsEnter(); this.beginNewGame(); });
     $('rc-go').addEventListener('click', () => this.beginNewGame());
+  }
+  /** タイトルのコンティニュー：海面が上がっていき（画面が沈む）、深さとともに暗くなって、約 3 秒でホームへ */
+  private diveFromTitle(): void {
+    const st = $('start');
+    if (this.state !== 'start' || st.classList.contains('ts-go')) return;
+    this.audio.unlock();
+    st.classList.add('ts-go');
+    window.setTimeout(() => {
+      const fade = $('fade');
+      fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
+      this.startGame('continue');
+      st.classList.remove('ts-go');
+      window.setTimeout(() => fade.classList.remove('on'), 60);
+    }, TITLE_DIVE_MS);
   }
   /** スタート画面から。continue＝ボート画面へ。new＝（記録があれば消してから）おすすめの札 → プロローグ */
   private startGame(mode: 'continue' | 'new'): void {

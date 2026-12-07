@@ -102,9 +102,22 @@
 
       <!-- ===================== START（タイトル画面。S-2） ===================== -->
       <section id="start" class="screen hidden" aria-label="タイトル">
-        <div class="st-wrap">
-          <div class="st-logo"><small>DIVE LOG</small><h1>BLUE<span>DEPTHS</span></h1><div class="st-jp">海の生き物図鑑</div></div>
-          <div class="st-exif">F/8　1/125　ISO 400　— COVER</div>
+        <div class="ts-scene" id="ts-scene" aria-hidden="true">
+          <div class="ts-sky"></div>
+          <div class="ts-sea"><div class="ts-rays"></div>
+            <svg class="ts-fish f1" viewBox="0 0 50 24"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/></svg>
+            <svg class="ts-fish f2" viewBox="0 0 50 24"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/></svg>
+          </div>
+          <svg class="ts-wave" viewBox="0 0 390 32" preserveAspectRatio="none"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z"/></svg>
+          <div class="ts-logo">
+            <div class="ts-l1">B<span class="ts-sail"><svg viewBox="0 0 40 72"><path class="cloth" d="M9 5 L9 62 L35 62 Z"/><path class="spar" d="M6 0V66H40"/></svg><svg class="ts-hull" viewBox="0 0 100 20"><path d="M0 0H100L86 16H14Z"/></svg></span>UE</div>
+            <div class="ts-l2">DEPTHS</div>
+            <div class="ts-jp">海の生き物図鑑 ／ 水中写真家の日々</div>
+          </div>
+          <div class="ts-bubbles"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="ts-dark" id="ts-dark"></div>
+        <div class="st-wrap ts-ui">
           <div class="st-btns">
             <div id="st-log" class="st-log"></div>
             <button id="st-continue" type="button" class="btn pri st-main cut"><span class="stm-l">コンティニュー</span><span id="st-day" class="stm-r"></span></button>
