@@ -32,7 +32,6 @@ import { clamp, lerp } from '../utils/noise';
 import { siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { Minimap } from '../ui/minimap';
-import { areaIconSvg } from '../ui/areaIcons';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
 import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
@@ -1226,33 +1225,55 @@ export class Game {
     el.className = `bdg ${kind}${text ? '' : ' empty'}`;
   }
 
+  private selDp = 'lagoon';
   private renderTitle(): void {
     this.advanceStory();
     this.renderStory();
-    const colors: Record<string, string> = { lagoon: '#9fe8d8', reef: '#5fe3f0', rocky: '#a8c8b0', dropoff: '#4aa8e8', deep: '#3a5ab8', cold: '#d6eef6', ruins: '#c8b890', bluehole: '#2a6ad8', cave: '#5a6a70', kelp: '#8ab060', estuary: '#8a9a60', river: '#5aa8b8' };
     const pts = $('points');
     pts.innerHTML = '';
     const known = this.discovered;
     const dark = !!this.save.tutorial && nightOf(this.save.clock ?? 0) >= 0.5 && !this.hasTorch();
-    for (const dp of DIVE_POINTS) {
-      if (!known.has(dp.id)) continue;
+    // AM3：選んだ場所を大きな一枚で見せ、ほかの場所はフィルムのコマで並べる。潜るのはオレンジのボタン
+    const bgOf: Record<string, string> = {
+      lagoon: 'linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)', reef: 'linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)', rocky: 'linear-gradient(#5a8f8a,#2c5652 60%,#14302d)',
+      dropoff: 'linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)', deep: 'linear-gradient(#17407a,#091a3a 60%,#01050e)', cold: 'linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)',
+      ruins: 'linear-gradient(#a99c78,#4d5a52 60%,#1c2a2c)', bluehole: 'linear-gradient(#2a6ad8,#0d2f78 60%,#020a24)', cave: 'linear-gradient(#566a70,#27353a 60%,#0a1114)',
+      kelp: 'linear-gradient(#8ab060,#3c6a3a 60%,#16301c)', estuary: 'linear-gradient(#a3a56a,#5a6a3c 60%,#26301c)', river: 'linear-gradient(#7cc0cc,#36707c 60%,#16363e)',
+    };
+    const usable = DIVE_POINTS.filter((dp) => known.has(dp.id));
+    if (!usable.some((dp) => dp.id === this.selDp && !(dp.requires === 'ads' && !this.has('ads')))) this.selDp = (usable.find((dp) => !(dp.requires === 'ads' && !this.has('ads'))) ?? usable[0] ?? DIVE_POINTS[0]).id;
+    let n = 0;
+    for (const dp of usable) {
+      n++;
       const locked = dp.requires === 'ads' && !this.has('ads');
       const b = document.createElement('button');
-      b.className = 'pt' + (dark && !locked ? ' dim' : '') + (locked ? ' lockd' : '');
+      b.className = 'pt fr' + (dark && !locked ? ' dim' : '') + (locked ? ' lockd' : '') + (dp.id === this.selDp ? ' on' : '');
       b.type = 'button';
       b.dataset.dp = dp.id;
-      b.disabled = locked;
-      b.innerHTML = `<span class="ico" style="--ico-bg:${colors[dp.id]};background:${colors[dp.id]}">${areaIconSvg(dp.id)}</span>
-        <span class="pt-tx"><span class="nm">${dp.name}</span><span class="sb">${locked ? '大気圧潜水服が必要' : dp.sub}</span></span>`;
-      b.addEventListener('click', () => this.startDive(dp));
+      b.setAttribute('aria-label', dp.name);
+      b.style.setProperty('--bg', bgOf[dp.id] ?? bgOf.reef);
+      b.innerHTML = `<span class="fno">12${String.fromCharCode(64 + n)}</span><span class="nm">${dp.name}</span>`;
+      b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
     {
       // always shown, and never with a count: the sea may always hide one more place (§1.4)
       const d = document.createElement('div');
       d.className = 'pt unknown';
-      d.innerHTML = `<span class="ico" style="--ico-bg:#2a3a44;background:#2a3a44;color:#9fb6c0">？</span><span class="pt-tx"><span class="nm">未発見のポイント</span><span class="sb">海は広い。まだ何かあるかもしれない</span></span>`;
+      d.title = '海は広い。まだ何かあるかもしれない';
+      d.innerHTML = `<span class="fno">？</span><span class="nm">未発見</span>`;
       pts.appendChild(d);
+    }
+    {
+      const sel = DIVE_POINTS.find((d) => d.id === this.selDp) ?? DIVE_POINTS[0];
+      const hero = $('home-hero');
+      hero.style.background = bgOf[sel.id] ?? bgOf.reef;
+      $('hh-name').textContent = sel.name;
+      $('hh-sub').textContent = sel.sub;
+      $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
+      $('hh-tag').textContent = '';
+      hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
+      ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
     }
     this.renderDaytime();
     const spear = this.has('spear');
