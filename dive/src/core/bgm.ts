@@ -152,106 +152,113 @@ const MENU_SONGS_LIST: Song[] = [
   mkB('B16', 'B16「実楽器・ヴィブラフォンとエレピ」', B16_CFG),
 ];
 
-// ---- ゲームらしい BGM の候補 G1〜G10（2026-12-07）----
-// 中くらいのテンポ・明るい長調（か 7 度の下がった旋法）・音の数は少なめ。和音の進行 `prog`（16 小節、音階の何度か）と、1 小節ぶんの旋律の型 `mot`
-// （[拍, 和音の根から音階で何段上か, 長さ]。0・2・4・7・9 は和音の音）を `form` の順に並べて組み立てる。拍の頭の旋律は必ず和音の音。
+// ---- ゲームらしい BGM の候補 G1〜G10（2026-12-07。同日、調べたスキルと桜井政博のスキルを踏まえて作り直し）----
+// 作り方の方針（dive/IMPROVEMENT_TRACKER.md に「原則 → 直したこと」で記録）：
+//  ・メインテーマを 2 つ（T1 弾む・T2 ゆるやか）作り、10 曲はそのアレンジ。主旋律は同じで、口ずさめば同じ曲と分かる（桜井 069・126）。
+//  ・ループは 32 小節（1 分強）。A（前半は軽く）→ A（そろう）→ B（別の和音・楽器で薄く）→ A（戻る）と、ループの中で編成を変えて飽きにくくする（Vocaler game-soundtrack）。
+//  ・環境音楽として前に出しすぎない：中テンポ・音数は少なめ・ドラムは軽く。残響は控えめ（桜井 165・202・069）。
+//  ・機械的にならないよう、音の強さと出だしを少しだけばらつかせる（game-creator の anti-repetition）。
+// 和音の進行 `prog`（音階の何度か）と旋律の型 `MOT`（[拍, 和音の根から音階で何段上か, 長さ]。0・2・4・7・9 は和音の音）を `form` の順に並べて組み立てる。拍の頭の旋律は必ず和音の音。
 const SCALES: Record<string, number[]> = { maj: [0, 2, 4, 5, 7, 9, 11], mix: [0, 2, 4, 5, 7, 9, 10] };
 const sn = (key: number, sc: string, idx: number): number => key + SCALES[sc][((idx % 7) + 7) % 7] + 12 * Math.floor(idx / 7);
 const MOT: Record<string, number[][]> = {
   M1: [[0, 2, 1], [1, 4, 1], [2, 7, 1], [3, 4, 1]],                                         // 和音の音で上って返る
-  M2: [[0, 4, 0.75], [0.75, 5, 0.25], [1, 4, 1], [2, 2, 0.75], [2.75, 3, 0.25], [3, 2, 1]], // 弾むスキップ
+  M2: [[0, 4, 0.75], [0.75, 5, 0.25], [1, 4, 1], [2, 2, 0.75], [2.75, 3, 0.25], [3, 2, 1]], // 弾むスキップ（T1 のはじめの合言葉）
   M3: [[0, 7, 1.5], [1.5, 6, 0.5], [2, 4, 1.5], [3.5, 2, 0.5]],                             // ゆるやかに下りる
   M4: [[0, 4, 0.5], [0.5, 7, 1], [1.5, 4, 0.5], [2, 2, 1], [3, 4, 0.5], [3.5, 2, 0.5]],     // 少しシンコペ
   M5: [[0, 7, 2.5], [2.5, 6, 0.5], [3, 4, 1]],                                              // 長い音
   M6: [[0, 2, 0.5], [0.5, 3, 0.5], [1, 4, 1], [2, 4, 0.5], [2.5, 5, 0.5], [3, 4, 0.5], [3.5, 2, 0.5]], // 順に動く
-  M7: [[0, 4, 1], [1, 2, 0.5], [1.5, 4, 0.5], [2, 7, 2]],                                   // 息継ぎのある旋律
+  M7: [[0, 4, 1], [1, 2, 0.5], [1.5, 4, 0.5], [2, 7, 2]],                                   // 息継ぎのある旋律（T2 のはじめの合言葉）
   M8: [[0, 0, 0.5], [0.5, 2, 0.5], [1, 4, 0.5], [1.5, 7, 0.5], [2, 9, 2]],                  // 分散和音で上る
   E1: [[0, 4, 1], [1, 2, 1], [2, 0, 2]],                                                    // 終わり（根の音で止まる）
   E2: [[0, 2, 1.5], [1.5, 0, 0.5], [2, 0, 2]],
 };
+interface Theme { prog: number[]; form: string[]; bprog: number[]; bform: string[] }
+const THEMES: Record<string, Theme> = {
+  T1: { prog: [0, 4, 5, 3, 0, 4, 3, 4], form: ['M2', 'M4', 'M2', 'M3', 'M2', 'M4', 'M6', 'E1'], bprog: [5, 3, 0, 4, 5, 3, 4, 4], bform: ['M7', 'M8', 'M7', 'M5', 'M7', 'M8', 'M1', 'E2'] },
+  T2: { prog: [3, 4, 2, 5, 3, 4, 0, 4], form: ['M7', 'M8', 'M7', 'M3', 'M7', 'M8', 'M1', 'E2'], bprog: [0, 5, 3, 4, 0, 5, 3, 4], bform: ['M5', 'M6', 'M5', 'M6', 'M5', 'M3', 'M1', 'E1'] },
+};
 function mkG(id: string, name: string, cfg: Cfg): Song {
-  const form: string[] = cfg.form.trim().split(/\s+/);
+  const th = THEMES[cfg.theme];
+  // 音の強さと出だしを少しだけばらつかせる（機械的に聞こえないように）。残響は控えめに
+  const hn = (c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet: number): void =>
+    nt(c, b, [v[0], v[1] * rnd(0.9, 1.08), v[2]], m, t + rnd(0, 0.01), dur, wet * 0.7);
   return {
-    id, name, gain: cfg.gain || 1.8, insts: cfg.insts || [], bpm: cfg.bpm, beats: 4, bars: 16,
+    id, name, gain: cfg.gain || 1.8, insts: cfg.insts || [], bpm: cfg.bpm, beats: 4, bars: 32,
     bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void {
-      const r: number = cfg.prog[i], D = cfg.sev ? [0, 2, 4, 6, 7, 9] : [0, 2, 4, 7, 9, 11];
+      const sec = i >> 3, bi = i & 7, bridge = sec === 2;           // 0 軽く → 1 そろう → 2 別の和音で薄く → 3 戻る
+      const prog = bridge ? th.bprog : th.prog, form = bridge ? th.bform : th.form, r = prog[bi];
+      const on = (L: Cfg, def: number[]): boolean => (L.s ?? def).includes(sec);
+      const D = cfg.sev ? [0, 2, 4, 6, 7, 9] : [0, 2, 4, 7, 9, 11];
       const tone = (j: number, oct: number): number => sn(cfg.key + oct, cfg.sc, r + D[j]);
       for (const L of cfg.comp || []) {
-        if (i < (L.from ?? 0)) continue;
+        if (!on(L, [0, 1, 2, 3]) || i < (L.from ?? 0)) continue;
         const base = -12 + (L.oct ?? 0);
-        if (L.t === 'arp') (L.pat as number[]).forEach((j, k) => nt(c, b, L.v, tone(j, base), t + k * spb / 2, spb * 0.5, 0.4));
-        else if (L.t === 'stab') for (const p of L.at as number[]) (L.tones ?? [0, 1, 2]).forEach((j: number, q: number) => nt(c, b, L.v, tone(j, base), t + p * spb + q * (L.strum ?? 0.01), spb * (L.len ?? 0.5), 0.35));
+        if (L.t === 'arp') (L.pat as number[]).forEach((j, k) => hn(c, b, L.v, tone(j, base), t + k * spb / 2, spb * 0.5, 0.4));
+        else if (L.t === 'stab') for (const p of L.at as number[]) (L.tones ?? [0, 1, 2]).forEach((j: number, q: number) => hn(c, b, L.v, tone(j, base), t + p * spb + q * (L.strum ?? 0.01), spb * (L.len ?? 0.5), 0.35));
         else if (L.t === 'pad') chordPad(c, b, L.v, [0, 1, 2].map((j) => tone(j, base)), t, spb * 4);
       }
       const B = cfg.bass;
-      if (B && i >= (B.from ?? 2)) (B.pat as number[][]).forEach(([p, off, d]) => nt(c, b, B.v, sn(cfg.key - 24, cfg.sc, r + off), t + p * spb, spb * d, 0));
+      if (B && on(B, [0, 1, 2, 3]) && i >= (B.from ?? 4)) (B.pat as number[][]).forEach(([p, off, d]) => hn(c, b, B.v, sn(cfg.key - 24, cfg.sc, r + off), t + p * spb, spb * d, 0));
       const Dm = cfg.drums;
-      if (Dm && i >= (Dm.from ?? 4)) {
+      if (Dm && on(Dm, [1, 3])) {
         (Dm.kick || []).forEach((p: number) => taiko(c, b, t + p * spb, Dm.kv ?? 0.2, 55));
         (Dm.snare || []).forEach((p: number) => hat(c, b, t + p * spb, Dm.sv ?? 0.05, 0.1, 2200));
         (Dm.hat || []).forEach((p: number, j: number) => hat(c, b, t + p * spb, (Dm.hv ?? 0.014) * (j % 2 ? 0.7 : 1), 0.05, 9000));
         (Dm.wood || []).forEach((p: number) => nt(c, b, ['woodblock', Dm.wv ?? 0.14], 64, t + p * spb, 0.3, 0.2));
       }
-      const m = MOT[form[i]];
-      if (m) m.forEach(([p, off, d]) => nt(c, b, cfg.mel, sn(cfg.key + 12 * (cfg.melOct ?? 0), cfg.sc, r + off), t + p * spb, spb * d, 0.4));
+      if (sec === 0 && bi < 2) return;                              // はじめの 2 小節は伴奏だけ
+      const m = MOT[form[bi]], v: Voice = bridge ? (cfg.mel2 ?? cfg.mel) : cfg.mel, oct = 12 * (cfg.melOct ?? 0) + (bridge ? (cfg.bOct ?? 0) : 0);
+      if (m) m.forEach(([p, off, d]) => hn(c, b, v, sn(cfg.key + oct, cfg.sc, r + off), t + p * spb, spb * d, 0.45));
     }
   };
 }
-const P_POP = [0, 4, 5, 3];
 const CANDIDATE_LIST: Song[] = [
-  mkG('G1', 'G1「ショップのひととき」（ピアノとマリンバ・軽く弾む）', { key: 60, sc: 'maj', bpm: 96, gain: 1.23,
-    insts: ['marimba', 'acoustic_grand_piano', 'acoustic_bass', 'woodblock'], prog: [...P_POP, ...P_POP, 3, 4, 2, 5, 3, 4, 0, 4],
-    form: '- - M1 M2 M1 M2 M3 E1 M1 M2 M1 M2 M3 M2 M3 E1', mel: ['marimba', 0.55],
-    comp: [{ t: 'stab', v: ['acoustic_grand_piano', 0.26], at: [1, 3], oct: 12, len: 0.45 }],
+  // ---- 主旋律 T1（弾む：I V vi IV…）のアレンジ ----
+  mkG('G1', 'G1「ショップのひととき」（主旋律 A・ピアノとマリンバ）', { theme: 'T1', key: 60, sc: 'maj', bpm: 96, gain: 1.4,
+    insts: ['marimba', 'acoustic_grand_piano', 'acoustic_bass', 'woodblock'], mel: ['marimba', 0.55], mel2: ['acoustic_grand_piano', 0.5],
+    comp: [{ t: 'stab', v: ['acoustic_grand_piano', 0.26], at: [1, 3], oct: 12, len: 0.45, s: [0, 1, 3] }, { t: 'arp', v: ['marimba', 0.28], pat: [0, 1, 2, 1, 2, 1, 2, 1], oct: 12, s: [2] }],
     bass: { v: ['acoustic_bass', 0.42, true], pat: [[0, 0, 1.4], [2, 4, 1.4]] }, drums: { kick: [0, 2], hat: [0.5, 1.5, 2.5, 3.5], wood: [3.5] } }),
-  mkG('G2', 'G2「朝の港」（ギターのアルペジオとグロッケン）', { key: 67, sc: 'maj', bpm: 100, gain: 2.34,
-    insts: ['glockenspiel', 'acoustic_guitar_nylon', 'pad_2_warm', 'acoustic_bass'], prog: [...P_POP, ...P_POP, 5, 3, 0, 4, 5, 3, 0, 4],
-    form: '- - M7 M8 M7 M5 M7 E2 M7 M8 M7 M8 M5 M5 M8 E2', mel: ['glockenspiel', 0.5], melOct: 0,
-    comp: [{ t: 'arp', v: ['acoustic_guitar_nylon', 0.3], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.07], oct: 0, from: 2 }],
-    bass: { v: ['acoustic_bass', 0.38, true], pat: [[0, 0, 3.5]] }, drums: { hat: [0.5, 1.5, 2.5, 3.5], hv: 0.01 } }),
-  mkG('G3', 'G3「ステータス画面」（エレピのコードとヴィブラフォン）', { key: 62, sc: 'maj', bpm: 92, gain: 1.14,
-    insts: ['vibraphone', 'electric_piano_1', 'electric_bass_finger', 'woodblock'], prog: [0, 5, 3, 4, 0, 5, 3, 4, 1, 4, 0, 5, 3, 4, 0, 4],
-    form: '- - M4 M6 M4 M1 M6 E1 M4 M6 M4 M6 M1 M4 M6 E1', mel: ['vibraphone', 0.5],
-    comp: [{ t: 'stab', v: ['electric_piano_1', 0.24], at: [1.5, 3.5], oct: 12, len: 0.5 }],
+  mkG('G3', 'G3「ステータス画面」（主旋律 A・エレピのコードとヴィブラフォン）', { theme: 'T1', key: 62, sc: 'maj', bpm: 92, gain: 1.28,
+    insts: ['vibraphone', 'electric_piano_1', 'electric_bass_finger', 'pad_2_warm'], mel: ['vibraphone', 0.5], mel2: ['electric_piano_1', 0.42],
+    comp: [{ t: 'stab', v: ['electric_piano_1', 0.24], at: [1.5, 3.5], oct: 12, len: 0.5, s: [0, 1, 3] }, { t: 'pad', v: ['pad_2_warm', 0.07], s: [2] }],
     bass: { v: ['electric_bass_finger', 0.42, true], pat: [[0, 0, 0.9], [1.75, 0, 0.4], [2, 4, 0.9], [3.5, 4, 0.4]] },
     drums: { kick: [0, 2.5], snare: [1, 3], sv: 0.035, hat: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] } }),
-  mkG('G4', 'G4「出発の準備」（ピチカートとフルート）', { key: 65, sc: 'maj', bpm: 104, gain: 1.29,
-    insts: ['flute', 'pizzicato_strings', 'woodblock'], prog: [0, 3, 4, 0, 5, 3, 4, 4, 0, 3, 4, 0, 5, 3, 4, 0],
-    form: '- - M1 M6 M2 M1 M6 E1 M1 M6 M2 M1 M3 M6 M2 E1', mel: ['flute', 0.5, true],
-    comp: [{ t: 'stab', v: ['pizzicato_strings', 0.45], at: [1, 3], tones: [1, 2], oct: 12, len: 0.25 }],
+  mkG('G4', 'G4「出発の準備」（主旋律 A・ピチカートとフルート）', { theme: 'T1', key: 65, sc: 'maj', bpm: 104, gain: 1.03,
+    insts: ['flute', 'clarinet', 'pizzicato_strings', 'acoustic_guitar_nylon', 'woodblock'], mel: ['flute', 0.5, true], mel2: ['clarinet', 0.45, true],
+    comp: [{ t: 'stab', v: ['pizzicato_strings', 0.45], at: [1, 3], tones: [1, 2], oct: 12, len: 0.25, s: [0, 1, 3] }, { t: 'arp', v: ['acoustic_guitar_nylon', 0.28], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 12, s: [2] }],
     bass: { v: ['pizzicato_strings', 0.55], pat: [[0, 0, 0.4], [2, 4, 0.4]] }, drums: { wood: [1, 3], wv: 0.12, hat: [0.5, 1.5, 2.5, 3.5], hv: 0.008 } }),
-  mkG('G5', 'G5「のんびり旅」（フォーク・ギターとクラリネット）', { key: 69, sc: 'mix', bpm: 106, gain: 0.9,
-    insts: ['clarinet', 'acoustic_guitar_steel', 'acoustic_bass', 'woodblock'], prog: [0, 6, 3, 0, 0, 6, 3, 0, 3, 0, 6, 0, 3, 6, 0, 0],
-    form: '- - M4 M2 M4 M3 M2 E1 M4 M2 M4 M2 M3 M4 M2 E1', mel: ['clarinet', 0.5, true],
-    comp: [{ t: 'stab', v: ['acoustic_guitar_steel', 0.2], at: [0, 1.5, 2, 3.5], tones: [0, 1, 2, 3], oct: 12, len: 0.5, strum: 0.02 }],
-    bass: { v: ['acoustic_bass', 0.4, true], pat: [[0, 0, 1.4], [2, 4, 1.4]] }, drums: { kick: [0, 2], wood: [1, 3], wv: 0.1 } }),
-  mkG('G6', 'G6「にぎわう広場」（マリンバのリズムとピアノ）', { key: 63, sc: 'maj', bpm: 108, gain: 1.17,
-    insts: ['marimba', 'acoustic_grand_piano', 'electric_bass_finger'], prog: [0, 2, 3, 4, 0, 2, 3, 4, 5, 3, 0, 4, 5, 3, 4, 0],
-    form: '- - M2 M4 M2 M1 M4 E1 M2 M4 M2 M4 M3 M2 M4 E1', mel: ['acoustic_grand_piano', 0.5],
-    comp: [{ t: 'arp', v: ['marimba', 0.32], pat: [0, 1, 2, 1, 3, 2, 1, 2], oct: 12 }],
+  mkG('G6', 'G6「にぎわう広場」（主旋律 A・マリンバのリズムとピアノ）', { theme: 'T1', key: 63, sc: 'maj', bpm: 108, gain: 1.33,
+    insts: ['marimba', 'acoustic_grand_piano', 'electric_bass_finger'], mel: ['acoustic_grand_piano', 0.5], mel2: ['marimba', 0.55],
+    comp: [{ t: 'arp', v: ['marimba', 0.32], pat: [0, 1, 2, 1, 3, 2, 1, 2], oct: 12, s: [0, 1, 3] }, { t: 'arp', v: ['acoustic_grand_piano', 0.24], pat: [0, 1, 2, 1, 3, 2, 1, 2], oct: 12, s: [2] }],
     bass: { v: ['electric_bass_finger', 0.4, true], pat: [[0, 0, 0.9], [2, 0, 0.9], [3, 4, 0.5]] },
     drums: { kick: [0, 2], snare: [1, 3], sv: 0.035, hat: [0.5, 1.5, 2.5, 3.5] } }),
-  mkG('G7', 'G7「やわらかい図鑑」（セレスタとピアノ・静かめ）', { key: 60, sc: 'maj', bpm: 88, gain: 2.06, sev: true,
-    insts: ['celesta', 'acoustic_grand_piano', 'pad_2_warm', 'acoustic_bass'], prog: [0, 5, 1, 4, 0, 5, 1, 4, 3, 2, 1, 4, 3, 2, 0, 0],
-    form: '- - M5 M7 M5 M7 M3 E2 M5 M7 M1 M7 M5 M3 M7 E2', mel: ['celesta', 0.5],
-    comp: [{ t: 'arp', v: ['acoustic_grand_piano', 0.24], pat: [0, 0, 1, 1, 2, 2, 3, 3], oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.07], oct: 0 }],
+  mkG('G10', 'G10「ピコピコ」（主旋律 A・チップチューン風）', { theme: 'T1', key: 60, sc: 'maj', bpm: 112, gain: 0.8,
+    insts: [], mel: ['syn:square', 0.045], melOct: 1, mel2: ['syn:pluck', 0.09],
+    comp: [{ t: 'arp', v: ['syn:pluck', 0.05], pat: [0, 1, 2, 3, 2, 1, 2, 1], oct: 12 }],
+    bass: { v: ['syn:bass', 0.16], pat: [[0, 7, 0.9], [1, 7, 0.9], [2, 11, 0.9], [3, 7, 0.9]] }, drums: { kick: [0, 2], snare: [1, 3], sv: 0.03, hat: [0.5, 1.5, 2.5, 3.5] } }),
+  // ---- 主旋律 T2（ゆるやか：IV V iii vi…）のアレンジ ----
+  mkG('G2', 'G2「朝の港」（主旋律 B・ギターのアルペジオとグロッケン）', { theme: 'T2', key: 67, sc: 'maj', bpm: 100, gain: 2.5,
+    insts: ['glockenspiel', 'acoustic_guitar_nylon', 'pad_2_warm', 'acoustic_bass'], mel: ['glockenspiel', 0.5], mel2: ['acoustic_guitar_nylon', 0.45],
+    comp: [{ t: 'arp', v: ['acoustic_guitar_nylon', 0.3], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 12, s: [0, 1, 3] }, { t: 'pad', v: ['pad_2_warm', 0.07], s: [2, 3] }],
+    bass: { v: ['acoustic_bass', 0.38, true], pat: [[0, 0, 3.5]] }, drums: { hat: [0.5, 1.5, 2.5, 3.5], hv: 0.01 } }),
+  mkG('G5', 'G5「のんびり旅」（主旋律 B・フォーク・ギターとクラリネット）', { theme: 'T2', key: 62, sc: 'maj', bpm: 100, gain: 0.9,
+    insts: ['clarinet', 'flute', 'acoustic_guitar_steel', 'acoustic_guitar_nylon', 'acoustic_bass', 'woodblock'], mel: ['clarinet', 0.5, true], mel2: ['flute', 0.45, true],
+    comp: [{ t: 'stab', v: ['acoustic_guitar_steel', 0.2], at: [0, 1.5, 2, 3.5], tones: [0, 1, 2, 3], oct: 12, len: 0.5, strum: 0.02, s: [0, 1, 3] }, { t: 'arp', v: ['acoustic_guitar_nylon', 0.26], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 12, s: [2] }],
+    bass: { v: ['acoustic_bass', 0.4, true], pat: [[0, 0, 1.4], [2, 4, 1.4]] }, drums: { kick: [0, 2], wood: [1, 3], wv: 0.1 } }),
+  mkG('G7', 'G7「やわらかい図鑑」（主旋律 B・セレスタとピアノ・静かめ）', { theme: 'T2', key: 60, sc: 'maj', bpm: 88, gain: 2.26, sev: true,
+    insts: ['celesta', 'vibraphone', 'acoustic_grand_piano', 'pad_2_warm', 'acoustic_bass'], mel: ['celesta', 0.5], mel2: ['vibraphone', 0.45],
+    comp: [{ t: 'arp', v: ['acoustic_grand_piano', 0.24], pat: [0, 0, 1, 1, 2, 2, 3, 3], oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.07] }],
     bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 3.5]], from: 2 } }),
-  mkG('G8', 'G8「ミニマル」（カリンバとマリンバの刻み）', { key: 62, sc: 'maj', bpm: 100, gain: 2.06,
-    insts: ['kalimba', 'marimba', 'woodblock', 'acoustic_bass'], prog: [0, 0, 3, 3, 5, 5, 4, 4, 0, 0, 3, 3, 1, 1, 4, 4],
-    form: '- - M7 M7 M5 M7 M7 E1 M7 M8 M5 M7 M8 M7 M5 E1', mel: ['marimba', 0.55],
-    comp: [{ t: 'arp', v: ['kalimba', 0.4], pat: [0, 2, 1, 2, 0, 2, 1, 3], oct: 24 }],
-    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 1.8], [2, 4, 1.8]], from: 4 }, drums: { wood: [1.5, 3.5], wv: 0.1 } }),
-  mkG('G9', 'G9「軽いファンク」（エレピ・ベース・ヴィブラフォン）', { key: 70, sc: 'maj', bpm: 98, gain: 1.03, sev: true,
-    insts: ['vibraphone', 'electric_piano_1', 'electric_bass_finger'], prog: [1, 4, 0, 5, 1, 4, 0, 0, 3, 4, 2, 5, 1, 4, 0, 4],
-    form: '- - M4 M6 M4 M2 M6 E1 M4 M6 M4 M2 M1 M4 M6 E1', mel: ['vibraphone', 0.5],
-    comp: [{ t: 'stab', v: ['electric_piano_1', 0.22], at: [0.75, 1.5, 2.5, 3.25], tones: [1, 2, 3], oct: 12, len: 0.3 }],
+  mkG('G8', 'G8「ミニマル」（主旋律 B・カリンバとマリンバの刻み）', { theme: 'T2', key: 62, sc: 'maj', bpm: 100, gain: 2.21,
+    insts: ['kalimba', 'marimba', 'woodblock', 'acoustic_bass'], mel: ['marimba', 0.55], mel2: ['kalimba', 0.45],
+    comp: [{ t: 'arp', v: ['kalimba', 0.4], pat: [0, 2, 1, 2, 0, 2, 1, 3], oct: 24, s: [0, 1, 3] }, { t: 'arp', v: ['marimba', 0.3], pat: [0, 2, 1, 2, 0, 2, 1, 3], oct: 12, s: [2] }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 1.8], [2, 4, 1.8]], from: 8 }, drums: { wood: [1.5, 3.5], wv: 0.1 } }),
+  mkG('G9', 'G9「軽いファンク」（主旋律 B・エレピ・ベース・ヴィブラフォン）', { theme: 'T2', key: 70, sc: 'maj', bpm: 98, gain: 1.19, sev: true,
+    insts: ['vibraphone', 'electric_piano_1', 'electric_bass_finger', 'acoustic_guitar_nylon'], mel: ['vibraphone', 0.5], mel2: ['electric_piano_1', 0.42],
+    comp: [{ t: 'stab', v: ['electric_piano_1', 0.22], at: [0.75, 1.5, 2.5, 3.25], tones: [1, 2, 3], oct: 12, len: 0.3, s: [0, 1, 3] }, { t: 'arp', v: ['acoustic_guitar_nylon', 0.26], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 12, s: [2] }],
     bass: { v: ['electric_bass_finger', 0.42, true], pat: [[0, 0, 0.4], [0.75, 7, 0.25], [1.5, 0, 0.4], [2, 4, 0.4], [3, 0, 0.4], [3.5, 4, 0.4]] },
     drums: { kick: [0, 1.5, 2.5], snare: [1, 3], sv: 0.04, hat: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] } }),
-  mkG('G10', 'G10「ピコピコ」（チップチューン風）', { key: 60, sc: 'maj', bpm: 112, gain: 0.78,
-    insts: [], prog: [0, 4, 5, 2, 3, 0, 3, 4, 0, 4, 5, 2, 3, 4, 0, 4],
-    form: '- - M2 M4 M2 M8 M4 E1 M2 M4 M2 M4 M8 M2 M4 E1', mel: ['syn:square', 0.045], melOct: 1,
-    comp: [{ t: 'arp', v: ['syn:pluck', 0.05], pat: [0, 1, 2, 3, 2, 1, 2, 1], oct: 12 }],
-    bass: { v: ['syn:bass', 0.16], pat: [[0, 0, 0.9], [1, 0, 0.9], [2, 4, 0.9], [3, 0, 0.9]] }, drums: { kick: [0, 2], snare: [1, 3], sv: 0.03, hat: [0.5, 1.5, 2.5, 3.5] } }),
 ];
 /** 候補曲（設定の BGM の曲で選べる。ランダムには入れない。選ばれたものを既定の曲にして、残りは消す） */
 export const CANDIDATE_SONGS: { id: string; name: string }[] = CANDIDATE_LIST.map((s) => ({ id: s.id, name: `【候補】${s.name}` }));
