@@ -1,0 +1,78 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第7案（沈んでいく＋確認のローディング・N7 改）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD1 沈みながら、水中ノート（白い板）の確認に印が付く",
+   "is_interactive": true
+  },
+  "LD2-Computer.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD2 腕のコンピュータ（H2）に確認が順に出て、OK になる",
+   "is_interactive": true
+  },
+  "LD3-Marks.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD3 深さの目盛りが上へ流れ、その深さでやることが出る（先に押してもいい）",
+   "is_interactive": true
+  },
+  "LD4-Rope.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD4 アンカーロープの札が上へ流れ、通りすぎると OK の判子",
+   "is_interactive": true
+  },
+  "N7-Duck.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "N7 改：下の文字を消して、速くした（2.8秒→1.7秒）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LD2-Computer.dc.html",
+  "LD3-Marks.dc.html",
+  "LD4-Rope.dc.html",
+  "N7-Duck.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "潜るときのローディング：沈んでいく＋潜る前の確認（開始ボタンなし）",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "しおさい亭の出入り：N7 改（文字なし・速く）",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}
