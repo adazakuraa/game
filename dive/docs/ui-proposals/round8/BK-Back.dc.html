@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>BK 戻るボタン：錨のマーク 4案</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+.bk{transition:transform .15s}.bk:active{transform:translateX(-4px)}.bkd:active svg{transform:translateY(5px) rotate(-12deg)}.bkd svg{transition:transform .2s}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+  <div style="position:absolute;left:0;right:0;top:0px;height:160px;border-bottom:1px solid #1f2a30">
+      <div style="position:absolute;left:16px;top:20px"><div class="bk bkd" style="width:44px;height:44px;border-radius:50%;border:1px solid #2c3e46;background:rgba(5,9,12,.6);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6eff2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="4.6" r="2.2"/><path d="M12 6.8V21M8 10h8M4.5 13.5c.4 4 3.4 7 7.5 7s7.1-3 7.5-7M2.5 13.5l2 2.6 2.6-2.4M21.5 13.5l-2 2.6-2.6-2.4"/></svg></div></div>
+      <div style="position:absolute;left:0;right:0;top:34px;text-align:center;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE SHOP</div>
+      <div style="position:absolute;right:18px;top:20px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:24px">¥18,400</div></div>
+      <div style="position:absolute;left:18px;bottom:14px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">BK1 錨のマーク（円の中）</div><div style="font-size:12px;color:#9fb6bf;margin-top:4px">錨を1つ。押すと錨が沈むように傾く。余白が少なく一番すっきり。</div></div></div>
+  <div style="position:absolute;left:0;right:0;top:170px;height:160px;border-bottom:1px solid #1f2a30">
+      <div style="position:absolute;left:16px;top:20px"><div class="bk" style="display:flex;align-items:center;height:44px;color:#e6eff2"><svg width="86" height="44" viewBox="0 0 86 44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M82 22H36" stroke-dasharray="1 5" stroke-width="2.4"/><path d="M44 14l-8 8 8 8"/><g transform="translate(0 10) scale(.9)"><circle cx="12" cy="4.6" r="2.2" transform="translate(0 0)"/></g><g transform="translate(2 8)"><circle cx="16" cy="3.5" r="2"/><path d="M16 5.5V28M10 10h12M5 17c.4 6 5 10.5 11 10.5S26.600 23 27 17M3 17l2.5 3.2L9 17M29 17l-2.5 3.200L23 17"/></g></svg></div></div>
+      <div style="position:absolute;left:0;right:0;top:34px;text-align:center;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE SHOP</div>
+      <div style="position:absolute;right:18px;top:20px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:24px">¥18,400</div></div>
+      <div style="position:absolute;left:18px;bottom:14px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">BK2 錨と矢じり</div><div style="font-size:12px;color:#9fb6bf;margin-top:4px">錨に、鎖（点線）と左向きの矢じりを添える。「戻る」の向きがいちばん伝わる。</div></div></div>
+  <div style="position:absolute;left:0;right:0;top:340px;height:160px;border-bottom:1px solid #1f2a30">
+      <div style="position:absolute;left:16px;top:20px"><div class="bk" style="width:56px;height:44px;display:flex;align-items:center;justify-content:center;color:#e6eff2"><svg width="52" height="36" viewBox="0 0 52 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H44M44 18v0"/><circle cx="46" cy="18" r="3"/><path d="M14 6C6 8 4 14 6 18c-2 4 0 10 8 12M16 11v14"/><path d="M6 18l-3-4M6 18l-3 4"/></svg></div></div>
+      <div style="position:absolute;left:0;right:0;top:34px;text-align:center;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE SHOP</div>
+      <div style="position:absolute;right:18px;top:20px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:24px">¥18,400</div></div>
+      <div style="position:absolute;left:18px;bottom:14px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">BK3 横倒しの錨（左向き）</div><div style="font-size:12px;color:#9fb6bf;margin-top:4px">錨を横倒しにして、先端が左を指す。1つの形で「戻る」を表す。</div></div></div>
+  <div style="position:absolute;left:0;right:0;top:510px;height:160px;border-bottom:1px solid #1f2a30">
+      <div style="position:absolute;left:16px;top:20px"><div class="bk" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 20px;border:1px solid #2c3e46;background:rgba(5,9,12,.6);color:#e6eff2;clip-path:polygon(0 50%,14px 0,100% 0,100% 100%,14px 100%)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff7a3d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7v13M7.500 11h9M5 14c.4 4 3 6 7 6s6.600-2 7-6"/></svg></div></div>
+      <div style="position:absolute;left:0;right:0;top:34px;text-align:center;font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE SHOP</div>
+      <div style="position:absolute;right:18px;top:20px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">FUNDS</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:24px">¥18,400</div></div>
+      <div style="position:absolute;left:18px;bottom:14px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">BK4 札の中の錨</div><div style="font-size:12px;color:#9fb6bf;margin-top:4px">左向きの札（タグ）の中に橙の錨。札の形が「戻る」を表す。文字は使わない。</div></div></div>
+  <div style="position:absolute;left:18px;right:18px;top:700px;font-size:12px;color:#9fb6bf;line-height:1.7">どれも画面の左上。全画面（ショップ・掲示板・しおさい亭・実績・図鑑・ダイブの選択）で同じ位置。押すとホームへ戻る。</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

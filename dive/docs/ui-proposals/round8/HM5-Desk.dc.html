@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>HM5 机の上：道具そのものがボタン</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes lite{0%,100%{opacity:.7}50%{opacity:1}}.lite{animation:lite 6s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}.bob{animation:bob 4s ease-in-out infinite}@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}.drift{animation:drift 7s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#0a0f13;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1c2e34,#0a1216 75%)"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 2px,transparent 2px 8px)"></div>
+  <svg width="390" height="844" aria-hidden="true" style="position:absolute;inset:0;opacity:0.08;mix-blend-mode:screen;pointer-events:none"><filter id="g16"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter><rect width="390" height="844" filter="url(#g16)"/></svg>
+  <span style="position:absolute;left:16px;top:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#7f9aa5"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zM10 2h4l.5 3 2 1 2.6-1.6 2.8 2.8L20 9.5l1 2 3 .5v4l-3 .5-1 2 1.6 2.6-2.8 2.8-2.6-1.6-2 1-.5 3h-4l-.5-3-2-1-2.6 1.6-2.8-2.8L4 17.5l-1-2-3-.5v-4l3-.5 1-2L2.6 5.8l2.8-2.8L8 4.6l2-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" transform="scale(.8) translate(3 3)"/></svg></span><div style="position:absolute;right:18px;top:14px;text-align:right"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DAY 12 ／ 13:40 ／ 晴</div><div style="font-family:'Barlow Condensed';font-weight:300;font-size:30px;line-height:1;color:#e6eff2">¥18,400</div></div>
+  <div style="position:absolute;left:28px;top:84px"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#7f9aa5">DIVE LOG ／ 机の上</div></div>
+  <div class="pr" style="position:absolute;left:20px;top:150px;width:86px;text-align:center"><div style="position:relative;height:96px"><svg width="86" height="96" viewBox="0 0 86 96" aria-hidden="true"><rect x="6" y="8" width="74" height="84" rx="4" fill="#8a6a44"/><rect x="14" y="18" width="58" height="68" fill="#e9e1d2"/><rect x="30" y="2" width="26" height="14" rx="4" fill="#3a3228"/><path d="M22 36h42M22 48h42M22 60h28" stroke="#5c5246" stroke-width="2"/></svg><span style="position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#ff7a3d"></span></div><div style="font-size:11px;font-weight:700;margin-top:6px;color:#e9e1d2">掲示板</div></div><div class="pr" style="position:absolute;left:150px;top:160px;width:90px;text-align:center"><div style="position:relative;height:90px"><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="8" y="6" width="74" height="80" rx="4" fill="#173a4a" stroke="#2c5262" stroke-width="2"/><path d="M20 6v80" stroke="#2c5262" stroke-width="2"/><path d="M34 30c10-10 26-8 34 2-10 6-24 8-34-2z" fill="none" stroke="#5ff0e0" stroke-width="1.5"/></svg></div><div style="font-size:11px;font-weight:700;margin-top:6px;color:#e9e1d2">図鑑</div></div><div class="pr" style="position:absolute;left:274px;top:150px;width:80px;text-align:center"><div style="position:relative;height:90px"><svg width="80" height="90" viewBox="0 0 80 90" aria-hidden="true"><path d="M20 4l12 28M60 4L48 32" stroke="#ff7a3d" stroke-width="8"/><circle cx="40" cy="58" r="26" fill="#d9a441" stroke="#f6d27a" stroke-width="3"/><path d="M40 42l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#f6d27a"/></svg></div><div style="font-size:11px;font-weight:700;margin-top:6px;color:#e9e1d2">実績</div></div>
+  <div class="pr" style="position:absolute;left:40px;top:300px;width:90px;text-align:center"><div style="position:relative;height:90px"><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><path d="M14 30h62l-6 54H20z" fill="#2a3236" stroke="#58737e" stroke-width="2"/><path d="M30 30a15 15 0 0 1 30 0" fill="none" stroke="#58737e" stroke-width="3"/><rect x="34" y="48" width="22" height="18" rx="3" fill="#ff7a3d"/></svg><span style="position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#5ff0e0"></span></div><div style="font-size:11px;font-weight:700;margin-top:6px;color:#e9e1d2">ショップ</div></div><div class="pr" style="position:absolute;left:250px;top:306px;width:96px;text-align:center"><div style="position:relative;height:80px"><svg width="96" height="80" viewBox="0 0 96 80" aria-hidden="true"><path d="M8 34h80c0 26-16 40-40 40S8 60 8 34z" fill="#f2efe8" stroke="#c9b8a2" stroke-width="2"/><path d="M26 30c4-14 12-14 16 0M54 30c4-14 12-14 16 0" fill="none" stroke="#c9b8a2" stroke-width="3" opacity=".6"/><path d="M16 50h64" stroke="#14234a" stroke-width="5"/></svg><span style="position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#5ff0e0"></span></div><div style="font-size:11px;font-weight:700;margin-top:6px;color:#e9e1d2">しおさい亭</div></div>
+  <div style="position:absolute;left:0;right:0;top:450px;text-align:center"><div style="font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.2em;color:#ff7a3d">▼ カメラを持って、海へ</div></div>
+  <div style="position:absolute;left:120px;top:490px;width:150px"><div class="btn" style="position:relative;transform:scale(1.28);transform-origin:center top"><svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="4" y="22" width="142" height="84" rx="12" fill="#1a1f22" stroke="#3a4246" stroke-width="2"/><rect x="40" y="10" width="40" height="16" rx="4" fill="#2a3236"/><circle cx="75" cy="64" r="34" fill="#0c1012" stroke="#ff7a3d" stroke-width="5"/><circle cx="75" cy="64" r="22" fill="#10242e" stroke="#2c3e46" stroke-width="2"/><circle cx="68" cy="56" r="6" fill="rgba(255,255,255,.3)"/><circle cx="124" cy="38" r="7" fill="#ff7a3d"/></svg></div><div class="rise" style="position:absolute;left:0;right:0;top:150px;text-align:center;font-family:'Shippori Mincho';font-weight:800;font-size:26px;letter-spacing:.2em">ダイブ</div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
