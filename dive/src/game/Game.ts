@@ -132,6 +132,14 @@ export function freshSave(): Save {
   return { found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['lagoon', 'reef'], visited: ['lagoon', 'reef'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, talked: [], talkMig: 1 };
 }
 
+/** 場所ごとの「写真」の背景（ホーム・潜る前のローディングで使う） */
+const AREA_BG: Record<string, string> = {
+  lagoon: 'linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)', reef: 'linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)', rocky: 'linear-gradient(#5a8f8a,#2c5652 60%,#14302d)',
+  dropoff: 'linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)', deep: 'linear-gradient(#17407a,#091a3a 60%,#01050e)', cold: 'linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)',
+  ruins: 'linear-gradient(#a99c78,#4d5a52 60%,#1c2a2c)', bluehole: 'linear-gradient(#2a6ad8,#0d2f78 60%,#020a24)', cave: 'linear-gradient(#566a70,#27353a 60%,#0a1114)',
+  kelp: 'linear-gradient(#8ab060,#3c6a3a 60%,#16301c)', estuary: 'linear-gradient(#a3a56a,#5a6a3c 60%,#26301c)', river: 'linear-gradient(#7cc0cc,#36707c 60%,#16363e)',
+};
+
 export class Game {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -1234,12 +1242,6 @@ export class Game {
     const known = this.discovered;
     const dark = !!this.save.tutorial && nightOf(this.save.clock ?? 0) >= 0.5 && !this.hasTorch();
     // AM3：選んだ場所を大きな一枚で見せ、ほかの場所はフィルムのコマで並べる。潜るのはオレンジのボタン
-    const bgOf: Record<string, string> = {
-      lagoon: 'linear-gradient(#8fd8cf,#3c9aa0 60%,#1d5f66)', reef: 'linear-gradient(#3aa9b8,#0f5a6e 60%,#06303e)', rocky: 'linear-gradient(#5a8f8a,#2c5652 60%,#14302d)',
-      dropoff: 'linear-gradient(#1d5f8f,#0b2c4f 60%,#020c18)', deep: 'linear-gradient(#17407a,#091a3a 60%,#01050e)', cold: 'linear-gradient(#e6f4f6,#7fb3c2 30%,#1f4f66)',
-      ruins: 'linear-gradient(#a99c78,#4d5a52 60%,#1c2a2c)', bluehole: 'linear-gradient(#2a6ad8,#0d2f78 60%,#020a24)', cave: 'linear-gradient(#566a70,#27353a 60%,#0a1114)',
-      kelp: 'linear-gradient(#8ab060,#3c6a3a 60%,#16301c)', estuary: 'linear-gradient(#a3a56a,#5a6a3c 60%,#26301c)', river: 'linear-gradient(#7cc0cc,#36707c 60%,#16363e)',
-    };
     const usable = DIVE_POINTS.filter((dp) => known.has(dp.id));
     if (!usable.some((dp) => dp.id === this.selDp && !(dp.requires === 'ads' && !this.has('ads')))) this.selDp = (usable.find((dp) => !(dp.requires === 'ads' && !this.has('ads'))) ?? usable[0] ?? DIVE_POINTS[0]).id;
     let n = 0;
@@ -1251,7 +1253,7 @@ export class Game {
       b.type = 'button';
       b.dataset.dp = dp.id;
       b.setAttribute('aria-label', dp.name);
-      b.style.setProperty('--bg', bgOf[dp.id] ?? bgOf.reef);
+      b.style.setProperty('--bg', AREA_BG[dp.id] ?? AREA_BG.reef);
       b.innerHTML = `<span class="fno">12${String.fromCharCode(64 + n)}</span><span class="nm">${dp.name}</span>`;
       b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
@@ -1267,7 +1269,7 @@ export class Game {
     {
       const sel = DIVE_POINTS.find((d) => d.id === this.selDp) ?? DIVE_POINTS[0];
       const hero = $('home-hero');
-      hero.style.background = bgOf[sel.id] ?? bgOf.reef;
+      hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
       $('hh-name').textContent = sel.name;
       $('hh-sub').textContent = sel.sub;
       $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
@@ -1770,6 +1772,7 @@ export class Game {
     this.traveling = true;
     const ld = $('dive-loading');
     $('ld-name').textContent = dp.name;
+    $('ld-photo').style.background = AREA_BG[dp.id] ?? AREA_BG.reef;
     $('ld-depth').textContent = `水深 約${Math.max(1, Math.round(-heightAt(dp.x, dp.z)))}m`;
     const bar = $('ld-bar-fill');
     bar.style.transition = 'none'; bar.style.width = '0%';
