@@ -1110,7 +1110,6 @@ export class Game {
     const sync = (): void => {
       const on = isOn();
       document.body.classList.toggle('fs-on', on);
-      $('st-fs').textContent = on ? '全画面をやめる' : '全画面にする';
       $('set-fs').textContent = on ? '全画面をやめる' : '全画面にする';
       $('set-fs-val').textContent = on ? 'オン' : 'オフ';
     };
@@ -1127,8 +1126,6 @@ export class Game {
     $('set-fs-row').classList.remove('hidden');
     $('set-fs').addEventListener('click', toggle);
     // S-2：タイトル画面の全画面ボタン。おすすめの札からは「全画面にして、横向きを試す」
-    $('st-fs').classList.remove('hidden');
-    $('st-fs').addEventListener('click', toggle);
     this.fsAvail = true;
     this.fsIsOn = isOn;
     this.fsEnter = (): void => {
@@ -1799,13 +1796,14 @@ export class Game {
       const boat = $('bt-boat');
       const from = boat.querySelector('.ts-sail')!.getBoundingClientRect();
       const to = st.querySelector('.ts-sail')!.getBoundingClientRect();
-      const cur = getComputedStyle(boat).transform;
+      // いまの位置は計算済みの行列ではなく実際の矩形から取る（ボートの基準は left:0 なので、矩形の left が現在の移動量）
+      const curX = boat.getBoundingClientRect().left;
       ld.classList.add('bt-land');
       boat.style.animation = 'none';
-      boat.style.transform = cur === 'none' ? '' : cur;
+      boat.style.transform = `translateX(${curX}px)`;
       void boat.offsetWidth;
       boat.style.transition = 'transform .7s ease-in-out';
-      boat.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) ${cur === 'none' ? '' : cur}`;
+      boat.style.transform = `translate(${curX + to.left - from.left}px, ${to.top - from.top}px)`;
       window.setTimeout(() => {
         ld.classList.add('bt-out');
         window.setTimeout(() => ld.classList.add('hidden'), 520);
