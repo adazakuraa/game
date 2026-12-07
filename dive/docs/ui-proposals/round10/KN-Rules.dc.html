@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ボタンの決まり</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#021820;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+  <div style="position:absolute;inset:0;background:#021820"></div>
+  <div style="position:absolute;left:24px;right:24px;top:24px"><div style="font-weight:700;font-size:22px;color:#fff">6 案に共通の決まり</div>
+  <div style="font-size:12px;color:#8fb6bf;margin-top:6px">色は TS2-I（空の水色・海の青・ターコイズ）のまま、形だけを変えています。</div></div>
+  <div style="position:absolute;left:24px;right:24px;top:110px;font-size:13px;line-height:1.65;color:#c9e3e8;display:flex;flex-direction:column;gap:14px"><div><b style="color:#fff">主ボタンは 56px 以上、指で押す所は 44px 以上</b><br>6 案とも主 60px、戻る・小さいボタン 44px。<br><span style="font-size:10px;color:#6f9aa3">出典：game-ui-design</span></div><div><b style="color:#fff">文字と地の差は 4.5:1 以上</b><br>主ボタン #03302a／#5fe0cf は 8.9:1、押したとき 6.4:1、副の文字 #d6f7f1 は海の色の上で 12.3:1。<br><span style="font-size:10px;color:#6f9aa3">出典：game-ui-design・色彩検定（明度差）</span></div><div><b style="color:#fff">色だけで状態を分けない</b><br>使えないボタンは色を落とすだけでなく、理由（お金が足りない）と金額を文字で出す。<br><span style="font-size:10px;color:#6f9aa3">出典：game-ui-design・色覚の多様性</span></div><div><b style="color:#fff">押したら必ず見た目が変わる</b><br>押すと 2px 沈み、色が一段暗くなる（ファインダーは角かっこが寄る）。動きは 0.1 秒以内。<br><span style="font-size:10px;color:#6f9aa3">出典：mobile-games</span></div><div><b style="color:#fff">主は 1 つ、目立つ色はそこだけ</b><br>ターコイズは画面の 5% ほどのアクセント。ほかは枠だけの副ボタン（ベース 70／アソート 25／アクセント 5）。<br><span style="font-size:10px;color:#6f9aa3">出典：色彩検定・60-30-10</span></div><div><b style="color:#fff">形をそろえる</b><br>どの案も、主・副・アイコンを同じ輪郭の仲間にして、画面をまたいで同じ形を使う。<br><span style="font-size:10px;color:#6f9aa3">出典：ux-design</span></div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
