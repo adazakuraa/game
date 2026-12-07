@@ -789,13 +789,22 @@ export class Game {
   }
 
   /** Achievements: the special sights, on their own screen. */
-  private albumTab: 'scenes' | 'journals' = 'scenes';
+  private albumTab: 'scenes' | 'journals' | 'gear' = 'scenes';
 
   private albumSel = '';
   private renderAlbum(): void {
     const all = Object.keys(SCENES) as SceneId[];
     const jr = this.save.journals ?? [];
-    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景・スポット</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記（${jr.length}）</button></div>`;
+    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景・スポット</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記（${jr.length}）</button><button type="button" class="al-tab${this.albumTab === 'gear' ? ' on' : ''}" data-altab="gear" role="tab">装備</button></div>`;
+    if (this.albumTab === 'gear') {
+      // 宝箱で見つけた装備
+      const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
+      $('album-body').innerHTML = tabs + (mine.length
+        ? `<div class="al-gear">${mine.map((id) => `<div class="tg-item"><b>${CHEST_GEAR[id].name}</b><span>${CHEST_GEAR[id].desc}</span></div>`).join('')}</div>`
+        : '<p class="al-count">宝箱で見つけた装備は、まだない。</p>');
+      this.bindAlbumTabs();
+      return;
+    }
     if (this.albumTab === 'journals') {
       // F8 (3)：拾った順に一覧。タップで本文。光景を撮った後は「◯◯に出会えた」の印
       $('album-body').innerHTML = tabs + (jr.length
@@ -829,7 +838,7 @@ export class Game {
   }
 
   private bindAlbumTabs(): void {
-    $('album-body').querySelectorAll<HTMLElement>('[data-altab]').forEach((b) => b.addEventListener('click', () => { this.albumTab = b.dataset.altab as 'scenes' | 'journals'; this.renderAlbum(); }));
+    $('album-body').querySelectorAll<HTMLElement>('[data-altab]').forEach((b) => b.addEventListener('click', () => { this.albumTab = b.dataset.altab as 'scenes' | 'journals' | 'gear'; this.renderAlbum(); }));
     $('album-body').querySelectorAll<HTMLElement>('[data-jr]').forEach((b) => b.addEventListener('click', () => this.openJournal(b.dataset.jr as SceneId)));
   }
 
@@ -1409,7 +1418,7 @@ export class Game {
       const gap = this.stockGap(u);
       const state = k === 'own' ? 'OWNED' : k === 'can' ? yen(u.price) : u.rep ? `評判Lv${u.rep}` : `−${gap}`;
       const nm = k === 'lock' && !u.rep && gap > 12 ? '— 未入荷' : u.name;
-      return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><span class="as-st">${state}</span></button>`;
+      return `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" style="height:${ROW}px"><span class="as-mk"></span><span class="as-nm">${nm}</span><i class="as-tk">${u.rep ? '' : u.need}</i><span class="as-st">${state}</span></button>`;
     }).join('');
     const fillPx = Math.round(fillRows * ROW);
     const gearEl = $('gear'), keep = gearEl.scrollTop;
@@ -1438,10 +1447,6 @@ export class Game {
     }
     $('shop-detail').innerHTML = `<div class="as-tag ${ck}">${tag}</div><div class="as-dn">${ck === 'lock' && !cur.rep && cgap > 12 ? '— 未入荷' : cur.name}</div><div class="as-dd">${ck === 'lock' && !cur.rep && cgap > 12 ? `図鑑をあと${cgap}種埋めると入荷する。` : cur.desc}</div>` +
       (btn ? `<button type="button" class="as-buy cut ${can ? 'can' : ''}" id="as-buy" ${can ? '' : 'aria-disabled="true"'}><span>${btn}</span><b>${ck === 'can' ? yen(cur.price) : ''}</b></button>` : '') + upBlock;
-    const tg = $('treasure-gear');
-    const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
-    tg.classList.toggle('hidden', mine.length === 0);
-    tg.innerHTML = mine.length ? `<div class="tg-head">宝箱で見つけた装備</div>` + mine.map((id) => `<div class="tg-item"><b>${CHEST_GEAR[id].name}</b><span>${CHEST_GEAR[id].desc}</span></div>`).join('') : '';
     $('gear').querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopSel = b.dataset.sel!; this.renderShop(); }));
     const tryBuy = (id: GearId) => {
       const g = SHOP.find((x) => x.id === id)!;
@@ -1536,7 +1541,7 @@ export class Game {
       grid.appendChild(title);
       const g = document.createElement('div');
       g.className = 'dz-grid';
-      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; if (on) title.scrollIntoView({ block: 'start' }); });
+      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; grid.classList.toggle('one', on); grid.querySelectorAll('.dz-title,.dz-grid').forEach((el) => el.classList.toggle('solo-hide', on && el !== title && el !== g)); if (on) grid.scrollTop = 0; });
       for (const s of list) {
         const f = this.save.found[s.id] ?? this.pending.get(s.id);
         const c = document.createElement('button');

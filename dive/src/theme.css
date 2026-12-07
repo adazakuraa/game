@@ -371,3 +371,14 @@
 .as-in { position: relative; }
 #shop .as-detail { position: static; flex: none; }
 #shop #treasure-gear { flex: none; max-height: 90px; overflow-y: auto; }
+
+/* ショップのゲージの目盛り（右の縦軸）と各行の入荷数 */
+.as-in { background-image: repeating-linear-gradient(0deg, transparent 0 18px, #2c5262 18px 19px), repeating-linear-gradient(0deg, transparent 0 37px, #5ff0e0 37px 38px); background-size: 8px 100%, 16px 100%; background-position: right 8px top 0, right 8px top 0; background-repeat: no-repeat; opacity: 1; }
+.as-tk { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); font-family: var(--t-cond); font-style: normal; font-size: 12px; color: #3f5f6c; }
+.as-row.can .as-tk, .as-row.own .as-tk { color: #9fd8de; }
+.as-st { padding-right: 46px; }
+.al-gear { display: flex; flex-direction: column; gap: 8px; }
+.al-gear .tg-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid #1f2a30; }
+.al-gear .tg-item b { font-family: var(--t-mincho); font-weight: 800; font-size: 16px; } .al-gear .tg-item span { font-size: 12px; color: #9fb6bf; }
+.solo-hide { display: none !important; }
+.as-st { padding-right: 58px; } .as-tk { right: 26px; min-width: 24px; text-align: right; }
