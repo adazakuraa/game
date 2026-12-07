@@ -1959,9 +1959,10 @@ export class Game {
     const w = WEATHER[this.weather];
     this.env.weatherLight = w.light; this.env.weatherFog = w.fog;
     const homeNight = nightOf(this.save.clock ?? 0);
-    // ホーム画面の夜は、ライトをつけて、本番の夜より少し明るめにする（2026-12-07）
-    this.env.night = homeNight * 0.4;
+    // ホーム画面の夜は、ダイビング中と同じライトをつけて、照らした範囲だけ明るくする（全体は本番の夜のまま。2026-12-07）
+    this.env.night = homeNight;
     this.env.lightOn = homeNight >= 0.5;
+    this.env.lightPower = this.has('light') ? 2.4 : 2;
     this.creatures.night = homeNight >= 0.5;
     this.creatures.ads = false;
     this.creatures.weatherMult = (def) => weatherMultOf(def, this.weather);
