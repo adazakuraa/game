@@ -145,6 +145,62 @@
    "h": 844,
    "title": "TS2-F 晴れの浅瀬 × ミント",
    "is_interactive": true
+  },
+  "TS2-G-Gold.dc.html": {
+   "x": 0,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-G 夜明け前 × 淡い金",
+   "is_interactive": true
+  },
+  "TS2-H-Mist.dc.html": {
+   "x": 470,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-H 霧の朝 × 淡い水色",
+   "is_interactive": true
+  },
+  "TS2-I-Turquoise.dc.html": {
+   "x": 940,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-I 南の島の昼 × ターコイズ",
+   "is_interactive": true
+  },
+  "TS2-J-Slate.dc.html": {
+   "x": 1410,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-J 雨上がり × 灰青",
+   "is_interactive": true
+  },
+  "TS2-K-Lime.dc.html": {
+   "x": 1880,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-K 初夏 × 若葉の黄緑",
+   "is_interactive": true
+  },
+  "TS2-L-Ice.dc.html": {
+   "x": 2350,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "TS2-L 北の海 × 氷の白青",
+   "is_interactive": true
+  },
+  "KN2-MobileUI.dc.html": {
+   "x": 2820,
+   "y": 4100,
+   "w": 390,
+   "h": 844,
+   "title": "KN2 スマホゲームの UI のスキルから取り入れた決まり",
+   "is_interactive": true
   }
  },
  "order": [
@@ -164,7 +220,14 @@
   "TS2-C-Lemon.dc.html",
   "TS2-D-Foam.dc.html",
   "TS2-E-Moon.dc.html",
-  "TS2-F-Mint.dc.html"
+  "TS2-F-Mint.dc.html",
+  "TS2-G-Gold.dc.html",
+  "TS2-H-Mist.dc.html",
+  "TS2-I-Turquoise.dc.html",
+  "TS2-J-Slate.dc.html",
+  "TS2-K-Lime.dc.html",
+  "TS2-L-Ice.dc.html",
+  "KN2-MobileUI.dc.html"
  ],
  "notes": {
   "r0": {
@@ -189,6 +252,13 @@
    "text": "TS2 の色違い 6 案（形はそのまま。ボタンは強いオレンジ・赤を使わない）",
    "kind": "title1",
    "maxW": 2740
+  },
+  "r3": {
+   "x": 0,
+   "y": 3800,
+   "text": "TS2 の色違い さらに 6 案（スマホゲーム UI のスキルの決まりを確認）＋ KN2 決まりのまとめ",
+   "kind": "title1",
+   "maxW": 3210
   }
  },
  "designSystems": [],
