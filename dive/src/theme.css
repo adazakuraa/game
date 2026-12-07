@@ -476,9 +476,13 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 .ts-sail > svg:first-child { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; }
 .ts-sail .spar { fill: none; stroke: #163240; stroke-width: 3.2; stroke-linecap: square; }
 .ts-sail .cloth { fill: #ffffff; opacity: .95; }
-.ts-hull { position: absolute; left: -.42em; bottom: -.2em; width: 1.25em; height: .25em; fill: #163240; }
+.ts-hull { position: absolute; left: -.42em; bottom: -.29em; width: 1.25em; height: .40em; fill: #163240; }
 .ts-bubbles i { position: absolute; bottom: 68%; width: 5px; height: 5px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); animation: tsUp 9s linear infinite; opacity: 0; }
 .ts-bubbles i:nth-child(1) { left: 47%; } .ts-bubbles i:nth-child(2) { left: 51%; animation-delay: -2s; width: 4px; height: 4px; } .ts-bubbles i:nth-child(3) { left: 45%; animation-delay: -4.5s; width: 7px; height: 7px; } .ts-bubbles i:nth-child(4) { left: 50%; animation-delay: -6.5s; width: 3px; height: 3px; } .ts-bubbles i:nth-child(5) { left: 30%; animation-delay: -1s; }
+/* 船体の下を水の帯でおおい、水に浮かんで見えるように（手前の波と白い泡） */
+.ts-splash { position: absolute; left: -.6em; bottom: -.31em; width: 1.6em; height: .26em; overflow: visible; }
+.ts-splash .w { fill: #2c8ea0; }
+.ts-splash .foam { fill: none; stroke: rgba(255,255,255,.7); stroke-width: 1.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 @keyframes tsUp { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateY(-55vh); opacity: 0; } }
 .ts-dark { position: absolute; inset: 0; background: #00070b; opacity: 0; pointer-events: none; transition: opacity 1.8s ease-in 1.2s; }
 .ts-ui { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 0 24px calc(28px + var(--safe-b)); max-width: 460px; margin: 0 auto; transition: opacity .35s, transform .35s; }
