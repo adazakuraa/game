@@ -1,0 +1,63 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T15:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第11案（起動のローディング）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD1 ヨットが進む（ヨットが水平線を走り、真ん中に着くとタイトルの L になる）",
+   "is_interactive": true
+  },
+  "LD2-Buoy.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD2 浮きのゲージ（ボタンと同じ浮きの形がターコイズで満ちる。いちばん読みやすい）",
+   "is_interactive": true
+  },
+  "LD3-Tide.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD3 潮が満ちる（水位が上がり、タイトルの水面の高さで止まってそのままタイトルへ）",
+   "is_interactive": true
+  },
+  "LD4-SeaGlass.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD4 シーグラスを拾う（浜辺。かけらが 1 つずつ並んで進み具合になる。メインのボタンの形の由来）",
+   "is_interactive": true
+  },
+  "LD5-Rise.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "LD5 泡と文字が浮かぶ（深い所から泡と一緒に文字が 1 字ずつ上がる。暗い所から明るいタイトルへ）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LD2-Buoy.dc.html",
+  "LD3-Tide.dc.html",
+  "LD4-SeaGlass.dc.html",
+  "LD5-Rise.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

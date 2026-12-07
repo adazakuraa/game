@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LD2 浮きのゲージ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(3px) rotate(1.5deg)}}.bob{animation:bob 3s ease-in-out infinite}
+@keyframes sail{from{left:-70px}to{left:163px}}.sail{animation:sail 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes fill{from{width:4%}to{width:96%}}.fill{animation:fill 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes tide{from{top:100%}to{top:12%}}.tide{animation:tide 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes pop{0%,10%{opacity:0;transform:scale(.6) rotate(-20deg)}20%,100%{opacity:1;transform:none}}.pop{animation:pop 6s ease-out infinite both}
+@keyframes up{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-500px);opacity:0}}.bub{animation:up 7s linear infinite}
+@keyframes ltr{0%,8%{opacity:0;transform:translateY(14px)}18%,100%{opacity:1;transform:none}}.ltr{animation:ltr 6s ease-out infinite both}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}.blink{animation:blink 1.6s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#021820;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+<div style="position:absolute;inset:0;background:linear-gradient(#2c8ea0 0,#0f5a6e 14%,#06303e 30%,#021820 55%,#010c12)"></div>
+<div style="position:absolute;left:0;right:0;top:0;height:100px;background:linear-gradient(#7fd0ea,#b9e6f0 60%,#e8f6ee)"></div>
+<svg width="390" height="32" viewBox="0 0 390 32" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;top:92px"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z" fill="rgba(44,142,160,.9)"/></svg>
+<span class="bub" style="position:absolute;left:60px;top:760px;width:2px;height:2px;border-radius:50%;border:1px solid rgba(255,255,255,.55);animation-delay:0s"></span><span class="bub" style="position:absolute;left:300px;top:760px;width:4px;height:4px;border-radius:50%;border:1px solid rgba(255,255,255,.55);animation-delay:2s"></span><span class="bub" style="position:absolute;left:200px;top:760px;width:3px;height:3px;border-radius:50%;border:1px solid rgba(255,255,255,.55);animation-delay:4s"></span><span class="bub" style="position:absolute;left:120px;top:760px;width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,255,255,.55);animation-delay:5.5s"></span>
+<div style="position:absolute;left:0;right:0;top:300px;text-align:center;font-family:'Barlow Condensed';font-weight:200;font-size:54px;letter-spacing:.18em;color:#fff;line-height:1.05">BLUE<br>DEPTHS</div>
+<div style="position:absolute;left:36px;right:36px;top:470px">
+  <div style="position:relative;height:30px;border-radius:999px;border:1.5px solid rgba(214,247,241,.6);overflow:hidden;background:rgba(4,24,32,.5)">
+    <div class="fill" style="position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,transparent 0 14px,#e8f6ee 14px 20px,transparent 20px 25px,#e8f6ee 25px 27px,transparent 27px),#5fe0cf"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:12px"><div style="font-size:13px;color:rgba(255,255,255,.85);letter-spacing:.06em">海の準備をしています…</div><span style="font-family:'Barlow Condensed';font-size:18px;color:#fff">62%</span></div>
+</div>
+<div style="position:absolute;left:28px;right:28px;bottom:60px"><div style="border-radius:26px 14px 24px 12px / 22px 12px 26px 14px;background:rgba(4,24,32,.5);border:1.5px solid rgba(214,247,241,.35);padding:14px 18px;font-size:13px;line-height:1.7;color:#d6f7f1"><div style="font-size:12px;font-weight:700;color:#5fe0cf;margin-bottom:2px">海の豆知識</div>ハリセンボンのとげは、およそ 350 本。ふだんは寝かせていて、ふくらむと立つ。</div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

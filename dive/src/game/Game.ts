@@ -84,6 +84,12 @@ type Shot = { photo: string; depth: number; score: number; grade: string; value:
 /** F8 (20)：光景に出会えたときの表示。主役が画面内・dist m 以内に入った瞬間に帯を bannerSec 秒。編集長のひとこと（初回の光景だけ別の文） */
 /** タイトルのコンティニューから潜ってホームに着くまで（ms） */
 const TITLE_DIVE_MS = 3000;
+/** タイトル・メニューの BGM の既定（ラウンジ風） */
+const BGM_DEFAULT_SONG = 'B16';
+/** しおさい亭に出入りするときの BGM のフェード（秒） */
+const BGM_INN_FADE = { out: 2.4, in: 2.6 };
+/** 起動のローディング（LD1）を少なくとも出しておく時間（ヨットが真ん中まで走る長さ） */
+const BOOT_MIN_MS = 2800;
 const SCENE_SEE = { dist: 25, bannerSec: 3, lines: ['いい光景だ。落ち着いて、フレームに収めよう。', 'めったに見られない光景だよ。逃さずに撮ろう。', 'これは撮っておきたい。いい構図を探して。'] };
 
 /** (136)：ウニ漁の初回チュートリアルのステップ（冒頭チュートリアルと同じ #coach の形）。完了条件は updateUrchinTutorial がステップ番号で見る */
@@ -1239,8 +1245,9 @@ export class Game {
         try { localStorage.setItem('blue-depths-bgm-vol', String(n)); } catch { /* 今回だけ有効 */ }
       });
       songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
-      let pref = 'random'; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? 'random'; } catch { /* 既定 */ }
-      if (!MENU_SONGS.some((s) => s.id === pref)) pref = 'random';
+      // 既定の曲はラウンジ風（B16。2026-12-07 本人決定）。自分で選んだ曲（ランダムを含む）はそのまま
+      let pref = BGM_DEFAULT_SONG; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? BGM_DEFAULT_SONG; } catch { /* 既定 */ }
+      if (pref !== 'random' && !MENU_SONGS.some((s) => s.id === pref)) pref = BGM_DEFAULT_SONG;
       songEl.value = pref; this.bgm.pref = pref;
       songEl.addEventListener('change', () => {
         this.bgm.pref = songEl.value;
@@ -1260,12 +1267,20 @@ export class Game {
     const open = (fromPause: boolean) => {
       this.settingsFromPause = fromPause;
       if (fromPause) $('pause').classList.add('hidden');
+      $('set-title').classList.toggle('hidden', fromPause);
       $('settings').classList.remove('hidden');
     };
     this.bindFullscreen();
     this.bindStart();
     $('open-settings').addEventListener('click', () => open(false));
     $('pause-settings').addEventListener('click', () => open(true));
+    $('set-title').addEventListener('click', () => {
+      $('settings').classList.add('hidden');
+      $('home-menu').classList.add('hidden');
+      this.settingsFromPause = false;
+      this.writeSave();
+      this.showStart();
+    });
     $('set-close').addEventListener('click', () => {
       $('settings').classList.add('hidden');
       if (this.settingsFromPause && this.state === 'paused') $('pause').classList.remove('hidden');
@@ -1698,7 +1713,6 @@ export class Game {
     this.terrain.prime(this.camera.position.x, this.camera.position.z, 90);
     this.setupHome();
     mark('terrainPrime');
-    $('loading').classList.add('hidden');
     this.state = 'title';
     // S-2：起動したらスタート画面。自動操作（Playwright など）で開いたときは、従来どおり直接ボート画面か
     // プロローグへ入る（既存のプローブを壊さない。スタート画面を見たいときは URL に ?start=1。要確認事項 SA）
@@ -1713,6 +1727,7 @@ export class Game {
       this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
     } else this.renderTitle();
     mark('firstRender');
+    this.endBoot();
     this.renderer.setAnimationLoop(() => this.tick());
     // build the bathymetric chart while the player is on the title screen
     window.setTimeout(() => this.ensureMinimap(), 1200);
@@ -1734,6 +1749,30 @@ export class Game {
     try { raw = localStorage.getItem(SAVE_KEY); } catch { /* ストレージなし */ }
     return !!raw && (this.save.dives > 0 || !!this.save.tutorial);
   }
+  /** 起動のローディング（LD1）を閉じる。タイトルへ行くときは、ヨットがタイトルの「L」の位置まで進んでから重なって消える */
+  private endBoot(): void {
+    const ld = $('loading');
+    const st = $('start');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (st.classList.contains('hidden') || reduce) { ld.classList.add('hidden'); return; }
+    const wait = Math.max(0, BOOT_MIN_MS - performance.now());
+    window.setTimeout(() => {
+      const boat = $('bt-boat');
+      const from = boat.querySelector('.ts-sail')!.getBoundingClientRect();
+      const to = st.querySelector('.ts-sail')!.getBoundingClientRect();
+      const cur = getComputedStyle(boat).transform;
+      ld.classList.add('bt-land');
+      boat.style.animation = 'none';
+      boat.style.transform = cur === 'none' ? '' : cur;
+      void boat.offsetWidth;
+      boat.style.transition = 'transform .7s ease-in-out';
+      boat.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) ${cur === 'none' ? '' : cur}`;
+      window.setTimeout(() => {
+        ld.classList.add('bt-out');
+        window.setTimeout(() => ld.classList.add('hidden'), 520);
+      }, 720);
+    }, wait);
+  }
   private showStart(): void {
     this.state = 'start';
     $('title').classList.add('hidden');
@@ -1747,7 +1786,12 @@ export class Game {
     $('st-day').textContent = has ? `DAY ${this.save.day ?? 1} ▸` : '';
   }
   private bindStart(): void {
-    const syncSnd = () => { $('st-sound').textContent = this.save.muted ? 'サウンド：オフ' : 'サウンド：オン'; };
+    const syncSnd = () => {
+      const off = !!this.save.muted;
+      const b = $('st-sound');
+      b.setAttribute('aria-label', off ? 'サウンド：オフ（押すとオン）' : 'サウンド：オン（押すとオフ）');
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${off ? '<path d="M16 9l5 6M21 9l-5 6"/>' : '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;
+    };
     syncSnd();
     $('st-sound').addEventListener('click', () => {
       this.audio.unlock();
@@ -1947,8 +1991,12 @@ export class Game {
     if (this.bgmHold || !this.audio.ctx) return;
     this.bgm.setMuted(this.audio.muted);
     const underwater = this.state === 'diving' || this.state === 'paused' || this.traveling;
-    const mode: BgmMode = underwater ? 'off' : this.kitchen.isOpen ? 'inn' : 'menu';
-    this.bgm.setMode(mode, underwater ? 1.2 : 0.8, 1.8);
+    // 起動のローディング中は鳴らさない（タイトル画面が出たところから始める）
+    const booting = !$('loading').classList.contains('hidden');
+    const mode: BgmMode = underwater || booting ? 'off' : this.kitchen.isOpen ? 'inn' : 'menu';
+    // しおさい亭の出入り（メニューの曲 ↔ 亭の曲）は、ゆっくり消して、ゆっくり入れる（2026-12-07：速すぎたので）
+    const innSwitch = (mode === 'inn') !== (this.bgm.mode === 'inn') && mode !== 'off' && this.bgm.mode !== 'off';
+    this.bgm.setMode(mode, underwater ? 1.2 : innSwitch ? BGM_INN_FADE.out : 0.8, innSwitch ? BGM_INN_FADE.in : 1.8);
   }
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {

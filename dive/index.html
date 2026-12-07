@@ -105,15 +105,14 @@
         <div class="ts-scene" id="ts-scene" aria-hidden="true">
           <div class="ts-sky"></div>
           <div class="ts-sea"><div class="ts-rays"></div>
-            <svg class="ts-fish f1" viewBox="0 0 50 24"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/></svg>
-            <svg class="ts-fish f2" viewBox="0 0 50 24"><path d="M10 12c8-7 22-8 32-1l8-5-2 7 2 7-8-5c-10 7-24 6-32-3z"/></svg>
           </div>
           <svg class="ts-wave" viewBox="0 0 390 32" preserveAspectRatio="none"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z"/></svg>
           <div class="ts-logo">
-            <div class="ts-l1">B<span class="ts-sail"><svg viewBox="0 0 40 72"><path class="cloth" d="M9 5 L9 62 L35 62 Z"/><path class="spar" d="M6 0V66H40"/></svg><svg class="ts-hull" viewBox="0 0 100 20"><path d="M0 0H100L86 16H14Z"/></svg><svg class="ts-splash" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M0 5c10-3 20 3 30 0s20-3 30 0 20 3 30 0 20-3 30 0V14H0z"/><path class="foam" d="M8 5.6c7-2 14 1 22-.6s16-2 24 0M66 5c8 1.6 16 1.4 24-.4s14-1 22 0"/></svg></span>UE</div>
+            <div class="ts-l1">B<span class="ts-sail"><svg viewBox="0 0 40 72"><path class="cloth" d="M9 5 L9 62 L35 62 Z"/><path class="spar" d="M6 0V66H40"/></svg><svg class="ts-hull" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0H100L88 20L80 30H20L12 20Z"/></svg></span>UE</div>
             <div class="ts-l2">DEPTHS</div>
             <div class="ts-jp">海の生き物図鑑 ／ 水中写真家の日々</div>
           </div>
+          <svg class="ts-wave ts-wave-f" viewBox="0 0 390 32" preserveAspectRatio="none"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z"/></svg>
           <div class="ts-bubbles"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="ts-dark" id="ts-dark"></div>
@@ -125,7 +124,7 @@
           </div>
           <div class="st-sub">
             <button id="st-fs" type="button" class="btn sec hidden">全画面にする</button>
-            <button id="st-sound" type="button" class="btn sec">サウンド：オン</button>
+            <button id="st-sound" type="button" class="btn sec icon-only" aria-label="サウンド：オン"></button>
           </div>
         </div>
         <div id="st-confirm" class="st-modal hidden" role="dialog" aria-label="確認">
@@ -341,6 +340,7 @@
             <button id="set-photo" type="button" class="btn sec">写真風の魚をオフにする</button>
           </div>
           <button id="set-reset" type="button" class="btn sec">ふつうの大きさにもどす</button>
+          <button id="set-title" type="button" class="btn sec">タイトルへ戻る</button>
         </div>
       </section>
 
@@ -437,7 +437,14 @@
       <!-- F7 (17)(29)：ボートで向かう演出（海図の上をボートが走る） -->
       <div id="travel" class="hidden" role="status" aria-live="polite"><canvas id="tv-canvas" aria-hidden="true"></canvas><div class="tv-dest"><div id="tv-name" class="tv-name"></div><div id="tv-depth" class="tv-depth"></div></div><div id="tv-card" class="tv-card"><div id="tv-card-t" class="tv-card-t"></div><div id="tv-card-s" class="tv-card-s"></div></div><div class="tv-skip">タップで飛ばす</div></div>
       <div id="map-found" class="hidden" role="status" aria-live="polite"><div class="mf-kick">新しいマップを発見！</div><div class="mf-name" id="mf-name"></div><div class="mf-sub" id="mf-sub"></div></div>
-      <div id="loading" class="screen"><div class="spinner"></div><p>海を生成しています…</p></div>
+      <div id="loading" class="screen" aria-label="読み込み中">
+        <div class="bt-sky"></div><div class="bt-sea"></div>
+        <svg class="ts-wave" viewBox="0 0 390 32" preserveAspectRatio="none"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z"/></svg>
+        <div class="bt-boat" id="bt-boat" aria-hidden="true"><div class="bt-bob"><span class="ts-sail"><svg viewBox="0 0 40 72"><path class="cloth" d="M9 5 L9 62 L35 62 Z"/><path class="spar" d="M6 0V66H40"/></svg><svg class="ts-hull" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0H100L88 20L80 30H20L12 20Z"/></svg></span></div></div>
+        <svg class="ts-wave ts-wave-f" viewBox="0 0 390 32" preserveAspectRatio="none"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z"/></svg>
+        <p class="bt-msg">海の準備をしています…</p>
+        <div class="bt-tip"><b>海の豆知識</b><span id="bt-tip"></span></div>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

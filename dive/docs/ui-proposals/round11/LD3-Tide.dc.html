@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LD3 潮が満ちる</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;500;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Shippori+Mincho:wght@600;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cut{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.btn{transition:transform .08s,filter .08s}.btn:active{transform:translateY(2px);filter:brightness(1.25)}
+.pr{transition:transform .12s,opacity .12s}.pr:active{transform:scale(.95);opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.rise{animation:rise .25s ease-out both}
+@keyframes dev{from{filter:brightness(2.2) saturate(0);opacity:.4}to{filter:none;opacity:1}}.dev{animation:dev .45s ease-out both}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(3px) rotate(1.5deg)}}.bob{animation:bob 3s ease-in-out infinite}
+@keyframes sail{from{left:-70px}to{left:163px}}.sail{animation:sail 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes fill{from{width:4%}to{width:96%}}.fill{animation:fill 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes tide{from{top:100%}to{top:12%}}.tide{animation:tide 6s cubic-bezier(.3,.1,.3,1) -3.4s infinite}
+@keyframes pop{0%,10%{opacity:0;transform:scale(.6) rotate(-20deg)}20%,100%{opacity:1;transform:none}}.pop{animation:pop 6s ease-out infinite both}
+@keyframes up{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-500px);opacity:0}}.bub{animation:up 7s linear infinite}
+@keyframes ltr{0%,8%{opacity:0;transform:translateY(14px)}18%,100%{opacity:1;transform:none}}.ltr{animation:ltr 6s ease-out infinite both}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}.blink{animation:blink 1.6s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#021820;font-family:'Zen Kaku Gothic New',sans-serif;color:#e6eff2">
+
+<div style="position:absolute;inset:0;background:linear-gradient(#7fd0ea,#b9e6f0 60%,#e8f6ee)"></div>
+<div class="tide" style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#2c8ea0 0,#0f5a6e 14%,#06303e 30%,#021820 55%,#010c12)"><svg width="390" height="32" viewBox="0 0 390 32" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;top:-14px"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z" fill="#2c8ea0"/></svg></div>
+<div style="position:absolute;left:28px;right:28px;top:150px;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <span style="font-family:'Barlow Condensed';font-weight:200;font-size:96px;line-height:1;color:#fff;text-shadow:0 2px 12px rgba(22,50,64,.55)">62</span>
+  <span style="font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(22,50,64,.7);letter-spacing:.06em">海の準備をしています…</span>
+</div>
+<div style="position:absolute;right:24px;top:110px;bottom:180px;width:20px;border-right:1px solid rgba(22,50,64,.4)"><div style="position:absolute;right:0;top:0%;width:14px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:10%;width:7px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:20%;width:14px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:30%;width:7px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:40%;width:14px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:50%;width:7px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:60%;width:14px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:70%;width:7px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:80%;width:14px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:90%;width:7px;border-top:1px solid rgba(22,50,64,.5)"></div><div style="position:absolute;right:0;top:100%;width:14px;border-top:1px solid rgba(22,50,64,.5)"></div></div>
+<div style="position:absolute;left:28px;right:28px;bottom:60px"><div style="border-radius:26px 14px 24px 12px / 22px 12px 26px 14px;background:rgba(4,24,32,.5);border:1.5px solid rgba(214,247,241,.35);padding:14px 18px;font-size:13px;line-height:1.7;color:#d6f7f1"><div style="font-size:12px;font-weight:700;color:#5fe0cf;margin-bottom:2px">海の豆知識</div>満ち潮と引き潮は、1 日におよそ 2 回ずつ。月と太陽が海の水を引っぱって起きる。</div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
