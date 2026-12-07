@@ -305,3 +305,20 @@
 #dex-grid .dz-grid { background-image: repeating-linear-gradient(90deg, transparent 0 7px, #0a0f13 7px 13px), repeating-linear-gradient(90deg, transparent 0 7px, #0a0f13 7px 13px); background-size: 100% 5px, 100% 5px; background-position: 0 3px, 0 calc(100% - 3px); background-repeat: repeat-x, repeat-x; background-color: var(--t-film); }
 #dex .dex-head .btn { background: transparent; border: 1px solid #1f2a30; border-radius: 0; }
 .dz-title { color: var(--t-ink); }
+
+/* ---- タイトル（TT1：写真の表紙） ---- */
+#start { background: linear-gradient(rgba(10,15,19,.1), rgba(2,10,14,.55) 70%, rgba(2,10,14,.85)); align-items: stretch; }
+.st-wrap { align-items: stretch; text-align: left; justify-content: space-between; width: 100%; max-width: 460px; margin: 0 auto; height: 100%; padding: 30px 12px 22px; gap: 0; position: relative; }
+.st-logo small { display: none; }
+.st-logo h1 { font-family: var(--t-cond); font-weight: 200; font-size: clamp(52px, 18vw, 88px); line-height: .85; letter-spacing: .03em; color: var(--t-ink); }
+.st-logo h1 span { display: block; margin: 0; color: var(--t-ink); }
+.st-jp { font-family: var(--t-mincho); font-weight: 800; font-size: 15px; letter-spacing: .4em; margin-top: 12px; }
+.st-exif { position: absolute; left: 12px; top: 38%; font-family: var(--t-mono); font-size: 9px; letter-spacing: .15em; color: rgba(255,255,255,.8); }
+.st-btns { width: 100%; gap: 8px; }
+.st-log { font-family: var(--t-mono); font-size: 9px; letter-spacing: .15em; color: var(--t-dim); margin-bottom: 2px; }
+.st-main { border-radius: 0; min-height: 56px; font-size: 19px; letter-spacing: .1em; justify-content: space-between; }
+.st-main.pri { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#ff8a4f, #f0601f); color: #120802; border: 0; padding: 0 20px; }
+.stm-l { font-weight: 700; } .stm-r { font-family: var(--t-cond); font-weight: 700; font-size: 13px; letter-spacing: .25em; }
+.st-main.sec { background: transparent; border: 1px solid rgba(255,255,255,.35); color: var(--t-ink); font-size: 14px; min-height: 44px; }
+.st-sub { justify-content: flex-start; }
+.st-sub .btn { border-radius: 0; background: transparent; border: 1px solid #2c3e46; }

@@ -1682,8 +1682,9 @@ export class Game {
     $('st-continue').classList.toggle('hidden', !has);
     $('st-new').className = has ? 'btn sec st-main' : 'btn pri st-main';
     $('st-new').textContent = has ? 'はじめから' : 'ニューゲーム';
-    $('st-continue').textContent = 'コンティニュー';
     $('st-confirm').classList.add('hidden');
+    $('st-log').textContent = has ? `LOG ${String(this.save.dives ?? 0).padStart(3, '0')} ／ 図鑑 ${this.foundCount}種 ／ ${yen(this.save.money ?? 0)}` : '';
+    $('st-day').textContent = has ? `DAY ${this.save.day ?? 1} ▸` : '';
   }
   private bindStart(): void {
     const syncSnd = () => { $('st-sound').textContent = this.save.muted ? 'サウンド：オフ' : 'サウンド：オン'; };
