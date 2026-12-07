@@ -333,3 +333,20 @@
 .nf-hz { left: 0; right: 0; top: 58.5%; height: 1px; background: rgba(200,220,230,.35); }
 .nf-refl { top: 58.8%; height: 28%; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
 .nf-sun { border-radius: 50%; }
+
+/* 横長：左に大きな一枚、中央に依頼のメモと潜る場所、右にフィルムのタブを縦に */
+@media (orientation: landscape) and (max-height: 620px) {
+  .title-wrap.home { max-width: 980px; grid-template-columns: minmax(0, 1fr) minmax(240px, 330px) 100px; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "bar bar bar" "hero todo dock" "hero main dock"; gap: 6px 12px; }
+  .home-hero { grid-area: hero; min-height: 0; }
+  .todo-card { max-height: 34vh; }
+  .home-main { overflow-y: auto; gap: 6px; }
+  .film-strip { margin: 0; }
+  .hh-name { font-size: 22px; }
+  .dock { margin: 0; padding: 14px 6px; grid-template-columns: 1fr; gap: 4px; }
+  .dock-btn { min-height: 40px; flex-direction: row; justify-content: flex-start; gap: 6px; padding: 2px 8px; }
+  .dock-btn .bdg { top: -6px; right: -12px; left: auto; }
+  .dock::before, .dock::after { display: none; }
+  .dive-btn { height: 48px; }
+  .dbg-fold { display: none; }
+}
+.dock { padding: 14px 4px; } .dock-btn { min-width: 0; overflow: hidden; }
