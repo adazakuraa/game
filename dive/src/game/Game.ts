@@ -31,6 +31,7 @@ import { Audio } from '../core/audio';
 import { clamp, lerp } from '../utils/noise';
 import { siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
+import { NorenFx, type NorenTod } from '../ui/noren';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
@@ -230,6 +231,9 @@ export class Game {
   /** dish eaten before this dive */
   private buff: DishId | null = null;
   private kitchen!: Kitchen;
+  private noren!: NorenFx;
+  /** いまの時間帯（朝方・昼・夕方・夜）。暖簾の外の空の色に使う */
+  private norenTod(): NorenTod { const l = timeLabel(this.save.clock ?? 0); return l === '朝' ? 'asa' : l === '昼' ? 'hiru' : l === '夕方' ? 'yu' : 'yoru'; }
   private scenes!: Scenes;
   private partView: SceneId | null = null;
   /** (116改)：ズームインの最中（対象のキー・経過秒・元の向きと視野・寄せ先の向き・対象位置の取り直し） */
@@ -431,8 +435,11 @@ export class Game {
     this.topLane.watchAnchor($('home-bar'));
     this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
+    this.noren = new NorenFx($('app') ?? document.body);
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
-    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } this.kitchen.open(); });
+    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } if (this.noren.playing) return; void this.noren.play('in', this.norenTod(), () => this.kitchen.open()); });
+    // 食堂から出るときも暖簾をくぐる（外の空は今の時間帯の色）
+    $('k-close').addEventListener('click', (e) => { if (this.noren.playing) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); void this.noren.play('out', this.norenTod(), () => this.kitchen.close()); }, true);
     // DEBUG-PANEL:BEGIN（テスト用。完成版で削除。リセット・最大・各種デバッグ操作は game/debug.ts）
     installDebugPanel({ save: this.save, write: () => this.writeSave() });
     // DEBUG-PANEL:END

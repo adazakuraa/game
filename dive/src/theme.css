@@ -322,3 +322,14 @@
 .st-main.sec { background: transparent; border: 1px solid rgba(255,255,255,.35); color: var(--t-ink); font-size: 14px; min-height: 44px; }
 .st-sub { justify-content: flex-start; }
 .st-sub .btn { border-radius: 0; background: transparent; border: 1px solid #2c3e46; }
+
+/* ---- 暖簾の出入り（N7 改） ---- */
+#noren-fx { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #0b0705; }
+#noren-fx.hidden { display: none; }
+#noren-fx.nf-out { opacity: 0 !important; transition: opacity .25s ease-out; }
+#noren-fx > div, #noren-fx .nf-svg { position: absolute; }
+.nf-bg { inset: 0; } .nf-svg { inset: 0; width: 100%; height: 100%; }
+.nf-sea { left: 0; right: 0; top: 58.5%; bottom: 0; }
+.nf-hz { left: 0; right: 0; top: 58.5%; height: 1px; background: rgba(200,220,230,.35); }
+.nf-refl { top: 58.8%; height: 28%; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
+.nf-sun { border-radius: 50%; }
