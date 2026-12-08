@@ -1181,12 +1181,8 @@ export class Game {
       try {
         if (!isOn()) {
           const r = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : (root.webkitRequestFullscreen?.(), undefined);
-          void Promise.resolve(r).then(() => {
-            sync();
-            // 横向きに固定（Android の Chrome は全画面中なら効く。iPhone などの失敗は無視）
-            const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-            void o?.lock?.('landscape').catch(() => {});
-          }, () => {});
+          // 全画面にするだけ。向きは固定しない（2026-12-08 本人決定）
+          void Promise.resolve(r).then(sync, () => {});
         }
       } catch { /* ブラウザが拒んだら何もしない */ }
     };
