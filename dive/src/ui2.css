@@ -139,7 +139,7 @@
 @media (min-width: 640px) { .dx-cards { grid-template-columns: repeat(4, 1fr); } }
 #dex-grid .dx-cards .dcard { width: auto; height: auto; padding: 5px 5px 0; background: #f4fbf8; border: 0; border-radius: 14px; color: #163240; }
 #dex-grid .dx-cards .dcard .ph { position: static; aspect-ratio: 4 / 3; border-radius: 10px; background-color: #1c6a7e; background-size: cover; font-size: 26px; color: rgba(255,255,255,.35); }
-#dex-grid .dx-cards .dcard .nm { position: static; font-size: 12.5px; font-weight: 800; color: #163240; padding: 6px 4px 8px; min-height: 0; white-space: normal; text-overflow: clip; overflow: visible; }
+#dex-grid .dx-cards .dcard .nm { text-shadow: none; position: static; font-size: 12.5px; font-weight: 800; color: #163240; padding: 6px 4px 8px; min-height: 0; white-space: normal; text-overflow: clip; overflow: visible; }
 #dex-grid .dx-cards .dcard.unk { background: rgba(4,36,46,.8); border: 1px dashed rgba(214,247,241,.3); }
 #dex-grid .dx-cards .dcard.unk .ph { background-color: #031a26; }
 #dex-grid .dx-cards .dcard.unk .nm { color: var(--t-dim); }
@@ -208,3 +208,5 @@
 .al-tabs { border: 1px solid rgba(214,247,241,.18) !important; margin-bottom: 10px; gap: 4px !important; }
 .al-tab { background: transparent !important; border: 0 !important; border-radius: 999px !important; color: var(--ts-foam) !important; padding: 0 8px !important; font-weight: 800; min-height: 40px; }
 .al-tab.on { background: var(--ts-tq) !important; color: var(--kn-ink) !important; }
+
+.dx-back { width: 100%; margin-bottom: 10px; }

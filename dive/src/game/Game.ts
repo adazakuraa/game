@@ -1181,7 +1181,7 @@ export class Game {
     $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
     $('open-dex').addEventListener('click', () => this.openDex());
-    $('dex-close').addEventListener('click', () => { if (this.dexView.mode === 'area' || this.dexView.q) { $<HTMLInputElement>('dex-q').value = ''; this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false }; this.renderDex(); } else this.closeDex(); });
+    $('dex-close').addEventListener('click', () => { $<HTMLInputElement>('dex-q').value = ''; this.closeDex(); });
     $<HTMLInputElement>('dex-q').addEventListener('input', () => { this.dexView.q = $<HTMLInputElement>('dex-q').value; this.renderDex(); });
     // (45) the card itself lets touches through (the stick works under it); only its buttons take taps
     const openFromCard = () => {
@@ -1194,13 +1194,6 @@ export class Game {
     $('disc-dex').addEventListener('click', (e) => { e.stopPropagation(); openFromCard(); });
     $('disc-x').addEventListener('click', (e) => { e.stopPropagation(); $('discover').classList.add('hidden'); this.discoverTimer = 0; });
     // (12) opened straight from a photo → closing the page goes back to the dive / result; opened from the list → back to the list
-    $('dd-place').addEventListener('click', () => {
-      const id = $('dd-place').dataset.dp;
-      if (!id) return;
-      $('dex-detail').classList.add('hidden');
-      this.closeDex();
-      this.selDp = id; this.renderTitle(); $('dive-select').classList.remove('hidden');
-    });
     $('dd-close').addEventListener('click', () => {
       $('dex-detail').classList.add('hidden');
       if (this.dexDirect) this.closeDex();
@@ -1706,32 +1699,25 @@ export class Game {
     }
     const list = SPECIES.filter((x) => x.zone === v.zone);
     const found = list.filter((x) => this.dexGot(x.id));
-    const unk = list.filter((x) => !this.dexGot(x.id));
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'btn sec dx-back';
+    back.textContent = '← エリア一覧へ戻る';
+    back.addEventListener('click', () => { this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false }; this.renderDex(); grid.scrollTop = 0; });
+    grid.appendChild(back);
     const head = document.createElement('div');
     head.className = 'dx-top';
     head.innerHTML = `${ring(found.length, list.length, 56, String(found.length))}<div><div class="dx-k">撮れた種</div><div class="dx-n">${found.length} / ${list.length} 種</div></div>`;
     grid.appendChild(head);
     const g = document.createElement('div'); g.className = 'dx-cards';
-    const shown = found.slice(0, PAGE * (1 + v.more));
+    const shown = list.slice(0, PAGE * (1 + v.more));
     for (const x of shown) g.appendChild(card(x));
     grid.appendChild(g);
-    if (!found.length) { const e = document.createElement('p'); e.className = 'dx-note'; e.textContent = 'このエリアでは、まだ撮れていない。'; grid.appendChild(e); }
-    if (found.length > shown.length) {
+    if (list.length > shown.length) {
       const m = document.createElement('button'); m.type = 'button'; m.className = 'btn sec dx-more';
-      m.textContent = `もっと見る（あと ${found.length - shown.length} 種）`;
+      m.textContent = `もっと見る（あと ${list.length - shown.length} 種）`;
       m.addEventListener('click', () => { v.more++; this.renderDex(); });
       grid.appendChild(m);
     }
-    const rest = document.createElement('div'); rest.className = 'dx-rest';
-    rest.innerHTML = `<div class="dx-rest-h"><span>まだ会えていない種</span><b>あと ${unk.length} 種</b></div>`;
-    if (unk.length) {
-      const t = document.createElement('button'); t.type = 'button'; t.className = 'btn sec dx-more';
-      t.textContent = v.unk ? 'とじる' : 'ヒントの「？」を見る';
-      t.addEventListener('click', () => { v.unk = !v.unk; this.renderDex(); });
-      rest.appendChild(t);
-      if (v.unk) { const ug = document.createElement('div'); ug.className = 'dx-cards'; for (const x of unk.slice(0, PAGE)) ug.appendChild(card(x)); rest.appendChild(ug); }
-    }
-    grid.appendChild(rest);
   }
 
   private showDetail(id: string): void {
@@ -1746,11 +1732,7 @@ export class Game {
     const size = s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm';
     const grade = f && f.score !== undefined ? gradeOf(f.score).g : '';
     $('dd-meta').innerHTML = f ? `<div class="dd-tile"><span>水深</span><b>${s.depth[0]}〜${s.depth[1]}m</b></div><div class="dd-tile"><span>大きさ</span><b>約${size}</b></div><div class="dd-tile"><span>最高の写真</span><b>${grade ? grade + ' 評価' : `${f.depth.toFixed(1)}m`}</b></div>${this.pending.has(id) && !this.save.found[id] ? '<div class="dd-pend">未保存：浮上で登録</div>' : ''}` : '';
-    $('dd-desc').textContent = f ? s.desc + (s.habLabel ? `\n【くらし】${s.habLabel}。` : '') : `ヒント：${s.hint}`;
-    const dp = DIVE_POINTS.find((d) => zoneAt(d.x, d.z) === s.zone && (this.save.discovered ?? []).includes(d.id));
-    const place = $('dd-place');
-    place.classList.toggle('hidden', !(this.stateBeforeDex === 'title' && dp));
-    place.dataset.dp = dp?.id ?? '';
+    $('dd-desc').textContent = f ? s.desc + (s.habLabel ? `\n【くらし】${s.habLabel}。` : '') : s.hint;
     $('dex-detail').classList.remove('hidden');
   }
 
