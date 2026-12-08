@@ -239,3 +239,7 @@
 #result .modal.wide { padding-top: max(var(--safe-t, 0px), 16px); }
 #result .res-hero { margin: 0 14px; border-radius: 16px; }
 #result .res-hero.hidden ~ .res-kicker { margin-top: 40px; }
+
+/* 図鑑：合計・戻るボタンは固定（#dex-pin）、その下だけスクロール */
+#dex-pin { flex: none; }
+#dex-pin .dx-back { margin-bottom: 8px; }

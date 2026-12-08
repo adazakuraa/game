@@ -1310,6 +1310,9 @@ export class Game {
       if (fromPause) $('pause').classList.add('hidden');
       $('set-title').classList.toggle('hidden', fromPause);
       $('settings').classList.remove('hidden');
+      // 開き直したときは、いつも「操作」タブの一番上から
+      document.querySelector<HTMLButtonElement>('[data-stab="ctl"]')?.click();
+      for (const el of [$('settings'), document.querySelector<HTMLElement>('#settings .modal'), ...document.querySelectorAll<HTMLElement>('#settings .set-pane')]) if (el) el.scrollTop = 0;
     };
     this.bindFullscreen();
     this.bindStart();
@@ -1698,6 +1701,9 @@ export class Game {
     };
     const PAGE = 48;
     grid.innerHTML = '';
+    // 合計の表示・エリア一覧へ戻るボタンはスクロールの外に固定する
+    const pin = $('dex-pin');
+    pin.innerHTML = '';
     if (v.q.trim()) {
       // 名前で探す：見つけた種だけが対象（名前は見つけるまで出さない）
       const q = v.q.trim();
@@ -1715,7 +1721,7 @@ export class Game {
       const top = document.createElement('div');
       top.className = 'dx-top';
       top.innerHTML = `${ring(gotAll, SPECIES.length, 64, String(gotAll))}<div><div class="dx-k">見つけた生き物</div><div class="dx-n">${gotAll} / ${SPECIES.length} 種</div></div>`;
-      grid.appendChild(top);
+      pin.appendChild(top);
       const rows = document.createElement('div'); rows.className = 'dx-areas';
       for (const z of ZONE_ORDER) {
         const list = SPECIES.filter((x) => x.zone === z);
@@ -1738,7 +1744,7 @@ export class Game {
     back.type = 'button'; back.className = 'btn sec dx-back';
     back.textContent = '← エリア一覧へ戻る';
     back.addEventListener('click', () => { this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false }; this.renderDex(); grid.scrollTop = 0; });
-    grid.appendChild(back);
+    pin.appendChild(back);
     const head = document.createElement('div');
     head.className = 'dx-top';
     head.innerHTML = `${ring(found.length, list.length, 56, String(found.length))}<div><div class="dx-k">撮れた種</div><div class="dx-n">${found.length} / ${list.length} 種</div></div>`;
