@@ -2319,6 +2319,8 @@ export class Game {
       this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, site.x, site.z) >= GATE.edge));
       this.yaw = site.yaw; // face offshore (+z); the estuary / river face upstream (-z)
       this.pitch = this.ads ? -0.5 : -0.35;
+      // プロローグの説明中は潜水の更新が止まっていて向きが反映されないため、ここで向きを合わせておく（説明を読み終えた瞬間に視界が切り替わらないように）
+      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
       // moored ~12 m up-current behind the diver, stern (ladder) facing the diver
       this.flora.placeBoat(site.boat.x, site.boat.z, site.boat.yaw); // 河口・川（上流向き）はボートが下流（+z）側
       this.ensureMinimap();
@@ -2878,7 +2880,6 @@ export class Game {
     this.diveCatch = [];
     this.diveFinds = [];
     if (!shots.length && !this.bonuses.length && caught.length) list.querySelector('.res-empty')?.remove();
-    list.querySelectorAll<HTMLElement>('.res-card').forEach((c) => c.addEventListener('click', () => this.openDex(c.dataset.dex)));
     this.missions.reset();
     if (reason === 'narcosis' && shots.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">窒素酔いで意識を失い、救助された。図鑑の記録は残ったが、救助費用で売上は${Math.round(PHOTO.blackoutKeep * 100)}%に（${yen(gross)} → ${yen(earn)}）。55mより深く長く潜りすぎないようにしよう。</div>`);
     if (reason === 'blackout' && shots.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">気絶して救助された。図鑑の記録は残ったが、救助費用で売上は${Math.round(PHOTO.blackoutKeep * 100)}%に（${yen(gross)} → ${yen(earn)}）。エアに気をつけて早めに浮上しよう。</div>`);
@@ -4286,7 +4287,7 @@ export class Game {
     const gEl = $('disc-grade');
     if (ev) {
       gEl.className = 'disc-grade g' + ev.grade.g;
-      gEl.innerHTML = `<b>${ev.grade.g}</b><span>${ev.grade.word}</span>`;
+      gEl.innerHTML = `<b>${ev.grade.g}</b>`;
       gEl.classList.remove('hidden');
       $('disc-pay').textContent = paid > 0 ? `+${yen(paid)}${ev.bonus.length ? '　' + ev.bonus.join(' ') : ''}` : better ? '売上済み（1ダイブ1種1回）' : '';
     } else gEl.classList.add('hidden');
