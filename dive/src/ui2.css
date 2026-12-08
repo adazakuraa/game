@@ -246,3 +246,6 @@
 
 /* 光景：写真の四隅の枠と文字を離す */
 .al-cap { left: 32px; right: 32px; bottom: 32px; }
+
+/* しおさい亭：解放前の提灯は見た目そのまま、押せない */
+#kitchen .k-tab.locked { pointer-events: none; cursor: default; }
