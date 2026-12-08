@@ -3480,7 +3480,7 @@ export class Game {
       }
       if (touched && this.time - this.lastGateWarn > GATE.toastEvery) {
         this.lastGateWarn = this.time;
-        this.toast(GATE.text, 'warn', 3);
+        if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('gen', GATE.text, 3.5); // 海図がなくて行けないエリアは、吹き出しで止める
       }
     }
   }
