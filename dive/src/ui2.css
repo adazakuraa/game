@@ -223,3 +223,23 @@
 
 /* 一時停止：ボタンどうしを少し離す */
 #pause .modal { gap: 12px; }
+
+/* ショップ：「ダイブショップ」を一番上の真ん中に大きく。図鑑の種数は出さない */
+#shop .k-head { position: relative; }
+#shop .k-head > div { display: block; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; }
+#shop .k-head .res-kicker { display: none; }
+#shop .k-head h2 { font-size: 26px; margin: 0; }
+#shop .as-next { margin-top: 4px; font-size: 12px; color: #9fb6bf; }
+#shop .as-next b { font-family: var(--t-cond); font-size: 20px; color: var(--t-or); }
+/* 設定：下に少し余白 */
+#settings #set-reset { margin-bottom: 16px; }
+#settings [data-spane="snd"] .set-card { margin-bottom: 16px; }
+
+/* 浮上後の画面：上の余白（写真がないときは見出しが画面の端に付いていた） */
+#result .modal.wide { padding-top: max(var(--safe-t, 0px), 16px); }
+#result .res-hero { margin: 0 14px; border-radius: 16px; }
+#result .res-hero.hidden ~ .res-kicker { margin-top: 40px; }
+
+/* 図鑑：合計・戻るボタンは固定（#dex-pin）、その下だけスクロール */
+#dex-pin { flex: none; }
+#dex-pin .dx-back { margin-bottom: 8px; }

@@ -368,8 +368,12 @@ export class Kitchen {
     const o = s.orders?.find((x) => x.id === key);
     if (!o) return;
     const ok = (s.cooler ?? []).some((c) => fits(o, SPECIES_BY_ID.get(c.id)!, c.kg));
-    const lines: TalkLine[] = [{ who: 'gen', name: o.guest, text: `「${o.text}」` }];
-    if (!ok && o.hint) lines.push({ who: 'gen', name: o.guest, text: o.hint });
+    // 頼んだ本人が話す：女将さんは女将さんの顔、ほかの客は名前から決まる顔（同じ客はいつも同じ顔）
+    const haru = o.guest.includes('ハル');
+    let h = 7; for (const ch of o.guest) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const who = (text: string): TalkLine => (haru ? { who: 'okami', name: o.guest, text } : { who: 'gen', name: o.guest, face: h, text });
+    const lines: TalkLine[] = [who(o.text)];
+    if (!ok && o.hint) lines.push(who(`ヒントはね、${o.hint}`));
     this.host.say?.(lines);
   }
 

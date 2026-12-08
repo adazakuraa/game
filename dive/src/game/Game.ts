@@ -746,14 +746,21 @@ export class Game {
       lost: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
       treasure: '<path d="M4 10h16v10H4zM4 10l2-5h12l2 5"/><path d="M12 13v3"/>',
     };
-    const card = (q: Quest, act: string) => `<div class="k-item q-row"><span class="q-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[q.kind] ?? ICON.survey}</svg></span><div class="q-main"><div class="what">${q.fresh ? '<span class="q-new">NEW</span>' : ''}${q.title}</div><div class="who">${q.giver}　<span class="q-place">${ZONE_NAMES[q.zone]}</span></div><div class="hint">${q.desc}</div>${q.day !== undefined ? `<div class="hint">期限：${q.day + 1}日目の終わりまで</div>` : ''}</div><div class="acts"><div class="pay">${yen(q.reward)}</div>${act}</div></div>`;
-    $('q-sum').innerHTML = `<div class="q-tile"><span>受けている</span><b>${held.length} / ${QUEST.maxHeld}</b></div>`;
+    const card = (q: Quest, act: string) => `<div class="k-item q-row" data-qtalk="${q.id}"><span class="q-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[q.kind] ?? ICON.survey}</svg></span><div class="q-main"><div class="what">${q.fresh ? '<span class="q-new">NEW</span>' : ''}${q.title}</div><div class="who">${q.giver}　<span class="q-place">${ZONE_NAMES[q.zone]}</span></div>${q.day !== undefined ? `<div class="hint">期限：${q.day + 1}日目の終わりまで</div>` : ''}</div><div class="acts"><div class="pay">${yen(q.reward)}</div>${act}</div></div>`;
     $('q-held').innerHTML = held.length ? held.map((q) => card(q, `<button type="button" class="btn sec" data-drop="${q.id}">やめる</button>`)).join('') : '<div class="k-empty">まだ依頼を受けていない。受けた依頼の場所は、潜ったときのマップに金色の円で出る。円に入ると始まる。</div>';
     const full = held.length >= QUEST.maxHeld;
     const board = this.save.board ?? [];
     $('q-board').innerHTML = (board.length ? board.map((q) => card(q, `<button type="button" class="btn ${full ? 'sec' : 'pri'}" data-take="${q.id}" ${full ? 'disabled' : ''}>${full ? `同時に${QUEST.maxHeld}件まで` : '受ける'}</button>`)).join('') : '<div class="k-empty">いま貼られている依頼はない。受けている依頼を達成すると、新しい依頼が貼り出される。</div>');
     // NEW marks last until the board has been seen once
     if (board.some((q) => q.fresh)) { for (const q of board) delete q.fresh; this.writeSave(); }
+    // 依頼の枠をタップすると、依頼者が説明してくれる（ボタンを押したときは出さない）
+    document.querySelectorAll<HTMLElement>('[data-qtalk]').forEach((el) => el.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button') || this.talk.active || this.talking) return;
+      const q = [...(this.save.quests ?? []), ...(this.save.board ?? [])].find((x) => x.id === el.dataset.qtalk);
+      if (!q) return;
+      let h = 7; for (const ch of q.giver) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      void this.playTalk(null, [{ who: 'gen', name: q.giver, face: h, text: q.desc }]);
+    }));
     document.querySelectorAll<HTMLButtonElement>('[data-take]').forEach((b) => b.addEventListener('click', () => {
       const q = this.save.board!.find((x) => x.id === b.dataset.take);
       if (!q || (this.save.quests ?? []).length >= QUEST.maxHeld) return;
@@ -1303,6 +1310,9 @@ export class Game {
       if (fromPause) $('pause').classList.add('hidden');
       $('set-title').classList.toggle('hidden', fromPause);
       $('settings').classList.remove('hidden');
+      // 開き直したときは、いつも「操作」タブの一番上から
+      document.querySelector<HTMLButtonElement>('[data-stab="ctl"]')?.click();
+      for (const el of [$('settings'), document.querySelector<HTMLElement>('#settings .modal'), ...document.querySelectorAll<HTMLElement>('#settings .set-pane')]) if (el) el.scrollTop = 0;
     };
     this.bindFullscreen();
     this.bindStart();
@@ -1506,8 +1516,8 @@ export class Game {
     const list = SHOP.filter((u) => (!u.rep || spear) && !upgrades.has(u.id) && (this.shopTab === 'fish') === !!u.rep);
     list.sort((a, b) => (a.rep ?? 0) - (b.rep ?? 0) || (a.need ?? 0) - (b.need ?? 0));
     const nextGap = Math.min(...SHOP.filter((u) => !u.rep && !this.owns(u) && this.stockGap(u) > 0).map((u) => this.stockGap(u)), Infinity);
-    $('shop-status').innerHTML = `<div class="as-top"><span>DIVE SHOP</span><span>FUNDS <b>${yen(money)}</b></span></div>
-      <div class="as-big"><span class="as-num">${found}</span><span class="as-cap"><i>SPECIES LOGGED</i><b>図鑑の種数</b>${nextGap < Infinity ? `<em>次の入荷まで <b>${nextGap}</b> 種</em>` : '<em>すべて入荷済み</em>'}</span></div>`;
+    $('shop-status').innerHTML = `<div class="as-top"><span></span><span>FUNDS <b>${yen(money)}</b></span></div>
+      ${nextGap < Infinity ? `<div class="as-next">次の入荷まで <b>${nextGap}</b> 種</div>` : ''}`;
     // 装備／漁具のタブ（漁具は手銛を持つと出る）
     const tabsEl = $('shop-tabs');
     tabsEl.classList.toggle('hidden', !spear);
@@ -1691,6 +1701,9 @@ export class Game {
     };
     const PAGE = 48;
     grid.innerHTML = '';
+    // 合計の表示・エリア一覧へ戻るボタンはスクロールの外に固定する
+    const pin = $('dex-pin');
+    pin.innerHTML = '';
     if (v.q.trim()) {
       // 名前で探す：見つけた種だけが対象（名前は見つけるまで出さない）
       const q = v.q.trim();
@@ -1708,7 +1721,7 @@ export class Game {
       const top = document.createElement('div');
       top.className = 'dx-top';
       top.innerHTML = `${ring(gotAll, SPECIES.length, 64, String(gotAll))}<div><div class="dx-k">見つけた生き物</div><div class="dx-n">${gotAll} / ${SPECIES.length} 種</div></div>`;
-      grid.appendChild(top);
+      pin.appendChild(top);
       const rows = document.createElement('div'); rows.className = 'dx-areas';
       for (const z of ZONE_ORDER) {
         const list = SPECIES.filter((x) => x.zone === z);
@@ -1723,9 +1736,6 @@ export class Game {
         rows.appendChild(b);
       }
       grid.appendChild(rows);
-      const note = document.createElement('p'); note.className = 'dx-note';
-      note.textContent = 'エリアを選ぶと、そのエリアで撮った種の写真が並ぶ。';
-      grid.appendChild(note);
       return;
     }
     const list = SPECIES.filter((x) => x.zone === v.zone);
@@ -1734,7 +1744,7 @@ export class Game {
     back.type = 'button'; back.className = 'btn sec dx-back';
     back.textContent = '← エリア一覧へ戻る';
     back.addEventListener('click', () => { this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false }; this.renderDex(); grid.scrollTop = 0; });
-    grid.appendChild(back);
+    pin.appendChild(back);
     const head = document.createElement('div');
     head.className = 'dx-top';
     head.innerHTML = `${ring(found.length, list.length, 56, String(found.length))}<div><div class="dx-k">撮れた種</div><div class="dx-n">${found.length} / ${list.length} 種</div></div>`;
@@ -1763,7 +1773,7 @@ export class Game {
     const size = s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm';
     const grade = f && f.score !== undefined ? gradeOf(f.score).g : '';
     $('dd-meta').innerHTML = f ? `<div class="dd-tile"><span>水深</span><b>${s.depth[0]}〜${s.depth[1]}m</b></div><div class="dd-tile"><span>大きさ</span><b>約${size}</b></div><div class="dd-tile"><span>最高の写真</span><b>${grade ? grade + ' 評価' : `${f.depth.toFixed(1)}m`}</b></div>${this.pending.has(id) && !this.save.found[id] ? '<div class="dd-pend">未保存：浮上で登録</div>' : ''}` : '';
-    $('dd-desc').textContent = f ? s.desc + (s.habLabel ? `\n【くらし】${s.habLabel}。` : '') : s.hint;
+    $('dd-desc').textContent = f ? s.desc : s.hint;
     $('dex-detail').classList.remove('hidden');
   }
 

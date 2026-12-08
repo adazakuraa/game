@@ -137,8 +137,7 @@
 #pause .btn.hidden, #release .btn.hidden { display: none; }
 #pause .btn:focus-visible, #release .btn:focus-visible, #settings .btn:focus-visible { outline: 1px solid var(--t-cy); }
 #pause { counter-reset: pc; }
-#pause .btn:not(.hidden)::before { counter-increment: pc; content: counter(pc, decimal-leading-zero); font-family: var(--t-cond); font-size: 14px; color: #3f6472; width: 28px; }
-#pause .btn.pri { color: var(--t-or); } #pause .btn.pri::after { content: '▸'; margin-left: auto; }
+#pause .btn.pri { color: var(--t-or); }
 #pause .note, #release .note, #settings .note { font-size: 12px; color: #9fb6bf; text-align: center; margin-top: 10px; }
 #pause .modal h2 { font-family: var(--t-cond); font-weight: 300; font-size: 40px; letter-spacing: .02em; color: var(--t-cy); text-transform: none; margin: 0 0 10px; line-height: 1; }
 #settings .set-row label { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; color: var(--t-ink); }
