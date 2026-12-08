@@ -246,3 +246,11 @@
 
 /* 光景：写真の四隅の枠と文字を離す */
 .al-cap { left: 32px; right: 32px; bottom: 32px; }
+
+/* しおさい亭：解放前の提灯は見た目そのまま、押せない */
+#kitchen .k-tab.locked { pointer-events: none; cursor: default; }
+#kitchen .k-tab.locked { color: transparent; font-size: 0; }
+#kitchen .k-tab.locked .bdg { display: none; }
+/* ダイブボタンの文字（B案）：太く・字間を詰め・末尾の余白を打ち消す。英字は細く控えめに */
+#home-dive .db-l { font-weight: 900; font-size: 20px; letter-spacing: .08em; margin-right: -.08em; }
+#home-dive .db-r { font-family: var(--t-cond); font-weight: 600; font-size: 13px; letter-spacing: .22em; opacity: .7; }

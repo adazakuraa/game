@@ -377,7 +377,7 @@
 .hs-cap { padding: 0 6px 4px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
 .hs-cap i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .24em; color: rgba(255,255,255,.8); }
 .hs-cap b { font-family: var(--t-mincho); font-weight: 800; font-size: 26px; line-height: 1.2; }
-.go-btn { height: 66px; } .go-btn .db-l { font-size: 26px; letter-spacing: .3em; } .go-btn .db-r { font-family: var(--t-mono); font-size: 11px; letter-spacing: .2em; }
+.go-btn { height: 66px; } .go-btn .db-l { font-weight: 900; font-size: 26px; letter-spacing: .1em; margin-right: -.1em; } .go-btn .db-r { font-family: var(--t-cond); font-weight: 600; font-size: 13px; letter-spacing: .22em; opacity: .7; }
 .todo-card { background: rgba(4,10,14,.45); }
 .dock { background: rgba(4,10,14,.55); }
 

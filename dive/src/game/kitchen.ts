@@ -113,7 +113,7 @@ export class Kitchen {
     $('k-close').addEventListener('click', () => this.close());
     $('k-sleep').addEventListener('click', () => this.timeButton());
     // 修正バッチ2 (28): タブ「注文」「店の仕事」「買い物」
-    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => b.addEventListener('click', () => { this.tab = b.dataset.ktab as 'orders' | 'work' | 'shop'; this.render(); }));
+    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('locked')) return; this.tab = b.dataset.ktab as 'orders' | 'work' | 'shop'; this.render(); }));
   }
 
   /** 開いているタブ（店を開くたびに「注文」から） */
@@ -349,11 +349,16 @@ export class Kitchen {
     const readyN = this.readyCount();
     const badge = (id: string, text: string, kind: 'new' | 'ok') => { const el = $(id); el.textContent = text; el.className = `bdg ${kind}${text ? '' : ' empty'}`; };
     badge('kt-orders', this.tab !== 'orders' && readyN ? '作れる' : '', 'ok');
-    badge('kt-work', this.tab !== 'work' && this.seenWorkDay !== day && !sortDone ? 'NEW' : '', 'new');
+    badge('kt-work', !inn && this.tab !== 'work' && this.seenWorkDay !== day && !sortDone ? 'NEW' : '', 'new');
     badge('kt-shop', '', 'new');
-    $('k-tabs').querySelector('[data-ktab="shop"]')!.classList.toggle('hidden', !baitOpen);
-    $('k-tabs').classList.toggle('hidden', inn);
-    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => { const on = b.dataset.ktab === this.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    // まだ解放されていないタブも、提灯は同じ見た目で出しておく（押せない・機能なし）
+    $('k-shelf').classList.toggle('hidden', !baitOpen);
+    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => {
+      const locked = inn || (b.dataset.ktab === 'shop' && !baitOpen);
+      const on = !locked && b.dataset.ktab === this.tab;
+      b.classList.toggle('locked', locked); b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-disabled', String(locked)); b.tabIndex = locked ? -1 : 0;
+    });
     $('kitchen').querySelectorAll<HTMLElement>('[data-kpane]').forEach((p) => p.classList.toggle('hidden', p.dataset.kpane !== this.tab));
   }
 
