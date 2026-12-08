@@ -15,6 +15,8 @@ export type TalkLine = {
   text: string;
   /** 話者名の上書き（注文した客など、Who にない話者用。顔は who のものを使う） */
   name?: string;
+  /** 顔の見た目の種（注文した客など。同じ数なら同じ顔）。指定すると who の顔の代わりに、その人用の似顔を出す */
+  face?: number;
   /** CSS セレクタ。指す先（穴を開けて輪を重ねる） */
   target?: string;
   /** 'tap'（既定）＝どこをタップしても次へ／'click'＝指した要素を押したら次へ／'event:名前'＝emit(名前) で次へ */
@@ -37,6 +39,16 @@ export const WHO: Record<Who, { name: string }> = {
 };
 
 /** 手続き描画の簡単な似顔（SVG）。 */
+/** 客・町の人用の似顔。n で髪・肌・服・帽子・背景が変わる（同じ n なら同じ顔） */
+export function guestFaceSvg(n: number): string {
+  const k = Math.abs(Math.floor(n));
+  const skins = ['#f3cfae', '#e8b894', '#f6d9bd', '#d9a67e'], hairs = ['#2a2420', '#5a4636', '#8a8a8a', '#7a3a1e', '#1c1c24'];
+  const shirts = ['#4f7fa8', '#b5523a', '#5a8a5a', '#8a6aa8', '#c89a3a', '#3a6a7a'], bgs = ['#2c6a8a', '#8a5a3a', '#3a6a52', '#6a4a7a', '#7a6a3a'];
+  const skin = skins[k % skins.length], hair = hairs[(k >> 2) % hairs.length], shirt = shirts[(k >> 1) % shirts.length], bg = bgs[(k >> 3) % bgs.length];
+  const hat = k % 3 === 0 ? `<path d="M13 22c0-9 7-13 15-13s15 4 15 13z" fill="${shirts[(k + 2) % shirts.length]}"/><path d="M11 23h34" stroke="${shirts[(k + 2) % shirts.length]}" stroke-width="3" stroke-linecap="round"/>` : `<path d="M15 27c-1-11 6-16 13-16s14 5 13 16c-2-6-7-9-13-9s-11 3-13 9z" fill="${hair}"/>`;
+  return `<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="${bg}"/><path d="M10 56c2-12 10-16 18-16s16 4 18 16z" fill="${shirt}"/><ellipse cx="28" cy="29" rx="12" ry="13.5" fill="${skin}"/>${hat}<circle cx="21" cy="30" r="2" fill="#2a2a2a"/><circle cx="35" cy="30" r="2" fill="#2a2a2a"/><path d="M23 37q5 3 10 0" fill="none" stroke="#8a4b3a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+}
+
 export function faceSvg(who: Who): string {
   const skin = '#f3cfae';
   const base = (inner: string, bg: string) => `<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="${bg}"/>${inner}</svg>`;
@@ -202,7 +214,7 @@ export class TalkUI {
   private show(c: Run, L: TalkLine): void {
     c.shownAt = performance.now(); c.missing = 0; this.lastRect = '';
     const r = this.root;
-    r.querySelector('.tk-face')!.innerHTML = faceSvg(L.who);
+    r.querySelector('.tk-face')!.innerHTML = L.face !== undefined ? guestFaceSvg(L.face) : faceSvg(L.who);
     r.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
     r.querySelector('.tk-text')!.textContent = L.text;
     const box = r.querySelector<HTMLElement>('.tk-choices')!;
