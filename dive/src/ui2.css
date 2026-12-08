@@ -254,3 +254,7 @@
 /* ダイブボタンの文字（B案）：太く・字間を詰め・末尾の余白を打ち消す。英字は細く控えめに */
 #home-dive .db-l { font-weight: 900; font-size: 20px; letter-spacing: .08em; margin-right: -.08em; }
 #home-dive .db-r { font-family: var(--t-cond); font-weight: 600; font-size: 13px; letter-spacing: .22em; opacity: .7; }
+/* 朝／夜の暗転：札が空のときは出さない、夜は月＋「夜になった」だけ */
+#dawn .dw-day:empty { display: none; }
+#dawn .dw-day:empty + .dw-weather { margin-top: 0; }
+#dawn .dw-night { font-size: clamp(30px, 8vw, 54px); font-weight: 900; letter-spacing: 3px; color: #f1e6a8; }
