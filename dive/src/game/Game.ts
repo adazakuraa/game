@@ -3856,14 +3856,12 @@ export class Game {
     else if (staged) this.sceneShot(staged, scenePhoto);
     const spot = particle || staged ? false : this.spotShot(photo, !!t && t.inRange);
     if (!t) {
-      if (!this.pendingScenes.size && !spot) this.toast('何も写っていない…');
       return;
     }
     const def = t.rt.def;
     if (!t.inRange) {
       if (spot) return;
-      const msg: Record<string, string> = { small: '小さすぎて写っていない — もっと近づこう', murky: '濁りで霞んでしまった — もっと近づこう', dark: '暗くて写らなかった — ライトで照らそう', hidden: '岩陰に隠れて写らなかった', ok: '' };
-      this.toast(msg[t.reason], 'warn');
+      // 「小さすぎて写っていない」などの表示は出さない（2026-12-08 本人の希望）
       return;
     }
     const known = !!this.save.found[def.id];
