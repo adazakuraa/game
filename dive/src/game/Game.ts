@@ -32,7 +32,7 @@ import { Bgm, MENU_SONGS, type BgmMode } from '../core/bgm';
 import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
-import { silhouetteHtml } from '../ui/silhouettes';
+import { applySampleFish, areaSilhouetteHtml } from '../ui/speciesSil';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
@@ -850,7 +850,7 @@ export class Game {
   private renderAlbum(): void {
     const all = Object.keys(SCENES) as SceneId[];
     const jr = this.save.journals ?? [];
-    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記（${jr.length}）</button><button type="button" class="al-tab${this.albumTab === 'gear' ? ' on' : ''}" data-altab="gear" role="tab">装備</button></div>`;
+    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記</button><button type="button" class="al-tab${this.albumTab === 'gear' ? ' on' : ''}" data-altab="gear" role="tab">装備</button></div>`;
     if (this.albumTab === 'gear') {
       // 宝箱で見つけた装備
       const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
@@ -1241,7 +1241,8 @@ export class Game {
     $('ascent-tap').addEventListener('click', () => { this.finishAscent(true); });
     // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
     $('toast').addEventListener('click', () => this.advanceToast());
-    $('res-ok').addEventListener('click', () => this.closeResult());
+    // 連打しても 1 回だけ閉じる（閉じたあとの連打が、次の画面のボタンを押したことにならないように）
+    $('res-ok').addEventListener('click', () => { if (this.state !== 'result') return; this.closeResult(); });
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
     this.bindSettings();
@@ -1310,6 +1311,7 @@ export class Game {
       if (fromPause) $('pause').classList.add('hidden');
       $('set-title').classList.toggle('hidden', fromPause);
       $('settings').classList.remove('hidden');
+      applySampleFish($('ss-fish'));
       // 開き直したときは、いつも「操作」タブの一番上から
       document.querySelector<HTMLButtonElement>('[data-stab="ctl"]')?.click();
       for (const el of [$('settings'), document.querySelector<HTMLElement>('#settings .modal'), ...document.querySelectorAll<HTMLElement>('#settings .set-pane')]) if (el) el.scrollTop = 0;
@@ -1377,7 +1379,7 @@ export class Game {
       b.dataset.dp = dp.id;
       b.setAttribute('aria-label', dp.name);
       b.style.setProperty('--bg', AREA_BG[dp.id] ?? AREA_BG.reef);
-      b.innerHTML = `<span class="fno">12${String.fromCharCode(64 + n)}</span><span class="nm">${dp.name}</span>`;
+      b.innerHTML = `<span class="nm">${dp.name}</span>`;
       b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
@@ -1394,12 +1396,10 @@ export class Game {
       const hero = $('home-hero');
       hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
       $('hh-name').textContent = sel.name;
-      $('hh-sub').textContent = sel.sub;
-      $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
       $('hh-tag').textContent = '';
-      $('hh-sils').innerHTML = silhouetteHtml(sel.id);
+      $('hh-sils').innerHTML = areaSilhouetteHtml(sel.id, zoneAt(sel.x, sel.z));
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
-      ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
+      ($('home-dive') as HTMLButtonElement).onclick = () => { if (performance.now() < this.diveSelectShield) return; this.startDive(sel); };
       $('hs-name').textContent = (this.homeDp ?? sel).name;
     }
     this.renderDaytime();
@@ -2074,6 +2074,19 @@ export class Game {
   }
   /** ホーム画面の何もない所をタップしたら、映る海をランダムに切り替える（海の絵だけを暗くしてから入れ替える。ボタンはそのまま） */
   private bindHomeSwap(): void {
+    // 右のタブは「今やること」の枠のすぐ下に（枠の高さが変わっても、重ならない範囲でできるだけ上に）
+    const card = $('story-card'), wrap = document.querySelector<HTMLElement>('.title-wrap.home')!;
+    const placeDock = () => {
+      const dock = wrap.querySelector<HTMLElement>('.dock');
+      if (!dock || window.matchMedia('(orientation: landscape) and (max-height: 620px)').matches) { wrap.style.removeProperty('--dock-y'); return; }
+      const w = wrap.getBoundingClientRect(), c = card.getBoundingClientRect();
+      if (!c.height || !w.height) return;
+      const y = c.bottom - w.top + 10 + dock.offsetHeight / 2;
+      wrap.style.setProperty('--dock-y', `${Math.min(y, w.height * 0.62).toFixed(0)}px`);
+    };
+    new ResizeObserver(placeDock).observe(card);
+    window.addEventListener('resize', placeDock);
+    window.setTimeout(placeDock, 0);
     $('title').addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (this.state !== 'title' || this.homeSwapping || this.traveling || this.dawning || this.talk.active) return;
@@ -2866,11 +2879,13 @@ export class Game {
   }
 
   /** 浮上の結果画面を閉じる。夜に潜った後は、寝たのと同じ処理（朝にする）と夜明けの演出へ */
+  private diveSelectShield = 0;
   private closeResult(): void {
     // F8 (3)：拾った手記は、結果画面のあとに 1 枚ずつ読む
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
+    this.diveSelectShield = performance.now() + 700; // 開いた直後の連打タップは「この海へ潜る」に届かせない
     $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
   }
 
