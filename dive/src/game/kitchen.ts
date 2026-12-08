@@ -289,6 +289,7 @@ export class Kitchen {
       : '<div class="k-empty">今日の注文はぜんぶ出した！ 休めば明日の注文が届く。</div>';
 
     const buffNow = s.buff;
+    $('k-cool-sum').textContent = cooler.length ? `${cooler.length} 匹・${new Set(cooler.map((c) => c.id)).size} 種` : '空っぽ';
     $('k-cooler').innerHTML = cooler.length
       ? cooler.map((c, i) => {
           const def = SPECIES_BY_ID.get(c.id)!;

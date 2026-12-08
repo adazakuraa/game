@@ -1,0 +1,104 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-07T09:00:00Z"
+ },
+ "title": "BLUE DEPTHS UI案 第12案（ボタンの帯をやめる）",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P1 無地のカプセル",
+   "is_interactive": true
+  },
+  "P2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P2 水面の線",
+   "is_interactive": true
+  },
+  "P3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P3 浮き輪の二重線",
+   "is_interactive": true
+  },
+  "P4.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P4 小さなブイの輪",
+   "is_interactive": true
+  },
+  "P5.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P5 ガラスの縁だけ",
+   "is_interactive": true
+  },
+  "P6.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P6 荷札の穴",
+   "is_interactive": true
+  },
+  "AUDIT.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "全画面の見直しの決まり",
+   "is_interactive": true
+  },
+  "SH.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "ショップ（新）",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "P2.dc.html",
+  "P3.dc.html",
+  "P4.dc.html",
+  "P5.dc.html",
+  "P6.dc.html",
+  "AUDIT.dc.html",
+  "SH.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -250,
+   "text": "帯をやめたボタン 6 案",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "t2": {
+   "x": 0,
+   "y": 714,
+   "text": "ほかの画面の見直し",
+   "kind": "title1",
+   "maxW": 940
+  }
+ }
+}
