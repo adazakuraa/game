@@ -75,7 +75,12 @@ export class TopLane {
     const bar = document.getElementById('home-bar');
     if (bar && bar.getClientRects().length) {
       const b = bar.getBoundingClientRect();
-      if (b.height > 0) return b.bottom + TOPLANE.gap;
+      if (b.height > 0) {
+        // ホームは章のカードの下から積む（トーストがカードに重ならないように）
+        const card = document.getElementById('story-card');
+        const cb = card && card.getClientRects().length ? card.getBoundingClientRect() : null;
+        return Math.max(b.bottom, cb && cb.height > 0 ? cb.bottom : 0) + TOPLANE.gap;
+      }
     }
     if (window.innerWidth <= TOPLANE.portraitW) {
       // (135)：水深の箱の下端から積む（ミニマップの下端まで下げない。理由は冒頭の注記）
