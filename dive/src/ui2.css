@@ -266,3 +266,8 @@
 #start .st-main.pri .stm-l { font-weight: 900; letter-spacing: .04em; margin-right: -.04em; }
 #start .st-main.pri .stm-r { margin-right: -.22em; }
 #start .st-main.sec { letter-spacing: .06em; text-indent: .06em; }
+/* チュートリアルの説明だけの段：パネルをタップで次へ */
+#coach.tap { pointer-events: auto; cursor: pointer; }
+/* 浮上の結果：下の「ボートへ戻る」の後ろを地の色で隠し、スクロールする中身（写真・「クリア！」の枠）と被らないようにする */
+#result::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 112px; background: linear-gradient(rgba(5,28,38,0), #051c26 38%); pointer-events: none; z-index: 2; }
+#result #res-ok { z-index: 3; }

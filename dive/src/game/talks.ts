@@ -51,7 +51,7 @@ export function replayLines(i: number, progress: string): TalkLine[] {
 
 export function claimLines(k: number, yen: string): TalkLine[] {
   const ch = CHAPTERS[k];
-  return [{ who: 'editor', text: `第${k + 1}章「${ch.title}」の報酬は ${yen} だよ。`, choices: [{ id: 'claim', label: '受け取る' }, { id: 'later', label: 'あとで' }] }];
+  return [{ who: 'editor', text: `第${k + 1}章「${ch.title}」の報酬は ${yen} だよ。`, choices: [{ id: 'claim', label: '受け取る' }] }];
 }
 
 /** 褒め言葉 →（海図の受け渡し）→ 報酬の「受け取る」 */
@@ -70,9 +70,9 @@ export function praiseLines(k: number, yen: string, mapName?: string): TalkLine[
 /** チュートリアル直後の夜（初回のダイブの後） */
 export const NIGHT_REST: TalkLine[] = [
   { who: 'editor', text: 'もう日が暮れた。夜の海はライトがないと潜れない。今日は宿で休もう。' },
-  { who: 'editor', text: '下の「しおさい亭」を押して、宿へ帰ろう。', target: '#open-kitchen', wait: 'click' },
+  { who: 'editor', text: '右の「しおさい亭」を押して、宿へ帰ろう。', target: '#open-kitchen', wait: 'click' },
   { who: 'okami', text: 'おかえり。今日はもう休んでおいき。', target: '#k-sleep', wait: 'click' },
-  { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#points', wait: 'tap', pre: 'afterDawn' },
+  { who: 'editor', text: 'おはよう。今日も頼むよ。', target: '#home-go', wait: 'tap', pre: 'afterDawn' },
 ];
 
 /** F4-3 (88)：ライトなしで夜の潜る場所を押したときの女将さんの小型吹き出し（押すたびに出す。バッチ3 (54) の nightOkami の代わり） */
@@ -141,7 +141,7 @@ export function kitchenLines(): TalkLine[] {
 export function deepChartLines(): TalkLine[] {
   return [
     { who: 'editor', text: '大気圧潜水服を買ったのか！ なら教えよう。沖のさらに先に、深海へ降りられる場所がある。', pre: 'grantDeep' },
-    { who: 'editor', text: 'ボートの「潜る場所」に「深海」が出たはずだ。ここから降りられる。', target: '#points [data-dp="deep"]' },
+    { who: 'editor', text: '「ダイブ」を押すと、潜る場所に「深海」が出たはずだ。ここから降りられる。', target: '#home-go' },
     { who: 'editor', text: '深海は真っ暗で、海面にも戻りにくい。無理はしないように。' },
   ];
 }
