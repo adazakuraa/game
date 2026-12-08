@@ -1301,6 +1301,10 @@ export class Game {
       this.writeSave();
       this.showStart();
     });
+    document.querySelectorAll<HTMLButtonElement>('[data-stab]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-stab]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+      document.querySelectorAll<HTMLElement>('[data-spane]').forEach((pn) => pn.classList.toggle('hidden', pn.dataset.spane !== b.dataset.stab));
+    }));
     $('set-close').addEventListener('click', () => {
       $('settings').classList.add('hidden');
       if (this.settingsFromPause && this.state === 'paused') $('pause').classList.remove('hidden');
