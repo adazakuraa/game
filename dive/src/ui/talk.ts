@@ -27,7 +27,7 @@ export type TalkLine = {
   pre?: string;
 };
 
-export type MiniLine = { who: Who; text: string; target?: string; /** (125)：話者名の上書き（依頼者など、Who にない話者用。顔は who のものを使う） */ name?: string };
+export type MiniLine = { who: Who; text: string; target?: string; /** (125)：話者名の上書き（依頼者など、Who にない話者用。顔は who のものを使う） */ name?: string; /** 話し手を示さない（顔も名前も出さず、文だけ） */ anon?: boolean };
 
 export type TalkResult = { done: boolean; skipped: boolean; choice?: string };
 export type TalkHooks = Record<string, () => void | Promise<void>>;
@@ -365,6 +365,8 @@ export class TalkUI {
     if (!L) { this.hideMiniEl(); this.pumpMini(); return; }
     this.mini.querySelector('.tk-face')!.innerHTML = faceSvg(L.who);
     this.mini.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
+    this.mini.querySelector<HTMLElement>('.tk-face')!.style.display = L.anon ? 'none' : '';
+    this.mini.querySelector<HTMLElement>('.tk-name')!.style.display = L.anon ? 'none' : '';
     this.mini.querySelector('.tk-text')!.textContent = L.text;
     this.mini.classList.remove('hidden');
     window.clearTimeout(this.miniTimer);
