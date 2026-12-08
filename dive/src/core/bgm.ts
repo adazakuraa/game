@@ -190,13 +190,29 @@ const MOT: Record<string, number[][]> = {
   M8: [[0, 0, 0.5], [0.5, 2, 0.5], [1, 4, 0.5], [1.5, 7, 0.5], [2, 9, 2]],                  // 分散和音で上る
   M9: [[0.5, 2, 0.5], [1, 4, 1], [2, 7, 1], [3, 6, 0.5], [3.5, 4, 0.5]],                   // 軽いシンコペ（7 度の音を通る）
   M10: [[0, 6, 2], [2, 4, 1], [3, 2, 1]],                                                   // 7 度の長い音からおりる
+  // G12 の明るい旋律の候補用：和音の 3 度・5 度・上のオクターブ・9 度を中心に、上に向かう形（7 度の長い音と下りる形を減らした）
+  B1: [[0, 2, 1], [1, 4, 1], [2, 7, 1], [3, 9, 1]],                                          // 和音の音で上る
+  B2: [[0, 4, 0.5], [0.5, 5, 0.5], [1, 7, 1], [2, 7, 0.5], [2.5, 5, 0.5], [3, 4, 1]],        // はずむ（6 度を通る）
+  B3: [[0, 4, 1], [1, 7, 1.5], [2.5, 5, 0.5], [3, 4, 1]],                                   // 呼びかけ
+  B4: [[0, 2, 1], [1, 4, 1], [2, 7, 2]],                                                    // ふわっと上がる長い音
+  B5: [[0.5, 7, 0.5], [1, 9, 1], [2, 7, 0.5], [2.5, 9, 0.5], [3, 11, 1]],                   // きらきら（高め）
+  B6: [[0, 4, 0.5], [0.5, 5, 0.5], [1, 4, 0.5], [1.5, 2, 0.5], [2, 4, 1], [3, 2, 0.5], [3.5, 4, 0.5]], // さざ波（順に動く）
+  BE: [[0, 4, 1], [1, 5, 0.5], [1.5, 7, 0.5], [2, 7, 2]],                                   // 終わり（上のオクターブで止まる。明るい）
+  Q1: [[0.5, 2, 0.5], [1, 4, 1], [2, 7, 1], [3, 9, 0.5], [3.5, 7, 0.5]],                    // G12 の M9 の 7 度を 9 度に
+  Q2: [[0, 4, 2], [2, 7, 1], [3, 9, 1]],                                                    // G12 の M10 の 7 度のはじまりを 5 度に
   E1: [[0, 4, 1], [1, 2, 1], [2, 0, 2]],                                                    // 終わり（根の音で止まる）
   E2: [[0, 2, 1.5], [1.5, 0, 0.5], [2, 0, 2]],
 };
 interface Theme { prog: number[]; form: string[]; bprog: number[]; bform: string[] }
+const T3_BASE = { prog: [0, 5, 1, 4, 0, 5, 3, 4], bprog: [3, 2, 1, 4, 3, 5, 1, 4] };
 const THEMES: Record<string, Theme> = {
   T1: { prog: [0, 4, 5, 3, 0, 4, 3, 4], form: ['M2', 'M4', 'M2', 'M3', 'M2', 'M4', 'M6', 'E1'], bprog: [5, 3, 0, 4, 5, 3, 4, 4], bform: ['M7', 'M8', 'M7', 'M5', 'M7', 'M8', 'M1', 'E2'] },
   T3: { prog: [0, 5, 1, 4, 0, 5, 3, 4], form: ['M9', 'M10', 'M9', 'M3', 'M9', 'M10', 'M1', 'E2'], bprog: [3, 2, 1, 4, 3, 5, 1, 4], bform: ['M10', 'M5', 'M10', 'M5', 'M10', 'M9', 'M1', 'E1'] },
+  T3a: { ...T3_BASE, form: ['B1', 'B3', 'B1', 'B4', 'B1', 'B3', 'B2', 'BE'], bform: ['B4', 'B3', 'B4', 'B3', 'B4', 'B6', 'B1', 'BE'] },
+  T3b: { ...T3_BASE, form: ['B5', 'B1', 'B5', 'B4', 'B5', 'B1', 'B2', 'BE'], bform: ['B6', 'B3', 'B6', 'B3', 'B4', 'B2', 'B1', 'BE'] },
+  T3c: { ...T3_BASE, form: ['B2', 'B3', 'B2', 'B6', 'B2', 'B3', 'B1', 'BE'], bform: ['B3', 'B4', 'B3', 'B4', 'B6', 'B6', 'B1', 'BE'] },
+  T3d: { ...T3_BASE, form: ['B4', 'B1', 'B4', 'B1', 'B4', 'B1', 'B5', 'BE'], bform: ['B4', 'B4', 'B3', 'B4', 'B4', 'B3', 'B1', 'BE'] },
+  T3e: { ...T3_BASE, form: ['Q1', 'Q2', 'Q1', 'B3', 'Q1', 'Q2', 'M1', 'BE'], bform: ['Q2', 'M5', 'Q2', 'M5', 'Q2', 'Q1', 'M1', 'E1'] },
   T2: { prog: [3, 4, 2, 5, 3, 4, 0, 4], form: ['M7', 'M8', 'M7', 'M3', 'M7', 'M8', 'M1', 'E2'], bprog: [0, 5, 3, 4, 0, 5, 3, 4], bform: ['M5', 'M6', 'M5', 'M6', 'M5', 'M3', 'M1', 'E1'] },
 };
 function mkG(id: string, name: string, cfg: Cfg): Song {
@@ -240,6 +256,10 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
     }
   };
 }
+const G12_CFG: Cfg = { theme: 'T3', key: 62, sc: 'maj', bpm: 80, gain: 1.24, sev: true, melEcho: true,
+    insts: ['electric_piano_1', 'vibraphone', 'pad_2_warm', 'electric_bass_finger'], mel: ['electric_piano_1', 0.45], mel2: ['vibraphone', 0.45],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.09] }, { t: 'ping', every: 2, at: 0, vol: 0.045, idx: 4 }, { t: 'arp', v: ['syn:pluck', 0.04], pat: [0, -1, -1, 2, -1, 1, -1, -1], oct: 12, echo: true, s: [1, 3] }, { t: 'wave', every: 4, vol: 0.035 }],
+    bass: { v: ['electric_bass_finger', 0.38, true], pat: [[0, 0, 2.5]], from: 4 } };
 const CANDIDATE_LIST: Song[] = [
   // ---- 主旋律 T1（弾む：I V vi IV…）のアレンジ ----
   mkG('G1', 'G1「ショップのひととき」（主旋律 A・ピアノとマリンバ）', { theme: 'T1', key: 60, sc: 'maj', bpm: 96, gain: 1.4,
@@ -291,10 +311,13 @@ const CANDIDATE_LIST: Song[] = [
     insts: ['vibraphone', 'celesta', 'electric_piano_1', 'pad_2_warm', 'acoustic_bass'], mel: ['vibraphone', 0.5], mel2: ['celesta', 0.45],
     comp: [{ t: 'arp', v: ['electric_piano_1', 0.18], pat: [0, -1, 1, -1, 2, -1, 3, -1], oct: 12, echo: true, s: [0, 1, 3] }, { t: 'pad', v: ['pad_2_warm', 0.08] }, { t: 'bubbles', n: 3, vol: 0.05, s: [1, 2, 3] }, { t: 'ping', every: 4, vol: 0.04, idx: 2 }],
     bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 3.5]], from: 2 } }),
-  mkG('G12', 'G12「深い青のうねり」（主旋律 C・クジラの低いうねりとソナー）', { theme: 'T3', key: 62, sc: 'maj', bpm: 80, gain: 1.24, sev: true, melEcho: true,
-    insts: ['electric_piano_1', 'vibraphone', 'pad_2_warm', 'electric_bass_finger'], mel: ['electric_piano_1', 0.45], mel2: ['vibraphone', 0.45],
-    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.09] }, { t: 'ping', every: 2, at: 0, vol: 0.045, idx: 4 }, { t: 'arp', v: ['syn:pluck', 0.04], pat: [0, -1, -1, 2, -1, 1, -1, -1], oct: 12, echo: true, s: [1, 3] }, { t: 'wave', every: 4, vol: 0.035 }],
-    bass: { v: ['electric_bass_finger', 0.38, true], pat: [[0, 0, 2.5]], from: 4 } }),
+  mkG('G12', 'G12「深い青のうねり」（主旋律 C・クジラの低いうねりとソナー）', G12_CFG),
+  // G12 と同じ和音・楽器・水の音のまま、旋律だけを少し明るくした候補（和音の 3 度・5 度・上のオクターブを中心に、上に向かう形）
+  mkG('G12a', 'G12a「ひとすじの光」（G12 より少し明るい旋律・上って呼びかける）', { ...G12_CFG, theme: 'T3a' }),
+  mkG('G12b', 'G12b「きらきら」（G12 より少し明るい旋律・高めに光る）', { ...G12_CFG, theme: 'T3b' }),
+  mkG('G12c', 'G12c「はずむ波」（G12 より少し明るい旋律・軽く弾む）', { ...G12_CFG, theme: 'T3c' }),
+  mkG('G12d', 'G12d「やさしい上昇」（G12 より少し明るい旋律・ゆったり上る）', { ...G12_CFG, theme: 'T3d' }),
+  mkG('G12e', 'G12e「G12 を少しだけ明るく」（元の旋律の暗い所だけ直した）', { ...G12_CFG, theme: 'T3e' }),
   mkG('G13', 'G13「ゆれる光」（主旋律 C・カリンバとマリンバの水玉）', { theme: 'T3', key: 67, sc: 'maj', bpm: 90, gain: 2.26, sev: true, melEcho: true,
     insts: ['kalimba', 'marimba', 'vibraphone', 'pad_2_warm', 'acoustic_bass', 'woodblock'], mel: ['marimba', 0.5], mel2: ['vibraphone', 0.45],
     comp: [{ t: 'arp', v: ['kalimba', 0.36], pat: [0, 2, 1, 3, 2, 1, 3, 2], oct: 24, echo: true, s: [0, 1, 3] }, { t: 'arp', v: ['marimba', 0.28], pat: [-1, 1, -1, 3, -1, 2, -1, 0], oct: 12, s: [2] }, { t: 'pad', v: ['pad_2_warm', 0.07], s: [2, 3] }, { t: 'bubbles', n: 2, vol: 0.045 }, { t: 'wave', every: 4, vol: 0.03 }],
