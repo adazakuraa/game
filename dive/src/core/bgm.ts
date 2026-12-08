@@ -10,9 +10,9 @@ interface SpOpt { vol?: number; dur?: number; att?: number; rel?: number; wet?: 
 type Voice = [string, number, boolean?];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cfg = { [k: string]: any };
-interface Song { id: string; name: string; gain: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
+interface Song { id: string; name: string; gain: number; /** 高い音をなだらかに削る（Hz）。水の中でこもって聞こえる感じ */ lp?: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
 
-const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"kalimba":[60,64,68,72,76,80,84,88,92,96],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72],"marimba":[48,52,56,60,64,68,72,76,80,84,88],"glockenspiel":[72,76,80,84,88,92,96],"acoustic_grand_piano":[40,44,48,52,56,60,64,68,72,76,80,84,88],"pizzicato_strings":[40,44,48,52,56,60,64,68,72,76,80],"flute":[60,64,68,72,76,80,84,88,92],"celesta":[72,76,80,84,88,92,96],"clarinet":[48,52,56,60,64,68,72,76,80,84]};
+const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"kalimba":[60,64,68,72,76,80,84,88,92,96],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72],"marimba":[48,52,56,60,64,68,72,76,80,84,88],"glockenspiel":[72,76,80,84,88,92,96],"acoustic_grand_piano":[40,44,48,52,56,60,64,68,72,76,80,84,88],"pizzicato_strings":[40,44,48,52,56,60,64,68,72,76,80],"flute":[60,64,68,72,76,80,84,88,92],"celesta":[72,76,80,84,88,92,96],"clarinet":[48,52,56,60,64,68,72,76,80,84],"cello":[36,40,44,48,52,56,60,64,68,72,76,80,84],"french_horn":[36,40,44,48,52,56,60,64,68,72,76],"choir_aahs":[48,52,56,60,64,68,72,76,80,84]};
 const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
@@ -223,7 +223,7 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
     if (echo) for (let n = 1; n <= 2; n++) nt(c, b, [v[0], v[1] * Math.pow(0.42, n), v[2]], m, t + n * spb * 0.75, dur, 0.8); // 水の中のこだま（やまびこ）
   };
   return {
-    id, name, gain: cfg.gain || 1.8, insts: cfg.insts || [], bpm: cfg.bpm, beats: 4, bars: 32,
+    id, name, gain: cfg.gain || 1.8, lp: cfg.lp, insts: cfg.insts || [], bpm: cfg.bpm, beats: 4, bars: 32,
     bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void {
       const sec = i >> 3, bi = i & 7, bridge = sec === 2;           // 0 軽く → 1 そろう → 2 別の和音で薄く → 3 戻る
       const prog = bridge ? th.bprog : th.prog, form = bridge ? th.bform : th.form, r = prog[bi];
@@ -318,6 +318,27 @@ const CANDIDATE_LIST: Song[] = [
   mkG('G12c', 'G12c「はずむ波」（G12 より少し明るい旋律・軽く弾む）', { ...G12_CFG, theme: 'T3c' }),
   mkG('G12d', 'G12d「やさしい上昇」（G12 より少し明るい旋律・ゆったり上る）', { ...G12_CFG, theme: 'T3d' }),
   mkG('G12e', 'G12e「G12 を少しだけ明るく」（元の旋律の暗い所だけ直した）', { ...G12_CFG, theme: 'T3e' }),
+  // ---- 高い音の楽器（エレピ・ヴィブラフォン・シンセの高いアルペジオ・高い泡とソナー）を使わず、低め・やわらかい楽器だけで海の中の感じを出した版。旋律は G12e（G12 を少しだけ明るく）、和音・水の音（うねり・ソナー・波・泡）は G12 と同じで、音域だけ下げた ----
+  mkG('G14', 'G14「深海のチェロ」（低めの楽器・チェロの旋律）', { ...G12_CFG, theme: 'T3e', melOct: -1, lp: 2000, gain: 1.3, insts: ['cello', 'acoustic_guitar_nylon', 'pad_2_warm', 'acoustic_bass'],
+    mel: ['cello', 0.5, true], mel2: ['acoustic_guitar_nylon', 0.45],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.09] }, { t: 'ping', every: 2, vol: 0.045, idx: 3, oct: -12 }, { t: 'arp', v: ['acoustic_guitar_nylon', 0.24], pat: [0, -1, -1, 2, -1, 1, -1, -1], oct: 0, echo: true, s: [1, 3] }, { t: 'bubbles', n: 2, vol: 0.05, oct: -12, s: [1, 2, 3] }, { t: 'wave', every: 4, vol: 0.035 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 2.5]], from: 4 } }),
+  mkG('G15', 'G15「くぐもったピアノ」（低めの楽器・低い音域のピアノ）', { ...G12_CFG, theme: 'T3e', melOct: -1, lp: 2000, gain: 1.46, insts: ['acoustic_grand_piano', 'cello', 'pad_2_warm', 'acoustic_bass'],
+    mel: ['acoustic_grand_piano', 0.42], mel2: ['cello', 0.45, true],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.09] }, { t: 'ping', every: 2, vol: 0.045, idx: 3, oct: -12 }, { t: 'bubbles', n: 2, vol: 0.05, oct: -12, s: [1, 2, 3] }, { t: 'wave', every: 4, vol: 0.035 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 2.5]], from: 4 } }),
+  mkG('G16', 'G16「クラリネットの潮騒」（低めの楽器・波の音を少し多めに）', { ...G12_CFG, theme: 'T3e', melOct: -1, lp: 2000, gain: 1.02, insts: ['clarinet', 'cello', 'acoustic_guitar_nylon', 'pad_2_warm', 'acoustic_bass'],
+    mel: ['clarinet', 0.5, true], mel2: ['cello', 0.45, true],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.08] }, { t: 'arp', v: ['acoustic_guitar_nylon', 0.22], pat: [0, 1, 2, 3, 2, 1, 2, 3], oct: 0, s: [0, 1, 3] }, { t: 'wave', every: 2, vol: 0.03 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 2.5]], from: 4 } }),
+  mkG('G17', 'G17「ホルンの海」（低めの楽器・ホルンのやわらかい旋律）', { ...G12_CFG, theme: 'T3e', melOct: -1, lp: 2000, gain: 1.09, insts: ['french_horn', 'clarinet', 'pad_2_warm', 'acoustic_bass'],
+    mel: ['french_horn', 0.5, true], mel2: ['clarinet', 0.45, true],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.09] }, { t: 'ping', every: 2, vol: 0.045, idx: 3, oct: -12 }, { t: 'wave', every: 4, vol: 0.035 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 2.5]], from: 4 } }),
+  mkG('G18', 'G18「コーラスの海」（低めの楽器・声のような響き）', { ...G12_CFG, theme: 'T3e', melOct: -1, lp: 2000, gain: 1.41, insts: ['choir_aahs', 'cello', 'pad_2_warm', 'acoustic_bass'],
+    mel: ['choir_aahs', 0.4, true], mel2: ['cello', 0.45, true],
+    comp: [{ t: 'swell', every: 2, vol: 0.025, oct: 12 }, { t: 'pad', v: ['pad_2_warm', 0.08] }, { t: 'ping', every: 2, vol: 0.045, idx: 3, oct: -12 }, { t: 'bubbles', n: 2, vol: 0.05, oct: -12, s: [1, 2, 3] }, { t: 'wave', every: 4, vol: 0.035 }],
+    bass: { v: ['acoustic_bass', 0.36, true], pat: [[0, 0, 2.5]], from: 4 } }),
   mkG('G13', 'G13「ゆれる光」（主旋律 C・カリンバとマリンバの水玉）', { theme: 'T3', key: 67, sc: 'maj', bpm: 90, gain: 2.26, sev: true, melEcho: true,
     insts: ['kalimba', 'marimba', 'vibraphone', 'pad_2_warm', 'acoustic_bass', 'woodblock'], mel: ['marimba', 0.5], mel2: ['vibraphone', 0.45],
     comp: [{ t: 'arp', v: ['kalimba', 0.36], pat: [0, 2, 1, 3, 2, 1, 3, 2], oct: 24, echo: true, s: [0, 1, 3] }, { t: 'arp', v: ['marimba', 0.28], pat: [-1, 1, -1, 3, -1, 2, -1, 0], oct: 12, s: [2] }, { t: 'pad', v: ['pad_2_warm', 0.07], s: [2, 3] }, { t: 'bubbles', n: 2, vol: 0.045 }, { t: 'wave', every: 4, vol: 0.03 }],
@@ -435,9 +456,11 @@ export class Bgm {
     const ctx = this.ctx2(), song = SONG_BY_ID[id];
     if (!ctx || !song || !this.out || !this.nb || !this.ir) return;
     const gain = ctx.createGain(); gain.gain.value = 0; gain.connect(this.out);
+    let inp: AudioNode = gain; // 曲が lp を持つときは、高い音を削るフィルターを通してから gain へ
+    if (song.lp) { const lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = song.lp; lpf.Q.value = 0.5; lpf.connect(gain); inp = lpf; }
     const conv = ctx.createConvolver(); conv.buffer = this.ir;
-    const wetG = ctx.createGain(); wetG.gain.value = 0.5; conv.connect(wetG).connect(gain);
-    const dry = ctx.createGain(); dry.connect(gain);
+    const wetG = ctx.createGain(); wetG.gain.value = 0.5; conv.connect(wetG).connect(inp);
+    const dry = ctx.createGain(); dry.connect(inp);
     const wet = ctx.createGain(); wet.connect(conv);
     const bus: Bus = { dry, wet, nb: this.nb, buf: this.samples };
     const p: Playing = { song, gain, conv, bus, timer: 0, nextBar: 0, nextT: 0, ready: false, dead: false };
