@@ -108,7 +108,8 @@ export class Terrain {
     const z0 = cz * CHUNK;
     const deep = z0 > 470;
     const wall = z0 > 290 && z0 < 400;
-    const seg = deep ? 20 : wall ? 56 : 40;
+    // ミステリーサークルのある区画（-40..0, 80..120）は 0.5m 刻みにして、畝を細かく出す
+    const seg = deep ? 20 : wall ? 56 : cx === -1 && cz === 2 ? 80 : 40;
     const n = seg + 1;
     const step = CHUNK / seg;
     const pos = new Float32Array(n * n * 3);

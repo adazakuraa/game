@@ -559,6 +559,10 @@ export class Game {
         if (!sv.talked) sv.talked = sv.dives > 0 && sv.tutorial ? ['nightRest'] : [];
         // (117)：廃止した写真スポット（サンゴの根 'reef'）など、今は存在しないスポットの記録は読み込み時に取り除く
         if (sv.spots) sv.spots = sv.spots.filter((id) => SPOTS.some((s) => s.id === id));
+        // 廃止した光景（ライトに集まるマンタ 'mantanight'）の記録・手記・ヒントも読み込み時に取り除く（図鑑の一覧が SCENES を引くので残すと落ちる）
+        if (sv.scenes) for (const k of Object.keys(sv.scenes)) if (!(k in SCENES)) delete (sv.scenes as Record<string, unknown>)[k];
+        if (sv.journals) sv.journals = sv.journals.filter((j) => j.scene in SCENES);
+        if (sv.sceneHints) sv.sceneHints = sv.sceneHints.filter((id) => id in SCENES);
         // (144)：依頼の円もエントリーポイントから離す。旧セーブで円の中心が近い依頼（掲示板・受注中の両方）は、
         // そのゾーンの中でエントリーから 40m 以上離れた場所に置き直す（photo／survey は円を持たないので対象外）。
         // 置き直せなかったものは元の場所のまま残す（セーブは壊さない）
