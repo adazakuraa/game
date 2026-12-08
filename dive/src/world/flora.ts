@@ -1427,7 +1427,11 @@ export class Flora {
         add(rg, rockMat, items, 60, 40);
       }
     }
-    const arch = new THREE.Mesh(archGeometry(), rockMat);
+    // 岩の素材は頂点カラーでなくインスタンスの色で着色する（ほかの岩と同じ）。色が無いと白い岩になって浮いて見えた。
+    // 周りの岩場（bottomMaterial の岩の色 0.36/0.34/0.31）と同じ色味にする
+    const arch = new THREE.InstancedMesh(archGeometry(), rockMat, 1);
+    arch.setMatrixAt(0, new THREE.Matrix4());
+    arch.setColorAt(0, new THREE.Color(0.36, 0.34, 0.31));
     arch.position.set(ARCH.x, heightAt(ARCH.x, ARCH.z) - 3, ARCH.z);
     // the arch is a half torus: spheres along it keep the passage underneath open
     for (let a = 0; a <= Math.PI + 1e-3; a += Math.PI / 14) addSphere(arch.position.x + Math.cos(a) * 9, arch.position.y + Math.sin(a) * 9, arch.position.z, 2.7);

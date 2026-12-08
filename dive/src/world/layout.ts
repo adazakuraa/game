@@ -29,6 +29,39 @@ export const ZONE_NAMES: Record<ZoneId, string> = {
 export const VENT = { x: 28, z: 965 };
 export const WRECK = { x: -55, z: 396 };
 export const ARCH = { x: 120, z: 250 };
+/**
+ * ラグーンの写真スポット「白い砂紋」：アマミホシゾラフグの産卵床（ミステリーサークル）のような、砂の円形の模様。
+ * 実物は直径 2m ほどだが、ゲームでは泳いで見渡せるよう r (m) まで大きくしている。中心は平らな皿、
+ * そこから放射状の畝と溝、外縁に一周の盛り上がり。調整値は `MYSTERY`。
+ */
+export const MYSTERY = { x: -14, z: 95, r: 13, ridges: 18, ridgeAmp: 0.65, rimAmp: 0.6, dish: -0.2, groove: 0.2 };
+
+/** ミステリーサークルの溝の濃さ 0〜1（畝のあいだと皿の縁ほど 1）。砂の色を少し暗くして模様をはっきり見せる */
+export function mysteryGroove(x: number, z: number): number {
+  const dx = x - MYSTERY.x, dz = z - MYSTERY.z;
+  const u = Math.hypot(dx, dz) / MYSTERY.r;
+  if (u >= 1.0) return 0;
+  const ridge = Math.pow(0.5 + 0.5 * Math.cos(MYSTERY.ridges * Math.atan2(dz, dx)), 1.6);
+  const band = smoothstep(0.24, 0.34, u) * (1 - smoothstep(0.8, 0.88, u));
+  const ring = Math.exp(-(((u - 0.86) / 0.04) ** 2)); // 畝の外側と外縁のあいだの細い溝
+  return Math.min(1, band * (1 - ridge) + ring * 0.8) * (1 - smoothstep(0.92, 1.0, u));
+}
+
+/** ミステリーサークルの砂の高さの上乗せ (m)。円の外は 0 */
+export function mysteryCircle(x: number, z: number): number {
+  const dx = x - MYSTERY.x, dz = z - MYSTERY.z;
+  const u = Math.hypot(dx, dz) / MYSTERY.r;
+  if (u >= 1.12) return 0;
+  const th = Math.atan2(dz, dx);
+  const env = 1 - smoothstep(0.98, 1.12, u);
+  // 放射状の畝（とがった山と広い溝）。中心の皿の外から外縁の手前まで
+  const ridge = Math.pow(0.5 + 0.5 * Math.cos(MYSTERY.ridges * th), 1.6);
+  const band = smoothstep(0.24, 0.34, u) * (1 - smoothstep(0.8, 0.88, u));
+  // 中心の皿（わずかにへこむ）と、外縁の盛り上がり
+  const dish = MYSTERY.dish * (1 - smoothstep(0.16, 0.27, u));
+  const rim = MYSTERY.rimAmp * Math.exp(-(((u - 0.93) / 0.045) ** 2));
+  return env * (ridge * MYSTERY.ridgeAmp * band + dish + rim);
+}
 
 /** Rocky-zone weight (east side of the reef flats). */
 export function rockyWeight(x: number, z: number): number {
@@ -342,6 +375,8 @@ function heightCore(x: number, z: number): number {
   if (z < 130) {
     // lagoon dunes
     h += 0.55 * fbm2(x * 0.03, z * 0.03, 3) + 0.25 * simplex2(x * 0.11, z * 0.09);
+    // 写真スポット「白い砂紋」のミステリーサークル（海図には描かない自然地形の外の人工物扱い）
+    if (MODE !== 2) h += mysteryCircle(x, z);
   }
   if (z > 100 && z < edge + 4) {
     // coral bommies and sand channels
@@ -607,6 +642,9 @@ export function bottomMaterial(x: number, z: number, slope: number, out: number[
   let g = 0.74 + 0.05 * n;
   let b = 0.6 + 0.04 * n;
   let sand = 1;
+  // 写真スポット「白い砂紋」：溝の砂を少し暗くする（円の外は 0 で変化なし）
+  const mg = z > 70 && z < 120 ? mysteryGroove(x, z) * MYSTERY.groove : 0;
+  if (mg > 0) { r *= 1 - mg; g *= 1 - mg; b *= 1 - mg * 0.8; }
   let reefHard = 0;
   let rockHard = 0;
   const reefW = smoothstep(110, 150, z) * (1 - smoothstep(reefEdgeZ(x) + 2, reefEdgeZ(x) + 14, z));
