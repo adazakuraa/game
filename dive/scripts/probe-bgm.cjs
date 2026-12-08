@@ -83,7 +83,9 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.startState().state === 'diving', null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   s = await info();
-  check('水中ではそのエリアの曲（サンゴ礁 1）が鳴る', s.mode === 'dive' && s.id === 'D-reef-1', JSON.stringify(s));
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 20000 }).catch(() => {});
+  s = await info();
+  check('水中ではそのエリアの曲（サンゴ礁 1）が鳴る（楽器も読み込める）', s.mode === 'dive' && s.id === 'D-reef-1' && s.ready, JSON.stringify(s));
   await H(() => { localStorage.setItem('blue-depths-bgm-dive-reef', 'off'); });
   await page.waitForTimeout(800);
   s = await info();
