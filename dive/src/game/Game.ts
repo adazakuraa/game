@@ -2103,7 +2103,7 @@ export class Game {
       if (!dock || window.matchMedia('(orientation: landscape) and (max-height: 620px)').matches) { wrap.style.removeProperty('--dock-y'); return; }
       const w = wrap.getBoundingClientRect(), c = card.getBoundingClientRect();
       if (!c.height || !w.height) return;
-      const y = c.bottom - w.top + 28 + dock.offsetHeight / 2;
+      const y = c.bottom - w.top + 44 + dock.offsetHeight / 2;
       wrap.style.setProperty('--dock-y', `${Math.min(y, w.height * 0.62).toFixed(0)}px`);
     };
     new ResizeObserver(placeDock).observe(card);
