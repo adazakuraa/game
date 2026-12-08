@@ -1,0 +1,83 @@
+/* ============ UI 刷新（2026-12-08）：ボタンは B2 ノブつき、しおさい亭は D1 行灯の宿＋提灯のタブ ============
+   ボタン：右端に濃い丸のノブ（ターコイズの矢印）。帯の光はやめた。
+   しおさい亭：ダイブの海の青と区別するため、こげ茶の木壁＋灯り色（#e0c084）。 */
+:root { --kn-ink: #03302a; --kn-sh: #127a6e;
+  --kn-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%235fe0cf' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --kn-arrow-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%2386a9b1' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --kn-arrow-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%23e0c084' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* --- 主ボタン（メインのシーグラス以外） --- */
+.btn.pri:not(.icon-only), #quests .btn.pri, #kitchen .btn.pri, #result .btn.pri:not(#res-ok), .as-buy.can {
+  position: relative; background: var(--ts-tq); color: var(--kn-ink); border: 0; border-radius: 999px;
+  padding-left: 18px; padding-right: 46px; box-shadow: 0 3px 0 var(--kn-sh); clip-path: none; }
+.btn.pri:not(.icon-only)::after, #quests .btn.pri::after, #kitchen .btn.pri::after, .as-buy.can::after {
+  content: ''; position: absolute; right: 5px; top: 5px; bottom: 5px; aspect-ratio: 1; border-radius: 50%;
+  background: var(--kn-ink) var(--kn-arrow) center / 56% no-repeat; }
+.btn.pri:not(.icon-only):active, #quests .btn.pri:active, #kitchen .btn.pri:active, .as-buy.can:active { transform: translateY(2px); background: var(--ts-tq-dn); box-shadow: none; }
+.btn.pri:not(.icon-only):disabled, .as-buy { background: var(--ts-off); color: var(--ts-off-ink); box-shadow: none; }
+.btn.pri:not(.icon-only):disabled::after { background-color: #0b4050; background-image: var(--kn-arrow-off); }
+.as-buy { padding-left: 14px; }
+.as-buy.can { padding-right: 40px; }
+#start .st-main.pri::after, .dive-btn::after, #res-ok::after, #recommend .btn.pri::after { content: none; }
+#recommend .btn.pri, #journal .jr-paper .btn { box-shadow: inset 0 -4px 0 rgba(3,48,42,.18), 0 6px 18px rgba(0,0,0,.25); padding-right: 18px; }
+#journal .jr-paper .btn::after { content: none; }
+
+/* --- しおさい亭：D1 行灯の宿 --- */
+#kitchen, #kitchen.screen.full { background: linear-gradient(#1f1812, #33261b 45%, #1f1812) !important; --k-acc: #e0c084; --k-ink: #3a2512; --k-paper: #f5ecd9; --k-ptxt: #3a2a1c; --k-psub: #7a6650; --k-line: rgba(224,192,132,.38); --k-dim: #c9b494; --k-wood1: #a98a5d; --k-wood2: #7b6040; }
+#kitchen .noren { width: min(330px, 100%); gap: 6px; margin: -4px auto 10px; }
+#kitchen .noren span { flex: 1; height: 48px; font-size: 24px; color: var(--k-paper); background: linear-gradient(#7a4a32, #5a3626); box-shadow: 0 4px 0 rgba(0,0,0,.25); border-radius: 0 0 8px 8px; }
+#kitchen .res-kicker { display: none; }
+#kitchen .k-head h2 { color: var(--k-paper); letter-spacing: .1em; }
+#kitchen .back-anc { border-color: var(--k-acc); color: var(--k-acc); background: rgba(0,0,0,.25); }
+#kitchen .k-rep, #kitchen .k-rep * { color: var(--k-acc); }
+/* 女将の吹き出し：提灯との間をあける */
+#kitchen .k-okami { background: var(--k-paper); color: var(--k-ptxt); border: 0; border-radius: 6px 20px 20px 20px; margin-top: 22px; }
+#kitchen .k-okami::before { content: none; }
+#kitchen .k-okami b { color: var(--k-psub); }
+/* 提灯のタブ */
+#kitchen .k-tabs { position: relative; display: flex; justify-content: center; gap: 22px; border: 0; padding: 30px 0 4px; margin-top: 6px; }
+#kitchen .k-tabs::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; border-radius: 5px; background: linear-gradient(var(--k-wood1), var(--k-wood2)); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+#kitchen .k-tab { position: relative; flex: none; width: 84px; min-height: 0; height: 88px; padding: 0; border: 0; border-radius: 44px; background: #3f2f22; color: var(--k-acc);
+  font-family: var(--t-mincho); font-weight: 800; font-size: 16px; line-height: 1.2; box-shadow: 0 0 0 1.5px var(--k-line) inset; }
+#kitchen .k-tab::before { content: ''; position: absolute; left: 50%; top: -14px; width: 2px; height: 14px; margin-left: -1px; background: var(--k-wood2); }
+#kitchen .k-tab.on, #kitchen .k-tab[aria-selected=true] { background: radial-gradient(circle at 50% 40%, #fff3d4, var(--k-acc)); color: var(--k-ink); border: 0; box-shadow: 0 0 22px 4px rgba(224,192,132,.45), 0 0 0 2px var(--k-acc) inset; }
+#kitchen .k-tab .bdg { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); }
+#kitchen .k-h { font-family: var(--jp); font-size: 12px; letter-spacing: 0; font-weight: 700; color: var(--k-acc); border: 0; margin: 14px 0 8px; }
+/* 伝票 */
+#kitchen .k-slips .k-item, #kitchen .k-slips .k-item:nth-child(2n) { background: var(--k-paper); color: var(--k-ptxt); border: 0; border-radius: 6px; box-shadow: none; transform: none; }
+#kitchen .k-slips .k-item::before { content: none; }
+#kitchen .k-slips .k-item .who, #kitchen .k-slips .k-item .hint { color: var(--k-psub); }
+#kitchen .k-slips .k-item .what, #kitchen .k-slips .k-item .pay { color: var(--k-ptxt); }
+/* クーラー：1 行に畳む。注文との間は広めに */
+#kitchen .k-cool { margin-top: 30px; }
+#kitchen .k-cool summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 12px; background: rgba(224,192,132,.15); border: 1px solid var(--k-line); color: var(--k-acc); font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+#kitchen .k-cool summary::-webkit-details-marker { display: none; }
+#kitchen .k-cool-sum { color: var(--k-dim); font-weight: 500; }
+#kitchen .k-cool-open { margin-left: auto; }
+#kitchen .k-cool-open::after { content: ' ›'; }
+#kitchen .k-cool[open] .k-cool-open::after { content: ' ‹'; }
+#kitchen .k-cool[open] .k-cool-open { font-size: 0; }
+#kitchen .k-cool[open] .k-cool-open::after { font-size: 13px; content: 'とじる ‹'; }
+#kitchen .k-cool .k-ice { margin-top: 8px; background: rgba(224,192,132,.08); border: 1px solid var(--k-line); box-shadow: none; }
+#kitchen .k-cool .k-ice .k-item { background: rgba(245,236,217,.1); border-color: var(--k-line); color: var(--k-paper); }
+#kitchen .k-cool .k-ice .k-item .who, #kitchen .k-cool .k-ice .k-item .hint, #kitchen .k-cool .k-empty { color: var(--k-dim); }
+/* その他の項目・物語・ボタン */
+#kitchen .k-board .k-item, #kitchen .k-item { border-color: var(--k-line); }
+#kitchen .k-story { background: rgba(224,192,132,.12); border-color: var(--k-line); color: var(--k-paper); }
+#kitchen .k-story h4 { color: var(--k-acc); }
+#kitchen .btn.pri { background: var(--k-acc); color: var(--k-ink); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+#kitchen .btn.pri::after { background-color: var(--k-ink); background-image: var(--kn-arrow-in); }
+#kitchen .btn.pri:active { background: #c9a96c; }
+#kitchen .btn.pri:disabled { background: rgba(245,236,217,.15); color: var(--k-dim); box-shadow: none; }
+#kitchen .btn.sec { border-color: var(--k-acc); color: var(--k-acc); background: rgba(0,0,0,.25); }
+#kitchen #k-sleep { margin-top: 24px; min-height: 58px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; text-align: left; padding-left: 22px; padding-right: 64px; }
+#kitchen #k-sleep.pri { background: var(--k-acc); color: var(--k-ink); padding-left: 22px; padding-right: 64px; letter-spacing: .06em; font-size: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+#kitchen #k-sleep.pri:active { background: #c9a96c; box-shadow: none; }
+#kitchen #k-sleep small { font-size: 11px; letter-spacing: 0; opacity: .75; }
+#kitchen .k-body { background: transparent; border: 0; padding: 0; margin-top: 4px; }
+#kitchen .k-pane { gap: 0; }
+
+/* ホーム：潜る場所の名前を小さく（2026-12-08：「もっと小さくしてほしい」） */
+.hs-cap i { font-size: 8px; }
+.hs-cap b { font-size: 17px; line-height: 1.25; }
+#kitchen .bdg.new { background: var(--k-acc); color: var(--k-ink); }

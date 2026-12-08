@@ -362,21 +362,22 @@
             <div><div class="res-kicker">港の食堂</div><h2>しおさい亭</h2></div>
             <div id="k-rep" class="k-rep" aria-label="評判"></div>
           </div>
-          <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
-          <div id="k-okami" class="k-okami"></div>
-          <div id="k-story" class="k-story hidden"></div>
-          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
           <div class="k-tabs" id="k-tabs" role="tablist">
             <button type="button" role="tab" class="k-tab" data-ktab="orders">注文<small id="kt-orders" class="bdg empty"></small></button>
             <button type="button" role="tab" class="k-tab" data-ktab="work">店の仕事<small id="kt-work" class="bdg empty"></small></button>
             <button type="button" role="tab" class="k-tab" data-ktab="shop">買い物<small id="kt-shop" class="bdg empty"></small></button>
           </div>
+          <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
+          <div id="k-okami" class="k-okami"></div>
+          <div id="k-story" class="k-story hidden"></div>
           <div class="k-body">
             <div class="k-pane" data-kpane="orders">
               <h3 class="k-h">今日の注文（伝票）</h3>
               <div id="k-orders" class="k-list k-slips"></div>
-              <h3 class="k-h">クーラーの中</h3>
-              <div id="k-cooler" class="k-list k-ice"></div>
+              <details id="k-cool-d" class="k-cool">
+                <summary><span class="k-cool-t">クーラー</span><span id="k-cool-sum" class="k-cool-sum"></span><span class="k-cool-open">ひらく</span></summary>
+                <div id="k-cooler" class="k-list k-ice"></div>
+              </details>
             </div>
             <div class="k-pane" data-kpane="work">
               <h3 class="k-h">店の仕事</h3>
@@ -387,6 +388,7 @@
               <div id="k-bait" class="k-list k-board"></div>
             </div>
           </div>
+          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
         </div>
         <div id="mg" class="hidden"><div class="mg-box" id="mg-box"></div></div>
         <div id="cook-pop" class="hidden"><div class="cp-dish" id="cp-dish"></div><div class="cp-sub" id="cp-sub"></div></div>

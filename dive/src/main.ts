@@ -1,5 +1,6 @@
 import './styles.css';
 import './theme.css';
+import './ui2.css';
 import { Game } from './game/Game';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas');
