@@ -13,7 +13,7 @@ import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, q
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
-import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
+import { AIR_TANK, evaluateShot, gradeOf, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
@@ -1181,7 +1181,8 @@ export class Game {
     $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
     $('open-dex').addEventListener('click', () => this.openDex());
-    $('dex-close').addEventListener('click', () => this.closeDex());
+    $('dex-close').addEventListener('click', () => { if (this.dexView.mode === 'area' || this.dexView.q) { $<HTMLInputElement>('dex-q').value = ''; this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false }; this.renderDex(); } else this.closeDex(); });
+    $<HTMLInputElement>('dex-q').addEventListener('input', () => { this.dexView.q = $<HTMLInputElement>('dex-q').value; this.renderDex(); });
     // (45) the card itself lets touches through (the stick works under it); only its buttons take taps
     const openFromCard = () => {
       const id = $('discover').dataset.dex;
@@ -1193,6 +1194,13 @@ export class Game {
     $('disc-dex').addEventListener('click', (e) => { e.stopPropagation(); openFromCard(); });
     $('disc-x').addEventListener('click', (e) => { e.stopPropagation(); $('discover').classList.add('hidden'); this.discoverTimer = 0; });
     // (12) opened straight from a photo → closing the page goes back to the dive / result; opened from the list → back to the list
+    $('dd-place').addEventListener('click', () => {
+      const id = $('dd-place').dataset.dp;
+      if (!id) return;
+      $('dex-detail').classList.add('hidden');
+      this.closeDex();
+      this.selDp = id; this.renderTitle(); $('dive-select').classList.remove('hidden');
+    });
     $('dd-close').addEventListener('click', () => {
       $('dex-detail').classList.add('hidden');
       if (this.dexDirect) this.closeDex();
@@ -1624,38 +1632,101 @@ export class Game {
     this.state = 'dex';
     $('pause').classList.add('hidden');
     $('dex').classList.remove('hidden');
-    const grid = $('dex-grid');
-    grid.innerHTML = '';
-    // 見出しの右に「見つけた数 / 全種数 種（%）」（修正バッチ3 (57)。浮上前の未保存ぶんも数える）
-    const gotAll = SPECIES.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
-    $('dex-count').innerHTML = `<b>${gotAll}</b> / ${SPECIES.length} 種（${((gotAll / SPECIES.length) * 100).toFixed(1)}%）`;
-    const zones = ZONE_ORDER;
-    for (const z of zones) {
-      const list = SPECIES.filter((s) => s.zone === z);
-      if (!list.length) continue;
-      const got = list.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
-      const title = document.createElement('div');
-      title.className = 'dz-title';
-      title.innerHTML = `${ZONE_NAMES[z]}<small class="dz-n">${got} / ${list.length}　<span class="dz-open">一覧 ▾</span></small>`;
-      grid.appendChild(title);
-      const g = document.createElement('div');
-      g.className = 'dz-grid';
-      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; grid.classList.toggle('one', on); grid.querySelectorAll('.dz-title,.dz-grid').forEach((el) => el.classList.toggle('solo-hide', on && el !== title && el !== g)); if (on) grid.scrollTop = 0; });
-      for (const s of list) {
-        const f = this.save.found[s.id] ?? this.pending.get(s.id);
-        const c = document.createElement('button');
-        c.type = 'button';
-        c.className = 'dcard' + (f ? '' : ' unk');
-        const stars = s.rarity >= 4 ? '伝説' : '★'.repeat(s.rarity);
-        c.innerHTML = `<div class="ph" style="${f ? `background-image:url(${f.photo})` : ''}">${f ? '' : '?'}</div><div class="nm"><span class="stars">${stars}</span>${f ? s.name : '？？？'}</div>`;
-        c.addEventListener('click', () => { this.dexDirect = false; this.showDetail(s.id); });
-        g.appendChild(c);
-      }
-      grid.appendChild(g);
-    }
+    this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false };
+    this.renderDex();
     // Phase 7: opened from a photo (result card / discover card) — go straight to the page
     this.dexDirect = false;
     if (at && (this.save.found[at] || this.pending.has(at))) { this.dexDirect = true; this.showDetail(at); }
+  }
+
+  private dexView: { mode: 'areas' | 'area'; zone: string; q: string; more: number; unk: boolean } = { mode: 'areas', zone: '', q: '', more: 0, unk: false };
+  private dexGot(id: string): { photo: string; depth: number; score?: number } | undefined { return this.save.found[id] ?? this.pending.get(id); }
+
+  /** 図鑑：エリアの一覧（Z1）→ そのエリアの写真のアルバム（Z5）。最初の画面の重さは、種の数ではなくエリアの数だけで決まる */
+  private renderDex(): void {
+    const grid = $('dex-grid');
+    const v = this.dexView;
+    const gotAll = SPECIES.filter((x) => this.dexGot(x.id)).length;
+    $('dex-count').textContent = '';
+    $('dex-title').textContent = v.mode === 'area' ? ZONE_NAMES[v.zone as keyof typeof ZONE_NAMES] : '図鑑';
+    const ring = (n: number, tot: number, size: number, label: string): string => {
+      const r = size / 2 - 4, c = 2 * Math.PI * r, f = tot ? n / tot : 0;
+      return `<span class="dx-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(214,247,241,.14)" stroke-width="4"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#5fe0cf" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><b>${label}</b></span>`;
+    };
+    const card = (x: (typeof SPECIES)[number]): HTMLButtonElement => {
+      const f = this.dexGot(x.id);
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'dcard' + (f ? '' : ' unk');
+      c.innerHTML = `<div class="ph" style="${f ? `background-image:url(${f.photo})` : ''}">${f ? '' : '?'}</div><div class="nm">${f ? x.name : '？？？'}</div>`;
+      c.addEventListener('click', () => { this.dexDirect = false; this.showDetail(x.id); });
+      return c;
+    };
+    const PAGE = 48;
+    grid.innerHTML = '';
+    if (v.q.trim()) {
+      // 名前で探す：見つけた種だけが対象（名前は見つけるまで出さない）
+      const q = v.q.trim();
+      const hit = SPECIES.filter((x) => this.dexGot(x.id) && (x.name.includes(q) || x.sci.toLowerCase().includes(q.toLowerCase())));
+      const head = document.createElement('div');
+      head.className = 'dx-sub';
+      head.textContent = hit.length ? `「${q}」に合う種 ${hit.length}` : `「${q}」に合う、見つけた種はない`;
+      grid.appendChild(head);
+      const g = document.createElement('div'); g.className = 'dx-cards';
+      for (const x of hit.slice(0, PAGE)) g.appendChild(card(x));
+      grid.appendChild(g);
+      return;
+    }
+    if (v.mode === 'areas') {
+      const top = document.createElement('div');
+      top.className = 'dx-top';
+      top.innerHTML = `${ring(gotAll, SPECIES.length, 64, String(gotAll))}<div><div class="dx-k">見つけた生き物</div><div class="dx-n">${gotAll} / ${SPECIES.length} 種</div></div>`;
+      grid.appendChild(top);
+      const rows = document.createElement('div'); rows.className = 'dx-areas';
+      for (const z of ZONE_ORDER) {
+        const list = SPECIES.filter((x) => x.zone === z);
+        if (!list.length) continue;
+        const got = list.filter((x) => this.dexGot(x.id)).length;
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'dx-area';
+        b.innerHTML = `${ring(got, list.length, 46, String(got))}<span class="dx-an"><b>${ZONE_NAMES[z]}</b><small>${got} / ${list.length} 種</small></span><svg class="dx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+        b.addEventListener('click', () => { this.dexView = { mode: 'area', zone: z, q: '', more: 0, unk: false }; this.renderDex(); grid.scrollTop = 0; });
+        rows.appendChild(b);
+      }
+      grid.appendChild(rows);
+      const note = document.createElement('p'); note.className = 'dx-note';
+      note.textContent = 'エリアを選ぶと、そのエリアで撮った種の写真が並ぶ。';
+      grid.appendChild(note);
+      return;
+    }
+    const list = SPECIES.filter((x) => x.zone === v.zone);
+    const found = list.filter((x) => this.dexGot(x.id));
+    const unk = list.filter((x) => !this.dexGot(x.id));
+    const head = document.createElement('div');
+    head.className = 'dx-top';
+    head.innerHTML = `${ring(found.length, list.length, 56, String(found.length))}<div><div class="dx-k">撮れた種</div><div class="dx-n">${found.length} / ${list.length} 種</div></div>`;
+    grid.appendChild(head);
+    const g = document.createElement('div'); g.className = 'dx-cards';
+    const shown = found.slice(0, PAGE * (1 + v.more));
+    for (const x of shown) g.appendChild(card(x));
+    grid.appendChild(g);
+    if (!found.length) { const e = document.createElement('p'); e.className = 'dx-note'; e.textContent = 'このエリアでは、まだ撮れていない。'; grid.appendChild(e); }
+    if (found.length > shown.length) {
+      const m = document.createElement('button'); m.type = 'button'; m.className = 'btn sec dx-more';
+      m.textContent = `もっと見る（あと ${found.length - shown.length} 種）`;
+      m.addEventListener('click', () => { v.more++; this.renderDex(); });
+      grid.appendChild(m);
+    }
+    const rest = document.createElement('div'); rest.className = 'dx-rest';
+    rest.innerHTML = `<div class="dx-rest-h"><span>まだ会えていない種</span><b>あと ${unk.length} 種</b></div>`;
+    if (unk.length) {
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'btn sec dx-more';
+      t.textContent = v.unk ? 'とじる' : 'ヒントの「？」を見る';
+      t.addEventListener('click', () => { v.unk = !v.unk; this.renderDex(); });
+      rest.appendChild(t);
+      if (v.unk) { const ug = document.createElement('div'); ug.className = 'dx-cards'; for (const x of unk.slice(0, PAGE)) ug.appendChild(card(x)); rest.appendChild(ug); }
+    }
+    grid.appendChild(rest);
   }
 
   private showDetail(id: string): void {
@@ -1664,11 +1735,17 @@ export class Game {
     const img = $<HTMLImageElement>('dd-photo');
     img.src = f ? f.photo : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     img.classList.toggle('none', !f);
-    $('dd-zone').textContent = `${ZONE_NAMES[s.zone]}・水深 ${s.depth[0]}–${s.depth[1]}m・${s.rarity >= 4 ? '伝説級（古生物）' : '★'.repeat(s.rarity)}`;
+    $('dd-zone').textContent = ZONE_NAMES[s.zone];
     $('dd-name').textContent = f ? s.name : '？？？';
     $('dd-sci').textContent = f ? s.sci : '';
-    $('dd-meta').textContent = f ? `大きさ 約${s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm'}　撮影水深 ${f.depth.toFixed(1)}m${this.pending.has(id) && !this.save.found[id] ? '　（未保存：浮上で登録）' : ''}` : '';
+    const size = s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm';
+    const grade = f && f.score !== undefined ? gradeOf(f.score).g : '';
+    $('dd-meta').innerHTML = f ? `<div class="dd-tile"><span>水深</span><b>${s.depth[0]}〜${s.depth[1]}m</b></div><div class="dd-tile"><span>大きさ</span><b>約${size}</b></div><div class="dd-tile"><span>最高の写真</span><b>${grade ? grade + ' 評価' : `${f.depth.toFixed(1)}m`}</b></div>${this.pending.has(id) && !this.save.found[id] ? '<div class="dd-pend">未保存：浮上で登録</div>' : ''}` : '';
     $('dd-desc').textContent = f ? s.desc + (s.habLabel ? `\n【くらし】${s.habLabel}。` : '') : `ヒント：${s.hint}`;
+    const dp = DIVE_POINTS.find((d) => zoneAt(d.x, d.z) === s.zone && (this.save.discovered ?? []).includes(d.id));
+    const place = $('dd-place');
+    place.classList.toggle('hidden', !(this.stateBeforeDex === 'title' && dp));
+    place.dataset.dp = dp?.id ?? '';
     $('dex-detail').classList.remove('hidden');
   }
 

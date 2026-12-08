@@ -400,9 +400,10 @@
         <div class="dex-wrap">
           <header class="dex-head">
             <button id="dex-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-            <h2>海の生き物図鑑</h2>
+            <h2 id="dex-title">図鑑</h2>
             <span id="dex-count" class="dex-count"></span>
           </header>
+          <label class="dx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg><input id="dex-q" type="search" placeholder="見つけた生き物を名前で探す" autocomplete="off" aria-label="名前で探す"></label>
           <div id="dex-grid"></div>
         </div>
         <div id="dex-detail" class="hidden">
@@ -413,6 +414,7 @@
             <div class="dd-sci" id="dd-sci"></div>
             <div class="dd-meta" id="dd-meta"></div>
             <p id="dd-desc"></p>
+            <button id="dd-place" type="button" class="btn pri hidden">この種の場所を見る</button>
             <button id="dd-close" type="button" class="btn sec">閉じる</button>
           </div>
         </div>
