@@ -718,7 +718,18 @@ export class Game {
       intro.innerHTML = `<b>依頼の掲示板</b>しおさい亭の女将さんが貼ってくれた、島の人からの頼みごと。<ul><li>「受ける」と、潜ったときのマップに場所が金色の円で出る</li><li>円の中に入ると依頼が始まる（写真や調査の依頼は、条件どおりに撮れば達成）</li><li>同時に受けられるのは${QUEST.maxHeld}件まで。達成すると、浮上したときに報酬がもらえる</li><li>依頼を1つ達成すると、新しい依頼が1つ貼り出される。「やめる」と掲示板に戻る</li></ul><button type="button" class="btn sec" id="q-intro-ok">わかった</button>`;
       $('q-intro-ok').addEventListener('click', () => { this.save.boardIntro = true; this.writeSave(); this.renderQuests(); });
     }
-    const card = (q: Quest, act: string) => `<div class="k-item"><div><div class="who">${q.fresh ? '<span class="q-new">NEW</span>' : ''}${q.giver}　<span class="q-place">${ZONE_NAMES[q.zone]}</span></div><div class="what">${q.title}</div><div class="hint">${q.desc}</div><div class="pay">報酬 ${yen(q.reward)}</div></div><div class="acts">${act}</div></div>`;
+    const ICON: Record<string, string> = {
+      photo: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+      survey: '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/>',
+      tag: '<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/>',
+      urchin: '<circle cx="12" cy="13" r="5"/><path d="M12 3v3M4 8l2.5 2M20 8l-2.5 2M3 14h3M18 14h3"/>',
+      trash: '<path d="M6 7h12l-1 13H7zM9 7V4h6v3"/>',
+      lost: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+      treasure: '<path d="M4 10h16v10H4zM4 10l2-5h12l2 5"/><path d="M12 13v3"/>',
+    };
+    const card = (q: Quest, act: string) => `<div class="k-item q-row"><span class="q-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[q.kind] ?? ICON.survey}</svg></span><div class="q-main"><div class="what">${q.fresh ? '<span class="q-new">NEW</span>' : ''}${q.title}</div><div class="who">${q.giver}　<span class="q-place">${ZONE_NAMES[q.zone]}</span></div><div class="hint">${q.desc}</div></div><div class="acts"><div class="pay">${yen(q.reward)}</div>${act}</div></div>`;
+    const sumReward = held.reduce((a, q) => a + q.reward, 0);
+    $('q-sum').innerHTML = `<div class="q-tile"><span>受けている</span><b>${held.length} / ${QUEST.maxHeld}</b></div><div class="q-tile"><span>受けた分の報酬</span><b>${yen(sumReward)}</b></div>`;
     $('q-held').innerHTML = held.length ? held.map((q) => card(q, `<button type="button" class="btn sec" data-drop="${q.id}">やめる</button>`)).join('') : '<div class="k-empty">まだ依頼を受けていない。受けた依頼の場所は、潜ったときのマップに金色の円で出る。円に入ると始まる。</div>';
     const full = held.length >= QUEST.maxHeld;
     const board = this.save.board ?? [];

@@ -81,3 +81,34 @@
 .hs-cap i { font-size: 8px; }
 .hs-cap b { font-size: 17px; line-height: 1.25; }
 #kitchen .bdg.new { background: var(--k-acc); color: var(--k-ink); }
+
+/* --- 依頼の掲示板（Q2）：まとめのタイルと、アイコンつきの行 --- */
+#quests .res-kicker { display: none; }
+#quests .k-head h2 { font-size: 22px; }
+#quests .q-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 4px; }
+#quests .q-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: rgba(4,36,46,.7); border: 1px solid rgba(214,247,241,.18); }
+#quests .q-tile span { font-size: 11px; color: var(--t-dim); }
+#quests .q-tile b { font-family: var(--t-mincho); font-weight: 800; font-size: 22px; color: var(--ts-foam); }
+#quests .k-h { font-family: var(--jp); font-size: 12px; letter-spacing: 0; font-weight: 700; color: var(--ts-sky); margin: 16px 0 6px; }
+#quests .k-item.q-row, #quests #q-held .k-item.q-row, #quests .k-item.q-row:nth-child(2n), #quests .k-item.q-row:nth-child(3n) { grid-template-columns: 44px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px; border-radius: 18px; background: rgba(4,36,46,.72); border: 1px solid rgba(214,247,241,.16); box-shadow: none; transform: none; color: var(--ts-foam); }
+#quests #q-held .k-item.q-row::before { content: none; }
+#quests #q-held .k-item.q-row { border-color: rgba(95,224,207,.5); }
+#quests .q-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: rgba(95,224,207,.14); color: var(--ts-tq); align-self: start; }
+#quests .q-ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#quests .q-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#quests .q-main .what { font-family: var(--t-mincho); font-weight: 800; font-size: 16px; color: #fff; }
+#quests .q-main .who { font-size: 11.5px; color: var(--t-dim); }
+#quests .q-main .hint { grid-column: auto; font-size: 11.5px; color: var(--t-dim); line-height: 1.5; margin-top: 2px; }
+#quests .q-row .acts { align-items: flex-end; gap: 6px; }
+#quests .q-row .pay { font-family: var(--t-mincho); font-weight: 800; font-size: 17px; color: #fff; }
+#quests .q-row .btn { min-height: 34px; padding: 4px 12px; font-size: 12.5px; }
+#quests .q-row .btn.pri { padding-right: 38px; }
+#quests .q-row .btn.pri::after { top: 4px; bottom: 4px; right: 4px; }
+#quests .q-row .btn.sec { padding: 4px 14px; }
+#quests .q-row .what { font-size: 16px; color: #fff; }
+#quests .q-row .who { font-family: var(--jp); font-size: 11.5px; letter-spacing: 0; color: var(--t-dim); }
+#quests .q-row .hint { color: var(--t-dim); font-size: 11.5px; }
+#quests .q-row .pay { font-family: var(--t-mincho); font-weight: 800; font-size: 17px; color: #fff; }
+#quests .q-row .btn.sec { background: rgba(4,24,32,.45); border: 1.5px solid rgba(214,247,241,.55); color: var(--ts-foam); border-radius: 999px; }
+#quests .q-new { border-radius: 999px; transform: none; font-family: var(--jp); font-size: 10px; padding: 0 6px; margin-right: 6px; }
+#quests .k-head, #album .k-head { justify-content: flex-start; gap: 12px; }
