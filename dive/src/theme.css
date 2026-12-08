@@ -594,7 +594,7 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 #loading { --lf: clamp(56px, 17vw, 84px); --wl: 36%; --bx: calc(50vw - .55em - 6px); display: block; padding: 0; overflow: hidden; background: #021820; z-index: 30; transition: opacity .5s ease; }
 #loading.bt-out { opacity: 0; pointer-events: none; }
 .bt-sky { position: absolute; left: 0; right: 0; top: 0; height: var(--wl); background: linear-gradient(#7fd0ea, #b9e6f0 60%, #e8f6ee); }
-.bt-sea { position: absolute; left: 0; right: 0; top: var(--wl); bottom: 0; background: linear-gradient(#2c8ea0 0, #0f5a6e 14%, #06303e 26%, #021820 40%, #010c12 70%, #00070b 100%); }
+.bt-sea { position: absolute; left: 0; right: 0; top: var(--wl); bottom: 0; background: linear-gradient(#2c8ea0 0, #2c8ea0 20px, #1f7a8e 9%, #145f73 18%, #0a3d4d 30%, #042330 44%, #010c12 72%, #00070b 100%); }
 #loading .ts-wave { top: calc(var(--wl) - 8px); }
 #loading .ts-wave-f { z-index: 2; }
 .bt-boat { position: absolute; left: 0; top: var(--wl); z-index: 1; font-family: var(--t-cond); font-size: var(--lf); line-height: 1; margin-top: calc(-.72em - 3px - .2em);
