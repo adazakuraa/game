@@ -945,7 +945,7 @@ export class Game {
     const ch = CHAPTERS[i];
     const claims = (this.save.storyClaim ?? []).map((k) => `<div class="sc-claim"><span>第${k + 1}章「${CHAPTERS[k].title}」クリア！</span><button type="button" class="btn pri" data-claim="${k}">受け取る</button></div>`).join('');
     el.classList.toggle('glow', !!this.save.storyClaim?.length);
-    const cleared = claims;
+    const cleared = '';
     const alert = '';
     // 修正バッチ3 (60)：「次の入荷まであと◯種」「次の目標：あと¥◯」はボートのカードに出さない（ショップの中で見られる）
     if (!ch) {
@@ -1039,6 +1039,8 @@ export class Game {
     // ① 章の報酬・褒め言葉
     const done = [...new Set([...(this.save.storyClaim ?? []), ...this.clearedIdx])].sort((a, b) => a - b);
     for (const k of done) {
+      // 以前の版の「あとで」で報酬が残っている場合は、報酬の受け取りだけをもう一度出す（ホームのカードの受け取りボタンは廃止した）
+      if (seen(`praise:${k}`) && this.save.storyClaim?.includes(k)) return { id: `claim:${k}`, lines: claimLines(k, yen(CHAPTERS[k].reward)), claim: k };
       if (seen(`praise:${k}`) || k >= (this.save.storyMain ?? 0)) continue;
       const ch = CHAPTERS[k];
       const mapName = ch.map ? DIVE_POINTS.find((d) => d.id === ch.map)?.name : '';
@@ -1053,7 +1055,6 @@ export class Game {
     const night = nightOf(this.save.clock ?? 0) >= 0.5;
     if (night && !this.hasTorch() && !seen('nightRest')) { this.visitRest = true; return { id: 'nightRest', lines: NIGHT_REST }; }
     const torchGap = this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0;
-    if (!seen('noLight') && torchGap && !this.hasTorch() && (night || i >= 3) && seen('nightRest') && !this.visitRest) return { id: 'noLight', lines: NO_LIGHT };
     // F5 ③機能の解放（夜の休み方と同じ訪問では重ねない）。④新アイテム（item:<id>）の潜水中の説明は (114) で廃止
     if (this.visitRest) return null;
     if (!seen('deepChart') && this.has('ads')) return { id: 'deepChart', lines: deepChartLines() };
@@ -2946,8 +2947,10 @@ export class Game {
       this.dawnDone = null;
       done();
       // 吹き出しの台本の途中（初回の夜の休み方など）なら、その台本が「おはよう」を言う
-      if (r.day <= 7 && !this.talking && !this.talk.active && this.talkOk()) { // 女将さんの朝のひとことは 7 日目まで
-        await this.playTalk(null, [{ who: 'okami', text: r.line }]);
+      // 女将さんの朝のひとこと：7 日目までは天気の話つき。8 日目以降は、残った魚の売上があるときだけ、それだけを伝える
+      const morningText = r.day <= 7 ? r.line : r.left > 0 ? `クーラーに残っていた魚は、市場に卸しておいたよ（+${yen(r.v)}）。` : '';
+      if (morningText && !this.talking && !this.talk.active && this.talkOk()) {
+        await this.playTalk(null, [{ who: 'okami', text: morningText }]);
       }
       this.pumpTalks();
     });
