@@ -45,7 +45,6 @@
             <svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg>
             <i id="dex-new" class="hidden">+0</i>
           </button>
-          <div id="cash" class="glass chip" aria-label="今回のダイブの写真の売上"><b id="cash-val">¥0</b></div>
           <div id="catch-chip" class="glass chip hidden" aria-label="クーラーの中の獲物の重さ"><svg viewBox="0 0 24 24"><path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/></svg><b id="catch-val">0</b></div>
         </div>
         <div id="reticle"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div id="ret-label"></div></div>
@@ -282,12 +281,11 @@
       <!-- ===================== PAUSE ===================== -->
       <section id="pause" class="screen hidden">
         <div class="modal">
-          <h2>一時停止</h2>
+          <h2>PAUSED</h2>
           <button id="resume" type="button" class="btn pri">潜水に戻る</button>
           <button id="pause-release" type="button" class="btn sec hidden">持っている魚を放す</button>
           <button id="abort" type="button" class="btn sec hidden">浮上して終了</button>
           <button id="pause-settings" type="button" class="btn sec">設定</button>
-          <p class="note" id="pause-note">浮上するには水面近く（水深1.6mより浅く）まで上がろう。</p>
         </div>
       </section>
 
@@ -331,8 +329,12 @@
           </div>
           <div class="set-pane hidden" data-spane="snd">
             <div class="set-card">
+              <div class="set-row hidden" id="set-fs-row">
+                <label>全画面表示</label>
+                <button id="set-fs" type="button" class="btn sec">全画面にする</button>
+              </div>
               <div class="set-row">
-                <label>サウンド<b id="set-sound-val">オン</b></label>
+                <label>サウンド</label>
                 <button id="set-sound" type="button" class="btn sec">サウンドをオフにする</button>
               </div>
               <div class="set-row">
@@ -342,14 +344,6 @@
               <div class="set-row">
                 <label for="set-bgm-song">BGM（タイトル・メニュー）</label>
                 <select id="set-bgm-song"></select>
-              </div>
-              <div class="set-row hidden" id="set-fs-row">
-                <label>全画面表示<b id="set-fs-val">オフ</b></label>
-                <button id="set-fs" type="button" class="btn sec">全画面にする</button>
-              </div>
-              <div class="set-row hidden" id="set-photo-row">
-                <label>写真風の魚（通信して読み込みます）<b id="set-photo-val">オン</b></label>
-                <button id="set-photo" type="button" class="btn sec">写真風の魚をオフにする</button>
               </div>
             </div>
           </div>
@@ -376,7 +370,7 @@
           <div class="noren" aria-hidden="true"><span>し</span><span>お</span><span>さ</span><span>い</span><span>亭</span></div>
           <div class="k-head">
             <button id="k-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-            <div><div class="res-kicker">港の食堂</div><h2>しおさい亭</h2></div>
+            <div><div class="res-kicker">港の食堂</div></div>
             <div id="k-rep" class="k-rep" aria-label="評判"></div>
           </div>
           <div class="k-tabs" id="k-tabs" role="tablist">
@@ -384,8 +378,8 @@
             <button type="button" role="tab" class="k-tab" data-ktab="work">店の仕事<small id="kt-work" class="bdg empty"></small></button>
             <button type="button" role="tab" class="k-tab" data-ktab="shop">買い物<small id="kt-shop" class="bdg empty"></small></button>
           </div>
-          <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
-          <div id="k-okami" class="k-okami"></div>
+          <!-- 上部：時間ボタン（朝にする／夜にする）だけ。女将さんのセリフは置かない -->
+          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
           <div id="k-story" class="k-story hidden"></div>
           <div class="k-body">
             <div class="k-pane" data-kpane="orders">
@@ -405,7 +399,6 @@
               <div id="k-bait" class="k-list k-board"></div>
             </div>
           </div>
-          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
         </div>
         <div id="mg" class="hidden"><div class="mg-box" id="mg-box"></div></div>
         <div id="cook-pop" class="hidden"><div class="cp-dish" id="cp-dish"></div><div class="cp-sub" id="cp-sub"></div></div>
@@ -430,7 +423,6 @@
             <div class="dd-sci" id="dd-sci"></div>
             <div class="dd-meta" id="dd-meta"></div>
             <p id="dd-desc"></p>
-            <button id="dd-place" type="button" class="btn pri hidden">この種の場所を見る</button>
             <button id="dd-close" type="button" class="btn sec">閉じる</button>
           </div>
         </div>

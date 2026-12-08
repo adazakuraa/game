@@ -21,6 +21,8 @@ export type Quest = {
   species?: string;
   /** newly put up on the board (shown as NEW until the board is looked at) — Phase 3 */
   fresh?: boolean;
+  /** 受けた日（この日の翌日の終わりまでに達成できなければ失敗） */
+  day?: number;
 };
 
 /** 【依頼】offers on the board, requests held at once, reward per kind (yen) */
