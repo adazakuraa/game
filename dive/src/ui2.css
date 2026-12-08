@@ -286,3 +286,6 @@
 /* 実績：戻るボタンとタブの間を縦にあける（横の位置はそのまま） */
 #album .k-head { margin-bottom: 14px; }
 #coach-text { white-space: pre-line; }
+/* 「はじめから」の確認：タイトルのロゴと重ならないよう、背景を濃く・カードは塗りつぶす */
+#st-confirm.st-modal { z-index: 30; background: rgba(1,10,18,.96); }
+#st-confirm .st-card { background: linear-gradient(#0b3a4a, #031c26); border: 1px solid rgba(214,247,241,.2); border-radius: 16px; padding: 22px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
