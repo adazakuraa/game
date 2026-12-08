@@ -81,9 +81,9 @@ function taiko(c: BaseAudioContext, bus: Bus, t: number, vol = 0.28, pitch = 80)
   const s = c.createBufferSource(); s.buffer = bus.nb; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g2 = c.createGain(); env(g2, t, 0.001, vol * 0.5, 0.06); s.connect(lp).connect(g2).connect(bus.dry); s.start(t, rnd(0, 0.5), 0.1);
 }
 /** 水の音（泡・ソナー・クジラのような低いうねり）。海の中の音を楽器にした曲（G11〜G13）で使う */
-function ping(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.05): void { // ソナーのような、長く尾を引く丸い音
+function ping(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.05, glide = 1.01): void { // ソナーのような、長く尾を引く丸い音
   for (const [r, v] of [[1, 1], [2, 0.18]]) {
-    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m) * r * 1.01, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * r, t + 0.25);
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m) * r * glide, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * r, t + 0.25);
     env(g, t, 0.01, vol * v, 2.4); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.9; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 2.8);
   }
 }
@@ -92,10 +92,6 @@ function swell(c: BaseAudioContext, bus: Bus, t: number, m: number, dur: number,
   for (const x of [o, o2]) { x.frequency.setValueAtTime(mtof(m) * 0.94, t); x.frequency.linearRampToValueAtTime(mtof(m), t + dur * 0.6); x.frequency.linearRampToValueAtTime(mtof(m) * 0.98, t + dur); }
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur);
   const g2 = c.createGain(); g2.gain.value = 0.35; o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g); g.connect(bus.dry); g.connect(bus.wet); o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1);
-}
-function bubble(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.03): void { // 水の中の泡（ぽこっと上がる短い音）
-  const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m), t); o.frequency.exponentialRampToValueAtTime(mtof(m) * 1.6, t + 0.09);
-  env(g, t, 0.005, vol, 0.16); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.7; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 0.3);
 }
 function sp(c: BaseAudioContext, bus: Bus, inst: string, m: number, t: number, o: SpOpt = {}): void {
   const e = bus.buf && bus.buf[inst]; if (!e) return;
@@ -209,9 +205,8 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
         if (!on(L, [0, 1, 2, 3]) || i < (L.from ?? 0)) continue;
         const base = -12 + (L.oct ?? 0);
         if (L.t === 'arp') (L.pat as number[]).forEach((j, k) => { if (j >= 0) hn(c, b, L.v, tone(j, base), t + k * spb / 2, spb * 0.5, 0.4, !!L.echo, spb); });
-        else if (L.t === 'ping') { if (bi % (L.every ?? 2) === 0) nt(c, b, ['syn:ping', L.vol ?? 0.05], tone(L.idx ?? 2, base + 12), t + (L.at ?? 0) * spb, 2, 0.8); }
+        else if (L.t === 'ping') { if (bi % (L.every ?? 2) === 0) ping(c, b, t + (L.at ?? 0) * spb, tone(L.idx ?? 2, base + 12), L.vol ?? 0.05, L.flat ? 1 : 1.01); }
         else if (L.t === 'swell') { if (bi % (L.every ?? 2) === 0) swell(c, b, t, tone(0, -12 + (L.oct ?? 0)), spb * 4 * (L.every ?? 2), L.vol ?? 0.06); }
-        else if (L.t === 'bub') { for (let k = 0; k < (L.n ?? 3); k++) if (Math.random() < (L.p ?? 0.6)) bubble(c, b, t + rnd(0, spb * 4), tone(Math.floor(rnd(2, 6)), base + 24), L.vol ?? 0.025); }
         else if (L.t === 'wave') { if (bi % (L.every ?? 2) === 0) wave(c, b, t, spb * 4 * (L.every ?? 2), L.vol ?? 0.04); }
         else if (L.t === 'stab') for (const p of L.at as number[]) (L.tones ?? [0, 1, 2]).forEach((j: number, q: number) => hn(c, b, L.v, tone(j, base), t + p * spb + q * (L.strum ?? 0.01), spb * (L.len ?? 0.5), 0.35));
         else if (L.t === 'pad') chordPad(c, b, L.v, [0, 1, 2].map((j) => tone(j, base)), t, spb * 4);
@@ -226,7 +221,7 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
         (Dm.wood || []).forEach((p: number) => nt(c, b, ['woodblock', Dm.wv ?? 0.14], 64, t + p * spb, 0.3, 0.2));
       }
       if (sec === 0 && bi < 2) return;                              // はじめの 2 小節は伴奏だけ
-      const m = MOT[form[bi]], v: Voice = bridge ? (cfg.mel2 ?? cfg.mel) : cfg.mel, oct = 12 * (cfg.melOct ?? 0) + (bridge ? (cfg.bOct ?? 0) : 0);
+      const m: number[][] | undefined = cfg.motifs ? cfg.motifs[bridge ? 'b' : 'm'][bi] : MOT[form[bi]], v: Voice = bridge ? (cfg.mel2 ?? cfg.mel) : cfg.mel, oct = 12 * (cfg.melOct ?? 0) + (bridge ? (cfg.bOct ?? 0) : 0);
       if (m) m.forEach(([p, off, d]) => hn(c, b, v, sn(cfg.key + oct, cfg.sc, r + off), t + p * spb, spb * d, 0.45, !!cfg.melEcho, spb));
     }
   };
@@ -238,33 +233,62 @@ const G12_CFG: Cfg = { theme: 'T3', key: 62, sc: 'maj', bpm: 80, gain: 1.24, sev
 const G12_SONG: Song = mkG('G12', 'G12「深い青のうねり」', G12_CFG);
 
 // ───── 潜水中の BGM（エリアごと 5 案）。波の音は入れない ─────
-interface AreaPal { id: string; name: string; key: number; sc: string; bpm: number; lp: number; mel: string; mel2: string; padI: string; bub: number; sw: number; pg: number; bs: number; n: string[] }
+interface AreaPal { id: string; ry: string; name: string; key: number; sc: string; bpm: number; lp: number; mel: string; mel2: string; padI: string; bub: number; sw: number; pg: number; bs: number; n: string[] }
 const AREA_PAL: AreaPal[] = [
-  { id: 'lagoon', name: '浅瀬ラグーン', key: 62, sc: 'maj', bpm: 86, lp: 0, mel: 'vibraphone', mel2: 'electric_piano_1', padI: 'pad_2_warm', bub: 0.8, sw: 0.5, pg: 0.7, bs: 0.8, n: ['陽だまりの砂', '海草のゆれ', 'こもれびの泡', 'やわらかな潮', 'ひるさがり'] },
-  { id: 'reef', name: 'サンゴ礁', key: 64, sc: 'lyd', bpm: 94, lp: 0, mel: 'kalimba', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 1, sw: 0.4, pg: 0.8, bs: 0.8, n: ['魚たちの群れ', 'きらめく枝', '色の波', 'はじける泡', 'にぎやかな礁'] },
-  { id: 'rocky', name: '岩礁', key: 57, sc: 'dor', bpm: 78, lp: 4500, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.4, sw: 0.7, pg: 0.7, bs: 1.1, n: ['岩のすきま', '潜むもの', '影の回廊', 'ゆっくりの潮', '岩陰の灯り'] },
-  { id: 'dropoff', name: 'ドロップオフ', key: 55, sc: 'lyd', bpm: 66, lp: 4500, mel: 'vibraphone', mel2: 'electric_piano_1', padI: 'pad_2_warm', bub: 0.3, sw: 1.3, pg: 0.8, bs: 1, n: ['青の断崖', '大物の気配', '沖へのひろがり', '落ちていく青', 'はるかな壁'] },
-  { id: 'cold', name: '流氷の入り江', key: 62, sc: 'min', bpm: 62, lp: 3600, mel: 'vibraphone', mel2: 'kalimba', padI: 'pad_2_warm', bub: 0.2, sw: 0.6, pg: 1.3, bs: 0.5, n: ['氷の天井', '凍える静けさ', 'ひび割れる音', '白い光', 'ゆっくり沈む雪'] },
-  { id: 'ruins', name: '海底遺跡', key: 57, sc: 'phr', bpm: 70, lp: 4000, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.3, sw: 0.9, pg: 1.1, bs: 1, n: ['石の階段', '沈んだ祈り', '朽ちた帆柱', '眠る街', '忘れられた響き'] },
-  { id: 'bluehole', name: 'ブルーホール', key: 59, sc: 'lyd', bpm: 60, lp: 4200, mel: 'vibraphone', mel2: 'electric_piano_1', padI: 'pad_2_warm', bub: 0.5, sw: 1.4, pg: 1, bs: 0.8, n: ['底なしの青', '光の柱', '吸い込まれる', '青の祈り', 'まっすぐ下へ'] },
-  { id: 'cave', name: '水中洞窟', key: 52, sc: 'min', bpm: 56, lp: 2800, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.3, sw: 0.8, pg: 1.4, bs: 0.7, n: ['ライトの輪', '闇のこだま', 'しずくの音', 'せまい通路', '暗がりの奥'] },
-  { id: 'kelp', name: '海藻の森', key: 60, sc: 'dor', bpm: 72, lp: 0, mel: 'vibraphone', mel2: 'kalimba', padI: 'pad_2_warm', bub: 0.7, sw: 0.8, pg: 0.7, bs: 0.8, n: ['ゆれる緑', '木漏れ日の森', '流れにまかせて', '緑のカーテン', 'そよぐ梢'] },
-  { id: 'estuary', name: '河口', key: 62, sc: 'mix', bpm: 80, lp: 0, mel: 'acoustic_guitar_nylon', mel2: 'kalimba', padI: 'pad_2_warm', bub: 0.6, sw: 0.6, pg: 0.6, bs: 0.9, n: ['川と海のあいだ', 'にごりの光', 'マングローブの根', '潮のみちひき', '干潟の夕べ'] },
-  { id: 'river', name: '川', key: 67, sc: 'maj', bpm: 98, lp: 0, mel: 'kalimba', mel2: 'acoustic_guitar_nylon', padI: 'pad_2_warm', bub: 1, sw: 0.2, pg: 0.5, bs: 0.6, n: ['瀬の流れ', '淵のしずけさ', '上流への道', 'きらめく水面', '滝の予感'] },
-  { id: 'deep', name: '深海', key: 45, sc: 'min', bpm: 52, lp: 2400, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.1, sw: 1.6, pg: 1.3, bs: 0.8, n: ['光のとどかない所', '圧力の音', 'ひとりの深み', 'クジラの歌', '底の底'] },
+  { id: 'lagoon', ry: 'flow', name: '浅瀬ラグーン', key: 62, sc: 'maj', bpm: 86, lp: 0, mel: 'vibraphone', mel2: 'electric_piano_1', padI: 'pad_2_warm', bub: 0.8, sw: 0.5, pg: 0.7, bs: 0.8, n: ['陽だまりの砂', '海草のゆれ', 'こもれびの泡', 'やわらかな潮', 'ひるさがり'] },
+  { id: 'reef', ry: 'lively', name: 'サンゴ礁', key: 64, sc: 'lyd', bpm: 94, lp: 0, mel: 'kalimba', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 1, sw: 0.4, pg: 0.8, bs: 0.8, n: ['魚たちの群れ', 'きらめく枝', '色の波', 'はじける泡', 'にぎやかな礁'] },
+  { id: 'rocky', ry: 'mid', name: '岩礁', key: 57, sc: 'dor', bpm: 78, lp: 4500, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.4, sw: 0.7, pg: 0.7, bs: 1.1, n: ['岩のすきま', '潜むもの', '影の回廊', 'ゆっくりの潮', '岩陰の灯り'] },
+  { id: 'dropoff', ry: 'calm', name: 'ドロップオフ', key: 55, sc: 'lyd', bpm: 66, lp: 4500, mel: 'vibraphone', mel2: 'electric_piano_1', padI: 'pad_2_warm', bub: 0.3, sw: 1.3, pg: 0.8, bs: 1, n: ['青の断崖', '大物の気配', '沖へのひろがり', '落ちていく青', 'はるかな壁'] },
+  { id: 'cold', ry: 'calm', name: '流氷の入り江', key: 62, sc: 'min', bpm: 62, lp: 3600, mel: 'vibraphone', mel2: 'kalimba', padI: 'pad_2_warm', bub: 0.2, sw: 0.6, pg: 1.3, bs: 0.5, n: ['氷の天井', '凍える静けさ', 'ひび割れる音', '白い光', 'ゆっくり沈む雪'] },
+  { id: 'ruins', ry: 'mid', name: '海底遺跡', key: 57, sc: 'phr', bpm: 70, lp: 4000, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.3, sw: 0.9, pg: 1.1, bs: 1, n: ['石の階段', '沈んだ祈り', '朽ちた帆柱', '眠る街', '忘れられた響き'] },
+  { id: 'bluehole', ry: 'calm', name: 'ブルーホール', key: 59, sc: 'lyd', bpm: 60, lp: 4200, mel: 'vibraphone', mel2: 'electric_piano_1', padI: 'pad_2_warm', bub: 0.5, sw: 1.4, pg: 1, bs: 0.8, n: ['底なしの青', '光の柱', '吸い込まれる', '青の祈り', 'まっすぐ下へ'] },
+  { id: 'cave', ry: 'calm', name: '水中洞窟', key: 52, sc: 'min', bpm: 56, lp: 2800, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.3, sw: 0.8, pg: 1.4, bs: 0.7, n: ['ライトの輪', '闇のこだま', 'しずくの音', 'せまい通路', '暗がりの奥'] },
+  { id: 'kelp', ry: 'flow', name: '海藻の森', key: 60, sc: 'dor', bpm: 72, lp: 0, mel: 'vibraphone', mel2: 'kalimba', padI: 'pad_2_warm', bub: 0.7, sw: 0.8, pg: 0.7, bs: 0.8, n: ['ゆれる緑', '木漏れ日の森', '流れにまかせて', '緑のカーテン', 'そよぐ梢'] },
+  { id: 'estuary', ry: 'flow', name: '河口', key: 62, sc: 'mix', bpm: 80, lp: 0, mel: 'acoustic_guitar_nylon', mel2: 'kalimba', padI: 'pad_2_warm', bub: 0.6, sw: 0.6, pg: 0.6, bs: 0.9, n: ['川と海のあいだ', 'にごりの光', 'マングローブの根', '潮のみちひき', '干潟の夕べ'] },
+  { id: 'river', ry: 'lively', name: '川', key: 67, sc: 'maj', bpm: 98, lp: 0, mel: 'kalimba', mel2: 'acoustic_guitar_nylon', padI: 'pad_2_warm', bub: 1, sw: 0.2, pg: 0.5, bs: 0.6, n: ['瀬の流れ', '淵のしずけさ', '上流への道', 'きらめく水面', '滝の予感'] },
+  { id: 'deep', ry: 'calm', name: '深海', key: 45, sc: 'min', bpm: 52, lp: 2400, mel: 'electric_piano_1', mel2: 'vibraphone', padI: 'pad_2_warm', bub: 0.1, sw: 1.6, pg: 1.3, bs: 0.8, n: ['光のとどかない所', '圧力の音', 'ひとりの深み', 'クジラの歌', '底の底'] },
 ];
-const BUBI = (p: AreaPal): Cfg => ({ t: 'bub', n: Math.round(4 * p.bub) + 1, p: 0.5 * p.bub + 0.1, vol: 0.022 });
+/** 旋律を種（曲の id）から作る。エリアのリズムの傾向 ry × 曲ごとの輪郭 ct で、曲ごとにちがう 8 小節の旋律にする */
+const RHY: Record<string, number[][][]> = {
+  calm: [[[0, 3], [3, 1]], [[0, 2], [2, 2]], [[0, 1.5], [2, 2]], [[1, 2], [3, 1]], [[0, 4]], [[0, 2], [2.5, 1.5]]],
+  flow: [[[0, 1], [1, 1], [2, 2]], [[0, 1.5], [1.5, 0.5], [2, 2]], [[0.5, 1], [1.5, 1], [2.5, 1.5]], [[0, 2], [2, 1], [3, 1]], [[0, 1], [1, 1], [2, 1], [3, 1]]],
+  mid: [[[0, 1], [1, 0.5], [1.5, 0.5], [2, 2]], [[0, 1.5], [1.5, 1.5], [3, 1]], [[0.5, 0.5], [1, 1], [2, 1], [3, 1]], [[0, 2], [2, 1], [3, 0.5], [3.5, 0.5]], [[0, 1], [2, 1], [3, 1]]],
+  lively: [[[0, 0.5], [0.5, 0.5], [1, 1], [2, 0.5], [2.5, 0.5], [3, 1]], [[0, 1], [1, 0.5], [1.5, 0.5], [2, 1], [3, 1]], [[0.5, 0.5], [1, 0.5], [1.5, 1], [2.5, 0.5], [3, 1]], [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 2]], [[0, 1.5], [1.5, 0.5], [2, 1], [3, 1]]],
+};
+function hash(str: string): number { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mkRng(seed: number): () => number { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function genMotifs(id: string, ry: string, ct: number): { m: number[][][]; b: number[][][] } {
+  const R = mkRng(hash(id)), pool = RHY[ry];
+  const CT = [2, 4, 7, 9, 0]; // 和音の音（根・3 度・5 度…）の度数。強拍はここへ寄せる
+  let last = [2, 4, 7, 4, 0][ct % 5];
+  const bar = (end: boolean, bias: number): number[][] => {
+    const rh = pool[Math.floor(R() * pool.length)], out: number[][] = [];
+    rh.forEach(([p, d], k) => {
+      let n: number;
+      if (end && k === rh.length - 1) n = [0, 4, 7].sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[R() < 0.7 ? 0 : 1];
+      else if (k === 0) n = CT.map((x) => x).sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[Math.floor(R() * 2)];
+      else { const r = R(); n = last + (r < 0.12 ? 0 : r < 0.5 + bias * 0.25 + (4.5 - last) * 0.07 ? (R() < 0.6 ? 1 : 2) : (R() < 0.6 ? -1 : -2)); }
+      n = Math.max(0, Math.min(9, n)); last = n; out.push([p, n, d]);
+    });
+    return out;
+  };
+  const bias = [0.6, 0, -0.5, 0.3, -0.3][ct % 5];
+  const set = (): number[][][] => { const a = bar(false, bias), b = bar(false, -bias), c = bar(false, bias), d = bar(true, -1); return [a, b, a, c, a, b, c, d]; };
+  const m = set(); last = 4;
+  const e = bar(false, -bias), f = bar(false, bias), g = bar(false, 0), end = m[7];
+  return { m, b: [e, f, e, g, f, e, g, end] };
+}
 function areaCfg(p: AreaPal, n: number): Cfg {
   const mel: Voice = [p.mel, 0.42], mel2: Voice = [p.mel2, 0.42];
-  const base: Cfg = { key: p.key, sc: p.sc, bpm: p.bpm, lp: p.lp || undefined, sev: true, mel, mel2, insts: [...new Set([p.mel, p.mel2, p.padI, 'electric_bass_finger'])] };
-  const sw = { t: 'swell', every: 2, vol: 0.022 * p.sw, oct: 12 }, pad = { t: 'pad', v: [p.padI, 0.09] }, pg = (v: number, e = 2) => ({ t: 'ping', every: e, at: 0, vol: 0.04 * v * p.pg, idx: 4 });
+  const base: Cfg = { motifs: genMotifs(`D-${p.id}-${n + 1}`, p.ry, n), key: p.key, sc: p.sc, bpm: p.bpm, lp: p.lp || undefined, sev: true, mel, mel2, insts: [...new Set([p.mel, p.mel2, p.padI, 'electric_bass_finger'])] };
+  const sw = { t: 'swell', every: 2, vol: 0.022 * p.sw, oct: 12 }, pad = { t: 'pad', v: [p.padI, 0.09] }, pg = (v: number, e = 2) => ({ t: 'ping', every: e, at: 0, vol: 0.04 * v * p.pg, idx: 4, flat: true });
   const arp = (inst: string, pat: number[], vol = 0.04) => ({ t: 'arp', v: [inst, vol], pat, oct: 12, echo: true });
   const bass = { v: ['electric_bass_finger', 0.34 * p.bs, true], pat: [[0, 0, 2.5]], from: 4 };
-  if (n === 0) return { ...base, theme: 'T3', gain: 1.5, melEcho: true, comp: [sw, pad, pg(1), BUBI(p)] };
-  if (n === 1) return { ...base, theme: 'T6', gain: 1.4, melEcho: true, comp: [pad, sw, arp('syn:kalimba', [0, 2, 1, -1, 2, -1, 1, -1], 0.04), BUBI(p)], bass };
+  if (n === 0) return { ...base, theme: 'T3', gain: 1.5, melEcho: true, comp: [sw, pad, pg(1)] };
+  if (n === 1) return { ...base, theme: 'T6', gain: 1.4, melEcho: true, comp: [pad, sw, arp('syn:kalimba', [0, 2, 1, -1, 2, -1, 1, -1], 0.04)], bass };
   if (n === 2) return { ...base, theme: 'T4', gain: 1.4, melEcho: true, melOct: 0, comp: [pad, pg(1.3, 1), sw, { ...arp('syn:pluck', [0, -1, -1, 2, -1, 1, -1, -1]), s: [1, 3] }], bass };
-  if (n === 3) return { ...base, theme: 'T5', bpm: Math.round(p.bpm * 0.85), gain: 1.5, melEcho: true, comp: [{ ...sw, vol: sw.vol * 1.6, every: 1 }, pad, pg(0.8, 4), BUBI(p)] };
-  return { ...base, theme: 'T3', gain: 1.4, melEcho: true, melOct: 0, comp: [pad, sw, { ...BUBI(p), n: 6, p: 0.7 }, arp('syn:steel', [0, 1, 2, 3, 2, 1, 2, -1], 0.03), pg(0.8)], bass: { ...bass, pat: [[0, 0, 1.5], [2, 4, 1.5]] } };
+  if (n === 3) return { ...base, theme: 'T5', bpm: Math.round(p.bpm * 0.85), gain: 1.5, melEcho: true, comp: [{ ...sw, vol: sw.vol * 1.6, every: 1 }, pad, pg(0.8, 4)] };
+  return { ...base, theme: 'T3', gain: 1.4, melEcho: true, melOct: 0, comp: [pad, sw, arp('syn:steel', [0, 1, 2, 3, 2, 1, 2, -1], 0.03), pg(0.8)], bass: { ...bass, pat: [[0, 0, 1.5], [2, 4, 1.5]] } };
 }
 /** 各曲の音量の補正（B16 とそろえる）。曲の id → 倍率 */
 const D_GAIN: Record<string, number> = { 'D-bluehole-1': 0.94, 'D-bluehole-2': 0.88, 'D-bluehole-3': 0.97, 'D-bluehole-4': 0.68, 'D-bluehole-5': 0.9, 'D-cave-1': 1.07, 'D-cave-2': 0.91, 'D-cave-3': 1.02, 'D-cave-4': 0.93, 'D-cave-5': 1.02, 'D-cold-1': 1.8, 'D-cold-2': 1.4, 'D-cold-3': 1.48, 'D-cold-4': 1.51, 'D-cold-5': 1.53, 'D-deep-1': 0.79, 'D-deep-2': 0.77, 'D-deep-3': 0.83, 'D-deep-4': 0.62, 'D-deep-5': 0.8, 'D-dropoff-1': 0.95, 'D-dropoff-2': 0.85, 'D-dropoff-3': 0.94, 'D-dropoff-4': 0.72, 'D-dropoff-5': 0.89, 'D-estuary-1': 1.86, 'D-estuary-2': 1.2, 'D-estuary-3': 1.58, 'D-estuary-4': 1.53, 'D-estuary-5': 1.38, 'D-kelp-1': 1.51, 'D-kelp-2': 1.16, 'D-kelp-3': 1.45, 'D-kelp-4': 1.17, 'D-kelp-5': 1.3, 'D-lagoon-1': 1.36, 'D-lagoon-2': 1.04, 'D-lagoon-3': 1.38, 'D-lagoon-4': 1.45, 'D-lagoon-5': 1.23, 'D-reef-1': 2.11, 'D-reef-2': 1.23, 'D-reef-3': 1.58, 'D-reef-4': 2.14, 'D-reef-5': 1.51, 'D-river-1': 2.51, 'D-river-2': 1.27, 'D-river-3': 1.97, 'D-river-4': 2.88, 'D-river-5': 1.74, 'D-rocky-1': 1.05, 'D-rocky-2': 0.83, 'D-rocky-3': 0.99, 'D-rocky-4': 0.98, 'D-rocky-5': 0.94, 'D-ruins-1': 0.99, 'D-ruins-2': 0.84, 'D-ruins-3': 0.93, 'D-ruins-4': 0.86, 'D-ruins-5': 0.92 };
