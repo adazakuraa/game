@@ -142,7 +142,7 @@ const STICK = { vertFrom: (50 * Math.PI) / 180, vertFull: (70 * Math.PI) / 180 }
 
 /** 新しいゲームの初期セーブ（F4-1 (77)：loadSave のフォールバックとデバッグの「リセット」で共用し、初期値の食い違いを防ぐ） */
 export function freshSave(): Save {
-  return { found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['lagoon', 'reef'], visited: ['lagoon', 'reef'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, talked: [], talkMig: 1 };
+  return { found: {}, dives: 0, maxDepth: 0, money: 0, owned: [], earned: 0, discovered: ['reef'], visited: ['reef'], storyMain: 0, storyRead: -1, airLv: 0, p1: 1, p2: 1, talked: [], talkMig: 1 };
 }
 
 /** 場所ごとの「写真」の背景（ホーム・潜る前のローディングで使う） */
@@ -2810,6 +2810,7 @@ export class Game {
     // (136)：ウニ漁チュートリアルの途中で潜水が終わったら、実施済みにはせずに閉じるだけ（次のウニ漁でやり直す）
     if (this.uTut.step >= 0) this.endUrchinTutorial(false);
     this.save.tutorial = true;
+    this.discover('lagoon');
     this.scenes.stop();
     this.finds.clear();
     this.stagedScene = null;
@@ -3570,6 +3571,7 @@ export class Game {
   private endTutorial(): void {
     this.tut.step = -1;
     this.save.tutorial = true;
+    this.discover('lagoon'); // 浅瀬ラグーンは、最初のダイブ（チュートリアル）を終えたら使えるようになる
     this.writeSave();
     $('coach').classList.add('hidden');
     $('hud').classList.remove('hl-air', 'hl-surface');
