@@ -471,7 +471,10 @@ export class Game {
     mbtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.classList.contains('hidden')); });
     menu.addEventListener('click', () => setMenu(false));
     document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) setMenu(false); });
-    $('home-go').addEventListener('click', () => { this.renderTitle(); $('dive-select').classList.remove('hidden'); });
+    $('home-go').addEventListener('click', () => {
+      // ライトがなくて夜のとき（大気圧潜水服もないとき）は、ダイブボタンを押した時点で女将さんが止める
+      if (this.nightBlocked() && !this.has('ads')) { if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen'); return; }
+      this.renderTitle(); $('dive-select').classList.remove('hidden'); });
     $('ds-close').addEventListener('click', () => $('dive-select').classList.add('hidden'));
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
     $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.renderAlbum(); });
@@ -940,21 +943,21 @@ export class Game {
     const el = $('story-card');
     const i = this.save.storyMain ?? 0;
     const ch = CHAPTERS[i];
-    const claims = (this.save.storyClaim ?? []).map((k) => `<div class="sc-claim"><span>第${k + 1}章「${CHAPTERS[k].title}」クリア！ 編集長からの報酬</span><button type="button" class="btn pri" data-claim="${k}">報酬 ${yen(CHAPTERS[k].reward)} を受け取る</button></div>`).join('');
+    const claims = (this.save.storyClaim ?? []).map((k) => `<div class="sc-claim"><span>第${k + 1}章「${CHAPTERS[k].title}」クリア！</span><button type="button" class="btn pri" data-claim="${k}">受け取る</button></div>`).join('');
     el.classList.toggle('glow', !!this.save.storyClaim?.length);
     const cleared = claims;
     const alert = '';
     // 修正バッチ3 (60)：「次の入荷まであと◯種」「次の目標：あと¥◯」はボートのカードに出さない（ショップの中で見られる）
     if (!ch) {
       // (66)：全章クリア後は目標を押し付けない
-      el.innerHTML = `<div class="td-kick"><b>今やること</b></div>${alert}${cleared}<div class="sc-enjoy">海を満喫しよう</div><div class="sc-rank">写真家の評価：表紙の写真家</div>`;
+      el.innerHTML = `${alert}${cleared}<div class="sc-enjoy">海を満喫しよう</div><div class="sc-rank">写真家の評価：表紙の写真家</div>`;
       this.bindClaims(el);
       return;
     }
     const st = this.storyState();
     // F4：章カードは「第◯章 目標：… 進み具合」の短い表示。編集長の話（依頼）は吹き出しで、タップするともう一度読める
-    el.innerHTML = `<div class="td-kick"><b>今やること</b><span>第${i + 1}章　${i > 0 ? `写真家の評価：${CHAPTERS[i - 1].title2}` : '駆け出しの海中写真家'}</span></div>${alert}${cleared}<div class="sc-title">${ch.title}</div>` +
-      `<div class="sc-goal">目標：${ch.goal}${ch.progress ? `　<b>${ch.progress(st)}</b>` : ''}${ch.needsLight && !this.hasTorch() ? `<small class="sc-wait">${this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0 ? 'ライトがまだない（図鑑を増やすと入荷する）' : 'ライトがない（ボートのショップで買える）'}</small>` : ''}${ch.reward ? `<span class="sc-pay">報酬 ${yen(ch.reward)}</span>` : ''}</div>${ch.tips ? `<details class="sc-tips"><summary>編集長の「Sを取るコツ」</summary><ul>${ch.tips.map((t) => `<li>${t}</li>`).join('')}</ul></details>` : ''}`;
+    el.innerHTML = `<div class="td-kick"><span>第${i + 1}章　${i > 0 ? `写真家の評価：${CHAPTERS[i - 1].title2}` : '駆け出しの海中写真家'}</span></div>${alert}${cleared}<div class="sc-title">${ch.title}</div>` +
+      `<div class="sc-goal">目標：${ch.goal}${ch.progress ? `　<b>${ch.progress(st)}</b>` : ''}${ch.needsLight && !this.hasTorch() ? `<small class="sc-wait">${this.stockGap(SHOP.find((x) => x.id === 'torch')!) > 0 ? 'ライトがまだない（図鑑を増やすと入荷する）' : 'ライトがない（ボートのショップで買える）'}</small>` : ''}</div>${ch.tips ? `<details class="sc-tips"><summary>編集長の「Sを取るコツ」</summary><ul>${ch.tips.map((t) => `<li>${t}</li>`).join('')}</ul></details>` : ''}`;
     // F4-1 (89)：「タップで編集長の話をもう一度」の文言は出さない（カードのタップで聞き直せる機能は残す）
     this.bindClaims(el);
   }
