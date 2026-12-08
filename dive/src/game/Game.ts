@@ -13,7 +13,7 @@ import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, q
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
-import { AIR_TANK, evaluateShot, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
+import { AIR_TANK, evaluateShot, gradeOf, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
@@ -32,7 +32,7 @@ import { Bgm, MENU_SONGS, CANDIDATE_SONGS, type BgmMode } from '../core/bgm';
 import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
-import { silhouetteHtml } from '../ui/silhouettes';
+import { applySampleFish, areaSilhouetteHtml } from '../ui/speciesSil';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
@@ -73,6 +73,8 @@ export type Save = LandSave & {
   stocked?: string[]; announced?: string[]; p1?: 1; p2?: 1;
   /** Phase 3: chapters cleared whose reward has not been received yet; dive points swum into; photo spots already paid */
   storyClaim?: number[]; visited?: string[]; spots?: string[];
+  /** 撮った写真スポットの写真（id → 画像）。タップで見られる */
+  spotPhotos?: Record<string, string>;
   /** Phase 5: treasure chests opened, and sights named by a chest's notebook page */
   chests?: string[]; sceneHints?: SceneId[];
   /** 修正バッチ2 F8 (3)：拾った手記（拾った順）。sceneHints から読み込み時に作る（sceneHints も残す） */
@@ -264,6 +266,7 @@ export class Game {
   private stagedScene: SceneId | null = null;
   /** photo spots shot this dive (paid on surfacing, first time only) */
   private pendingSpots = new Set<string>();
+  private pendingSpotPhotos = new Map<string, string>();
   /** F8 (4)：このダイブで「見どころが近い…」が出たスポット（円はそこから出す） */
   private spotHinted = new Set<string>();
   /** F8 (20)：このダイブで「特別な光景」の帯を出した光景。帯が出ている残り秒 */
@@ -426,6 +429,7 @@ export class Game {
       dusk: (apply, done) => this.playDusk(apply, done),
       hasTorch: () => this.hasTorch(),
       served: () => this.afterServe(),
+      say: (lines) => { if (!this.talk.active && !this.talking) void this.playTalk(null, lines); },
       progress: () => ({ found: this.foundCount, chapter: this.save.storyMain ?? 0, spear: this.has('spear') }),
     });
     this.kitchen.ensureOrders();
@@ -708,27 +712,60 @@ export class Game {
     }
   }
 
+  /** 受けた日の翌日の終わりまでに達成できなかった依頼は失敗（その日の朝が来た時点で外す）。古いセーブは今日から数える */
+  private expireQuests(): void {
+    const today = this.save.day ?? 1;
+    const held = this.save.quests ?? [];
+    const failed: Quest[] = [];
+    for (const q of held) { q.day ??= today; if (q.day + 1 < today) failed.push(q); }
+    if (!failed.length) return;
+    this.save.quests = held.filter((q) => !failed.includes(q));
+    for (const q of failed) this.surveySeen.delete(q.id);
+    this.fillBoard();
+    this.writeSave();
+    this.toast(`依頼に失敗した：${failed.map((q) => q.title).join('、')}`, '', 3.2);
+  }
+
   private renderQuests(): void {
+    this.expireQuests();
     this.fillBoard();
     this.writeSave();
     const held = this.save.quests ?? [];
     const intro = $('q-intro');
     intro.classList.toggle('hidden', !!this.save.boardIntro);
     if (!this.save.boardIntro) {
-      intro.innerHTML = `<b>依頼の掲示板</b>しおさい亭の女将さんが貼ってくれた、島の人からの頼みごと。<ul><li>「受ける」と、潜ったときのマップに場所が金色の円で出る</li><li>円の中に入ると依頼が始まる（写真や調査の依頼は、条件どおりに撮れば達成）</li><li>同時に受けられるのは${QUEST.maxHeld}件まで。達成すると、浮上したときに報酬がもらえる</li><li>依頼を1つ達成すると、新しい依頼が1つ貼り出される。「やめる」と掲示板に戻る</li></ul><button type="button" class="btn sec" id="q-intro-ok">わかった</button>`;
+      intro.innerHTML = `<b>依頼の掲示板</b>しおさい亭の女将さんが貼ってくれた、島の人からの頼みごと。<ul><li>「受ける」と、潜ったときのマップに場所が金色の円で出る</li><li>円の中に入ると依頼が始まる（写真や調査の依頼は、条件どおりに撮れば達成）</li><li>同時に受けられるのは${QUEST.maxHeld}件まで。達成すると、浮上したときに報酬がもらえる</li><li>依頼を1つ達成すると、新しい依頼が1つ貼り出される。「やめる」と掲示板に戻る</li><li>受けた日の翌日の終わりまでに達成できないと、依頼は失敗になる</li></ul><button type="button" class="btn sec" id="q-intro-ok">わかった</button>`;
       $('q-intro-ok').addEventListener('click', () => { this.save.boardIntro = true; this.writeSave(); this.renderQuests(); });
     }
-    const card = (q: Quest, act: string) => `<div class="k-item"><div><div class="who">${q.fresh ? '<span class="q-new">NEW</span>' : ''}${q.giver}　<span class="q-place">${ZONE_NAMES[q.zone]}</span></div><div class="what">${q.title}</div><div class="hint">${q.desc}</div><div class="pay">報酬 ${yen(q.reward)}</div></div><div class="acts">${act}</div></div>`;
+    const ICON: Record<string, string> = {
+      photo: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+      survey: '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/>',
+      tag: '<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/>',
+      urchin: '<circle cx="12" cy="13" r="5"/><path d="M12 3v3M4 8l2.5 2M20 8l-2.5 2M3 14h3M18 14h3"/>',
+      trash: '<path d="M6 7h12l-1 13H7zM9 7V4h6v3"/>',
+      lost: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+      treasure: '<path d="M4 10h16v10H4zM4 10l2-5h12l2 5"/><path d="M12 13v3"/>',
+    };
+    const card = (q: Quest, act: string) => `<div class="k-item q-row" data-qtalk="${q.id}"><span class="q-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[q.kind] ?? ICON.survey}</svg></span><div class="q-main"><div class="what">${q.fresh ? '<span class="q-new">NEW</span>' : ''}${q.title}</div><div class="who">${q.giver}　<span class="q-place">${ZONE_NAMES[q.zone]}</span></div>${q.day !== undefined ? `<div class="hint">期限：${q.day + 1}日目の終わりまで</div>` : ''}</div><div class="acts"><div class="pay">${yen(q.reward)}</div>${act}</div></div>`;
     $('q-held').innerHTML = held.length ? held.map((q) => card(q, `<button type="button" class="btn sec" data-drop="${q.id}">やめる</button>`)).join('') : '<div class="k-empty">まだ依頼を受けていない。受けた依頼の場所は、潜ったときのマップに金色の円で出る。円に入ると始まる。</div>';
     const full = held.length >= QUEST.maxHeld;
     const board = this.save.board ?? [];
     $('q-board').innerHTML = (board.length ? board.map((q) => card(q, `<button type="button" class="btn ${full ? 'sec' : 'pri'}" data-take="${q.id}" ${full ? 'disabled' : ''}>${full ? `同時に${QUEST.maxHeld}件まで` : '受ける'}</button>`)).join('') : '<div class="k-empty">いま貼られている依頼はない。受けている依頼を達成すると、新しい依頼が貼り出される。</div>');
     // NEW marks last until the board has been seen once
     if (board.some((q) => q.fresh)) { for (const q of board) delete q.fresh; this.writeSave(); }
+    // 依頼の枠をタップすると、依頼者が説明してくれる（ボタンを押したときは出さない）
+    document.querySelectorAll<HTMLElement>('[data-qtalk]').forEach((el) => el.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button') || this.talk.active || this.talking) return;
+      const q = [...(this.save.quests ?? []), ...(this.save.board ?? [])].find((x) => x.id === el.dataset.qtalk);
+      if (!q) return;
+      let h = 7; for (const ch of q.giver) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      void this.playTalk(null, [{ who: 'gen', name: q.giver, face: h, text: q.desc }]);
+    }));
     document.querySelectorAll<HTMLButtonElement>('[data-take]').forEach((b) => b.addEventListener('click', () => {
       const q = this.save.board!.find((x) => x.id === b.dataset.take);
       if (!q || (this.save.quests ?? []).length >= QUEST.maxHeld) return;
       this.save.board = this.save.board!.filter((x) => x !== q);
+      q.day = this.save.day ?? 1;
       (this.save.quests ??= []).push(q);
       this.writeSave();
       this.audio.chime(false);
@@ -742,7 +779,6 @@ export class Game {
       (this.save.board ??= []).unshift(q);
       this.surveySeen.delete(q.id);
       this.writeSave();
-      this.toast('依頼を掲示板に戻した', '', 1.8);
       this.renderQuests();
     }));
   }
@@ -814,7 +850,7 @@ export class Game {
   private renderAlbum(): void {
     const all = Object.keys(SCENES) as SceneId[];
     const jr = this.save.journals ?? [];
-    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景・スポット</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記（${jr.length}）</button><button type="button" class="al-tab${this.albumTab === 'gear' ? ' on' : ''}" data-altab="gear" role="tab">装備</button></div>`;
+    const tabs = `<div class="al-tabs" role="tablist"><button type="button" class="al-tab${this.albumTab === 'scenes' ? ' on' : ''}" data-altab="scenes" role="tab">光景</button><button type="button" class="al-tab${this.albumTab === 'journals' ? ' on' : ''}" data-altab="journals" role="tab">手記</button><button type="button" class="al-tab${this.albumTab === 'gear' ? ' on' : ''}" data-altab="gear" role="tab">装備</button></div>`;
     if (this.albumTab === 'gear') {
       // 宝箱で見つけた装備
       const mine = (Object.keys(CHEST_GEAR) as ChestGearId[]).filter((id) => this.has(id));
@@ -841,7 +877,7 @@ export class Game {
     const hinted = (this.save.sceneHints ?? []).includes(selId);
     const heroBg = hasSel ? `background:#04202e url(${this.save.scenes![selId]!.photo}) center/cover` : 'background:linear-gradient(#0c2238,#06101c 60%,#02060c)';
     const nm = hasSel || hinted ? sc.name : '？？？';
-    const ds = hasSel ? sc.desc : hinted ? `手記のヒント：${sc.note}` : `${sc.hint}　出会えるかは運しだい`;
+    const ds = hasSel ? sc.desc : hinted ? `手記のヒント：${sc.note}` : sc.hint;
     $('album-body').innerHTML = `<div class="al-top"><span>ACHIEVEMENTS ／ 特別な光景</span><b>${got.length}<small> / ${all.length}</small></b></div>
       <div class="al-hero dev" style="${heroBg}"><div class="hh-grain"></div><svg viewBox="0 0 354 300" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M12 30V12h18M324 12h18v18M342 270v18h-18M30 288H12v-18"/></g></svg><div class="al-cap"><i class="${hasSel ? 'got' : ''}">${hasSel ? 'COLLECTED ／ 出会えた' : 'UNDISCOVERED ／ 未発見'}</i><b>${nm}</b></div></div>
       <div class="al-desc">${ds}</div>
@@ -849,11 +885,25 @@ export class Game {
       // Phase 3: photo spots (pay once, the first time)
       // F4-1 (91)：見出しは区切りの節（.al-sec）にし、説明と未撮影スポットの ¥ 表記は出さない（報酬の支払いは今までどおり）
       + `<div class="al-count al-sec">写真スポット <b>${SPOTS.filter((s) => this.save.spots?.includes(s.id)).length}</b> / ？</div><div class="al-spots">${SPOTS.filter((s) => this.save.spots?.includes(s.id) || this.discovered.has(s.point)).map((s) => this.save.spots?.includes(s.id)
-        ? `<div class="al-spot done"><b>${s.name}</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}・撮影済み</span></div>`
+        ? `<button type="button" class="al-spot done" data-spot="${s.id}"><b>${s.name}</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}・撮影済み</span></button>`
         : `<div class="al-spot"><b>？？？</b><span>${DIVE_POINTS.find((d) => d.id === s.point)?.name ?? ''}</span></div>`).join('')}</div>`;
     $('album-body').insertAdjacentHTML('afterbegin', tabs);
     $('album-body').querySelectorAll<HTMLElement>('[data-alsel]').forEach((b) => b.addEventListener('click', () => { this.albumSel = b.dataset.alsel!; this.renderAlbum(); }));
+    $('album-body').querySelectorAll<HTMLElement>('[data-spot]').forEach((b) => b.addEventListener('click', () => this.showSpotPhoto(b.dataset.spot!)));
     this.bindAlbumTabs();
+  }
+
+  /** 撮った写真スポットの写真を大きく見る（タップで閉じる）。写真が残っていない古いセーブは知らせだけ */
+  private showSpotPhoto(id: string): void {
+    const sp = SPOTS.find((x) => x.id === id);
+    const ph = this.save.spotPhotos?.[id];
+    if (!sp) return;
+    if (!ph) { this.toast('この写真スポットの写真は残っていない（次に撮ると残る）', '', 2.4); return; }
+    const o = document.createElement('div');
+    o.className = 'spot-photo';
+    o.innerHTML = `<img alt="${sp.name}" src="${ph}"><b>${sp.name}</b><small>タップで閉じる</small>`;
+    o.addEventListener('click', () => o.remove());
+    $('album').appendChild(o);
   }
 
   private bindAlbumTabs(): void {
@@ -1110,9 +1160,7 @@ export class Game {
     const sync = (): void => {
       const on = isOn();
       document.body.classList.toggle('fs-on', on);
-      $('st-fs').textContent = on ? '全画面をやめる' : '全画面にする';
       $('set-fs').textContent = on ? '全画面をやめる' : '全画面にする';
-      $('set-fs-val').textContent = on ? 'オン' : 'オフ';
     };
     const toggle = (): void => {
       try {
@@ -1127,8 +1175,6 @@ export class Game {
     $('set-fs-row').classList.remove('hidden');
     $('set-fs').addEventListener('click', toggle);
     // S-2：タイトル画面の全画面ボタン。おすすめの札からは「全画面にして、横向きを試す」
-    $('st-fs').classList.remove('hidden');
-    $('st-fs').addEventListener('click', toggle);
     this.fsAvail = true;
     this.fsIsOn = isOn;
     this.fsEnter = (): void => {
@@ -1154,6 +1200,10 @@ export class Game {
     const unlockAudio = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlockAudio, { capture: true });
     window.addEventListener('keydown', unlockAudio, { capture: true });
+    // タッチでは pointerdown だけだと再生が許可されず、AudioContext が止まったまま作られる（タイトルで BGM が鳴らない）。指を離す・クリックでも再開する
+    window.addEventListener('pointerup', unlockAudio, { capture: true });
+    window.addEventListener('touchend', unlockAudio, { capture: true });
+    window.addEventListener('click', unlockAudio, { capture: true });
     this.input.bindButton($('btn-up'), 'up', true);
     this.input.bindButton($('btn-down'), 'down', true);
     this.input.bindButton($('btn-boost'), 'boost', true);
@@ -1169,7 +1219,8 @@ export class Game {
     $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
     $('open-dex').addEventListener('click', () => this.openDex());
-    $('dex-close').addEventListener('click', () => this.closeDex());
+    $('dex-close').addEventListener('click', () => { $<HTMLInputElement>('dex-q').value = ''; this.closeDex(); });
+    $<HTMLInputElement>('dex-q').addEventListener('input', () => { this.dexView.q = $<HTMLInputElement>('dex-q').value; this.renderDex(); });
     // (45) the card itself lets touches through (the stick works under it); only its buttons take taps
     const openFromCard = () => {
       const id = $('discover').dataset.dex;
@@ -1190,7 +1241,8 @@ export class Game {
     $('ascent-tap').addEventListener('click', () => { this.finishAscent(true); });
     // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
     $('toast').addEventListener('click', () => this.advanceToast());
-    $('res-ok').addEventListener('click', () => this.closeResult());
+    // 連打しても 1 回だけ閉じる（閉じたあとの連打が、次の画面のボタンを押したことにならないように）
+    $('res-ok').addEventListener('click', () => { if (this.state !== 'result') return; this.closeResult(); });
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
     this.bindSettings();
@@ -1224,7 +1276,6 @@ export class Game {
     // 修正バッチ8 (138)：サウンドのオン・オフは設定画面に集約（旧：ボート画面のアイコン）。保存先（save.muted）と挙動は変えていない
     const syncSound = () => {
       const muted = !!this.save.muted;
-      $('set-sound-val').textContent = muted ? 'オフ' : 'オン';
       $('set-sound').textContent = muted ? 'サウンドをオンにする' : 'サウンドをオフにする';
     };
     $('set-sound').addEventListener('click', () => {
@@ -1254,24 +1305,20 @@ export class Game {
         try { localStorage.setItem('blue-depths-bgm-song', songEl.value); } catch { /* 今回だけ有効 */ }
       });
     }
-    // 写真風の魚（PHOTO-MODEL-INTEGRATION-DESIGN §3.2）：端末ごとの設定（セーブには入れない）。使えない版では行を出さない
-    const syncPhoto = () => {
-      const on = photoSetting();
-      $('set-photo-val').textContent = on ? 'オン' : 'オフ';
-      $('set-photo').textContent = on ? '写真風の魚をオフにする' : '写真風の魚をオンにする';
-    };
-    $('set-photo-row').classList.toggle('hidden', !photoAvailable());
-    $('set-photo').addEventListener('click', () => { setPhotoSetting(!photoSetting()); syncPhoto(); });
-    syncPhoto();
     $('set-reset').addEventListener('click', () => { this.save.ui = { shutter: UI_SCALE.def, ctl: UI_SCALE.def, base: UI_REBASE.ver }; this.applyUi(); this.writeSave(); });
     const open = (fromPause: boolean) => {
       this.settingsFromPause = fromPause;
       if (fromPause) $('pause').classList.add('hidden');
       $('set-title').classList.toggle('hidden', fromPause);
       $('settings').classList.remove('hidden');
+      applySampleFish($('ss-fish'));
+      // 開き直したときは、いつも「操作」タブの一番上から
+      document.querySelector<HTMLButtonElement>('[data-stab="ctl"]')?.click();
+      for (const el of [$('settings'), document.querySelector<HTMLElement>('#settings .modal'), ...document.querySelectorAll<HTMLElement>('#settings .set-pane')]) if (el) el.scrollTop = 0;
     };
     this.bindFullscreen();
     this.bindStart();
+    this.bindHomeSwap();
     $('open-settings').addEventListener('click', () => open(false));
     $('pause-settings').addEventListener('click', () => open(true));
     $('set-title').addEventListener('click', () => {
@@ -1279,8 +1326,12 @@ export class Game {
       $('home-menu').classList.add('hidden');
       this.settingsFromPause = false;
       this.writeSave();
-      this.showStart();
+      this.backToStart();
     });
+    document.querySelectorAll<HTMLButtonElement>('[data-stab]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-stab]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+      document.querySelectorAll<HTMLElement>('[data-spane]').forEach((pn) => pn.classList.toggle('hidden', pn.dataset.spane !== b.dataset.stab));
+    }));
     $('set-close').addEventListener('click', () => {
       $('settings').classList.add('hidden');
       if (this.settingsFromPause && this.state === 'paused') $('pause').classList.remove('hidden');
@@ -1328,7 +1379,7 @@ export class Game {
       b.dataset.dp = dp.id;
       b.setAttribute('aria-label', dp.name);
       b.style.setProperty('--bg', AREA_BG[dp.id] ?? AREA_BG.reef);
-      b.innerHTML = `<span class="fno">12${String.fromCharCode(64 + n)}</span><span class="nm">${dp.name}</span>`;
+      b.innerHTML = `<span class="nm">${dp.name}</span>`;
       b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
@@ -1345,12 +1396,10 @@ export class Game {
       const hero = $('home-hero');
       hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
       $('hh-name').textContent = sel.name;
-      $('hh-sub').textContent = sel.sub;
-      $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
       $('hh-tag').textContent = '';
-      $('hh-sils').innerHTML = silhouetteHtml(sel.id);
+      $('hh-sils').innerHTML = areaSilhouetteHtml(sel.id, zoneAt(sel.x, sel.z));
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
-      ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
+      ($('home-dive') as HTMLButtonElement).onclick = () => { if (performance.now() < this.diveSelectShield) return; this.startDive(sel); };
       $('hs-name').textContent = (this.homeDp ?? sel).name;
     }
     this.renderDaytime();
@@ -1457,6 +1506,7 @@ export class Game {
   private shopFirst = false;
   private shopTab: 'gear' | 'fish' = 'gear';
   /** Gear, fishing tackle and charts: bought on their own screen (AS2：入荷ゲージ → G1：装備／漁具のタブ・行の中で買う). */
+  private shopAnchor: { id: string; off: number } | null = null;
   private renderShop(): void {
     const money = this.save.money ?? 0;
     const found = this.foundCount;
@@ -1466,13 +1516,13 @@ export class Game {
     const list = SHOP.filter((u) => (!u.rep || spear) && !upgrades.has(u.id) && (this.shopTab === 'fish') === !!u.rep);
     list.sort((a, b) => (a.rep ?? 0) - (b.rep ?? 0) || (a.need ?? 0) - (b.need ?? 0));
     const nextGap = Math.min(...SHOP.filter((u) => !u.rep && !this.owns(u) && this.stockGap(u) > 0).map((u) => this.stockGap(u)), Infinity);
-    $('shop-status').innerHTML = `<div class="as-top"><span>DIVE SHOP ／ STOCK GAUGE</span><span>FUNDS <b>${yen(money)}</b></span></div>
-      <div class="as-big"><span class="as-num">${found}</span><span class="as-cap"><i>SPECIES LOGGED</i><b>図鑑の種数</b>${nextGap < Infinity ? `<em>次の入荷まで <b>${nextGap}</b> 種</em>` : '<em>すべて入荷済み</em>'}</span></div>`;
+    $('shop-status').innerHTML = `<div class="as-top"><span></span><span>FUNDS <b>${yen(money)}</b></span></div>
+      ${nextGap < Infinity ? `<div class="as-next">次の入荷まで <b>${nextGap}</b> 種</div>` : ''}`;
     // 装備／漁具のタブ（漁具は手銛を持つと出る）
     const tabsEl = $('shop-tabs');
     tabsEl.classList.toggle('hidden', !spear);
     const fishNew = spear && SHOP.some((u) => u.rep && !this.owns(u) && this.stockGap(u) === 0);
-    tabsEl.innerHTML = `<button type="button" role="tab" aria-selected="${this.shopTab === 'gear'}" class="${this.shopTab === 'gear' ? 'on' : ''}" data-stab="gear">GEAR ／ 装備</button><button type="button" role="tab" aria-selected="${this.shopTab === 'fish'}" class="${this.shopTab === 'fish' ? 'on' : ''}" data-stab="fish">TACKLE ／ 漁具${fishNew ? '<sup>●</sup>' : ''}</button>`;
+    tabsEl.innerHTML = `<button type="button" role="tab" aria-selected="${this.shopTab === 'gear'}" class="${this.shopTab === 'gear' ? 'on' : ''}" data-stab="gear">装備</button><button type="button" role="tab" aria-selected="${this.shopTab === 'fish'}" class="${this.shopTab === 'fish' ? 'on' : ''}" data-stab="fish">漁具${fishNew ? '<sup>●</sup>' : ''}</button>`;
     tabsEl.querySelectorAll<HTMLButtonElement>('[data-stab]').forEach((b) => b.addEventListener('click', () => {
       const t = b.dataset.stab as 'gear' | 'fish';
       if (t === this.shopTab) return;
@@ -1485,7 +1535,9 @@ export class Game {
     const kind = (u: ShopItem) => (this.owns(u) ? 'own' : this.stockGap(u) === 0 ? 'can' : 'lock');
     let lastR = -1;
     list.forEach((u, i) => { if (kind(u) !== 'lock') lastR = i; });
-    const nowHtml = '<div class="as-now"><span>NOW ◂</span></div>';
+    // 全部入荷しているときは、NOW の線も表記も出さない（ゲージは下まで満たす）
+    const allOpen = list.length > 0 && lastR === list.length - 1;
+    const nowHtml = allOpen ? '' : '<div class="as-now"><span>NOW ◂</span></div>';
     let html = lastR < 0 ? nowHtml : '';
     list.forEach((u, i) => {
       const k = kind(u), on = u.id === this.shopSel;
@@ -1501,7 +1553,8 @@ export class Game {
     // ゲージ：入荷した所（NOW の線）までターコイズで満たす。行の中が開くと高さが変わるので、実際の位置から測る
     const fit = () => {
       const now = gearEl.querySelector<HTMLElement>('.as-now'), fill = gearEl.querySelector<HTMLElement>('.as-fill');
-      if (now && fill) fill.style.height = `${now.offsetTop}px`;
+      const inn = gearEl.querySelector<HTMLElement>('.as-in');
+      if (fill) fill.style.height = now ? `${now.offsetTop}px` : `${inn?.offsetHeight ?? 0}px`;
     };
     fit();
     const nowEl = gearEl.querySelector<HTMLElement>('.as-now');
@@ -1513,11 +1566,15 @@ export class Game {
       requestAnimationFrame(goto);
     } else {
       gearEl.scrollTop = keep;
+      // 押した行は画面の同じ位置に留める（前に開いていた行が閉じて高さが変わっても、押した行がずれない）
+      const a = this.shopAnchor; this.shopAnchor = null;
+      const row = a ? gearEl.querySelector<HTMLElement>(`[data-sel="${a.id}"]`) : null;
+      if (a && row) gearEl.scrollTop = row.offsetTop - a.off;
       // 開いた中身（説明と購入ボタン）が画面の外にはみ出すときは、見える所まで動かす
       const sp = gearEl.querySelector<HTMLElement>('.as-sp');
       if (sp && sp.offsetTop + sp.offsetHeight > gearEl.scrollTop + gearEl.clientHeight) gearEl.scrollTop = sp.offsetTop + sp.offsetHeight - gearEl.clientHeight + 8;
     }
-    gearEl.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopSel = this.shopSel === b.dataset.sel ? '-' : b.dataset.sel!; this.renderShop(); }));
+    gearEl.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopAnchor = { id: b.dataset.sel!, off: b.offsetTop - gearEl.scrollTop }; this.shopSel = this.shopSel === b.dataset.sel ? '-' : b.dataset.sel!; this.renderShop(); }));
     const tryBuy = (id: GearId) => {
       const g = SHOP.find((x) => x.id === id)!;
       if (this.owns(g)) return;
@@ -1535,7 +1592,7 @@ export class Game {
     const can = ck === 'can' && !needReq && money >= cur.price;
     const up = cur.upgrade ? SHOP.find((x) => x.id === cur.upgrade) : undefined;
     const upOn = !!up && this.has(up.id);
-    const tag = ck === 'own' ? 'OWNED ／ 入手済み' : ck === 'can' ? 'IN STOCK ／ 入荷中' : cur.rep ? `LOCKED ／ 食堂の評判Lv${cur.rep}で入荷` : `LOCKED ／ 図鑑${cur.need}種で入荷（あと${cgap}種）`;
+    const tag = ck === 'own' ? '' : ck === 'can' ? 'IN STOCK ／ 入荷中' : cur.rep ? `LOCKED ／ 食堂の評判Lv${cur.rep}で入荷` : `LOCKED ／ 図鑑${cur.need}種で入荷（あと${cgap}種）`;
     const btn = ck === 'own' ? '' : ck === 'lock' ? '未入荷' : needReq ? `先に${SHOP.find((x) => x.id === cur.req)!.name}` : can ? '購入する' : '資金が足りない';
     let upBlock = '';
     if (up && ck === 'own') {
@@ -1543,7 +1600,7 @@ export class Game {
       const upCan = !upOn && upGap === 0 && money >= up.price;
       upBlock = `<button type="button" class="as-buy cut ${upCan ? 'can' : ''}" id="as-up" data-buy="${up.id}" ${upOn || !upCan ? 'aria-disabled="true"' : ''}><span>${upOn ? '強化済み：強力ライト' : upGap > 0 ? `強化：${up.name}（あと${upGap}種）` : `強化する：${up.name}`}</span><b>${upOn ? '' : yen(up.price)}</b></button>`;
     }
-    return `<div class="as-sp"><div class="as-tag ${ck}">${tag}</div><div class="as-dd">${hidden ? `図鑑をあと${cgap}種埋めると入荷する。` : cur.desc}</div>` +
+    return `<div class="as-sp">${tag ? `<div class="as-tag ${ck}">${tag}</div>` : ''}<div class="as-dd">${hidden ? `図鑑をあと${cgap}種埋めると入荷する。` : cur.desc}</div>` +
       (btn ? `<button type="button" class="as-buy cut ${can ? 'can' : ''}" id="as-buy" data-buy="${cur.id}" ${can ? '' : 'aria-disabled="true"'}><span>${btn}</span><b>${ck === 'can' ? yen(cur.price) : ''}</b></button>` : '') + upBlock + '</div>';
   }
 
@@ -1612,38 +1669,96 @@ export class Game {
     this.state = 'dex';
     $('pause').classList.add('hidden');
     $('dex').classList.remove('hidden');
-    const grid = $('dex-grid');
-    grid.innerHTML = '';
-    // 見出しの右に「見つけた数 / 全種数 種（%）」（修正バッチ3 (57)。浮上前の未保存ぶんも数える）
-    const gotAll = SPECIES.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
-    $('dex-count').innerHTML = `<b>${gotAll}</b> / ${SPECIES.length} 種（${((gotAll / SPECIES.length) * 100).toFixed(1)}%）`;
-    const zones = ZONE_ORDER;
-    for (const z of zones) {
-      const list = SPECIES.filter((s) => s.zone === z);
-      if (!list.length) continue;
-      const got = list.filter((s) => this.save.found[s.id] || this.pending.has(s.id)).length;
-      const title = document.createElement('div');
-      title.className = 'dz-title';
-      title.innerHTML = `${ZONE_NAMES[z]}<small class="dz-n">${got} / ${list.length}　<span class="dz-open">一覧 ▾</span></small>`;
-      grid.appendChild(title);
-      const g = document.createElement('div');
-      g.className = 'dz-grid';
-      title.addEventListener('click', () => { const on = g.classList.toggle('open'); title.classList.toggle('open', on); title.querySelector('.dz-open')!.textContent = on ? '閉じる ▴' : '一覧 ▾'; grid.classList.toggle('one', on); grid.querySelectorAll('.dz-title,.dz-grid').forEach((el) => el.classList.toggle('solo-hide', on && el !== title && el !== g)); if (on) grid.scrollTop = 0; });
-      for (const s of list) {
-        const f = this.save.found[s.id] ?? this.pending.get(s.id);
-        const c = document.createElement('button');
-        c.type = 'button';
-        c.className = 'dcard' + (f ? '' : ' unk');
-        const stars = s.rarity >= 4 ? '伝説' : '★'.repeat(s.rarity);
-        c.innerHTML = `<div class="ph" style="${f ? `background-image:url(${f.photo})` : ''}">${f ? '' : '?'}</div><div class="nm"><span class="stars">${stars}</span>${f ? s.name : '？？？'}</div>`;
-        c.addEventListener('click', () => { this.dexDirect = false; this.showDetail(s.id); });
-        g.appendChild(c);
-      }
-      grid.appendChild(g);
-    }
+    this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false };
+    this.renderDex();
     // Phase 7: opened from a photo (result card / discover card) — go straight to the page
     this.dexDirect = false;
     if (at && (this.save.found[at] || this.pending.has(at))) { this.dexDirect = true; this.showDetail(at); }
+  }
+
+  private dexView: { mode: 'areas' | 'area'; zone: string; q: string; more: number; unk: boolean } = { mode: 'areas', zone: '', q: '', more: 0, unk: false };
+  private dexGot(id: string): { photo: string; depth: number; score?: number } | undefined { return this.save.found[id] ?? this.pending.get(id); }
+
+  /** 図鑑：エリアの一覧（Z1）→ そのエリアの写真のアルバム（Z5）。最初の画面の重さは、種の数ではなくエリアの数だけで決まる */
+  private renderDex(): void {
+    const grid = $('dex-grid');
+    const v = this.dexView;
+    const gotAll = SPECIES.filter((x) => this.dexGot(x.id)).length;
+    $('dex-count').textContent = '';
+    $('dex-title').textContent = v.mode === 'area' ? ZONE_NAMES[v.zone as keyof typeof ZONE_NAMES] : '図鑑';
+    const ring = (n: number, tot: number, size: number, label: string): string => {
+      const r = size / 2 - 4, c = 2 * Math.PI * r, f = tot ? n / tot : 0;
+      return `<span class="dx-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(214,247,241,.14)" stroke-width="4"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#5fe0cf" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><b>${label}</b></span>`;
+    };
+    const card = (x: (typeof SPECIES)[number]): HTMLButtonElement => {
+      const f = this.dexGot(x.id);
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'dcard' + (f ? '' : ' unk');
+      c.innerHTML = `<div class="ph" style="${f ? `background-image:url(${f.photo})` : ''}">${f ? '' : '?'}</div><div class="nm">${f ? x.name : '？？？'}</div>`;
+      c.addEventListener('click', () => { this.dexDirect = false; this.showDetail(x.id); });
+      return c;
+    };
+    const PAGE = 48;
+    grid.innerHTML = '';
+    // 合計の表示・エリア一覧へ戻るボタンはスクロールの外に固定する
+    const pin = $('dex-pin');
+    pin.innerHTML = '';
+    if (v.q.trim()) {
+      // 名前で探す：見つけた種だけが対象（名前は見つけるまで出さない）
+      const q = v.q.trim();
+      const hit = SPECIES.filter((x) => this.dexGot(x.id) && (x.name.includes(q) || x.sci.toLowerCase().includes(q.toLowerCase())));
+      const head = document.createElement('div');
+      head.className = 'dx-sub';
+      head.textContent = hit.length ? `「${q}」に合う種 ${hit.length}` : `「${q}」に合う、見つけた種はない`;
+      grid.appendChild(head);
+      const g = document.createElement('div'); g.className = 'dx-cards';
+      for (const x of hit.slice(0, PAGE)) g.appendChild(card(x));
+      grid.appendChild(g);
+      return;
+    }
+    if (v.mode === 'areas') {
+      const top = document.createElement('div');
+      top.className = 'dx-top';
+      top.innerHTML = `${ring(gotAll, SPECIES.length, 64, String(gotAll))}<div><div class="dx-k">見つけた生き物</div><div class="dx-n">${gotAll} / ${SPECIES.length} 種</div></div>`;
+      pin.appendChild(top);
+      const rows = document.createElement('div'); rows.className = 'dx-areas';
+      for (const z of ZONE_ORDER) {
+        const list = SPECIES.filter((x) => x.zone === z);
+        if (!list.length) continue;
+        const got = list.filter((x) => this.dexGot(x.id)).length;
+        // 解放済みのエリアだけ出す（そのエリアに行けるダイブポイントが発見済み、または撮った種がある）
+        if (!got && !DIVE_POINTS.some((d) => zoneAt(d.x, d.z) === z && this.discovered.has(d.id))) continue;
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'dx-area';
+        b.innerHTML = `${ring(got, list.length, 46, String(got))}<span class="dx-an"><b>${ZONE_NAMES[z]}</b><small>${got} / ${list.length} 種</small></span><svg class="dx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+        b.addEventListener('click', () => { this.dexView = { mode: 'area', zone: z, q: '', more: 0, unk: false }; this.renderDex(); grid.scrollTop = 0; });
+        rows.appendChild(b);
+      }
+      grid.appendChild(rows);
+      return;
+    }
+    const list = SPECIES.filter((x) => x.zone === v.zone);
+    const found = list.filter((x) => this.dexGot(x.id));
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'btn sec dx-back';
+    back.textContent = '← エリア一覧へ戻る';
+    back.addEventListener('click', () => { this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false }; this.renderDex(); grid.scrollTop = 0; });
+    pin.appendChild(back);
+    const head = document.createElement('div');
+    head.className = 'dx-top';
+    head.innerHTML = `${ring(found.length, list.length, 56, String(found.length))}<div><div class="dx-k">撮れた種</div><div class="dx-n">${found.length} / ${list.length} 種</div></div>`;
+    grid.appendChild(head);
+    const g = document.createElement('div'); g.className = 'dx-cards';
+    const shown = list.slice(0, PAGE * (1 + v.more));
+    for (const x of shown) g.appendChild(card(x));
+    grid.appendChild(g);
+    if (list.length > shown.length) {
+      const m = document.createElement('button'); m.type = 'button'; m.className = 'btn sec dx-more';
+      m.textContent = `もっと見る（あと ${list.length - shown.length} 種）`;
+      m.addEventListener('click', () => { v.more++; this.renderDex(); });
+      grid.appendChild(m);
+    }
   }
 
   private showDetail(id: string): void {
@@ -1652,11 +1767,13 @@ export class Game {
     const img = $<HTMLImageElement>('dd-photo');
     img.src = f ? f.photo : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     img.classList.toggle('none', !f);
-    $('dd-zone').textContent = `${ZONE_NAMES[s.zone]}・水深 ${s.depth[0]}–${s.depth[1]}m・${s.rarity >= 4 ? '伝説級（古生物）' : '★'.repeat(s.rarity)}`;
+    $('dd-zone').textContent = ZONE_NAMES[s.zone];
     $('dd-name').textContent = f ? s.name : '？？？';
     $('dd-sci').textContent = f ? s.sci : '';
-    $('dd-meta').textContent = f ? `大きさ 約${s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm'}　撮影水深 ${f.depth.toFixed(1)}m${this.pending.has(id) && !this.save.found[id] ? '　（未保存：浮上で登録）' : ''}` : '';
-    $('dd-desc').textContent = f ? s.desc + (s.habLabel ? `\n【くらし】${s.habLabel}。` : '') : `ヒント：${s.hint}`;
+    const size = s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm';
+    const grade = f && f.score !== undefined ? gradeOf(f.score).g : '';
+    $('dd-meta').innerHTML = f ? `<div class="dd-tile"><span>水深</span><b>${s.depth[0]}〜${s.depth[1]}m</b></div><div class="dd-tile"><span>大きさ</span><b>約${size}</b></div><div class="dd-tile"><span>最高の写真</span><b>${grade ? grade + ' 評価' : `${f.depth.toFixed(1)}m`}</b></div>${this.pending.has(id) && !this.save.found[id] ? '<div class="dd-pend">未保存：浮上で登録</div>' : ''}` : '';
+    $('dd-desc').textContent = f ? s.desc : s.hint;
     $('dex-detail').classList.remove('hidden');
   }
 
@@ -1737,7 +1854,6 @@ export class Game {
     // Phase 2: surfacing from the pause menu only with the signal float (or the ADS: F9 (30))
     const anywhere = this.surfaceAnywhere();
     $('abort').classList.toggle('hidden', !anywhere);
-    $('pause-note').textContent = anywhere ? '途中で終了しても、浮上するので写真は保存されます。' : '浮上するには水面近く（水深1.6mより浅く）まで上がろう。';
     this.input.reset();
     this.clock.getDelta();
   }
@@ -1795,22 +1911,46 @@ export class Game {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (st.classList.contains('hidden') || reduce) { ld.classList.add('hidden'); return; }
     const wait = Math.max(0, BOOT_MIN_MS - performance.now());
-    window.setTimeout(() => {
+    // 回線が遅いと、最初の描画（ボートが走り出す）は読み込み開始からかなり後になる。performance.now() だけで待つと、
+    // ボートがまだ左から来る途中で着地の動きに入ってしまうので、ボートの走る動きが終わるのも待つ
+    const boat0 = $('bt-boat');
+    const sailed = Promise.all(boat0.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    const waited = new Promise<void>((r) => window.setTimeout(r, wait));
+    void Promise.all([sailed, waited]).then(() => {
       const boat = $('bt-boat');
       const from = boat.querySelector('.ts-sail')!.getBoundingClientRect();
       const to = st.querySelector('.ts-sail')!.getBoundingClientRect();
-      const cur = getComputedStyle(boat).transform;
+      // いまの位置は計算済みの行列ではなく実際の矩形から取る（ボートの基準は left:0 なので、矩形の left が現在の移動量）
+      const curX = boat.getBoundingClientRect().left;
       ld.classList.add('bt-land');
       boat.style.animation = 'none';
-      boat.style.transform = cur === 'none' ? '' : cur;
+      boat.style.transform = `translateX(${curX}px)`;
       void boat.offsetWidth;
       boat.style.transition = 'transform .7s ease-in-out';
-      boat.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) ${cur === 'none' ? '' : cur}`;
+      boat.style.transform = `translate(${curX + to.left - from.left}px, ${to.top - from.top}px)`;
       window.setTimeout(() => {
         ld.classList.add('bt-out');
         window.setTimeout(() => ld.classList.add('hidden'), 520);
       }, 720);
-    }, wait);
+    });
+  }
+  /** タイトルへ戻る：暗転 → 深い所のタイトルから海面が下がってきて（ホームへ行くときの逆）いつものタイトルに戻る */
+  private backToStart(): void {
+    const st = $('start'), fade = $('fade');
+    fade.classList.add('on');
+    window.setTimeout(() => {
+      st.classList.add('ts-go', 'ts-snap');
+      this.showStart();
+      void st.offsetWidth;
+      fade.classList.remove('on');
+      window.setTimeout(() => {
+        st.classList.remove('ts-snap');
+        st.classList.add('ts-back');
+        void st.offsetWidth;
+        st.classList.remove('ts-go');
+        window.setTimeout(() => st.classList.remove('ts-back'), TITLE_DIVE_MS + 600);
+      }, 700);
+    }, 750);
   }
   private showStart(): void {
     this.state = 'start';
@@ -1836,7 +1976,6 @@ export class Game {
       this.audio.unlock();
       this.save.muted = !this.save.muted;
       this.audio.setMuted(!!this.save.muted);
-      $('set-sound-val').textContent = this.save.muted ? 'オフ' : 'オン';
       $('set-sound').textContent = this.save.muted ? 'サウンドをオンにする' : 'サウンドをオフにする';
       syncSnd();
       this.writeSave();
@@ -1907,6 +2046,7 @@ export class Game {
   /** ホームの背景：解放済みのエリアの海を、ゆっくり前へ進みながら映す */
   private homeDp: DivePoint | null = null;
   private homeBase = 0;
+  private homeSwapping = false;
   private homeRoute = { cx: 0, cz: 0, r: 30, a0: 0, dir: 1, ok: true };
   /** 円の道すじ上の点と進む向き（d はそこまでに進んだ距離） */
   private routeAt(R: { cx: number; cz: number; r: number; a0: number; dir: number }, d: number): { x: number; z: number; yaw: number } {
@@ -1931,6 +2071,38 @@ export class Game {
       if (score > bestScore) { bestScore = score; best = { cx, cz, r, a0: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1, ok: top <= -4.5 && outside === 0 }; }
     }
     return best;
+  }
+  /** ホーム画面の何もない所をタップしたら、映る海をランダムに切り替える（海の絵だけを暗くしてから入れ替える。ボタンはそのまま） */
+  private bindHomeSwap(): void {
+    // 右のタブは「今やること」の枠のすぐ下に（枠の高さが変わっても、重ならない範囲でできるだけ上に）
+    const card = $('story-card'), wrap = document.querySelector<HTMLElement>('.title-wrap.home')!;
+    const placeDock = () => {
+      const dock = wrap.querySelector<HTMLElement>('.dock');
+      if (!dock || window.matchMedia('(orientation: landscape) and (max-height: 620px)').matches) { wrap.style.removeProperty('--dock-y'); return; }
+      const w = wrap.getBoundingClientRect(), c = card.getBoundingClientRect();
+      if (!c.height || !w.height) return;
+      const y = c.bottom - w.top + 28 + dock.offsetHeight / 2;
+      wrap.style.setProperty('--dock-y', `${Math.min(y, w.height * 0.62).toFixed(0)}px`);
+    };
+    new ResizeObserver(placeDock).observe(card);
+    window.addEventListener('resize', placeDock);
+    window.setTimeout(placeDock, 0);
+    $('title').addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (this.state !== 'title' || this.homeSwapping || this.traveling || this.dawning || this.talk.active) return;
+      if (!$('home-menu').classList.contains('hidden')) return; // メニューが開いているときのタップは閉じるだけ
+      if (t.closest('button, a, input, select, summary, details, label, .dock, .home-menu, .home-bar, #q-board, .panel, [role="dialog"]')) return;
+      if (!$('title').contains(t) || t.closest('section.screen') !== $('title')) return;
+      if (DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads').length < 2) return;
+      this.homeSwapping = true;
+      const cv = this.renderer.domElement;
+      cv.style.transition = 'opacity .45s ease'; cv.style.opacity = '0';
+      window.setTimeout(() => {
+        this.pickHome(); this.setupHome();
+        if (this.homeDp) $('hs-name').textContent = this.homeDp.name;
+        window.setTimeout(() => { cv.style.opacity = '1'; window.setTimeout(() => { cv.style.transition = ''; this.homeSwapping = false; }, 480); }, 250);
+      }, 480);
+    });
   }
   private pickHome(): void {
     let list = DIVE_POINTS.filter((dp) => this.discovered.has(dp.id) && dp.requires !== 'ads');
@@ -1960,8 +2132,13 @@ export class Game {
     this.weather = weatherOf(this.save.day ?? 1);
     const w = WEATHER[this.weather];
     this.env.weatherLight = w.light; this.env.weatherFog = w.fog;
-    this.env.night = nightOf(this.save.clock ?? 0);
-    this.creatures.night = this.env.night >= 0.5;
+    const homeNight = nightOf(this.save.clock ?? 0);
+    // ホーム画面の夜は、ダイビング中と同じライトをつけて、照らした範囲だけ明るくする（全体は本番の夜のまま。2026-12-07）
+    this.env.night = homeNight;
+    this.env.lightOn = homeNight >= 0.5;
+    this.env.lightPower = this.has('light') ? 2.4 : 2;
+    this.env.lightBoost = homeNight >= 0.5 ? 4 : 1;
+    this.creatures.night = homeNight >= 0.5;
     this.creatures.ads = false;
     this.creatures.weatherMult = (def) => weatherMultOf(def, this.weather);
     this.gateFree = new Set(GATE.areas.filter((a) => gateWeight(a, dp.x, dp.z) >= GATE.edge));
@@ -2157,6 +2334,7 @@ export class Game {
       // DEBUG-PANEL:END
       this.env.lightOn = this.ads;
       this.env.lightPower = this.ads || this.has('light') ? 1.6 : 1;
+      this.env.lightBoost = 1;
       this.creatures.stealth = this.has('rebreather') ? 0.5 : 1;
       this.env.night = this.ads ? 0 : nightOf(this.save.clock ?? 0);
       this.creatures.night = this.env.night >= 0.5;
@@ -2205,6 +2383,7 @@ export class Game {
       const fixed = ch?.scene ? SCENE_AT[ch.scene] : undefined;
       this.stagedScene = fixed && sceneIds.includes(ch!.scene!) ? ch!.scene! : null;
       this.pendingSpots.clear();
+      this.pendingSpotPhotos.clear();
       // now and then something lies on the floor
       if (this.ads || !this.save.tutorial) this.finds.clear();
       else this.finds.spawn(new THREE.Vector3(site.x, 0, site.z), (x, z) => !(zoneAt(x, z) === 'cave') && caveRoofAt(x, z) === null);
@@ -2608,6 +2787,7 @@ export class Game {
     for (const [id, v] of this.pendingScenes) (this.save.scenes ??= {})[id] = { photo: v.photo, t: Date.now() };
     // photo spots pay only the first time: kept even after a blackout, like the sights
     if (this.pendingSpots.size) this.save.spots = [...new Set([...(this.save.spots ?? []), ...this.pendingSpots])];
+    for (const [id, ph] of this.pendingSpotPhotos) (this.save.spotPhotos ??= {})[id] = ph;
     if (this.tut.step >= 0) this.endTutorial();
     // (136)：ウニ漁チュートリアルの途中で潜水が終わったら、実施済みにはせずに閉じるだけ（次のウニ漁でやり直す）
     if (this.uTut.step >= 0) this.endUrchinTutorial(false);
@@ -2699,11 +2879,13 @@ export class Game {
   }
 
   /** 浮上の結果画面を閉じる。夜に潜った後は、寝たのと同じ処理（朝にする）と夜明けの演出へ */
+  private diveSelectShield = 0;
   private closeResult(): void {
     // F8 (3)：拾った手記は、結果画面のあとに 1 枚ずつ読む
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
+    this.diveSelectShield = performance.now() + 700; // 開いた直後の連打タップは「この海へ潜る」に届かせない
     $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
   }
 
@@ -2721,6 +2903,7 @@ export class Game {
     this.bgmHold = true;
     this.bgm.fadeOut(DAWN.fadeIn + 0.4);
     const w = WEATHER[weatherOf(r.day)];
+    this.expireQuests();
     let done!: () => void;
     this.dawnDone = new Promise<void>((res) => { done = res; });
     void this.dawnUI.play({ day: r.day, icon: w.icon, weather: w.name }, () => {
@@ -2806,8 +2989,6 @@ export class Game {
 
   private updateDexChip(): void {
     const newOnes = [...this.pending.keys()].filter((k) => !this.save.found[k]).length;
-    const earn = [...this.pending.values()].reduce((a, f) => a + f.value, 0) + this.bonuses.reduce((a, b) => a + b.value, 0);
-    $('cash-val').textContent = yen(earn);
     const n = $('dex-new');
     n.textContent = '+' + newOnes;
     n.classList.toggle('hidden', newOnes === 0);
@@ -3977,10 +4158,12 @@ export class Game {
     const s = spotInView(this.camera, (q) => this.spotNow(q));
     if (!s) return false;
     if (this.save.spots?.includes(s.id) || this.pendingSpots.has(s.id)) {
+      if (this.save.spots?.includes(s.id) && !this.save.spotPhotos?.[s.id]) { (this.save.spotPhotos ??= {})[s.id] = photo; this.writeSave(); }
       if (!creature) this.toast(`撮影済みの写真スポット「${s.name}」（報酬は最初の1回だけ）`, '', 2.2);
       return true;
     }
     this.pendingSpots.add(s.id);
+    this.pendingSpotPhotos.set(s.id, photo);
     this.bonuses.push({ label: `写真スポット「${s.name}」`, value: s.pay });
     this.updateDexChip();
     this.audio.chime(true);

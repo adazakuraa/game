@@ -161,13 +161,13 @@ export type FuguResult = {
 
 /** 結果画面の内訳（学科◯点・実技◯点・合計◯点／合格ライン） */
 export function fuguBreakdown(r: FuguResult): string {
-  return `<div class="fg-score">学科 <b>${r.quizPts}</b>点（${r.quizOk}/${r.quizN}問）<br>実技 <b>${r.practicalPts + r.bonusPts}</b>点（正しい仕分け ${r.partsOk}/${r.partsN}か所 ${r.practicalPts}点＋時間 ${r.bonusPts}点）<br>合計 <b>${r.total}</b>点／合格ライン ${FUGU_EXAM.passScore}点（100点満点）</div>`;
+  return `<div class="fg-score">学科 <b>${r.quizPts}</b>点（${r.quizOk}/${r.quizN}問）<br>実技 <b>${r.practicalPts}</b>点（正しい仕分け ${r.partsOk}/${r.partsN}か所）<br>合計 <b>${r.total}</b>点／合格ライン ${FUGU_EXAM.passScore}点（100点満点）</div>`;
 }
 type Fx = { knife: () => void; ng: () => void };
 
 const gen = (html: string) => `<div class="mg-say">${faceSvg('gen')}<p><b>漁協の源さん（検査員）</b><br>${html}</p></div>`;
 
-/** 学科 → 実技「さばき」（左＝皿・右＝毒の缶、制限時間つき）。終わったら合計点で合否（暫定：学科10点×3＋実技6点×8＋時間最大22点＝100点、70点以上で合格）。 */
+/** 学科 → 実技「さばき」（左＝皿・右＝毒の缶、制限時間つき）。終わったら合計点で合否（暫定：学科12点×3＋実技8点×8＝100点（時間による加点・減点なし。制限時間内に終えないと不合格）、70点以上で合格）。 */
 export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => void): void {
   const quiz = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 3);
   const parts = [...PARTS].sort(() => Math.random() - 0.5);
@@ -175,9 +175,11 @@ export function runFuguExam(root: HTMLElement, fx: Fx, done: (r: FuguResult) => 
   const head = (right: string) => `<div class="mg-head"><b>ふぐ調理師試験</b><span>${right}</span></div>`;
   const finish = (partsOk: number, left: number, finished: boolean, note: string) => {
     const sc = fuguScore(quizOk, partsOk, left, finished);
+    // 制限時間内に終えられなければ、点数に関係なく不合格（点数は解答の速さで増減しない）
+    const passed = finished && sc.passed;
     done({
-      passed: sc.passed, why: sc.passed ? '' : `${sc.total}点で、合格ライン${FUGU_EXAM.passScore}点に届かなかった。${note}`,
-      grade: sc.passed ? fuguGradeOf(left) : undefined, left,
+      passed, why: passed ? '' : finished ? `${sc.total}点で、合格ライン${FUGU_EXAM.passScore}点に届かなかった。${note}` : note,
+      grade: passed ? fuguGradeOf(left) : undefined, left,
       quizOk, quizN: quiz.length, partsOk, partsN: parts.length,
       quizPts: sc.quiz, practicalPts: sc.practical, bonusPts: sc.bonus, total: sc.total,
     });

@@ -137,10 +137,8 @@
 #pause .btn.hidden, #release .btn.hidden { display: none; }
 #pause .btn:focus-visible, #release .btn:focus-visible, #settings .btn:focus-visible { outline: 1px solid var(--t-cy); }
 #pause { counter-reset: pc; }
-#pause .btn:not(.hidden)::before { counter-increment: pc; content: counter(pc, decimal-leading-zero); font-family: var(--t-cond); font-size: 14px; color: #3f6472; width: 28px; }
-#pause .btn.pri { color: var(--t-or); } #pause .btn.pri::after { content: '▸'; margin-left: auto; }
+#pause .btn.pri { color: var(--t-or); }
 #pause .note, #release .note, #settings .note { font-size: 12px; color: #9fb6bf; text-align: center; margin-top: 10px; }
-#pause .modal::before { content: 'PAUSED'; order: -1; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-dim); margin-bottom: 10px; }
 #pause .modal h2 { font-family: var(--t-cond); font-weight: 300; font-size: 40px; letter-spacing: .02em; color: var(--t-cy); text-transform: none; margin: 0 0 10px; line-height: 1; }
 #settings .set-row label { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; color: var(--t-ink); }
 #settings .set-row label b { font-family: var(--t-cond); font-weight: 500; color: var(--t-cy); }
@@ -166,23 +164,9 @@
 @media (orientation: landscape) and (max-height: 520px) { .ld-photo { height: 40vh; } .ld-msg { display: none; } }
 
 /* ---- 潜水中の HUD（H2：腕のダイブコンピュータ） ---- */
-#hud .glass { background: rgba(4,10,14,.82); border: 1px solid #2c3e46; box-shadow: inset 0 0 0 4px #0b1418; }
-#hud-depth { border-radius: 22px; padding: 10px 16px 10px; min-width: 150px; }
-#hud-depth .sub-row { font-family: var(--t-mono); font-size: 8px; letter-spacing: .2em; font-weight: 400; color: var(--t-dim); margin: 0 0 2px; justify-content: space-between; }
-.depth-row { font-family: var(--t-cond); }
-.depth-row b { font-family: var(--t-cond); font-weight: 300; font-size: 54px; line-height: .9; color: var(--t-cy); }
-.depth-row .unit { font-size: 16px; color: var(--t-cy); }
-#air { border-radius: 50%; }
-#air .track { stroke: #1f3a44; stroke-width: 6; } #air .fill { stroke: var(--t-ink); stroke-width: 6; stroke-linecap: butt; }
-#air.low .fill { stroke: var(--warn); } #air.crit .fill { stroke: var(--danger); }
-.air-text b { font-family: var(--t-cond); font-weight: 300; font-size: 30px; }
-.air-text small, .air-label { font-family: var(--t-mono); font-size: 8px; letter-spacing: .2em; color: var(--t-dim); }
+#hud #dex-chip.glass, #hud #catch-chip.glass { background: rgba(4,10,14,.82); border: 1px solid #2c3e46; box-shadow: inset 0 0 0 4px #0b1418; }
 .chip { border-radius: 14px; font-family: var(--t-cond); }
 .chip svg { color: var(--t-dim); }
-#cash b { font-family: var(--t-cond); font-weight: 300; font-size: 18px; color: #ffd9a8; }
-#btn-shutter { background: rgba(4,10,14,.6); border: 2px solid var(--t-ink); }
-#btn-shutter svg { color: #fff; fill: none; stroke: #fff; stroke-width: 1.2; }
-#hud.spear #btn-shutter { background: rgba(40,20,4,.6); border-color: #ffb36a; }
 
 /* ---- 結果（RS4：いちばんの一枚＋種ごとの束） ---- */
 #result { background: #0d2a3a; align-items: stretch; padding: 0; }
@@ -353,7 +337,7 @@
 
 /* 場所ごとのシルエット */
 .hh-sils { position: absolute; inset: 0; pointer-events: none; }
-.hh-sil { position: absolute; height: auto; color: rgba(0,25,35,.5); fill: currentColor; animation: tDrift 7s ease-in-out infinite; }
+.hh-sil { position: absolute; height: auto; color: rgba(0,25,35,.5); fill: currentColor; background-color: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; animation: tDrift 7s ease-in-out infinite; }
 @keyframes tDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
 .nf-notext .nf-t { display: none; }
 
@@ -393,7 +377,7 @@
 .hs-cap { padding: 0 6px 4px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
 .hs-cap i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .24em; color: rgba(255,255,255,.8); }
 .hs-cap b { font-family: var(--t-mincho); font-weight: 800; font-size: 26px; line-height: 1.2; }
-.go-btn { height: 66px; } .go-btn .db-l { font-size: 26px; letter-spacing: .3em; } .go-btn .db-r { font-family: var(--t-mono); font-size: 11px; letter-spacing: .2em; }
+.go-btn { height: 66px; } .go-btn .db-l { font-weight: 900; font-size: 26px; letter-spacing: .1em; margin-right: -.1em; } .go-btn .db-r { font-family: var(--t-cond); font-weight: 600; font-size: 13px; letter-spacing: .22em; opacity: .7; }
 .todo-card { background: rgba(4,10,14,.45); }
 .dock { background: rgba(4,10,14,.55); }
 
@@ -491,6 +475,11 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 #start.ts-go .ts-dark { opacity: 1; }
 #start.ts-go .ts-ui { opacity: 0; transform: translateY(16px); pointer-events: none; }
 #start.ts-go .ts-bubbles i { animation-duration: 2.2s; }
+/* タイトルへ戻る：深い所から海面が下がってくる（行きの逆）。ts-snap は沈んだ状態へ一瞬で置くための間 */
+#start.ts-snap .ts-scene, #start.ts-snap .ts-dark, #start.ts-snap .ts-ui { transition: none; }
+#start.ts-back .ts-scene { transition: transform 3s cubic-bezier(.3,.4,.45,.95); }
+#start.ts-back .ts-dark { transition: opacity 2s ease-out; }
+#start.ts-back .ts-ui { transition: opacity .6s ease 2.2s, transform .6s ease 2.2s; }
 @media (orientation: landscape) and (max-height: 520px) {
   .ts-sky { height: 14%; } .ts-sea { top: 14%; } .ts-wave { top: calc(14% - 8px); } .ts-logo { top: 14%; right: 45%; --lf: 56px; }
   .ts-ui { left: auto; right: 0; width: 44%; max-width: 380px; margin: 0; padding-bottom: calc(18px + var(--safe-b)); }
@@ -566,8 +555,6 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 #settings .set-row, #release-list, #settings .set-row + .set-row { border-top-color: #12404c; }
 
 /* 潜る前・潜ったあと */
-#cash b { color: var(--ts-foam); }
-#hud.spear #btn-shutter { background: rgba(4,36,46,.6); border-color: var(--ts-tq); }
 .rh-row .rg, .res-row .rg.gS { color: var(--ts-tq); }
 #res-ok { border-radius: var(--ts-glass); }
 #quests #q-held .k-item::before { background: rgba(95,224,207,.75); }
@@ -625,7 +612,13 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 .dbg-fold[open] > summary { position: sticky; top: 0; z-index: 1; background: #021820; }
 body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .home-menu { display: none; }
 /* タイトルのサウンドのボタンは右下 */
-#start .st-sub #st-sound { margin-left: auto; }
+#start #st-sound { position: absolute; top: calc(12px + var(--safe-t, 0px)); right: 12px; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 1.5px solid rgba(214,247,241,.45); background: rgba(2,24,32,.25); color: rgba(255,255,255,.9); }
+#start #st-sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* ローディングの下：進み具合の細い線と、豆知識（下がさみしかったので） */
+.bt-foot { position: absolute; left: 28px; right: 28px; bottom: calc(40px + var(--safe-b, 0px)); z-index: 3; display: flex; flex-direction: column; gap: 14px; max-width: 420px; margin: 0 auto; }
+.bt-tip { font-size: 12px; line-height: 1.7; color: rgba(214,247,241,.85); }
+.bt-tip span { display: block; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: #5fe0cf; margin-bottom: 2px; }
+.bt-tip b { font-weight: 400; }
 
 /* ==== ショップ（G1：装備／漁具のタブ・縦の目盛りは線だけ・行の中で説明と購入。2026-12-07） ==== */
 #shop .as-num { font-size: 76px; }
@@ -656,6 +649,11 @@ body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .hom
 
 /* ホームの右のタブは、画面の真ん中よりやや上に（掲示板はメニューの中へ移した）。メニューは「メニュー」ボタンの高さに合わせて左へ開く */
 @media not all and (orientation: landscape) and (max-height: 620px) {
-  .title-wrap.home .dock { bottom: auto; top: 45%; transform: translateY(-50%); }
-  .home-menu { bottom: auto; top: calc(45% + 59px); transform: translateY(-50%); }
+  .title-wrap.home .dock { bottom: auto; top: var(--dock-y, 45%); transform: translateY(-50%); }
+  .home-menu { bottom: auto; top: calc(var(--dock-y, 45%) + 59px); transform: translateY(-50%); }
 }
+
+/* ショップ：種数は小さめ・資金は大きめ、左のひし形が切れない */
+#shop .as-num { font-size: 44px; }
+#shop .as-top b { font-size: 30px; }
+#shop .as-mk { margin-left: 8px; }

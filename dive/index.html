@@ -45,7 +45,6 @@
             <svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4zM20 4h-4.5A2.5 2.5 0 0 0 13 6.5V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg>
             <i id="dex-new" class="hidden">+0</i>
           </button>
-          <div id="cash" class="glass chip" aria-label="今回のダイブの写真の売上"><b id="cash-val">¥0</b></div>
           <div id="catch-chip" class="glass chip hidden" aria-label="クーラーの中の獲物の重さ"><svg viewBox="0 0 24 24"><path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/></svg><b id="catch-val">0</b></div>
         </div>
         <div id="reticle"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div id="ret-label"></div></div>
@@ -117,14 +116,11 @@
         </div>
         <div class="ts-dark" id="ts-dark"></div>
         <div class="st-wrap ts-ui">
+          <button id="st-sound" type="button" class="btn sec icon-only" aria-label="サウンド：オン"></button>
           <div class="st-btns">
             <div id="st-log" class="st-log"></div>
             <button id="st-continue" type="button" class="btn pri st-main cut"><span class="stm-l">コンティニュー</span><span id="st-day" class="stm-r"></span></button>
             <button id="st-new" type="button" class="btn sec st-main">はじめから</button>
-          </div>
-          <div class="st-sub">
-            <button id="st-fs" type="button" class="btn sec hidden">全画面にする</button>
-            <button id="st-sound" type="button" class="btn sec icon-only" aria-label="サウンド：オン"></button>
           </div>
         </div>
         <div id="st-confirm" class="st-modal hidden" role="dialog" aria-label="確認">
@@ -228,7 +224,6 @@
           <div class="home-hero dev" id="home-hero" aria-live="polite">
             <div class="hh-rays"></div><div class="hh-floor"></div><div class="hh-sils" id="hh-sils"></div><div class="hh-grain"></div>
             <svg class="hh-marks" viewBox="0 0 354 330" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"><path d="M14 34V14h20M320 14h20v20M340 296v20h-20M34 316H14v-20"/></g></svg>
-            <div class="hh-exif" id="hh-exif"></div>
             <div class="hh-row"><span class="hh-name" id="hh-name"></span><span class="hh-tag" id="hh-tag"></span></div>
           </div>
           <div class="ds-main">
@@ -284,12 +279,11 @@
       <!-- ===================== PAUSE ===================== -->
       <section id="pause" class="screen hidden">
         <div class="modal">
-          <h2>一時停止</h2>
+          <h2>PAUSED</h2>
           <button id="resume" type="button" class="btn pri">潜水に戻る</button>
           <button id="pause-release" type="button" class="btn sec hidden">持っている魚を放す</button>
           <button id="abort" type="button" class="btn sec hidden">浮上して終了</button>
           <button id="pause-settings" type="button" class="btn sec">設定</button>
-          <p class="note" id="pause-note">浮上するには水面近く（水深1.6mより浅く）まで上がろう。</p>
         </div>
       </section>
 
@@ -305,40 +299,51 @@
 
       <!-- ===================== SETTINGS (修正バッチ2 (1)) ===================== -->
       <section id="settings" class="screen hidden" aria-label="設定">
-        <div class="modal">
+        <div class="modal set2">
           <div class="set-top"><button id="set-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><h2>設定</h2></div>
-          <p class="note">潜水中のボタンの大きさ、サウンド、全画面表示を変えられる。ボタンの大きさとサウンドはこの端末に保存される。</p>
-          <div class="set-row">
-            <label for="set-shutter">シャッターの大きさ<b id="set-shutter-val">100%</b></label>
-            <input id="set-shutter" type="range" min="70" max="130" step="5" value="100">
-            <div class="set-pv"><span class="pv-shutter"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z"/><circle cx="12" cy="12.5" r="3.6" fill="#0b2a3a"/></svg></span></div>
+          <div class="set-tabs" role="tablist">
+            <button type="button" role="tab" class="on" data-stab="ctl" aria-selected="true">操作</button>
+            <button type="button" role="tab" data-stab="snd" aria-selected="false">音・表示</button>
           </div>
-          <div class="set-row">
-            <label for="set-ctl">移動ボタン（▲▼・ライト・銛・餌）の大きさ<b id="set-ctl-val">100%</b></label>
-            <input id="set-ctl" type="range" min="70" max="130" step="5" value="100">
-            <div class="set-pv"><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z"/></svg></span><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 18L5 9h14z"/></svg></span><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M9 2h6l-1 6h-4zM8 9h8l-2 4v7a2 2 0 0 1-4 0v-7z"/></svg></span></div>
+          <div class="set-pane" data-spane="ctl">
+            <div class="set-sample" aria-label="潜水中の画面の見本">
+              <span class="ss-tag">見本：潜水中の画面</span>
+              <div class="ss-fish" id="ss-fish"></div>
+              <div class="ss-ctl"><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z"/></svg></span><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 18L5 9h14z"/></svg></span></div>
+              <span class="pv-shutter"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z"/><circle cx="12" cy="12.5" r="3.6" fill="#0b2a3a"/></svg></span>
+            </div>
+            <div class="set-card">
+              <div class="set-row">
+                <label for="set-shutter">シャッターの大きさ<b id="set-shutter-val">100%</b></label>
+                <input id="set-shutter" type="range" min="70" max="130" step="5" value="100">
+              </div>
+              <div class="set-row">
+                <label for="set-ctl">移動ボタンの大きさ<b id="set-ctl-val">100%</b></label>
+                <input id="set-ctl" type="range" min="70" max="130" step="5" value="100">
+              </div>
+            </div>
+            <button id="set-reset" type="button" class="btn sec">ふつうの大きさにもどす</button>
           </div>
-          <div class="set-row">
-            <label>サウンド<b id="set-sound-val">オン</b></label>
-            <button id="set-sound" type="button" class="btn sec">サウンドをオフにする</button>
+          <div class="set-pane hidden" data-spane="snd">
+            <div class="set-card">
+              <div class="set-row hidden" id="set-fs-row">
+                <label>全画面表示</label>
+                <button id="set-fs" type="button" class="btn sec">全画面にする</button>
+              </div>
+              <div class="set-row">
+                <label>サウンド</label>
+                <button id="set-sound" type="button" class="btn sec">サウンドをオフにする</button>
+              </div>
+              <div class="set-row">
+                <label for="set-bgm-vol">BGM の音量<b id="set-bgm-vol-val">70</b></label>
+                <input id="set-bgm-vol" type="range" min="0" max="100" step="5" value="70">
+              </div>
+              <div class="set-row">
+                <label for="set-bgm-song">BGM（タイトル・メニュー）</label>
+                <select id="set-bgm-song"></select>
+              </div>
+            </div>
           </div>
-          <div class="set-row">
-            <label for="set-bgm-vol">BGM の音量<b id="set-bgm-vol-val">70</b></label>
-            <input id="set-bgm-vol" type="range" min="0" max="100" step="5" value="70">
-          </div>
-          <div class="set-row">
-            <label for="set-bgm-song">BGM（タイトル・メニュー）</label>
-            <select id="set-bgm-song"></select>
-          </div>
-          <div class="set-row hidden" id="set-fs-row">
-            <label>全画面表示<b id="set-fs-val">オフ</b></label>
-            <button id="set-fs" type="button" class="btn sec">全画面にする</button>
-          </div>
-          <div class="set-row hidden" id="set-photo-row">
-            <label>写真風の魚（通信して読み込みます）<b id="set-photo-val">オン</b></label>
-            <button id="set-photo" type="button" class="btn sec">写真風の魚をオフにする</button>
-          </div>
-          <button id="set-reset" type="button" class="btn sec">ふつうの大きさにもどす</button>
           <button id="set-title" type="button" class="btn sec">タイトルへ戻る</button>
         </div>
       </section>
@@ -362,24 +367,25 @@
           <div class="noren" aria-hidden="true"><span>し</span><span>お</span><span>さ</span><span>い</span><span>亭</span></div>
           <div class="k-head">
             <button id="k-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-            <div><div class="res-kicker">港の食堂</div><h2>しおさい亭</h2></div>
+            <div><div class="res-kicker">港の食堂</div></div>
             <div id="k-rep" class="k-rep" aria-label="評判"></div>
           </div>
-          <!-- 上部：女将さんの吹き出し（F4 の吹き出しの接続点）と時間ボタンだけ -->
-          <div id="k-okami" class="k-okami"></div>
-          <div id="k-story" class="k-story hidden"></div>
-          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
           <div class="k-tabs" id="k-tabs" role="tablist">
             <button type="button" role="tab" class="k-tab" data-ktab="orders">注文<small id="kt-orders" class="bdg empty"></small></button>
             <button type="button" role="tab" class="k-tab" data-ktab="work">店の仕事<small id="kt-work" class="bdg empty"></small></button>
             <button type="button" role="tab" class="k-tab" data-ktab="shop">買い物<small id="kt-shop" class="bdg empty"></small></button>
           </div>
+          <!-- 上部：時間ボタン（朝にする／夜にする）だけ。女将さんのセリフは置かない -->
+          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
+          <div id="k-story" class="k-story hidden"></div>
           <div class="k-body">
             <div class="k-pane" data-kpane="orders">
               <h3 class="k-h">今日の注文（伝票）</h3>
               <div id="k-orders" class="k-list k-slips"></div>
-              <h3 class="k-h">クーラーの中</h3>
-              <div id="k-cooler" class="k-list k-ice"></div>
+              <details id="k-cool-d" class="k-cool">
+                <summary><span class="k-cool-t">クーラー</span><span id="k-cool-sum" class="k-cool-sum"></span><span class="k-cool-open">ひらく</span></summary>
+                <div id="k-cooler" class="k-list k-ice"></div>
+              </details>
             </div>
             <div class="k-pane" data-kpane="work">
               <h3 class="k-h">店の仕事</h3>
@@ -387,6 +393,7 @@
               <div id="k-buff" class="k-buff"></div>
             </div>
             <div class="k-pane" data-kpane="shop">
+              <h3 class="k-h" id="k-shelf">店棚</h3>
               <div id="k-bait" class="k-list k-board"></div>
             </div>
           </div>
@@ -400,9 +407,11 @@
         <div class="dex-wrap">
           <header class="dex-head">
             <button id="dex-close" type="button" class="back-anc" aria-label="ホームへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-            <h2>海の生き物図鑑</h2>
+            <h2 id="dex-title">図鑑</h2>
             <span id="dex-count" class="dex-count"></span>
           </header>
+          <label class="dx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg><input id="dex-q" type="search" placeholder="見つけた生き物を名前で探す" autocomplete="off" aria-label="名前で探す"></label>
+          <div id="dex-pin"></div>
           <div id="dex-grid"></div>
         </div>
         <div id="dex-detail" class="hidden">
@@ -442,6 +451,7 @@
         <div class="bt-boat" id="bt-boat" aria-hidden="true"><div class="bt-bob"><span class="ts-sail"><svg viewBox="0 0 40 72"><path class="cloth" d="M9 5 L9 62 L35 62 Z"/><path class="spar" d="M6 0V66H40"/></svg><svg class="ts-hull" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0H100L88 20L80 30H20L12 20Z"/></svg></span></div></div>
         <svg class="ts-wave ts-wave-f" viewBox="0 0 390 32" preserveAspectRatio="none"><path d="M0 8c20-4 40 4 60 0s40-4 60 0 40 4 60 0 40-4 60 0 40 4 60 0 40-4 60 0 30 3 30 3v24H0z"/></svg>
         <p class="bt-msg">海の準備をしています…</p>
+        <div class="bt-foot" aria-hidden="true"><div class="bt-tip"><span>TIPS</span><b id="bt-tip"></b></div></div>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

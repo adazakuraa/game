@@ -1,7 +1,7 @@
 import { SPECIES, SPECIES_BY_ID, type SpeciesDef } from '../life/species';
 import { BAIT, type BaitId } from './bait';
 import { weatherMorning, weatherOf, type WeatherId } from './weather';
-import { faceSvg } from '../ui/talk';
+import { faceSvg, type TalkLine } from '../ui/talk';
 import { fuguBreakdown, runFuguBook, runFuguExam } from './kitchenGames';
 import { CAT_NAME, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguMult, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
 import { SHOP, yen } from './photoScore';
@@ -101,6 +101,8 @@ type Host = {
   /** (73)：注文を出した直後（初回は女将さんが評判の仕組みを説明する） */
   served?: () => void;
   progress: () => Progress;
+  /** 吹き出し（画面を少し暗くして下に出る会話）を出す。すでに会話中なら何もしない */
+  say?: (lines: TalkLine[]) => void;
 };
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -111,7 +113,7 @@ export class Kitchen {
     $('k-close').addEventListener('click', () => this.close());
     $('k-sleep').addEventListener('click', () => this.timeButton());
     // 修正バッチ2 (28): タブ「注文」「店の仕事」「買い物」
-    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => b.addEventListener('click', () => { this.tab = b.dataset.ktab as 'orders' | 'work' | 'shop'; this.render(); }));
+    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('locked')) return; this.tab = b.dataset.ktab as 'orders' | 'work' | 'shop'; this.render(); }));
   }
 
   /** 開いているタブ（店を開くたびに「注文」から） */
@@ -255,7 +257,6 @@ export class Kitchen {
     // 手銛を持つ前は、泊まる・買い物だけ（注文・店の仕事のタブは出さない）
     if (inn) this.tab = 'shop';
     else if (this.tab === 'shop' && this.level < BAIT_LEVEL) this.tab = 'orders';
-    $('k-okami').innerHTML = `<b>女将のハルさん</b><span class="k-say">${this.line}</span>`;
     // (76)：状態の表示は評判レベルだけ。見出し「しおさい亭」の右（手銛を持つ前は評判がまだないので何も出さない）
     const repEl = $('k-rep');
     if (inn) { repEl.innerHTML = ''; repEl.classList.add('hidden'); this.lvShown = 0; }
@@ -263,7 +264,7 @@ export class Kitchen {
       repEl.classList.remove('hidden');
       const gained = this.lvShown > 0 && lv > this.lvShown;
       const filled = '★'.repeat(Math.max(0, lv - (gained ? 1 : 0))) + (gained ? '<i class="st-new">★</i>' : '');
-      repEl.innerHTML = `評判 <span class="stars">${filled}${'☆'.repeat(FISHING.repLevels.length - lv)}</span> Lv<b>${lv}</b>${next === undefined ? '（最高）' : ''}`;
+      repEl.innerHTML = `評判 <span class="stars">${filled}${'☆'.repeat(FISHING.repLevels.length - lv)}</span> Lv<b>${lv}</b>`;
       this.lvShown = lv;
     }
 
@@ -282,13 +283,14 @@ export class Kitchen {
     $('k-orders').innerHTML = orders.length
       ? orders.map((o) => {
           const ok = cooler.some((c) => fits(o, SPECIES_BY_ID.get(c.id)!, c.kg));
-          return `<div class="k-item ${ok ? 'ready' : ''}"><div><div class="who">${o.guest}</div><div class="what">「${o.text}」</div><div class="pay">${yen(this.rewardOf(o))}${o.dish === 'fugu' && this.host.save.fuguGrade && fuguMult(this.host.save.fuguGrade) !== 1 ? `（腕前${FUGU_GRADE_NAME[this.host.save.fuguGrade]} ×${fuguMult(this.host.save.fuguGrade)}）` : ''}・評判+${o.rep}</div></div>
+          return `<div class="k-item talk ${ok ? 'ready' : ''}" data-talk="${o.id}"><div><div class="who">${o.guest}</div><div class="what">${DISH[o.dish].name}</div><div class="pay">${yen(this.rewardOf(o))}${o.dish === 'fugu' && this.host.save.fuguGrade && fuguMult(this.host.save.fuguGrade) !== 1 ? `（腕前${FUGU_GRADE_NAME[this.host.save.fuguGrade]} ×${fuguMult(this.host.save.fuguGrade)}）` : ''}</div></div>
             <div class="acts"><button type="button" class="btn ${ok ? 'pri' : 'sec'}" data-serve="${o.id}" ${ok ? '' : 'disabled'}>${ok ? '作って出す' : '魚がない'}</button></div>
-            ${!ok && o.hint ? `<div class="hint">ヒント：${o.hint}</div>` : ''}</div>`;
+</div>`;
         }).join('')
       : '<div class="k-empty">今日の注文はぜんぶ出した！ 休めば明日の注文が届く。</div>';
 
     const buffNow = s.buff;
+    $('k-cool-sum').textContent = cooler.length ? `${cooler.length} 匹・${new Set(cooler.map((c) => c.id)).size} 種` : '空っぽ';
     $('k-cooler').innerHTML = cooler.length
       ? cooler.map((c, i) => {
           const def = SPECIES_BY_ID.get(c.id)!;
@@ -308,7 +310,7 @@ export class Kitchen {
     const sortDone = s.uniDay === s.day;
     const work: string[] = [];
     const nightNow = nightOf(s.clock ?? 0) >= 0.5;
-    work.push(`<div class="k-item"><div><div class="what">今日の仕込み：ウニ漁${nightNow ? ` <span class="k-ok">夜は報酬 ×${MISSION.urchin.nightMult}</span>` : ''}</div><div class="who">女将さんにウニ漁を頼まれている。店の前の岩場へすぐ潜る（1日1回）${nightNow ? '。夜は報酬が増えるかわり、ウニが見つけにくい' : '。夜に行くと報酬が ×' + MISSION.urchin.nightMult}</div></div><div class="acts"><button type="button" class="btn ${sortDone ? 'sec' : 'pri'}" id="k-sort" ${sortDone ? 'disabled' : ''}>${sortDone ? '今日は済んだ' : '海へ'}</button></div></div>`);
+    work.push(`<div class="k-item talk" data-talk="uni"><div><div class="what">今日の仕込み：ウニ漁${nightNow ? ` <span class="k-ok">夜は報酬 ×${MISSION.urchin.nightMult}</span>` : ''}</div></div><div class="acts"><button type="button" class="btn ${sortDone ? 'sec' : 'pri'}" id="k-sort" ${sortDone ? 'disabled' : ''}>${sortDone ? '今日は済んだ' : '海へ'}</button></div></div>`);
     const grade = s.fuguGrade;
     // (134)：試験・免許の説明文は置かない。要点は「ふぐを扱えるようになる」だけ。再受験料だけは金額の情報として残す
     if (this.licensed) work.push(`<div class="k-item"><div><div class="what">ふぐ調理師免許 <span class="k-ok">取得済み</span>${grade ? ` <span class="k-ok">腕前：${FUGU_GRADE_NAME[grade]}</span>` : ''}</div>${grade === 'top' ? '' : `<div class="who">再受験料 ${yen(FUGU_EXAM.fee)}</div>`}</div><div class="acts">${grade === 'top' ? '' : '<button type="button" class="btn sec" id="k-exam">腕前を上げる</button>'}<button type="button" class="btn sec" id="k-book">教本</button></div></div>`);
@@ -334,6 +336,8 @@ export class Kitchen {
         <div class="acts"><button type="button" class="btn sec" data-bait="${k.id}" ${afford ? '' : 'disabled'}>買う ${yen(k.price)}</button></div></div>`;
     }).join('');
 
+    // 注文・ウニ漁の枠をタップすると、頼んだ人のセリフが出る（ボタンを押したときは出さない）
+    $('kitchen').querySelectorAll<HTMLElement>('[data-talk]').forEach((el) => el.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) return; this.talkFor(el.dataset.talk!); }));
     $('k-orders').querySelectorAll<HTMLButtonElement>('[data-serve]').forEach((b) => b.addEventListener('click', () => this.serve(b.dataset.serve!)));
     $('k-cooler').querySelectorAll<HTMLButtonElement>('[data-eat]').forEach((b) => b.addEventListener('click', () => this.eat(+b.dataset.eat!)));
     $('k-cooler').querySelectorAll<HTMLButtonElement>('[data-sell]').forEach((b) => b.addEventListener('click', () => this.sell(+b.dataset.sell!)));
@@ -345,12 +349,37 @@ export class Kitchen {
     const readyN = this.readyCount();
     const badge = (id: string, text: string, kind: 'new' | 'ok') => { const el = $(id); el.textContent = text; el.className = `bdg ${kind}${text ? '' : ' empty'}`; };
     badge('kt-orders', this.tab !== 'orders' && readyN ? '作れる' : '', 'ok');
-    badge('kt-work', this.tab !== 'work' && this.seenWorkDay !== day && !sortDone ? 'NEW' : '', 'new');
+    badge('kt-work', !inn && this.tab !== 'work' && this.seenWorkDay !== day && !sortDone ? 'NEW' : '', 'new');
     badge('kt-shop', '', 'new');
-    $('k-tabs').querySelector('[data-ktab="shop"]')!.classList.toggle('hidden', !baitOpen);
-    $('k-tabs').classList.toggle('hidden', inn);
-    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => { const on = b.dataset.ktab === this.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    // まだ解放されていないタブも、提灯は同じ見た目で出しておく（押せない・機能なし）
+    $('k-shelf').classList.toggle('hidden', !baitOpen);
+    $('k-tabs').querySelectorAll<HTMLButtonElement>('[data-ktab]').forEach((b) => {
+      const locked = inn || (b.dataset.ktab === 'shop' && !baitOpen);
+      const on = !locked && b.dataset.ktab === this.tab;
+      b.classList.toggle('locked', locked); b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-disabled', String(locked)); b.tabIndex = locked ? -1 : 0;
+    });
     $('kitchen').querySelectorAll<HTMLElement>('[data-kpane]').forEach((p) => p.classList.toggle('hidden', p.dataset.kpane !== this.tab));
+  }
+
+  /** 枠をタップしたときのセリフ：注文は頼んだ人が、ウニ漁は女将さんが話す。魚がなくて作れない注文は、ヒントもここで言う */
+  private talkFor(key: string): void {
+    const s = this.host.save;
+    if (key === 'uni') {
+      const night = nightOf(s.clock ?? 0) >= 0.5;
+      this.host.say?.([{ who: 'okami', text: `ウニ漁をお願いしたいんだよ。店の前の岩場へすぐ潜っておくれ。1日1回だけだよ。${night ? '夜は報酬が増えるかわり、ウニが見つけにくいからね' : `夜に行くと、報酬が${MISSION.urchin.nightMult}倍になるよ`}` }]);
+      return;
+    }
+    const o = s.orders?.find((x) => x.id === key);
+    if (!o) return;
+    const ok = (s.cooler ?? []).some((c) => fits(o, SPECIES_BY_ID.get(c.id)!, c.kg));
+    // 頼んだ本人が話す：女将さんは女将さんの顔、ほかの客は名前から決まる顔（同じ客はいつも同じ顔）
+    const haru = o.guest.includes('ハル');
+    let h = 7; for (const ch of o.guest) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const who = (text: string): TalkLine => (haru ? { who: 'okami', name: o.guest, text } : { who: 'gen', name: o.guest, face: h, text });
+    const lines: TalkLine[] = [who(o.text)];
+    if (!ok && o.hint) lines.push(who(`ヒントはね、${o.hint}`));
+    this.host.say?.(lines);
   }
 
   /** Buy a pack of bait at the tackle shelf. */
@@ -392,7 +421,7 @@ export class Kitchen {
     this.tab = 'work';
     this.render();
     this.mgOpen();
-    this.mgResult(ok ? `仕込み完了！<br><b>ウニ丼が出せる</b><br>売上 +${yen(earned)}　評判+1` : `時間切れ…<br><b>ウニが足りなかった</b><br>${earned ? `売上 +${yen(earned)}` : 'また明日がんばろう'}`, !ok);
+    this.mgResult(ok ? `仕込み完了！<br><b>ウニ丼が出せる</b><br>売上 +${yen(earned)}` : `時間切れ…<br><b>ウニが足りなかった</b><br>${earned ? `売上 +${yen(earned)}` : 'また明日がんばろう'}`, !ok);
     if (ok) this.host.chime(true);
   }
 
@@ -485,7 +514,7 @@ export class Kitchen {
     s.rep = (s.rep ?? 0) + o.rep;
     s.orders = s.orders!.filter((x) => x !== o);
     const up = this.level > before;
-    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(reward)}　評判+${o.rep}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
+    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(reward)}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
     this.host.served?.();
     this.host.write();
     this.render();
