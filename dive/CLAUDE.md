@@ -40,6 +40,8 @@
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
 | `src/render/underwater.ts` / `textures.ts` / `baked.ts` | 水中シェーダの共通部分、手続きテクスチャ、焼いたテクスチャと PBR |
 | `src/ui/minimap.ts` | ミニマップと海図 |
+| `src/ui/finder.ts` | ホームの「ダイブ」→ 行き先の選択への演出 `FinderFx`（ファインダーの角＋暗転、canvas）。数値は `FINDER` |
+| `src/ui/diveLog.ts` | 潜る前のローディング `DiveLog`（ダイブログの帳面。最低の長さと準備完了の両方を待つ）。数値は `DIVE_LOG`、編集長のひとこと `EDITOR_TIPS` |
 | `src/ui/transit.ts` | 夜明けの演出 `Dawn`・ボートで向かう演出 `BoatTravel`（海図の上を走る 2D。航路 `ROUTES`/`Route`。描画は `Minimap.buildRouteScene`＋`drawRouteFrame`）。数値は `DAWN`・`TRAVEL`・`PORT` |
 | `src/core/input.ts` / `audio.ts` | 入力、水中の音 |
 | `src/core/bgm.ts` | BGM（タイトル・メニュー 5 曲＝`MENU_SONGS`、既定は G12「深い青のうねり」＝`mkG`（和音の進行・旋律の型・伴奏の層から 32 小節を組む）、しおさい亭 1 曲）。曲は 1 小節ずつ組み立てる（合成音＋ `bgm/samples/` の楽器サンプル。出典は `bgm/CREDITS.md`）。`Game.ts` の `syncBgm()`（場面に合わせた切り替え）・`kitchenTransition()`（しおさい亭の出入りのローディング）・`bgmHold`（演出がフェードを自分で指揮するとき）。検査は `scripts/probe-bgm.cjs` |
