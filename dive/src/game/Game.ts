@@ -1241,7 +1241,8 @@ export class Game {
     $('ascent-tap').addEventListener('click', () => { this.finishAscent(true); });
     // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
     $('toast').addEventListener('click', () => this.advanceToast());
-    $('res-ok').addEventListener('click', () => this.closeResult());
+    // 連打しても 1 回だけ閉じる（閉じたあとの連打が、次の画面のボタンを押したことにならないように）
+    $('res-ok').addEventListener('click', () => { if (this.state !== 'result') return; this.closeResult(); });
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
     this.bindSettings();
@@ -1395,11 +1396,10 @@ export class Game {
       const hero = $('home-hero');
       hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
       $('hh-name').textContent = sel.name;
-      $('hh-exif').textContent = `F/8　1/125　ISO ${sel.id === 'dropoff' || sel.id === 'deep' ? 1600 : 400}`;
       $('hh-tag').textContent = '';
       $('hh-sils').innerHTML = areaSilhouetteHtml(sel.id, zoneAt(sel.x, sel.z));
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
-      ($('home-dive') as HTMLButtonElement).onclick = () => this.startDive(sel);
+      ($('home-dive') as HTMLButtonElement).onclick = () => { if (performance.now() < this.diveSelectShield) return; this.startDive(sel); };
       $('hs-name').textContent = (this.homeDp ?? sel).name;
     }
     this.renderDaytime();
@@ -2879,11 +2879,13 @@ export class Game {
   }
 
   /** 浮上の結果画面を閉じる。夜に潜った後は、寝たのと同じ処理（朝にする）と夜明けの演出へ */
+  private diveSelectShield = 0;
   private closeResult(): void {
     // F8 (3)：拾った手記は、結果画面のあとに 1 枚ずつ読む
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
+    this.diveSelectShield = performance.now() + 700; // 開いた直後の連打タップは「この海へ潜る」に届かせない
     $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
   }
 
