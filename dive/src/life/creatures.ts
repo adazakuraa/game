@@ -238,6 +238,11 @@ function buildGeometry(def: SpeciesDef): { geo: THREE.BufferGeometry; geo1?: THR
   }
 }
 
+/** 図鑑・ホームのシルエット用：種の実際の体（L0）のジオメトリだけを作る（呼んだ側が dispose する） */
+export function speciesBodyGeometry(def: SpeciesDef): THREE.BufferGeometry {
+  return buildGeometry(def).geo;
+}
+
 /** Distance beyond which an individual of body length `s` is not drawn (lost in the haze). */
 function drawCut(s: number): number {
   return s < 0.12 ? 20 : s < 0.35 ? 34 : s < 1 ? 46 : 52 + s * 3;

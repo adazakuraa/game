@@ -337,7 +337,7 @@
 
 /* 場所ごとのシルエット */
 .hh-sils { position: absolute; inset: 0; pointer-events: none; }
-.hh-sil { position: absolute; height: auto; color: rgba(0,25,35,.5); fill: currentColor; animation: tDrift 7s ease-in-out infinite; }
+.hh-sil { position: absolute; height: auto; color: rgba(0,25,35,.5); fill: currentColor; background-color: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; animation: tDrift 7s ease-in-out infinite; }
 @keyframes tDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
 .nf-notext .nf-t { display: none; }
 
@@ -649,8 +649,8 @@ body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .hom
 
 /* ホームの右のタブは、画面の真ん中よりやや上に（掲示板はメニューの中へ移した）。メニューは「メニュー」ボタンの高さに合わせて左へ開く */
 @media not all and (orientation: landscape) and (max-height: 620px) {
-  .title-wrap.home .dock { bottom: auto; top: 45%; transform: translateY(-50%); }
-  .home-menu { bottom: auto; top: calc(45% + 59px); transform: translateY(-50%); }
+  .title-wrap.home .dock { bottom: auto; top: var(--dock-y, 45%); transform: translateY(-50%); }
+  .home-menu { bottom: auto; top: calc(var(--dock-y, 45%) + 59px); transform: translateY(-50%); }
 }
 
 /* ショップ：種数は小さめ・資金は大きめ、左のひし形が切れない */
