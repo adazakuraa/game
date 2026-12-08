@@ -1499,7 +1499,6 @@ export class Game {
     this.save.airLv = lv + 1;
     this.writeSave();
     this.audio.chime(true);
-    this.toast(`エアタンクを強化！ ${AIR_TANK[lv].cap} → ${next.cap} bar`, '', 3);
     this.renderShop();
     this.renderTitle();
   }
@@ -3872,11 +3871,7 @@ export class Game {
     const ev = evaluateShot(t, this.lastClear, depth, this.currentF > 0.2, this.env.night >= 0.5);
     // the editor's advice while the chapter asks for an S (Phase 3)
     const chIdx = this.save.storyMain ?? 0;
-    if (this.chapter?.tips && this.tut.step < 0 && !this.sDoneCh.has(chIdx)) {
-      const tip = sAdvice(ev);
-      this.toast(tip ? `Sまであと少し！ ${tip}` : '編集長「これがSだ！」', tip ? 'warn' : '', 3);
-      if (!tip) this.sDoneCh.add(chIdx);
-    }
+    if (this.chapter?.tips && this.tut.step < 0 && !this.sDoneCh.has(chIdx) && !sAdvice(ev)) this.sDoneCh.add(chIdx); // S の助言の表示は廃止（章の達成の数え方だけ残す）
     this.missions.onPhoto(def.id, ev.grade.g);
     this.questPhoto(def.id, ev.grade.g, zoneAt(this.camera.position.x, this.camera.position.z));
     // a known species pays a share unless this beats the best photo on record
@@ -3973,7 +3968,7 @@ export class Game {
       this.spotHinted.add(s.id);
       this.audio.chime(false);
       const text = `${s.name}の見どころが近い…`;
-      if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('editor', text, 4); else this.toast(text, 'warn', 3.5);
+      if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('editor', text, 4); // 吹き出しだけ（ほかの吹き出しが出ているときは出さない）
       break;
     }
     // ③ 光景の主役（star の個体、または粒子の演出）が画面内・25m 以内に入った瞬間
