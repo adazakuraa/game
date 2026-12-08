@@ -285,3 +285,4 @@
 #kitchen .k-tabs { padding-bottom: 14px; }
 /* 実績：戻るボタンとタブの間を縦にあける（横の位置はそのまま） */
 #album .k-head { margin-bottom: 14px; }
+#coach-text { white-space: pre-line; }
