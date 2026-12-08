@@ -147,21 +147,32 @@
 #settings #set-close { color: var(--t-or); }
 #release-list { border-top: 1px solid #1f2a30; }
 
-/* ---- 潜る前のローディング（L1：写真が現像されていく） ---- */
-#dive-loading { background: var(--t-bg); }
-.ld-wrap { align-items: stretch; text-align: left; width: min(390px, 100%); gap: 8px; padding: 20px 28px; }
-.ld-brand { display: none; }
-.ld-kick { font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-dim); }
-.ld-name { font-family: var(--t-mincho); font-weight: 800; font-size: 28px; letter-spacing: 0; margin: 0 0 4px; }
-.ld-photo { position: relative; height: min(46vh, 420px); overflow: hidden; background: #0f5a6e; animation: tDevl 2.2s ease-out both; }
-.ld-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-@keyframes tDevl { 0% { filter: brightness(3) saturate(0) contrast(.4); } 80%, 100% { filter: none; } }
-.ld-depth { font-family: var(--t-mono); font-size: 10px; color: var(--t-dim); opacity: 1; margin-top: 2px; }
-.ld-bar { width: 100%; height: 2px; border-radius: 0; background: #1f2a30; margin-top: 2px; }
-#ld-bar-fill { background: var(--t-or); }
-.ld-msg { font-size: 12px; color: #9fb6bf; line-height: 1.7; opacity: 1; margin-top: 10px; }
-.ld-msg i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-or); }
-@media (orientation: landscape) and (max-height: 520px) { .ld-photo { height: 40vh; } .ld-msg { display: none; } }
+/* ---- 潜る前のローディング（2026-12-08：ダイブログ。src/ui/diveLog.ts） ---- */
+/* 入り：選択画面の上に帳面が明ける／出：帳面が上へ抜けながら、背景が暗転の幕（#fade）と同じ色へ */
+#dive-loading { background: var(--t-bg); opacity: 0; transition: opacity .35s ease-out, background-color .6s ease-in; }
+#dive-loading.dl-on { opacity: 1; }
+#dive-loading.dl-out { background-color: #010a12; }
+.dl-page { width: min(390px, 100%); padding: 20px 20px; display: flex; flex-direction: column; gap: 6px; transition: transform .6s cubic-bezier(.5,0,.75,0), opacity .45s ease-in; }
+#dive-loading.dl-out .dl-page { transform: translateY(-30vh); opacity: 0; }
+.dl-head { display: flex; justify-content: space-between; padding: 0 8px; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; }
+.dl-kick { color: var(--t-or); } .dl-no { color: var(--t-dim); letter-spacing: .1em; }
+.dl-name { font-family: var(--t-mincho); font-weight: 800; font-size: 30px; padding: 0 8px; margin-bottom: 10px; }
+.dl-sheet { position: relative; background: var(--t-film); padding: 18px 20px 30px; }
+.dl-row { display: grid; grid-template-columns: 90px 1fr; align-items: baseline; height: 44px; padding-top: 14px; border-bottom: 1px solid rgba(255,255,255,.05); opacity: 0; transition: opacity .2s; }
+.dl-row.in { opacity: 1; }
+.dl-k { font-family: var(--t-mono); font-size: 10px; letter-spacing: .1em; color: var(--t-dim); }
+.dl-v { font-weight: 700; font-size: 15px; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-wait { position: absolute; left: 20px; bottom: 8px; font-family: var(--t-mono); font-size: 11px; color: var(--t-cy); opacity: 0; }
+.dl-wait.on { opacity: 1; }
+.dl-msg { font-size: 12px; color: #9fb6bf; line-height: 1.7; margin-top: 14px; padding: 0 8px; }
+.dl-msg i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-or); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .dl-page { width: min(560px, 100%); }
+  .dl-name { font-size: 22px; margin-bottom: 4px; }
+  .dl-sheet { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; padding: 6px 16px 24px; }
+  .dl-row { height: 36px; padding-top: 10px; }
+  .dl-msg { display: none; }
+}
 
 /* ---- 潜水中の HUD（H2：腕のダイブコンピュータ） ---- */
 #hud #dex-chip.glass, #hud #catch-chip.glass { background: rgba(4,10,14,.82); border: 1px solid #2c3e46; box-shadow: inset 0 0 0 4px #0b1418; }
@@ -313,10 +324,12 @@
 #noren-fx.nf-out { opacity: 0 !important; transition: opacity .25s ease-out; }
 #noren-fx > div, #noren-fx .nf-svg { position: absolute; }
 .nf-bg { inset: 0; } .nf-svg { inset: 0; width: 100%; height: 100%; }
-.nf-sea { left: 0; right: 0; top: 58.5%; bottom: 0; }
-.nf-hz { left: 0; right: 0; top: 58.5%; height: 1px; background: rgba(200,220,230,.35); }
-.nf-refl { top: 58.8%; height: 28%; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
-.nf-sun { border-radius: 50%; }
+/* 出るとき：背景を透かして、後ろのホーム画面を .nf-bg の backdrop-filter でぼかす（2026-12-08） */
+#noren-fx.nf-back { background: transparent; }
+/* ダイブ → 選択の演出（ファインダー＋暗転。src/ui/finder.ts） */
+#finder-fx { position: absolute; inset: 0; z-index: 28; pointer-events: auto; }
+#finder-fx.hidden { display: none; }
+#finder-fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* 横長：左に大きな一枚、中央に依頼のメモと潜る場所、右にフィルムのタブを縦に */
 @media (orientation: landscape) and (max-height: 620px) {

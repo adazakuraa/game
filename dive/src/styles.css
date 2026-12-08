@@ -913,13 +913,6 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 
 /* ===== S-4〜S-7：水上モードの HUD ===== */
 #dive-loading { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 40%, #0b3a52, #031521 75%); color: var(--ink); font-family: var(--jp); }
-.ld-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; text-align: center; }
-.ld-brand { font-family: var(--num); letter-spacing: 0.3em; font-size: 14px; opacity: 0.7; }
-.ld-brand b { color: var(--cyan); margin-right: 0.4em; }
-.ld-name { font-weight: 900; font-size: clamp(26px, 6vw, 40px); letter-spacing: 0.1em; margin-top: 6px; }
-.ld-depth { font-size: 14px; opacity: 0.8; }
-.ld-bar { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: rgba(255,255,255,0.14); overflow: hidden; margin-top: 14px; }
-#ld-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #3fd0e6, #8ff0ff); }
-.ld-msg { font-size: 13px; opacity: 0.7; }
+/* 中身（ダイブログ）の見た目は theme.css */
 
 #set-bgm-song { width: 100%; min-height: 40px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--glass-brd); background: rgba(2,18,28,0.7); color: var(--ink); font-family: var(--jp); font-size: 14px; }

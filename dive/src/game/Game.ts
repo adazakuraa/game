@@ -34,6 +34,8 @@ import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { applySampleFish, areaSilhouetteHtml } from '../ui/speciesSil';
 import { NorenFx, type NorenTod } from '../ui/noren';
+import { FinderFx, type FinderTarget } from '../ui/finder';
+import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
@@ -105,7 +107,6 @@ const URCHIN_TUT_READ_SEC = 6;
 
 /** (115)(116改)：写真スポット・光景に近づいたときのズームイン。発動距離 m（焦点・主役までの 3D 距離）・寄る／保つ／戻る秒・寄ったときの視野（元の fov × fovRatio） */
 /** エリアを選んでから潜るまでのローディング画面の長さ（秒） */
-const LOADING_SEC = 2;
 const SPOTZOOM = { dist: 35, inSec: 0.45, holdSec: 0.9, outSec: 0.45, fovRatio: 0.45 };
 
 /** (125)：依頼の現場の円に入ったときの短い停止（秒）と、依頼者の吹き出しの表示（秒）。停止中は updateDiver が止まり、エア・潜水時間・時計も進まない（ズームインと同じ扱い） */
@@ -247,6 +248,12 @@ export class Game {
   private buff: DishId | null = null;
   private kitchen!: Kitchen;
   private noren!: NorenFx;
+  /** ホームの「ダイブ」→ 選択画面の演出（ファインダー＋暗転） */
+  private finder!: FinderFx;
+  /** 潜る前のローディング（ダイブログ） */
+  private diveLog!: DiveLog;
+  /** 潜水の準備（シェーダの事前コンパイル。最大 RENDER.warmMaxMs）の完了。ダイブログが待つ */
+  private diveWarm: Promise<unknown> = Promise.resolve();
   /** いまの時間帯（朝方・昼・夕方・夜）。暖簾の外の空の色に使う */
   private norenTod(): NorenTod { const l = timeLabel(this.save.clock ?? 0); return l === '朝' ? 'asa' : l === '昼' ? 'hiru' : l === '夕方' ? 'yu' : 'yoru'; }
   private scenes!: Scenes;
@@ -455,6 +462,8 @@ export class Game {
     this.topLane.layout();
     this.dawnUI = new Dawn($('dawn'));
     this.noren = new NorenFx($('app') ?? document.body);
+    this.finder = new FinderFx($('app') ?? document.body);
+    this.diveLog = new DiveLog($('dive-loading'));
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
     // チュートリアルの説明だけの段：パネルをタップすると次へ
     $('coach').addEventListener('click', () => { const st = TUTORIAL[this.tut.step]; if (st?.tap && this.tut.praise <= 0) this.tut.tapped = true; });
@@ -474,7 +483,15 @@ export class Game {
     $('home-go').addEventListener('click', () => {
       // ライトがなくて夜のとき（大気圧潜水服もないとき）は、ダイブボタンを押した時点で女将さんが止める
       if (this.nightBlocked() && !this.has('ads')) { if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen'); return; }
-      this.renderTitle(); $('dive-select').classList.remove('hidden'); this.resetScroll($('dive-select')); });
+      if (this.finder.playing || this.noren.playing) return;
+      this.renderTitle();
+      // ファインダーの角が寄って暗転 → 真っ暗のあいだに選択画面へ（角は写真の四隅の印に収まる）
+      void this.finder.play(this.diveSelectTarget(), () => {
+        $('dive-select').classList.remove('hidden');
+        this.resetScroll($('dive-select'));
+        this.diveSelectShield = performance.now() + 700; // 明けきる前の連打は「この海へ潜る」に届かせない
+      });
+    });
     $('ds-close').addEventListener('click', () => $('dive-select').classList.add('hidden'));
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
     $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.albumTab = 'scenes'; this.albumSel = ''; this.renderAlbum(); this.resetScroll($('album')); });
@@ -2210,18 +2227,23 @@ export class Game {
   }
 
 
-  /** ローディング画面を sec 秒見せる（エリア名・小さな説明・バー）。画面は sec 秒後に自分で消える */
-  private showLoading(name: string, sub: string, photo: string, sec: number): Promise<void> {
-    const ld = $('dive-loading');
-    $('ld-name').textContent = name;
-    $('ld-depth').textContent = sub;
-    $('ld-photo').style.background = photo;
-    const bar = $('ld-bar-fill');
-    bar.style.transition = 'none'; bar.style.width = '0%';
-    ld.classList.remove('hidden');
-    void bar.offsetWidth;
-    bar.style.transition = `width ${sec}s ease-in-out`; bar.style.width = '100%';
-    return new Promise<void>((r) => window.setTimeout(() => { ld.classList.add('hidden'); r(); }, sec * 1000));
+  /** 潜る前のダイブログに書く内容（その回の条件） */
+  private diveLogInfo(dp: DivePoint, site: DiveSite): DiveLogInfo {
+    const day = this.save.day ?? 1, w = WEATHER[weatherOf(day)];
+    const depth = Math.max(1, Math.round(-heightAt(dp.x, dp.z)));
+    const buff = site.ads ? null : this.save.buff ?? null;
+    return {
+      no: (this.save.dives ?? 0) + 1,
+      name: dp.name,
+      rows: [
+        ['DAY', `${day}日目 ・ ${timeLabel(this.save.clock ?? 0)}`],
+        ['WEATHER', site.ads ? '—' : `${w.icon} ${w.name}`],
+        ['POINT', dp.name],
+        ['DEPTH', `約 ${depth} m`],
+        ['TANK', site.ads ? '大気圧潜水服' : `${AIR_TANK[this.save.airLv ?? 0].cap} bar`],
+        ['MEAL', buff ? `${DISH[buff].name}` : '—'],
+      ],
+    };
   }
 
   /** 場面に合わせて BGM を切り替える（毎フレーム）。水中は鳴らさない。タイトル・メニューは 4 曲からランダム（設定で固定できる）、しおさい亭は専用の曲 */
@@ -2255,12 +2277,17 @@ export class Game {
       return;
     }
     if (this.traveling || this.dawning) return;
-    // ローディング画面を約 2 秒（潜水の準備＝生き物の生成・シェーダの事前コンパイルは、この間に裏で進める）
+    // 潜る前のダイブログ（入り → 待ち → 出）。入りが終わったら潜水の準備（生き物の生成・シェーダの事前コンパイル）を始め、
+    // 書き込みを最低の長さ見せて、準備も終わったら出へ。演出は途中で切れない（2026-12-08）
     this.traveling = true;
     this.audio.anchor();
-    const hold = this.showLoading(dp.name, `水深 約${Math.max(1, Math.round(-heightAt(dp.x, dp.z)))}m`, AREA_BG[dp.id] ?? AREA_BG.reef, LOADING_SEC);
-    fade.classList.add('on');
-    this.beginDive(siteOfPoint(dp), quick, prologue, fade, hold);
+    const site = siteOfPoint(dp);
+    let hold!: Promise<void>;
+    hold = this.diveLog.play(this.diveLogInfo(dp, site), () => {
+      fade.classList.add('on');
+      this.beginDive(site, quick, prologue, fade, hold);
+      return this.diveWarm;
+    });
     void hold.then(() => { this.traveling = false; });
   }
 
@@ -2447,7 +2474,8 @@ export class Game {
       this.clock.getDelta();
       // the screen stays black until this dive's shaders are compiled (never longer than RENDER.warmMaxMs)
       this.diveNight = !this.ads && !quick && !prologue && nightOf(this.save.clock ?? 0) >= 0.5;
-      void Promise.all([Promise.race([this.warmShaders(), new Promise((r) => window.setTimeout(r, RENDER.warmMaxMs))]), hold])
+      this.diveWarm = Promise.race([this.warmShaders(), new Promise((r) => window.setTimeout(r, RENDER.warmMaxMs))]);
+      void Promise.all([this.diveWarm, hold])
         .finally(() => { fade.classList.remove('on'); });
       if (prologue) {
         // the opening story sits over the first view of the sea; the dive (and the tutorial) waits for a tap
@@ -2906,6 +2934,20 @@ export class Game {
 
   /** 浮上の結果画面を閉じる。夜に潜った後は、寝たのと同じ処理（朝にする）と夜明けの演出へ */
   private diveSelectShield = 0;
+  /** 選択画面の大きな一枚（#home-hero）の四隅の印の位置。見えない状態で一度だけ出して測る */
+  private diveSelectTarget(): FinderTarget | null {
+    const ds = $('dive-select');
+    ds.style.visibility = 'hidden';
+    ds.classList.remove('hidden');
+    this.resetScroll(ds);
+    const r = $('home-hero').getBoundingClientRect();
+    ds.classList.add('hidden');
+    ds.style.visibility = '';
+    if (r.width < 10 || r.height < 10) return null;
+    // 印は viewBox 354×330 の (14,14)〜(340,316)（preserveAspectRatio=none で枠いっぱい）
+    const sx = r.width / 354, sy = r.height / 330;
+    return { x0: r.left + 14 * sx, y0: r.top + 14 * sy, x1: r.left + 340 * sx, y1: r.top + 316 * sy };
+  }
   /** チュートリアルのダイブの浮上後は、ダイブ先の選択を出さずにホーム画面へ戻す */
   private resultFromTutorial = false;
   private closeResult(): void {
