@@ -13,6 +13,8 @@ export type Who = 'editor' | 'okami' | 'gen';
 export type TalkLine = {
   who: Who;
   text: string;
+  /** 話者名の上書き（注文した客など、Who にない話者用。顔は who のものを使う） */
+  name?: string;
   /** CSS セレクタ。指す先（穴を開けて輪を重ねる） */
   target?: string;
   /** 'tap'（既定）＝どこをタップしても次へ／'click'＝指した要素を押したら次へ／'event:名前'＝emit(名前) で次へ */
@@ -201,7 +203,7 @@ export class TalkUI {
     c.shownAt = performance.now(); c.missing = 0; this.lastRect = '';
     const r = this.root;
     r.querySelector('.tk-face')!.innerHTML = faceSvg(L.who);
-    r.querySelector('.tk-name')!.textContent = WHO[L.who].name;
+    r.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
     r.querySelector('.tk-text')!.textContent = L.text;
     const box = r.querySelector<HTMLElement>('.tk-choices')!;
     box.innerHTML = '';

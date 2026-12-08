@@ -123,8 +123,8 @@ export const FUGU_EXAM = {
   fee: 5000, level: 2, marketPerKg: 3000,
   /** F3-9 (64)：実技の制限時間（秒）・腕前の境（残り秒） */
   practicalSec: 24, gradeTop: 12, gradeGood: 6,
-  /** F4 追修正 (101)：合計点方式（暫定）。学科 1 問 quizPt 点・実技は正しく仕分けた 1 部位 partPt 点・残り時間の加点は最大 timePt 点。満点 100、passScore 以上で合格 */
-  quizPt: 10, partPt: 6, timePt: 22, passScore: 70,
+  /** F4 追修正 (101)：合計点方式（暫定）。学科 1 問 quizPt 点・実技は正しく仕分けた 1 部位 partPt 点・残り時間の加点は無し（timePt 0。解答スピードで点は増減しない。制限時間を過ぎたら点数に関係なく不合格）。満点 100、passScore 以上で合格 */
+  quizPt: 12, partPt: 8, timePt: 0, passScore: 70,
   /** F4 追修正 (102)：腕前によるふぐの売値・ふぐ料理の注文報酬の倍率（ユーザ決定：注文報酬にも同じ倍率。倍率の値は暫定）。腕前なしは ×1 */
   gradeMult: { top: 1.5, good: 1.25, ok: 1 } as Record<'top' | 'good' | 'ok', number>,
 };
