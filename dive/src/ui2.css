@@ -176,7 +176,7 @@
 .set-pane.hidden { display: none; }
 .set-sample { position: relative; height: 240px; flex: none; border-radius: 20px; overflow: hidden; background: linear-gradient(#5fc0d4, #2a8ea0 55%, #0f5568); }
 .ss-tag { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(2,24,32,.55); color: var(--ts-foam); font-size: 11.5px; font-weight: 700; }
-.ss-fish { position: absolute; left: 22%; top: 38%; width: 90px; background-color: rgba(3,48,60,.55); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.ss-fish { position: absolute; left: 22%; top: 38%; width: 90px; fill: rgba(3,48,60,.55); } /* 2026-12-08：普通の魚のシルエットに戻した（モデルは使わない） */
 .ss-ctl { position: absolute; right: calc(24px + 80px * var(--shutter-k)); bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
 .set-sample .pv-shutter { position: absolute; right: 16px; bottom: 16px; }
 .set-card { padding: 6px 16px; border-radius: 18px; background: rgba(4,36,46,.72); border: 1px solid rgba(214,247,241,.16); }
@@ -300,6 +300,6 @@
 .disc-grade { min-width: 32px; }
 .disc-grade b { font-size: 23px; } .disc-grade.gS b { font-size: 26px; }
 @media (orientation: landscape) and (max-height: 520px) { #discover { top: calc(64px + var(--safe-t)); width: min(180px, calc(100vw - 300px)); } }
-/* 浮上してボートに戻るボタンを少し上へ */
+/* 浮上してボートに戻るボタンを少し上へ（2026-12-08：縦画面はエアの輪のすぐ下＝エアの下端 110px＋8px） */
 #surface-btn { top: calc(50px + var(--safe-t)); }
-@media (max-width: 520px) { #surface-btn { top: calc(146px + var(--safe-t)); } }
+@media (max-width: 520px) { #surface-btn { top: calc(118px + var(--safe-t)); } }

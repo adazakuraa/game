@@ -1,7 +1,7 @@
 /**
  * ホームの「ダイブ」→ ダイブ先の選択への演出（2026-12-08 決定：ファインダー＋暗転、1.4 秒）。
- * 画面の四隅からファインダーの角が寄りながら画面が暗くなり、真っ暗の中に角だけが残る。
- * そこで選択画面に替わり（swap）、暗転が明けながら写真の枠が「現像」の光で現れ（#home-hero の .dev の動き）、
+ * 画面の四隅からファインダーの角が寄りながら（寄るほど薄くなる）画面が薄く暗くなる。
+ * いちばん暗いところで選択画面に替わり（swap）、明けながら写真の枠が「現像」の光で現れ（#home-hero の .dev の動き）、
  * 角がその枠（写真の四隅の印）に収まって消える。ホーム画面・選択画面そのものは変えない。
  * 数値は FINDER にまとめる。見本は会話の修正イメージ（アーティファクト「場面切り替え演出 修正イメージ」）。
  */
@@ -16,6 +16,10 @@ export const FINDER = {
   width: [2.2, 1.4] as [number, number],
   /** 始めの角の位置（画面の端からの距離 px） */
   inset: 10,
+  /** 暗転のいちばん暗いところの濃さ（0〜1。1 で真っ暗）。2026-12-08 薄い暗転に */
+  dim: 0.45,
+  /** 角が枠に収まったときの濃さ（始めを 1 として）。絞られるにつれて薄くなる */
+  fadeTo: 0.3,
 };
 
 const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -63,13 +67,14 @@ export class FinderFx {
         if (!swapped && t >= FINDER.swapAt) { swapped = true; swap(); }
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, W, H);
-        // 暗転：角が寄るあいだに半分ほど暗く → 真っ暗（角だけ残る）→ 入れ替え → 明ける
-        const dk = Math.max(ez(seg(t, 0, 0.36)) * 0.55, ez(seg(t, 0.3, 0.5))) * (1 - ez(seg(t, 0.56, 0.95)));
+        // 薄い暗転（2026-12-08：ガッツリ暗くしない）：角が寄るあいだに少し暗く → いちばん暗いところ（FINDER.dim）で入れ替え → 明ける
+        const dk = FINDER.dim * Math.max(ez(seg(t, 0, 0.36)) * 0.6, ez(seg(t, 0.3, 0.5))) * (1 - ez(seg(t, 0.56, 0.95)));
         if (dk > 0) { g.fillStyle = `rgba(0,0,0,${dk})`; g.fillRect(0, 0, W, H); }
         // 角：画面の四隅から、写真の四隅の印へ。収まるときに少しだけ弾む
         const m = ez(seg(t, 0.04, 0.46)), bump = Math.sin(seg(t, 0.56, 0.7) * Math.PI) * 4, i = FINDER.inset;
         const x0 = lerp(i, T.x0, m) - bump, y0 = lerp(i, T.y0, m) - bump, x1 = lerp(W - i, T.x1, m) + bump, y1 = lerp(H - i, T.y1, m) + bump;
-        const a = seg(t, 0, 0.08) * (1 - seg(t, 0.8, 1));
+        // 角は絞られるにつれて色も薄くなる（2026-12-08）
+        const a = seg(t, 0, 0.08) * (1 - seg(t, 0.8, 1)) * lerp(1, FINDER.fadeTo, m);
         if (a > 0) {
           const L = lerp(FINDER.len[0], FINDER.len[1], m);
           g.strokeStyle = `rgba(255,255,255,${a * 0.9})`;

@@ -50,58 +50,47 @@ export class DiveLog {
     if (ti === this.lastTip) ti = (ti + 1) % EDITOR_TIPS.length;
     this.lastTip = ti;
     const no = String(Math.max(1, info.no)).padStart(3, '0');
+    // 書き込みは CSS のアニメーション（不透明度と transform だけ）で動かす。潜水の準備（シーンを組む・シェーダを温める）で
+    // メインのスレッドが詰まっても、合成のスレッドで動くので止まらない（2026-12-08：以前は 1 文字ずつ JS で書いていて、重いとカクついた）
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const delay = (i: number) => (reduce ? 0 : DIVE_LOG.inSec + i * DIVE_LOG.rowGap);
     this.root.innerHTML = `<div class="dl-page">
       <div class="dl-head"><span class="dl-kick">DIVE LOG</span><span class="dl-no">No.${no}</span></div>
       <div class="dl-name" id="ld-name">${esc(info.name)}</div>
-      <div class="dl-sheet">${info.rows.map(([k]) => `<div class="dl-row"><span class="dl-k">${esc(k)}</span><span class="dl-v"></span></div>`).join('')}<div class="dl-wait" aria-hidden="true">準備中 ▍</div></div>
+      <div class="dl-sheet">${info.rows.map(([k, v], i) => `<div class="dl-row" style="--dl-d:${delay(i)}s;--dl-w:${reduce ? 0 : DIVE_LOG.rowWrite}s"><span class="dl-k">${esc(k)}</span><span class="dl-v">${esc(v)}</span></div>`).join('')}<div class="dl-wait" aria-hidden="true">準備中 ▍</div></div>
       <div class="dl-msg"><i>編集長のひとこと</i>${esc(EDITOR_TIPS[ti])}</div>
     </div>`;
-    const rows = [...this.root.querySelectorAll<HTMLElement>('.dl-row')];
-    const vals = rows.map((r) => r.querySelector<HTMLElement>('.dl-v')!);
     const wait = this.root.querySelector<HTMLElement>('.dl-wait')!;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    wait.style.setProperty('--dl-blink', `${DIVE_LOG.blink}s`);
     this.root.classList.remove('hidden', 'dl-out', 'dl-on');
     void this.root.offsetWidth;
     this.root.classList.add('dl-on');
     const t0 = performance.now();
-    const writeEnd = (info.rows.length - 1) * DIVE_LOG.rowGap + DIVE_LOG.rowWrite;
-    let ready = false, holdFrom = 0, outFrom = 0, raf = 0;
+    const writeEnd = DIVE_LOG.inSec + (info.rows.length - 1) * DIVE_LOG.rowGap + DIVE_LOG.rowWrite;
+    let ready = false, started = false, outFrom = 0;
     return new Promise<void>((resolve) => {
       const step = (): void => {
-        const now = performance.now();
-        if (holdFrom) {
-          // 書き込み（1 行ずつ、文字を左から）
-          const s = (now - holdFrom) / 1000;
-          info.rows.forEach(([, v], i) => {
-            const k = reduce ? 1 : Math.max(0, Math.min(1, (s - i * DIVE_LOG.rowGap) / DIVE_LOG.rowWrite));
-            const n = Math.ceil(v.length * k);
-            if (vals[i].textContent!.length !== n) vals[i].textContent = v.slice(0, n);
-            rows[i].classList.toggle('in', k > 0);
-          });
-          // 待ち：最低の長さと準備の両方がそろったら出へ。書き終えても準備がまだなら「準備中」を点滅
-          const minOk = s >= DIVE_LOG.minSec;
-          wait.classList.toggle('on', !outFrom && s >= writeEnd && !ready && Math.floor(s / (DIVE_LOG.blink / 2)) % 2 === 0);
-          if (!outFrom && minOk && ready) {
-            outFrom = now;
-            info.rows.forEach(([, v], i) => { vals[i].textContent = v; rows[i].classList.add('in'); });
-            wait.classList.remove('on');
-            this.root.classList.add('dl-out');
-          }
-        } else if (now - t0 >= DIVE_LOG.inSec * 1000) {
-          holdFrom = now;
-          void onIn().catch(() => undefined).then(() => { ready = true; });
+        const now = performance.now(), s = (now - t0) / 1000;
+        // 入りが終わったら潜水の準備を始めてもらう
+        if (!started && s >= DIVE_LOG.inSec) { started = true; void onIn().catch(() => undefined).then(() => { ready = true; }); }
+        // 書き終えても準備がまだなら「準備中」を点滅（点滅そのものは CSS）
+        if (!outFrom) wait.classList.toggle('on', s >= writeEnd && !ready);
+        // 待ち：最低の長さ（入り＋minSec）と準備の両方がそろったら出へ
+        if (!outFrom && started && ready && s >= DIVE_LOG.inSec + DIVE_LOG.minSec) {
+          outFrom = now;
+          wait.classList.remove('on');
+          this.root.classList.add('dl-out');
         }
         if (outFrom && now - outFrom >= DIVE_LOG.outSec * 1000) {
-          cancelAnimationFrame(raf);
           this.root.classList.add('hidden');
           this.root.classList.remove('dl-on', 'dl-out');
           this.busy = false;
           resolve();
           return;
         }
-        raf = requestAnimationFrame(step);
+        requestAnimationFrame(step);
       };
-      raf = requestAnimationFrame(step);
+      requestAnimationFrame(step);
     });
   }
 }

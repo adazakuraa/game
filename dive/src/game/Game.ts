@@ -32,7 +32,7 @@ import { Bgm, MENU_SONGS, type BgmMode } from '../core/bgm';
 import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
-import { applySampleFish, areaSilhouetteHtml } from '../ui/speciesSil';
+import { areaSilhouetteHtml } from '../ui/speciesSil';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
 import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
@@ -154,6 +154,14 @@ const AREA_BG: Record<string, string> = {
   kelp: 'linear-gradient(#8ab060,#3c6a3a 60%,#16301c)', estuary: 'linear-gradient(#a3a56a,#5a6a3c 60%,#26301c)', river: 'linear-gradient(#7cc0cc,#36707c 60%,#16363e)',
 };
 
+/** 結果画面「ボートへ戻る」→ ホームの暗転（2026-12-08）。入り（暗くなる）と出（明ける）の秒 */
+const RETURN_FADE = { inSec: 0.25, outSec: 0.5 };
+/** 結果画面のあいだに、1 フレームで地形づくりに使ってよい時間 ms（最低 1 区画は作る） */
+const RESULT_TERRAIN_MS = 6;
+
+/** 画面の切り替えを見張る対象（開いているかどうかの組み合わせが変わったら、前の画面の通知を片づける） */
+const SCREEN_IDS = ['title', 'dive-select', 'kitchen', 'shop', 'quests', 'album', 'dex', 'settings', 'result', 'journal', 'pause', 'hud', 'start'];
+
 export class Game {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -194,10 +202,14 @@ export class Game {
   private captureReq: PhotoTarget | null | undefined = undefined;
   private target: PhotoTarget | null = null;
   /** F4-6 (90)：トーストは上書きでなく待ち行列（表示中＋待ち）。表示の数え始めは shown、保留中は held */
-  private toastCur: { text: string; kind: '' | 'warn' | 'danger'; dur: number; shown: number; held: boolean } | null = null;
-  private toastQueue: { text: string; kind: '' | 'warn' | 'danger'; dur: number }[] = [];
+  private toastCur: { text: string; kind: '' | 'warn' | 'danger'; dur: number; born: number; shown: number; held: boolean } | null = null;
+  private toastQueue: { text: string; kind: '' | 'warn' | 'danger'; dur: number; born: number }[] = [];
+  /** 今の画面の組み合わせ（state と開いている画面）。変わったら、前の画面で出た通知を片づける（2026-12-08） */
+  private screenSig = '';
+  private prevTickAt = 0;
   private topLane: TopLane | null = null;
   private discoverTimer = 0;
+  private discoverAt = 0;
   private time = 0;
   private frame = 0;
   private titleT = 0;
@@ -1265,7 +1277,25 @@ export class Game {
     // F3-5 (69)：トーストはタップで消せる（F4-6：待ち行列の次へ進む。初回の操作の説明 #help は (114) で廃止）
     $('toast').addEventListener('click', () => this.advanceToast());
     // 連打しても 1 回だけ閉じる（閉じたあとの連打が、次の画面のボタンを押したことにならないように）
-    $('res-ok').addEventListener('click', () => { if (this.state !== 'result') return; this.closeResult(); });
+    $('res-ok').addEventListener('click', () => {
+      if (this.state !== 'result' || this.resFading) return;
+      // 手記・夜明けへ進むときは、それぞれの画面・暗転に任せる
+      if (this.journalQueue.length || (this.morningDue && !this.dawning)) { this.closeResult(); return; }
+      // 2026-12-08：ホームへはすぐ暗転して、暗いあいだにホームへ切り替え、明ける（押した手応えを先に出す）
+      this.resFading = true;
+      const f = $('fade');
+      f.style.transition = `opacity ${RETURN_FADE.inSec}s ease-in`;
+      f.classList.add('on');
+      window.setTimeout(() => {
+        this.closeResult();
+        // 切り替えた後の最初の描画が済んでから明ける
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          f.style.transition = `opacity ${RETURN_FADE.outSec}s ease-out`;
+          f.classList.remove('on');
+          window.setTimeout(() => { f.style.transition = ''; this.resFading = false; }, RETURN_FADE.outSec * 1000 + 50);
+        }));
+      }, RETURN_FADE.inSec * 1000 + 20);
+    });
     $('minimap-btn').addEventListener('click', () => this.toggleMap(true));
     $('map').addEventListener('click', () => this.toggleMap(false));
     this.bindSettings();
@@ -1334,7 +1364,6 @@ export class Game {
       if (fromPause) $('pause').classList.add('hidden');
       $('set-title').classList.toggle('hidden', fromPause);
       $('settings').classList.remove('hidden');
-      applySampleFish($('ss-fish'));
       // 開き直したときは、いつも「操作」タブの一番上から
       document.querySelector<HTMLButtonElement>('[data-stab="ctl"]')?.click();
       for (const el of [$('settings'), document.querySelector<HTMLElement>('#settings .modal'), ...document.querySelectorAll<HTMLElement>('#settings .set-pane')]) if (el) el.scrollTop = 0;
@@ -1642,7 +1671,7 @@ export class Game {
     // 同じ文の連続は 1 つにまとめる（表示中なら数え直し、待ち行列にあれば足さない）
     if (kind === 'danger') {
       this.toastQueue = this.toastQueue.filter((q) => q.text !== text);
-      this.showToast({ text, kind, dur });
+      this.showToast({ text, kind, dur, born: performance.now() });
       return;
     }
     if (this.toastCur && this.toastCur.text === text) {
@@ -1652,14 +1681,14 @@ export class Game {
     }
     if (this.toastQueue.some((q) => q.text === text)) return;
     if (!this.toastCur) {
-      this.showToast({ text, kind, dur });
+      this.showToast({ text, kind, dur, born: performance.now() });
       return;
     }
-    this.toastQueue.push({ text, kind, dur });
+    this.toastQueue.push({ text, kind, dur, born: performance.now() });
     if (this.toastQueue.length > TOPLANE.toastQueue) this.toastQueue.shift(); // 古い物から捨てる
   }
 
-  private showToast(item: { text: string; kind: '' | 'warn' | 'danger'; dur: number }): void {
+  private showToast(item: { text: string; kind: '' | 'warn' | 'danger'; dur: number; born: number }): void {
     const t = $('toast');
     t.textContent = item.text;
     t.className = 'show ' + item.kind;
@@ -1675,6 +1704,25 @@ export class Game {
     $('toast').className = '';
     const next = this.toastQueue.shift();
     if (next) this.showToast(next);
+  }
+
+  /**
+   * 画面が切り替わったら、前の画面で出た一時的な表示（通知・発見の札・光景の帯）を片づける（2026-12-08：画面を替えても残ることがあった）。
+   * 切り替えと同じ操作で出した通知（例：掲示板を開いたときの「依頼に失敗した」）は残す＝前のフレームより前に出たものだけ消す
+   */
+  private watchScreen(): void {
+    // 潜水中の一時停止・設定・図鑑は、潜水の続きとして扱う（戻ったときに警告などが消えていないように）
+    const inDive = this.state === 'diving' || this.state === 'paused' || (this.state === 'dex' && (this.stateBeforeDex === 'diving' || this.stateBeforeDex === 'paused'));
+    const sig = inDive ? 'dive' : this.state + ':' + SCREEN_IDS.map((id) => (document.getElementById(id)?.classList.contains('hidden') === false ? 1 : 0)).join('');
+    if (this.screenSig && sig !== this.screenSig) {
+      const before = this.prevTickAt;
+      this.toastQueue = this.toastQueue.filter((q) => q.born >= before);
+      if (this.toastCur && this.toastCur.born < before) this.advanceToast();
+      if (this.discoverTimer > 0 && this.discoverAt < before) { $('discover').classList.add('hidden'); this.discoverTimer = 0; }
+      if (this.state !== 'diving' && this.state !== 'paused') { this.bannerT = 0; $('scene-banner').classList.remove('show'); }
+    }
+    this.screenSig = sig;
+    this.prevTickAt = performance.now();
   }
 
   private clearToasts(): void {
@@ -2218,6 +2266,10 @@ export class Game {
     this.camera.rotation.set(-0.1 + Math.sin(t * 0.09) * 0.025, yaw + Math.sin(t * 0.06) * 0.1, 0, 'YXZ');
   }
   private homeY = NaN;
+  /** 結果画面のあいだに次のホームを決めてあるか（toTitle で選び直さない） */
+  private homeReady = false;
+  /** 結果画面からホームへの暗転の最中か */
+  private resFading = false;
   private homeLastT = 0;
 
   /** The diner's urchin harvest: straight to the rocks, straight back afterwards. */
@@ -2858,6 +2910,10 @@ export class Game {
     this.kitchen.newToday = after > before;
     this.state = 'result';
     this.paused = true;
+    // 2026-12-08：次のホームの場所を、結果画面を見ているあいだに決めておく。結果画面の裏でカメラがそこへ移り、
+    // 地形は毎フレーム少しずつ（terrain.update の 1 フレーム 2 区画）できていくので、「ボートへ戻る」で一度に作らずにすむ
+    // （以前は押したときに地形をまとめて作り、約 0.5 秒止まっていた）。夜明けへ進むときは暗転の中で作るので決めない
+    if (!this.morningDue) { this.pickHome(); this.homeReady = true; }
     $('pause').classList.add('hidden');
     $('hud').classList.add('hidden');
     $('map').classList.add('hidden');
@@ -2957,9 +3013,8 @@ export class Game {
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
-    this.diveSelectShield = performance.now() + 700; // 開いた直後の連打タップは「この海へ潜る」に届かせない
-    if (this.resultFromTutorial) { this.resultFromTutorial = false; return; }
-    $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
+    // 2026-12-08：浮上のあとはホーム画面へ（以前は行き先の選択を開いていた）
+    this.resultFromTutorial = false;
   }
 
   /**
@@ -3054,7 +3109,8 @@ export class Game {
     $('title').classList.remove('hidden');
     $('title').scrollTop = 0; // F7 (37)：ボート画面に戻るときは一番上から
     this.state = 'title';
-    this.pickHome();
+    if (!this.homeReady) this.pickHome(); // 結果画面のあいだに決めて地形を作ってあれば、その場所のまま
+    this.homeReady = false;
     this.setupHome();
     this.env.lightOn = false;
     this.boatTalks = 0;
@@ -3859,8 +3915,11 @@ export class Game {
   private canSurface(): boolean {
     // F9 (30)：ADS は HUD の浮上ボタンを出さず、水面近く以外は一時停止メニューの「浮上して終了」から浮上する
     // F4-1 (92)：HUD の浮上ボタンと ▲ キーは、フロート所持でも水面近く（y > -1.6）だけ。フロート・ADS のどこからでも浮上は一時停止メニューの「浮上して終了」（surfaceAnywhere）から
-    return this.camera.position.y > -1.6;
+    // 2026-12-08：出る深さ（-1.6m）と消える深さ（-2.0m）に差をつける。境目で波に揺られてボタンが出たり消えたりし、押しても反応しないことがあった
+    this.surfaceNear = this.camera.position.y > (this.surfaceNear ? -2.0 : -1.6);
+    return this.surfaceNear;
   }
+  private surfaceNear = false;
 
   /** The ADS is winched up, and the signal float calls the boat: both surface from anywhere. */
   private surfaceAnywhere(): boolean {
@@ -3958,7 +4017,7 @@ export class Game {
     $('disc-sci').textContent = first ? 'めったに見られない瞬間を撮った！' : 'また出会えた！';
     $('disc-pay').textContent = `+${yen(pay)}`;
     $('disc-grade').classList.add('hidden');
-    this.discoverTimer = 4.5;
+    this.discoverTimer = 4.5; this.discoverAt = performance.now();
   }
 
   /** F8 (4)：今の時間帯・天気でこのスポットが撮れるか（条件に合わない日は気配も円も出ず、撮っても写らない） */
@@ -4251,7 +4310,7 @@ export class Game {
     $('disc-sci').textContent = s.desc;
     $('disc-pay').textContent = `+${yen(s.pay)}`;
     $('disc-grade').classList.add('hidden');
-    this.discoverTimer = 4;
+    this.discoverTimer = 4; this.discoverAt = performance.now();
     return true;
   }
 
@@ -4309,7 +4368,7 @@ export class Game {
     $('disc-sci').textContent = text;
     $('disc-pay').textContent = pay;
     $('disc-grade').classList.add('hidden');
-    this.discoverTimer = 5;
+    this.discoverTimer = 5; this.discoverAt = performance.now();
   }
 
   private showDiscover(id: string, photo: string, isNew: boolean, ev?: ReturnType<typeof evaluateShot>, paid = 0, better?: Shot, record = false): void {
@@ -4332,7 +4391,7 @@ export class Game {
     } else gEl.classList.add('hidden');
     $('disc-name').textContent = s.name;
     $('disc-sci').textContent = s.sci;
-    this.discoverTimer = isNew ? 4.5 : 2.5;
+    this.discoverTimer = isNew ? 4.5 : 2.5; this.discoverAt = performance.now();
   }
 
   private static readonly _fwd = new THREE.Vector3();
@@ -4396,7 +4455,6 @@ export class Game {
     const sb = $('surface-btn');
     const can = this.canSurface();
     sb.classList.toggle('hidden', !can);
-    $('surface-text').textContent = '浮上してボートに戻る';
 
     // reticle
     const ret = $('reticle');
@@ -4513,6 +4571,7 @@ export class Game {
 
   private tick(): void {
     const rawDt = this.clock.getDelta();
+    this.watchScreen();
     this.syncBgm();
     let dt = Math.min(rawDt, 0.05);
     if (this.freezeT > 0) { this.freezeT -= rawDt; dt = 0; }
@@ -4535,7 +4594,9 @@ export class Game {
     // F3-6 (65)：ボートで向かう演出の間は、後ろの 3D の画面（不透明な海図で隠れている）を更新も描画もしない（走りが固まらないように）
     if (this.traveling && this.state !== 'diving') { this.updateToasts(rawDt); return; }
     const cp = this.camera.position;
-    this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
+    // 結果画面のあいだは、裏で次のホームの地形を 1 フレーム RESULT_TERRAIN_MS ミリ秒ずつ作る（画面は止まった紙面なので少し多めに）
+    if (this.state === 'result') this.terrain.update(cp.x, cp.z, this.terrain.radius, 99, RESULT_TERRAIN_MS);
+    else this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
     // プロローグの説明中も生き物は動かす（説明を読み終えた瞬間に周りの様子が変わらないように）
     if (!this.paused || this.state === 'title' || !$('prologue').classList.contains('hidden')) {
       this.creatures.lightOn = this.env.lightOn;
