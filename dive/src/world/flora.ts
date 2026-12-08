@@ -609,6 +609,28 @@ export class Flora {
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.55, 0.3, 0.38 ), cor * 0.45 ); }`,
       },
     );
+    // 岩のアーチ専用の素材：周りの岩場（緑がかった灰色＋苔）に合わせる。足元（アーチのローカル y が低いところ）ほど
+    // 苔の緑に寄せ、地面とのつなぎ目で色が切れないようにする。上の面も苔を薄くかぶる。
+    const archMat = underwaterMaterial(
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }),
+      {
+        key: 'arch',
+        pbr: { ...pbr().rock, scale: 0.42, k: 1.8, albedo: 1.0 },
+        vertexHead: 'varying vec3 vObj;',
+        vertexBody: 'vObj = position;',
+        fragHead: 'varying vec3 vObj;',
+        fragDiffuse: `{ float n = uwNoise( vUwPos * 0.7 ) * 0.6 + uwNoise( vUwPos * 2.3 ) * 0.4;
+          float big = uwNoise( vUwPos * 0.12 );
+          float foot = 1.0 - smoothstep( 2.0, 9.0, vObj.y );
+          float top = smoothstep( 0.1, 0.8, normalize( vUwNrm ).y );
+          vec3 stone = vec3( 0.12, 0.12, 0.115 ) * ( 0.8 + n * 0.45 );
+          vec3 algae = vec3( 0.13, 0.18, 0.1 ) * ( 0.75 + n * 0.5 );
+          float g = clamp( foot * 0.9 + top * 0.45 + ( big - 0.5 ) * 0.5 + ( n - 0.5 ) * 0.3, 0.0, 1.0 );
+          diffuseColor.rgb = mix( stone, algae, g );
+          float cor = smoothstep( 0.62, 0.7, uwNoise( vUwPos * 1.3 + 9.0 ) ) * smoothstep( -60.0, -4.0, vUwPos.y );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.3, 0.36 ), cor * 0.3 ); }`,
+      },
+    );
     // F3-8: the cave interior's rock takes vertex colours so the passage goes dark a few metres past the mouth
     const caveMat = underwaterMaterial(
       new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95 }),
@@ -686,7 +708,7 @@ export class Flora {
       },
     );
     const darkMat = underwaterMaterial(new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.95 }), { key: 'dark' });
-    this.mats.push(rockMat, caveMat, coralMat, brainMat, grassMat, kelpMat, fanMat, fanMat2, anemoneMat, spongeMat, tubeMat, chimneyMat, rustMat, darkMat);
+    this.mats.push(rockMat, archMat, caveMat, coralMat, brainMat, grassMat, kelpMat, fanMat, fanMat2, anemoneMat, spongeMat, tubeMat, chimneyMat, rustMat, darkMat);
 
     // ---- scatter helpers
     const sample = (count: number, region: [number, number, number, number], ok: (x: number, z: number) => boolean, tries = 8) => {
@@ -1427,16 +1449,28 @@ export class Flora {
         add(rg, rockMat, items, 60, 40);
       }
     }
-    // 岩の素材は頂点カラーでなくインスタンスの色で着色する（ほかの岩と同じ）。色が無いと白い岩になって浮いて見えた。
-    // 周りの岩場（bottomMaterial の岩の色 0.36/0.34/0.31）と同じ色味にする
-    const arch = new THREE.InstancedMesh(archGeometry(), rockMat, 1);
-    arch.setMatrixAt(0, new THREE.Matrix4());
-    arch.setColorAt(0, new THREE.Color(0.36, 0.34, 0.31));
+    const arch = new THREE.Mesh(archGeometry(), archMat);
     arch.position.set(ARCH.x, heightAt(ARCH.x, ARCH.z) - 3, ARCH.z);
     // the arch is a half torus: spheres along it keep the passage underneath open
     for (let a = 0; a <= Math.PI + 1e-3; a += Math.PI / 14) addSphere(arch.position.x + Math.cos(a) * 9, arch.position.y + Math.sin(a) * 9, arch.position.z, 2.7);
     this.group.add(arch);
     this.landmarks.push(arch);
+    // 足元のつなぎ目：アーチの両足のまわりに、周りの岩場と同じ岩を半分埋めて置く（アーチと地面の境目を隠す）
+    {
+      const rg = rockGeometry(77, 2, 0.75);
+      const items: ScatterItem[] = [];
+      const rr = mulberry32(2112);
+      for (const sgn of [-1, 1]) {
+        for (let k = 0; k < 9; k++) {
+          const a = rr() * Math.PI * 2, d = 1 + rr() * 4.2;
+          const x = ARCH.x + sgn * 9 + Math.cos(a) * d, z = ARCH.z + Math.sin(a) * d * 0.8;
+          const sc = 1.1 + rr() * 1.9;
+          const tone = 0.3 + rr() * 0.1;
+          items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) + sc * 0.15, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr() * 0.6, rr() * 6, rr() * 0.6)), new THREE.Vector3(sc * 1.2, sc * 0.8, sc)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });
+        }
+      }
+      add(rg, archMat, items, 90, 60);
+    }
 
     // ---- Phase 9 S3: the estuary's and the river's scenery (design §2.4・§3.1) and the animals' homes (§2.5・§3.5).
     //      Placement is planned in southScenery.ts (own RNG: the existing scenery above is unchanged). No new textures:
