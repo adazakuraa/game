@@ -293,7 +293,7 @@ export class Game {
   private pryWild: { rt: SpeciesRuntime; agent: Parameters<Creatures['pluck']>[0] } | null = null;
   private barJab = 0;
   /** first-dive tutorial: current step (-1 = off) */
-  private tut = { step: -1, t: 0, moved: 0, looked: 0, praise: 0, down: 0, depth0: 0, repeat: 0, from: new THREE.Vector3() };
+  private tut = { step: -1, t: 0, moved: 0, looked: 0, praise: 0, down: 0, depth0: 0, repeat: 0, tapped: false, from: new THREE.Vector3() };
   /** (136)：ウニ漁の初回チュートリアルの状態（step -1＝実施していない／していない潜水）。冒頭チュートリアルとは別に持ち、表示は同じ #coach を使う */
   private uTut = { step: -1, t: 0, praise: 0 };
   private nightAnnounced = 0;
@@ -328,6 +328,8 @@ export class Game {
   private showAnchor: THREE.Vector3 | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
+    this.alignBootBoat();
+    void document.fonts?.ready.then(() => this.alignBootBoat());
     patchFogChunks();
     const mobile = matchMedia('(pointer: coarse)').matches;
     this.dprCap = mobile ? 1.5 : 2;
@@ -454,13 +456,15 @@ export class Game {
     this.dawnUI = new Dawn($('dawn'));
     this.noren = new NorenFx($('app') ?? document.body);
     this.travelUI = new BoatTravel($('travel'), $<HTMLCanvasElement>('tv-canvas'), () => this.ensureMinimap(), { engine: (sec) => this.audio.travel(sec), horn: () => this.audio.horn(), anchor: () => this.audio.anchor() });
-    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) { this.toast('しおさい亭は、最初のダイブを終えると開く', '', 2.6); return; } if (this.noren.playing) return; void this.noren.play('in', this.norenTod(), () => this.kitchen.open()); });
+    // チュートリアルの説明だけの段：パネルをタップすると次へ
+    $('coach').addEventListener('click', () => { const st = TUTORIAL[this.tut.step]; if (st?.tap && this.tut.praise <= 0) this.tut.tapped = true; });
+    $('open-kitchen').addEventListener('click', () => { this.audio.unlock(); if (!this.save.tutorial) return; if (this.noren.playing) return; void this.noren.play('in', this.norenTod(), () => this.kitchen.open()); });
     // 食堂から出るときも暖簾をくぐる（外の空は今の時間帯の色）
     $('k-close').addEventListener('click', (e) => { if (this.noren.playing) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); void this.noren.play('out', this.norenTod(), () => this.kitchen.close()); }, true);
     // DEBUG-PANEL:BEGIN（テスト用。完成版で削除。リセット・最大・各種デバッグ操作は game/debug.ts）
     installDebugPanel({ save: this.save, write: () => this.writeSave() });
     // DEBUG-PANEL:END
-    $('open-quests').addEventListener('click', () => { if (!this.save.boardOn) { this.toast(`依頼の掲示板は、${BOARD_DAY}日目に出る`, '', 2.6); return; } $('quests').classList.remove('hidden'); this.renderQuests(); });
+    $('open-quests').addEventListener('click', () => { if (!this.save.boardOn) return; $('quests').classList.remove('hidden'); this.renderQuests(); });
     $('story-card').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button, summary, details')) this.onTodoTap(); });
     const menu = $('home-menu'), mbtn = $('open-menu');
     const setMenu = (on: boolean) => { menu.classList.toggle('hidden', !on); mbtn.setAttribute('aria-expanded', String(on)); };
@@ -472,7 +476,7 @@ export class Game {
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
     $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.renderAlbum(); });
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
-    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) { this.toast('ダイブショップは、図鑑を埋めると開く', '', 2.6); return; } $('shop').classList.remove('hidden'); this.shopFirst = true; this.shopTab = 'gear'; this.shopSel = ''; this.tankAsk = ''; this.renderShop(); });
+    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) return; $('shop').classList.remove('hidden'); this.shopFirst = true; this.shopTab = 'gear'; this.shopSel = ''; this.tankAsk = ''; this.renderShop(); });
     $('shop-close').addEventListener('click', () => { $('shop').classList.add('hidden'); this.renderTitle(); });
     $('jr-ok').addEventListener('click', () => this.closeJournal());
     window.addEventListener('resize', () => this.resize());
@@ -898,7 +902,7 @@ export class Game {
     const sp = SPOTS.find((x) => x.id === id);
     const ph = this.save.spotPhotos?.[id];
     if (!sp) return;
-    if (!ph) { this.toast('この写真スポットの写真は残っていない（次に撮ると残る）', '', 2.4); return; }
+    if (!ph) return;
     const o = document.createElement('div');
     o.className = 'spot-photo';
     o.innerHTML = `<img alt="${sp.name}" src="${ph}"><b>${sp.name}</b><small>タップで閉じる</small>`;
@@ -920,7 +924,6 @@ export class Game {
     this.save.money = (this.save.money ?? 0) + ch.reward;
     this.writeSave();
     this.audio.chime(true);
-    this.toast(`編集長から報酬 ${yen(ch.reward)} を受け取った！`, '', 3);
     this.renderTitle();
     const pop = document.createElement('div');
     pop.className = 'money-pop';
@@ -1101,7 +1104,6 @@ export class Game {
     if (g.map) this.grantMap(g.map);
     this.writeSave();
     this.audio.chime(true);
-    this.toast(id === 'light' ? '「水中ライト」を強化した！ 強力ライトで、もっと遠くまで明るく照らせる' : id === 'spear' ? '「手銛」を購入！ 港の食堂「しおさい亭」の女将さんが話があるらしい（ボートの「しおさい亭」へ）' : g.map ? `「${g.name}」を購入！ ボートから直接行けるようになった` : `「${g.name}」を購入！ ${g.desc}`, '', 4);
     this.renderTitle();
   }
 
@@ -1574,9 +1576,9 @@ export class Game {
     const tryBuy = (id: GearId) => {
       const g = SHOP.find((x) => x.id === id)!;
       if (this.owns(g)) return;
-      if (this.stockGap(g) > 0) { this.toast(g.rep ? `しおさい亭の評判がLv${g.rep}になると入荷する` : `図鑑をあと${this.stockGap(g)}種埋めると入荷する`); return; }
-      if (g.req && !this.has(g.req)) { this.toast(`先に「${SHOP.find((x) => x.id === g.req)!.name}」が必要`); return; }
-      if ((this.save.money ?? 0) < g.price) { this.toast('写真で稼いで買おう。いい写真ほど高く売れる'); return; }
+      if (this.stockGap(g) > 0) return;
+      if (g.req && !this.has(g.req)) return;
+      if ((this.save.money ?? 0) < g.price) return;
       this.buy(id);
     };
     gearEl.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) => b.addEventListener('click', () => tryBuy(b.dataset.buy as GearId)));
@@ -1899,6 +1901,23 @@ export class Game {
     let raw: string | null = null;
     try { raw = localStorage.getItem(SAVE_KEY); } catch { /* ストレージなし */ }
     return !!raw && (this.save.dives > 0 || !!this.save.tutorial);
+  }
+  /** ローディングのボートが止まる位置を、タイトルの「L」の位置と同じにする（タイトルへ移るときに動かないように）。タイトルを見えない状態で一瞬だけ配置して測る */
+  private alignBootBoat(): void {
+    const ld = document.getElementById('loading'), st = document.getElementById('start');
+    if (!ld || !st || ld.classList.contains('hidden') || !st.classList.contains('hidden')) return;
+    const boat = ld.querySelector<HTMLElement>('.bt-boat'), bob = ld.querySelector<HTMLElement>('.bt-bob'), sail = boat?.querySelector('.ts-sail'), tSail = st.querySelector('.ts-sail');
+    if (!boat || !bob || !sail || !tSail) return;
+    st.style.visibility = 'hidden'; st.classList.remove('hidden');
+    const to = tSail.getBoundingClientRect();
+    st.classList.add('hidden'); st.style.visibility = '';
+    const prevAnim = bob.style.animation, prevBoat = boat.style.animation, prevTf = boat.style.transform;
+    bob.style.animation = 'none'; boat.style.animation = 'none'; boat.style.transform = 'translateX(0)';
+    ld.style.removeProperty('--by');
+    const from = sail.getBoundingClientRect();
+    bob.style.animation = prevAnim; boat.style.animation = prevBoat; boat.style.transform = prevTf;
+    ld.style.setProperty('--bx', `${to.left - from.left}px`);
+    ld.style.setProperty('--by', `${to.top - from.top}px`);
   }
   /** 起動のローディング（LD1）を閉じる。タイトルへ行くときは、ヨットがタイトルの「L」の位置まで進んでから重なって消える */
   private endBoot(): void {
@@ -2431,7 +2450,7 @@ export class Game {
         $('prologue').classList.remove('hidden');
       }
       // (114)：潜水開始時の操作説明（#help の一覧・道具の説明の小型吹き出し）は出さない
-      this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${site.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
+      if (!prologue) this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${site.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
     }
   }
 
@@ -2726,6 +2745,7 @@ export class Game {
   }
 
   private endDive(reason: 'surface' | 'blackout' | 'narcosis'): void {
+    this.resultFromTutorial = this.tutDive;
     if (this.state !== 'diving' && this.state !== 'paused') return;
     if (this.ascent && reason !== 'surface') { this.ascent = null; this.stopAscentFx(); }
     this.cancelSpotZoom(); // (116改)：ズームインの最中に潜水が終わっても視野を元に戻す
@@ -2829,7 +2849,7 @@ export class Game {
       hero.innerHTML = `<img src="${hf.photo}" alt=""><div class="rh-fade"></div><div class="rh-row"><div><small>今回いちばんの一枚</small><b>${SPECIES_BY_ID.get(hid)!.name}</b></div><i class="rg g${hf.grade}">${hf.grade}</i></div>`;
     }
     list.innerHTML = shots.length
-      ? `<p class="res-sum">撮ったのは${this.diveShots}枚。売れるのは1種につきいちばん良い1枚で、${shots.length}枚が売れた。</p>` + ranked.map(([id, f]) => `<div class="res-card res-row" data-dex="${id}"><span class="rr-th"><img src="${f.photo}" alt=""></span><span class="rr-nm">${SPECIES_BY_ID.get(id)!.name}${f.isNew ? '<i class="rnew">NEW</i>' : ''}</span><i class="rg g${f.grade}">${f.grade}</i><small>${yen(f.value)}</small></div>`).join('')
+      ? ranked.map(([id, f]) => `<div class="res-card res-row" data-dex="${id}"><span class="rr-th"><img src="${f.photo}" alt=""></span><span class="rr-nm">${SPECIES_BY_ID.get(id)!.name}${f.isNew ? '<i class="rnew">NEW</i>' : ''}</span><i class="rg g${f.grade}">${f.grade}</i><small>${yen(f.value)}</small></div>`).join('')
       : `<div class="res-empty">${this.diveShots ? '新しい生き物は撮れませんでした。' : '今回は写真を撮りませんでした。'}</div>`;
     if (this.bonuses.length) list.insertAdjacentHTML('beforeend', this.bonuses.map((b) => `<div class="res-bonus">${b.label}<b>${yen(b.value)}</b></div>`).join(''));
     // Phase 3: the editor's chapter was cleared on this dive — the reward is received on the boat
@@ -2878,12 +2898,15 @@ export class Game {
 
   /** 浮上の結果画面を閉じる。夜に潜った後は、寝たのと同じ処理（朝にする）と夜明けの演出へ */
   private diveSelectShield = 0;
+  /** チュートリアルのダイブの浮上後は、ダイブ先の選択を出さずにホーム画面へ戻す */
+  private resultFromTutorial = false;
   private closeResult(): void {
     // F8 (3)：拾った手記は、結果画面のあとに 1 枚ずつ読む
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
     this.diveSelectShield = performance.now() + 700; // 開いた直後の連打タップは「この海へ潜る」に届かせない
+    if (this.resultFromTutorial) { this.resultFromTutorial = false; return; }
     $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
   }
 
@@ -3511,6 +3534,7 @@ export class Game {
         T.step++;
         T.t = 0;
         T.down = 0;
+        T.tapped = false;
         T.depth0 = -p.y;
         T.repeat = 0;
         if (T.step >= TUTORIAL.length) { this.endTutorial(); return; }
@@ -3520,9 +3544,10 @@ export class Game {
     }
     T.t += dt;
     if (this.input.down) T.down += dt;
-    const ctx = { moved: T.moved, looked: T.looked, depth: -p.y, depth0: T.depth0, down: T.down, repeat: T.repeat, airShown: T.t, shots: [...this.pending.values()].length, species: this.pending.size, surfaceNear: this.canSurface(), t: T.t, alt: p.y - heightAt(p.x, p.z) };
+    const ctx = { moved: T.moved, looked: T.looked, depth: -p.y, depth0: T.depth0, down: T.down, repeat: T.repeat, airShown: T.t, shots: [...this.pending.values()].length, species: this.pending.size, surfaceNear: this.canSurface(), t: T.t, alt: p.y - heightAt(p.x, p.z), tapped: T.tapped };
     this.showCoach();
     if (step.done(ctx)) {
+      if (!step.praise) { T.praise = 0.01; return; } // 説明だけの段（タップで次へ）はほめ言葉を出さない
       T.praise = 1.4;
       $('coach').classList.add('praise');
       $('coach-text').textContent = step.praise;
@@ -3537,6 +3562,7 @@ export class Game {
     $('coach').classList.remove('praise', 'hidden');
     $('coach-step').textContent = `チュートリアル ${T.step + 1}/${TUTORIAL.length}`;
     if ($('coach-text').textContent !== step.text) $('coach-text').textContent = step.text;
+    $('coach').classList.toggle('tap', !!step.tap);
     $('hud').classList.toggle('hl-air', step.hl === 'air');
     $('hud').classList.toggle('hl-surface', step.hl === 'surface');
   }
@@ -4461,7 +4487,8 @@ export class Game {
     if (this.traveling && this.state !== 'diving') { this.updateToasts(rawDt); return; }
     const cp = this.camera.position;
     this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
-    if (!this.paused || this.state === 'title') {
+    // プロローグの説明中も生き物は動かす（説明を読み終えた瞬間に周りの様子が変わらないように）
+    if (!this.paused || this.state === 'title' || !$('prologue').classList.contains('hidden')) {
       this.creatures.lightOn = this.env.lightOn;
       this.creatures.setCarrying(this.carryAggroOn());
       this.creatures.focus = this.state === 'diving' ? this.target?.agent ?? null : null;

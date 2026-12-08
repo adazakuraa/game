@@ -134,7 +134,14 @@ export class TalkUI {
     };
     this.root.querySelector('.tk-dim')!.addEventListener('click', tap);
     this.root.querySelector('.tk-box')!.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) tap(e); });
-    this.root.querySelector('.tk-skip')!.addEventListener('click', (e) => { e.stopPropagation(); this.end(true); });
+    this.root.querySelector('.tk-skip')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // 報酬の受け取りがこの先にあるときは、そこまで飛ばして止まる（受け取りまでスキップしない）
+      const c = this.cur;
+      const j = c ? c.lines.findIndex((l, n) => n > c.i && !!l.choices?.some((x) => x.id === 'claim')) : -1;
+      if (c && j >= 0) { c.i = j - 1; void this.next(); return; }
+      this.end(true);
+    });
     // 「操作させる」段：指した要素を押したら次へ（要素が描き直されても追えるよう、document の捕捉で見る）
     document.addEventListener('click', (e) => {
       if (!this.cur || !this.waitSel) return;
@@ -230,6 +237,8 @@ export class TalkUI {
       if (wait === 'click' && L.target) this.waitSel = L.target;
       else if (wait.startsWith('event:')) this.waitEvent = wait.slice(6);
     }
+    // 報酬を受け取る段にはスキップを出さない
+    r.querySelector<HTMLElement>('.tk-skip')!.style.display = L.choices?.some((x) => x.id === 'claim') ? 'none' : '';
     r.classList.toggle('choosing', !!L.choices?.length);
     r.classList.toggle('acting', !!this.waitSel || !!this.waitEvent);
     r.classList.toggle('pointing', !!L.target);
