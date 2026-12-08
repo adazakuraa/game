@@ -116,13 +116,13 @@ export class Dawn {
   }
 
   /** onBlack：真っ暗になった時点で呼ぶ（画面の切り替え：しおさい亭を閉じる・ボート画面を出す）。終わったら resolve */
-  play(info: { day: number; icon: string; weather: string }, onBlack: () => void): Promise<void> {
-    return this.run(`${info.day}日目の朝`, `<span class="dw-icon">${info.icon}</span><span>${info.weather}</span>`, onBlack);
+  play(info: { day: number; icon: string; weather: string; color?: string }, onBlack: () => void): Promise<void> {
+    return this.run(`${info.day}日目の朝`, `<span class="dw-icon" style="color:${info.color ?? '#ffe9b0'}">${info.icon}</span><span>${info.weather}</span>`, onBlack);
   }
 
   /** (128)：夜にする暗転。朝（play）と同じ流れ・同じ時間で、札は「夜」にする */
   playNight(onBlack: () => void): Promise<void> {
-    return this.run('夜', '<span class="dw-icon">☾</span><span>夜の海に潜れる</span>', onBlack);
+    return this.run('', '<span class="dw-icon" style="color:#f1e6a8">☾</span><span class="dw-night">夜になった</span>', onBlack);
   }
 
   private run(dayText: string, weatherHtml: string, onBlack: () => void): Promise<void> {

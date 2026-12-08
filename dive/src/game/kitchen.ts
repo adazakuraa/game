@@ -324,7 +324,7 @@ export class Kitchen {
     const night = nightOf(s.clock ?? 0) >= 0.5;
     $('k-sleep').className = `btn ${night ? 'pri' : 'sec'} k-time`;
     $('k-sleep').classList.toggle('hidden', !night && !this.host.hasTorch());
-    $('k-sleep').innerHTML = night ? `☾→☀ 朝にする<small>${inn ? '部屋で寝る' : '店を閉めて寝る'}（${(s.day ?? 1) + 1}日目の朝へ）</small>` : '☀→☾ 夜にする<small>夜の海に潜れるようにする</small>';
+    $('k-sleep').innerHTML = night ? '朝にする' : '夜にする<small>夜の海に潜れるようにする</small>';
 
     // 餌（F7 (29)：「釣具の棚」の見出しは外し、「買い物」タブに入れた。評判 Lv2 で解放。それまではタブごと出さない）。BAIT.pack 回分ずつ
     const baitOpen = lv >= BAIT_LEVEL;

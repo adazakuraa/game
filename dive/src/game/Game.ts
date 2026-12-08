@@ -22,7 +22,7 @@ import { Flora } from '../world/flora';
 import { Creatures, APPROACH, CURIOUS, OCTO, type PhotoTarget, type SpeciesRuntime } from '../life/creatures';
 import { BAIT, dietOf, eatsBait, type BaitId } from './bait';
 import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
-import { WEATHER, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
+import { WEATHER, WEATHER_COLOR, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
 import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
 import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
@@ -2906,7 +2906,7 @@ export class Game {
     this.expireQuests();
     let done!: () => void;
     this.dawnDone = new Promise<void>((res) => { done = res; });
-    void this.dawnUI.play({ day: r.day, icon: w.icon, weather: w.name }, () => {
+    void this.dawnUI.play({ day: r.day, icon: w.icon, weather: w.name, color: WEATHER_COLOR[weatherOf(r.day)] }, () => {
       $('kitchen').classList.add('hidden');
       this.toTitle();
       this.bgmHold = false;
