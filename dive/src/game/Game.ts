@@ -2459,7 +2459,6 @@ export class Game {
         $('prologue').classList.remove('hidden');
       }
       // (114)：潜水開始時の操作説明（#help の一覧・道具の説明の小型吹き出し）は出さない
-      if (!prologue) this.toast(this.ads ? '大気圧潜水服で深海へ降下中…' : `${site.name}にエントリー${this.env.night >= 0.5 ? '（夜の海）' : ''}　天気：${WEATHER[this.weather].icon}${WEATHER[this.weather].name}${this.buff ? `　まかないの${DISH[this.buff].name}：${DISH[this.buff].short}` : ''}`, '', 3);
     }
   }
 
@@ -2947,7 +2946,7 @@ export class Game {
       this.dawnDone = null;
       done();
       // 吹き出しの台本の途中（初回の夜の休み方など）なら、その台本が「おはよう」を言う
-      if (!this.talking && !this.talk.active && this.talkOk()) {
+      if (r.day <= 7 && !this.talking && !this.talk.active && this.talkOk()) { // 女将さんの朝のひとことは 7 日目まで
         await this.playTalk(null, [{ who: 'okami', text: r.line }]);
       }
       this.pumpTalks();
