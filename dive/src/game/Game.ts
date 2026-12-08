@@ -28,7 +28,7 @@ import { surfaceAt } from '../world/surface';
 import { BLUEHOLE, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
-import { Bgm, MENU_SONGS, type BgmMode } from '../core/bgm';
+import { Bgm, MENU_SONGS, DIVE_AREAS, type BgmMode } from '../core/bgm';
 import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
@@ -1305,6 +1305,16 @@ export class Game {
         try { localStorage.setItem('blue-depths-bgm-song', songEl.value); } catch { /* 今回だけ有効 */ }
       });
     }
+    // 潜水中の BGM：エリアごとに 5 曲から選ぶ（または鳴らさない）。選ぶとその曲を少し試し聴きできる設定画面のまま変わる
+    {
+      const box = $('set-dive-bgm');
+      box.innerHTML = DIVE_AREAS.map((a) => `<div class="set-row"><label for="set-dive-${a.id}">${a.name}</label><select id="set-dive-${a.id}"><option value="off">鳴らさない</option>${a.songs.map((x) => `<option value="${x.id}">${x.name}</option>`).join('')}</select></div>`).join('');
+      for (const a of DIVE_AREAS) {
+        const el = $<HTMLSelectElement>(`set-dive-${a.id}`);
+        el.value = this.diveSongOf(a.id) || 'off';
+        el.addEventListener('change', () => { try { localStorage.setItem(`blue-depths-bgm-dive-${a.id}`, el.value); } catch { /* 今回だけ有効 */ } });
+      }
+    }
     $('set-reset').addEventListener('click', () => { this.save.ui = { shutter: UI_SCALE.def, ctl: UI_SCALE.def, base: UI_REBASE.ver }; this.applyUi(); this.writeSave(); });
     const open = (fromPause: boolean) => {
       this.settingsFromPause = fromPause;
@@ -2206,13 +2216,26 @@ export class Game {
   private syncBgm(): void {
     if (this.bgmHold || !this.audio.ctx) return;
     this.bgm.setMuted(this.audio.muted);
-    const underwater = this.state === 'diving' || this.state === 'paused' || this.traveling;
+    const inWater = this.state === 'diving' || this.state === 'paused';
+    const underwater = inWater || this.traveling;
     // 起動のローディング中は鳴らさない（タイトル画面が出たところから始める）
     const booting = !$('loading').classList.contains('hidden');
-    const mode: BgmMode = underwater || booting ? 'off' : this.kitchen.isOpen ? 'inn' : 'menu';
+    // 潜水中は、いるエリアの曲（設定で選べる。'off' なら鳴らさない）。ローディング（向かっている間）は鳴らさない
+    const dive = inWater && !this.traveling ? this.diveSongOf(this.site.area) : '';
+    this.bgm.diveSong = dive;
+    const mode: BgmMode = booting || (underwater && !dive) || this.traveling ? 'off' : dive ? 'dive' : this.kitchen.isOpen ? 'inn' : 'menu';
     // しおさい亭の出入り（メニューの曲 ↔ 亭の曲）は、ゆっくり消して、ゆっくり入れる（2026-12-07：速すぎたので）
     const innSwitch = (mode === 'inn') !== (this.bgm.mode === 'inn') && mode !== 'off' && this.bgm.mode !== 'off';
     this.bgm.setMode(mode, underwater ? 1.2 : innSwitch ? BGM_INN_FADE.out : 0.8, innSwitch ? BGM_INN_FADE.in : 1.8);
+  }
+
+  /** そのエリアで潜水中に流す曲の id（設定。'' は鳴らさない）。既定はそのエリアの 1 番 */
+  private diveSongOf(area: string): string {
+    let v = ''; try { v = localStorage.getItem(`blue-depths-bgm-dive-${area}`) ?? ''; } catch { /* 既定 */ }
+    const a = DIVE_AREAS.find((x) => x.id === area);
+    if (!a) return '';
+    if (v === 'off') return '';
+    return a.songs.some((x) => x.id === v) ? v : a.songs[0].id;
   }
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {

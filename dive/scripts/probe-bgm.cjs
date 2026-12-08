@@ -75,7 +75,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   s = await H(() => ({ kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
   check('出たあと、メニューの曲に戻る', !s.kitchen && s.mode === 'menu' && MENU.includes(s.id), JSON.stringify(s));
   await page.waitForTimeout(2000);
-  // 潜水：水中は鳴らさない
+  // 潜水：水中はエリアの曲
   await H(() => window.__THREE_GAME_TEST_HOOKS__.startAt('reef'));
   await page.waitForTimeout(500);
   s = await info();
@@ -83,7 +83,11 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.startState().state === 'diving', null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   s = await info();
-  check('水中では鳴らさない', s.mode === 'off' && !s.id, JSON.stringify(s));
+  check('水中ではそのエリアの曲（サンゴ礁 1）が鳴る', s.mode === 'dive' && s.id === 'D-reef-1', JSON.stringify(s));
+  await H(() => { localStorage.setItem('blue-depths-bgm-dive-reef', 'off'); });
+  await page.waitForTimeout(800);
+  s = await info();
+  check('エリアの曲を「鳴らさない」にすると止まる', s.mode === 'off' && !s.id, JSON.stringify(s));
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); server.close();
   const ok = results.filter(Boolean).length;
