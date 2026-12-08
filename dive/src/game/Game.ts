@@ -474,12 +474,12 @@ export class Game {
     $('home-go').addEventListener('click', () => {
       // ライトがなくて夜のとき（大気圧潜水服もないとき）は、ダイブボタンを押した時点で女将さんが止める
       if (this.nightBlocked() && !this.has('ads')) { if (!this.talk.miniOpen && !this.talk.active) this.talk.showMini('okami', NIGHT_NO_LIGHT, 3.5, '#open-kitchen'); return; }
-      this.renderTitle(); $('dive-select').classList.remove('hidden'); });
+      this.renderTitle(); $('dive-select').classList.remove('hidden'); this.resetScroll($('dive-select')); });
     $('ds-close').addEventListener('click', () => $('dive-select').classList.add('hidden'));
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
-    $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.renderAlbum(); });
+    $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.albumTab = 'scenes'; this.albumSel = ''; this.renderAlbum(); this.resetScroll($('album')); });
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
-    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) return; $('shop').classList.remove('hidden'); this.shopFirst = true; this.shopTab = 'gear'; this.shopSel = ''; this.tankAsk = ''; this.renderShop(); });
+    $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) return; $('shop').classList.remove('hidden'); this.shopFirst = true; this.shopTab = 'gear'; this.shopSel = ''; this.tankAsk = ''; this.renderShop(); this.resetScroll($('shop')); });
     $('shop-close').addEventListener('click', () => { $('shop').classList.add('hidden'); this.renderTitle(); });
     $('jr-ok').addEventListener('click', () => this.closeJournal());
     window.addEventListener('resize', () => this.resize());
@@ -1663,6 +1663,11 @@ export class Game {
     $('toast').className = '';
   }
 
+  /** 画面を開き直したときは、中のスクロールを全部いちばん上に戻す（前に触っていた位置の続きにならないように） */
+  private resetScroll(root: HTMLElement): void {
+    root.scrollTop = 0;
+    root.querySelectorAll<HTMLElement>('*').forEach((e) => { if (e.scrollTop) e.scrollTop = 0; if (e.scrollLeft) e.scrollLeft = 0; });
+  }
   private openDex(at?: string): void {
     if (this.state === 'dex') return;
     this.stateBeforeDex = this.state;
@@ -1672,6 +1677,7 @@ export class Game {
     $('dex').classList.remove('hidden');
     this.dexView = { mode: 'areas', zone: '', q: '', more: 0, unk: false };
     this.renderDex();
+    this.resetScroll($('dex'));
     // Phase 7: opened from a photo (result card / discover card) — go straight to the page
     this.dexDirect = false;
     if (at && (this.save.found[at] || this.pending.has(at))) { this.dexDirect = true; this.showDetail(at); }

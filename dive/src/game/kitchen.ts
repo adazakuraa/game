@@ -233,6 +233,7 @@ export class Kitchen {
     $('kitchen').classList.remove('hidden');
     $('kitchen').scrollTop = 0;
     this.render();
+    $('kitchen').querySelectorAll<HTMLElement>('*').forEach((e) => { if (e.scrollTop) e.scrollTop = 0; });
   }
 
   close(): void {
