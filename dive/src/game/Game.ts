@@ -1423,7 +1423,6 @@ export class Game {
       $('hh-sils').innerHTML = areaSilhouetteHtml(sel.id, zoneAt(sel.x, sel.z));
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
       ($('home-dive') as HTMLButtonElement).onclick = () => { if (performance.now() < this.diveSelectShield) return; this.startDive(sel); };
-      $('hs-name').textContent = (this.homeDp ?? sel).name;
     }
     this.renderDaytime();
     const spear = this.has('spear');
@@ -2142,7 +2141,6 @@ export class Game {
       cv.style.transition = 'opacity .45s ease'; cv.style.opacity = '0';
       window.setTimeout(() => {
         this.pickHome(); this.setupHome();
-        if (this.homeDp) $('hs-name').textContent = this.homeDp.name;
         window.setTimeout(() => { cv.style.opacity = '1'; window.setTimeout(() => { cv.style.transition = ''; this.homeSwapping = false; }, 480); }, 250);
       }, 480);
     });
