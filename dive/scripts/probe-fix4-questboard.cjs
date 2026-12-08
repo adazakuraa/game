@@ -31,7 +31,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 
   // ---- (124) 掲示板の台本が最小限になっている
   const lines = await ev(() => window.__THREE_GAME_TEST_HOOKS__.boardLines());
-  check('B1 (124) 掲示板の台本は 2 段まで', lines.length <= 2, JSON.stringify(lines.map((l) => l.text)));
+  check('B1 掲示板の台本は 5 段まで（受ける説明 3 段＋失敗条件 2 段。2026-12-08 失敗条件を追加）', lines.length <= 5 && lines.some((l) => l.text.includes('失敗')), JSON.stringify(lines.map((l) => l.text)));
   check('B2 (124) 説明は「黄色い円が出る」だけ（金色の円の段はない）', lines.some((l) => l.text.includes('黄色い円')) && !lines.some((l) => l.text.includes('金色の円')), JSON.stringify(lines.map((l) => l.text)));
   check('B3 (124) 話者は女将さんのまま', lines.every((l) => l.who === 'okami'), JSON.stringify(lines.map((l) => l.who)));
 

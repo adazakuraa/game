@@ -121,6 +121,8 @@ export function boardLines(): TalkLine[] {
     { who: 'okami', text: '港の掲示板に、島の人の頼みごとが貼り出されるようになったよ。メニューを開いてごらん。', target: '#open-menu', wait: 'click' },
     { who: 'okami', text: 'メニューの中の「掲示板」を押してみて。', target: '#open-quests', wait: 'click' },
     { who: 'okami', text: 'やってみたい依頼を受けてごらん。受けた依頼の場所には、黄色い円が出るよ。', target: '#q-board [data-take]:not([disabled])', wait: 'click', pre: 'boardSeen' },
+    { who: 'okami', text: '頼みごとは、受けた日の翌日の終わりまでに片づけておくれ。間に合わないと失敗になって、掲示板から外れちまうからね。' },
+    { who: 'okami', text: 'ウニ漁だけは時間が決まっていて、円の中で時間が切れると失敗だよ。そのときは、また挑戦すればいい。' },
   ];
 }
 
