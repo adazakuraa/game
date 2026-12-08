@@ -300,6 +300,6 @@
 .disc-grade { min-width: 32px; }
 .disc-grade b { font-size: 23px; } .disc-grade.gS b { font-size: 26px; }
 @media (orientation: landscape) and (max-height: 520px) { #discover { top: calc(64px + var(--safe-t)); width: min(180px, calc(100vw - 300px)); } }
-/* 浮上してボートに戻るボタンを少し上へ */
+/* 浮上してボートに戻るボタンを少し上へ（2026-12-08：縦画面はエアの輪のすぐ下＝エアの下端 110px＋8px） */
 #surface-btn { top: calc(50px + var(--safe-t)); }
-@media (max-width: 520px) { #surface-btn { top: calc(146px + var(--safe-t)); } }
+@media (max-width: 520px) { #surface-btn { top: calc(118px + var(--safe-t)); } }

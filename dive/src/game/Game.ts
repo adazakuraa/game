@@ -2957,9 +2957,8 @@ export class Game {
     if (this.journalQueue.length) { this.flushJournals(() => this.closeResult()); return; }
     if (this.morningDue && !this.dawning) { this.playDawn(this.kitchen.nextMorning()); return; }
     this.toTitle();
-    this.diveSelectShield = performance.now() + 700; // 開いた直後の連打タップは「この海へ潜る」に届かせない
-    if (this.resultFromTutorial) { this.resultFromTutorial = false; return; }
-    $('dive-select').classList.remove('hidden'); // 浮上のあとは、すぐ次のダイブ先を選べるように
+    // 2026-12-08：浮上のあとはホーム画面へ（以前は行き先の選択を開いていた）
+    this.resultFromTutorial = false;
   }
 
   /**
@@ -3859,8 +3858,11 @@ export class Game {
   private canSurface(): boolean {
     // F9 (30)：ADS は HUD の浮上ボタンを出さず、水面近く以外は一時停止メニューの「浮上して終了」から浮上する
     // F4-1 (92)：HUD の浮上ボタンと ▲ キーは、フロート所持でも水面近く（y > -1.6）だけ。フロート・ADS のどこからでも浮上は一時停止メニューの「浮上して終了」（surfaceAnywhere）から
-    return this.camera.position.y > -1.6;
+    // 2026-12-08：出る深さ（-1.6m）と消える深さ（-2.0m）に差をつける。境目で波に揺られてボタンが出たり消えたりし、押しても反応しないことがあった
+    this.surfaceNear = this.camera.position.y > (this.surfaceNear ? -2.0 : -1.6);
+    return this.surfaceNear;
   }
+  private surfaceNear = false;
 
   /** The ADS is winched up, and the signal float calls the boat: both surface from anywhere. */
   private surfaceAnywhere(): boolean {
@@ -4396,7 +4398,6 @@ export class Game {
     const sb = $('surface-btn');
     const can = this.canSurface();
     sb.classList.toggle('hidden', !can);
-    $('surface-text').textContent = '浮上してボートに戻る';
 
     // reticle
     const ret = $('reticle');

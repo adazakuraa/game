@@ -157,19 +157,24 @@
 .dl-head { display: flex; justify-content: space-between; padding: 0 8px; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; }
 .dl-kick { color: var(--t-or); } .dl-no { color: var(--t-dim); letter-spacing: .1em; }
 .dl-name { font-family: var(--t-mincho); font-weight: 800; font-size: 30px; padding: 0 8px; margin-bottom: 10px; }
-.dl-sheet { position: relative; background: var(--t-film); padding: 18px 20px 30px; }
-.dl-row { display: grid; grid-template-columns: 90px 1fr; align-items: baseline; height: 44px; padding-top: 14px; border-bottom: 1px solid rgba(255,255,255,.05); opacity: 0; transition: opacity .2s; }
-.dl-row.in { opacity: 1; }
+.dl-sheet { position: relative; padding: 18px 8px 30px; } /* 2026-12-08：枠・地の色なし（周りと同じ背景） */
+.dl-row { display: grid; grid-template-columns: 90px 1fr; align-items: baseline; height: 44px; padding-top: 14px; border-bottom: 1px solid rgba(255,255,255,.05); opacity: 0; animation: dlRowIn .2s var(--dl-d, 0s) ease-out both; }
+/* 書き込み：値の上の覆い（背景と同じ色）が左から右へ抜ける。transform だけなので重いときも止まらない */
+.dl-v { position: relative; }
+.dl-v::after { content: ''; position: absolute; inset: -2px -4px; background: var(--t-bg); transform-origin: 100% 50%; animation: dlWrite var(--dl-w, .3s) var(--dl-d, 0s) steps(10, end) both; }
+@keyframes dlRowIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dlWrite { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .dl-k { font-family: var(--t-mono); font-size: 10px; letter-spacing: .1em; color: var(--t-dim); }
 .dl-v { font-weight: 700; font-size: 15px; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl-wait { position: absolute; left: 20px; bottom: 8px; font-family: var(--t-mono); font-size: 11px; color: var(--t-cy); opacity: 0; }
-.dl-wait.on { opacity: 1; }
+.dl-wait.on { animation: dlBlink var(--dl-blink, .8s) steps(1, end) infinite; }
+@keyframes dlBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
 .dl-msg { font-size: 12px; color: #9fb6bf; line-height: 1.7; margin-top: 14px; padding: 0 8px; }
 .dl-msg i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-or); }
 @media (orientation: landscape) and (max-height: 520px) {
   .dl-page { width: min(560px, 100%); }
   .dl-name { font-size: 22px; margin-bottom: 4px; }
-  .dl-sheet { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; padding: 6px 16px 24px; }
+  .dl-sheet { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; padding: 6px 8px 24px; }
   .dl-row { height: 36px; padding-top: 10px; }
   .dl-msg { display: none; }
 }
