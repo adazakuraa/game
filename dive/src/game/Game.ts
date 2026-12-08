@@ -2206,6 +2206,8 @@ export class Game {
   private syncBgm(): void {
     if (this.bgmHold || !this.audio.ctx) return;
     this.bgm.setMuted(this.audio.muted);
+    // ニューゲームの導入（おすすめの札）は、曲のはじめの低い伴奏だけにする。どうせすぐ海に入る
+    this.bgm.lowOnly = !$('recommend').classList.contains('hidden');
     const underwater = this.state === 'diving' || this.state === 'paused' || this.traveling;
     // 起動のローディング中は鳴らさない（タイトル画面が出たところから始める）
     const booting = !$('loading').classList.contains('hidden');

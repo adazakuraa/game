@@ -258,3 +258,11 @@
 #dawn .dw-day:empty { display: none; }
 #dawn .dw-day:empty + .dw-weather { margin-top: 0; }
 #dawn .dw-night { font-size: clamp(30px, 8vw, 54px); font-weight: 900; letter-spacing: 3px; color: #f1e6a8; }
+/* コンティニュー／はじめから：ダイブボタンと同じ B 案（太く・字間を詰め・末尾の余白を打ち消す） */
+#start .st-main { letter-spacing: .08em; font-weight: 900; }
+#start .st-main.pri .stm-l { margin-right: -.08em; }
+#start .st-main.pri .stm-r { font-weight: 600; font-size: 13px; letter-spacing: .22em; opacity: .7; }
+#start .st-main.sec { justify-content: center; text-indent: .08em; }
+#start .st-main.pri .stm-l { font-weight: 900; letter-spacing: .04em; margin-right: -.04em; }
+#start .st-main.pri .stm-r { margin-right: -.22em; }
+#start .st-main.sec { letter-spacing: .06em; text-indent: .06em; }
