@@ -87,7 +87,7 @@ type Shot = { photo: string; depth: number; score: number; grade: string; value:
 /** タイトルのコンティニューから潜ってホームに着くまで（ms） */
 const TITLE_DIVE_MS = 3000;
 /** タイトル・メニューの BGM の既定（ラウンジ風） */
-const BGM_DEFAULT_SONG = 'B16';
+const BGM_DEFAULT_SONG = 'G12';
 /** しおさい亭に出入りするときの BGM のフェード（秒） */
 const BGM_INN_FADE = { out: 2.4, in: 2.6 };
 /** 起動のローディング（LD1）を少なくとも出しておく時間（ヨットが真ん中まで走る長さ） */
@@ -1276,7 +1276,7 @@ export class Game {
     // 修正バッチ8 (138)：サウンドのオン・オフは設定画面に集約（旧：ボート画面のアイコン）。保存先（save.muted）と挙動は変えていない
     const syncSound = () => {
       const muted = !!this.save.muted;
-      $('set-sound').textContent = muted ? 'サウンドをオンにする' : 'サウンドをオフにする';
+      $('set-sound').textContent = muted ? 'サウンドをONにする' : 'サウンドをOFFにする';
     };
     $('set-sound').addEventListener('click', () => {
       this.save.muted = !this.save.muted;
@@ -1968,7 +1968,7 @@ export class Game {
     const syncSnd = () => {
       const off = !!this.save.muted;
       const b = $('st-sound');
-      b.setAttribute('aria-label', off ? 'サウンド：オフ（押すとオン）' : 'サウンド：オン（押すとオフ）');
+      b.setAttribute('aria-label', off ? 'サウンド：OFF（押すとON）' : 'サウンド：ON（押すとOFF）');
       b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${off ? '<path d="M16 9l5 6M21 9l-5 6"/>' : '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;
     };
     syncSnd();
@@ -1976,7 +1976,7 @@ export class Game {
       this.audio.unlock();
       this.save.muted = !this.save.muted;
       this.audio.setMuted(!!this.save.muted);
-      $('set-sound').textContent = this.save.muted ? 'サウンドをオンにする' : 'サウンドをオフにする';
+      $('set-sound').textContent = this.save.muted ? 'サウンドをONにする' : 'サウンドをOFFにする';
       syncSnd();
       this.writeSave();
     });

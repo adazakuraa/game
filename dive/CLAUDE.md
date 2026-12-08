@@ -42,7 +42,7 @@
 | `src/ui/minimap.ts` | ミニマップと海図 |
 | `src/ui/transit.ts` | 夜明けの演出 `Dawn`・ボートで向かう演出 `BoatTravel`（海図の上を走る 2D。航路 `ROUTES`/`Route`。描画は `Minimap.buildRouteScene`＋`drawRouteFrame`）。数値は `DAWN`・`TRAVEL`・`PORT` |
 | `src/core/input.ts` / `audio.ts` | 入力、水中の音 |
-| `src/core/bgm.ts` | BGM（タイトル・メニュー 4 曲＝`MENU_SONGS`、しおさい亭 1 曲）。曲は 1 小節ずつ組み立てる（合成音＋ `bgm/samples/` の楽器サンプル。出典は `bgm/CREDITS.md`）。`Game.ts` の `syncBgm()`（場面に合わせた切り替え）・`kitchenTransition()`（しおさい亭の出入りのローディング）・`bgmHold`（演出がフェードを自分で指揮するとき）。検査は `scripts/probe-bgm.cjs` |
+| `src/core/bgm.ts` | BGM（タイトル・メニュー 5 曲＝`MENU_SONGS`、既定は G12「深い青のうねり」＝`mkG`（和音の進行・旋律の型・伴奏の層から 32 小節を組む）、しおさい亭 1 曲）。曲は 1 小節ずつ組み立てる（合成音＋ `bgm/samples/` の楽器サンプル。出典は `bgm/CREDITS.md`）。`Game.ts` の `syncBgm()`（場面に合わせた切り替え）・`kitchenTransition()`（しおさい亭の出入りのローディング）・`bgmHold`（演出がフェードを自分で指揮するとき）。検査は `scripts/probe-bgm.cjs` |
 | `scripts/` | テクスチャの前処理（Python）、`make-artifact.mjs`。(123) の写真の板の仕組みは P-6 で撤去済み |
 | `src/life/photoGlb.ts` / `photoModels.ts` / `photoManifest.gen.ts`・`fish/` | 写真風の魚（GLB の読み取りと変換、取得と状態、自動生成の目録）。目録は `scripts/gen-photo-manifest.mjs`（`npm run build` が実行。手で編集しない）、変換の確認は `scripts/probe-photo-glb.mts`。モデルを足したら `play.html` も作り直す |
 | `scripts/probe-123-outline.cjs` / `probe-123-judge.cjs` ・`docs/ref/` | (123) 写真の魚 30 種の作り直しの合否の道具（写真の元画像を読む `photo-ref-123.py` は P-6 で画像ごと消した。輪郭のデータは `docs/ref/photo-outline-123.json` に残る）。outline＝輪郭の重なり・上からの幅・色差（`docs/ref/photo-outline-123.json` が参照）、judge＝撮影の判定と点数が前後で同じか（`--baseline=docs/ref/123-baseline.json`、`--load` で最悪の場面）。設計は `docs/DESIGN-123.md` |

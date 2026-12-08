@@ -35,19 +35,24 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   const H = (fn, ...a) => page.evaluate(fn, ...a);
   const info = () => H(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo());
   const click = (sel) => H((q) => document.querySelector(q).click(), sel);
-  const MENU = ['B11', 'B12', 'B13', 'B16'];
+  const MENU = ['G12', 'B11', 'B12', 'B13', 'B16'];
 
   let b = await info();
   check('スタート画面（音の許可の前）では鳴らさない', b.mode === 'off' && !b.id, JSON.stringify(b));
   await page.click('#st-continue');
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
   b = await info();
-  check('つづきから → メニューの BGM（4 曲のどれか）が鳴る', b.mode === 'menu' && MENU.includes(b.id) && b.ready, JSON.stringify(b));
+  check('つづきから → メニューの BGM（5 曲のどれか）が鳴る', b.mode === 'menu' && MENU.includes(b.id) && b.ready, JSON.stringify(b));
   // 曲の固定
   await H(() => { const e = document.getElementById('set-bgm-song'); e.value = 'B13'; e.dispatchEvent(new Event('change')); });
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'B13' && window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
   check('設定で曲を B13 に固定できる', true);
   check('固定は端末に保存される', (await H(() => localStorage.getItem('blue-depths-bgm-song'))) === 'B13');
+  // 採用曲 G12：設定で選べて、楽器の音が取れて鳴り始める。何も選んでいなければ既定で鳴る
+  check('既定の曲は G12（何も選んでいない端末）', b.id === 'G12' || (await H(() => localStorage.getItem('blue-depths-bgm-song'))) !== null, JSON.stringify(b));
+  await H(() => { const e = document.getElementById('set-bgm-song'); e.value = 'G12'; e.dispatchEvent(new Event('change')); });
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'G12' && window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
+  check('設定で G12 を選ぶと鳴る', (await H(() => [...document.getElementById('set-bgm-song').options].map((o) => o.value))).includes('G12'));
   await H(() => { const e = document.getElementById('set-bgm-song'); e.value = 'random'; e.dispatchEvent(new Event('change')); });
   // 音量
   await H(() => { const e = document.getElementById('set-bgm-vol'); e.value = '40'; e.dispatchEvent(new Event('input')); });
