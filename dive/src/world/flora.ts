@@ -419,17 +419,28 @@ function chimneyGeometry(seed: number, h: number): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * 岩のアーチ：半円より少し長い輪（両足が地面の下まで回り込む）で、足元ほど胴を太くして（末広がり）
+ * 岩場から自然に立ち上がるようにする。局所座標の y=0 が足の付け根の高さ。
+ */
 function archGeometry(): THREE.BufferGeometry {
-  let g: THREE.BufferGeometry = new THREE.TorusGeometry(9, 3, 12, 30, Math.PI);
+  const R = ARCH.r, T = ARCH.tube, ext = 0.45;
+  let g: THREE.BufferGeometry = new THREE.TorusGeometry(R, T, 14, 40, Math.PI + ext * 2);
+  g.rotateZ(-ext);
   g.deleteAttribute('uv');
   g.deleteAttribute('normal');
   g = mergeVertices(g);
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const n = 0.9 * fbm2(x * 0.25 + z * 0.2, y * 0.25, 3);
-    const len = Math.hypot(x, y);
-    p.setXYZ(i, x + (x / len) * n, y + (y / len) * n + 0.5 * simplex2(x, z), z * (1 + 0.3 * simplex2(x * 0.3, y * 0.3)));
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    // 胴の中心線からのずれを、足元ほど大きく（最大で約 2.1 倍）
+    const u = Math.atan2(y, x);
+    const cx = Math.cos(u) * R, cy = Math.sin(u) * R;
+    const flare = 1 + 1.1 * Math.pow(1 - smoothstep(-0.45, 0.8, Math.sin(u)), 1.5);
+    x = cx + (x - cx) * flare; y = cy + (y - cy) * flare; z *= flare;
+    const n = 0.7 * fbm2(x * 0.25 + z * 0.2, y * 0.25, 3);
+    const len = Math.hypot(x, y) || 1;
+    p.setXYZ(i, x + (x / len) * n, (y + (y / len) * n + 0.4 * simplex2(x, z)) * ARCH.sy, z * (1 + 0.25 * simplex2(x * 0.3, y * 0.3)));
   }
   g.computeVertexNormals();
   return g;
@@ -621,7 +632,7 @@ export class Flora {
         fragHead: 'varying vec3 vObj;',
         fragDiffuse: `{ float n = uwNoise( vUwPos * 0.7 ) * 0.6 + uwNoise( vUwPos * 2.3 ) * 0.4;
           float big = uwNoise( vUwPos * 0.12 );
-          float foot = 1.0 - smoothstep( 2.0, 9.0, vObj.y );
+          float foot = 1.0 - smoothstep( 0.0, 5.0, vObj.y );
           float top = smoothstep( 0.1, 0.8, normalize( vUwNrm ).y );
           vec3 stone = vec3( 0.12, 0.12, 0.115 ) * ( 0.8 + n * 0.45 );
           vec3 algae = vec3( 0.13, 0.18, 0.1 ) * ( 0.75 + n * 0.5 );
@@ -1450,9 +1461,10 @@ export class Flora {
       }
     }
     const arch = new THREE.Mesh(archGeometry(), archMat);
-    arch.position.set(ARCH.x, heightAt(ARCH.x, ARCH.z) - 3, ARCH.z);
+    // 足の付け根（局所 y=0）を、両足の地面より少し下に。足は地面の下まで回り込むので、つなぎ目は埋まる
+    arch.position.set(ARCH.x, (heightAt(ARCH.x - ARCH.r, ARCH.z) + heightAt(ARCH.x + ARCH.r, ARCH.z)) / 2 - 0.6, ARCH.z);
     // the arch is a half torus: spheres along it keep the passage underneath open
-    for (let a = 0; a <= Math.PI + 1e-3; a += Math.PI / 14) addSphere(arch.position.x + Math.cos(a) * 9, arch.position.y + Math.sin(a) * 9, arch.position.z, 2.7);
+    for (let a = 0; a <= Math.PI + 1e-3; a += Math.PI / 14) addSphere(arch.position.x + Math.cos(a) * ARCH.r, arch.position.y + Math.sin(a) * ARCH.r * ARCH.sy, arch.position.z, ARCH.tube * (1 + 0.8 * (1 - Math.sin(a))));
     this.group.add(arch);
     this.landmarks.push(arch);
     // 足元のつなぎ目：アーチの両足のまわりに、周りの岩場と同じ岩を半分埋めて置く（アーチと地面の境目を隠す）
@@ -1462,8 +1474,8 @@ export class Flora {
       const rr = mulberry32(2112);
       for (const sgn of [-1, 1]) {
         for (let k = 0; k < 9; k++) {
-          const a = rr() * Math.PI * 2, d = 1 + rr() * 4.2;
-          const x = ARCH.x + sgn * 9 + Math.cos(a) * d, z = ARCH.z + Math.sin(a) * d * 0.8;
+          const a = rr() * Math.PI * 2, d = 3 + rr() * 3.5;
+          const x = ARCH.x + sgn * ARCH.r + Math.cos(a) * d, z = ARCH.z + Math.sin(a) * d * 0.8;
           const sc = 1.1 + rr() * 1.9;
           const tone = 0.3 + rr() * 0.1;
           items.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) + sc * 0.15, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr() * 0.6, rr() * 6, rr() * 0.6)), new THREE.Vector3(sc * 1.2, sc * 0.8, sc)), c: new THREE.Color(tone, tone * 0.97, tone * 0.92) });

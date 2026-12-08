@@ -28,7 +28,8 @@ export const ZONE_NAMES: Record<ZoneId, string> = {
 
 export const VENT = { x: 28, z: 965 };
 export const WRECK = { x: -55, z: 396 };
-export const ARCH = { x: 120, z: 250 };
+/** 岩のアーチ：中心と、輪の半径 r・胴の太さ tube (m)・縦のつぶし sy・足元のすそ野の高さ skirt・アーチの下のえぐれの深さ scour (m)。形は flora.ts の archGeometry */
+export const ARCH = { x: 120, z: 250, r: 7.5, tube: 2.2, sy: 0.85, skirt: 1.6, scour: 2.8 };
 /**
  * ラグーンの写真スポット「白い砂紋」：アマミホシゾラフグの産卵床（ミステリーサークル）のような、砂の円形の模様。
  * 実物は直径 2m ほどだが、ゲームでは泳いで見渡せるよう r (m) まで大きくしている。中心は平らな皿、
@@ -392,12 +393,14 @@ function heightCore(x: number, z: number): number {
     const rr = ridged2(x * 0.05, z * 0.05, 4);
     const big = fbm2(x * 0.015, z * 0.015, 3);
     h += rw * (rr * 7.5 + big * 5 - 2.5 + 0.9 * simplex2(x * 0.3, z * 0.3));
-    // rock arch landmark base pillars
+    // 岩のアーチの足元：低いすそ野（以前は高さ約 9m の円錐で、アーチの胴が斜面の途中から生えて不自然だった）
     const ax = x - ARCH.x;
     const az = z - ARCH.z;
-    const a1 = Math.hypot(ax - 9, az);
-    const a2 = Math.hypot(ax + 9, az);
-    h += rw * (Math.max(0, 6 - a1) * 1.6 + Math.max(0, 6 - a2) * 1.6);
+    const a1 = Math.hypot(ax - ARCH.r, az * 1.2);
+    const a2 = Math.hypot(ax + ARCH.r, az * 1.2);
+    h += rw * ARCH.skirt * (Math.exp(-((a1 / 4.5) ** 2)) + Math.exp(-((a2 / 4.5) ** 2)));
+    // アーチの下は流れでえぐれて低い（くぐれる穴を空ける）
+    h -= rw * ARCH.scour * Math.exp(-((ax / 5) ** 2)) * Math.exp(-((az / 4) ** 2));
   }
   if (z >= edge - 4 && z < 470) {
     // wall roughness
