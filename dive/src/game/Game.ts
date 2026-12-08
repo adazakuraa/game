@@ -1915,18 +1915,16 @@ export class Game {
   private alignBootBoat(): void {
     const ld = document.getElementById('loading'), st = document.getElementById('start');
     if (!ld || !st || ld.classList.contains('hidden') || !st.classList.contains('hidden')) return;
-    const boat = ld.querySelector<HTMLElement>('.bt-boat'), bob = ld.querySelector<HTMLElement>('.bt-bob'), sail = boat?.querySelector('.ts-sail'), tSail = st.querySelector('.ts-sail');
+    const boat = ld.querySelector<HTMLElement>('.bt-boat'), bob = ld.querySelector<HTMLElement>('.bt-bob'), sail = boat?.querySelector<HTMLElement>('.ts-sail'), tSail = st.querySelector('.ts-sail');
     if (!boat || !bob || !sail || !tSail) return;
     st.style.visibility = 'hidden'; st.classList.remove('hidden');
     const to = tSail.getBoundingClientRect();
     st.classList.add('hidden'); st.style.visibility = '';
-    const prevAnim = bob.style.animation, prevBoat = boat.style.animation, prevTf = boat.style.transform;
-    bob.style.animation = 'none'; boat.style.animation = 'none'; boat.style.transform = 'translateX(0)';
-    ld.style.removeProperty('--by');
-    const from = sail.getBoundingClientRect();
-    bob.style.animation = prevAnim; boat.style.animation = prevBoat; boat.style.transform = prevTf;
-    ld.style.setProperty('--bx', `${to.left - from.left}px`);
-    ld.style.setProperty('--by', `${to.top - from.top}px`);
+    // 舟のアニメーションには触らない（止めて戻すと最初からやり直しになり、舟が戻ってまた走ってくる）。
+    // 位置は offsetLeft／offsetTop（変形を含まない配置だけの位置）から割り出す
+    const curBy = parseFloat(ld.style.getPropertyValue('--by')) || 0;
+    ld.style.setProperty('--bx', `${to.left - sail.offsetLeft}px`);
+    ld.style.setProperty('--by', `${curBy + (to.top - (boat.offsetTop + sail.offsetTop))}px`);
   }
   /** 起動のローディング（LD1）を閉じる。タイトルへ行くときは、ヨットがタイトルの「L」の位置まで進んでから重なって消える */
   private endBoot(): void {
