@@ -1432,7 +1432,7 @@ export class Flora {
         const rf = caveRoofAt(x, z);
         if (rf === null) continue;
         const len = 0.4 + r() * r() * 2.2;
-        st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.55 * (0.35 + 0.65 * dark(pi))) });
+        st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.34 * (0.35 + 0.65 * dark(pi))) });
       }
       {
         // 出口の通路のつらら（別の RNG。もとの通路の並びは変えない）
@@ -1445,11 +1445,13 @@ export class Flora {
           const rf = caveRoofAt(x, z);
           if (rf === null) continue;
           const len = 0.4 + re() * re() * 2.2;
-          st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.55 * (0.35 + 0.65 * dark(pi))) });
+          st.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, rf + 0.15, z), new THREE.Quaternion(), new THREE.Vector3(1 + len * 0.4, len, 1 + len * 0.4)), c: color(0.1, 0.1, 0.34 * (0.35 + 0.65 * dark(pi))) });
         }
       }
       add(stalG, rockMat, st, 60, 40);
       mainPts.forEach((p, i) => { if (i % 3 === 0 && caveRoofAt(p.x, p.z) !== null) this.homes.caveSpots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 1.4, p.z)); });
+      // 出口の通路にも居場所を置く（もとの点のあとに足すだけで、乱数の並びは変えない）。通路は短いので 1 点ずつ全部
+      for (let pi = mainPts.length; pi < pts.length; pi++) { const p = pts[pi]; if (caveRoofAt(p.x, p.z) !== null) this.homes.caveSpots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 1.4, p.z)); }
       for (const [x, z] of sample(40, [-425, -240, 795, 1000], (x, z) => zoneAt(x, z) === 'cave' && Math.hypot(x - CENOTE.x, z - CENOTE.z) >= CENOTE.r + 4, 10)) {
         if (Math.hypot(x - CAVE_EXIT.x, z - CAVE_EXIT.z) < CAVE_EXIT.r + 4) continue; // 出口のたて穴には置かない（選び方の乱数は変えない）
         this.homes.caveTopSpots.push(new THREE.Vector3(x, caveTopAt(x, z) ?? heightAt(x, z), z));

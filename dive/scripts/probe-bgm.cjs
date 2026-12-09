@@ -38,7 +38,10 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   const MENU = ['G12', 'B11', 'B12', 'B13', 'B16'];
 
   let b = await info();
-  check('スタート画面（音の許可の前）では鳴らさない', b.mode === 'off' && !b.id, JSON.stringify(b));
+  // サウンドははじめから ON：タップする前から、タイトルのメニュー曲を用意する（ブラウザが音を許さなければ、最初のタップで鳴りはじめる）
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().mode === 'menu', null, { timeout: 20000 }).catch(() => {});
+  b = await info();
+  check('スタート画面：サウンド ON の既定で、タップの前からメニューの曲を用意する', b.mode === 'menu', JSON.stringify(b));
   await page.click('#st-continue');
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
   b = await info();
