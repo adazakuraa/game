@@ -40,6 +40,8 @@
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
 | `src/render/underwater.ts` / `textures.ts` / `baked.ts` | 水中シェーダの共通部分、手続きテクスチャ、焼いたテクスチャと PBR |
 | `src/ui/minimap.ts` | ミニマップと海図 |
+| `src/ui/finder.ts` | ホームの「ダイブ」→ 行き先の選択への演出 `FinderFx`（ファインダーの角＋暗転、canvas）。数値は `FINDER` |
+| `src/ui/diveLog.ts` | 潜る前のローディング `DiveLog`（ダイブログの帳面。最低の長さと準備完了の両方を待つ）。数値は `DIVE_LOG`、編集長のひとこと `EDITOR_TIPS` |
 | `src/ui/transit.ts` | 夜明けの演出 `Dawn`・ボートで向かう演出 `BoatTravel`（海図の上を走る 2D。航路 `ROUTES`/`Route`。描画は `Minimap.buildRouteScene`＋`drawRouteFrame`）。数値は `DAWN`・`TRAVEL`・`PORT` |
 | `src/core/input.ts` / `audio.ts` | 入力、水中の音 |
 | `src/core/bgm.ts` / `bgmDive.ts` | BGM（タイトル・メニュー 5 曲＝`MENU_SONGS`、既定は G12「深い青のうねり」＝`mkG`（和音の進行・旋律の型・伴奏の層から 32 小節を組む）、しおさい亭 1 曲、潜水中は `bgmDive.ts` の `DIVE_AREAS`（12 エリアとも採用曲 1 曲。旋律は 8 小節ずつ書き下ろし `ma`/`mb`、拍子は 3・4・5・6/8・7/8）。曲は今いる場所の `zoneAt`（沖はドロップオフ）で決め、境目は `Game.ts` の `bgmAreaNow()`（新しい場所に 1.5 秒いてから）＋ `BGM_AREA_FADE`（前の曲 4 秒で消え、次の曲 4.5 秒で入る）で交差させる。エリアごとの音量は設定（デバッグ用）→ `Bgm.setTrim`（1 曲ずつ動機・展開の計画・拍子・伴奏／ベース／打楽器の型を手で決めた `Rec`。音色は G11〜G13 由来の 6 系統＋冷たい音・洞窟・ギターなど 6 系統の `FAM`。波の音・泡・イルカのような滑る音なし）。`Game.ts` の `diveSongOf`＝エリアの 1 曲、音量の調整の保存は `blue-depths-bgm-dive-vol-<エリア>`）。曲は 1 小節ずつ組み立てる（合成音＋ `bgm/samples/` の楽器サンプル。出典は `bgm/CREDITS.md`）。`Game.ts` の `syncBgm()`（場面に合わせた切り替え）・`kitchenTransition()`（しおさい亭の出入りのローディング）・`bgmHold`（演出がフェードを自分で指揮するとき）。検査は `scripts/probe-bgm.cjs` |

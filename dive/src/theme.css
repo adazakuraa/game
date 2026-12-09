@@ -147,21 +147,37 @@
 #settings #set-close { color: var(--t-or); }
 #release-list { border-top: 1px solid #1f2a30; }
 
-/* ---- 潜る前のローディング（L1：写真が現像されていく） ---- */
-#dive-loading { background: var(--t-bg); }
-.ld-wrap { align-items: stretch; text-align: left; width: min(390px, 100%); gap: 8px; padding: 20px 28px; }
-.ld-brand { display: none; }
-.ld-kick { font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-dim); }
-.ld-name { font-family: var(--t-mincho); font-weight: 800; font-size: 28px; letter-spacing: 0; margin: 0 0 4px; }
-.ld-photo { position: relative; height: min(46vh, 420px); overflow: hidden; background: #0f5a6e; animation: tDevl 2.2s ease-out both; }
-.ld-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-@keyframes tDevl { 0% { filter: brightness(3) saturate(0) contrast(.4); } 80%, 100% { filter: none; } }
-.ld-depth { font-family: var(--t-mono); font-size: 10px; color: var(--t-dim); opacity: 1; margin-top: 2px; }
-.ld-bar { width: 100%; height: 2px; border-radius: 0; background: #1f2a30; margin-top: 2px; }
-#ld-bar-fill { background: var(--t-or); }
-.ld-msg { font-size: 12px; color: #9fb6bf; line-height: 1.7; opacity: 1; margin-top: 10px; }
-.ld-msg i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-or); }
-@media (orientation: landscape) and (max-height: 520px) { .ld-photo { height: 40vh; } .ld-msg { display: none; } }
+/* ---- 潜る前のローディング（2026-12-08：ダイブログ。src/ui/diveLog.ts） ---- */
+/* 入り：選択画面の上に帳面が明ける／出：帳面が上へ抜けながら、背景が暗転の幕（#fade）と同じ色へ */
+#dive-loading { background: var(--t-bg); opacity: 0; transition: opacity .35s ease-out, background-color .6s ease-in; }
+#dive-loading.dl-on { opacity: 1; }
+#dive-loading.dl-out { background-color: #010a12; }
+.dl-page { width: min(390px, 100%); padding: 20px 20px; display: flex; flex-direction: column; gap: 6px; transition: transform .6s cubic-bezier(.5,0,.75,0), opacity .45s ease-in; }
+#dive-loading.dl-out .dl-page { transform: translateY(-30vh); opacity: 0; }
+.dl-head { display: flex; justify-content: space-between; padding: 0 8px; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; }
+.dl-kick { color: var(--t-or); } .dl-no { color: var(--t-dim); letter-spacing: .1em; }
+.dl-name { font-family: var(--t-mincho); font-weight: 800; font-size: 30px; padding: 0 8px; margin-bottom: 10px; }
+.dl-sheet { position: relative; padding: 18px 8px 30px; } /* 2026-12-08：枠・地の色なし（周りと同じ背景） */
+.dl-row { display: grid; grid-template-columns: 90px 1fr; align-items: baseline; height: 44px; padding-top: 14px; border-bottom: 1px solid rgba(255,255,255,.05); opacity: 0; animation: dlRowIn .2s var(--dl-d, 0s) ease-out both; }
+/* 書き込み：値の上の覆い（背景と同じ色）が左から右へ抜ける。transform だけなので重いときも止まらない */
+.dl-v { position: relative; }
+.dl-v::after { content: ''; position: absolute; inset: -2px -4px; background: var(--t-bg); transform-origin: 100% 50%; animation: dlWrite var(--dl-w, .3s) var(--dl-d, 0s) steps(10, end) both; }
+@keyframes dlRowIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dlWrite { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.dl-k { font-family: var(--t-mono); font-size: 10px; letter-spacing: .1em; color: var(--t-dim); }
+.dl-v { font-weight: 700; font-size: 15px; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-wait { position: absolute; left: 20px; bottom: 8px; font-family: var(--t-mono); font-size: 11px; color: var(--t-cy); opacity: 0; }
+.dl-wait.on { animation: dlBlink var(--dl-blink, .8s) steps(1, end) infinite; }
+@keyframes dlBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
+.dl-msg { font-size: 12px; color: #9fb6bf; line-height: 1.7; margin-top: 14px; padding: 0 8px; }
+.dl-msg i { display: block; font-style: normal; font-family: var(--t-mono); font-size: 9px; letter-spacing: .2em; color: var(--t-or); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .dl-page { width: min(560px, 100%); }
+  .dl-name { font-size: 22px; margin-bottom: 4px; }
+  .dl-sheet { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; padding: 6px 8px 24px; }
+  .dl-row { height: 36px; padding-top: 10px; }
+  .dl-msg { display: none; }
+}
 
 /* ---- 潜水中の HUD（H2：腕のダイブコンピュータ） ---- */
 #hud #dex-chip.glass, #hud #catch-chip.glass { background: rgba(4,10,14,.82); border: 1px solid #2c3e46; box-shadow: inset 0 0 0 4px #0b1418; }
@@ -313,10 +329,12 @@
 #noren-fx.nf-out { opacity: 0 !important; transition: opacity .25s ease-out; }
 #noren-fx > div, #noren-fx .nf-svg { position: absolute; }
 .nf-bg { inset: 0; } .nf-svg { inset: 0; width: 100%; height: 100%; }
-.nf-sea { left: 0; right: 0; top: 58.5%; bottom: 0; }
-.nf-hz { left: 0; right: 0; top: 58.5%; height: 1px; background: rgba(200,220,230,.35); }
-.nf-refl { top: 58.8%; height: 28%; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
-.nf-sun { border-radius: 50%; }
+/* 出るとき：背景を透かして、後ろのホーム画面を .nf-bg の backdrop-filter でぼかす（2026-12-08） */
+#noren-fx.nf-back { background: transparent; }
+/* ダイブ → 選択の演出（ファインダー＋暗転。src/ui/finder.ts） */
+#finder-fx { position: absolute; inset: 0; z-index: 28; pointer-events: auto; }
+#finder-fx.hidden { display: none; }
+#finder-fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* 横長：左に大きな一枚、中央に依頼のメモと潜る場所、右にフィルムのタブを縦に */
 @media (orientation: landscape) and (max-height: 620px) {
@@ -594,10 +612,10 @@ body:has(#start:not(.hidden)) #title .title-wrap, body:has(#recommend:not(.hidde
 #loading { --lf: clamp(56px, 17vw, 84px); --wl: 36%; --bx: calc(50vw - .55em - 6px); display: block; padding: 0; overflow: hidden; background: #021820; z-index: 30; transition: opacity .5s ease; }
 #loading.bt-out { opacity: 0; pointer-events: none; }
 .bt-sky { position: absolute; left: 0; right: 0; top: 0; height: var(--wl); background: linear-gradient(#7fd0ea, #b9e6f0 60%, #e8f6ee); }
-.bt-sea { position: absolute; left: 0; right: 0; top: var(--wl); bottom: 0; background: linear-gradient(#2c8ea0 0, #0f5a6e 14%, #06303e 26%, #021820 40%, #010c12 70%, #00070b 100%); }
+.bt-sea { position: absolute; left: 0; right: 0; top: var(--wl); bottom: 0; background: linear-gradient(#2c8ea0 0, #2c8ea0 20px, #1f7a8e 9%, #145f73 18%, #0a3d4d 30%, #042330 44%, #010c12 72%, #00070b 100%); }
 #loading .ts-wave { top: calc(var(--wl) - 8px); }
 #loading .ts-wave-f { z-index: 2; }
-.bt-boat { position: absolute; left: 0; top: var(--wl); z-index: 1; font-family: var(--t-cond); font-size: var(--lf); line-height: 1; margin-top: calc(-.72em - 3px - .2em);
+.bt-boat { position: absolute; left: 0; top: var(--wl); z-index: 1; font-family: var(--t-cond); font-size: var(--lf); line-height: 1; margin-top: calc(-.72em - 3px - .2em + var(--by, 0px));
   transform: translateX(-30vw); animation: btSail 2.6s cubic-bezier(.25,.6,.3,1) .2s forwards; will-change: transform; }
 .bt-boat .ts-sail { margin-right: 0; vertical-align: top; }
 .bt-bob { transform-origin: 50% 100%; animation: btBob 3s ease-in-out infinite; }

@@ -108,7 +108,8 @@ export class Terrain {
     const z0 = cz * CHUNK;
     const deep = z0 > 470;
     const wall = z0 > 290 && z0 < 400;
-    const seg = deep ? 20 : wall ? 56 : 40;
+    // ミステリーサークルのある区画（-40..0, 80..120）は 0.5m 刻みにして、畝を細かく出す
+    const seg = deep ? 20 : wall ? 56 : cx === -1 && cz === 2 ? 80 : 40;
     const n = seg + 1;
     const step = CHUNK / seg;
     const pos = new Float32Array(n * n * 3);
@@ -208,7 +209,9 @@ export class Terrain {
     this.update(x, z, r, 999);
   }
 
-  update(x: number, z: number, r = this.radius, budget = 2): void {
+  /** budget：1 回で作る区画の上限。ms を渡すと、その時間を超えたら（最低 1 区画作ったあと）そこでやめる */
+  update(x: number, z: number, r = this.radius, budget = 2, ms = Infinity): void {
+    const t0 = performance.now();
     const c0x = Math.floor((x - r) / CHUNK);
     const c1x = Math.floor((x + r) / CHUNK);
     const c0z = Math.floor((z - r) / CHUNK);
@@ -228,6 +231,7 @@ export class Terrain {
     }
     want.sort((a, b) => a[0] - b[0]);
     for (let i = 0; i < Math.min(budget, want.length); i++) {
+      if (i > 0 && performance.now() - t0 > ms) break;
       const [, k, cx, cz] = want[i];
       const mesh = this.build(cx, cz);
       this.chunks.set(k, mesh);

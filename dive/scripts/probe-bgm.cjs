@@ -60,7 +60,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   // しおさい亭へ（暖簾の演出・店が開くと曲が切り替わる）
   await click('#open-kitchen');
   await page.waitForFunction(() => !document.getElementById('kitchen').classList.contains('hidden'), null, { timeout: 30000 });
-  let s = await H(() => ({ ld: !document.getElementById('dive-loading').classList.contains('hidden'), name: document.getElementById('ld-name').textContent, kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
+  let s = await H(() => ({ ld: !document.getElementById('dive-loading').classList.contains('hidden'), kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
   check('しおさい亭へ：暖簾をくぐる演出のあと、店が開いて BGM が切り替わる', s.mode === 'inn' && s.kitchen, JSON.stringify(s));
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'E1' && window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
   s = await H(() => ({ kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));

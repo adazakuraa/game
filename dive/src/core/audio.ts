@@ -370,7 +370,8 @@ export class Audio {
         window.setTimeout(() => this.onExhale?.(), 1900 / this.breathRate);
       }
     }
-    if (s.reef > 0.01) {
+    // サンゴ礁のチリチリ音（テッポウエビ）は鳴らさない（2026-12-08 本人の希望）
+    if (false as boolean && s.reef > 0.01) {
       this.crackT -= dt;
       while (this.crackT <= 0) {
         this.crackT += 0.008 + Math.random() * 0.05;

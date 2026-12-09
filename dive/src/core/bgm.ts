@@ -270,6 +270,8 @@ interface Playing { song: Song; gain: GainNode; conv: ConvolverNode; bus: Bus; t
 
 export class Bgm {
   mode: BgmMode = 'off';
+  /** true のあいだは、曲のはじめの 2 小節（低い伴奏だけ）をくり返す（ニューゲームの導入。すぐ海に入るので旋律は鳴らさない） */
+  lowOnly = false;
   /** 'random' か MENU_SONGS の id（端末ごとの設定。既定は海の中の音の G12） */
   pref = 'G12';
   /** 潜水中（mode 'dive'）に流す曲の id（Game が今いるエリアの曲を入れる） */
@@ -378,7 +380,7 @@ export class Bgm {
         if (p.dead) return;
         const spb = 60 / song.bpm, t0 = ctx.currentTime;
         if (p.nextT < t0) p.nextT = t0 + 0.1; // 裏に回っていて遅れた分は飛ばす
-        while (p.nextT < t0 + 1.2) { song.bar(ctx, bus, p.nextBar % song.bars, p.nextT, spb); p.nextT += spb * song.beats; p.nextBar++; }
+        while (p.nextT < t0 + 1.2) { song.bar(ctx, bus, this.lowOnly ? p.nextBar % 2 : p.nextBar % song.bars, p.nextT, spb); p.nextT += spb * song.beats; p.nextBar++; }
       };
       pump();
       p.timer = window.setInterval(pump, 120);

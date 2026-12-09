@@ -27,7 +27,7 @@ export type TalkLine = {
   pre?: string;
 };
 
-export type MiniLine = { who: Who; text: string; target?: string; /** (125)：話者名の上書き（依頼者など、Who にない話者用。顔は who のものを使う） */ name?: string };
+export type MiniLine = { who: Who; text: string; target?: string; /** (125)：話者名の上書き（依頼者など、Who にない話者用。顔は who のものを使う） */ name?: string; /** 話し手を示さない（顔も名前も出さず、文だけ） */ anon?: boolean };
 
 export type TalkResult = { done: boolean; skipped: boolean; choice?: string };
 export type TalkHooks = Record<string, () => void | Promise<void>>;
@@ -134,7 +134,14 @@ export class TalkUI {
     };
     this.root.querySelector('.tk-dim')!.addEventListener('click', tap);
     this.root.querySelector('.tk-box')!.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('button')) tap(e); });
-    this.root.querySelector('.tk-skip')!.addEventListener('click', (e) => { e.stopPropagation(); this.end(true); });
+    this.root.querySelector('.tk-skip')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // 報酬の受け取りがこの先にあるときは、そこまで飛ばして止まる（受け取りまでスキップしない）
+      const c = this.cur;
+      const j = c ? c.lines.findIndex((l, n) => n > c.i && !!l.choices?.some((x) => x.id === 'claim')) : -1;
+      if (c && j >= 0) { c.i = j - 1; void this.next(); return; }
+      this.end(true);
+    });
     // 「操作させる」段：指した要素を押したら次へ（要素が描き直されても追えるよう、document の捕捉で見る）
     document.addEventListener('click', (e) => {
       if (!this.cur || !this.waitSel) return;
@@ -230,6 +237,8 @@ export class TalkUI {
       if (wait === 'click' && L.target) this.waitSel = L.target;
       else if (wait.startsWith('event:')) this.waitEvent = wait.slice(6);
     }
+    // 報酬を受け取る段にはスキップを出さない
+    r.querySelector<HTMLElement>('.tk-skip')!.style.display = L.choices?.some((x) => x.id === 'claim') ? 'none' : '';
     r.classList.toggle('choosing', !!L.choices?.length);
     r.classList.toggle('acting', !!this.waitSel || !!this.waitEvent);
     r.classList.toggle('pointing', !!L.target);
@@ -356,6 +365,8 @@ export class TalkUI {
     if (!L) { this.hideMiniEl(); this.pumpMini(); return; }
     this.mini.querySelector('.tk-face')!.innerHTML = faceSvg(L.who);
     this.mini.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
+    this.mini.querySelector<HTMLElement>('.tk-face')!.style.display = L.anon ? 'none' : '';
+    this.mini.querySelector<HTMLElement>('.tk-name')!.style.display = L.anon ? 'none' : '';
     this.mini.querySelector('.tk-text')!.textContent = L.text;
     this.mini.classList.remove('hidden');
     window.clearTimeout(this.miniTimer);

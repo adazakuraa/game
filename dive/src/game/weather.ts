@@ -129,3 +129,6 @@ function weatherBaseMult(def: SpeciesDef, w: WeatherId): number {
       return 1;
   }
 }
+
+/** 朝の暗転画面の天気マークの色 */
+export const WEATHER_COLOR: Record<WeatherId, string> = { sunny: '#ffc83d', cloudy: '#b4c2ce', rain: '#6cb8ee', storm: '#a49cf2' };

@@ -139,18 +139,8 @@
         </div>
       </section>
 
-      <!-- ===================== LOADING（エリアを選んだあと約 2 秒） ===================== -->
-      <section id="dive-loading" class="hidden" aria-live="polite">
-        <div class="ld-wrap">
-          <div class="ld-brand"><b>BLUE</b><span>DEPTHS</span></div>
-          <div class="ld-kick">DEVELOPING</div>
-          <div id="ld-name" class="ld-name"></div>
-          <div id="ld-photo" class="ld-photo"><svg viewBox="0 0 334 420" preserveAspectRatio="none" aria-hidden="true"><path d="M12 30V12h18M304 12h18v18M322 390v18h-18M30 408H12v-18" stroke="rgba(255,255,255,.75)" stroke-width="1.2" fill="none"/></svg></div>
-          <div id="ld-depth" class="ld-depth"></div>
-          <div class="ld-bar"><div id="ld-bar-fill"></div></div>
-          <div class="ld-msg"><i>編集長のひとこと</i>生き物の正面から、画面いっぱいに。近づきすぎると逃げるぞ。</div>
-        </div>
-      </section>
+      <!-- ===================== LOADING（エリアを選んだあと：ダイブログ。中身は src/ui/diveLog.ts が作る） ===================== -->
+      <section id="dive-loading" class="hidden" aria-live="polite"></section>
 
       <!-- ===================== BOAT / TITLE ===================== -->
       <section id="title" class="screen">
@@ -171,7 +161,6 @@
           </header>
           <div id="story-card" class="panel story-card todo-card"></div>
           <div class="home-scene" id="home-scene">
-            <div class="hs-cap"><i>NOW DIVING AT</i><b id="hs-name"></b></div>
           </div>
           <div class="home-main" id="home-main">
             <button type="button" id="home-go" class="cut dive-btn go-btn"><span class="db-l">ダイブ</span><span class="db-r">DIVE ▸</span></button>
@@ -308,7 +297,7 @@
           <div class="set-pane" data-spane="ctl">
             <div class="set-sample" aria-label="潜水中の画面の見本">
               <span class="ss-tag">見本：潜水中の画面</span>
-              <div class="ss-fish" id="ss-fish"></div>
+              <svg class="ss-fish" viewBox="0 0 120 50" aria-hidden="true"><path d="M4 25c14-16 36-18 56-6l36-14v40L60 31C40 43 18 41 4 25z"/></svg>
               <div class="ss-ctl"><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z"/></svg></span><span class="pv-ctl"><svg viewBox="0 0 24 24"><path d="M12 18L5 9h14z"/></svg></span></div>
               <span class="pv-shutter"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z"/><circle cx="12" cy="12.5" r="3.6" fill="#0b2a3a"/></svg></span>
             </div>
@@ -380,7 +369,7 @@
             <button type="button" role="tab" class="k-tab" data-ktab="shop">買い物<small id="kt-shop" class="bdg empty"></small></button>
           </div>
           <!-- 上部：時間ボタン（朝にする／夜にする）だけ。女将さんのセリフは置かない -->
-          <button id="k-sleep" type="button" class="btn sec k-time">朝にする</button>
+          <button id="k-sleep" type="button" class="btn sec k-time">今日は休む</button>
           <div id="k-story" class="k-story hidden"></div>
           <div class="k-body">
             <div class="k-pane" data-kpane="orders">

@@ -84,11 +84,3 @@ export function areaSilhouetteHtml(areaId: string, zone: string): string {
     return `<div class="hh-sil" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;animation-delay:${-i * 1.7}s;${maskStyle(s)}"></div>`;
   }).join('');
 }
-
-/** 設定の見本の魚（マダイ） */
-export function applySampleFish(el: HTMLElement): void {
-  const s = speciesSilhouette('madai');
-  if (!s) return;
-  el.style.cssText += `;${maskStyle(s)}`;
-  el.classList.add('sil');
-}
