@@ -1,6 +1,6 @@
 /**
  * 潜水中の BGM（12 エリア × 5 曲）。波の音・泡・イルカのような滑る音は入れない。
- * 1 曲ずつ「動機（1 小節の旋律の種）→ 展開の計画 → 伴奏の型・ベースの型・打楽器の型・楽器」を手で決めてある。
+ * 1 曲ずつ「動機（1 小節の旋律の種）→ 展開の計画 → 伴奏の型・ベースの型・打楽器の型・楽器」を手で決めてある。サンゴ礁の曲は旋律を 8 小節ずつ書き下ろした（`ma`/`mb`、主音から数える）。
  * 作り方は「動機から作る（反復・移高・反行・逆行・拡大・縮小）」「強拍は和音の音、句の終わりは安定音」
  * 「くり返しは 2 回まで、楽器やオクターブを変えて」（音楽づくりのスキル melody-writer・chiptune-composer・game-soundtrack を参考）。
  * 音色は「海の中の音を音楽にした」G11〜G13 の系統（`FAM`：こだま・ソナー・うねり・水玉のような鍵盤打楽器）から、1 エリアの 5 曲が全部ちがう系統になるように選ぶ。
@@ -26,11 +26,15 @@ interface Rec {
   n: string; key: number; sc: string; bpm: number;
   /** 拍子：3・4・5、6 は 8 分の 6（拍＝8 分音符。bpm も 8 分音符で数える） */
   m: number;
-  /** 和音の進行（PROGS の番号） */ pr: number;
+  /** 和音の進行（PROGS の番号） */ pr?: number;
   /** 動機 A・B：「度数/長さ」を空白で区切る（度数は和音の根音からの音階の段。0 根音・2 三度・4 五度・7 オクターブ。r は休み） */
-  a: string; b: string;
+  a?: string; b?: string;
   /** A 部・B 部の 8 小節の計画。A/B＝動機、+n/-n 移高、i 反行、r 逆行、d 縮小、g 拡大、c 安定音で終わる、q 開いて終わる、o/u オクターブ上下、f 前半だけ。H＝和音の音を伸ばす、- 休み */
-  pa: string; pb: string;
+  pa?: string; pb?: string;
+  /** 書き下ろしの旋律 A 部・B 部（ma/mb があればこちらを使い、動機と計画は使わない）。8 小節を「|」で区切る。度数は主音からの音階の段（0 主音・7 オクターブ上。r は休み） */
+  ma?: string; mb?: string;
+  /** 書き下ろしの旋律に合わせた和音の進行 A 部・B 部（8 小節ぶんの度数） */
+  pA?: number[]; pB?: number[];
   acc: Acc; acc2?: Acc;
   bass?: [string, number];
   perc?: string; lp?: number;
@@ -59,16 +63,27 @@ const AREAS: { id: string; name: string; recs: Rec[] }[] = [
       acc: ['roll', 0.28], bass: ['root', 0.4] },
   ] },
   { id: 'reef', name: 'サンゴ礁', recs: [
-    { f: 'glass', n: '下りるきらめき', key: 65, sc: 'maj', bpm: 96, m: 4, pr: 0, a: '11/.5 9/.5 7/.5 5/.5 4/1 r/.5 2/.5', b: '2/.5 4/.5 7/1 5/.5 4/.5 2/1', pa: 'A B A-1 B A Bi A+1 Bc', pb: 'B A B+2 A B A-1 Bi Hc',
-      acc: ['arp', 0.2], bass: ['sync', 0.4] },
-    { f: 'glass', n: '泡のスタッカート', key: 62, sc: 'lyd', bpm: 116, m: 4, pr: 1, a: '9/.25 r/.25 9/.25 r/.25 7/.5 4/.5 r/.5 2/.5 4/1', b: 'r/.5 11/.5 9/.25 7/.25 9/.5 r/.5 7/.5 4/1', pa: 'A B A+1 B A Bi A-1 Bc', pb: 'B A B+1 A B A+2 Bi Hc',
-      acc: ['ost', 0.2], bass: ['pulse', 0.38], perc: 'rim' },
-    { f: 'glass', n: '跳ねるオクターブ', key: 60, sc: 'mix', bpm: 112, m: 4, pr: 2, a: '0/.5 7/.5 2/.5 9/.5 4/1 r/1', b: '7/.5 0/.5 9/.5 2/.5 4/.5 11/.5 7/1', pa: 'A B A+1 B A B+1 Ai Bc', pb: 'B A B-1 A Bi A B Hc',
-      acc: ['broken', 0.2], bass: ['pulse', 0.38] },
-    { f: 'glass', n: '駆けのぼる光', key: 64, sc: 'lyd', bpm: 138, m: 6, pr: 1, a: '0/.5 1/.5 2/.5 4/.5 5/.5 7/.5 9/1 r/2', b: '11/1 9/.5 7/.5 4/1 2/1 0/2', pa: 'A B A+1 B A Bi A+2 Bc', pb: 'B A B-1 A B A+1 Bi Hc',
-      acc: ['roll', 0.26], bass: ['root', 0.4], perc: 'shaker' },
-    { f: 'glass', n: 'ジグザグの光', key: 62, sc: 'maj', bpm: 126, m: 3, pr: 7, a: '4/.5 9/.5 5/.5 11/.5 7/1', b: '2/.5 7/.5 4/.5 9/.5 5/.5 4/.5', pa: 'A B A+1 B A B+1 Ai Bc', pb: 'B A B-1 A Bi A B Hc',
+    // 旋律は 8 小節ずつ書き下ろし（主音から数える）。和音の音をなぞる形をやめ、経過音・反復音・跳躍で歌える句にした
+    { f: 'glass', n: 'リーフの朝', key: 65, sc: 'maj', bpm: 100, m: 4, pA: [0, 2, 5, 3, 0, 2, 3, 4], pB: [3, 4, 2, 5, 1, 4, 0, 4],
+      ma: '2/1 2/.5 3/.5 4/1 2/1 | 4/1.5 3/.5 2/1 r/1 | 0/.5 1/.5 2/1 5/1 4/1 | 3/3 r/1 | 2/1 2/.5 3/.5 4/1 7/1 | 6/1.5 4/.5 4/2 | 5/1 4/1 3/1 2/1 | 1/3 r/1',
+      mb: '5/.5 5/.5 5/.5 4/.5 5/2 | 6/.5 6/.5 6/.5 5/.5 4/2 | 4/1 2/1 6/1 4/1 | 5/3 r/1 | 3/.5 3/.5 3/.5 1/.5 3/1 5/1 | 4/2 6/1 8/1 | 7/2 4/1 2/1 | 1/2 4/1 r/1',
+      acc: ['broken', 0.18], bass: ['walk', 0.38] },
+    { f: 'glass', n: '波間のロンド', key: 62, sc: 'maj', bpm: 132, m: 3, pA: [0, 4, 0, 3, 5, 1, 4, 4], pB: [3, 3, 0, 0, 1, 4, 0, 4],
+      ma: '4/1 5/.5 4/.5 3/.5 4/.5 | 8/1 6/1 4/1 | 4/1 5/.5 4/.5 3/.5 4/.5 | 7/2 5/1 | 9/1 7/1 5/1 | 3/1 1/1 3/.5 5/.5 | 4/2 1/1 | 4/3',
+      mb: '5/.5 7/.5 5/.5 3/.5 5/1 | 3/2 r/1 | 4/.5 2/.5 4/.5 7/.5 4/1 | 2/2 r/1 | 1/1 3/1 5/1 | 6/1.5 5/.5 4/1 | 7/2 4/1 | 6/2 r/1',
       acc: ['waltz', 0.2], bass: ['waltz', 0.4] },
+    { f: 'glass', n: 'ルリスズメのステップ', key: 67, sc: 'mix', bpm: 104, m: 4, pA: [0, 6, 3, 0, 0, 6, 3, 4], pB: [3, 3, 0, 0, 6, 6, 4, 4],
+      ma: 'r/1 4/.5 4/.5 r/.5 2/.5 4/1 | 3/.5 1/.5 r/.5 3/.5 1/2 | r/1 5/.5 5/.5 r/.5 3/.5 5/1 | 4/.5 2/.5 0/1 r/2 | r/1 4/.5 4/.5 r/.5 7/.5 6/1 | 5/.5 3/.5 r/.5 1/.5 3/2 | 3/.5 5/.5 7/.5 5/.5 3/1 2/1 | 1/2 r/2',
+      mb: '7/1.5 7/.5 5/1 3/1 | 5/1 r/1 3/.5 5/.5 7/1 | 9/1.5 7/.5 4/2 | r/2 2/.5 4/.5 7/1 | 8/1.5 6/.5 3/1 1/1 | 3/1 r/1 1/.5 3/.5 6/1 | 4/2 6/1 4/1 | 1/2 r/2',
+      acc: ['off', 0.2], bass: ['reggae', 0.4], perc: 'rim' },
+    { f: 'glass', n: 'サンゴの階段', key: 64, sc: 'maj', bpm: 88, m: 4, pA: [0, 3, 0, 3, 5, 3, 1, 4], pB: [5, 2, 3, 0, 5, 2, 1, 4],
+      ma: '4/1.5 2/.5 1/1 0/1 | 1/1 2/1 5/2 | 4/1.5 2/.5 1/1 2/1 | 0/3 r/1 | 7/1.5 5/.5 4/1 5/1 | 7/1 8/1 9/2 | 8/1.5 7/.5 5/1 3/1 | 4/3 r/1',
+      mb: '9/1 7/1 9/1 5/1 | 4/2 6/1 4/1 | 5/1.5 4/.5 3/1 5/1 | 4/3 r/1 | 2/1 4/1 5/1 7/1 | 9/2 8/1 6/1 | 5/1 3/1 1/1 3/1 | 4/2 r/2',
+      acc: ['arp', 0.18], bass: ['root', 0.4] },
+    { f: 'glass', n: 'ネオンテトラの行進', key: 60, sc: 'maj', bpm: 96, m: 4, pA: [0, 4, 5, 4, 3, 0, 1, 4], pB: [5, 5, 3, 3, 1, 1, 4, 4],
+      ma: '4/.75 4/.25 5/.75 4/.25 7/2 | 6/.75 6/.25 7/.75 6/.25 4/2 | 5/.75 5/.25 7/.75 5/.25 9/1 7/1 | 6/3 r/1 | 5/.75 5/.25 3/.75 5/.25 7/2 | 4/.75 4/.25 2/.75 4/.25 7/2 | 5/.75 3/.25 1/.75 3/.25 5/1 8/1 | 6/2 r/2',
+      mb: '9/2 7/1 5/1 | 7/1.5 9/.5 7/2 | 7/1 5/1 3/1 5/1 | 7/3 r/1 | 3/1 5/1 8/2 | 7/1 5/1 3/2 | 4/.75 4/.25 6/.75 4/.25 8/2 | 6/3 r/1',
+      acc: ['pulse', 0.16], bass: ['pulse', 0.38], perc: 'brush' },
   ] },
   { id: 'dropoff', name: 'ドロップオフ', recs: [
     { f: 'bell', n: '大物の気配', key: 62, sc: 'min', bpm: 72, m: 4, pr: 4, a: '0/2 2/1 1/1', b: '4/3 2/1', pa: '- A - A+1 B B+1 Ai Hc', pb: 'B B-1 A A+1 B Bi A Hc',
@@ -113,11 +128,12 @@ function realize(tok: string, A: Nt[], B: Nt[], beats: number): Nt[] {
 
 // ───── 曲を作る ─────
 function mkDive(id: string, name: string, R: Rec): Song {
-  const [progA, progB] = PROGS[R.pr];
+  const progA = R.pA ?? PROGS[R.pr ?? 0][0], progB = R.pB ?? PROGS[R.pr ?? 0][1];
   const form = R.form ?? 'AaBa';
   const six = R.m === 6, beats = R.m;
-  const A = parseMotif(R.a), B = parseMotif(R.b);
-  const planA = R.pa.split(/\s+/), planB = R.pb.split(/\s+/);
+  const A = parseMotif(R.a ?? 'r/1'), B = parseMotif(R.b ?? 'r/1');
+  const planA = (R.pa ?? '').split(/\s+/), planB = (R.pb ?? '').split(/\s+/);
+  const full = R.ma && R.mb ? [R.ma, R.mb].map((x) => x.split('|').map(parseMotif)) : null;   // 書き下ろしの旋律（主音から数える）
   const mk = R.key < 55 ? R.key + 12 : R.key;                   // 旋律の主音（だいたい 55〜67）
   const F = FAM[R.f];
   const padIn = (st: string): boolean => st === 'pad' || st === 'drone';
@@ -200,13 +216,13 @@ function mkDive(id: string, name: string, R: Rec): Song {
         if (F.fx.includes('ping') && bi % 4 === 0) ping(c, b, t + spb * 0.5, sn(mk + 12, sc, r + 4), 0.035, 1);
       }
       // 旋律（はじめの 2 小節は伴奏だけ）
-      if (sec === 0 && bi < 2) return;
+      if (!full && sec === 0 && bi < 2) return;
       const lead = alt ? F.lead2 : F.lead, other = alt ? F.lead : F.lead2;
-      const plan = isB ? planB : planA, ns = realize(plan[bi], A, B, beats);
+      const plan = isB ? planB : planA, ns = full ? full[isB ? 1 : 0][bi] ?? [] : realize(plan[bi], A, B, beats);
       const base = mk + 12 * (lead[2] ?? 0), unit = spb, sus = false;
       for (const n of ns) {
         if (n.g === null) continue;
-        const m = sn(base, sc, r + n.g), tt = t + n.p * unit, d = n.d * unit;
+        const m = sn(base, sc, full ? n.g : r + n.g), tt = t + n.p * unit, d = n.d * unit;
         note(b, c, lead[0], m, tt, lead[1], d * 0.96, sus, 0.4);
         for (let k = 1; k <= 2; k++) note(b, c, lead[0], m, tt + k * spb * (six ? 1.5 : 0.75), lead[1] * Math.pow(0.4, k), d * 0.5, sus, 0.7);
       }
@@ -219,7 +235,7 @@ function mkDive(id: string, name: string, R: Rec): Song {
 }
 
 /** 各曲の音量の補正（B16 とそろえる）。曲の id → 倍率 */
-const D_GAIN: Record<string, number> = { 'D-dropoff-1': 1.31, 'D-lagoon-1': 1.46, 'D-reef-1': 1.62, 'D-reef-2': 1.46, 'D-reef-3': 1.36, 'D-reef-4': 1.58, 'D-reef-5': 1.53, 'D-ruins-1': 0.63 };
+const D_GAIN: Record<string, number> = { 'D-dropoff-1': 1.31, 'D-lagoon-1': 1.46, 'D-reef-1': 1.7, 'D-reef-2': 1.66, 'D-reef-3': 1.55, 'D-reef-4': 2.02, 'D-reef-5': 1.4, 'D-ruins-1': 0.63 };
 export const DIVE_AREAS: { id: string; name: string; songs: { id: string; name: string }[] }[] = AREAS.map((a) => ({ id: a.id, name: a.name, songs: a.recs.map((r, k) => ({ id: `D-${a.id}-${k + 1}`, name: `${a.name} ${k + 1}「${r.n}」` })) }));
 export const DIVE_SONGS: Song[] = AREAS.flatMap((a) => a.recs.map((r, k) => { const id = `D-${a.id}-${k + 1}`; const s = mkDive(id, `${a.name} ${k + 1}「${r.n}」`, r); s.gain *= D_GAIN[id] ?? 1; return s; }));
 registerSongs(DIVE_SONGS);
