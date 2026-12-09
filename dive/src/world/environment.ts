@@ -427,6 +427,7 @@ export class Environment {
     const D = Math.max(this.night * 0.97, this.shadeS * 0.95);
     this.darkness = D;
     this.waterCol.multiplyScalar(1 - D * 0.88);
+    this.waterCol.multiplyScalar(1 - this.shadeS * 0.55); // 洞窟の中は、奥が水色に光らず闇へ沈む（2026-12-09）
     // keep a faint floor so the deep is not pure black
     this.waterCol.r = Math.max(this.waterCol.r, 0.0006);
     this.waterCol.g = Math.max(this.waterCol.g, 0.0025);
@@ -435,6 +436,7 @@ export class Environment {
     let vis = zv;
     if (depth > 120) vis = lerp(vis, 40, clamp((depth - 120) / 150, 0, 1));
     vis *= 1 - this.narcosis * 0.3;
+    vis *= 1 - this.shadeS * 0.45;
     vis /= this.weatherFog;
     this.fog.density = (1.75 / vis) * this.wedgeBump;
 

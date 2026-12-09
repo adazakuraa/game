@@ -81,7 +81,10 @@ export class Terrain {
   diffuseColor.rgb *= tAlb * 2.0;
   // large-scale tonal variation
   float big = uwNoise( P * 0.045 ) * 0.6 + uwNoise( P * 0.17 ) * 0.4;
-  diffuseColor.rgb *= 0.84 + big * 0.3;`,
+  diffuseColor.rgb *= 0.84 + big * 0.3;
+  // 洞窟の口を切り抜いた所は、地形の裏側（岩の中身の面）が見える。日光で白っぽく光らず、暗い岩の断面にする（2026-12-09）
+  if ( !gl_FrontFacing ) diffuseColor.rgb *= 0.2;
+  diffuseColor.rgb *= 1.0 - 0.8 * uwMouthDark( vUwPos );`,
       fragBeforeLights: `
   normal = normalize( mat3( viewMatrix ) * terrN );
   {
@@ -142,7 +145,7 @@ export class Terrain {
         // baked cavity darkening: concave spots darker
         const lap = surfaceTopAt(x + 2, z) + surfaceTopAt(x - 2, z) + surfaceTopAt(x, z + 2) + surfaceTopAt(x, z - 2) - 4 * h;
         // F3-8: the wall around the cave mouth is darker, so the opening reads as a hole
-        const ao = Math.max(0.55, Math.min(1.08, 1 - lap * 0.08)) * (1 - 0.65 * caveMouthShade(x, z));
+        const ao = Math.max(0.55, Math.min(1.08, 1 - lap * 0.08)) * (1 - 0.8 * caveMouthShade(x, z));
         col[k * 3] = m[0] * ao;
         col[k * 3 + 1] = m[1] * ao;
         col[k * 3 + 2] = m[2] * ao;

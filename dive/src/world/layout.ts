@@ -220,7 +220,14 @@ export function caveMouthGLSL(): string {
     float a = max( ${f(m.floor)} + ${f(m.rise)} * sqrt( max( t, 0.0 ) ), ${f(m.floor + 1)} );
     return P.y < a;
   }`;
-  return CAVE_MOUTHS.map(one).join('\n') + '\nbool uwMouthCut( vec3 P ) { return uwMouthCut0( P ) || uwMouthCut1( P ); }';
+  // 2026-12-09：口より奥（天井の下）の岩は、日光が当たっても白っぽく光らせない。口の縁から 2.5m かけて暗くする（0..1）
+  const dk = (m: CaveMouthSpec, i: number) => `float uwMouthDark${i}( vec3 P ) {
+    vec2 q = P.xz - vec2( ${f(m.x)}, ${f(m.z)} );
+    float u = dot( q, vec2( ${f(m.dx)}, ${f(m.dz)} ) );
+    float l = dot( q, vec2( ${f(-m.dz)}, ${f(m.dx)} ) );
+    return smoothstep( ${f(m.uStart - 0.3)}, ${f(m.uStart + 2.2)}, u ) * ( 1.0 - smoothstep( ${f(m.half + 5)}, ${f(m.half + 8)}, abs( l ) ) ) * ( 1.0 - smoothstep( ${f(m.uEnd + 14)}, ${f(m.uEnd + 20)}, u ) ) * ( 1.0 - smoothstep( ${f(m.floor + m.rise + 3)}, ${f(m.floor + m.rise + 7)}, P.y ) );
+  }`;
+  return CAVE_MOUTHS.map(one).join('\n') + '\n' + CAVE_MOUTHS.map(dk).join('\n') + '\nbool uwMouthCut( vec3 P ) { return uwMouthCut0( P ) || uwMouthCut1( P ); }\nfloat uwMouthDark( vec3 P ) { return max( uwMouthDark0( P ), uwMouthDark1( P ) ); }';
 }
 /** 0..1: how much the cenote wall around the mouths is darkened (baked into the terrain colours) */
 export function caveMouthShade(x: number, z: number): number {

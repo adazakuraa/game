@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BoatAnchor } from './anchor';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, CAVE_MOUTH, CAVE_MOUTHS, caveMouthArch, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
+import { caveMouthGLSL, ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, CAVE_MOUTH, CAVE_MOUTHS, caveMouthArch, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
 import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
@@ -651,10 +651,10 @@ export class Flora {
         pbr: { ...pbr().rock, scale: 0.42, k: 1.8, albedo: 1.0 },
         vertexHead: 'varying vec3 vObj;',
         vertexBody: 'vObj = position;',
-        fragHead: 'varying vec3 vObj;',
+        fragHead: `varying vec3 vObj;\n${caveMouthGLSL()}`,
         fragDiffuse: `{ float n = uwNoise( vUwPos * 0.7 ) * 0.6 + uwNoise( vUwPos * 2.3 ) * 0.4;
           // the vertex colour is the cave's darkness: it dims the fog; the rock itself only a little (a torch still shows it)
-          diffuseColor.rgb = diffuseColor.rgb / max( vColor.r, 0.01 ) * mix( 1.0, vColor.r, 0.3 ) * ( 0.75 + n * 0.5 ); }`,
+          diffuseColor.rgb = diffuseColor.rgb / max( vColor.r, 0.01 ) * mix( 1.0, vColor.r, 0.3 ) * ( 0.75 + n * 0.5 ) * ( 1.0 - 0.8 * uwMouthDark( vUwPos ) ); }`,
       },
     );
     const coralMat = underwaterMaterial(
@@ -1299,7 +1299,7 @@ export class Flora {
       const mainPts = pts.slice(0, mainCount);
       const ribPts = pts;
       // F3-8: shade along the passage: bright at the mouth, dark by 3 m inside, a little lighter again deeper in
-      const darkAt = (m: number): number => 1 - 0.85 * smoothstep(0, 3, m) + 0.2 * smoothstep(3, 14, m);
+      const darkAt = (m: number): number => 1 - 0.75 * smoothstep(-1.2, 0.8, m); // 2026-12-09：口を入ってすぐ暗くする（奥で明るく戻らない）
       // 入口（先頭）と出口（末尾）の両側で、口の近くは明るく 3m 奥で暗い。中ほどはどちらも同じ値（0.35）なので、もとの洞窟の見た目は変わらない
       const dark = (i: number): number => Math.max(darkAt(i * 0.8 - (CAVE_MOUTH.uStart - 0.5)), darkAt((pts.length - 1 - i) * 0.8 - (CAVE_EXIT_MOUTH.uStart - 0.5)));
       const J = 14;
@@ -1385,6 +1385,44 @@ export class Flora {
       roof.castShadow = true;
       roof.receiveShadow = true;
       this.group.add(roof);
+      // 2026-12-09：口の「厚み」。アーチの内側の天井（ヴォールト）を口から奥へ作る。これまでは壁をアーチの形に切り抜いただけで、
+      // 厚みがなく、平らな天井の板との間に段差があって取ってつけたように見えた。岩らしく少し凸凹させ、奥ほど暗くする。
+      for (const mo of CAVE_MOUTHS) {
+        const U0 = mo.uStart - 0.5, U1 = mo.uEnd + 1.6, NU = 18, NL = 18;
+        const vp: number[] = [], vc: number[] = [], vi: number[] = [];
+        for (let a2 = 0; a2 <= NU; a2++) {
+          const u = U0 + ((U1 - U0) * a2) / NU;
+          for (let b = 0; b <= NL; b++) {
+            const l = -mo.half + (2 * mo.half * b) / NL;
+            const x = mo.x + mo.dx * u - mo.dz * l, z = mo.z + mo.dz * u + mo.dx * l;
+            const arch = Math.max(caveMouthArch(l, mo), mo.floor);
+            const bump = 0.22 * simplex2(x * 1.7 + 3, z * 1.7 + arch) * (1 - 0.8 * Math.abs(l / mo.half));
+            const edge = u < mo.uStart + 0.4 ? 0.25 * (1 - (u - U0) / (mo.uStart + 0.4 - U0)) : 0; // 口の縁は少し丸く下がる
+            const y = arch + bump - edge * (1 - Math.abs(l / mo.half));
+            vp.push(x, y, z);
+            const dk = darkAt(u - mo.uStart);
+            vc.push(dk, dk, dk);
+          }
+        }
+        for (let a2 = 0; a2 < NU; a2++)
+          for (let b = 0; b < NL; b++) {
+            const i0 = a2 * (NL + 1) + b, i1 = i0 + NL + 1;
+            vi.push(i0, i0 + 1, i1, i0 + 1, i1 + 1, i1);
+          }
+        const vg = new THREE.BufferGeometry();
+        vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3));
+        vg.setAttribute('color', new THREE.Float32BufferAttribute(vc, 3));
+        vg.setIndex(vi);
+        vg.computeVertexNormals();
+        if ((vg.attributes.normal as THREE.BufferAttribute).getY(NL / 2) > 0) {
+          for (let i = 0; i < vi.length; i += 3) { const t = vi[i + 1]; vi[i + 1] = vi[i + 2]; vi[i + 2] = t; }
+          vg.setIndex(vi);
+          vg.computeVertexNormals();
+        }
+        const vault = new THREE.Mesh(vg, caveMat);
+        vault.receiveShadow = true;
+        this.group.add(vault);
+      }
       // stalactites under the roof (not solid: thin, the diver brushes past)
       const stalG = new THREE.ConeGeometry(0.18, 1, 6);
       stalG.rotateX(Math.PI);
