@@ -12,7 +12,7 @@ export type Voice = [string, number, boolean?];
 type Cfg = { [k: string]: any };
 export interface Song { id: string; name: string; gain: number; /** 高い音をなだらかに削る（Hz）。水の中でこもって聞こえる感じ */ lp?: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
 
-export const MANIFEST: Record<string, number[]> = {"accordion":[52,56,60,64,68,72,76,80,84],"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_grand_piano":[36,40,44,48,52,56,60,64,68,72,76,80,84,88],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"celesta":[60,64,68,72,76,80,84,88,92],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"electric_piano_2":[48,52,56,60,64,68,72,76,80,84,88],"fretless_bass":[28,32,36,40,44,48,52,56],"kalimba":[60,64,68,72,76,80,84,88,92,96],"koto":[52,56,60,64,68,72,76,80,84,88],"marimba":[48,52,56,60,64,68,72,76,80,84,88],"music_box":[60,64,68,72,76,80,84,88,92],"ocarina":[64,68,72,76,80,84,88,92],"orchestral_harp":[36,40,44,48,52,56,60,64,68,72,76,80,84,88],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_4_choir":[48,52,56,60,64,68,72,76,80],"pad_7_halo":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_8_sweep":[36,40,44,48,52,56,60,64,68,72,76,80],"pan_flute":[60,64,68,72,76,80,84,88,92],"shakuhachi":[60,64,68,72,76,80,84,88],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"tubular_bells":[56,60,64,68,72,76,80],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
+export const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"celesta":[60,64,68,72,76,80,84,88,92],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"electric_piano_2":[48,52,56,60,64,68,72,76,80,84,88],"fretless_bass":[28,32,36,40,44,48,52,56],"kalimba":[60,64,68,72,76,80,84,88,92,96],"marimba":[48,52,56,60,64,68,72,76,80,84,88],"music_box":[60,64,68,72,76,80,84,88,92],"orchestral_harp":[36,40,44,48,52,56,60,64,68,72,76,80,84,88],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_7_halo":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_8_sweep":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"tubular_bells":[56,60,64,68,72,76,80],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
 export const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
 export const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
@@ -107,7 +107,7 @@ export function padS(c: BaseAudioContext, bus: Bus, inst: string, notes: number[
   for (let k = 0; k * 2.2 < dur; k++) for (const m of notes) sp(c, bus, inst, m, t + k * 2.2, { vol, dur: 2.2, att: 0.9, rel: 1.1, wet });
 }
 function cparse(n: string): { pc: number; q: number[] } { const m = /^([A-G])([b#]?)(.*)$/.exec(n)!; return { pc: (PCN[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12, q: QI[m[3]] }; }
-function nt(c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet = 0.4): void {
+export function nt(c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet = 0.4): void {
   const [inst, vol, sus] = v;
   if (inst.startsWith('syn:')) {
     const k = inst.slice(4);
