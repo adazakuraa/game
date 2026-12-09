@@ -34,6 +34,7 @@ import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { areaSilhouetteHtml } from '../ui/speciesSil';
+import { areaTerrainSvg } from '../ui/areaTerrain';
 import { applyAreaHero } from '../ui/areaHero';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
@@ -1461,7 +1462,7 @@ export class Game {
       b.dataset.dp = dp.id;
       b.setAttribute('aria-label', dp.name);
       b.style.setProperty('--bg', AREA_BG[dp.id] ?? AREA_BG.reef);
-      b.innerHTML = `<span class="nm">${dp.name}</span>`;
+      b.innerHTML = `${areaTerrainSvg(dp.id)}<span class="nm">${dp.name}</span>`;
       b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
