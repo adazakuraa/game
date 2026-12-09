@@ -151,20 +151,107 @@ export function caveTopAt(x: number, z: number): number | null {
   return -2.6 + 0.6 * ridged2(x * 0.06, z * 0.06, 3);
 }
 
-/** distance from (x,z) to the cave path, and the interpolated half-width there */
-export function caveDist(x: number, z: number): { d: number; w: number; t: number } {
-  let best = 1e9, bw = 3, bt = 0;
-  for (let i = 0; i < CAVE_PATH.length - 1; i++) {
-    const [ax, az, aw] = CAVE_PATH[i], [bx, bz, bw2] = CAVE_PATH[i + 1];
-    const dx = bx - ax, dz = bz - az;
-    const L2 = dx * dx + dz * dz;
-    const u = clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1);
-    const px = ax + dx * u, pz = az + dz * u;
-    const d = Math.hypot(x - px, z - pz);
-    if (d < best) { best = d; bw = lerp(aw, bw2, u); bt = Math.min(1, (i + u) / (CAVE_MAIN_N - 1)); }
+/**
+ * 2026-12-09：洞窟の通路の中心線。CAVE_PATH の点を通るなめらかな曲線（エルミート）に、ゆるい横ぶれと、広い所・狭い所を足した。
+ * 0.8m 間隔の点の列。入口・出口の近く（端から 10〜22m）と奥の部屋（幅 5m 以上）は、ぶれも幅の変化も入れない（口・部屋の形を保つ）。
+ * 各点：位置・横向きの法線・半幅 w・天井までの高さ H・床の深さの割合 t（もとの通路の 0..1）・もとの区間の番号 seg・入口からの道のり s
+ */
+export interface CaveSample { x: number; z: number; nx: number; nz: number; w: number; H: number; t: number; seg: number; s: number }
+export const CAVE_CURVE: CaveSample[] = buildCaveCurve();
+function buildCaveCurve(): CaveSample[] {
+  const P = CAVE_PATH, n = P.length;
+  const dir = (a: number, b: number): [number, number] => { const dx = P[b][0] - P[a][0], dz = P[b][1] - P[a][1], L = Math.hypot(dx, dz); return [dx / L, dz / L]; };
+  // 点での向き：最初と最後の区間はまっすぐ（口の向きを変えない）。その内側の点は前後の点を結ぶ向き
+  const tan = P.map((_, i): [number, number] => (i <= 1 ? dir(0, 1) : i >= n - 2 ? dir(n - 2, n - 1) : dir(i - 1, i + 1)));
+  const raw: { x: number; z: number; w: number; seg: number; u: number }[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const [ax, az, aw] = P[i], [bx, bz, bw] = P[i + 1];
+    const L = Math.hypot(bx - ax, bz - az), k = Math.ceil((L * 1.04) / 0.8);
+    const straight = i === 0 || i === n - 2;
+    for (let j = 0; j < k; j++) {
+      const u = j / k;
+      let x = ax + (bx - ax) * u, z = az + (bz - az) * u;
+      if (!straight) {
+        const u2 = u * u, u3 = u2 * u;
+        const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+        x = h00 * ax + h10 * tan[i][0] * L + h01 * bx + h11 * tan[i + 1][0] * L;
+        z = h00 * az + h10 * tan[i][1] * L + h01 * bz + h11 * tan[i + 1][1] * L;
+      }
+      raw.push({ x, z, w: aw + (bw - aw) * u, seg: i, u });
+    }
   }
-  return { d: best, w: bw, t: bt };
+  raw.push({ x: P[n - 1][0], z: P[n - 1][1], w: P[n - 1][2], seg: n - 2, u: 1 });
+  const S: number[] = [0];
+  for (let i = 1; i < raw.length; i++) S.push(S[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].z - raw[i - 1].z));
+  const total = S[S.length - 1];
+  const nrm = (arr: { x: number; z: number }[], i: number): [number, number] => {
+    const a = arr[Math.max(0, i - 1)], b = arr[Math.min(arr.length - 1, i + 1)];
+    const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
+    return [-dz / L, dx / L];
+  };
+  const out: CaveSample[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const r = raw[i], s = S[i];
+    const ends = smoothstep(10, 22, s) * smoothstep(10, 22, total - s);
+    const amp = r.seg >= CAVE_MAIN_N - 1 ? 0 : ends * (1 - smoothstep(4.6, 6.5, r.w));
+    const off = amp * 1.7 * (0.6 * Math.sin(s * 0.19 + 0.7) + 0.55 * simplex2(s * 0.05, 3.3));
+    const wm = Math.max(2.6, r.w * (1 + amp * (0.34 * simplex2(s * 0.06, 8.1) + 0.2 * Math.sin(s * 0.31 + 2.0))));
+    const [nx, nz] = nrm(raw, i);
+    const Hn = clamp(3.4 + 0.7 * wm, 5.2, 9.5);
+    const H = lerp(5.3, Hn, ends); // 口のアーチ（高さ 5.3m）とそろえる
+    out.push({ x: r.x + nx * off, z: r.z + nz * off, nx, nz, w: wm, H, t: Math.min(1, (r.seg + r.u) / (CAVE_MAIN_N - 1)), seg: r.seg, s });
+  }
+  for (let i = 0; i < out.length; i++) { const [nx, nz] = nrm(out, i); out[i].nx = nx; out[i].nz = nz; }
+  return out;
 }
+/** 曲線の区間を 6m の升目で引けるようにする（caveDist を速くする） */
+const CAVE_CELL = 6;
+const CAVE_GRID = new Map<number, number[]>();
+for (let i = 0; i < CAVE_CURVE.length - 1; i++) {
+  const a = CAVE_CURVE[i], b = CAVE_CURVE[i + 1];
+  for (let gx = Math.floor(Math.min(a.x, b.x) / CAVE_CELL); gx <= Math.floor(Math.max(a.x, b.x) / CAVE_CELL); gx++)
+    for (let gz = Math.floor(Math.min(a.z, b.z) / CAVE_CELL); gz <= Math.floor(Math.max(a.z, b.z) / CAVE_CELL); gz++) {
+      const key = gx * 10007 + gz;
+      const l = CAVE_GRID.get(key);
+      if (l) { if (l[l.length - 1] !== i) l.push(i); } else CAVE_GRID.set(key, [i]);
+    }
+}
+
+/** distance from (x,z) to the cave passage's centre line, and the half-width, roof height H and depth fraction t there (far away: d = 1e9) */
+export function caveDist(x: number, z: number): { d: number; w: number; t: number; H: number } {
+  let best = 1e9, bw = 3, bt = 0, bh = 5.5;
+  const gx0 = Math.floor(x / CAVE_CELL), gz0 = Math.floor(z / CAVE_CELL);
+  for (let gx = gx0 - 2; gx <= gx0 + 2; gx++)
+    for (let gz = gz0 - 2; gz <= gz0 + 2; gz++) {
+      const l = CAVE_GRID.get(gx * 10007 + gz);
+      if (!l) continue;
+      for (const i of l) {
+        const a = CAVE_CURVE[i], b = CAVE_CURVE[i + 1];
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const L2 = dx * dx + dz * dz || 1e-6;
+        const u = clamp(((x - a.x) * dx + (z - a.z) * dz) / L2, 0, 1);
+        const d = Math.hypot(x - (a.x + dx * u), z - (a.z + dz * u));
+        if (d < best) { best = d; bw = lerp(a.w, b.w, u); bt = lerp(a.t, b.t, u); bh = lerp(a.H, b.H, u); }
+      }
+    }
+  return { d: best, w: bw, t: bt, H: bh };
+}
+
+/** 2026-12-09：通路の横断面は丸い（だ円）。s = 中心からの距離 / 半幅。床は真ん中が平らで壁際で上がり、天井はドーム。s ≥ 1 で床と天井が閉じる */
+export function caveTubeFloor(floor: number, H: number, s: number): number {
+  const yc = floor + 0.4 * H;
+  return s >= 1 ? yc : yc - 0.4 * H * Math.pow(1 - s * s, 0.3);
+}
+export function caveTubeRoof(floor: number, H: number, s: number): number {
+  const yc = floor + 0.4 * H;
+  return s >= 1 ? yc : yc + 0.6 * H * Math.sqrt(1 - s * s);
+}
+/** 洞窟の真ん中あたりの宝箱の位置：通路の中ほど（もとの区間 2〜5）でいちばん広い所の、少し脇 */
+export const CAVE_MID_CHEST = (() => {
+  const mid = CAVE_CURVE.filter((c) => c.seg >= 2 && c.seg <= 5);
+  const c = mid.reduce((m, c) => (c.w > m.w ? c : m), mid[0]);
+  return { x: c.x - c.nx * c.w * 0.45, z: c.z - c.nz * c.w * 0.45 }; // 案内線（+nx 側）の反対側
+})();
 
 /**
  * F3-8: the cave mouth in the cenote wall. The terrain mesh is a heightfield, so it cannot hold an arch:
@@ -248,8 +335,8 @@ export function caveRoofAt(x: number, z: number): number | null {
   const c = caveDist(x, z);
   if (c.d > c.w + 3.2) return null;
   const floor = -(CENOTE.depth + c.t * 6);
-  const tall = c.w > 6 ? 9 : 5.5;
-  return floor + tall + 0.7 * simplex2(x * 0.35, z * 0.35) - 0.8 * Math.max(0, simplex2(x * 1.1 + 4, z * 1.1)) ** 2 * 2;
+  const sN = Math.min(1, c.d / c.w), q = Math.sqrt(1 - sN * sN);
+  return caveTubeRoof(floor, c.H, sN) + (0.7 * simplex2(x * 0.35, z * 0.35) - 0.8 * Math.max(0, simplex2(x * 1.1 + 4, z * 1.1)) ** 2 * 2) * q;
 }
 
 /**
@@ -324,7 +411,8 @@ function westHeight(x: number, z: number): number {
     // (that left a vertical plug across the passage at rc = r+2); the mesh opens an arch
     // there instead (caveMouthCut)
     if (MODE === 0) {
-      hc = Math.min(hc, lerp(floor, hc, smoothstep(c.w - 0.5, c.w + 2.5, c.d)));
+      const sN = c.d / c.w;
+      hc = Math.min(hc, lerp(caveTubeFloor(floor, c.H, Math.min(1, sN)), hc, smoothstep(1, 1 + 2.5 / c.w, sN)));
     }
     h += caveW * hc;
   }

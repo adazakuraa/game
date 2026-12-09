@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BoatAnchor } from './anchor';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { caveMouthGLSL, ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, CAVE_MOUTH, CAVE_MOUTHS, caveMouthArch, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
+import { CAVE_CURVE, caveMouthGLSL, ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, CAVE_MOUTH, CAVE_MOUTHS, caveMouthArch, caveMouthPos, BLUEHOLE, KELP, kelpWeight, CAVE_PATH, caveDist, caveRoofAt, caveTopAt, CENOTE, heightAt, surfaceTopAt, reefEdgeZ, rockyWeight, RUINS, VENT, WRECK, WRECKS_WEST, zoneAt } from './layout';
 import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
@@ -1285,14 +1285,10 @@ export class Flora {
       const roofCol: number[] = [];
       const pts: { x: number; z: number; nx: number; nz: number; w: number }[] = [];
       let mainCount = 0;
-      for (let i = 0; i < CAVE_PATH.length - 1; i++) {
-        const [ax, az, aw] = CAVE_PATH[i], [bx, bz, bw] = CAVE_PATH[i + 1];
-        const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.8);
-        for (let k = 0; k < n; k++) {
-          const u = k / n;
-          pts.push({ x: ax + (bx - ax) * u, z: az + (bz - az) * u, nx: -(bz - az) / L, nz: (bx - ax) / L, w: aw + (bw - aw) * u });
-        }
-        if (i === 7) mainCount = pts.length; // もとの通路（8 区間）の点の数
+      // 2026-12-09：通路の点は、曲がり・幅の変化を入れた中心線（CAVE_CURVE、0.8m 間隔）から取る
+      for (const c of CAVE_CURVE) {
+        pts.push({ x: c.x, z: c.z, nx: c.nx, nz: c.nz, w: c.w });
+        if (c.seg <= 7) mainCount = pts.length; // もとの通路（8 区間）の点の数
       }
       // (113 追加指示) 通路は奥の部屋の先の出口（CAVE_EXIT）まで続く。生き物の居場所・つらら（RNG を使う）は、もとの通路の点（mainPts）だけで
       // これまでと同じ並びにし、出口の通路には別の RNG でつららだけ足す。
@@ -1302,7 +1298,7 @@ export class Flora {
       const darkAt = (m: number): number => 1 - 0.75 * smoothstep(-1.2, 0.8, m); // 2026-12-09：口を入ってすぐ暗くする（奥で明るく戻らない）
       // 入口（先頭）と出口（末尾）の両側で、口の近くは明るく 3m 奥で暗い。中ほどはどちらも同じ値（0.35）なので、もとの洞窟の見た目は変わらない
       const dark = (i: number): number => Math.max(darkAt(i * 0.8 - (CAVE_MOUTH.uStart + 0.8)), darkAt((pts.length - 1 - i) * 0.8 - (CAVE_EXIT_MOUTH.uStart + 0.8)));
-      const J = 14;
+      const J = 22; // 丸い天井を出すため横の刻みを細かく
       const sheet = (top: boolean) => {
         const base = pos.length / 3;
         let rows = 0;
@@ -1334,7 +1330,7 @@ export class Flora {
       {
         const pos2: number[] = [];
         const idx2: number[] = [];
-        const J2 = 16;
+        const J2 = 24;
         let rows = 0;
         const col2: number[] = [];
         for (let pi = 0; pi < ribPts.length; pi++) {
