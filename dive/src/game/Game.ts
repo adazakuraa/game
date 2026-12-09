@@ -263,7 +263,9 @@ export class Game {
   private pendingHit: { kg: number; text: string; pos: THREE.Vector3 } | null = null;
   /** 突かれた魚：突いた位置にとどまって暴れ、そのまま引き寄せられてから消える（すぐ消えて手ごたえが消えないように）。pull は引き寄せの長さ（秒） */
   private impaled: { rt: SpeciesRuntime; agent: Parameters<Creatures['pluck']>[0]; pos0: THREE.Vector3; t: number; pull: number; hold: number; started: boolean; trickle: number; size: number } | null = null;
-  private kickY = 0; // 縦の揺れ（突いた方向へ）
+  private kickY = 0; // 縦の揺れ（突いた方向へ）。ヒットストップ中も動かすため、実時間（rawDt）で進める
+  private rawDt = 0;
+  private shakeClock = 0;
   private hitZoom = 0; // 突いた瞬間の押し込み（camera.zoom）
   private bloodPuffs: { m: THREE.Sprite; age: number; life: number; r0: number; r1: number; v: THREE.Vector3 }[] = [];
   private spearTo = new THREE.Vector3();
@@ -3345,12 +3347,12 @@ export class Game {
     const sway = this.reducedMotion ? 0 : 1;
     const roll = Math.sin(this.time * 0.7) * 0.012 * sway + clamp(-inp.moveX * 0.06, -0.06, 0.06) + Math.sin(this.time * 1.9) * this.narc * 0.08;
     this.shake = Math.max(0, this.shake - dt * 1.6);
-    this.kickY = Math.max(0, this.kickY - dt * 1.1);
-    this.hitZoom = Math.max(0, this.hitZoom - dt * 0.12);
+    this.kickY = Math.max(0, this.kickY - this.rawDt * 1.1);
+    this.hitZoom = Math.max(0, this.hitZoom - this.rawDt * 0.12);
     if (cam.zoom !== 1 + this.hitZoom) { cam.zoom = 1 + this.hitZoom; cam.updateProjectionMatrix(); }
     const sk = this.reducedMotion ? 0 : this.shake * this.shake;
     cam.rotation.set(
-      this.pitch + Math.sin(this.time * 0.5) * 0.006 * sway + Math.sin(this.time * 37) * 0.03 * sk + Math.sin(this.time * 60) * this.kickY * 0.045 - this.kickY * this.kickY * 0.012,
+      this.pitch + Math.sin(this.time * 0.5) * 0.006 * sway + Math.sin(this.time * 37) * 0.03 * sk + Math.sin(this.shakeClock * 60) * this.kickY * 0.045 - this.kickY * this.kickY * 0.012,
       this.yaw + Math.sin(this.time * 29) * 0.03 * sk,
       roll + Math.sin(this.time * 23) * 0.04 * sk,
       'YXZ',
@@ -3814,8 +3816,6 @@ export class Game {
     $('hud').classList.toggle('spear', t === 'spear');
     $('tool-label').textContent = t === 'spear' ? 'カメラ' : '銛';
     $('btn-shutter').setAttribute('aria-label', t === 'spear' ? '銛を突く' : 'シャッター');
-    if (t === 'spear' && this.urchinLoan) this.toast('漁協のヤスに持ち替えた（ウニ専用。魚は獲れない）', '', 3);
-    else if (t === 'spear' && !this.diveCatch.length && !this.save.cooler?.length) this.toast(`${this.spearTool.name}に持ち替えた。魚に${this.spearTool.range}mまで近づいて突こう`, '', 3);
     this.spearFx.visible = false;
     const gun = this.has('speargun') || this.has('powerhead');
     this.vmHand.visible = t === 'spear' && !gun;
@@ -3975,7 +3975,7 @@ export class Game {
     const i = h.kg >= BIG_KG ? 2 : h.kg >= 1.5 ? 1 : 0;
     const calm = this.reducedMotion;
     this.toast(h.text, '', 2.8);
-    this.freezeT = [0.1, 0.18, 0.3][i];
+    this.freezeT = [0.05, 0.08, 0.14][i]; // 止めは短く、止めている間も画面は揺れる（固まったように見えないように）
     if (!calm) { this.kickY = Math.max(this.kickY, [0.5, 0.8, 1.2][i]); this.hitZoom = Math.max(this.hitZoom, [0.04, 0.07, 0.11][i]); }
     this.audio.thud([0.5, 0.8, 1][i]);
     try { navigator.vibrate?.([[30], [45], [70, 40, 30]][i]); } catch { /* not supported */ }
@@ -4706,6 +4706,7 @@ export class Game {
     this.watchScreen();
     this.syncBgm();
     let dt = Math.min(rawDt, 0.05);
+    this.rawDt = dt; this.shakeClock += dt;
     if (this.freezeT > 0) { this.freezeT -= rawDt; dt = 0; }
     this.frame++;
     if (this.frame <= 6) ((window as unknown as Record<string, Record<string, number>>).__BOOT_MS__)['f' + this.frame] = Math.round(rawDt * 1000);
