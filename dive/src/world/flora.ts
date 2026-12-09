@@ -1301,7 +1301,7 @@ export class Flora {
       // F3-8: shade along the passage: bright at the mouth, dark by 3 m inside, a little lighter again deeper in
       const darkAt = (m: number): number => 1 - 0.75 * smoothstep(-1.2, 0.8, m); // 2026-12-09：口を入ってすぐ暗くする（奥で明るく戻らない）
       // 入口（先頭）と出口（末尾）の両側で、口の近くは明るく 3m 奥で暗い。中ほどはどちらも同じ値（0.35）なので、もとの洞窟の見た目は変わらない
-      const dark = (i: number): number => Math.max(darkAt(i * 0.8 - (CAVE_MOUTH.uStart - 0.5)), darkAt((pts.length - 1 - i) * 0.8 - (CAVE_EXIT_MOUTH.uStart - 0.5)));
+      const dark = (i: number): number => Math.max(darkAt(i * 0.8 - (CAVE_MOUTH.uStart + 0.8)), darkAt((pts.length - 1 - i) * 0.8 - (CAVE_EXIT_MOUTH.uStart + 0.8)));
       const J = 14;
       const sheet = (top: boolean) => {
         const base = pos.length / 3;
@@ -1339,7 +1339,7 @@ export class Flora {
         const col2: number[] = [];
         for (let pi = 0; pi < ribPts.length; pi++) {
           const p = ribPts[pi];
-          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r - 1.0 || Math.hypot(p.x - CAVE_EXIT.x, p.z - CAVE_EXIT.z) < CAVE_EXIT.r - 1.0) continue;
+          if (Math.hypot(p.x - CENOTE.x, p.z - CENOTE.z) < CENOTE.r - 2.3 || Math.hypot(p.x - CAVE_EXIT.x, p.z - CAVE_EXIT.z) < CAVE_EXIT.r - 2.3) continue;
           for (let j = 0; j <= J2; j++) {
             const sl = -1 + (2 * j) / J2;
             const x = p.x + p.nx * sl * (p.w + 3.0), z = p.z + p.nz * sl * (p.w + 3.0);
@@ -1388,7 +1388,7 @@ export class Flora {
       // 2026-12-09：口の「厚み」。アーチの内側の天井（ヴォールト）を口から奥へ作る。これまでは壁をアーチの形に切り抜いただけで、
       // 厚みがなく、平らな天井の板との間に段差があって取ってつけたように見えた。岩らしく少し凸凹させ、奥ほど暗くする。
       for (const mo of CAVE_MOUTHS) {
-        const U0 = mo.uStart - 0.5, U1 = mo.uEnd + 1.6, NU = 18, NL = 18;
+        const U0 = mo.uStart + 0.8, U1 = mo.uEnd + 1.6, NU = 18, NL = 18;
         const vp: number[] = [], vc: number[] = [], vi: number[] = [];
         for (let a2 = 0; a2 <= NU; a2++) {
           const u = U0 + ((U1 - U0) * a2) / NU;
@@ -1397,10 +1397,10 @@ export class Flora {
             const x = mo.x + mo.dx * u - mo.dz * l, z = mo.z + mo.dz * u + mo.dx * l;
             const arch = Math.max(caveMouthArch(l, mo), mo.floor);
             const bump = 0.22 * simplex2(x * 1.7 + 3, z * 1.7 + arch) * (1 - 0.8 * Math.abs(l / mo.half));
-            const edge = u < mo.uStart + 0.4 ? 0.25 * (1 - (u - U0) / (mo.uStart + 0.4 - U0)) : 0; // 口の縁は少し丸く下がる
+            const edge = u < mo.uStart + 1.7 ? 0.25 * (1 - (u - U0) / (mo.uStart + 1.7 - U0)) : 0; // 口の縁は少し丸く下がる
             const y = arch + bump - edge * (1 - Math.abs(l / mo.half));
             vp.push(x, y, z);
-            const dk = darkAt(u - mo.uStart);
+            const dk = darkAt(u - mo.uStart - 1.3);
             vc.push(dk, dk, dk);
           }
         }
@@ -1476,7 +1476,7 @@ export class Flora {
           // lintel: boulders sitting on the wall just above the arch
           for (let k = 0; k < 9; k++) {
             const l = -5.2 + k * 1.3 + (rr() - 0.5) * 0.4;
-            const u = mo.uStart + 0.5 + rr() * 0.8;
+            const u = mo.uStart + 1.8 + rr() * 0.8;
             const { x, z } = at(u, l);
             const sc = 0.9 + rr() * 0.8;
             const y = Math.max(caveMouthArch(Math.max(-mo.half + 0.3, Math.min(mo.half - 0.3, l)), mo), mo.floor + 1.3) + 0.9 + sc * 0.2;
@@ -1487,7 +1487,7 @@ export class Flora {
           for (const sgn of [-1, 1]) {
             for (let k = 0; k < 4; k++) {
               const l = sgn * (mo.half + 0.5 + k * 0.9 + rr() * 0.5);
-              const u = mo.uStart - 0.2 + rr() * 2.4;
+              const u = mo.uStart + 1.1 + rr() * 2.4;
               const { x, z } = at(u, l);
               const sc = 0.6 + rr() * 0.7;
               const tone = 0.32 + rr() * 0.12;

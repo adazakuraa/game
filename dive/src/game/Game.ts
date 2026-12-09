@@ -3330,7 +3330,7 @@ export class Game {
       else { p.y = toY; this.vel.y = Math.max(0, this.vel.y); }
     }
     // 口のアーチの中は、天井の判定（roof）が無くても洞窟の中として暗くする（入ってすぐ明るい→急に暗くなる、をなくす）
-    const inMouth = CAVE_MOUTHS.some((mo) => { const f = caveMouthFrame(p.x, p.z, mo); return f.u > mo.uStart - 0.3 && f.u < mo.uEnd + 1 && Math.abs(f.l) < mo.half && p.y < mo.floor + mo.rise + 0.5; });
+    const inMouth = CAVE_MOUTHS.some((mo) => { const f = caveMouthFrame(p.x, p.z, mo); return f.u > mo.uStart + 1.0 && f.u < mo.uEnd + 1 && Math.abs(f.l) < mo.half && p.y < mo.floor + mo.rise + 0.5; });
     this.env.shade = (roof !== null && p.y < roof) || inMouth ? 1 : 0;
     this.env.plankton = zoneAt(this.camera.position.x, this.camera.position.z) === 'river' ? 0 : Math.min(1, this.vel.length() / 1.5); // no night-sparkle in fresh water
     // camera orientation with subtle sway

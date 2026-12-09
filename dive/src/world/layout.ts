@@ -182,7 +182,7 @@ function makeMouth(c: { x: number; z: number; r: number }, toward: [number, numb
   const L = Math.hypot(toward[0] - c.x, toward[1] - c.z);
   return {
     x: c.x, z: c.z, r: c.r, dx: (toward[0] - c.x) / L, dz: (toward[1] - c.z) / L,
-    uStart: c.r - 0.7,   // the opening starts where the wall leaves the pit floor
+    uStart: c.r - 2.0,   // 切り抜きは、穴の壁が床から立ち上がり始める所（r-2）から。r-0.7 だと手前に壁の裾の盛り上がりが残り、床が __/\__ になった（2026-12-09）
     uEnd: c.r + 3.5,     // ... and ends where the roof slab and the plateau take over
     half: 4.9,           // half width of the arch (w + 1 m)
     floor, rise, roof,   // passage floor at the mouth / height of the arch at its middle / roof slab
@@ -200,7 +200,7 @@ export function caveMouthFrame(x: number, z: number, m: CaveMouthSpec = CAVE_MOU
 }
 /** world position of the mouth (the middle of the opening on the floor) and the direction into the cave */
 export function caveMouthPos(m: CaveMouthSpec = CAVE_MOUTH): { x: number; z: number; dx: number; dz: number } {
-  const u = m.uStart + 1.4;
+  const u = m.uStart + 2.7; // 口の中心（uStart を 1.3m 手前へ動かした分を足して、位置は変えない）
   return { x: m.x + m.dx * u, z: m.z + m.dz * u, dx: m.dx, dz: m.dz };
 }
 /** height of the arch's underside at sideways offset l (below it is open) */
@@ -225,7 +225,7 @@ export function caveMouthGLSL(): string {
     vec2 q = P.xz - vec2( ${f(m.x)}, ${f(m.z)} );
     float u = dot( q, vec2( ${f(m.dx)}, ${f(m.dz)} ) );
     float l = dot( q, vec2( ${f(-m.dz)}, ${f(m.dx)} ) );
-    return smoothstep( ${f(m.uStart - 0.3)}, ${f(m.uStart + 2.2)}, u ) * ( 1.0 - smoothstep( ${f(m.half + 5)}, ${f(m.half + 8)}, abs( l ) ) ) * ( 1.0 - smoothstep( ${f(m.uEnd + 14)}, ${f(m.uEnd + 20)}, u ) ) * ( 1.0 - smoothstep( ${f(m.floor + m.rise + 3)}, ${f(m.floor + m.rise + 7)}, P.y ) );
+    return smoothstep( ${f(m.uStart + 1.0)}, ${f(m.uStart + 3.5)}, u ) * ( 1.0 - smoothstep( ${f(m.half + 5)}, ${f(m.half + 8)}, abs( l ) ) ) * ( 1.0 - smoothstep( ${f(m.uEnd + 14)}, ${f(m.uEnd + 20)}, u ) ) * ( 1.0 - smoothstep( ${f(m.floor + m.rise + 3)}, ${f(m.floor + m.rise + 7)}, P.y ) );
   }`;
   return CAVE_MOUTHS.map(one).join('\n') + '\n' + CAVE_MOUTHS.map(dk).join('\n') + '\nbool uwMouthCut( vec3 P ) { return uwMouthCut0( P ) || uwMouthCut1( P ); }\nfloat uwMouthDark( vec3 P ) { return max( uwMouthDark0( P ), uwMouthDark1( P ) ); }';
 }
