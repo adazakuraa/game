@@ -166,6 +166,9 @@ const RESULT_TERRAIN_MS = 6;
 /** 画面の切り替えを見張る対象（開いているかどうかの組み合わせが変わったら、前の画面の通知を片づける） */
 const SCREEN_IDS = ['title', 'dive-select', 'kitchen', 'shop', 'quests', 'album', 'dex', 'settings', 'result', 'journal', 'pause', 'hud', 'start'];
 
+const _impV = new THREE.Vector3();
+const _impD = new THREE.Vector3();
+
 export class Game {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -258,6 +261,8 @@ export class Game {
   private spearAnim = -1;
   /** 銛が魚に届いた瞬間に出す手ごたえ（A案「ズシッ」）。突いた瞬間ではなく、銛・銛先の線が着いた瞬間に鳴らす（止めで線が出ないのを防ぐ） */
   private pendingHit: { kg: number; text: string; pos: THREE.Vector3 } | null = null;
+  /** 突かれた魚：突いた位置にとどまって暴れ、そのまま引き寄せられてから消える（すぐ消えて手ごたえが消えないように）。pull は引き寄せの長さ（秒） */
+  private impaled: { rt: SpeciesRuntime; agent: Parameters<Creatures['pluck']>[0]; pos0: THREE.Vector3; t: number; pull: number; hold: number; started: boolean; trickle: number; size: number } | null = null;
   private kickY = 0; // 縦の揺れ（突いた方向へ）
   private hitZoom = 0; // 突いた瞬間の押し込み（camera.zoom）
   private bloodPuffs: { m: THREE.Sprite; age: number; life: number; r0: number; r1: number; v: THREE.Vector3 }[] = [];
@@ -2516,7 +2521,7 @@ export class Game {
       this.activeQuest = null;
       this.surveySeen.clear();
       this.spearFx.visible = false;
-      this.pendingHit = null; this.kickY = 0; this.hitZoom = 0; this.camera.zoom = 1; this.camera.updateProjectionMatrix();
+      this.pendingHit = null; this.impaled = null; this.kickY = 0; this.hitZoom = 0; this.camera.zoom = 1; this.camera.updateProjectionMatrix();
       $('hud').classList.remove('spear');
       this.toolBtnHidden = !this.has('spear') || this.ads;
       $('btn-tool').classList.toggle('hidden', this.toolBtnHidden);
@@ -3340,12 +3345,12 @@ export class Game {
     const sway = this.reducedMotion ? 0 : 1;
     const roll = Math.sin(this.time * 0.7) * 0.012 * sway + clamp(-inp.moveX * 0.06, -0.06, 0.06) + Math.sin(this.time * 1.9) * this.narc * 0.08;
     this.shake = Math.max(0, this.shake - dt * 1.6);
-    this.kickY = Math.max(0, this.kickY - dt * 1.6);
+    this.kickY = Math.max(0, this.kickY - dt * 1.1);
     this.hitZoom = Math.max(0, this.hitZoom - dt * 0.12);
     if (cam.zoom !== 1 + this.hitZoom) { cam.zoom = 1 + this.hitZoom; cam.updateProjectionMatrix(); }
     const sk = this.reducedMotion ? 0 : this.shake * this.shake;
     cam.rotation.set(
-      this.pitch + Math.sin(this.time * 0.5) * 0.006 * sway + Math.sin(this.time * 37) * 0.03 * sk + Math.sin(this.time * 70) * this.kickY * this.kickY * 0.05,
+      this.pitch + Math.sin(this.time * 0.5) * 0.006 * sway + Math.sin(this.time * 37) * 0.03 * sk + Math.sin(this.time * 60) * this.kickY * 0.045 - this.kickY * this.kickY * 0.012,
       this.yaw + Math.sin(this.time * 29) * 0.03 * sk,
       roll + Math.sin(this.time * 23) * 0.04 * sk,
       'YXZ',
@@ -3911,6 +3916,7 @@ export class Game {
     this.reload = T.reload;
     this.audio.shutter();
     if (!t) return;
+    if (this.impaled && t.agent === this.impaled.agent) return; // 引き寄せ中の魚は、もう一度は突けない
     if (this.repelling(t) && this.tryRepel(t)) return;
     const block = this.spearBlock(t);
     if (block) { this.toast(block, 'warn'); this.reload = 0.4; this.spearAnim = -1; return; }
@@ -3922,7 +3928,7 @@ export class Game {
       return;
     }
     const kg = weightOf(def, t.agent.s);
-    this.creatures.take(t.rt, t.agent, cam.position);
+    this.impaled = { rt: t.rt, agent: t.agent, pos0: t.agent.p.clone(), t: 0, pull: 0.5, hold: 0, started: false, trickle: 0, size: 0 };
     this.diveCatch.push({ id: def.id, kg });
     // hauling the fish in on the line and holding it while it struggles costs breath
     const haul = PENALTY.haulBar + kg * PENALTY.haulBarPerKg;
@@ -3969,28 +3975,59 @@ export class Game {
     const i = h.kg >= BIG_KG ? 2 : h.kg >= 1.5 ? 1 : 0;
     const calm = this.reducedMotion;
     this.toast(h.text, '', 2.8);
-    this.freezeT = [0.08, 0.14, 0.24][i];
-    if (!calm) { this.kickY = Math.max(this.kickY, [0.25, 0.4, 0.7][i]); this.hitZoom = Math.max(this.hitZoom, [0.03, 0.05, 0.08][i]); }
+    this.freezeT = [0.1, 0.18, 0.3][i];
+    if (!calm) { this.kickY = Math.max(this.kickY, [0.5, 0.8, 1.2][i]); this.hitZoom = Math.max(this.hitZoom, [0.04, 0.07, 0.11][i]); }
     this.audio.thud([0.5, 0.8, 1][i]);
     try { navigator.vibrate?.([[30], [45], [70, 40, 30]][i]); } catch { /* not supported */ }
-    this.env.bubbleBurst(h.pos, [8, 14, 26][i]);
-    this.spawnBlood(h.pos, [0, 2, 5][i]);
+    this.env.bubbleBurst(h.pos, [10, 18, 34][i]);
+    this.spawnBlood(h.pos, [3, 8, 16][i], i);
+    const im = this.impaled;
+    if (im) { im.started = true; im.t = 0; im.size = i; im.pull = [0.5, 0.65, 0.9][i]; im.hold = [0.15, 0.3, 0.55][i]; }
   }
 
-  /** 血の煙：赤い半透明の丸がふくらんで消える（スプライト 5 個まで） */
-  private spawnBlood(pos: THREE.Vector3, n: number): void {
+  /** 突かれた魚を、突いた位置で暴れさせてから、カメラの前へ引き寄せる。終わったら消す（獲った扱いは突いた時点で済んでいる）。生き物の更新の前に呼ぶ */
+  private updateImpaled(dt: number): void {
+    const im = this.impaled;
+    if (!im) return;
+    const a = im.agent;
+    a.v.set(0, 0, 0);
+    if (!im.started) { a.p.copy(im.pos0); return; }
+    im.t += dt;
+    const k = clamp((im.t - im.hold) / im.pull, 0, 1);
+    const e = k * k * (3 - 2 * k);
+    const amp = (1 - 0.6 * k) * [0.05, 0.08, 0.12][im.size];
+    const cam = this.camera;
+    const fwd = this.tmpDir.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    const carry = _impV.copy(cam.position).addScaledVector(fwd, 1.3).add(_impD.set(0, -0.35, 0));
+    a.p.copy(im.pos0).lerp(carry, e);
+    a.p.x += Math.sin(im.t * 47) * amp; a.p.y += Math.sin(im.t * 61) * amp * 0.7; a.p.z += Math.cos(im.t * 53) * amp;
+    // 傷口からの血：引き寄せの間じゅう、少しずつ煙が出る
+    im.trickle -= dt;
+    if (im.trickle <= 0 && this.bloodPuffs.length < 40) { im.trickle = 0.09; this.spawnBlood(a.p, 1, im.size); }
+    if (im.t >= im.hold + im.pull) { this.creatures.take(im.rt, a, cam.position); this.impaled = null; }
+  }
+
+  /** 血の煙：暗い赤の雲がふくらみ、ゆっくり漂ってから消える。大きいほど数・大きさ・長さが増える（size 0 小・1 中・2 大物。スプライト 40 個まで） */
+  private spawnBlood(pos: THREE.Vector3, n: number, size = 1): void {
     if (!this.bloodTex) {
-      const c = document.createElement('canvas'); c.width = c.height = 64;
-      const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32);
-      gr.addColorStop(0, 'rgba(170,20,20,0.8)'); gr.addColorStop(1, 'rgba(170,20,20,0)');
-      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d')!;
+      // ふちがむらのある、にじんだ血の形：中心が濃く、まわりに小さな塊をいくつか重ねる
+      for (let i = 0; i < 9; i++) {
+        const x = 64 + (Math.random() - 0.5) * 46, y = 64 + (Math.random() - 0.5) * 46, r = 18 + Math.random() * 26;
+        const gr = g.createRadialGradient(x, y, 1, x, y, r);
+        gr.addColorStop(0, 'rgba(64,2,4,0.6)'); gr.addColorStop(0.6, 'rgba(70,3,5,0.3)'); gr.addColorStop(1, 'rgba(70,3,5,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      }
       this.bloodTex = new THREE.CanvasTexture(c);
     }
-    for (let k = 0; k < n; k++) {
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bloodTex, transparent: true, depthWrite: false, opacity: 0.6 }));
-      m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3));
+    const sz = [0.8, 1.1, 1.6][size];
+    for (let k = 0; k < n && this.bloodPuffs.length < 40; k++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bloodTex, transparent: true, depthWrite: false, opacity: 0.7, rotation: Math.random() * 6.28 }));
+      m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.35));
       this.scene.add(m);
-      this.bloodPuffs.push({ m, age: 0, life: 1.4 + Math.random(), r0: 0.15, r1: 0.5 + Math.random() * 0.5, v: new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.15 + Math.random() * 0.15, (Math.random() - 0.5) * 0.2) });
+      const sp = 0.25 + Math.random() * 0.35;
+      this.bloodPuffs.push({ m, age: 0, life: 2.5 + Math.random() * 1.8 + size * 0.8, r0: 0.18 * sz, r1: (0.7 + Math.random() * 0.7) * sz, v: new THREE.Vector3((Math.random() - 0.5) * sp, 0.08 + Math.random() * 0.12, (Math.random() - 0.5) * sp) });
     }
   }
   private bloodTex: THREE.CanvasTexture | null = null;
@@ -4003,7 +4040,7 @@ export class Game {
       if (k >= 1) { this.scene.remove(b.m); (b.m.material as THREE.SpriteMaterial).dispose(); this.bloodPuffs.splice(i, 1); continue; }
       b.m.position.addScaledVector(b.v, dt);
       b.m.scale.setScalar(b.r0 + (b.r1 - b.r0) * Math.sqrt(k));
-      (b.m.material as THREE.SpriteMaterial).opacity = 0.6 * (1 - k);
+      (b.m.material as THREE.SpriteMaterial).opacity = 0.7 * (1 - k) * (1 - k * 0.3);
     }
   }
 
@@ -4695,6 +4732,7 @@ export class Game {
     // プロローグの説明中も生き物は動かす（説明を読み終えた瞬間に周りの様子が変わらないように）
     if (!this.paused || this.state === 'title' || !$('prologue').classList.contains('hidden')) {
       this.creatures.lightOn = this.env.lightOn;
+      this.updateImpaled(dt);
       this.creatures.setCarrying(this.carryAggroOn());
       this.creatures.focus = this.state === 'diving' ? this.target?.agent ?? null : null;
       this.creatures.update(dt, cp, this.vel, this.camera.getWorldDirection(this.tmpDir));
