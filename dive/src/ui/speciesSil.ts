@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { speciesBodyGeometry } from '../life/creatures';
 import { SPECIES, SPECIES_BY_ID } from '../life/species';
 import { silhouetteHtml } from './silhouettes';
+import { AREA_HERO } from './areaHero';
 
 /**
  * ゲームに入っている実際の生き物の体（手続きモデル）を、真っ黒の 1 色で描いたシルエット画像。
@@ -71,16 +72,12 @@ function pickSpecies(zone: string): string[] {
   return [...new Set(ids)];
 }
 
-const SPOTS = [
-  { x: 16, y: 24, w: 30 }, { x: 56, y: 38, w: 22 }, { x: 30, y: 58, w: 17 }, { x: 70, y: 16, w: 14 },
-];
-
 /** ホームの「大きな一枚」に浮かべるシルエット。作れなければ従来の絵にする */
 export function areaSilhouetteHtml(areaId: string, zone: string): string {
   const sils = pickSpecies(zone).map((id) => speciesSilhouette(id)).filter((x): x is Sil => !!x);
   if (!sils.length) return silhouetteHtml(areaId);
   return sils.map((s, i) => {
-    const p = SPOTS[i];
+    const p = (AREA_HERO[areaId] ?? AREA_HERO.reef).spots[i];
     return `<div class="hh-sil" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;animation-delay:${-i * 1.7}s;${maskStyle(s)}"></div>`;
   }).join('');
 }

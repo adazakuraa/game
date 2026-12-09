@@ -675,3 +675,6 @@ body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .hom
 #shop .as-num { font-size: 44px; }
 #shop .as-top b { font-size: 30px; }
 #shop .as-mk { margin-left: 8px; }
+/* エリア選択の「大きな一枚」：遠景・天井（形は areaHero.ts が clip-path で決める） */
+.hh-far { position: absolute; left: 0; right: 0; bottom: 0; }
+.hh-ceil { position: absolute; left: 0; right: 0; top: 0; }

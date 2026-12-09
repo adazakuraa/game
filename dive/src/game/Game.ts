@@ -34,6 +34,7 @@ import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { areaSilhouetteHtml } from '../ui/speciesSil';
+import { applyAreaHero } from '../ui/areaHero';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
 import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
@@ -376,6 +377,7 @@ export class Game {
     mark('renderer');
     this.save = this.loadSave();
     this.audio.muted = !!this.save.muted;
+    this.audio.unlock();   // はじめからサウンドは ON。ブラウザが許せばタイトルからすぐ鳴り、許さなければ最初のタップで鳴りはじめる
     this.scene.add(this.camera);
     this.env = new Environment(this.scene, this.camera, mobile);
     this.scene.environment = this.makeEnvMap();
@@ -1456,8 +1458,8 @@ export class Game {
       b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
-    {
-      // always shown, and never with a count: the sea may always hide one more place (§1.4)
+    if (DIVE_POINTS.some((dp) => !known.has(dp.id))) {
+      // まだ見つけていない場所があるあいだだけ出す（数は出さない）。全部の海が開いたら、この「未発見」は消す（2026-12-09 本人の指示）
       const d = document.createElement('div');
       d.className = 'pt unknown';
       d.title = '海は広い。まだ何かあるかもしれない';
@@ -1470,6 +1472,7 @@ export class Game {
       hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
       $('hh-name').textContent = sel.name;
       $('hh-tag').textContent = '';
+      applyAreaHero(hero, sel.id);
       $('hh-sils').innerHTML = areaSilhouetteHtml(sel.id, zoneAt(sel.x, sel.z));
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
       ($('home-dive') as HTMLButtonElement).onclick = () => { if (performance.now() < this.diveSelectShield) return; this.startDive(sel); };
@@ -5130,6 +5133,14 @@ export class Game {
       },
       unlockAll: () => {
         for (const s of SPECIES.slice(0, 40)) this.save.found[s.id] = this.save.found[s.id] ?? { photo: '', depth: 0, t: 0 };
+      },
+      /** 生き物の居場所の点（洞窟の確認用）。名前は Homes の欄 */
+      homePoints: (k: 'caveSpots') => this.flora.homes[k].map((p) => [Math.round(p.x), Math.round(p.y), Math.round(p.z)]),
+      /** 点 (x, z) から R m 以内にいる生き物の数（いない・取られたものは除く）。洞窟の出口の魚の確認用 */
+      agentsNear: (x: number, z: number, R = 30) => {
+        let n = 0;
+        for (const rt of this.creatures.list) for (const a of rt.agents) if (!rt.groups[a.g].absent && !a.taken && Math.hypot(a.p.x - x, a.p.z - z) < R) n++;
+        return n;
       },
       /** Phase 4: distribution metrics around the diver (cf. PHASE4-DESIGN §0) */
       spreadStats: (R = 40) => {
