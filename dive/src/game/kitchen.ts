@@ -3,7 +3,7 @@ import { BAIT, type BaitId } from './bait';
 import { weatherMorning, weatherOf, type WeatherId } from './weather';
 import { faceSvg, type TalkLine } from '../ui/talk';
 import { fuguBreakdown, runFuguBook, runFuguExam } from './kitchenGames';
-import { CAT_NAME, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguMult, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
+import { CAT_NAME, orderTitle, DISH, FISHING, FUGU_EXAM, FUGU_GRADE_NAME, betterGrade, fuguMult, fuguOrder, type FuguGrade, PENALTY, STORY, nightOf, dishFor, edibleInfo, fits, isFugu, isGoodCatch, poisonFor, fmtKg, makeOrders, marketPrice, repLevel, timeLabel, type Catch, type DishId, type Order } from './fishing';
 import { SHOP, yen } from './photoScore';
 import { MISSION } from './missions';
 
@@ -284,13 +284,17 @@ export class Kitchen {
     $('k-orders').innerHTML = orders.length
       ? orders.map((o) => {
           const ok = cooler.some((c) => fits(o, SPECIES_BY_ID.get(c.id)!, c.kg));
-          return `<div class="k-item talk ${ok ? 'ready' : ''}" data-talk="${o.id}"><div><div class="who">${o.guest}</div><div class="what">${DISH[o.dish].name}</div><div class="pay">${yen(this.rewardOf(o))}${o.dish === 'fugu' && this.host.save.fuguGrade && fuguMult(this.host.save.fuguGrade) !== 1 ? `（腕前${FUGU_GRADE_NAME[this.host.save.fuguGrade]} ×${fuguMult(this.host.save.fuguGrade)}）` : ''}</div></div>
+          return `<div class="k-item talk ${ok ? 'ready' : ''}" data-talk="${o.id}"><div><div class="who">${o.guest}</div><div class="what">${orderTitle(o)}</div><div class="pay">${yen(this.rewardOf(o))}${o.dish === 'fugu' && this.host.save.fuguGrade && fuguMult(this.host.save.fuguGrade) !== 1 ? `（腕前${FUGU_GRADE_NAME[this.host.save.fuguGrade]} ×${fuguMult(this.host.save.fuguGrade)}）` : ''}</div></div>
             <div class="acts"><button type="button" class="btn ${ok ? 'pri' : 'sec'}" data-serve="${o.id}" ${ok ? '' : 'disabled'}>${ok ? '作って出す' : '魚がない'}</button></div>
 </div>`;
         }).join('')
       : '<div class="k-empty">今日の注文はぜんぶ出した！ 休めば明日の注文が届く。</div>';
 
     const buffNow = s.buff;
+    // クーラーが空のときは「ひらく」ボタンごと隠す。開いたまま空になったら自動で閉じる
+    const cd = $('k-cool-d') as HTMLDetailsElement;
+    cd.classList.toggle('hidden', !cooler.length);
+    if (!cooler.length) cd.open = false;
     $('k-cool-sum').textContent = cooler.length ? `${cooler.length} 匹・${new Set(cooler.map((c) => c.id)).size} 種` : '空っぽ';
     $('k-cooler').innerHTML = cooler.length
       ? cooler.map((c, i) => {
@@ -300,7 +304,7 @@ export class Kitchen {
           const knownPoison = false;
           void poisonFor;
           const fuguOk = this.licensed && isFugu(def);
-          return `<div class="k-item ${knownPoison ? 'poison' : ''}"><div><div class="what">${this.host.known(def.id) ? def.name : '名前の分からない魚'}　${fmtKg(c.kg)}${knownPoison ? '　<span class="k-warn">毒あり</span>' : ''}${fuguOk ? '　<span class="k-ok">免許でさばける</span>' : ''}</div><div class="who">${e.ok ? CAT_NAME[e.cat] : ''} → ${dish.name}（食べると：${dish.short}）</div></div>
+          return `<div class="k-item ${knownPoison ? 'poison' : ''}"><div><div class="what">${this.nm(def)}　${fmtKg(c.kg)}${knownPoison ? '　<span class="k-warn">毒あり</span>' : ''}${fuguOk ? '　<span class="k-ok">免許でさばける</span>' : ''}</div><div class="who">→ ${dish.name}（食べると：${dish.short}）</div></div>
             <div class="acts"><button type="button" class="btn sec" data-eat="${i}">まかないで食べる</button><button type="button" class="btn sec" data-sell="${i}">市場へ${knownPoison ? '（処分）' : ' ' + yen(marketPrice(def, c.kg, this.licensed, this.host.save.fuguGrade))}</button></div></div>`;
         }).join('')
       : '<div class="k-empty">クーラーは空っぽ。ボートから潜って、銛ボタンで魚を獲ってこよう。</div>';
@@ -486,6 +490,9 @@ export class Kitchen {
     if (!bad) this.host.chime(big);
   }
 
+  /** 魚の名前。図鑑にない（見たことのない）魚は伏せる */
+  private nm(def: { id: string; name: string }): string { return this.host.known(def.id) ? def.name : '見たことのない魚'; }
+
   serve(orderId: string): void {
     const s = this.host.save;
     const o = s.orders?.find((x) => x.id === orderId);
@@ -505,7 +512,7 @@ export class Kitchen {
       s.money = Math.max(0, (s.money ?? 0) - pay);
       s.rep = Math.max(0, (s.rep ?? 0) - PENALTY.poisonServeRep);
       s.orders = s.orders!.filter((x) => x !== o);
-      this.pop('食中毒が出てしまった…', `${def.name}には毒があった。${o.guest}は病院へ。慰謝料 -${yen(pay)}　評判-${PENALTY.poisonServeRep}`, false, true);
+      this.pop('食中毒が出てしまった…', `${this.nm(def)}には毒があった。${o.guest}は病院へ。慰謝料 -${yen(pay)}　評判-${PENALTY.poisonServeRep}`, false, true);
       this.host.write();
       this.render();
       return;
@@ -515,7 +522,7 @@ export class Kitchen {
     s.rep = (s.rep ?? 0) + o.rep;
     s.orders = s.orders!.filter((x) => x !== o);
     const up = this.level > before;
-    this.pop(`${def.name}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(reward)}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
+    this.pop(`${this.nm(def)}の${DISH[o.dish].name}`, `${o.guest}「おいしい！」　+${yen(reward)}${up ? `　評判Lv${this.level}に！` : ''}${up && unlockNames(this.level).length ? `\n${unlockNames(this.level).join('・')}が開いた` : ''}`, up || o.rep >= 3);
     this.host.served?.();
     this.host.write();
     this.render();
@@ -531,13 +538,13 @@ export class Kitchen {
     if (poisonFor(def, this.licensed)) {
       s.money = Math.max(0, (s.money ?? 0) - PENALTY.hospital);
       s.buff = null;
-      this.pop('食中毒で病院へ…', `${def.name}には毒があった。治療費 -${yen(PENALTY.hospital)}`, false, true);
+      this.pop('食中毒で病院へ…', `${this.nm(def)}には毒があった。治療費 -${yen(PENALTY.hospital)}`, false, true);
       this.host.write();
       this.render();
       return;
     }
     s.buff = d;
-    this.pop(`${def.name}の${DISH[d].name}`, `いただきます！ 次のダイブ：${DISH[d].short}`, false);
+    this.pop(`${this.nm(def)}の${DISH[d].name}`, `いただきます！ 次のダイブ：${DISH[d].short}`, false);
     if (d === 'nabe') { s.rep = (s.rep ?? 0) + 1; }
     this.host.write();
     this.render();
@@ -552,7 +559,7 @@ export class Kitchen {
     s.cooler!.splice(i, 1);
     s.money = (s.money ?? 0) + v;
     const bad = poisonFor(def, this.licensed);
-    this.host.toast(bad ? `市場「${def.name}は毒魚だ。引き取れないよ」— 処分した` : `市場に卸した　+${yen(v)}`, bad ? 'warn' : '');
+    this.host.toast(bad ? `市場「${this.nm(def)}は毒魚だ。引き取れないよ」— 処分した` : `市場に卸した　+${yen(v)}`, bad ? 'warn' : '');
     this.host.write();
     this.render();
   }
