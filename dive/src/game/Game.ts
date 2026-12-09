@@ -34,6 +34,7 @@ import { clamp, lerp } from '../utils/noise';
 import { areaIdAt, siteOfPoint, type DiveSite } from './diveSite';
 import { ASCENT, BoatTravel, DAWN, Dawn, PORT, routeFor } from '../ui/transit';
 import { areaSilhouetteHtml } from '../ui/speciesSil';
+import { applyAreaHero } from '../ui/areaHero';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
 import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
@@ -374,6 +375,7 @@ export class Game {
     mark('renderer');
     this.save = this.loadSave();
     this.audio.muted = !!this.save.muted;
+    this.audio.unlock();   // はじめからサウンドは ON。ブラウザが許せばタイトルからすぐ鳴り、許さなければ最初のタップで鳴りはじめる
     this.scene.add(this.camera);
     this.env = new Environment(this.scene, this.camera, mobile);
     this.scene.environment = this.makeEnvMap();
@@ -1454,8 +1456,8 @@ export class Game {
       b.addEventListener('click', () => { if (!locked) { this.selDp = dp.id; this.renderTitle(); } });
       pts.appendChild(b);
     }
-    {
-      // always shown, and never with a count: the sea may always hide one more place (§1.4)
+    if (DIVE_POINTS.some((dp) => !known.has(dp.id))) {
+      // まだ見つけていない場所があるあいだだけ出す（数は出さない）。全部の海が開いたら、この「未発見」は消す（2026-12-09 本人の指示）
       const d = document.createElement('div');
       d.className = 'pt unknown';
       d.title = '海は広い。まだ何かあるかもしれない';
@@ -1468,6 +1470,7 @@ export class Game {
       hero.style.background = AREA_BG[sel.id] ?? AREA_BG.reef;
       $('hh-name').textContent = sel.name;
       $('hh-tag').textContent = '';
+      applyAreaHero(hero, sel.id);
       $('hh-sils').innerHTML = areaSilhouetteHtml(sel.id, zoneAt(sel.x, sel.z));
       hero.classList.remove('dev'); void hero.offsetWidth; hero.classList.add('dev');
       ($('home-dive') as HTMLButtonElement).onclick = () => { if (performance.now() < this.diveSelectShield) return; this.startDive(sel); };

@@ -10,6 +10,8 @@ interface SpOpt { vol?: number; dur?: number; att?: number; rel?: number; wet?: 
 export type Voice = [string, number, boolean?];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cfg = { [k: string]: any };
+/** BGM 全体の出力の倍率。設定の音量 90 を、これまでの 50 の大きさにそろえる（2026-12-09 本人の指示：90→50。0.8 × 50/90） */
+const BGM_OUT = 0.8 * (50 / 90);
 export interface Song { id: string; name: string; gain: number; /** 高い音をなだらかに削る（Hz）。水の中でこもって聞こえる感じ */ lp?: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
 
 export const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"celesta":[60,64,68,72,76,80,84,88,92],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"electric_piano_2":[48,52,56,60,64,68,72,76,80,84,88],"fretless_bass":[28,32,36,40,44,48,52,56],"kalimba":[60,64,68,72,76,80,84,88,92,96],"marimba":[48,52,56,60,64,68,72,76,80,84,88],"music_box":[60,64,68,72,76,80,84,88,92],"orchestral_harp":[36,40,44,48,52,56,60,64,68,72,76,80,84,88],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_7_halo":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_8_sweep":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"tubular_bells":[56,60,64,68,72,76,80],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
@@ -294,7 +296,7 @@ export class Bgm {
     if (!ctx) return null;
     if (!this.out) {
       this.out = ctx.createGain();
-      this.out.gain.value = this.muted ? 0 : this.volume * 0.8;
+      this.out.gain.value = this.muted ? 0 : this.volume * BGM_OUT;
       this.out.connect(ctx.destination); // 水中のローパスは通さない
       this.nb = noiseBuf(ctx);
       const len = Math.floor(ctx.sampleRate * 3.2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -315,7 +317,7 @@ export class Bgm {
   }
   setVolume(v: number): void { this.volume = Math.max(0, Math.min(1, v)); this.applyGain(); }
   setMuted(m: boolean): void { if (m === this.muted) return; this.muted = m; this.applyGain(); }
-  private applyGain(): void { const ctx = this.getCtx(); if (this.out && ctx) this.out.gain.setTargetAtTime(this.muted ? 0 : this.volume * 0.8, ctx.currentTime, 0.1); }
+  private applyGain(): void { const ctx = this.getCtx(); if (this.out && ctx) this.out.gain.setTargetAtTime(this.muted ? 0 : this.volume * BGM_OUT, ctx.currentTime, 0.1); }
 
   get playingId(): string | null { return this.cur?.song.id ?? null; }
   get ready(): boolean { return !!this.cur?.ready; }
