@@ -56,6 +56,8 @@ type Agent = {
   cAggro?: boolean;
   /** seconds left of the cooldown after being repelled by a spear thrust (no new aggro while > 0) */
   repelT?: number;
+  /** 銛を外されて逃げる残り秒と、逃げる向き（単位ベクトル）。この間は通常の速さの上限を超えて全力で離れる */
+  dashT?: number; dash?: THREE.Vector3;
   /** speared by the diver: gone for the rest of this dive */
   taken?: boolean;
   /** time not yet simulated while this far individual was being skipped (PHASE8-DESIGN §6.3-⑦) */
@@ -2521,6 +2523,11 @@ export class Creatures {
         if (apr && g.cur === 1) maxV = Math.max(maxV, def.approach!.minSpeed ?? APPROACH.minSpeed); // (107)
         const vl = a.v.length();
         if (vl > maxV) a.v.multiplyScalar(maxV / vl);
+        if (a.dashT && a.dashT > 0 && a.dash) { // 銛を外された：はっきり全力で逃げる（後半はだんだん落ち着く）
+          a.dashT -= dt;
+          const k = Math.min(1, a.dashT / 1.0);
+          a.v.copy(a.dash).multiplyScalar(Math.max(def.speed * 3.5, 4.2) * (0.35 + 0.65 * k));
+        }
         // keep a minimum cruising speed for pelagics so they never hover
         if (def.behavior === 'pelagic' && vl < def.speed * 0.4) a.v.add(_v2.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)).multiplyScalar(def.speed * 0.4 * dt * 3));
         a.p.addScaledVector(a.v, dt);
@@ -2762,9 +2769,16 @@ export class Creatures {
 
   /** A missed thrust: the fish darts away. */
   startle(a: Agent, from: THREE.Vector3): void {
-    _v.copy(a.p).sub(from).normalize().multiplyScalar(4);
-    a.v.add(_v);
-    a.alarm = 3;
+    const scare = (b: Agent, dur: number): void => {
+      _v.copy(b.p).sub(from).setY(0.15).normalize();
+      b.dash = (b.dash ?? new THREE.Vector3()).copy(_v);
+      b.dashT = dur;
+      b.v.addScaledVector(_v, 4);
+      b.alarm = 3;
+    };
+    scare(a, 2.4);
+    // まわりの仲間も驚いて散る
+    for (const rt of this.list) for (const b of rt.agents) if (b !== a && !b.taken && b.p.distanceToSquared(a.p) < 36) scare(b, 1.4);
   }
 
   /** Blood in the water: some roaming sharks nearby come to circle the diver. Returns how many. */

@@ -1265,6 +1265,8 @@ export class Game {
     $('btn-pause').addEventListener('click', () => this.setPaused(true));
     $('resume').addEventListener('click', () => this.setPaused(false));
     $('pause-release').addEventListener('click', () => this.openRelease());
+    $('rc-no').addEventListener('click', () => $('release-confirm').classList.add('hidden'));
+    $('rc-yes').addEventListener('click', () => { $('release-confirm').classList.add('hidden'); this.releaseOne(this.releaseIdx); });
     $('release-close').addEventListener('click', () => this.closeRelease());
     $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
@@ -1927,11 +1929,19 @@ export class Game {
       b.type = 'button';
       b.className = 'btn sec';
       b.textContent = `${known && def ? def.name : '見たことのない魚'}（${fmtKg(c.kg)}）を放す`;
-      b.addEventListener('click', () => this.releaseOne(i));
+      b.addEventListener('click', () => this.askRelease(i, b.textContent ?? ''));
       list.appendChild(b);
     });
     $('pause').classList.add('hidden');
     $('release').classList.remove('hidden');
+  }
+
+  private releaseIdx = -1;
+  /** 「放す」を押したら、本当に放すかの確認を出す */
+  private askRelease(i: number, label: string): void {
+    this.releaseIdx = i;
+    $('rc-name').textContent = label.replace(/を放す$/, '');
+    $('release-confirm').classList.remove('hidden');
   }
 
   /** 選んだ1匹を放して、一時停止メニューに戻る（続けて別の魚も放せる） */
@@ -1946,6 +1956,7 @@ export class Game {
 
   /** 放さずに一時停止メニューに戻る */
   private closeRelease(): void {
+    $('release-confirm').classList.add('hidden');
     $('release').classList.add('hidden');
     this.setPaused(true);
   }
