@@ -46,7 +46,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await waitOpen(page);
   const seq = [];
   seq.push([await who(page), await text(page)]);
-  check('A1 暗幕が出て、吹き出し（role=dialog・aria-live）に話し手の顔・名前', await page.evaluate(() => { const r = document.getElementById('talk'); const dim = getComputedStyle(r.querySelector('.tk-dim')).backgroundColor; return r.getAttribute('role') === 'dialog' && r.getAttribute('aria-live') === 'polite' && !!r.querySelector('.tk-face svg') && /0\.6/.test(dim); }) && seq[0][0] === '編集長', JSON.stringify(seq[0]));
+  check('A1 暗幕が出て、吹き出し（role=dialog・aria-live）に話し手の顔・名前', await page.evaluate(() => { const r = document.getElementById('talk'); const dim = getComputedStyle(r.querySelector('.tk-dim')).backgroundColor; return r.getAttribute('role') === 'dialog' && r.getAttribute('aria-live') === 'polite' && !!r.querySelector(".tk-face svg") && /0\.6/.test(dim); }) && seq[0][0] === '編集長', JSON.stringify(seq[0]));
   await page.screenshot({ path: path.join(SHOT, 'f4-praise.png') });
   // 褒め言葉の段をタップで送り、「受け取る」の選ぶ段へ
   for (let n = 0; n < 6; n++) {
