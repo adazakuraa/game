@@ -750,7 +750,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   console.log('  low-2', JSON.stringify(low2));
   check('Low-2: foam is on for every underwater point within 7 m of the fall that is inside the river (d < w), including where zoneAt is not river, and off outside it', low2.inW > 50 && low2.inW === low2.inWOk && low2.outW === low2.outWOk && low2.offLabel === low2.offLabelOk, JSON.stringify(low2));
 
-  // spear: hidden in the river (once-only toast, tool forced to camera), shown in the estuary
+  // spear: usable in the estuary and the river (2026-12-09: the river ban was removed)
   const spear = await ev(() => {
     const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game, btn = document.getElementById('btn-tool');
     g.input.poll = () => {};
@@ -763,13 +763,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const estTool = g.tool;
     g.setTool('camera');
     document.getElementById('toast').textContent = '';
-    g.riverToasted = false;
     g.setTool('spear');
     step(272, -380); // river
-    const riv = btn.classList.contains('hidden');
+    const riv = !btn.classList.contains('hidden');
     const rivTool = g.tool;
     const toast1 = document.getElementById('toast').textContent;
-    g.input.press('tool'); g.updateDiver(0.05); // the button press does nothing in the river
+    g.input.press('tool'); g.updateDiver(0.05); // the button works in the river too
     const rivTool2 = g.tool;
     step(300, -150); // back to the estuary
     const est2 = !btn.classList.contains('hidden');
@@ -777,7 +776,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     return { est1, estTool, riv, rivTool, rivTool2, est2, toast1 };
   });
   console.log('  spear', JSON.stringify(spear));
-  check('spear: the button shows in the estuary (and swaps tools), hides in the river (tool forced back to camera, toast), returns in the estuary', spear.est1 && spear.estTool === 'spear' && spear.riv && spear.rivTool === 'camera' && spear.rivTool2 === 'camera' && spear.est2 && /川では銛は使えない/.test(spear.toast1), JSON.stringify(spear));
+  check('spear: the button shows and works in both the estuary and the river (no ban toast)', spear.est1 && spear.estTool === 'spear' && spear.riv && spear.rivTool === 'spear' && spear.rivTool2 === 'camera' && spear.est2 && !/川では銛は使えない/.test(spear.toast1), JSON.stringify(spear));
 
   // kitchen: no river species in the order pool; estuary species can be ordered
   const pool = await ev(() => window.__THREE_GAME_TEST_HOOKS__.orderPool());

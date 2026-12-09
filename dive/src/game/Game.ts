@@ -197,9 +197,6 @@ export class Game {
   /** Phase 9 S2: air-use multiplier while swimming against the river's flow (1 .. 1.4), the toast flag, and the last flow felt */
   private flowAir = 1;
   private flowWarned = false;
-  /** Phase 9 S6: the diver is in the river (spear button hidden), and the one-time toast was shown this dive */
-  private riverBan = false;
-  private riverToasted = false;
   private waterfall!: Waterfall;
   private ads = false;
   private captureReq: PhotoTarget | null | undefined = undefined;
@@ -2428,7 +2425,7 @@ export class Game {
       this.diveTime = 0;
       this.clearMapFound();
       this.sDoneCh.clear();
-      this.flowWarned = false; this.flowAir = 1; this.riverBan = false; this.riverToasted = false;
+      this.flowWarned = false; this.flowAir = 1;
       this.narcDeepT = 0;
       this.airWarned = 0;
       this.narcBlur = 0;
@@ -3190,15 +3187,8 @@ export class Game {
     if (inp.consume('map')) this.toggleMap(!this.minimap?.open);
     if (inp.consume('menu')) this.setPaused(true);
     if (inp.consume('surface') && this.canSurface()) this.beginAscent();
-    // Phase 9 S6: no spearfishing in the river (the estuary follows the sea's rules). The button hides while the diver is in the river.
-    const riverNow = this.camera.position.z < -60 && zoneAt(this.camera.position.x, this.camera.position.z) === 'river';
-    if (riverNow !== this.riverBan) this.riverBan = riverNow;
-    if (riverNow && this.tool === 'spear') this.setTool('camera');
-    if (inp.consume('tool') && !riverNow && !this.toolBtnHidden) this.setTool(this.tool === 'camera' ? 'spear' : 'camera');
-    else if (riverNow && this.has('spear') && !this.ads && !this.riverToasted) {
-      this.riverToasted = true;
-      this.toast('川では銛は使えない（川の漁は漁協の決まりで禁止）', 'warn', 4);
-    }
+    // 川でも銛を使える（2026-12-09：禁止を撤廃）
+    if (inp.consume('tool') && !this.toolBtnHidden) this.setTool(this.tool === 'camera' ? 'spear' : 'camera');
     if (inp.consume('baitKind')) this.cycleBaitKind();
     if (inp.consume('bait')) this.scatterBait();
 
@@ -3551,9 +3541,9 @@ export class Game {
   }
 
   private toolBtnHidden = true;
-  /** 持ち替えボタン：手銛を持っている人は常に（川と深海を除く）、持っていない人はウニ漁の間だけ（借りた銛）。ウニ漁が終わったらカメラに戻す */
+  /** 持ち替えボタン：手銛を持っている人は常に（深海を除く）、持っていない人はウニ漁の間だけ（借りた銛）。ウニ漁が終わったらカメラに戻す */
   private syncToolBtn(): void {
-    const hidden = this.riverBan || this.ads || !(this.has('spear') || this.urchinLoan);
+    const hidden = this.ads || !(this.has('spear') || this.urchinLoan);
     if (hidden !== this.toolBtnHidden) { this.toolBtnHidden = hidden; $('btn-tool').classList.toggle('hidden', hidden); }
     if (this.tool === 'spear' && !this.has('spear') && !this.urchinLoan) this.setTool('camera');
   }
