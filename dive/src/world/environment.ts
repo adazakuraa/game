@@ -337,6 +337,18 @@ export class Environment {
     scene.add(this.group);
   }
 
+  /** 銛が当たった場所から、泡をまとめて放つ（A案「ズシッ」） */
+  bubbleBurst(p: THREE.Vector3, count: number): void {
+    const r = Math.random;
+    let n = 0;
+    for (const b of this.bubbleData) {
+      if (b.life > 0) continue;
+      b.x = p.x + (r() - 0.5) * 0.5; b.y = p.y + (r() - 0.5) * 0.4; b.z = p.z + (r() - 0.5) * 0.5;
+      b.vy = 0.4 + r() * 0.8; b.s = 0.02 + r() * r() * 0.07; b.life = 5;
+      if (++n >= count) break;
+    }
+  }
+
   exhale(cam: THREE.PerspectiveCamera, strength = 1): void {
     const r = Math.random;
     let spawned = 0;
@@ -415,6 +427,7 @@ export class Environment {
     const D = Math.max(this.night * 0.97, this.shadeS * 0.95);
     this.darkness = D;
     this.waterCol.multiplyScalar(1 - D * 0.88);
+    this.waterCol.multiplyScalar(1 - this.shadeS * 0.55); // 洞窟の中は、奥が水色に光らず闇へ沈む（2026-12-09）
     // keep a faint floor so the deep is not pure black
     this.waterCol.r = Math.max(this.waterCol.r, 0.0006);
     this.waterCol.g = Math.max(this.waterCol.g, 0.0025);
@@ -423,6 +436,7 @@ export class Environment {
     let vis = zv;
     if (depth > 120) vis = lerp(vis, 40, clamp((depth - 120) / 150, 0, 1));
     vis *= 1 - this.narcosis * 0.3;
+    vis *= 1 - this.shadeS * 0.45;
     vis /= this.weatherFog;
     this.fog.density = (1.75 / vis) * this.wedgeBump;
 

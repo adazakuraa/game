@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BLUEHOLE, heightAt, RUINS, VENT, WRECK } from '../world/layout';
+import { BLUEHOLE, CAVE_MID_CHEST, heightAt, RUINS, VENT, WRECK } from '../world/layout';
 import { chestModel } from './gearModels';
 import { PROP_VIEW } from './render';
 
@@ -37,6 +37,8 @@ export const CHESTS: ChestDef[] = [
   { id: 'c_ruins', map: 'ruins', x: RUINS.x, z: RUINS.z, gear: 'goldfins' },
   { id: 'c_bluehole', map: 'bluehole', x: BLUEHOLE.x + 23 * Math.cos(2.2), z: BLUEHOLE.z + 23 * Math.sin(2.2) },
   { id: 'c_cave', map: 'cave', x: -360, z: 968, gear: 'compass' },
+  // 2026-12-09：洞窟の真ん中あたり（通路のいちばん広い所の脇）
+  { id: 'c_cave_mid', map: 'cave', x: CAVE_MID_CHEST.x, z: CAVE_MID_CHEST.z },
   { id: 'c_kelp', map: 'kelp', x: 380, z: 330 },
   { id: 'c_estuary', map: 'estuary', x: 318, z: -240 },
   { id: 'c_river', map: 'river', x: 268, z: -458 },
