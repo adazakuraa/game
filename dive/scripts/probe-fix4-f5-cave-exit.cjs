@@ -24,7 +24,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   await page.waitForTimeout(1200);
-  await page.evaluate(() => document.querySelector('[data-dp="cave"]').click());
+  await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__.startAt('cave'));
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__ && window.__THREE_GAME_DIAGNOSTICS__.state === 'diving');
   await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'));
   await page.evaluate(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; });

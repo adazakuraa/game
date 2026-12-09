@@ -303,3 +303,12 @@
 /* 浮上してボートに戻るボタンを少し上へ（2026-12-08：縦画面はエアの輪のすぐ下＝エアの下端 110px＋8px） */
 #surface-btn { top: calc(50px + var(--safe-t)); }
 @media (max-width: 520px) { #surface-btn { top: calc(118px + var(--safe-t)); } }
+
+/* 持っている魚を放す：魚のボタンと「戻る」を離す（2026-12-09） */
+#release #release-close { margin-top: 26px; }
+
+/* 吹き出し：本文とスキップボタンを離す（2026-12-09）。ボタン（上から 8〜44px）の下から本文を始める */
+#talk .tk-head { min-height: 36px; }
+#talk .tk-text { margin-top: 12px; }
+@media (max-height: 520px) { #talk .tk-text { margin-top: 10px; } }
+#coach-text { margin-top: 6px; }

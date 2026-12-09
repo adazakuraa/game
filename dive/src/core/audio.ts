@@ -118,6 +118,24 @@ export class Audio {
     this.noise(t + 0.08, 0.06, 'bandpass', 1800, 2, 0.3, 0.003);
   }
 
+  /** 銛が刺さった音：低く短い「ドスッ」（pow 0〜1。大物ほど低く長い） */
+  thud(pow = 0.7): void {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(170, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.22 + 0.15 * pow);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.2 + 0.5 * pow, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25 + 0.15 * pow);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.45);
+    this.noise(t, 0.12 + 0.1 * pow, 'lowpass', 500, 1, 0.1 + 0.35 * pow, 0.002);
+  }
+
   /** F3-9：包丁の音（ふぐ試験で部位をはじいたとき） */
   knife(): void {
     if (!this.ctx) return;
