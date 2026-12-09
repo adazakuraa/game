@@ -274,6 +274,8 @@ export class Bgm {
   pref = 'G12';
   /** 潜水中（mode 'dive'）に流す曲の id（Game が今いるエリアの曲を入れる） */
   diveSong = '';
+  /** 曲ごとの音量の調整（デバッグ用。設定で変える。曲の id → 倍率、既定 1） */
+  trim: Record<string, number> = {};
   private volume = 0.7;
   private muted = false;
   private out: GainNode | null = null;
@@ -300,6 +302,15 @@ export class Bgm {
     return ctx;
   }
 
+  /** 曲の音量の調整を変える。鳴っている曲なら、すぐに（なめらかに）反映する */
+  setTrim(id: string, v: number): void {
+    this.trim[id] = Math.max(0, v);
+    const ctx = this.getCtx(), p = this.cur;
+    if (!ctx || !p || p.song.id !== id || !p.ready) return;
+    p.gain.gain.cancelScheduledValues(ctx.currentTime);
+    p.gain.gain.setValueAtTime(p.gain.gain.value, ctx.currentTime);
+    p.gain.gain.linearRampToValueAtTime(p.song.gain * this.trim[id], ctx.currentTime + 0.15);
+  }
   setVolume(v: number): void { this.volume = Math.max(0, Math.min(1, v)); this.applyGain(); }
   setMuted(m: boolean): void { if (m === this.muted) return; this.muted = m; this.applyGain(); }
   private applyGain(): void { const ctx = this.getCtx(); if (this.out && ctx) this.out.gain.setTargetAtTime(this.muted ? 0 : this.volume * 0.8, ctx.currentTime, 0.1); }
@@ -362,7 +373,7 @@ export class Bgm {
       const now = ctx.currentTime;
       p.nextT = now + 0.15;
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(song.gain, now + Math.max(0.05, inSec));
+      gain.gain.linearRampToValueAtTime(song.gain * (this.trim[song.id] ?? 1), now + Math.max(0.05, inSec));
       const pump = (): void => {
         if (p.dead) return;
         const spb = 60 / song.bpm, t0 = ctx.currentTime;
@@ -375,6 +386,13 @@ export class Bgm {
   }
 
   private ctx2(): AudioContext | null { return this.getCtx(); }
+
+  /** 曲の楽器の音を先に読んでおく（エリアの境目で次の曲がすぐ入れるように）。失敗しても黙る */
+  preload(ids: string[]): void {
+    const ctx = this.ctx2(); if (!ctx) return;
+    const insts = new Set<string>(); for (const id of ids) for (const n of SONG_BY_ID[id]?.insts ?? []) insts.add(n);
+    void this.load(ctx, [...insts]).catch(() => { /* 次に曲が始まるときに読み直す */ });
+  }
 
   private async load(ctx: AudioContext, names: string[]): Promise<void> {
     const base = new URL('bgm/samples/', document.baseURI).href;

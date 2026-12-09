@@ -86,10 +86,17 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 20000 }).catch(() => {});
   s = await info();
   check('水中ではそのエリアの曲（サンゴ礁 1）が鳴る（楽器も読み込める）', s.mode === 'dive' && s.id === 'D-reef-1' && s.ready, JSON.stringify(s));
-  await H(() => { localStorage.setItem('blue-depths-bgm-dive-reef', 'off'); });
-  await page.waitForTimeout(800);
+  // エリアの境目：ほかのエリアへ移ると、少しいてから曲が入れ替わる（前の曲は消え、次の曲が入る）
+  await H(() => window.__THREE_GAME_TEST_HOOKS__.teleport(330, -4, 120));
+  await page.waitForTimeout(600);
   s = await info();
-  check('エリアの曲を「鳴らさない」にすると止まる', s.mode === 'off' && !s.id, JSON.stringify(s));
+  check('ほかのエリアへ入った直後は、まだ前の曲（境目の行き来で入れ替わりすぎない）', s.mode === 'dive' && s.id === 'D-reef-1', JSON.stringify(s));
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'D-kelp-1', null, { timeout: 15000 }).catch(() => {});
+  s = await info();
+  check('しばらくいると、そのエリアの曲（海藻の森 1）に入れ替わる', s.mode === 'dive' && s.id === 'D-kelp-1', JSON.stringify(s));
+  // 音量の調整（デバッグ用）：スライダーの値が保存される
+  const vol = await H(() => { const el = document.getElementById('set-dive-kelp'); el.value = '150'; el.dispatchEvent(new Event('input')); return { v: localStorage.getItem('blue-depths-bgm-dive-vol-kelp'), label: document.getElementById('set-dive-kelp-val').textContent }; });
+  check('エリアごとの音量のスライダーで調整でき、値が保存される', vol.v === '150' && vol.label === '150', JSON.stringify(vol));
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); server.close();
   const ok = results.filter(Boolean).length;
