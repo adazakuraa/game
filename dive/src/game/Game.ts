@@ -3996,7 +3996,7 @@ export class Game {
     im.t += dt;
     const k = clamp((im.t - im.hold) / im.pull, 0, 1);
     const e = k * k * (3 - 2 * k);
-    const amp = (1 - 0.6 * k) * [0.05, 0.08, 0.12][im.size];
+    const amp = im.t < im.hold ? [0.05, 0.08, 0.12][im.size] : 0;   // 揺れは突いた場所で暴れる間だけ。引き寄せの間は揺らさない
     const cam = this.camera;
     const fwd = this.tmpDir.set(0, 0, -1).applyQuaternion(cam.quaternion);
     const carry = _impV.copy(cam.position).addScaledVector(fwd, 1.3).add(_impD.set(0, -0.35, 0));
