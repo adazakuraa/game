@@ -678,3 +678,7 @@ body:has(#dbg-fold[open]) .title-wrap.home .dock, body:has(#dbg-fold[open]) .hom
 /* エリア選択の「大きな一枚」：遠景・天井（形は areaHero.ts が clip-path で決める） */
 .hh-far { position: absolute; left: 0; right: 0; bottom: 0; }
 .hh-ceil { position: absolute; left: 0; right: 0; top: 0; }
+
+/* エリア選択のコマ：地形のシルエット（名前の文字は上に重ねる） */
+.pt .ter { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.pt .nm { z-index: 1; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
