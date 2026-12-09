@@ -5088,6 +5088,14 @@ export class Game {
       unlockAll: () => {
         for (const s of SPECIES.slice(0, 40)) this.save.found[s.id] = this.save.found[s.id] ?? { photo: '', depth: 0, t: 0 };
       },
+      /** 生き物の居場所の点（洞窟の確認用）。名前は Homes の欄 */
+      homePoints: (k: 'caveSpots') => this.flora.homes[k].map((p) => [Math.round(p.x), Math.round(p.y), Math.round(p.z)]),
+      /** 点 (x, z) から R m 以内にいる生き物の数（いない・取られたものは除く）。洞窟の出口の魚の確認用 */
+      agentsNear: (x: number, z: number, R = 30) => {
+        let n = 0;
+        for (const rt of this.creatures.list) for (const a of rt.agents) if (!rt.groups[a.g].absent && !a.taken && Math.hypot(a.p.x - x, a.p.z - z) < R) n++;
+        return n;
+      },
       /** Phase 4: distribution metrics around the diver (cf. PHASE4-DESIGN §0) */
       spreadStats: (R = 40) => {
         const c = this.camera.position;

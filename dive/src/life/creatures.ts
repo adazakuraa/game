@@ -13,6 +13,8 @@ import { caveRoofAt, caveTopAt, flowAt, heightFast, riverDist, SHORE_BLOCK, VENT
 import { GARDEN_EEL_PATCH, type Homes } from '../world/flora';
 import { whaleHomes } from '../world/whalefall';
 /** Phase 9 S3: regions that name an estuary / river `Homes` list */
+/** 洞窟の出口側の居場所（これより奥の z）。flora.ts が出口の通路に置いた点 */
+const CAVE_EXIT_Z = 966;
 const SOUTH_REGIONS = new Set(['estChannel', 'estFlat', 'mangrove', 'reed', 'riverLow', 'riverRiffle', 'riverPool', 'riverUp', 'riverStones', 'riverSand']);
 import { clamp, mulberry32 } from '../utils/noise';
 import { KEEP, LOD, SHADOW, THIN } from '../game/render';
@@ -878,7 +880,11 @@ export class Creatures {
     else if (reg === 'grassSpots') p = fromList(homes.grassSpots);
     else if (reg === 'bommieSpots') p = fromList(homes.bommieSpots);
     else if (reg === 'coldSpots') p = fromList(homes.coldSpots);
-    else if (reg === 'caveSpots') p = fromList(homes.caveSpots);
+    else if (reg === 'caveSpots') {
+      // 洞窟の奥（出口の通路）にも群れを置く：3 群れに 1 つは出口側の居場所（z>966）から選ぶ。この群れは動かさない（relocate が洞窟の外側へ引き戻さない）
+      const exitList = i % 3 === 0 ? homes.caveSpots.filter((q) => q.z > CAVE_EXIT_Z) : [];
+      p = fromList(exitList.length ? exitList : homes.caveSpots);
+    }
     else if (reg === 'caveTopSpots') p = fromList(homes.caveTopSpots);
     else if (reg === 'kelpSpots') p = fromList(homes.kelpSpots);
     else if (typeof reg === 'string' && SOUTH_REGIONS.has(reg)) {
@@ -1750,6 +1756,7 @@ export class Creatures {
   private relocate(rt: SpeciesRuntime, gi: number, player: THREE.Vector3, minD = 32): boolean {
     const def = rt.def;
     if (def.whale !== undefined && gi < def.whale) return false; // F9 (30): 鯨骨に住む群れは動かさない
+    if (def.region === 'caveSpots' && gi % 3 === 0) return false; // 洞窟の奥（出口側）に住む群れは動かさない
     const r = this.rnd;
     const reg = def.region;
     let p: THREE.Vector3 | null = null;

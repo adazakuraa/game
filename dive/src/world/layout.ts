@@ -679,7 +679,8 @@ export function bottomMaterial(x: number, z: number, slope: number, out: number[
     rockHard = rockT;
     reefHard *= 1 - rockT;
   }
-  const deepT = smoothstep(460, 760, z);
+  // 水中洞窟の岩棚は、ほかのエリアの砂と同じ色にする（もとは沖の「深い所」の灰色がかかって白っぽかった）
+  const deepT = smoothstep(460, 760, z) * (1 - westWeight(x, z) * smoothstep(740, 780, z));
   if (deepT > 0) {
     r = lerp(r, 0.42 + 0.04 * n, deepT);
     g = lerp(g, 0.4 + 0.04 * n, deepT);
