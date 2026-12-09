@@ -60,7 +60,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   // しおさい亭へ（暖簾の演出・店が開くと曲が切り替わる）
   await click('#open-kitchen');
   await page.waitForFunction(() => !document.getElementById('kitchen').classList.contains('hidden'), null, { timeout: 30000 });
-  let s = await H(() => ({ ld: !document.getElementById('dive-loading').classList.contains('hidden'), name: document.getElementById('ld-name').textContent, kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
+  let s = await H(() => ({ ld: !document.getElementById('dive-loading').classList.contains('hidden'), kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
   check('しおさい亭へ：暖簾をくぐる演出のあと、店が開いて BGM が切り替わる', s.mode === 'inn' && s.kitchen, JSON.stringify(s));
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'E1' && window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 60000 });
   s = await H(() => ({ kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
@@ -75,7 +75,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   s = await H(() => ({ kitchen: !document.getElementById('kitchen').classList.contains('hidden'), ...window.__THREE_GAME_TEST_HOOKS__.bgmInfo() }));
   check('出たあと、メニューの曲に戻る', !s.kitchen && s.mode === 'menu' && MENU.includes(s.id), JSON.stringify(s));
   await page.waitForTimeout(2000);
-  // 潜水：水中は鳴らさない
+  // 潜水：水中はエリアの曲
   await H(() => window.__THREE_GAME_TEST_HOOKS__.startAt('reef'));
   await page.waitForTimeout(500);
   s = await info();
@@ -83,7 +83,20 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.startState().state === 'diving', null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   s = await info();
-  check('水中では鳴らさない', s.mode === 'off' && !s.id, JSON.stringify(s));
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().ready, null, { timeout: 20000 }).catch(() => {});
+  s = await info();
+  check('水中ではそのエリアの曲（サンゴ礁 1）が鳴る（楽器も読み込める）', s.mode === 'dive' && s.id === 'D-reef-1' && s.ready, JSON.stringify(s));
+  // エリアの境目：ほかのエリアへ移ると、少しいてから曲が入れ替わる（前の曲は消え、次の曲が入る）
+  await H(() => window.__THREE_GAME_TEST_HOOKS__.teleport(330, -4, 120));
+  await page.waitForTimeout(600);
+  s = await info();
+  check('ほかのエリアへ入った直後は、まだ前の曲（境目の行き来で入れ替わりすぎない）', s.mode === 'dive' && s.id === 'D-reef-1', JSON.stringify(s));
+  await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.bgmInfo().id === 'D-kelp-1', null, { timeout: 15000 }).catch(() => {});
+  s = await info();
+  check('しばらくいると、そのエリアの曲（海藻の森 1）に入れ替わる', s.mode === 'dive' && s.id === 'D-kelp-1', JSON.stringify(s));
+  // 音量の調整（デバッグ用）：スライダーの値が保存される
+  const vol = await H(() => { const el = document.getElementById('set-dive-kelp'); el.value = '150'; el.dispatchEvent(new Event('input')); return { v: localStorage.getItem('blue-depths-bgm-dive-vol-kelp'), label: document.getElementById('set-dive-kelp-val').textContent }; });
+  check('エリアごとの音量のスライダーで調整でき、値が保存される', vol.v === '150' && vol.label === '150', JSON.stringify(vol));
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); server.close();
   const ok = results.filter(Boolean).length;

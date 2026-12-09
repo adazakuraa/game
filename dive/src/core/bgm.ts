@@ -1,20 +1,20 @@
 /**
- * BGM（タイトル・メニュー画面としおさい亭。水中は鳴らさない）。
+ * BGM（タイトル・メニュー画面・しおさい亭。潜水中の曲は bgmDive.ts）。
  * 曲は Web Audio で 1 小節ずつ組み立てる（合成音＋ FluidR3_GM の楽器サンプル。出典は bgm/CREDITS.md）。
  * 楽器のサンプルは `bgm/samples/<楽器>/<音程>.mp3` を、曲を鳴らすときに取りにいく（GitHub Pages 版の play.html の隣）。
  * 取れなかったときは黙るだけで、ゲームには影響しない。
  */
 interface SampleSet { notes: number[]; bufs: Record<number, AudioBuffer> }
-interface Bus { dry: GainNode; wet: GainNode; nb: AudioBuffer; buf: Record<string, SampleSet> }
+export interface Bus { dry: GainNode; wet: GainNode; nb: AudioBuffer; buf: Record<string, SampleSet> }
 interface SpOpt { vol?: number; dur?: number; att?: number; rel?: number; wet?: number }
-type Voice = [string, number, boolean?];
+export type Voice = [string, number, boolean?];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Cfg = { [k: string]: any };
-interface Song { id: string; name: string; gain: number; /** 高い音をなだらかに削る（Hz）。水の中でこもって聞こえる感じ */ lp?: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
+export interface Song { id: string; name: string; gain: number; /** 高い音をなだらかに削る（Hz）。水の中でこもって聞こえる感じ */ lp?: number; insts: string[]; bpm: number; beats: number; bars: number; bar(c: BaseAudioContext, b: Bus, i: number, t: number, spb: number): void }
 
-const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"kalimba":[60,64,68,72,76,80,84,88,92,96],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
-const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
-const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
+export const MANIFEST: Record<string, number[]> = {"acoustic_bass":[28,32,36,40,44,48,52,56],"acoustic_guitar_nylon":[40,44,48,52,56,60,64,68,72,76,80,84],"acoustic_guitar_steel":[40,44,48,52,56,60,64,68,72,76,80,84],"celesta":[60,64,68,72,76,80,84,88,92],"electric_bass_finger":[28,32,36,40,44,48,52,56],"electric_piano_1":[48,52,56,60,64,68,72,76,80,84,88],"electric_piano_2":[48,52,56,60,64,68,72,76,80,84,88],"fretless_bass":[28,32,36,40,44,48,52,56],"kalimba":[60,64,68,72,76,80,84,88,92,96],"marimba":[48,52,56,60,64,68,72,76,80,84,88],"music_box":[60,64,68,72,76,80,84,88,92],"orchestral_harp":[36,40,44,48,52,56,60,64,68,72,76,80,84,88],"pad_2_warm":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_7_halo":[36,40,44,48,52,56,60,64,68,72,76,80],"pad_8_sweep":[36,40,44,48,52,56,60,64,68,72,76,80],"steel_drums":[52,56,60,64,68,72,76,80,84,88],"taiko_drum":[40,44,48,52,56,60,64],"tubular_bells":[56,60,64,68,72,76,80],"vibraphone":[52,56,60,64,68,72,76,80,84,88,92],"woodblock":[60,64,68,72]};
+export const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
+export const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
 const PCN: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const QI: Record<string, number[]> = { '': [0, 4, 7], m: [0, 3, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], 6: [0, 4, 7, 9], m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], '7sus': [0, 5, 7, 10], m7b5: [0, 3, 6, 10] };
@@ -47,7 +47,7 @@ function bass(c: BaseAudioContext, bus: Bus, t: number, m: number, dur = 0.5, vo
   const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
   env(g, t, 0.01, vol, dur); o.connect(g).connect(bus.dry); o.start(t); o.stop(t + dur + 0.1);
 }
-function hat(c: BaseAudioContext, bus: Bus, t: number, vol = 0.03, dur = 0.05, f = 7000): void {
+export function hat(c: BaseAudioContext, bus: Bus, t: number, vol = 0.03, dur = 0.05, f = 7000): void {
   const s = c.createBufferSource(); s.buffer = bus.nb; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = f; const g = c.createGain(); env(g, t, 0.002, vol, dur);
   s.connect(hp).connect(g).connect(bus.dry); s.start(t, rnd(0, 0.5), dur + 0.05);
 }
@@ -75,25 +75,25 @@ function kalimba(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.1)
     o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.6; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + d + 0.2);
   }
 }
-function taiko(c: BaseAudioContext, bus: Bus, t: number, vol = 0.28, pitch = 80): void {
+export function taiko(c: BaseAudioContext, bus: Bus, t: number, vol = 0.28, pitch = 80): void {
   const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(pitch * 2, t); o.frequency.exponentialRampToValueAtTime(pitch, t + 0.09); env(g, t, 0.002, vol, 0.35);
   o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.25; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 0.5);
   const s = c.createBufferSource(); s.buffer = bus.nb; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g2 = c.createGain(); env(g2, t, 0.001, vol * 0.5, 0.06); s.connect(lp).connect(g2).connect(bus.dry); s.start(t, rnd(0, 0.5), 0.1);
 }
 /** 水の音（泡・ソナー・クジラのような低いうねり）。海の中の音を楽器にした曲（G11〜G13）で使う */
-function ping(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.05): void { // ソナーのような、長く尾を引く丸い音
+export function ping(c: BaseAudioContext, bus: Bus, t: number, m: number, vol = 0.05, glide = 1.01): void { // ソナーのような、長く尾を引く丸い音
   for (const [r, v] of [[1, 1], [2, 0.18]]) {
-    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m) * r * 1.01, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * r, t + 0.25);
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(mtof(m) * r * glide, t); o.frequency.exponentialRampToValueAtTime(mtof(m) * r, t + 0.25);
     env(g, t, 0.01, vol * v, 2.4); o.connect(g); g.connect(bus.dry); const w = c.createGain(); w.gain.value = 0.9; g.connect(w).connect(bus.wet); o.start(t); o.stop(t + 2.8);
   }
 }
-function swell(c: BaseAudioContext, bus: Bus, t: number, m: number, dur: number, vol = 0.06): void { // クジラのような、ゆっくり上がって消える低いうねり
+export function swell(c: BaseAudioContext, bus: Bus, t: number, m: number, dur: number, vol = 0.06): void { // クジラのような、ゆっくり上がって消える低いうねり
   const o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; lp.type = 'lowpass'; lp.frequency.value = 380;
   for (const x of [o, o2]) { x.frequency.setValueAtTime(mtof(m) * 0.94, t); x.frequency.linearRampToValueAtTime(mtof(m), t + dur * 0.6); x.frequency.linearRampToValueAtTime(mtof(m) * 0.98, t + dur); }
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur);
   const g2 = c.createGain(); g2.gain.value = 0.35; o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g); g.connect(bus.dry); g.connect(bus.wet); o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1);
 }
-function sp(c: BaseAudioContext, bus: Bus, inst: string, m: number, t: number, o: SpOpt = {}): void {
+export function sp(c: BaseAudioContext, bus: Bus, inst: string, m: number, t: number, o: SpOpt = {}): void {
   const e = bus.buf && bus.buf[inst]; if (!e) return;
   let best = e.notes[0]; for (const n of e.notes) if (Math.abs(n - m) < Math.abs(best - m)) best = n;
   const s = c.createBufferSource(); s.buffer = e.bufs[best]; s.playbackRate.value = Math.pow(2, (m - best) / 12);
@@ -103,11 +103,11 @@ function sp(c: BaseAudioContext, bus: Bus, inst: string, m: number, t: number, o
   s.connect(g); g.connect(bus.dry);
   if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; g.connect(w).connect(bus.wet); }
 }
-function padS(c: BaseAudioContext, bus: Bus, inst: string, notes: number[], t: number, dur: number, vol = 0.12, wet = 0.5): void {
+export function padS(c: BaseAudioContext, bus: Bus, inst: string, notes: number[], t: number, dur: number, vol = 0.12, wet = 0.5): void {
   for (let k = 0; k * 2.2 < dur; k++) for (const m of notes) sp(c, bus, inst, m, t + k * 2.2, { vol, dur: 2.2, att: 0.9, rel: 1.1, wet });
 }
 function cparse(n: string): { pc: number; q: number[] } { const m = /^([A-G])([b#]?)(.*)$/.exec(n)!; return { pc: (PCN[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12, q: QI[m[3]] }; }
-function nt(c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet = 0.4): void {
+export function nt(c: BaseAudioContext, b: Bus, v: Voice, m: number, t: number, dur: number, wet = 0.4): void {
   const [inst, vol, sus] = v;
   if (inst.startsWith('syn:')) {
     const k = inst.slice(4);
@@ -168,8 +168,8 @@ const MENU_SONGS_LIST: Song[] = [
 // ---- 採用曲 G12「深い青のうねり」（2026-12-08 本人決定。候補 G12b の旋律）。海の中の音（クジラのうねり・ソナー・波・こだま）を楽器にした 32 小節の曲 ----
 // 作り方（dive/IMPROVEMENT_TRACKER.md に「原則 → 直したこと」で記録）：メインテーマを作る・ループは 1 分強で途中で編成を変える・前に出しすぎない・残響は控えめ・音の強さと出だしを少しばらつかせる。
 // 和音の進行 `prog`（音階の何度か）と旋律の型 `MOT`（[拍, 和音の根から音階で何段上か, 長さ]。0・2・4・7・9 は和音の音）を `form` の順に並べて組み立てる。拍の頭の旋律は必ず和音の音。
-const SCALES: Record<string, number[]> = { maj: [0, 2, 4, 5, 7, 9, 11], mix: [0, 2, 4, 5, 7, 9, 10] };
-const sn = (key: number, sc: string, idx: number): number => key + SCALES[sc][((idx % 7) + 7) % 7] + 12 * Math.floor(idx / 7);
+export const SCALES: Record<string, number[]> = { maj: [0, 2, 4, 5, 7, 9, 11], mix: [0, 2, 4, 5, 7, 9, 10], lyd: [0, 2, 4, 6, 7, 9, 11], dor: [0, 2, 3, 5, 7, 9, 10], min: [0, 2, 3, 5, 7, 8, 10], phr: [0, 1, 3, 5, 7, 8, 10] };
+export const sn = (key: number, sc: string, idx: number): number => key + SCALES[sc][((idx % 7) + 7) % 7] + 12 * Math.floor(idx / 7);
 const MOT: Record<string, number[][]> = {
   B1: [[0, 2, 1], [1, 4, 1], [2, 7, 1], [3, 9, 1]],                                          // 和音の音で上る
   B2: [[0, 4, 0.5], [0.5, 5, 0.5], [1, 7, 1], [2, 7, 0.5], [2.5, 5, 0.5], [3, 4, 1]],        // はずむ（6 度を通る）
@@ -181,6 +181,9 @@ const MOT: Record<string, number[][]> = {
 };
 interface Theme { prog: number[]; form: string[]; bprog: number[]; bform: string[] }
 const THEMES: Record<string, Theme> = {
+  T4: { prog: [0, 4, 5, 2, 3, 0, 1, 4], form: ['B3', 'B4', 'B3', 'BE', 'B3', 'B1', 'B4', 'BE'], bprog: [5, 3, 4, 2, 5, 3, 1, 4], bform: ['B4', 'B3', 'B4', 'B3', 'B4', 'B1', 'B3', 'BE'] },
+  T5: { prog: [0, 2, 3, 0, 5, 3, 1, 4], form: ['B4', 'B4', 'B3', 'B4', 'B4', 'B1', 'B3', 'BE'], bprog: [3, 1, 4, 0, 3, 5, 1, 4], bform: ['B4', 'B3', 'B4', 'B4', 'B3', 'B4', 'B1', 'BE'] },
+  T6: { prog: [0, 3, 5, 4, 0, 3, 1, 4], form: ['B2', 'B1', 'B6', 'B3', 'B2', 'B5', 'B6', 'BE'], bprog: [5, 4, 3, 1, 5, 4, 1, 4], bform: ['B6', 'B2', 'B6', 'B3', 'B6', 'B2', 'B1', 'BE'] },
   T3: { prog: [0, 5, 1, 4, 0, 5, 3, 4], form: ['B5', 'B1', 'B5', 'B4', 'B5', 'B1', 'B2', 'BE'], bprog: [3, 2, 1, 4, 3, 5, 1, 4], bform: ['B6', 'B3', 'B6', 'B3', 'B4', 'B2', 'B1', 'BE'] },
 };
 function mkG(id: string, name: string, cfg: Cfg): Song {
@@ -202,7 +205,7 @@ function mkG(id: string, name: string, cfg: Cfg): Song {
         if (!on(L, [0, 1, 2, 3]) || i < (L.from ?? 0)) continue;
         const base = -12 + (L.oct ?? 0);
         if (L.t === 'arp') (L.pat as number[]).forEach((j, k) => { if (j >= 0) hn(c, b, L.v, tone(j, base), t + k * spb / 2, spb * 0.5, 0.4, !!L.echo, spb); });
-        else if (L.t === 'ping') { if (bi % (L.every ?? 2) === 0) nt(c, b, ['syn:ping', L.vol ?? 0.05], tone(L.idx ?? 2, base + 12), t + (L.at ?? 0) * spb, 2, 0.8); }
+        else if (L.t === 'ping') { if (bi % (L.every ?? 2) === 0) ping(c, b, t + (L.at ?? 0) * spb, tone(L.idx ?? 2, base + 12), L.vol ?? 0.05, L.flat ? 1 : 1.01); }
         else if (L.t === 'swell') { if (bi % (L.every ?? 2) === 0) swell(c, b, t, tone(0, -12 + (L.oct ?? 0)), spb * 4 * (L.every ?? 2), L.vol ?? 0.06); }
         else if (L.t === 'wave') { if (bi % (L.every ?? 2) === 0) wave(c, b, t, spb * 4 * (L.every ?? 2), L.vol ?? 0.04); }
         else if (L.t === 'stab') for (const p of L.at as number[]) (L.tones ?? [0, 1, 2]).forEach((j: number, q: number) => hn(c, b, L.v, tone(j, base), t + p * spb + q * (L.strum ?? 0.01), spb * (L.len ?? 0.5), 0.35));
@@ -258,8 +261,10 @@ export const MENU_SONGS: { id: string; name: string }[] = [
   { id: 'B13', name: '波打ち際の午後（スチールドラム）' },
   { id: 'B16', name: '波打ち際の午後（ラウンジ風）' },
 ];
-export type BgmMode = 'menu' | 'inn' | 'off';
-const SONG_BY_ID: Record<string, Song> = Object.fromEntries([...MENU_SONGS_LIST, G12_SONG, E1_SONG].map((s) => [s.id, s]));
+export type BgmMode = 'menu' | 'inn' | 'dive' | 'off';
+export const SONG_BY_ID: Record<string, Song> = Object.fromEntries([...MENU_SONGS_LIST, G12_SONG, E1_SONG].map((s) => [s.id, s]));
+/** 別の曲集（潜水中の曲＝bgmDive.ts）を足す */
+export function registerSongs(list: Song[]): void { for (const x of list) SONG_BY_ID[x.id] = x; }
 
 interface Playing { song: Song; gain: GainNode; conv: ConvolverNode; bus: Bus; timer: number; nextBar: number; nextT: number; ready: boolean; dead: boolean }
 
@@ -269,6 +274,10 @@ export class Bgm {
   lowOnly = false;
   /** 'random' か MENU_SONGS の id（端末ごとの設定。既定は海の中の音の G12） */
   pref = 'G12';
+  /** 潜水中（mode 'dive'）に流す曲の id（Game が今いるエリアの曲を入れる） */
+  diveSong = '';
+  /** 曲ごとの音量の調整（デバッグ用。設定で変える。曲の id → 倍率、既定 1） */
+  trim: Record<string, number> = {};
   private volume = 0.7;
   private muted = false;
   private out: GainNode | null = null;
@@ -295,6 +304,15 @@ export class Bgm {
     return ctx;
   }
 
+  /** 曲の音量の調整を変える。鳴っている曲なら、すぐに（なめらかに）反映する */
+  setTrim(id: string, v: number): void {
+    this.trim[id] = Math.max(0, v);
+    const ctx = this.getCtx(), p = this.cur;
+    if (!ctx || !p || p.song.id !== id || !p.ready) return;
+    p.gain.gain.cancelScheduledValues(ctx.currentTime);
+    p.gain.gain.setValueAtTime(p.gain.gain.value, ctx.currentTime);
+    p.gain.gain.linearRampToValueAtTime(p.song.gain * this.trim[id], ctx.currentTime + 0.15);
+  }
   setVolume(v: number): void { this.volume = Math.max(0, Math.min(1, v)); this.applyGain(); }
   setMuted(m: boolean): void { if (m === this.muted) return; this.muted = m; this.applyGain(); }
   private applyGain(): void { const ctx = this.getCtx(); if (this.out && ctx) this.out.gain.setTargetAtTime(this.muted ? 0 : this.volume * 0.8, ctx.currentTime, 0.1); }
@@ -312,12 +330,13 @@ export class Bgm {
   setMode(mode: BgmMode, outSec = 0.8, inSec = 1.8): void {
     if (!this.ensure()) return;
     if (mode === this.mode) {
-      if (mode !== 'menu' || this.pref === 'random' || !this.cur || this.cur.song.id === this.pref) return;
+      if (mode === 'dive') { if (!this.diveSong || this.cur?.song.id === this.diveSong) return; }
+      else if (mode !== 'menu' || this.pref === 'random' || !this.cur || this.cur.song.id === this.pref) return;
     }
     this.stop(outSec);
     this.mode = mode;
     if (mode === 'off') return;
-    const id = mode === 'inn' ? 'E1' : this.pickMenu();
+    const id = mode === 'inn' ? 'E1' : mode === 'dive' ? this.diveSong : this.pickMenu();
     if (mode === 'menu') this.lastMenu = id;
     this.start(id, inSec);
   }
@@ -356,7 +375,7 @@ export class Bgm {
       const now = ctx.currentTime;
       p.nextT = now + 0.15;
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(song.gain, now + Math.max(0.05, inSec));
+      gain.gain.linearRampToValueAtTime(song.gain * (this.trim[song.id] ?? 1), now + Math.max(0.05, inSec));
       const pump = (): void => {
         if (p.dead) return;
         const spb = 60 / song.bpm, t0 = ctx.currentTime;
@@ -369,6 +388,13 @@ export class Bgm {
   }
 
   private ctx2(): AudioContext | null { return this.getCtx(); }
+
+  /** 曲の楽器の音を先に読んでおく（エリアの境目で次の曲がすぐ入れるように）。失敗しても黙る */
+  preload(ids: string[]): void {
+    const ctx = this.ctx2(); if (!ctx) return;
+    const insts = new Set<string>(); for (const id of ids) for (const n of SONG_BY_ID[id]?.insts ?? []) insts.add(n);
+    void this.load(ctx, [...insts]).catch(() => { /* 次に曲が始まるときに読み直す */ });
+  }
 
   private async load(ctx: AudioContext, names: string[]): Promise<void> {
     const base = new URL('bgm/samples/', document.baseURI).href;
