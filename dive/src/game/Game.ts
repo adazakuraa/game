@@ -3816,8 +3816,6 @@ export class Game {
     $('hud').classList.toggle('spear', t === 'spear');
     $('tool-label').textContent = t === 'spear' ? 'カメラ' : '銛';
     $('btn-shutter').setAttribute('aria-label', t === 'spear' ? '銛を突く' : 'シャッター');
-    if (t === 'spear' && this.urchinLoan) this.toast('漁協のヤスに持ち替えた（ウニ専用。魚は獲れない）', '', 3);
-    else if (t === 'spear' && !this.diveCatch.length && !this.save.cooler?.length) this.toast(`${this.spearTool.name}に持ち替えた。魚に${this.spearTool.range}mまで近づいて突こう`, '', 3);
     this.spearFx.visible = false;
     const gun = this.has('speargun') || this.has('powerhead');
     this.vmHand.visible = t === 'spear' && !gun;
