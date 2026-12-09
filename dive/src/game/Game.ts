@@ -255,6 +255,11 @@ export class Game {
   private spearT: ReturnType<Creatures['findSpearTarget']> = null;
   private spearFx!: THREE.Mesh;
   private spearAnim = -1;
+  /** 銛が魚に届いた瞬間に出す手ごたえ（A案「ズシッ」）。突いた瞬間ではなく、銛・銛先の線が着いた瞬間に鳴らす（止めで線が出ないのを防ぐ） */
+  private pendingHit: { kg: number; text: string; pos: THREE.Vector3 } | null = null;
+  private kickY = 0; // 縦の揺れ（突いた方向へ）
+  private hitZoom = 0; // 突いた瞬間の押し込み（camera.zoom）
+  private bloodPuffs: { m: THREE.Sprite; age: number; life: number; r0: number; r1: number; v: THREE.Vector3 }[] = [];
   private spearTo = new THREE.Vector3();
   /** dish eaten before this dive */
   private buff: DishId | null = null;
@@ -2508,6 +2513,7 @@ export class Game {
       this.activeQuest = null;
       this.surveySeen.clear();
       this.spearFx.visible = false;
+      this.pendingHit = null; this.kickY = 0; this.hitZoom = 0; this.camera.zoom = 1; this.camera.updateProjectionMatrix();
       $('hud').classList.remove('spear');
       this.toolBtnHidden = !this.has('spear') || this.ads;
       $('btn-tool').classList.toggle('hidden', this.toolBtnHidden);
@@ -3329,9 +3335,12 @@ export class Game {
     const sway = this.reducedMotion ? 0 : 1;
     const roll = Math.sin(this.time * 0.7) * 0.012 * sway + clamp(-inp.moveX * 0.06, -0.06, 0.06) + Math.sin(this.time * 1.9) * this.narc * 0.08;
     this.shake = Math.max(0, this.shake - dt * 1.6);
+    this.kickY = Math.max(0, this.kickY - dt * 1.6);
+    this.hitZoom = Math.max(0, this.hitZoom - dt * 0.12);
+    if (cam.zoom !== 1 + this.hitZoom) { cam.zoom = 1 + this.hitZoom; cam.updateProjectionMatrix(); }
     const sk = this.reducedMotion ? 0 : this.shake * this.shake;
     cam.rotation.set(
-      this.pitch + Math.sin(this.time * 0.5) * 0.006 * sway + Math.sin(this.time * 37) * 0.03 * sk,
+      this.pitch + Math.sin(this.time * 0.5) * 0.006 * sway + Math.sin(this.time * 37) * 0.03 * sk + Math.sin(this.time * 70) * this.kickY * this.kickY * 0.05,
       this.yaw + Math.sin(this.time * 29) * 0.03 * sk,
       roll + Math.sin(this.time * 23) * 0.04 * sk,
       'YXZ',
@@ -3914,10 +3923,7 @@ export class Game {
     const haul = PENALTY.haulBar + kg * PENALTY.haulBarPerKg;
     this.air = Math.max(1, this.air - haul);
     const known = !!this.save.found[def.id] || this.pending.has(def.id);
-    this.toast(`${known ? def.name : '見たことのない魚'}を獲った！ ${fmtKg(kg)}${kg >= BIG_KG ? '　大物だ！' : ''}（引き寄せてエア -${Math.round(haul)}）`, '', 2.8);
-    this.audio.chime(kg >= BIG_KG);
-    this.freezeT = kg >= BIG_KG ? 0.22 : 0.12;
-    this.shake = Math.max(this.shake, kg >= BIG_KG ? 0.6 : 0.3);
+    this.pendingHit = { kg, text: `${known ? def.name : '見たことのない魚'}を獲った！${kg >= BIG_KG ? ` ${fmtKg(kg)}　大物だ！` : ''}`, pos: t.agent.p.clone() };
     // blood in the water: sharks nearby may come to see
     this.creatures.setCarrying(this.carryAggroOn()); // 突いた瞬間から運搬中（毎フレームの更新を待たない）
     // 修正バッチ8 (149)：血の匂いでサメが寄る挙動はそのまま。「寄ってきた」という説明トーストは出さない
@@ -3946,7 +3952,54 @@ export class Game {
       fx.rotateY(Math.PI);
       fx.scale.set(1, 1, Math.max(0.01, len));
     }
+    if (this.pendingHit && this.spearAnim >= 0.1) this.playHitFeel();
     if (this.spearAnim > 0.65) this.spearAnim = -1;
+  }
+
+  /** A案「ズシッ」：止める→突いた方向へ押し込む→ゆっくり戻す。大きさ（小・中・大物）で強さを変える。音は低く短く */
+  private playHitFeel(): void {
+    const h = this.pendingHit;
+    if (!h) return;
+    this.pendingHit = null;
+    const i = h.kg >= BIG_KG ? 2 : h.kg >= 1.5 ? 1 : 0;
+    const calm = this.reducedMotion;
+    this.toast(h.text, '', 2.8);
+    this.freezeT = [0.08, 0.14, 0.24][i];
+    if (!calm) { this.kickY = Math.max(this.kickY, [0.25, 0.4, 0.7][i]); this.hitZoom = Math.max(this.hitZoom, [0.03, 0.05, 0.08][i]); }
+    this.audio.thud([0.5, 0.8, 1][i]);
+    try { navigator.vibrate?.([[30], [45], [70, 40, 30]][i]); } catch { /* not supported */ }
+    this.env.bubbleBurst(h.pos, [8, 14, 26][i]);
+    this.spawnBlood(h.pos, [0, 2, 5][i]);
+  }
+
+  /** 血の煙：赤い半透明の丸がふくらんで消える（スプライト 5 個まで） */
+  private spawnBlood(pos: THREE.Vector3, n: number): void {
+    if (!this.bloodTex) {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(170,20,20,0.8)'); gr.addColorStop(1, 'rgba(170,20,20,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      this.bloodTex = new THREE.CanvasTexture(c);
+    }
+    for (let k = 0; k < n; k++) {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bloodTex, transparent: true, depthWrite: false, opacity: 0.6 }));
+      m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3));
+      this.scene.add(m);
+      this.bloodPuffs.push({ m, age: 0, life: 1.4 + Math.random(), r0: 0.15, r1: 0.5 + Math.random() * 0.5, v: new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.15 + Math.random() * 0.15, (Math.random() - 0.5) * 0.2) });
+    }
+  }
+  private bloodTex: THREE.CanvasTexture | null = null;
+
+  private updateBlood(dt: number): void {
+    for (let i = this.bloodPuffs.length - 1; i >= 0; i--) {
+      const b = this.bloodPuffs[i];
+      b.age += dt;
+      const k = b.age / b.life;
+      if (k >= 1) { this.scene.remove(b.m); (b.m.material as THREE.SpriteMaterial).dispose(); this.bloodPuffs.splice(i, 1); continue; }
+      b.m.position.addScaledVector(b.v, dt);
+      b.m.scale.setScalar(b.r0 + (b.r1 - b.r0) * Math.sqrt(k));
+      (b.m.material as THREE.SpriteMaterial).opacity = 0.6 * (1 - k);
+    }
   }
 
   private canSurface(): boolean {
@@ -4644,6 +4697,7 @@ export class Game {
     if (this.state === 'diving' && !this.paused) this.updateBaitVisual(dt);
     this.flora.update(cp, this.time);
     this.env.update(dt, this.camera, this.renderer, this.time);
+    this.updateBlood(dt);
     this.waterfall.update(dt, this.camera, this.time);
     // image-based fill only adds sheen near the surface; it must not flatten the sun/shade contrast
     this.scene.environmentIntensity = (0.22 * Math.exp(Math.min(0, this.camera.position.y) / 25) + 0.01) * (1 - this.env.darkness * 0.95);

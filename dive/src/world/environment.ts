@@ -337,6 +337,18 @@ export class Environment {
     scene.add(this.group);
   }
 
+  /** 銛が当たった場所から、泡をまとめて放つ（A案「ズシッ」） */
+  bubbleBurst(p: THREE.Vector3, count: number): void {
+    const r = Math.random;
+    let n = 0;
+    for (const b of this.bubbleData) {
+      if (b.life > 0) continue;
+      b.x = p.x + (r() - 0.5) * 0.5; b.y = p.y + (r() - 0.5) * 0.4; b.z = p.z + (r() - 0.5) * 0.5;
+      b.vy = 0.4 + r() * 0.8; b.s = 0.02 + r() * r() * 0.07; b.life = 5;
+      if (++n >= count) break;
+    }
+  }
+
   exhale(cam: THREE.PerspectiveCamera, strength = 1): void {
     const r = Math.random;
     let spawned = 0;
