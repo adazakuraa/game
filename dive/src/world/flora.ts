@@ -1278,7 +1278,7 @@ export class Flora {
       add(stalG, rockMat, stal, 90, 60);
     }
 
-    // ---- cave: rock roof slab over the trench, stalactites, and a guide line
+    // ---- cave: rock roof slab over the trench and stalactites
     {
       const pos: number[] = [];
       const idx: number[] = [];
@@ -1454,10 +1454,7 @@ export class Flora {
         if (Math.hypot(x - CAVE_EXIT.x, z - CAVE_EXIT.z) < CAVE_EXIT.r + 4) continue; // 出口のたて穴には置かない（選び方の乱数は変えない）
         this.homes.caveTopSpots.push(new THREE.Vector3(x, caveTopAt(x, z) ?? heightAt(x, z), z));
       }
-      // yellow guide line along the passage floor
-      const linePts = pts.filter((_, i) => i % 3 === 0).map((p) => new THREE.Vector3(p.x + p.nx * 1.2, heightAt(p.x + p.nx * 1.2, p.z + p.nz * 1.2) + 0.45, p.z + p.nz * 1.2));
-      const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(linePts), linePts.length * 4, 0.025, 5), new THREE.MeshStandardMaterial({ color: 0xffd23a, emissive: 0x403000, roughness: 0.6 }));
-      this.group.add(line);
+      // 黄色い案内線は廃止（2026-12-09）
       void caveDist;
       // F3-8: the mouth's frame: a lintel of boulders above the arch and a few rocks on both sides (not solid;
       // the opening itself stays clear). No arrow of stones on the floor: the dark opening and the drifting snow lead the eye.

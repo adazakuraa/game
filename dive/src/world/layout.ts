@@ -250,7 +250,7 @@ export function caveTubeRoof(floor: number, H: number, s: number): number {
 export const CAVE_MID_CHEST = (() => {
   const mid = CAVE_CURVE.filter((c) => c.seg >= 2 && c.seg <= 5);
   const c = mid.reduce((m, c) => (c.w > m.w ? c : m), mid[0]);
-  return { x: c.x - c.nx * c.w * 0.45, z: c.z - c.nz * c.w * 0.45 }; // 案内線（+nx 側）の反対側
+  return { x: c.x - c.nx * c.w * 0.45, z: c.z - c.nz * c.w * 0.45 }; 
 })();
 
 /**
