@@ -61,46 +61,22 @@ const AREAS: { id: string; name: string; recs: Rec[] }[] = [
   { id: 'reef', name: 'サンゴ礁', recs: [
     { f: 'drop', n: 'きらめく礁', key: 67, sc: 'maj', bpm: 104, m: 4, pr: 0, a: '4/.5 7/.5 9/.5 7/.5 4/1 2/1', b: '9/1 7/.5 4/.5 5/1 4/1', pa: 'A B A+1 B A Bi A+2 Bc', pb: 'B A B+1 A Bi B A Hc',
       acc: ['arp', 0.2, 1], bass: ['sync', 0.4], perc: 'shaker' },
-  ] },
-  { id: 'rocky', name: '岩礁', recs: [
-    { f: 'glass', n: '岩肌のきらめき', key: 62, sc: 'mix', bpm: 96, m: 3, pr: 7, a: '0/.5 2/.5 4/1 7/1', b: '9/1.5 7/.5 4/1', pa: 'A B A+1 B A B+1 Ai Bc', pb: 'B A B-1 A Bi A B Hc',
+    { f: 'glass', n: '光のさざ波', key: 65, sc: 'lyd', bpm: 150, m: 6, pr: 1, a: '7/1 9/1 11/1 9/1 7/2', b: '4/1 6/1 7/1 9/3', pa: 'A B A+1 B Ai B A-1 Bc', pb: 'B A B+2 A Bi A+1 B Hc',
+      acc: ['roll', 0.26], bass: ['root', 0.4], perc: 'rim' },
+    { f: 'sun', n: 'はじけるプリズム', key: 62, sc: 'maj', bpm: 108, m: 5, pr: 6, a: '9/.5 7/.5 9/.5 11/.5 9/1 7/2', b: '7/1 5/.5 4/.5 5/1 7/2', pa: 'A B A+1 B A Bi A-1 Bc', pb: 'B B+1 A A+2 Bi B A Hc',
+      acc: ['off', 0.22], bass: ['sync', 0.38], perc: 'hand' },
+    { f: 'harp', n: 'キラキラのワルツ', key: 69, sc: 'maj', bpm: 132, m: 3, pr: 7, a: '9/.5 11/.5 9/.5 7/.5 4/1', b: '7/1 9/.5 7/.5 4/1', pa: 'A B A+1 B A B+1 Ai Bc', pb: 'B A B-1 A B+2 A Bi Hc',
       acc: ['waltz', 0.2], bass: ['waltz', 0.4] },
+    { f: 'bell', n: '降りそそぐ光', key: 64, sc: 'maj', bpm: 92, m: 4, pr: 9, a: '11/.5 9/.5 7/.5 9/.5 7/.5 4/.5 5/1', b: '4/1 7/1 9/1 7/1', pa: 'A B A-1 B A Bi A+1 Bc', pb: 'B A B+1 A B A+2 Bi Hc',
+      acc: ['bell', 0.14], bass: ['root', 0.3] },
   ] },
   { id: 'dropoff', name: 'ドロップオフ', recs: [
     { f: 'bell', n: '大物の気配', key: 62, sc: 'min', bpm: 72, m: 4, pr: 4, a: '0/2 2/1 1/1', b: '4/3 2/1', pa: '- A - A+1 B B+1 Ai Hc', pb: 'B B-1 A A+1 B Bi A Hc',
       acc: ['ost', 0.2, -1], bass: ['pulse', 0.4], perc: 'taiko', lp: 4500 },
   ] },
-  { id: 'cold', name: '流氷の入り江', recs: [
-    { f: 'harp', n: '氷のきらめき', key: 65, sc: 'lyd', bpm: 80, m: 4, pr: 1, a: '7/1 9/.5 7/.5 4/2', b: '4/.5 6/.5 7/1 9/2', pa: 'A B A+1 B A B Ai Bc', pb: 'B A B+2 A B Bi A Hc',
-      acc: ['broken', 0.2], bass: ['root', 0.3] },
-  ] },
   { id: 'ruins', name: '海底遺跡', recs: [
     { f: 'whale', n: '岩のすきま', key: 57, sc: 'dor', bpm: 88, m: 4, pr: 3, a: '0/.5 r/.5 0/.5 1/.5 2/.5 r/.5 4/1', b: '2/.5 1/.5 0/.5 -1/.5 0/2', pa: 'A A B Bc A A+1 B Bc', pb: 'B+2 B+1 A A-1 B B Ai Hc',
       acc: ['ost', 0.22], bass: ['pulse', 0.45], perc: 'clock', lp: 4500 },
-  ] },
-  { id: 'bluehole', name: 'ブルーホール', recs: [
-    { f: 'glass', n: '青の泡立ち', key: 64, sc: 'lyd', bpm: 126, m: 6, pr: 1, a: '0/1 4/1 7/1 9/3', b: '7/2 6/1 4/3', pa: 'A B A+1 B A B Ar Bc', pb: 'B A B-1 A B A+2 Bi Hc',
-      acc: ['roll', 0.26], bass: ['root', 0.4], perc: 'rim' },
-  ] },
-  { id: 'cave', name: '水中洞窟', recs: [
-    { f: 'sun', n: 'ライトの輝き', key: 67, sc: 'maj', bpm: 112, m: 5, pr: 0, a: '4/1 5/.5 4/.5 2/1 0/2', b: '7/1 9/1 7/.5 5/.5 4/2', pa: 'A B A+1 B A B+1 Ai Bc', pb: 'B B+1 A A Bi B A Hc',
-      acc: ['ost', 0.22], bass: ['pulse', 0.38], perc: 'clock' },
-  ] },
-  { id: 'kelp', name: '海藻の森', recs: [
-    { f: 'drop', n: '木漏れ日の波', key: 65, sc: 'maj', bpm: 90, m: 4, pr: 6, a: '2/.5 4/.5 7/.5 9/.5 7/1 4/1', b: '9/1.5 7/.5 5/1 4/1', pa: 'A B A+1 B A Bi A+2 Bc', pb: 'B A B-1 A B A+1 Bi Hc',
-      acc: ['bossa', 0.26], bass: ['walk', 0.42], perc: 'brush' },
-  ] },
-  { id: 'estuary', name: '河口', recs: [
-    { f: 'sun', n: 'きらめく川口', key: 60, sc: 'mix', bpm: 100, m: 4, pr: 2, a: '4/1.5 2/.5 0/1 2/1', b: '7/.5 6/.5 4/1 2/.5 4/.5 r/1', pa: 'A B A+1 B A B+1 Ai Bc', pb: 'B A B+2 A Bi A B Hc',
-      acc: ['strum', 0.2], bass: ['reggae', 0.4], perc: 'hand' },
-  ] },
-  { id: 'river', name: '川', recs: [
-    { f: 'harp', n: 'きらめく瀬', key: 67, sc: 'maj', bpm: 108, m: 4, pr: 9, a: '9/.5 7/.5 5/.5 4/.5 2/1 4/1', b: '0/1 2/1 4/1 7/1', pa: 'A B A-1 B A Bi A+1 Bc', pb: 'B A B+1 A B A+2 Bi Hc',
-      acc: ['arp', 0.2], bass: ['pulse', 0.4], perc: 'shaker' },
-  ] },
-  { id: 'deep', name: '深海', recs: [
-    { f: 'bell', n: '遠い光のきらめき', key: 57, sc: 'maj', bpm: 76, m: 4, pr: 0, a: '7/2 9/1 7/1', b: '4/1 5/1 7/2', pa: 'A B A+1 B A B Ai Bc', pb: 'B A B+1 A Bi A B Hc',
-      acc: ['bell', 0.14], acc2: ['pad', 0.08], bass: ['drone', 0.3] },
   ] },
 ];
 
@@ -243,7 +219,7 @@ function mkDive(id: string, name: string, R: Rec): Song {
 }
 
 /** 各曲の音量の補正（B16 とそろえる）。曲の id → 倍率 */
-const D_GAIN: Record<string, number> = { 'D-lagoon-1': 1.46, 'D-dropoff-1': 1.31, 'D-ruins-1': 0.63, 'D-bluehole-1': 1.84, 'D-cave-1': 2.02, 'D-kelp-1': 2.07, 'D-estuary-1': 1.51, 'D-river-1': 1.14, 'D-deep-1': 1.8, 'D-reef-1': 2.16, 'D-rocky-1': 1.72, 'D-cold-1': 1.72 };
+const D_GAIN: Record<string, number> = { 'D-lagoon-1': 1.46, 'D-dropoff-1': 1.31, 'D-ruins-1': 0.63, 'D-reef-1': 2.16, 'D-reef-4': 1.33, 'D-reef-5': 1.53, 'D-reef-2': 1.68, 'D-reef-3': 1.66 };
 export const DIVE_AREAS: { id: string; name: string; songs: { id: string; name: string }[] }[] = AREAS.map((a) => ({ id: a.id, name: a.name, songs: a.recs.map((r, k) => ({ id: `D-${a.id}-${k + 1}`, name: `${a.name} ${k + 1}「${r.n}」` })) }));
 export const DIVE_SONGS: Song[] = AREAS.flatMap((a) => a.recs.map((r, k) => { const id = `D-${a.id}-${k + 1}`; const s = mkDive(id, `${a.name} ${k + 1}「${r.n}」`, r); s.gain *= D_GAIN[id] ?? 1; return s; }));
 registerSongs(DIVE_SONGS);
