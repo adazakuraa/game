@@ -627,7 +627,7 @@ export class Game {
           sv.talkMig = 1;
         }
         // 実績（アルバム）の案内は、これから見つける人だけに出す：もう光景や写真スポットを見つけている人は読み込み時に既読にする
-        if (sv.tutorial && (Object.keys(sv.scenes ?? {}).length || (sv.spots ?? []).length) && !(sv.talked ?? []).includes('album')) sv.talked = [...(sv.talked ?? []), 'album'];
+        if (sv.tutorial && (Object.keys(sv.scenes ?? {}).length || (sv.spots ?? []).length || (sv.journals ?? []).length || (Object.keys(CHEST_GEAR) as ChestGearId[]).some((id) => (sv.owned ?? []).includes(id))) && !(sv.talked ?? []).includes('album')) sv.talked = [...(sv.talked ?? []), 'album'];
         if (!sv.discovered) {
           // earlier saves: every place where something was already photographed counts as found
           const zones = new Set(Object.keys(sv.found).map((id) => SPECIES_BY_ID.get(id)?.zone));
@@ -1129,7 +1129,8 @@ export class Game {
 
   /** 実績（アルバム）が開く条件：特別な光景か写真スポットを 1 つでも見つけた */
   private albumOn(): boolean {
-    return Object.keys(this.save.scenes ?? {}).length > 0 || (this.save.spots ?? []).length > 0;
+    return Object.keys(this.save.scenes ?? {}).length > 0 || (this.save.spots ?? []).length > 0 || (this.save.journals ?? []).length > 0
+      || (Object.keys(CHEST_GEAR) as ChestGearId[]).some((id) => this.has(id));
   }
 
   private bindClaims(el: HTMLElement): void {
