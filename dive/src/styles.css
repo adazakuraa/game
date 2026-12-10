@@ -418,7 +418,12 @@ button.gear-item.locked .req { color: var(--ink-dim); }
 @media (max-width: 760px) { #coach { width: calc(100vw - 340px); min-width: 200px; } #coach-text { font-size: 14.5px; } }
 @media (max-width: 560px) { #coach { width: calc(100vw - 24px); } }
 .hl-air #air { box-shadow: 0 0 0 3px var(--warn), 0 0 22px var(--warn); border-radius: 50%; }
-.hl-surface #surface-btn { box-shadow: 0 0 0 3px var(--ok); }
+.hl-surface #surface-btn { box-shadow: 0 0 0 3px var(--ok), 0 0 18px var(--ok); animation: hlPulse 1.1s ease-in-out infinite; }
+.hl-down #btn-down, .hl-up #btn-up { box-shadow: 0 0 0 3px var(--ok), 0 0 14px rgba(120,240,210,.7); animation: hlPulse 1.1s ease-in-out infinite; }
+@keyframes hlPulse { 50% { box-shadow: 0 0 0 5px var(--ok), 0 0 24px rgba(120,240,210,.9); } }
+/* チュートリアルの最後：浮上ボタン以外は受け付けない */
+#hud.tut-lock * { pointer-events: none !important; }
+#hud.tut-lock #surface-btn { pointer-events: auto !important; }
 .res-find { width: 100%; padding: 9px 11px; border-radius: 10px; background: rgba(255,215,120,0.1); border: 1px solid rgba(255,215,120,0.4); font-size: 13px; }
 .res-find b { color: var(--warn); }
 .res-find .open { display: block; font-size: 14px; font-weight: 900; margin-top: 2px; color: var(--ink); }
@@ -774,6 +779,7 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 #talk.hidden, #talk-mini.hidden { display: none; }
 #talk .tk-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); }
 #talk .tk-dim.clear { background: transparent; }
+#talk.predim .tk-dim { background: transparent; pointer-events: none; }
 #talk .tk-ring { position: absolute; display: none; border-radius: 14px; border: 3px solid var(--warn); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6), 0 0 18px 4px rgba(255, 181, 71, 0.6); pointer-events: none; animation: tkPulse 1.1s ease-in-out infinite; }
 @keyframes tkPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { #talk .tk-ring { animation: none; } }
@@ -919,3 +925,6 @@ button.gear-item.locked .gi { background: rgba(255,255,255,0.04); }
 /* 中身（ダイブログ）の見た目は theme.css */
 
 #set-bgm-song { width: 100%; min-height: 40px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--glass-brd); background: rgba(2,18,28,0.7); color: var(--ink); font-family: var(--jp); font-size: 14px; }
+
+@keyframes lockShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+.lock-shake { animation: lockShake .35s ease-out; }

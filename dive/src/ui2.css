@@ -236,7 +236,7 @@
 #settings [data-spane="snd"] .set-card { margin-bottom: 16px; }
 
 /* 浮上後の画面：上の余白（写真がないときは見出しが画面の端に付いていた） */
-#result .modal.wide { padding-top: max(var(--safe-t, 0px), 16px); }
+#result .modal.wide { padding-top: max(var(--safe-t, 0px), 16px); padding-bottom: calc(140px + var(--safe-b, 0px)); }
 #result .res-hero { margin: 0 14px; border-radius: 16px; }
 #result .res-hero.hidden ~ .res-kicker { margin-top: 40px; }
 
@@ -317,3 +317,4 @@
 #release-confirm .modal { background: linear-gradient(#0b3a4a, #031c26); border: 1px solid rgba(214,247,241,.2); box-shadow: 0 20px 60px rgba(0,0,0,.6); text-align: center; }
 #release-confirm #rc-text { margin: 4px 0 18px; line-height: 1.7; }
 #release-confirm #rc-no { margin-top: 12px; }
+.as-sp .as-buy.can { padding-right: 60px; }

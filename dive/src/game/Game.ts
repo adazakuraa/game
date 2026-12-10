@@ -42,7 +42,7 @@ import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
-import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, praiseLines, replayLines, shopOpenLines, tankUpLines } from './talks';
+import { ITEM_TIP_IDS, NIGHT_NO_LIGHT, NIGHT_REST, NO_LIGHT, repHowLines, baitLines, boardLines, claimLines, deepChartLines, introLines, kitchenLines, albumLines, praiseLines, replayLines, shopOpenLines } from './talks';
 import { colliderCount, insideAny, resolveSphere } from '../world/colliders';
 // DEBUG-PANEL:BEGIN（テスト用。完成版で削除）
 import { debugOnlySetting, installDebugPanel } from './debug';
@@ -505,7 +505,12 @@ export class Game {
     const menu = $('home-menu'), mbtn = $('open-menu');
     const setMenu = (on: boolean) => { menu.classList.toggle('hidden', !on); mbtn.setAttribute('aria-expanded', String(on)); };
     mbtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.classList.contains('hidden')); });
-    menu.addEventListener('click', () => setMenu(false));
+    menu.addEventListener('click', (e) => {
+      // 鍵つきの項目（掲示板・実績）を押したときは、メニューを閉じずに、その項目が少し揺れるだけ
+      const lk = (e.target as HTMLElement).closest<HTMLElement>('.locked');
+      if (lk) { lk.classList.remove('lock-shake'); void lk.offsetWidth; lk.classList.add('lock-shake'); return; }
+      setMenu(false);
+    });
     document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) setMenu(false); });
     $('home-go').addEventListener('click', () => {
       // ライトがなくて夜のとき（大気圧潜水服もないとき）は、ダイブボタンを押した時点で女将さんが止める
@@ -521,7 +526,7 @@ export class Game {
     });
     $('ds-close').addEventListener('click', () => $('dive-select').classList.add('hidden'));
     $('quests-close').addEventListener('click', () => { $('quests').classList.add('hidden'); this.renderTitle(); });
-    $('open-album').addEventListener('click', () => { $('album').classList.remove('hidden'); this.albumTab = 'scenes'; this.albumSel = ''; this.renderAlbum(); this.resetScroll($('album')); });
+    $('open-album').addEventListener('click', () => { if (!this.albumOn()) return; $('album').classList.remove('hidden'); this.albumTab = 'scenes'; this.albumSel = ''; this.renderAlbum(); this.resetScroll($('album')); });
     $('album-close').addEventListener('click', () => $('album').classList.add('hidden'));
     $('open-shop').addEventListener('click', () => { this.audio.unlock(); this.updateShopOn(); if (!this.save.shopOn) return; $('shop').classList.remove('hidden'); this.shopFirst = true; this.shopTab = 'gear'; this.shopSel = ''; this.tankAsk = ''; this.renderShop(); this.resetScroll($('shop')); });
     $('shop-close').addEventListener('click', () => { $('shop').classList.add('hidden'); this.renderTitle(); });
@@ -621,6 +626,8 @@ export class Game {
           sv.talked = [...t];
           sv.talkMig = 1;
         }
+        // 実績（アルバム）の案内は、これから見つける人だけに出す：もう光景や写真スポットを見つけている人は読み込み時に既読にする
+        if (sv.tutorial && (Object.keys(sv.scenes ?? {}).length || (sv.spots ?? []).length) && !(sv.talked ?? []).includes('album')) sv.talked = [...(sv.talked ?? []), 'album'];
         if (!sv.discovered) {
           // earlier saves: every place where something was already photographed counts as found
           const zones = new Set(Object.keys(sv.found).map((id) => SPECIES_BY_ID.get(id)?.zone));
@@ -733,6 +740,8 @@ export class Game {
   /** 夜に始めた潜水の後は朝にする：結果画面を閉じた時点で朝にする（(26)） */
   private diveNight = false;
   private morningDue = false;
+  /** エア切れの暗転の最中（この間は endDive を待つ） */
+  private blackingOut = false;
   /** F4-3 (87)：夜明けの演出（＋ talkDelay）が終わると解決する。演出中でなければ null */
   private dawnDone: Promise<void> | null = null;
   private boatTalks = 0;
@@ -1109,14 +1118,18 @@ export class Game {
     const money = this.save.money ?? 0;
     const fins = SHOP.find((x) => x.id === 'fins')!;
     if (!seen('shopOpen') && this.save.shopOn && !this.owns(fins)) return { id: 'shopOpen', lines: shopOpenLines(money >= fins.price, yen(fins.price)) };
-    const nextTank = AIR_TANK[(this.save.airLv ?? 0) + 1];
-    if (!seen('tankUp') && this.save.shopOn && nextTank && money >= nextTank.price) return { id: 'tankUp', lines: tankUpLines() };
     if (!seen('board') && this.save.boardOn && !this.save.boardIntro) return { id: 'board', lines: boardLines() };
-    // (129)：編集長が実績（アルバム）を説明する台本は出さない。アルバムの画面と「実績解除」の知らせは従来どおり
+    // 実績（アルバム）は、光景か写真スポットをはじめて見つけるまで鍵つき。見つけたあとの最初のボート画面で、編集長が開き方を案内する
+    if (!seen('album') && this.albumOn()) return { id: 'album', lines: albumLines() };
     if (!seen('kitchen') && this.has('spear') && (this.save.story ?? 0) < 1) return { id: 'kitchen', lines: kitchenLines() };
     const baitCost = Math.min(...BAIT.kinds.map((k) => k.price));
     if (!seen('bait') && this.has('spear') && repLevel(this.save.rep ?? 0) >= 2 && this.heldBaits().length === 0) return { id: 'bait', lines: baitLines(money >= baitCost) };
     return null;
+  }
+
+  /** 実績（アルバム）が開く条件：特別な光景か写真スポットを 1 つでも見つけた */
+  private albumOn(): boolean {
+    return Object.keys(this.save.scenes ?? {}).length > 0 || (this.save.spots ?? []).length > 0;
   }
 
   private bindClaims(el: HTMLElement): void {
@@ -1495,6 +1508,7 @@ export class Game {
     this.updateShopOn();
     lock('open-shop', !this.save.shopOn);
     lock('open-quests', !this.save.boardOn);
+    lock('open-album', !this.albumOn());
     const questNew = this.save.boardOn && (!this.save.boardIntro || (this.save.board ?? []).some((q) => q.fresh));
     this.setBadge('quest-badge', questNew ? 'NEW' : '', 'new');
     // 掲示板はメニューの中なので、メニューのボタンにも知らせの点を出す
@@ -1554,7 +1568,7 @@ export class Game {
     const coolerKg = (this.save.cooler ?? []).filter((c) => isGoodCatch(SPECIES_BY_ID.get(c.id)!)).reduce((a, c) => a + c.kg, 0);
     const okM = money >= next.price, okF = !!fish && money >= half;
     const pill = (k: 'm' | 'f', ok: boolean, label: string) => `<button type="button" class="tk-buy ${this.tankAsk === k ? 'ask' : ok ? 'can' : ''}" id="${k === 'm' ? 'tk-money' : 'tk-fish'}" ${ok ? '' : 'disabled'}>${this.tankAsk === k ? '購入する' : label}</button>`;
-    el.innerHTML = `<div class="tk-row"><div class="tk-t"><span class="tk-n">エアタンク強化</span><small>Lv${lv + 1} → ${lv + 2} ／ ${cur.cap} → ${next.cap} bar</small>${spear ? `<small>魚を素材に安く強化できる（クーラーの食べられる魚 ${coolerKg.toFixed(1)}kg）</small>` : '<small>手銛を手に入れると、魚を素材に安く強化できる</small>'}</div>
+    el.innerHTML = `<div class="tk-row"><div class="tk-t"><span class="tk-n">エアタンク強化</span><small>Lv${lv + 1} → ${lv + 2} ／ ${cur.cap} → ${next.cap} bar</small>${spear ? `<small>魚を素材に安く強化できる（クーラーの食べられる魚 ${coolerKg.toFixed(1)}kg）</small>` : ''}</div>
       <div class="tk-pr">${pill('m', okM, yen(next.price))}${spear ? pill('f', okF, `魚${next.kg}kg＋${yen(half)}`) : ''}</div></div>`;
     const tap = (k: 'm' | 'f') => () => {
       window.clearTimeout(this.tankAskTimer);
@@ -1615,7 +1629,7 @@ export class Game {
     }));
     this.renderTank();
     // 選んだ行が無い（開いたとき・タブを替えたとき）は、買える物の先頭を開いておく。'-' は「全部閉じた」
-    if (this.shopSel !== '-' && !list.some((u) => u.id === this.shopSel)) this.shopSel = (list.find((u) => !this.owns(u) && this.stockGap(u) === 0) ?? list[0])?.id ?? '-';
+    if (this.shopSel !== '-' && !list.some((u) => u.id === this.shopSel)) this.shopSel = (list.find((u) => !this.owns(u) && this.stockGap(u) === 0) ?? list.find((u) => this.owns(u)))?.id ?? '-';
     const kind = (u: ShopItem) => (this.owns(u) ? 'own' : this.stockGap(u) === 0 ? 'can' : 'lock');
     let lastR = -1;
     list.forEach((u, i) => { if (kind(u) !== 'lock') lastR = i; });
@@ -1629,7 +1643,7 @@ export class Game {
       const state = k === 'own' ? 'OWNED' : k === 'can' ? yen(u.price) : u.rep ? `評判Lv${u.rep}` : `あと${gap}種`;
       const hidden = k === 'lock' && !u.rep && gap > 12;
       html += `<button type="button" class="as-row ${k}${on ? ' sel' : ''}" data-sel="${u.id}" aria-expanded="${on}"><span class="as-mk"></span><span class="as-nm">${hidden ? '— 未入荷' : u.name}</span><span class="as-st">${state}</span></button>`;
-      if (on) html += this.shopPanel(u, k, gap, hidden, money);
+      if (on && k !== 'lock') html += this.shopPanel(u, k, gap, hidden, money);
       if (i === lastR) html += nowHtml;
     });
     const gearEl = $('gear'), keep = gearEl.scrollTop;
@@ -1658,7 +1672,7 @@ export class Game {
       const sp = gearEl.querySelector<HTMLElement>('.as-sp');
       if (sp && sp.offsetTop + sp.offsetHeight > gearEl.scrollTop + gearEl.clientHeight) gearEl.scrollTop = sp.offsetTop + sp.offsetHeight - gearEl.clientHeight + 8;
     }
-    gearEl.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { this.shopAnchor = { id: b.dataset.sel!, off: b.offsetTop - gearEl.scrollTop }; this.shopSel = this.shopSel === b.dataset.sel ? '-' : b.dataset.sel!; this.renderShop(); }));
+    gearEl.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('lock')) return; this.shopAnchor = { id: b.dataset.sel!, off: b.offsetTop - gearEl.scrollTop }; this.shopSel = this.shopSel === b.dataset.sel ? '-' : b.dataset.sel!; this.renderShop(); }));
     const tryBuy = (id: GearId) => {
       const g = SHOP.find((x) => x.id === id)!;
       if (this.owns(g)) return;
@@ -1676,7 +1690,7 @@ export class Game {
     const can = ck === 'can' && !needReq && money >= cur.price;
     const up = cur.upgrade ? SHOP.find((x) => x.id === cur.upgrade) : undefined;
     const upOn = !!up && this.has(up.id);
-    const tag = ck === 'own' ? '' : ck === 'can' ? 'IN STOCK ／ 入荷中' : cur.rep ? `LOCKED ／ 食堂の評判Lv${cur.rep}で入荷` : `LOCKED ／ 図鑑${cur.need}種で入荷（あと${cgap}種）`;
+    const tag = ck === 'own' ? '' : ck === 'can' ? '' : cur.rep ? `LOCKED ／ 食堂の評判Lv${cur.rep}で入荷` : `LOCKED ／ 図鑑${cur.need}種で入荷（あと${cgap}種）`;
     const btn = ck === 'own' ? '' : ck === 'lock' ? '未入荷' : needReq ? `先に${SHOP.find((x) => x.id === cur.req)!.name}` : can ? '購入する' : '資金が足りない';
     let upBlock = '';
     if (up && ck === 'own') {
@@ -2169,11 +2183,20 @@ export class Game {
     $('rc-go').textContent = this.fsAvail ? 'このままはじめる' : 'はじめる';
     $('recommend').classList.remove('hidden');
   }
+  /** ニューゲーム：コンティニューと同じ「海面が上がっていく」演出のあと、ホームへは行かずサンゴ礁へ直行（プロローグ → チュートリアル） */
   private beginNewGame(): void {
     $('recommend').classList.add('hidden');
-    this.state = 'title';
-    $('title').classList.add('hidden');
-    this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
+    const st = $('start');
+    this.showStart();
+    st.classList.add('ts-go');
+    window.setTimeout(() => {
+      const fade = $('fade');
+      fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
+      this.state = 'title';
+      $('title').classList.add('hidden');
+      st.classList.add('hidden'); st.classList.remove('ts-go');
+      this.startDive(DIVE_POINTS.find((d) => d.id === TUTORIAL_POINT)!, false, true);
+    }, TITLE_DIVE_MS);
   }
 
   /** ホームの背景：解放済みのエリアの海を、ゆっくり前へ進みながら映す */
@@ -2571,7 +2594,7 @@ export class Game {
       this.tut.t = 0; this.tut.moved = 0; this.tut.looked = 0; this.tut.praise = 0; this.tut.down = 0; this.tut.repeat = 0; this.tut.depth0 = -this.camera.position.y;
       this.tut.from.copy(this.camera.position);
       $('coach').classList.toggle('hidden', this.tut.step < 0);
-      $('hud').classList.remove('hl-air', 'hl-surface');
+      $('hud').classList.remove('hl-air', 'hl-surface', 'hl-down', 'hl-up', 'tut-lock'); this.input.enabled = true;
       if (this.env.night && this.hasTorch()) { this.env.lightOn = true; $('btn-light').classList.add('on'); }
       if (this.env.night && !this.ads && !this.save.nightHint) {
         this.save.nightHint = true;
@@ -2854,6 +2877,7 @@ export class Game {
     if (this.minimap?.open) this.toggleMap(false);
     this.talk.hideMini();
     this.clearToasts();
+    if (this.tut.step >= 0) this.endTutorial(); // チュートリアル最後の「浮上」ボタンを押した
     this.input.reset();
     this.vel.set(0, 0, 0);
     this.ascent = { t: 0, y0: this.camera.position.y, pitch0: this.pitch, ads: this.ads, bubT: 0 };
@@ -2971,7 +2995,6 @@ export class Game {
     // (136)：ウニ漁チュートリアルの途中で潜水が終わったら、実施済みにはせずに閉じるだけ（次のウニ漁でやり直す）
     if (this.uTut.step >= 0) this.endUrchinTutorial(false);
     this.save.tutorial = true;
-    this.discover('lagoon');
     this.scenes.stop();
     this.finds.clear();
     this.stagedScene = null;
@@ -3043,7 +3066,6 @@ export class Game {
     if (stockedNow.length) { (this.save.announced ??= []).push(...stockedNow.map((g) => g.id)); this.writeSave(); }
     const affordable = SHOP.filter((g) => !this.has(g.id) && this.stockGap(g) === 0 && (!g.req || this.has(g.req)) && this.save.money! >= g.price && (moneyBefore < g.price || stockedNow.includes(g)));
     $('res-unlock').innerHTML = [
-      ...stockedNow.map((g) => `ダイブショップに「${g.name}」が入荷した！`),
       ...affordable.map((g) => `「${g.name}」が買えるようになった！ ボートのショップへ`),
     ].join('<br>');
     if (affordable.length || stockedNow.length || earn > 0) this.audio.chime(affordable.length + stockedNow.length > 0);
@@ -3445,8 +3467,20 @@ export class Game {
       this.narcDeepT += dt;
       if (this.narcDeepT >= NARCOSIS.blackoutSec) { this.narcDeepT = 0; this.endDive('narcosis'); }
     } else this.narcDeepT = Math.max(0, this.narcDeepT - 2 * dt);
-    if (this.air <= 0) this.endDive('blackout');
-    else this.airWarnings(dt);
+    if (this.air <= 0) {
+      // エア切れ：画面を少し暗転させてから、浮上（救助）の結果画面を出す
+      if (!this.blackingOut) {
+        this.blackingOut = true;
+        this.input.reset();
+        const f = $('fade');
+        f.classList.add('on');
+        window.setTimeout(() => {
+          this.blackingOut = false;
+          if (this.state === 'diving' || this.state === 'paused') this.endDive('blackout');
+          window.setTimeout(() => f.classList.remove('on'), 150);
+        }, 1000);
+      }
+    } else this.airWarnings(dt);
 
     // occasional requests (mini-games), not during the tutorial
     if (this.tut.step < 0 && !this.tutDive) {
@@ -3738,21 +3772,28 @@ export class Game {
     const T = this.tut;
     const step = TUTORIAL[T.step];
     if (!step || T.praise > 0) return;
+    // 最後の段：水面近くに来たらパネルを消し、浮上ボタンだけ光らせて、ほかの操作は止める
+    const lockNow = !!step.lock && this.canSurface();
+    $('hud').classList.toggle('tut-lock', lockNow);
+    this.input.enabled = !lockNow;
+    if (lockNow) { this.input.reset(); $('coach').classList.add('hidden'); $('hud').classList.add('hl-surface'); return; }
     $('coach').classList.remove('praise', 'hidden');
     $('coach-step').textContent = `チュートリアル ${T.step + 1}/${TUTORIAL.length}`;
     if ($('coach-text').textContent !== step.text) $('coach-text').textContent = step.text;
     $('coach').classList.toggle('tap', !!step.tap);
     $('hud').classList.toggle('hl-air', step.hl === 'air');
     $('hud').classList.toggle('hl-surface', step.hl === 'surface');
+    $('hud').classList.toggle('hl-down', step.hl === 'down');
+    $('hud').classList.toggle('hl-up', step.hl === 'up');
   }
 
   private endTutorial(): void {
     this.tut.step = -1;
     this.save.tutorial = true;
-    this.discover('lagoon'); // 浅瀬ラグーンは、最初のダイブ（チュートリアル）を終えたら使えるようになる
     this.writeSave();
     $('coach').classList.add('hidden');
-    $('hud').classList.remove('hl-air', 'hl-surface');
+    $('hud').classList.remove('hl-air', 'hl-surface', 'hl-down', 'hl-up', 'tut-lock');
+    this.input.enabled = true;
   }
 
   // ------------------------------------------------------------------ (136) urchin tutorial

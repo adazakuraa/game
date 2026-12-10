@@ -146,6 +146,7 @@ export class Input {
     this.up = k.has('Space') || !!this.held.get('up');
     this.down = k.has('ShiftLeft') || k.has('ShiftRight') || k.has('KeyC') || !!this.held.get('down');
     this.boost = k.has('KeyQ') || !!this.held.get('boost');
+    if (!this.enabled) { this.moveX = this.moveY = 0; this.up = this.down = this.boost = false; this.lookDX = this.lookDY = 0; this.pressed.delete('shutter'); }
   }
 
   takeLook(): [number, number] {

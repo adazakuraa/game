@@ -76,7 +76,7 @@ export function splitText(text: string, max = 46): string[] {
   return [text];
 }
 
-type Run = { lines: TalkLine[]; i: number; res: (r: TalkResult) => void; hooks?: TalkHooks; choice?: string; shownAt: number; missing: number };
+type Run = { lines: TalkLine[]; i: number; res: (r: TalkResult) => void; hooks?: TalkHooks; choice?: string; shownAt: number; missing: number; litAt?: number };
 
 /** (142)：小型吹き出しの 1 まとまり（待ち行列の単位） */
 type MiniSeq = { lines: MiniLine[]; sec: number; onDone?: () => void };
@@ -219,7 +219,7 @@ export class TalkUI {
   }
 
   private show(c: Run, L: TalkLine): void {
-    c.shownAt = performance.now(); c.missing = 0; this.lastRect = '';
+    c.shownAt = performance.now(); c.missing = 0; c.litAt = 0; this.lastRect = '';
     const r = this.root;
     r.querySelector('.tk-face')!.innerHTML = L.face !== undefined ? guestFaceSvg(L.face) : faceSvg(L.who);
     r.querySelector('.tk-name')!.textContent = L.name ?? WHO[L.who].name;
@@ -250,7 +250,7 @@ export class TalkUI {
     const c = this.cur;
     if (!c) return;
     this.cur = null; this.waitSel = null; this.waitEvent = null;
-    this.root.classList.add('hidden');
+    this.root.classList.add('hidden'); this.root.classList.remove('predim');
     cancelAnimationFrame(this.raf);
     c.res({ done: !skipped, skipped, choice: c.choice });
     // (142)：会話で中断・待機していた小型吹き出しを出し直す
@@ -274,6 +274,9 @@ export class TalkUI {
     const el = L.target ? document.querySelector<HTMLElement>(L.target) : null;
     const rc = el ? el.getBoundingClientRect() : null;
     const ok = !!rc && rc.width > 2 && rc.height > 2 && getComputedStyle(el!).visibility !== 'hidden';
+    // しおさい亭の中を指す段：画面が見えるようになってから 1.1 秒は、暗幕も輪も出さずに店の中を見せる（そのあとで暗くして指す）
+    const inKit = !!el?.closest('#kitchen');
+    if (!ok) this.root.classList.toggle('predim', inKit);
     if (!ok) {
       ring.style.display = 'none'; dim.style.clipPath = ''; dim.classList.remove('clear');
       this.root.classList.remove('lit');
@@ -283,6 +286,11 @@ export class TalkUI {
       return;
     }
     c.missing = 0;
+    if (inKit) {
+      c.litAt ||= performance.now();
+      if (performance.now() - c.litAt < 1100) { this.root.classList.add('predim'); ring.style.display = 'none'; this.lastRect = ''; this.root.classList.remove('lit'); return; }
+    }
+    this.root.classList.remove('predim');
     const pad = 6;
     const x = rc!.left - pad, y = rc!.top - pad, w = rc!.width + pad * 2, h = rc!.height + pad * 2;
     const key = `${x | 0},${y | 0},${w | 0},${h | 0},${innerWidth},${innerHeight},${this.waitSel ? 1 : 0}`;

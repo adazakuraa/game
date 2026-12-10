@@ -126,6 +126,15 @@ export function boardLines(): TalkLine[] {
   ];
 }
 
+/** album：はじめて特別な光景（実績）か写真スポットを見つけたあと、浮上して戻ったボート画面で。メニューの「実績」が開く */
+export function albumLines(): TalkLine[] {
+  return [
+    { who: 'editor', text: '珍しい光景を見つけたね。ああいう光景は「実績」に記録されていくんだ。メニューを開いてごらん。', target: '#open-menu', wait: 'click' },
+    { who: 'editor', text: '「実績」を押してみて。', target: '#open-album', wait: 'click' },
+    { who: 'editor', text: '撮った光景の写真と、まだ見つけていない光景が並ぶ。全部見つけられるかな。' },
+  ];
+}
+
 /** kitchen：手銛を買った後。女将さんの話は STORY[0] の文面 */
 export function kitchenLines(): TalkLine[] {
   const ch = STORY[0];
