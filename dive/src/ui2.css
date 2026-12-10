@@ -312,3 +312,8 @@
 #talk .tk-text { margin-top: 12px; }
 @media (max-height: 520px) { #talk .tk-text { margin-top: 10px; } }
 #coach-text { margin-top: 6px; }
+/* 魚を放す確認：背景を濃く塗って、後ろの画面と重ならないようにする */
+#release-confirm { z-index: 40; background: rgba(1,10,18,.985); }
+#release-confirm .modal { background: linear-gradient(#0b3a4a, #031c26); border: 1px solid rgba(214,247,241,.2); box-shadow: 0 20px 60px rgba(0,0,0,.6); text-align: center; }
+#release-confirm #rc-text { margin: 4px 0 18px; line-height: 1.7; }
+#release-confirm #rc-no { margin-top: 12px; }

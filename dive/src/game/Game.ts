@@ -1265,6 +1265,8 @@ export class Game {
     $('btn-pause').addEventListener('click', () => this.setPaused(true));
     $('resume').addEventListener('click', () => this.setPaused(false));
     $('pause-release').addEventListener('click', () => this.openRelease());
+    $('rc-no').addEventListener('click', () => $('release-confirm').classList.add('hidden'));
+    $('rc-yes').addEventListener('click', () => { $('release-confirm').classList.add('hidden'); this.releaseOne(this.releaseIdx); });
     $('release-close').addEventListener('click', () => this.closeRelease());
     $('abort').addEventListener('click', () => { if (this.surfaceAnywhere()) this.beginAscent(); });
     $('dex-chip').addEventListener('click', () => this.openDex());
@@ -1927,11 +1929,19 @@ export class Game {
       b.type = 'button';
       b.className = 'btn sec';
       b.textContent = `${known && def ? def.name : '見たことのない魚'}（${fmtKg(c.kg)}）を放す`;
-      b.addEventListener('click', () => this.releaseOne(i));
+      b.addEventListener('click', () => this.askRelease(i, b.textContent ?? ''));
       list.appendChild(b);
     });
     $('pause').classList.add('hidden');
     $('release').classList.remove('hidden');
+  }
+
+  private releaseIdx = -1;
+  /** 「放す」を押したら、本当に放すかの確認を出す */
+  private askRelease(i: number, label: string): void {
+    this.releaseIdx = i;
+    $('rc-name').textContent = label.replace(/を放す$/, '');
+    $('release-confirm').classList.remove('hidden');
   }
 
   /** 選んだ1匹を放して、一時停止メニューに戻る（続けて別の魚も放せる） */
@@ -1946,6 +1956,7 @@ export class Game {
 
   /** 放さずに一時停止メニューに戻る */
   private closeRelease(): void {
+    $('release-confirm').classList.add('hidden');
     $('release').classList.add('hidden');
     this.setPaused(true);
   }
@@ -2327,7 +2338,6 @@ export class Game {
         ['POINT', dp.name],
         ['DEPTH', `約 ${depth} m`],
         ['TANK', site.ads ? '大気圧潜水服' : `${AIR_TANK[this.save.airLv ?? 0].cap} bar`],
-        ['MEAL', buff ? `${DISH[buff].name}` : '—'],
       ],
     };
   }
@@ -2436,7 +2446,7 @@ export class Game {
       // the dish eaten in the diner powers up this one dive
       this.buff = this.ads ? null : this.save.buff ?? null;
       if (this.buff) { this.save.buff = null; this.writeSave(); }
-      this.airMax = (this.ads ? 220 : AIR_TANK[this.save.airLv ?? 0].cap) * (this.buff === 'nabe' ? 1.2 : 1);
+      this.airMax = (this.ads ? 220 : AIR_TANK[this.save.airLv ?? 0].cap) * (this.buff === 'nabe' ? 1.1 : 1);
       this.air = this.airMax;
       this.diveTime = 0;
       this.clearMapFound();
@@ -3017,10 +3027,10 @@ export class Game {
     }
     if (this.diveCatch.length) {
       list.insertAdjacentHTML('beforeend', reason === 'surface'
-        ? caught.map((c) => `<div class="res-catch">獲物：${SPECIES_BY_ID.get(c.id)!.name}<b>${fmtKg(c.kg)}</b></div>`).join('')
+        ? caught.map((c) => `<div class="res-catch">獲物：${this.save.found[c.id] ? SPECIES_BY_ID.get(c.id)!.name : '見たことのない魚'}<b>${fmtKg(c.kg)}</b></div>`).join('')
         : `<div class="res-empty">気絶したときに獲物（${this.diveCatch.length}匹）は海に流されてしまった。</div>`);
     }
-    if (seized.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">漁協の見回りに見つかった！ 保護されている${seized.map((c) => SPECIES_BY_ID.get(c.id)!.name).join('・')}は没収、罰金 ${yen(fine)}。しおさい亭の評判も下がってしまった…</div>`);
+    if (seized.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">漁協の見回りに見つかった！ 保護されている${seized.map((c) => this.save.found[c.id] ? SPECIES_BY_ID.get(c.id)!.name : '見たことのない魚').join('・')}は没収、罰金 ${yen(fine)}。しおさい亭の評判も下がってしまった…</div>`);
     for (const { k, loot } of opened) list.insertAdjacentHTML('beforeend', `<div class="res-find">拾った「${FIND_NAME[k]}」を開けてみると…<span class="open">${loot.text}${loot.yen ? `　<b>+${yen(loot.yen)}</b>` : ''}</span></div>`);
     if (reason !== 'surface' && this.diveFinds.length) list.insertAdjacentHTML('beforeend', `<div class="res-empty">拾った物は気絶したときに落としてしまった。</div>`);
     this.diveCatch = [];
@@ -3213,7 +3223,7 @@ export class Game {
     const fwd = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
     const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const boosting = inp.boost && this.has('scooter');
-    let speed = (this.ads ? 2.3 : 2.4) * (this.has('fins') ? 1.3 : 1) * (this.has('goldfins') ? 1.1 : 1) * (this.buff === 'shioyaki' ? 1.15 : this.buff === 'fugu' ? 1.1 : 1) * (1 - Math.min(0.3, this.carryKg / 120));
+    let speed = (this.ads ? 2.3 : 2.4) * (this.has('fins') ? 1.3 : 1) * (this.has('goldfins') ? 1.1 : 1) * (this.buff === 'shioyaki' ? 1.08 : this.buff === 'fugu' ? 1.05 : 1) * (1 - Math.min(0.3, this.carryKg / 120));
     if (boosting) speed = 6;
     if (this.creatures.grab) speed *= 0.25; // Phase 4: an octopus on the arms — barely able to swim
     // 修正バッチ2 F2 (31): スティックの前後は水平に進む（開始時の約 20° 下向きで勝手に沈まない）。真上・真下を見ているとき
@@ -3381,11 +3391,11 @@ export class Game {
     if (this.cold && this.time - this.coldWarned > 15) {
       this.coldWarned = this.time;
       this.audio.warn();
-      this.toast(this.buff === 'nitsuke' ? '水温2℃！ まかないの煮付けのおかげで少しはましだが、エアの減りが1.5倍に' : '水温2℃！ 寒さで震えてエアの減りが3倍に（ドライスーツがあれば平気）', 'danger', 3.5);
+      this.toast(this.buff === 'nitsuke' ? '水温2℃！ まかないの煮付けのおかげで少しはましだが、エアの減りが2倍に' : '水温2℃！ 寒さで震えてエアの減りが3倍に（ドライスーツがあれば平気）', 'danger', 3.5);
     }
     // F3-2 (49)：チュートリアルの間はサンゴ礁の水深でも、エアの減りを浅瀬ラグーンのころ以下に抑える（深さの項は 3m まで・減りは 0.4 倍）
     const dAir = this.tut.step >= 0 ? Math.min(d, TUTORIAL_AIR.depthCap) : d;
-    const rate = this.ads ? 0.26 : 0.42 * (1 + dAir / 10) * moving * (boosting ? 1.25 : 1) * (1 + this.narc * 0.5) * (1 + this.currentF * 0.8) * this.flowAir * (this.cold ? (this.buff === 'nitsuke' ? 1.5 : 3) : 1) * (this.buff === 'sashimi' ? 0.85 : this.buff === 'fugu' ? 0.9 : 1)
+    const rate = this.ads ? 0.26 : 0.42 * (1 + dAir / 10) * moving * (boosting ? 1.25 : 1) * (1 + this.narc * 0.5) * (1 + this.currentF * 0.8) * this.flowAir * (this.cold ? (this.buff === 'nitsuke' ? 2 : 3) : 1) * (this.buff === 'sashimi' ? 0.92 : this.buff === 'fugu' ? 0.95 : 1)
       * (1 + Math.min(PENALTY.carryAirMax, this.carryKg * PENALTY.carryAirPerKg)) * (this.tut.step >= 0 ? TUTORIAL_AIR.mult : 1) * (!this.ads && this.has('oldreg') ? 0.9 : 1);
     this.air = Math.max(0, this.air - rate * dt);
     this.airRate = rate;
@@ -3853,7 +3863,7 @@ export class Game {
 
   private hitChance(t: NonNullable<Game['spearT']>): number {
     const T = this.spearTool;
-    const p = 0.95 - (t.ang / 0.3) * 0.4 - (t.dist / T.range) * 0.3 - Math.min(1, t.speed) * 0.3 + (this.buff === 'karaage' ? 0.15 : 0);
+    const p = 0.95 - (t.ang / 0.3) * 0.4 - (t.dist / T.range) * 0.3 - Math.min(1, t.speed) * 0.3 + (this.buff === 'karaage' ? 0.08 : 0);
     return clamp(p, 0.05, 0.95);
   }
 
@@ -3996,7 +4006,7 @@ export class Game {
     im.t += dt;
     const k = clamp((im.t - im.hold) / im.pull, 0, 1);
     const e = k * k * (3 - 2 * k);
-    const amp = (1 - 0.6 * k) * [0.05, 0.08, 0.12][im.size];
+    const amp = im.t < im.hold ? [0.05, 0.08, 0.12][im.size] : 0;   // 揺れは突いた場所で暴れる間だけ。引き寄せの間は揺らさない
     const cam = this.camera;
     const fwd = this.tmpDir.set(0, 0, -1).applyQuaternion(cam.quaternion);
     const carry = _impV.copy(cam.position).addScaledVector(fwd, 1.3).add(_impD.set(0, -0.35, 0));

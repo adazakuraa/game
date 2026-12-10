@@ -1,4 +1,4 @@
-import { CARRY_SHARK, SHARKISH, type SpeciesDef } from '../life/species';
+import { CARRY_SHARK, SHARKISH, SPECIES_BY_ID, type SpeciesDef } from '../life/species';
 
 /**
  * Spearfishing and the seaside diner (しおさい亭).
@@ -50,12 +50,12 @@ export const CAT_NAME: Record<Cat, string> = { shiro: '白身魚', ao: '青魚',
 export type DishId = 'nitsuke' | 'sashimi' | 'shioyaki' | 'karaage' | 'nabe' | 'fugu';
 /** Each kind of fish has its dish; eating it yourself gives a power-up for the next dive. */
 export const DISH: Record<DishId, { name: string; buff: string; short: string }> = {
-  nitsuke: { name: '煮付け', buff: '体が芯から温まる：冷たい海でのエアの減りが半分', short: '寒さに強い' },
-  sashimi: { name: '刺身', buff: '息が長続き：エアの減りが15%少ない', short: 'エア長持ち' },
-  shioyaki: { name: '塩焼き', buff: '体が軽い：泳ぐ速さ +15%', short: '泳ぎが速い' },
-  karaage: { name: '唐揚げ', buff: '手元が冴える：銛の命中率 +15%', short: '銛が当たる' },
-  nabe: { name: '鍋', buff: 'みんなで食べて元気百倍：エア容量 +20%', short: 'エア容量UP' },
-  fugu: { name: 'ふぐ料理（てっさ）', buff: 'ふぐで精がつく：エアの減り -10%・泳ぐ速さ +10%', short: 'エア長持ち＋速い' },
+  nitsuke: { name: '煮付け', buff: '体が芯から温まる：冷たい海でのエアの減りが3分の2', short: '寒さに強い' },
+  sashimi: { name: '刺身', buff: '息が長続き：エアの減りが8%少ない', short: 'エア長持ち' },
+  shioyaki: { name: '塩焼き', buff: '体が軽い：泳ぐ速さ +8%', short: '泳ぎが速い' },
+  karaage: { name: '唐揚げ', buff: '手元が冴える：銛の命中率 +8%', short: '銛が当たる' },
+  nabe: { name: '鍋', buff: 'みんなで食べて元気百倍：エア容量 +10%', short: 'エア容量UP' },
+  fugu: { name: 'ふぐ料理（てっさ）', buff: 'ふぐで精がつく：エアの減り -5%・泳ぐ速さ +5%', short: 'エア長持ち＋速い' },
 };
 export const CAT_DISH: Record<Cat, DishId> = { shiro: 'nitsuke', ao: 'sashimi', iso: 'shioyaki', ika: 'karaage' };
 /** a fish this heavy (kg) is cooked as a pot for everyone */
@@ -277,4 +277,14 @@ export function fits(o: Order, def: SpeciesDef, kg: number): boolean {
   const e = edibleInfo(def);
   if (!o.cat) return e.ok;
   return e.ok && e.cat === o.cat;
+}
+
+/** 注文の見出し：魚が決まっていれば「〜の」を頭に付ける（種の名前・大物・白身魚など） */
+export function orderTitle(o: Order): string {
+  const dish = DISH[o.dish].name;
+  if (o.species) return `${SPECIES_BY_ID.get(o.species)?.name ?? '魚'}の${dish}`;
+  if (o.dish === 'fugu') return dish;
+  if (o.dish === 'nabe') return `${fmtKg(o.minKg)}以上の大物の${dish}`;
+  if (o.cat) return `${CAT_NAME[o.cat]}（${fmtKg(o.minKg)}以上）の${dish}`;
+  return `どんな魚でもよい${dish}`;
 }
