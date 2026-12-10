@@ -723,6 +723,7 @@ function photoTexture(l: PhotoLevel): THREE.Texture {
   return tex;
 }
 
+const PHOTO_SMALL = 0.04;
 export class Creatures {
   /** encounters for the game layer (warnings, charges, bites); drained every frame */
   events: CreatureEvent[] = [];
@@ -2634,7 +2635,7 @@ export class Creatures {
         const clear = o.clear * (o.wide && def.size >= 1 ? 1.35 : 1);
         if (dist > clear * PHOTO_VIS.fogCut) continue; // haze has eaten it: not a candidate
         let reason: PhotoTarget['reason'] = 'ok';
-        if (frac < 0.06) reason = 'small';
+        if (frac < PHOTO_SMALL) reason = 'small'; // 小さい生き物は以前より遠く（約 1.5 倍）から撮れる。0.06 未満の写真は評価 C 止まり（photoScore.ts の PHOTO.farFrac）
         if (dist > clear) reason = 'murky';
         if (o.dark) {
           const glows = !!def.mat?.glow;

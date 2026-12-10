@@ -14,6 +14,8 @@ export const PHOTO = {
   weight: { size: 0.36, side: 0.26, centre: 0.16, clear: 0.22 },
   /** 【画面占有の目標】fraction of frame height at which size scores full marks */
   sizeFull: 0.32,
+  /** 【遠くから撮った写真】枠に占める割合がこれ未満の遠い写真は撮れるが、評価は最低の C（撮れる下限は creatures.ts の PHOTO_SMALL） */
+  farFrac: 0.06,
   /** 【大きすぎ】once the subject spans more than this share of the frame it crowds the edges and the size score falls off */
   fillMax: 0.8,
   /** 【はみ出し】body share that must be inside the frame for an S */
@@ -73,6 +75,7 @@ export function evaluateShot(t: PhotoTarget, clear: number, depth: number, inCur
   const fit = noCut ? 1 : (t.fit ?? 1);
   let score = Math.round(100 * (W.size * size + W.side * t.side + W.centre * t.centred + W.clear * clarity) * (0.3 + 0.7 * fit ** 3));
   if (fit < PHOTO.fitForS || (!noCut && fillRaw > 0.92)) score = Math.min(score, PHOTO.grades[0].min - 1);
+  if (t.frac < PHOTO.farFrac) score = Math.min(score, PHOTO.grades[3].min + 39); // 遠い写真は C（40 未満）止まり
   const grade = gradeOf(score);
   const bonus: string[] = [];
   if (fit < 0.8) bonus.push('見切れ減点');
