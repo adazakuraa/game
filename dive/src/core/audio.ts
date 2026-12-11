@@ -1,5 +1,8 @@
 /** Procedural underwater soundscape: regulator breathing, exhale bubbles, ambient rumble,
  *  reef crackle (snapping shrimp), whale song, deep drone, camera shutter and discovery chime. */
+/** 銛が当たったときの刺さりの音の大きさ（効果音の候補ページの B-小＝0.45、B-極小＝0.22） */
+const SPEAR_HIT_STAB = 0.45;
+
 export class Audio {
   ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -134,6 +137,38 @@ export class Audio {
     o.start(t);
     o.stop(t + 0.45);
     this.noise(t, 0.12 + 0.1 * pow, 'lowpass', 500, 1, 0.1 + 0.35 * pow, 0.002);
+  }
+
+  /** 周波数が動く雑音（銛の効果音用） */
+  private sweepNoise(t: number, dur: number, type: BiquadFilterType, f0: number, f1: number, q: number, gain: number, attack: number): void {
+    const ctx = this.ctx!;
+    const s = ctx.createBufferSource(); s.buffer = this.noiseBuf; s.playbackRate.value = 1 + Math.random() * 0.5;
+    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + dur);
+    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random()); s.stop(t + dur + attack + 0.1);
+  }
+  private sweepTone(t: number, f0: number, f1: number, dur: number, gain: number): void {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.003 + dur);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  /** 銛を突き出す「ヒュッ」（2026-12-11 本人決定の 3 段の 1 つ目） */
+  spearWoosh(): void {
+    if (!this.ctx) return;
+    this.sweepNoise(this.ctx.currentTime, 0.16, 'bandpass', 900, 3200, 2, 0.35, 0.08);
+  }
+
+  /** 銛が当たった音：こもった刺さり →（少し遅れて）あぶく（2026-12-11 本人決定）。pow は魚の大きさ（0〜1）。刺さりの強さは SPEAR_HIT_STAB（0.22 にすると約半分） */
+  spearHit(pow = 0.8): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, k = SPEAR_HIT_STAB * (0.85 + 0.3 * pow);
+    this.sweepNoise(t, 0.16, 'lowpass', 1000, 180, 1, 0.9 * k, 0.003);
+    this.sweepTone(t, 115, 42, 0.24, 0.85 * k);
+    for (let i = 0, tt = t + 0.14; i < 8; i++, tt += 0.05 + Math.random() * 0.06) { const f = 450 + Math.random() * 1050; this.sweepTone(tt, f, f * 1.7, 0.07, 0.17); }
   }
 
   /** F3-9：包丁の音（ふぐ試験で部位をはじいたとき） */
