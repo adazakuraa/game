@@ -323,7 +323,7 @@ export class Bgm {
   get ready(): boolean { return !!this.cur?.ready; }
 
   private pickMenu(): string {
-    if (this.pref !== 'random' && MENU_SONGS.some((s) => s.id === this.pref)) return this.pref;
+    if (this.pref !== 'random' && SONG_BY_ID[this.pref]) return this.pref;   // 潜水用の曲（D-…）も、ホームの曲として選べる
     const pool = MENU_SONGS.filter((s) => s.id !== this.lastMenu);
     return pool[Math.floor(Math.random() * pool.length)].id;
   }

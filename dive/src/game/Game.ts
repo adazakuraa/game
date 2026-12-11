@@ -93,6 +93,8 @@ type Shot = { photo: string; depth: number; score: number; grade: string; value:
 const TITLE_DIVE_MS = 3000;
 /** タイトル・メニューの BGM の既定（ラウンジ風） */
 const BGM_DEFAULT_SONG = 'G12';
+/** 潜水中に BGM を流すか（2026-12-11 本人決定：流さない。潜水用の曲はホームなどの曲として設定から選べる） */
+const BGM_IN_DIVE = false;
 /** しおさい亭に出入りするときの BGM のフェード（秒） */
 const BGM_INN_FADE = { out: 2.4, in: 2.6 };
 /** エリアの境目：前の曲が消える秒・次の曲が入る秒（重ねて交差させる）・新しい場所にいてから切り替えるまでの秒 */
@@ -1379,10 +1381,10 @@ export class Game {
         $('set-bgm-vol-val').textContent = String(n); this.bgm.setVolume(n / 100);
         try { localStorage.setItem('blue-depths-bgm-vol', String(n)); } catch { /* 今回だけ有効 */ }
       });
-      songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
+      songEl.innerHTML = [{ id: 'random', name: 'ランダム（おまかせ）' }, ...MENU_SONGS, ...DIVE_AREAS.flatMap((a) => a.songs)].map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
       // 既定の曲はラウンジ風（B16。2026-12-07 本人決定）。自分で選んだ曲（ランダムを含む）はそのまま
       let pref = BGM_DEFAULT_SONG; try { pref = localStorage.getItem('blue-depths-bgm-song') ?? BGM_DEFAULT_SONG; } catch { /* 既定 */ }
-      if (pref !== 'random' && !MENU_SONGS.some((s) => s.id === pref)) pref = BGM_DEFAULT_SONG;
+      if (pref !== 'random' && !MENU_SONGS.some((s) => s.id === pref) && !DIVE_AREAS.some((a) => a.songs.some((x) => x.id === pref))) pref = BGM_DEFAULT_SONG;
       songEl.value = pref; this.bgm.pref = pref;
       songEl.addEventListener('change', () => {
         this.bgm.pref = songEl.value;
@@ -2379,7 +2381,7 @@ export class Game {
     const booting = !$('loading').classList.contains('hidden');
     // 潜水中は、今いる場所のエリアの曲。エリアの境目では前の曲が消えながら次の曲が入ってくる。ローディング（向かっている間）は鳴らさない
     const area = inWater && !this.traveling ? this.bgmAreaNow() : '';
-    const dive = area ? this.diveSongOf(area) : '';
+    const dive = BGM_IN_DIVE && area ? this.diveSongOf(area) : '';
     const crossing = !!dive && this.bgm.mode === 'dive' && !!this.bgm.diveSong && this.bgm.diveSong !== dive;
     this.bgm.diveSong = dive;
     if (dive && !this.bgmPreloaded && this.bgm.ready) { this.bgmPreloaded = true; this.bgm.preload(DIVE_AREAS.flatMap((x) => x.songs.map((y) => y.id))); }   // 今の曲が鳴ってから、ほかのエリアの楽器も先に読む
