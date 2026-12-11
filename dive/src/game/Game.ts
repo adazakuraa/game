@@ -3969,7 +3969,7 @@ export class Game {
     this.spearTo.copy(cam.position).addScaledVector(fwd, T.range);
     this.spearAnim = 0;
     this.reload = T.reload;
-    this.audio.shutter();
+    this.audio.spearWoosh();
     if (!t) return;
     if (this.impaled && t.agent === this.impaled.agent) return; // 引き寄せ中の魚は、もう一度は突けない
     if (this.repelling(t) && this.tryRepel(t)) return;
@@ -4032,7 +4032,7 @@ export class Game {
     this.toast(h.text, '', 2.8);
     this.freezeT = [0.05, 0.08, 0.14][i]; // 止めは短く、止めている間も画面は揺れる（固まったように見えないように）
     if (!calm) { this.kickY = Math.max(this.kickY, [0.5, 0.8, 1.2][i]); this.hitZoom = Math.max(this.hitZoom, [0.04, 0.07, 0.11][i]); }
-    this.audio.thud([0.5, 0.8, 1][i]);
+    this.audio.spearHit([0.5, 0.8, 1][i]);
     try { navigator.vibrate?.([[30], [45], [70, 40, 30]][i]); } catch { /* not supported */ }
     this.env.bubbleBurst(h.pos, [10, 18, 34][i]);
     this.spawnBlood(h.pos, [3, 8, 16][i], i);
