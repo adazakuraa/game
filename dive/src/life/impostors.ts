@@ -27,10 +27,6 @@ export type ImpostorCell = {
   cut?: boolean;
 };
 
-/** 遠景カード（L2）の視線の仰角の上限（体の横軸からの角度）。40°＝真上からでもカードは立ったまま斜めに見え、水平に寝ない（背が上のまま） */
-const CARD_MAX_ELEV = (40 * Math.PI) / 180;
-const CARD_MAX_ELEV_SIN = Math.sin(CARD_MAX_ELEV).toFixed(4);
-const CARD_MAX_ELEV_COS = Math.cos(CARD_MAX_ELEV).toFixed(4);
 const CARD_VARY = /* glsl */ `varying vec3 vImpCol; varying float vImpFlat; varying vec3 vImpC; varying vec3 vImpU; varying float vImpR;`;
 const CARD_VERT_HEAD = /* glsl */ `attribute vec4 aImpA; attribute vec4 aImpB; attribute vec4 aImpS; ${CARD_VARY}`;
 const CARD_VERT_BODY = /* glsl */ `
@@ -51,9 +47,6 @@ const CARD_VERT_BODY = /* glsl */ `
       vec2 v = toCam.xy;
       float lv = length( v );
       vec2 n2 = lv > 1e-5 ? v / lv : vec2( 1.0, 0.0 );
-      // 真上・真下から見るとき、カードが水平に寝て「体の真横（側面の絵）が真上を向く」＝ロールが 90° ずれて見えた。
-      // 視線の仰角（体の横軸から）を ±CARD_MAX_ELEV までに止め、カードの「背」を常に上へ保つ（真上からは斜めに傾いた側面に見える）
-      if ( abs( n2.y ) > ${CARD_MAX_ELEV_SIN} ) n2 = vec2( ( n2.x < 0.0 ? -1.0 : 1.0 ) * ${CARD_MAX_ELEV_COS}, sign( n2.y ) * ${CARD_MAX_ELEV_SIN} );
       vec2 u2 = vec2( -n2.y, n2.x );
       if ( u2.y < 0.0 ) u2 = -u2; // keep the back up
       // the body wave along the card: s = 0 at the head .. 1 at the tail
