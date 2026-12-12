@@ -14,6 +14,7 @@ import { CHEST_GEAR } from './chests';
 import { DIVE_POINTS } from '../world/layout';
 import { SPECIES, ZONE_ORDER } from '../life/species';
 import { PHOTO_MANIFEST } from '../life/photoManifest.gen';
+import { PHOTO_SIZE_IDS } from '../life/photoModels';
 
 export const DEBUG_SAVE_KEY = 'blue-depths-save-v1';
 
@@ -255,6 +256,8 @@ function onlyInstall(): void {
       build();
       sel.clear();
       if (b.dataset.only === 'photo') for (const id of Object.keys(PHOTO_MANIFEST)) sel.add(id);
+      // 改良サンプル 50 種（photoModels.ts の PHOTO_SIZE_IDS と同じ）：ワンタップで選び、「有効にする」も入れる（次のダイブから 50 種だけが出る）
+      if (b.dataset.only === 'sample50') { for (const id of PHOTO_SIZE_IDS) sel.add(id); on.checked = true; }
       box.querySelectorAll<HTMLInputElement>('input[data-only-id]').forEach((c) => { c.checked = sel.has(c.dataset.onlyId ?? ''); });
       save();
     });
