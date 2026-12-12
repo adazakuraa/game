@@ -497,7 +497,6 @@ const MAP_MOVES: { id: string; zone: ZoneId; region: Region; depth: [number, num
   { id: 'akamatsukasa', zone: 'cave', region: 'caveSpots', depth: [20, 28], hint: '水中洞窟の暗い通路に群れる。ライトで照らそう' },
   { id: 'hatampo', zone: 'cave', region: 'caveSpots', depth: [20, 28], hint: '水中洞窟の奥に、群れで浮かんでいる' },
   { id: 'sukashitenjiku', zone: 'cave', region: 'caveSpots', depth: [20, 28], hint: '水中洞窟の天井近くに群れる' },
-  { id: 'kinmemodoki', zone: 'cave', region: 'caveSpots', depth: [20, 28], hint: '水中洞窟の入口の暗がりに、群れで渦を巻く' },
   // Phase 9 S4: the lagoon's two brackish-water fish move to the estuary (ids unchanged, saves carry over)
   { id: 'bora', zone: 'estuary', region: 'estChannel', depth: [0.3, 5], hint: '河口の澪筋を群れで上り下りする。水面から跳ねることも' },
   { id: 'kurohoshimanjuu', zone: 'estuary', region: 'mangrove', depth: [0.5, 4], hint: 'マングローブの根のあいだに群れる' },

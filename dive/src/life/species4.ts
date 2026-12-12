@@ -65,8 +65,6 @@ export const MORE_FISH: SpeciesDef[] = [
   // ============================== ベラ
   F({ id: 'gitibera', name: 'ギチベラ', sci: 'Epibulus insidiator', zone: 'reef', d: [1, 40], size: 0.3, body: sh('bigwrasse', { nose: 0.45 }), hab: 'reefRoam', n: 3,
     look: { c: ['#5a3a20', '#7a5030', '#9a6a40'], fin: '#e8b030', front: [0.3, '#e8d0a0'] }, desc: '口を筒のように大きく前へ伸ばし、小魚を一瞬で吸い込む。' }),
-  F({ id: 'hokutobera', name: 'セイテンベラ', sci: 'Halichoeres hortulanus', zone: 'reef', d: [1, 30], size: 0.22, body: sh('wrasse'), hab: 'sandForage', n: 6,
-    look: { c: ['#3a5a4a', '#e8f0e8', '#f4f8f2'], mid: 0.3, fin: '#3a6a5a', net: 'rgba(40,60,60,0.6)', saddle: [[0.05, 0.05, Y]] }, desc: '白黒の市松模様に黄色い斑点。砂地とサンゴの境目で餌を探す。' }),
   F({ id: 'otomebera', name: 'オトメベラ', sci: 'Thalassoma lunare', zone: 'reef', d: [1, 20], size: 0.22, body: sh('wrasse', { tail: 'lunate', tailL: 0.2, tailH: 0.36 }), hab: 'reefRoam', n: 8, g: 4, speed: 0.9,
     look: { c: ['#2a8a7a', '#3aa080', '#5ab090'], fin: '#3a7ab0', tail: Y, lines: { n: 4, color: 'rgba(230,80,140,0.75)', w: 2, ang: 70, y0: 0.4, y1: -0.3 } }, desc: '緑の体にピンクの模様、黄色い三日月形の尾。好奇心が強く人に寄ってくる。' }),
   F({ id: 'kamasubera', name: 'カマスベラ', sci: 'Cheilio inermis', zone: 'lagoon', d: [1, 30], size: 0.4, body: sh('wrasse', { H: 0.14, W: 0.1, nose: 0.2 }), hab: 'seagrass', n: 4,
@@ -88,8 +86,6 @@ export const MORE_FISH: SpeciesDef[] = [
     look: { c: ['#605a58', '#8c8886', '#a7a4a1'], fin: '#8a8a80', spots: [[50, 0.004, 0.008, '#e0c070']] }, desc: '灰色の体に黄色い小点。幼魚は白黒のしま模様で全く違う姿をしている。' }),
   F({ id: 'musujikoshoudai', name: 'ムスジコショウダイ', sci: 'Plectorhinchus vittatus', zone: 'reef', d: [2, 25], size: 0.5, r: 2, body: sh('sweetlips', { ...TA_KEEP.sweetlips, H: 0.4, hump: 0.11, peak: 0.59, nose: 0.69, ped: 0.163, tailL: 0.155, tailH: 0.27, belly: -0.066, dorsal: [{ a: 0.18, b: 0.74, h: 0.07, jag: 0.3 }], anal: [{ a: 0.18, b: 0.36, h: 0.077 }], parts: [{ k: 'lips' }] }), hab: 'under', n: 4,
     look: { c: ['#9a9e98', '#9fb4c6', '#aeb2ae'], fin: Y, tail: Y, hl: [[0.32, 0.07, BK], [0.15, 0.07, BK], [-0.02, 0.07, BK], [-0.19, 0.07, BK]], snout: '#e8c0a0' }, desc: '白黒の縦じまと黄色いヒレ。サンゴの棚の下に何匹も並んで休む。' }),
-  F({ id: 'kinmemodoki', name: 'キンメモドキ', sci: 'Parapriacanthus ransonneti', zone: 'reef', d: [2, 30], size: 0.07, body: sh('sweeper', { H: 0.32 }), hab: 'under', n: 80, g: 4, spread: 1.0,
-    look: { c: ['#e8a868', '#f0c890', '#f6e0c8'], fin: '#f0c890', front: [0.3, '#f0b070'] }, desc: '半透明の金色の小魚。洞窟や岩陰で数千匹の群れをつくる。', metal: 0.3 }),
   // ============================== スズメダイ・ハゼ・その他
   F({ id: 'rokusen', name: 'ロクセンスズメダイ', sci: 'Abudefduf sexfasciatus', zone: 'reef', d: [1, 15], size: 0.15, body: sh('damsel', { H: 0.5 }), hab: 'midwater', n: 30, g: 3,
     look: { c: ['#c8d0d8', '#e0e4e8', '#f0f2f4'], fin: '#d0d8e0', tail: '#e0e4e8', bars: [[0.25, 0.04, BK], [0.1, 0.04, BK], [-0.05, 0.04, BK], [-0.2, 0.04, BK], [-0.34, 0.04, BK]] }, desc: '白っぽい体に5本の黒帯、尾に黒い線。浅いサンゴ礁の中層に群れる。' }),

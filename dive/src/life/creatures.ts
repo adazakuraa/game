@@ -25,7 +25,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
-import { failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -307,9 +307,10 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
     mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '' };
     mat.alphaTest = 0.5;
     // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
-    mat.roughness = Math.max(mat.roughness, 0.8);
-    mat.metalness = 0;
-    mat.envMapIntensity = 0.35;
+    // 全種一律（調整値は photoModels.ts の PHOTO.matte。2026-12-12：0.8 / 0.35 → 0.95 / 0.12）
+    mat.roughness = Math.max(mat.roughness, PHOTO.matte.roughness);
+    mat.metalness = PHOTO.matte.metalness;
+    mat.envMapIntensity = PHOTO.matte.envMapIntensity;
   }
   if (mam) {
     mat.defines = { ...(mat.defines ?? {}), MAMMAL: '' };

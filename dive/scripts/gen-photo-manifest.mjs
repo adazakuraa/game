@@ -15,7 +15,9 @@ const LIMIT = { hi: { tris: 6000, bytes: 512 * 1024 }, lo: { tris: 900, bytes: 3
 
 // ファイルサイズだけ個別に緩める種（P3 の実測：kanmonhata 567/418KB・lionfish 561/406KB・napoleon 527/381KB・onikasago 685/530KB・sujiara 579/427KB・yuuzen 591/436KB。要確認事項 PM-32）。
 // 三角形・テクスチャ寸法の上限は変えない。工場側で小さくなったら、この表から外す。
-const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, sujiara: 1, yuuzen: 1 };
+const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, sujiara: 1, yuuzen: 1,
+  // 2026-12-12 の作り直し・新規 GLB（hi 512KB 超：hatampo 527KB・higehagi 544KB・isokasago 541KB・kelpgreenling 540KB。higehagi の lo も 384KB 超の 394KB）。容量は報告のみ・最適化は後段フェーズ
+  hatampo: 1, higehagi: 1, isokasago: 1, kelpgreenling: 1 };
 const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
 
 const speciesIds = new Set();

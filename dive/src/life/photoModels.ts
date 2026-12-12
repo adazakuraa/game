@@ -16,6 +16,8 @@ export const PHOTO = {
   hiMaxMobile: 6,
   hiMaxPc: 10,
   /** 写真テクスチャの上限（描き込みテクスチャの KEEP.texMB とは別枠） */
+  /** 光沢の抑え（全種一律。写真に光と影が焼き込まれているので、鏡面は弱く）。材質は creatures.ts の makeMaterial の photo 分岐。目（vFin>1.5）の映り込みはシェーダ側で別に残す */
+  matte: { roughness: 0.95, metalness: 0, envMapIntensity: 0.12 },
   budgetMobileMB: 96,
   budgetPcMB: 256,
 };
