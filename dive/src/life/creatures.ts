@@ -46,6 +46,8 @@ type Agent = {
   retract: number;
   /** 岩・サンゴ頭の上面まで含めた足元の高さ（埋まり防止、砂地の巣穴の魚）と、岩上から砂へ寄せ直したか */
   by?: number;
+  /** 遠景カードをやめて L1 メッシュで描いている（真上・真下付近からの視線） */
+  top?: boolean;
   bmv?: boolean;
   alarm: number;
   yaw: number;
@@ -732,6 +734,11 @@ function photoTexture(l: PhotoLevel): THREE.Texture {
 }
 
 const PHOTO_SMALL = 0.04;
+/** 遠景カードを使う視線の仰角の上限（体の横軸から。tan 40°＝0.84 が入る側、tan 36°＝0.73 が戻る側）。これより上や下から見る遠景は L1 メッシュ */
+export const CARD_TOP = { enter: Math.tan((40 * Math.PI) / 180), leave: Math.tan((36 * Math.PI) / 180), range: 28 };
+/** 遠景の魚の出現数の絞り：from m より遠い小〜中型の魚は、決まった個体を keep の割合だけ描く（近景の賑わいは残す。当たり・撮影の対象にもしない） */
+export const FAR_THIN = { from: 16, keep: 0.7 };
+const _qv = new THREE.Vector3();
 /** 砂地の巣穴の魚（ハゼ類）：岩への埋まり防止と、撮影できる距離の窓。hide=隠れる半径(m)（旧 flee 3.2 は小型種だと撮れる距離より遠く、近づくと必ず隠れて撮れなかった） */
 const BURY_FIX = { range: 45, every: 8, rockOver: 0.12, rings: [0.6, 1.2, 2.0], hide: 1.0, minFrac: 0.015 };
 export class Creatures {
@@ -1604,6 +1611,17 @@ export class Creatures {
       lv = h >= t0 ? 0 : h >= t2 ? 1 : 2;
     }
     a.lod = lv;
+    // 真上・真下付近から見る遠景は、板（カード）だと側面の絵が水平に寝て 90° ロールして見える。軽量メッシュ（L1）で描く
+    // （カードは体の横軸からの仰角 CARD_TOP.enter 以内、または range より遠い（豆粒で気づかれない）ときに使う。出入りは a.top の履歴でヒステリシス）
+    if (lv === 2 && rt.cell && !rt.cell.flat && d < CARD_TOP.range) {
+      _qv.set(1, 0, 0).applyQuaternion(a.q);
+      const tx = Math.abs(_qv.x * (this.viewPos.x - a.p.x) + _qv.y * (this.viewPos.y - a.p.y) + _qv.z * (this.viewPos.z - a.p.z));
+      _qv.set(0, 1, 0).applyQuaternion(a.q);
+      const ty = Math.abs(_qv.x * (this.viewPos.x - a.p.x) + _qv.y * (this.viewPos.y - a.p.y) + _qv.z * (this.viewPos.z - a.p.z));
+      const lim = a.top ? CARD_TOP.leave : CARD_TOP.enter;
+      a.top = ty > tx * lim;
+      if (a.top) lv = 1;
+    } else a.top = false;
     if (lv === 2 && !rt.cell?.ready) lv = 1;
     if (lv === 1 && !rt.mesh1) lv = 0;
     return lv;
@@ -1656,6 +1674,12 @@ export class Creatures {
     a.q.setFromEuler(_e);
   }
 
+  /** 遠景の出現数の絞り（FAR_THIN）：遠くの小〜中型の魚のうち、個体ごとに決まった一部を描かない。撮影・当たりの対象にもしない */
+  private farThinned(rt: SpeciesRuntime, a: Agent, d: number): boolean {
+    if (d <= FAR_THIN.from || FAR_THIN.keep >= 1 || rt.def.kind !== 'fish' || a.s >= 0.6 || a.fixed || a === this.focus || a.taken) return false;
+    return (a.ph * 7.31) % 1 > FAR_THIN.keep;
+  }
+
   private viewPos = new THREE.Vector3(0, -1e5, 0);
   private viewDir = new THREE.Vector3(0, 0, -1);
 
@@ -1666,6 +1690,7 @@ export class Creatures {
     const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
     const reach = s * 1.5 + 2;
     if (d > drawCut(s)) return;
+    if (this.farThinned(rt, a, d)) return;
     rt.lastNear = this.time;
     if (!rt.mesh) return; // not built yet (nothing of it has been in sight)
     if (d > reach && (dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z) < -reach) return;
@@ -2650,7 +2675,7 @@ export class Creatures {
         if (def.behavior === 'buried' && a.retract > 0.5) continue;
         _v2.copy(a.p).sub(cp);
         const dist = _v2.length();
-        if (dist > 60 || _v2.dot(fwd) <= 0) continue;
+        if (dist > 60 || _v2.dot(fwd) <= 0 || this.farThinned(rt, a, dist)) continue;
         // inside the photo crop?
         ndc.copy(a.p).project(cam);
         if (Math.abs(ndc.x) > o.cropX || Math.abs(ndc.y) > o.cropY) continue;
