@@ -35,6 +35,11 @@ const COMPS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
  */
 export const PHOTO_THICK = 1.1;
 
+/** `_PIV` を持つ部位：4＝胸びれ（1 点軸）、2＝背びれ・3＝臀びれ（頂点ごとにその列の付け根。分離済みヒレ） */
+const isPivPart = (part: number): boolean => part === 4 || part === 2 || part === 3;
+/** aFin の印：0＝体、1＝ひれ、2＝目、3＝分離した背びれ・臀びれ（シェーダ内では 1＝ひれとして扱う。前後軸まわりの横倒れ sway で回す） */
+export const FIN_SEP = 3;
+
 export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   const dv = new DataView(data);
   if (data.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) throw new Error('GLB ではない');
@@ -88,7 +93,7 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   if (prim.attributes?._PIV !== undefined) {
     const raw = read(prim.attributes._PIV, 3);
     const roots: number[] = [];
-    for (let k = 0; k < n; k++) if (Math.round(F[k * 3]) === 4 && F[k * 3 + 1] < 0.05) roots.push(k);
+    for (let k = 0; k < n; k++) if (isPivPart(Math.round(F[k * 3])) && F[k * 3 + 1] < 0.05) roots.push(k);
     const dist = (conv: (r: number[], k: number) => number[]) => {
       let sum = 0;
       for (const k of roots) { const v = conv(raw, k); sum += Math.hypot(v[0] - P[k * 3], v[1] - P[k * 3 + 1], v[2] - P[k * 3 + 2]); }
@@ -98,7 +103,7 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
     const asBlender = (r: number[], k: number) => [r[k * 3], r[k * 3 + 2], -r[k * 3 + 1]];
     const conv = roots.length && dist(asBlender) < dist(asGltf) ? asBlender : asGltf;
     V = new Array<number>(n * 3).fill(0);
-    for (let k = 0; k < n; k++) if (Math.round(F[k * 3]) === 4) { const v = conv(raw, k); V[k * 3] = v[0]; V[k * 3 + 1] = v[1]; V[k * 3 + 2] = v[2]; }
+    for (let k = 0; k < n; k++) if (isPivPart(Math.round(F[k * 3]))) { const v = conv(raw, k); V[k * 3] = v[0]; V[k * 3 + 1] = v[1]; V[k * 3 + 2] = v[2]; }
     if (!roots.length && !V.some((x) => x !== 0)) V = null;
   }
   const piv = V ? new Float32Array(n * 3) : null;
@@ -117,15 +122,26 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
     normal[k * 3 + 1] = ny / nl;
     normal[k * 3 + 2] = nz / nl;
     const part = Math.round(F[k * 3]);
-    aFin[k] = part >= 1 && part <= 5 ? 1 : part === 6 ? 2 : 0;
-    if (part === 4 && V && piv) {
+    // 部位 2・3（背・臀びれ）は _PIV（頂点ごとの付け根）があるときだけ分離ひれ（3）。_PIV が無い従来の GLB は部位 1 と同じ通常ひれ（1）
+    const sep = (part === 2 || part === 3) && !!V && (V[k * 3] !== 0 || V[k * 3 + 1] !== 0 || V[k * 3 + 2] !== 0);
+    aFin[k] = sep ? FIN_SEP : part >= 1 && part <= 5 ? 1 : part === 6 ? 2 : 0;
+    if ((part === 4 || sep) && V && piv) {
       // 頭 +X → +Z の変換を位置と同じに（ヒンジ点は位置と同じ座標系）
       piv[k * 3] = (-V[k * 3 + 2] / L) * PHOTO_THICK;
       piv[k * 3 + 1] = V[k * 3 + 1] / L;
       piv[k * 3 + 2] = 0.5 - (swim.snout - V[k * 3]) / L;
       // 左右の符号はヒンジ点の x から（付け根の頂点は重み 0 でも符号を持てるように、別の属性 aPiv の x で見る）
-      aFlap[k] = (piv[k * 3] < 0 ? -1 : 1) * Math.min(1, Math.max(0, F[k * 3 + 1]));
+      const w = Math.min(1, Math.max(0, F[k * 3 + 1]));
+      // 胸びれ：符号は体の左右。分離ひれ：符号は付け根が体の中心線より上（背びれ＋）か下（臀びれ−）か（先端が体の外へ振れる向きをそろえるため。後で決める）
+      aFlap[k] = sep ? w : (piv[k * 3] < 0 ? -1 : 1) * w;
     }
+  }
+  // 分離ひれの符号：付け根の高さが体（部位 0）の高さの中央より上なら +、下なら −
+  let by0 = Infinity, by1 = -Infinity;
+  for (let k = 0; k < n; k++) if (aFin[k] === 0) { by0 = Math.min(by0, position[k * 3 + 1]); by1 = Math.max(by1, position[k * 3 + 1]); }
+  if (piv && by1 > by0) {
+    const mid = (by0 + by1) / 2;
+    for (let k = 0; k < n; k++) if (aFin[k] === FIN_SEP) aFlap[k] = (piv[k * 3 + 1] >= mid ? 1 : -1) * aFlap[k];
   }
 
   const img = json.images?.[0];
