@@ -22,6 +22,16 @@ export const PHOTO = {
   budgetPcMB: 256,
 };
 
+/**
+ * 写真風の魚の「見た目の長さ」の倍率（試験適用：改良サンプル 50 種だけ。ユーザーの実機確認後に他の種へ広げる）。
+ * 倍率の所在：GLB の埋め込み寸法ではない（読み込み時に体長 1 へ正規化。photoGlb.ts）。表示の大きさは個体の `a.s`（種の全長 × 0.85〜1.15）の
+ * そのまま。手続き生成の体は尾が z −0.669〜0.5（長さ 1.169）まで伸びるので、同じ `a.s` でも写真風は見た目が約 85%（設計書 §3）。
+ * その差を戻す倍率。見た目だけで、当たり・撮影の評価・出現・行動は `a.s` のまま。1 にすれば元に戻る（この表から外す）。
+ */
+export const PHOTO_SIZE_K = 1.169;
+export const PHOTO_SIZE_IDS = new Set<string>(['aburahaya', 'adeyakko', 'ainame', 'akaei2', 'akahachihaze', 'akame', 'akasasanoha', 'akebonohaze', 'aobudai', 'aobudai2', 'boxfish', 'dokutsubeni', 'dunkleosteus', 'fuusenuo', 'hanagoi', 'hanahaze', 'himefuedai', 'himetsubameuo', 'honbera', 'hoshigonbe', 'houbou', 'houraieso', 'ishigakidai2', 'isokasago', 'isomaguro', 'ittencho', 'kamasubera', 'kamatsuka', 'katakuchi', 'kelpgreenling', 'kelprockfish', 'kinsenishimochi', 'koroda', 'kurodai', 'kyusen', 'mizuuo', 'nettaisuzu', 'obitensu', 'okizayori', 'onidaruma', 'otomebera', 'ruriyakko', 'soushihagi', 'sujiara', 'tengumodoki', 'teresu', 'tsumuburi', 'tsunohatatate', 'yashahaze', 'yosujifuedai']);
+export function photoSizeK(speciesId: string): number { return PHOTO_SIZE_IDS.has(speciesId) ? PHOTO_SIZE_K : 1; }
+
 /** 1 つのモデルを共有する種（種 id → モデル id） */
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };
 /** 強制的に手続き生成にする種（出来の悪いモデルを 1 行で戻す） */

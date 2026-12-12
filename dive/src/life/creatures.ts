@@ -25,7 +25,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
-import { PHOTO, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, photoSizeK, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -1661,12 +1661,14 @@ export class Creatures {
     if (!rt.mesh) return; // not built yet (nothing of it has been in sight)
     if (d > reach && (dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z) < -reach) return;
     if (d < (rt.minD ?? 1e9)) rt.minD = d;
+    // 見た目の長さだけの倍率（写真風の試験適用種のみ。当たり・評価は a.s のまま）
+    const sv = rt.photo ? s * photoSizeK(rt.def.id) : s;
     if (rt.def.behavior === 'buried') {
       _v.copy(a.p);
       _v.y -= a.retract * s * 1.05;
-      _m.compose(_v, a.q, _sc.setScalar(s));
+      _m.compose(_v, a.q, _sc.setScalar(sv));
     } else {
-      _m.compose(a.p, a.q, _sc.setScalar(s));
+      _m.compose(a.p, a.q, _sc.setScalar(sv));
     }
     if (rt.swimAttr) this.swimStep(rt, a);
     const lv = this.levelOf(rt, a, _i, d);
