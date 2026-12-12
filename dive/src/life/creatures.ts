@@ -307,7 +307,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   // 写真風：うろこ・ひれの塗り分けは写真にあるので重ねない。ひれの周りは切り抜く
   const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
   if (photo) {
-    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '' };
+    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}) };
     mat.alphaTest = 0.5;
     // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
     // 全種一律（調整値は photoModels.ts の PHOTO.matte。2026-12-12：0.8 / 0.35 → 0.95 / 0.12）
@@ -399,6 +399,10 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
           float frow = fa0 * sin( sw.w );
           float fopen = 0.5 + 0.5 * sin( sw.w - 1.2 );
           float fay = -fsd * fa0 * 0.6 * fopen;
+          #ifdef PHOTO_FAN
+          // ホウボウ：胸びれは水平に扇状に開く（縦の羽ばたきはしない）。開閉を大きく、漕ぎを小さく
+          frow *= 0.15; fay *= 2.2;
+          #endif
           float faz = fsd * fa0 * 0.3 * fopen;
           vec3 fd = transformed - aPiv;
           vec3 fn = objectNormal;
