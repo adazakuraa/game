@@ -1785,3 +1785,8 @@ n7は、下の文字はいらないかな。あともう少し早くしてほし
 - 済：`gen-photo-manifest.mjs` の容量の例外に hatampo・higehagi・isokasago・kelpgreenling を追加（報告のみ・最適化は後段）。
 - 確認：型検査・`npm run artifact`・開発サーバーの起動（コンソールのエラーなし）・旧セーブの読み込み・`probe-photo-glb.mts`。
 - 残り：実機での見た目の確認（ユーザ確認リスト.md）。要確認事項は「写真風モデルの組み込み（2026-12-12）」の節。
+
+### 2026-12-12 写真風モデルの補充（yuuzen・kelpsurfperch）
+- 済：ZIP の取りこぼし 2 種を補充。yuuzen（作り直し 179 種の最後）を差し替え、kelpsurfperch（新規 69 種の最後）を配置して目録を再生成（写真風 306 種）。作り直し 179＋新規 69＝248 種がそろった。
+- 済：yuuzen は新しい GLB が上限内（454／308KB）になったので、`gen-photo-manifest.mjs` の容量の例外表から外した。
+- 確認：`probe-photo-glb.mts` の全項目 PASS（2 種）、`npm run artifact`。

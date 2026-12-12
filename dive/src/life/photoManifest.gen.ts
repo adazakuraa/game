@@ -162,6 +162,7 @@ export const PHOTO_MANIFEST: Record<string, { v: string; hi: PhotoFile; lo: Phot
   'kelpbass': { v: '4058049e', hi: { bytes: 520468, tris: 4998, tex: [2048, 1280] }, lo: { bytes: 372040, tris: 694, tex: [2048, 1280] } },
   'kelpgreenling': { v: '50e3713f', hi: { bytes: 540776, tris: 5160, tex: [2048, 1280] }, lo: { bytes: 387472, tris: 724, tex: [2048, 1280] } },
   'kelprockfish': { v: '696a993d', hi: { bytes: 481136, tris: 5058, tex: [2048, 1280] }, lo: { bytes: 330652, tris: 700, tex: [2048, 1280] } },
+  'kelpsurfperch': { v: '0da9e4d6', hi: { bytes: 474360, tris: 5076, tex: [2048, 1280] }, lo: { bytes: 322880, tris: 692, tex: [2048, 1280] } },
   'kerama': { v: '65d701c3', hi: { bytes: 393928, tris: 5076, tex: [2048, 1280] }, lo: { bytes: 241560, tris: 684, tex: [2048, 1280] } },
   'kihada': { v: 'f602f925', hi: { bytes: 424176, tris: 5038, tex: [2048, 1280] }, lo: { bytes: 273916, tris: 708, tex: [2048, 1280] } },
   'kiirohagi': { v: '06dbb151', hi: { bytes: 334832, tris: 4930, tex: [2048, 1280] }, lo: { bytes: 187632, tris: 652, tex: [2048, 1280] } },
@@ -305,5 +306,5 @@ export const PHOTO_MANIFEST: Record<string, { v: string; hi: PhotoFile; lo: Phot
   'yosuji': { v: 'b9f49b1d', hi: { bytes: 453524, tris: 5560, tex: [2048, 1280] }, lo: { bytes: 286016, tris: 810, tex: [2048, 1280] } },
   'yosujifuedai': { v: '44b15699', hi: { bytes: 388464, tris: 4848, tex: [2048, 1280] }, lo: { bytes: 244272, tris: 642, tex: [2048, 1280] } },
   'yukatahata': { v: '9422fb17', hi: { bytes: 481844, tris: 5090, tex: [2048, 1280] }, lo: { bytes: 329684, tris: 696, tex: [2048, 1280] } },
-  'yuuzen': { v: '51285f13', hi: { bytes: 591312, tris: 5182, tex: [2048, 1280] }, lo: { bytes: 436080, tris: 714, tex: [2048, 1280] } },
+  'yuuzen': { v: 'c860896d', hi: { bytes: 454268, tris: 4876, tex: [2048, 1280] }, lo: { bytes: 308628, tris: 634, tex: [2048, 1280] } },
 };
