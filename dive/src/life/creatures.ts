@@ -44,6 +44,9 @@ type Agent = {
   off: THREE.Vector3;
   ph: number;
   retract: number;
+  /** 岩・サンゴ頭の上面まで含めた足元の高さ（埋まり防止、砂地の巣穴の魚）と、岩上から砂へ寄せ直したか */
+  by?: number;
+  bmv?: boolean;
   alarm: number;
   yaw: number;
   fixed?: boolean;
@@ -725,6 +728,8 @@ function photoTexture(l: PhotoLevel): THREE.Texture {
 }
 
 const PHOTO_SMALL = 0.04;
+/** 砂地の巣穴の魚（ハゼ類）：岩への埋まり防止と、撮影できる距離の窓。hide=隠れる半径(m)（旧 flee 3.2 は小型種だと撮れる距離より遠く、近づくと必ず隠れて撮れなかった） */
+const BURY_FIX = { range: 45, every: 8, rockOver: 0.12, rings: [0.6, 1.2, 2.0], hide: 1.0, minFrac: 0.015 };
 export class Creatures {
   /** encounters for the game layer (warnings, charges, bites); drained every frame */
   events: CreatureEvent[] = [];
@@ -1822,7 +1827,7 @@ export class Creatures {
       } else if (def.behavior === 'buried') {
         a.p.set(p.x + (r() - 0.5) * 1.2, 0, p.z + (r() - 0.5) * 1.2);
         a.p.y = def.anchorHome ? p.y + (r() - 0.5) * 0.2 : heightFast(a.p.x, a.p.z) + 0.12 + a.s * 0.3;
-        a.retract = 0;
+        a.retract = 0; a.by = undefined; a.bmv = false;
       } else {
         a.p.copy(g.c).add(a.off);
         if (SOUTH_REGIONS.has(def.region as string) && heightFast(a.p.x, a.p.z) > -0.9) { a.p.x = g.c.x; a.p.z = g.c.z; } // the formation's offset must not put it on a bank
@@ -2366,11 +2371,26 @@ export class Creatures {
         const dt = a.pend;
         a.pend = 0;
         if (def.behavior === 'buried') {
-          const want = dPlayer < def.flee + playerVel.length() * 1.5 ? 1 : 0;
+          const want = dPlayer < (def.region === 'sandSpots' ? BURY_FIX.hide : def.flee) + playerVel.length() * 1.5 ? 1 : 0;
           a.retract += (want - a.retract) * Math.min(1, dt * (want ? 6 : 0.35));
           // face roughly toward the current (gobies hover and slowly turn)
           a.yaw = def.region === 'eelPatch' ? 0.6 + Math.sin(a.ph) * 0.4 : a.ph + Math.sin(this.time * 0.3 + a.ph) * 0.6;
-          if (def.region !== 'eelPatch' && !def.anchorHome) a.p.y = heightFast(a.p.x, a.p.z) + 0.1 + a.s * 0.3 + Math.sin(this.time * 1.3 + a.ph) * 0.02;
+          if (def.region !== 'eelPatch' && !def.anchorHome) {
+            // 岩・サンゴ頭の上面（surfaceAt）まで含めた足元に合わせる。岩に埋まる不具合の修正。散布物の当たりはプレイヤー近くしか登録されないので近いときだけ測り直す
+            if (dPlayer < BURY_FIX.range && (a.by === undefined || (this.frameNo + i) % BURY_FIX.every === 0)) {
+              let sy = surfaceAt(a.p.x, a.p.z);
+              if (!a.bmv && sy - heightFast(a.p.x, a.p.z) > BURY_FIX.rockOver) {
+                // 岩の上・岩の中に出ていたら、近くの砂地へ寄せ直す（一度だけ）
+                a.bmv = true;
+                search: for (const rad of BURY_FIX.rings) for (let k = 0; k < 8; k++) {
+                  const ang = a.ph + (k * Math.PI) / 4, nx = a.p.x + Math.cos(ang) * rad, nz = a.p.z + Math.sin(ang) * rad;
+                  if (surfaceAt(nx, nz) - heightFast(nx, nz) < BURY_FIX.rockOver) { a.p.x = nx; a.p.z = nz; sy = surfaceAt(nx, nz); break search; }
+                }
+              }
+              a.by = Math.max(sy, heightFast(a.p.x, a.p.z));
+            }
+            a.p.y = (a.by ?? heightFast(a.p.x, a.p.z)) + 0.1 + a.s * 0.3 + Math.sin(this.time * 1.3 + a.ph) * 0.02;
+          }
           this.orient(rt, a, 1);
           this.writeInstance(rt, a, i);
           continue;
@@ -2634,7 +2654,7 @@ export class Creatures {
         const span = a.s * (def.kind === 'jelly' || def.kind === 'inv' ? 1.0 : 0.8);
         // macro lens magnifies small subjects; wide lens fits big animals from farther away
         const frac = ((2 * Math.atan(span / 2 / Math.max(dist, 0.05))) / fovV) * (o.macro && def.size < 0.2 ? 1.7 : 1);
-        if (frac < 0.025) continue;
+        if (frac < (def.behavior === 'buried' ? BURY_FIX.minFrac : 0.025)) continue;
         const clear = o.clear * (o.wide && def.size >= 1 ? 1.35 : 1);
         if (dist > clear * PHOTO_VIS.fogCut) continue; // haze has eaten it: not a candidate
         let reason: PhotoTarget['reason'] = 'ok';
