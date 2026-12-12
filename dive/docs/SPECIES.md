@@ -429,7 +429,7 @@
 | キンセンイシモチ | Ostorhinchus properuptus | サンゴ礁 | 1–20m | ★ |
 | マツカサウオ | Monocentris japonica | 岩礁 | 5–100m | ★★ |
 | キンメモドキ（深場） | Parapriacanthus sp. | ドロップオフ | 20–60m | ★ |
-| ナンヨウキンメ | Beryx decadactylus | サンゴ礁 | 1–50m | ★ |
+| ナンヨウキンメ | Beryx decadactylus | 深海 | 200–430m | ★ |
 | クロホシイシモチ | Ostorhinchus notatus | 岩礁 | 2–30m | ★ |
 | マンジュウイシモチ | Sphaeramia nematoptera | 浅瀬ラグーン | 1–10m | ★ |
 | オオスジイシモチ | Ostorhinchus doederleini | サンゴ礁 | 2–30m | ★ |
