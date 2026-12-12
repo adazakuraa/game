@@ -63,9 +63,7 @@
 | シコクスズメダイ | Chromis margaritifer | サンゴ礁 | 2–20m | ★ |
 | ナガサキスズメダイ | Pomacentrus nagasakiensis | サンゴ礁 | 3–30m | ★ |
 | イシガキスズメダイ | Plectroglyphidodon dickii | サンゴ礁 | 1–15m | ★ |
-| セダカスズメダイ | Stegastes altus | 岩礁 | 1–15m | ★ |
 | レモンスズメダイ | Chrysiptera rex | サンゴ礁 | 1–10m | ★ |
-| スズメダイ | Chromis notata | 岩礁 | 2–30m | ★ |
 | アオバスズメダイ | Chromis atripectoralis | サンゴ礁 | 1–20m | ★ |
 | ネズスズメダイ | Chrysiptera glauca | サンゴ礁 | 0.5–5m | ★ |
 | シリキルリスズメダイ | Chrysiptera parasema | サンゴ礁 | 1–15m | ★ |
@@ -153,7 +151,6 @@
 | イロブダイ | Cetoscarus ocellatus | サンゴ礁 | 2–30m | ★★ |
 | ヤシャハゼ | Stonogobiops yasha | 浅瀬ラグーン | 10–40m | ★★ |
 | ギチベラ | Epibulus insidiator | サンゴ礁 | 1–40m | ★ |
-| セイテンベラ | Halichoeres hortulanus | サンゴ礁 | 1–30m | ★ |
 | オトメベラ | Thalassoma lunare | サンゴ礁 | 1–20m | ★ |
 | カマスベラ | Cheilio inermis | 浅瀬ラグーン | 1–30m | ★ |
 | ニシキテグリ | Synchiropus splendidus | サンゴ礁 | 1–18m | ★★★ |
@@ -249,7 +246,7 @@
 | マダイ | Pagrus major | 岩礁 | 10–100m | ★ |
 | クロダイ | Acanthopagrus schlegelii | 岩礁 | 1–50m | ★ |
 | スミレナガハナダイ | Pseudanthias pleurotaenia | ドロップオフ | 10–60m | ★ |
-| ケラマハナダイ | Pseudanthias elegans | ドロップオフ | 5–40m | ★ |
+| ケラマハナダイ | Pseudanthias hypselosoma | ドロップオフ | 5–40m | ★ |
 | ニセクロホシフエダイ | Lutjanus fulviflamma | サンゴ礁 | 3–35m | ★ |
 | ヨメヒメジ | Upeneus tragula | 浅瀬ラグーン | 1–30m | ★ |
 | マルクチヒメジ | Parupeneus cyclostomus | サンゴ礁 | 2–90m | ★ |
@@ -413,7 +410,6 @@
 | マカジキ | Kajikia audax | 沖の大海原 | 0–100m | ★★★ |
 | ホーンシャーク | Heterodontus francisci | 海藻の森 | 2–30m | ★★ |
 | ケルプロックフィッシュ | Sebastes atrovirens | 海藻の森 | 2–30m | ★ |
-| ハーフムーン | Medialuna californiensis | 海藻の森 | 2–30m | ★ |
 | セニョリータ | Oxyjulis californica | 海藻の森 | 1–40m | ★ |
 | フタイロハナゴイ | Pseudanthias bicolor | ブルーホール | 15–55m | ★★ |
 | ペインテッドグリーンリング | Oxylebius pictus | 海藻の森 | 2–40m | ★ |
@@ -431,10 +427,9 @@
 |---|---|---|---|---|
 | アカマツカサ | Myripristis berndti | サンゴ礁 | 2–50m | ★ |
 | キンセンイシモチ | Ostorhinchus properuptus | サンゴ礁 | 1–20m | ★ |
-| キンメモドキ | Parapriacanthus ransonneti | サンゴ礁 | 2–30m | ★ |
 | マツカサウオ | Monocentris japonica | 岩礁 | 5–100m | ★★ |
 | キンメモドキ（深場） | Parapriacanthus sp. | ドロップオフ | 20–60m | ★ |
-| ナンヨウキンメ | Myripristis murdjan | サンゴ礁 | 1–50m | ★ |
+| ナンヨウキンメ | Beryx decadactylus | サンゴ礁 | 1–50m | ★ |
 | クロホシイシモチ | Ostorhinchus notatus | 岩礁 | 2–30m | ★ |
 | マンジュウイシモチ | Sphaeramia nematoptera | 浅瀬ラグーン | 1–10m | ★ |
 | オオスジイシモチ | Ostorhinchus doederleini | サンゴ礁 | 2–30m | ★ |

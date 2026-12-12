@@ -36,7 +36,6 @@ export const TA_SPEC: Record<string, Over> = {
   opaleye: { H: 0.38, hump: 0.1, nose: 0.6, mouthSpec: { gape: 0.3, jaw: 0 } },
   umitanago: { H: 0.44, W: 0.11, hump: 0.1, nose: 0.5, tailL: 0.2, anal: [{ a: 0.16, b: 0.36, h: 0.11 }] },
   kodai: { H: 0.42, hump: 0.13, nose: 0.45, peak: 0.56 },
-  halfmoon: { H: 0.46, W: 0.12, hump: 0.1, nose: 0.5, tailL: 0.2 },
   kelpsurfperch: { H: 0.43, W: 0.11, hump: 0.08, nose: 0.5, anal: [{ a: 0.16, b: 0.36, h: 0.105 }] },
   teppouuo: { H: 0.42, W: 0.1, hump: 0.02, nose: 0.3, peak: 0.55, mouth: 'sup', mouthLift: 0.6, dorsal: D(0.24, 0.74, 0.08, 0.4), anal: [{ a: 0.16, b: 0.36, h: 0.1 }], mouthSpec: { gape: 0.5, jaw: 0.6 } },
   minamikurodai: { H: 0.38, hump: 0.09, nose: 0.42, peak: 0.54, ped: 0.12, tailH: 0.38 },

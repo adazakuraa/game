@@ -15,7 +15,6 @@ export const BE_SPEC: Record<string, Over> = {
   honsomewake: { H: 0.15, W: 0.1, nose: 0.4, ped: 0.1, tail: 'round', tailL: 0.17, tailH: 0.2 },
   yamabuki: { H: 0.21, nose: 0.45, ped: 0.12, tail: 'round', tailL: 0.17, tailH: 0.24 },
   nishikibera: { H: 0.24, nose: 0.5, ped: 0.13, tail: 'round', tailL: 0.16 },
-  hokutobera: { H: 0.25, nose: 0.55, ped: 0.15, tailL: 0.15 },
   otomebera: { H: 0.22, nose: 0.45, ped: 0.11, tail: 'lunate', tailSpec: { fork: 0.4, upper: 1.2, lower: 1.2 }, tailL: 0.19, tailH: 0.3 },
   kamasubera: { H: 0.13, W: 0.1, nose: 0.2, ped: 0.07, mouthSpec: { gape: 0.3, jaw: 0.2 } },
   kyusen: { H: 0.19, nose: 0.45, ped: 0.1, tail: 'round', tailL: 0.19 },

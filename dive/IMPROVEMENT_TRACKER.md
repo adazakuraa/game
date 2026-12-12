@@ -1773,3 +1773,15 @@ n7は、下の文字はいらないかな。あともう少し早くしてほし
 - 色：洞窟の地面が灰色の「深場」の色（`layout.ts` `deepT`）になっていたので、洞窟の上の台地は普通の砂の色に（`westWeight` で抜く）。つららの明るさを 0.55 → 0.34 に。
 - 魚：洞窟の魚は「プレイヤーから 32〜75 m の居場所」へ移し替えるため、入口で潜ると群れが入口側に集まり、奥の出口には 0〜2 匹だった。`flora.ts` で出口の通路にも居場所（`caveSpots`）を足し、`creatures.ts` で洞窟の種の 3 群れに 1 つ（`gi % 3 === 0`）を出口側（z>966）に置いて動かさないようにした。出口の周り 12 m 内の魚 0 → 12、通路 96。
 - 確認：`agentsNear` / `homePoints`（テストフック）で数を測定。
+
+
+### 2026-12-12 写真風モデルの組み込み（作り直し 178 種＋新規 68 種）・削除種 7 種・データ修正・光沢低減
+依頼：作り直し GLB の差し替え、新規 GLB の有効化、光沢低減、削除種 7 種の除去、ナンヨウキンメ・ケラマハナダイのデータ修正（依頼文は PR 説明と要確認事項.md 参照）。
+- 済：作り直し 178 種の `fish/<id>.glb`・`_lo.glb` を差し替え、新規 68 種を配置して `photoManifest.gen.ts` を再生成（写真風 305 種）。触らない 11 種は変更なし。
+- 済：光沢低減（全種一律）。`photoModels.ts` の `PHOTO.matte`（粗さ 0.95・金属度 0・環境反射 0.12）を `creatures.ts` の `makeMaterial` の写真風の分岐が使う。以前は 0.8／0.35。縁の光 0.5 倍・カースティクス 0.3（PM-38）は据え置き。目の映り込み（`vFin>1.5`）はシェーダ側で別に残す。
+- 済：削除 7 種（hokutobera・kinmemodoki・sedakasuzu・suzumedai・benitenjikudai・halfmoon・hotarujako）。種定義・洞窟の出現（kinmemodoki）・体型の上書き（beBodies／taBodies）・GLB（あった 4 種）を除去。`kinmemodoki2`（深場）は残す。
+- 済：セーブ互換。`Game.ts` の `loadSave` で、種定義に無い id を `found`・`cooler`・`orders`・`board`／`quests` から取り除く（削除種の図鑑記録・クーラーボックスの獲物が消える）。
+- 済：データ修正。ナンヨウキンメ＝学名 Beryx decadactylus・全長 0.25 → 0.5 m。ケラマハナダイ＝Pseudanthias hypselosoma。
+- 済：`gen-photo-manifest.mjs` の容量の例外に hatampo・higehagi・isokasago・kelpgreenling を追加（報告のみ・最適化は後段）。
+- 確認：型検査・`npm run artifact`・開発サーバーの起動（コンソールのエラーなし）・旧セーブの読み込み・`probe-photo-glb.mts`。
+- 残り：実機での見た目の確認（ユーザ確認リスト.md）。要確認事項は「写真風モデルの組み込み（2026-12-12）」の節。

@@ -652,6 +652,12 @@ export class Game {
           const r = (v: number, f: number) => Math.round(clamp(Number.isFinite(v) ? v / f : 1, UI_SCALE.min, UI_SCALE.max) * 100) / 100;
           sv.ui = { shutter: r(sv.ui.shutter, UI_REBASE.shutter), ctl: r(sv.ui.ctl, UI_REBASE.ctl), base: UI_REBASE.ver };
         } else if (sv.ui) sv.ui.base = UI_REBASE.ver;
+        // 2026-12-12：種を削除した版（セイテンベラ・キンメモドキ・セダカスズメダイ・スズメダイ・ベニテンジクダイ・ハーフムーン・ホタルジャコ）。
+        // 種定義に無い id が残っていると図鑑の数や非 null 参照が壊れるので、読み込み時に取り除く（写真の記録は失われる。ほかの項目は触らない）
+        for (const id of Object.keys(sv.found ?? {})) if (!SPECIES_BY_ID.has(id)) delete sv.found[id];
+        if (sv.cooler) sv.cooler = sv.cooler.filter((c) => SPECIES_BY_ID.has(c.id));
+        if (sv.orders) sv.orders = sv.orders.filter((o) => !o.species || SPECIES_BY_ID.has(o.species));
+        for (const k of ['board', 'quests'] as const) if (sv[k]) sv[k] = sv[k]!.filter((q) => !q.species || SPECIES_BY_ID.has(q.species));
         return sv;
       }
     } catch {
