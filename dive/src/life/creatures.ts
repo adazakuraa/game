@@ -309,7 +309,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   // 写真風：うろこ・ひれの塗り分けは写真にあるので重ねない。ひれの周りは切り抜く
   const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
   if (photo) {
-    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}) };
+    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', FIN_SWAY_LAG: FIN_SWAY.lag.toFixed(3), FIN_SWAY_GAIN: FIN_SWAY.gain.toFixed(3), FIN_SWAY_MAX: FIN_SWAY.max.toFixed(3), ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}) };
     mat.alphaTest = 0.5;
     // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
     // 全種一律（調整値は photoModels.ts の PHOTO.matte。2026-12-12：0.8 / 0.35 → 0.95 / 0.12）
@@ -395,7 +395,23 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
         // 写真風：胸びれ（aPiv が非 0 の頂点）をヒンジ点のまわりで回す。uSwimB.z は振れ角（rad）。左右は同じ位相で漕ぐ：
         //   漕ぎ＝体の横軸（X）まわり（左右同じ向き）／開閉＝縦軸（Y）・体軸（Z）まわり（左右対称に外へ開く）。
         //   振れ角は aFlap の重み（付け根 0 → 先端 1）で付け根側を小さく、sw.y（速さ・滑空）で止まっている時も小さく動かす。
-        if ( dot( aPiv, aPiv ) > 0.0 ) {
+        if ( aFin > 2.5 ) {
+          // 分離した背びれ・臀びれ：付け根（aPiv＝その列の付け根の点）を通る前後軸（Z）まわりに回す＝ひれの横倒れ（sway）。
+          // 付け根の位置の体の波打ち（横ずれ）に位相を少し遅らせて同期。aFlap＝重み（付け根 0 → 先端 1）、符号＝背びれ＋・臀びれ−
+          // （先端が両方とも体の横ずれと同じ側へ流れるよう、背びれと臀びれで回す向きを逆にする）
+          float spf = clamp( 0.5 - aPiv.z, 0.0, 1.0 );
+          float qf = max( 0.0, spf - uSwimA.w ) / ( 1.0 - uSwimA.w );
+          float Af = uSwimA.x + uSwimA.y * qf + uSwimA.z * qf * qf;
+          float dsp = uSwimB.y * sw.y * Af * sin( sw.x - uSwimB.x * spf - FIN_SWAY_LAG );
+          float fang = clamp( dsp * FIN_SWAY_GAIN * aFlap, -FIN_SWAY_MAX, FIN_SWAY_MAX );
+          vec3 fd = transformed - aPiv;
+          vec3 fn = objectNormal;
+          float fc = cos( fang ), fs = sin( fang );
+          fd = vec3( fd.x * fc - fd.y * fs, fd.x * fs + fd.y * fc, fd.z );
+          fn = vec3( fn.x * fc - fn.y * fs, fn.x * fs + fn.y * fc, fn.z );
+          transformed = aPiv + fd;
+          objectNormal = normalize( fn );
+        } else if ( dot( aPiv, aPiv ) > 0.0 ) {
           float fsd = aPiv.x < 0.0 ? -1.0 : 1.0;
           float fa0 = uSwimB.z * ( 0.35 + 0.65 * sw.y ) * ( 0.4 + 0.6 * abs( aFlap ) );
           float frow = fa0 * sin( sw.w );
@@ -484,7 +500,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       transformed.xz *= 1.0 - pu * uPulse.y * aPulse;
       transformed.y += max( pu, 0.0 ) * uPulse.y * aPulse * 0.25;
       vGlow = aGlow;
-      vFin = aFin;
+      vFin = aFin > 2.5 ? 1.0 : aFin; // 3＝分離した背・臀びれ（FIN_SEP）は色・艶では通常のひれ
       vAO = aAO == 0.0 ? 1.0 : aAO;
       #ifdef GLOW_SPIN
         vGlow *= 0.15 + pow( 0.5 + 0.5 * sin( atan( position.z, position.x ) * 2.0 - uTime * 4.0 ), 3.0 ) * 1.6;
@@ -734,6 +750,8 @@ function photoTexture(l: PhotoLevel): THREE.Texture {
 }
 
 const PHOTO_SMALL = 0.04;
+/** 分離した背びれ・臀びれの横倒れ（sway）。回転角＝付け根の位置の体の横ずれ（体長比）× gain × 重み（付け根 0 → 先端 1）。lag＝体の波より遅らせる位相（rad）、max＝角の上限（rad） */
+const FIN_SWAY = { gain: 4, lag: 0.9, max: 0.45 };
 /** 遠景カードを使う視線の仰角の上限（体の横軸から。tan 40°＝0.84 が入る側、tan 36°＝0.73 が戻る側）。これより上や下から見る遠景は L1 メッシュ */
 export const CARD_TOP = { enter: Math.tan((40 * Math.PI) / 180), leave: Math.tan((36 * Math.PI) / 180), range: 28 };
 /** 遠景の魚の出現数の絞り：from m より遠い小〜中型の魚は、決まった個体を keep の割合だけ描く（近景の賑わいは残す。当たり・撮影の対象にもしない） */
