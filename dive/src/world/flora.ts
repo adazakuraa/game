@@ -51,6 +51,7 @@ function footMin(x: number, z: number, c: number): number {
 /** 岩の楕円体近似（ローカル座標の中心 c・半径 a。inv＝岩の行列の逆）。岩の表面の高さ・傾きを返すために使う */
 type RockEllipsoid = { inv: THREE.Matrix4; c: [number, number, number]; a: [number, number, number] };
 const ROCK_ELL = 0.95;
+const floraFixOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('floraFix') === '0';
 const _re0 = new THREE.Vector3(), _re1 = new THREE.Vector3(), _rn = new THREE.Vector3();
 /** (x, z) の真上から見た岩の上面：高さ y と、その点の上向きの法線（無ければ null） */
 function rockSurface(e: RockEllipsoid, x: number, z: number, nOut: THREE.Vector3): number | null {
@@ -70,6 +71,23 @@ function rockSurface(e: RockEllipsoid, x: number, z: number, nOut: THREE.Vector3
   nOut.copy(_re1);
   return t;
 }
+
+/** 点 (x,y,z) が岩の楕円体（外接箱の 95%。座らせる配置と同じ近似）の中か */
+function inRock(e: RockEllipsoid, x: number, y: number, z: number): boolean {
+  const m = e.inv.elements;
+  const lx = m[0] * x + m[4] * y + m[8] * z + m[12] - e.c[0], ly = m[1] * x + m[5] * y + m[9] * z + m[13] - e.c[1], lz = m[2] * x + m[6] * y + m[10] * z + m[14] - e.c[2];
+  const ax = e.a[0], ay = e.a[1], az = e.a[2];
+  return (lx * lx) / (ax * ax) + (ly * ly) / (ay * ay) + (lz * lz) / (az * az) < 1;
+}
+/** 形の頂点を最大 n 個だけ等間隔に取る（埋没の判定用） */
+function sampleVerts(g: THREE.BufferGeometry, n = 96): Float32Array {
+  const pos = g.getAttribute('position');
+  const step = Math.max(1, Math.floor(pos.count / n));
+  const out: number[] = [];
+  for (let i = 0; i < pos.count; i += step) out.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+  return new Float32Array(out);
+}
+type PlacedRock = { x: number; z: number; r: number; e: RockEllipsoid };
 
 function placeMatrix(x: number, z: number, scale: number | THREE.Vector3, r: Rng, alignToNormal = 0, sink = 0): THREE.Matrix4 {
   const sc = typeof scale === 'number' ? scale : Math.max(scale.x, scale.z);
@@ -615,6 +633,8 @@ export class Flora {
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
   slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[]; homes?: THREE.Vector3[] }[] = [];
   /** 岩（固い置き物のうち岩の材質）の足元の円。GLB に置き換えた置き物が岩にめり込まないための避け方に使う */
+  /** 最終的に置いた景色（スロットごと）。埋没・遮蔽の調査用 */
+  burialStats: Record<string, { n: number; near: number; before: { buried30: number; buried60: number; hidden: number; unhandled: number }; after: { buried30: number; hidden: number }; lifted: number; moved: number; removed: number }> = {};
   rockCircles: { x: number; z: number; r: number; e: RockEllipsoid }[] = [];
   /** 岩との重なりの対策の集計（スロット別：ずらした・除外した個数。試験・記録用） */
   /** 置き換えた形の大きさ（GLB と手続き生成の、水平の半径 x・z と高さ。スロット名-形の番号） */
@@ -1708,6 +1728,103 @@ export class Flora {
     return out;
   }
 
+  /** 個体（行列 m）の埋没率：形の頂点が岩の中にある割合 */
+  private buriedFrac(samples: Float32Array, m: THREE.Matrix4, rocks: PlacedRock[]): number {
+    const e = m.elements;
+    let bad = 0;
+    const n = samples.length / 3;
+    for (let i = 0; i < n; i++) {
+      const px = samples[i * 3], py = samples[i * 3 + 1], pz = samples[i * 3 + 2];
+      const x = e[0] * px + e[4] * py + e[8] * pz + e[12], y = e[1] * px + e[5] * py + e[9] * pz + e[13], z = e[2] * px + e[6] * py + e[10] * pz + e[14];
+      if (y < heightAt(x, z) - 0.03) { bad++; continue; } // 地形（斜面）に沈んでいる
+      for (const q of rocks) if (inRock(q.e, x, y, z)) { bad++; break; }
+    }
+    return bad / n;
+  }
+
+  /** 通常の遊泳視点（周りの 8 方向・足元より少し上）から、個体の中心か上の方が岩・地形に遮られずに見える方向の数 */
+  private clearViews(px: number, py: number, pz: number, height: number, radius: number, rocks: PlacedRock[]): number {
+    const targets = [py + height * 0.5, py + height * 0.85];
+    let clear = 0;
+    for (let k = 0; k < 8; k++) {
+      const yaw = (k * Math.PI) / 4, cx = px + Math.sin(yaw) * radius, cz = pz + Math.cos(yaw) * radius;
+      const cy = Math.min(Math.max(heightAt(cx, cz) + 0.7, py + 0.3), -1.0);
+      let ok = false;
+      for (const ty of targets) {
+        let blocked = false;
+        for (let s = 1; s <= 14 && !blocked; s++) {
+          const t = s / 15 * 0.92, x = cx + (px - cx) * t, y = cy + (ty - cy) * t, z = cz + (pz - cz) * t;
+          if (y < heightAt(x, z) - 0.05) { blocked = true; break; }
+          for (const q of rocks) if (inRock(q.e, x, y, z)) { blocked = true; break; }
+        }
+        if (!blocked) { ok = true; break; }
+      }
+      if (ok) clear++;
+    }
+    return clear;
+  }
+
+  /**
+   * 岩に埋まる・岩の陰に隠れる個体を、持ち上げる→岩から離す→出さない、の順に処理する（PR #260 の座らせる配置の続き）。
+   * 条件：形の頂点の埋没が 1 割以下・遊泳視点 8 方向のうち 2 方向以上から見える。戻り値の d は位置の変化。
+   */
+  private keepVisible(samples: Float32Array, bb: THREE.Box3, it: ScatterItem, st: NonNullable<Flora['burialStats'][string]>, handled: boolean, fix: boolean): { kind: 'ok' | 'lifted' | 'moved' | 'removed'; item: ScatterItem; dx: number; dy: number; dz: number } {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    it.m.decompose(p, q, sc);
+    const size = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, bb.max.y - bb.min.y) * Math.max(sc.x, sc.z);
+    const height = Math.max(0.05, bb.max.y * sc.y), foot = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * Math.max(sc.x, sc.z);
+    const vr = Math.min(Math.max(2, size * 1.5), 8);
+    const rocks = this.rocksNear(p.x, p.z, vr + foot + 3);
+    const same = { kind: 'ok' as const, item: it, dx: 0, dy: 0, dz: 0 };
+    if (rocks.length) st.near++;
+    const mk = (x: number, y: number, z: number, tilt: number) => {
+      const q2 = q.clone();
+      if (tilt > 0) {
+        const nrm = normalAt(x, z, new THREE.Vector3());
+        const upNow = new THREE.Vector3(0, 1, 0).applyQuaternion(q2);
+        q2.premultiply(new THREE.Quaternion().setFromUnitVectors(upNow, new THREE.Vector3(0, 1, 0).lerp(nrm, tilt).normalize()));
+      }
+      return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q2, sc);
+    };
+    const views = (m: THREE.Matrix4) => this.clearViews(m.elements[12], m.elements[13], m.elements[14], height, vr, rocks);
+    const b0 = this.buriedFrac(samples, it.m, rocks), v0 = views(it.m);
+    if (b0 > 0.3) st.before.buried30++;
+    if (b0 > 0.6) st.before.buried60++;
+    if (v0 === 0) st.before.hidden++;
+    const bad = b0 > 0.1 || v0 < 2;
+    if (bad && !handled) st.before.unhandled++;
+    if (!bad) return same;
+    if (!fix) { if (b0 > 0.3) st.after.buried30++; if (v0 === 0) st.after.hidden++; return same; }
+    const test = (m: THREE.Matrix4) => this.buriedFrac(samples, m, rocks) <= 0.1 && views(m) >= 2;
+    // ① 持ち上げる：まず今の高さから少し、だめなら「中心の地面の高さ」に座らせ直す（斜面では上向きを面の向きへ傾ける）。
+    //    置くときの「足元の最低点＋勾配ぶん埋める」は急な斜面で本体ごと地面に埋まる（調査：要確認事項 RR）ので、中心の地面を基準にする
+    const g0 = heightAt(p.x, p.z) - 0.03 * Math.max(sc.x, sc.z);
+    const tries: [number, number, number][] = [];
+    for (const f of [0, 0.05, 0.1, 0.2, 0.35]) tries.push([p.y + height * f, 0, f]);
+    for (const tilt of [0.5, 0.85]) for (const f of [0, 0.1, 0.2, 0.35]) { tries.push([g0 + height * f, tilt, f]); if (tilt === 0.5) tries.push([p.y + height * f, tilt, f]); }
+    for (const [y, tilt] of tries) {
+      const m = mk(p.x, y, p.z, tilt);
+      if (test(m)) { st.lifted++; return { kind: 'lifted', item: { m, c: it.c }, dx: 0, dy: y - p.y, dz: 0 }; }
+    }
+    // ② 見える位置へ移す（一番近い岩の中心から遠ざかる向き＋周りの 8 方向）。地面の高さに合わせて座らせ直す
+    let ux = 1, uz = 0, bestD = Infinity;
+    for (const r of rocks) { const d = Math.hypot(p.x - r.x, p.z - r.z); if (d < bestD) { bestD = d; ux = d > 1e-3 ? (p.x - r.x) / d : 1; uz = d > 1e-3 ? (p.z - r.z) / d : 0; } }
+    const base = Math.atan2(uz, ux);
+    for (const d of [0.4, 0.8, 1.3, 2, 3]) {
+      for (const da of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI]) {
+        const nx = p.x + Math.cos(base + da) * d, nz = p.z + Math.sin(base + da) * d;
+        for (const f of [0, 0.1, 0.25]) {
+          const ny = heightAt(nx, nz) + height * f;
+          const m = mk(nx, ny, nz, 0.5);
+          if (test(m)) { st.moved++; return { kind: 'moved', item: { m, c: it.c }, dx: nx - p.x, dy: ny - p.y, dz: nz - p.z }; }
+        }
+      }
+    }
+    // ③ 出さない
+    st.removed++;
+    return { kind: 'removed', item: it, dx: 0, dy: 0, dz: 0 };
+  }
+
   async loadModels(): Promise<void> {
     const models = await loadFloraModels();
     if (!models.length) return;
@@ -1727,6 +1844,23 @@ export class Flora {
       // 岩との重なりを避けて個体ごとに（ずらす／出さない）を決める。形（variant）ごとの足元の大きさで測る
       const st = (this.overlapStats[sl.slot] ??= { n: 0, hit: 0, seated: 0, nudged: 0, removed: 0, byZone: {} });
       const perVariant: ScatterItem[][] = vs.map(() => []);
+      const samples = fits.map((f) => sampleVerts(f.geo));
+      const bst = (this.burialStats[sl.slot] ??= { n: 0, near: 0, before: { buried30: 0, buried60: 0, hidden: 0, unhandled: 0 }, after: { buried30: 0, hidden: 0 }, lifted: 0, moved: 0, removed: 0 });
+      /** 最終の位置を決める：埋没・遮蔽の検査と処理（keepVisible）を通してから出す */
+      const done = (vi: number, i: number, item: ScatterItem, handled: boolean): void => {
+        bst.n++;
+        const r = this.keepVisible(samples[vi], fits[vi].geo.boundingBox!, item, bst, handled, !floraFixOff);
+        const col2 = sl.cols[i] ?? null;
+        if (r.kind === 'removed') {
+          if (col2) { col2.r = 0; col2.y1 = col2.y0 - 1; }
+          return;
+        }
+        if (r.kind !== 'ok') {
+          if (col2) { col2.x += r.dx; col2.z += r.dz; col2.y0 += r.dy; col2.y1 += r.dy; }
+          const hv = sl.homes?.[i]; if (hv) hv.add(new THREE.Vector3(r.dx, r.dy, r.dz));
+        }
+        perVariant[vi].push(r.item);
+      };
       sl.items.forEach((it, i) => {
         const vi = i % vs.length;
         const col = sl.cols[i] ?? null;
@@ -1739,7 +1873,7 @@ export class Flora {
         const rc = foots[vi] * Math.max(_cs.x, _cs.z);
         const near0 = this.rocksNear(_cp.x, _cp.z, rc);
         if (!near0.length) {
-          if (capped) { const m = new THREE.Matrix4().compose(_cp, _cq, _cs); perVariant[vi].push({ m, c: it.c }); } else perVariant[vi].push(it);
+          done(vi, i, capped ? { m: new THREE.Matrix4().compose(_cp, _cq, _cs), c: it.c } : it, false);
           return;
         }
         st.hit++;
@@ -1772,7 +1906,7 @@ export class Flora {
           if (col && dy > 0) { col.y0 += dy; col.y1 += dy; }
           const hv = sl.homes?.[i]; if (hv) hv.y += dy;
           st.seated++;
-          perVariant[vi].push({ m, c: it.c });
+          done(vi, i, { m, c: it.c }, true);
           return;
         }
         // ② 岩の側面が急（法線がほぼ水平）で座れない：従来どおり岩から離れる向きへずらし、遠すぎれば外す（PR #250）
@@ -1800,8 +1934,8 @@ export class Flora {
           const m = new THREE.Matrix4().compose(new THREE.Vector3(x, _cp.y + heightAt(x, z) - heightAt(_cp.x, _cp.z), z), _cq, _cs);
           if (col) { col.x = x; col.z = z; }
           const hv = sl.homes?.[i]; if (hv) { hv.x = x; hv.z = z; hv.y += heightAt(x, z) - heightAt(_cp.x, _cp.z); }
-          perVariant[vi].push({ m, c: it.c });
-        } else perVariant[vi].push(capped ? { m: new THREE.Matrix4().compose(_cp, _cq, _cs), c: it.c } : it);
+          done(vi, i, { m, c: it.c }, true);
+        } else done(vi, i, capped ? { m: new THREE.Matrix4().compose(_cp, _cq, _cs), c: it.c } : it, true);
       });
       vs.forEach((v, vi) => {
         // 画像が色を持っているので、インスタンス色（手続き生成用の暗い掛け合わせ）は白へ寄せて弱める（FLORA_TINT）
@@ -1819,7 +1953,7 @@ export class Flora {
       sl.set.dispose();
       for (const s of made) this.group.add(s.group);
       sl.set = made[0];
-      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩と重なった ${st.hit}：座らせた ${st.seated}・ずらした ${st.nudged}・除外 ${st.removed}）`);
+      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩と重なった ${st.hit}：座らせた ${st.seated}・ずらした ${st.nudged}・除外 ${st.removed}）／埋没・遮蔽の検査：岩の近く ${bst.near}・持ち上げ ${bst.lifted}・移動 ${bst.moved}・除外 ${bst.removed}`);
     }
   }
 

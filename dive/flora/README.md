@@ -33,3 +33,5 @@
 `coral_bush`→`carpet-bush`・`bush`、`coral_brain`→`carpet-brain`・`brain`、`coral_finger`→`carpet-stag`・`branch-3`、`coral_branch`→`carpet-stag_v2`・`branch-1`・`branch-2`、`coral_plate`→`carpet-plate`、`coral_table`→`table`、`seafan_a/b`→`fan`・`fan_v2`、`anemone_a/b`→`anemone`・`anemone_v2`、`kelp_a`→`kelp-giant`（遠景は `_lo` を `_far` に改名）。ウミウチワは遠景 338 三角形のため、`FLORA_SLOTS.fan` で描画 40 m・遠景切り替え 10 m に上書きしている。インスタンス色の効きは `FLORA_TINT`（0.3）。
 
 **v3（高精細サンプル）**：`flora/v3/<スロット>[_far].glb`。同じスロットの形 1 の差し替えとして目録（`v3` 欄）に載る。使わないときは URL に `?flora=v2`。負荷の測定は `node scripts/probe-flora-v3.cjs`（v2 と v3 を同じ視点で比べる）。
+
+**置き方の検査（`Flora.keepVisible`）**：読み込み時に全個体へ。形の頂点の埋没（地形・岩の中）が 1 割以下、遊泳視点 8 方向のうち 2 方向以上から見える、を満たすまで 持ち上げる→中心の地面に座らせて斜面へ傾ける→見える位置へ移す→出さない。`?floraFix=0` で外す。数は `node scripts/probe-flora-burial.cjs`。
