@@ -1967,7 +1967,7 @@ export class Flora {
           const bb = sg.boundingBox!;
           for (const it of perVariant[vi]) {
             it.m.decompose(_cp, _cq, _cs);
-            addSurfaceItem(sg, it.m, _cp.x, _cp.z, Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * Math.max(_cs.x, _cs.z), _cp.y + bb.max.y * _cs.y);
+            addSurfaceItem(sg, it.m, _cp.x, _cp.z, Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * Math.max(_cs.x, _cs.z), _cp.y + bb.max.y * _cs.y, fits[vi].geo);
           }
         });
       }

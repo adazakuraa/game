@@ -6,13 +6,13 @@ import { heightAt } from './layout';
  * bommies), found by a downward ray against the placed geometry. Used to set benthic animals onto rocks/coral
  * instead of floating at an estimated height.
  */
-type Item = { geo: THREE.BufferGeometry; m: THREE.Matrix4; x: number; z: number; r: number; top: number };
+type Item = { geo: THREE.BufferGeometry; m: THREE.Matrix4; x: number; z: number; r: number; top: number; /** 埋まり判定（insideSolid）に使う、表示中の形（足元の判定 surfaceAt は軽い形 geo のまま） */ hi?: THREE.BufferGeometry };
 const CELL = 6;
 const grid = new Map<string, Item[]>();
 const key = (ix: number, iz: number) => ix + ',' + iz;
 
-export function addSurfaceItem(geo: THREE.BufferGeometry, m: THREE.Matrix4, x: number, z: number, r: number, top: number): void {
-  const it: Item = { geo, m, x, z, r, top };
+export function addSurfaceItem(geo: THREE.BufferGeometry, m: THREE.Matrix4, x: number, z: number, r: number, top: number, hi?: THREE.BufferGeometry): void {
+  const it: Item = { geo, m, x, z, r, top, hi };
   for (let ix = Math.floor((x - r) / CELL); ix <= Math.floor((x + r) / CELL); ix++)
     for (let iz = Math.floor((z - r) / CELL); iz <= Math.floor((z + r) / CELL); iz++) {
       const k = key(ix, iz);
@@ -92,7 +92,7 @@ export function insideSolid(x: number, y: number, z: number): boolean {
   if (!list) return false;
   for (const it of list) {
     if (y > it.top || Math.hypot(x - it.x, z - it.z) > it.r) continue;
-    const geo = it.geo, idx = geo.index?.array, pos = geo.attributes.position?.array as ArrayLike<number> | undefined;
+    const geo = it.hi ?? it.geo, idx = geo.index?.array, pos = geo.attributes.position?.array as ArrayLike<number> | undefined;
     if (!idx || !pos) continue;
     let bb = bbCache.get(geo);
     if (!bb) { geo.computeBoundingBox(); bb = geo.boundingBox!; bbCache.set(geo, bb); }
