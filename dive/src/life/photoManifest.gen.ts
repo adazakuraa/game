@@ -416,7 +416,6 @@ export const PHOTO_MANIFEST: Record<string, { v: string; hi: PhotoFile; lo: Phot
   'moorishidol': { v: 'a5e3664d', hi: { bytes: 338004, tris: 4892, tex: [2048, 1280] }, lo: { bytes: 192124, tris: 648, tex: [2048, 1280] } },
   'moray': { v: 'd497263d', hi: { bytes: 368976, tris: 5380, tex: [2048, 1280] }, lo: { bytes: 209788, tris: 720, tex: [2048, 1280] } },
   'moyoufugu': { v: 'add1f8cf', hi: { bytes: 453304, tris: 4960, tex: [2048, 1280] }, lo: { bytes: 307116, tris: 702, tex: [2048, 1280] } },
-  'moyoumongaradooshi': { v: '4ae0f3d3', hi: { bytes: 435636, tris: 8266, tex: [2048, 1280] }, lo: { bytes: 275456, tris: 1102, tex: [2048, 1280] } },
   'mukadeebi': { v: 'c5bb10e8', hi: { bytes: 374696, tris: 4930, tex: [2048, 1280] }, lo: { bytes: 232332, tris: 768, tex: [2048, 1280] } },
   'mukademino': { v: 'ee0fbbe2', hi: { bytes: 432936, tris: 4582, tex: [2048, 1280] }, lo: { bytes: 296600, tris: 622, tex: [2048, 1280] } },
   'muneeso': { v: 'b53daa2a', hi: { bytes: 462212, tris: 4988, tex: [2048, 1280] }, lo: { bytes: 313892, tris: 692, tex: [2048, 1280] } },

@@ -23,7 +23,7 @@ const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, suj
 // 2026-12-13 継ぎ目・穴の修正（棘先などを独立した板として足した分）で上限をわずかに超えた 10 種（hi：kobudai 6084・mejina 6082・oyabicha 6506、lo：kingyohanadai 1138・mahata 1082・mejina 1208・montsukihagi 998・onikinme 1218・sazanamihagi 1112・takibera 920・yamihata 1068。要確認事項 SF-1）
 // DD-4（2026-12-13）で hanagonbe・ittenfuedai・misuji・yuuzen は工場の削減で上限内になり、この表から外した
 // 三角形数だけ緩める長体の種（Phase 12・工場報告の「長体クラス」。hi・lo。長い体を滑らかに曲げるのに必要）。容量の上限は変えない
-const TRI_EXCEPT = { mikadoumiushi: 1, hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
+const TRI_EXCEPT = { mikadoumiushi: 1, hamo: 1, itachiuo: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
 const TRI_EXCEPT_MAX = { hi: 9000, lo: 1300 };
 const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
 
