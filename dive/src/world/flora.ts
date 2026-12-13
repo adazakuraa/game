@@ -1981,7 +1981,7 @@ export class Flora {
       this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩と重なった ${st.hit}：座らせた ${st.seated}・ずらした ${st.nudged}・除外 ${st.removed}）／埋没・遮蔽の検査：岩の近く ${bst.near}・持ち上げ ${bst.lifted}・移動 ${bst.moved}・除外 ${bst.removed}`);
     }
     this.dropRemovedHomes();
-    if (this.movedHomes.size || this.removedHomes.size) this.onHomesSynced?.();
+    this.onHomesSynced?.();
   }
 
   /** 個体 i の住みか点（と、あれば下の点）を動かす。GLB への差し替えで景色が動いたとき、魚の住みかも追従させる */
