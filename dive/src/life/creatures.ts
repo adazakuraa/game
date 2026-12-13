@@ -25,7 +25,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
-import { deriveMotion } from './photoMotion';
+import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
 import { PHOTO, photoSizeK, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
@@ -273,7 +273,7 @@ function envSamples(lay: FishLayout): number[] {
  * Creature material. `lod1`: the L1 variant (§6.3-③): the same texture and look without the caustic pattern (its
  * average light stays) and without the scale relief (CR_LOD1), which only reads up close.
  */
-function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?: FishLayout, lod1 = false, photo = false): THREE.MeshStandardMaterial {
+function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?: FishLayout, lod1 = false, photo = false, bendZ = false): THREE.MeshStandardMaterial {
   const m = def.mat ?? {};
   const v2 = !photo && !(def.fish?.cet || def.fish?.pin) && (lay ? !!lay.v2 : fishV2(def));
   const mode: SwimMode | null = swimModeOf(def);
@@ -288,11 +288,14 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
     depthWrite: !translucent,
     envMapIntensity: 0.9,
   });
-  const swim = def.swim ?? [0, 0, 0];
+  // 魚以外の写真風モデルは GLB の重み（`_BEND`・`_PULSE`）で動くので、種の定義に係数が無い種には既定の係数を当てる（photoMotion.ts）
+  const nfm = photo ? NF_PHOTO_MOTION[def.kind] : undefined;
+  const swim = def.swim ?? nfm?.swim ?? [0, 0, 0];
   const flap = def.flap ?? [0, 0, 0];
-  const pulse = def.pulse ?? [0, 0];
+  const pulse = def.pulse ?? nfm?.pulse ?? [0, 0];
   const glow = new THREE.Color(m.glow ?? 0x000000);
   if (def.fish?.bendY) mat.defines = { BEND_Y: '' };
+  if (photo && bendZ) mat.defines = { ...(mat.defines ?? {}), BEND_Z: '' }; // 上から撮った形（カニ型）：脚は左右に広がるので、波打ちは前後へ振る
   if (def.id === 'atolla') mat.defines = { ...(mat.defines ?? {}), GLOW_SPIN: '' };
   // flashlight fish blink their light organ on and off, each on its own phase (see GLOW_BLINK below)
   const blink = def.id === 'hikarikinme' || def.id === 'hikarikinme2';
@@ -330,7 +333,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
     mat.roughness = Math.min(mat.roughness, (m.metal ?? 0) > 0.3 ? 0.28 : 0.38);
   }
   return underwaterMaterial(mat, {
-    key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : '') + (photo ? '-ph' : ''),
+    key: 'cr-' + def.kind + (translucent ? '-t' : '') + (blink ? '-blink' : '') + (mode ? '-sw' : '') + (mam ? '-mm' : '') + (v2 ? '-v2' : '') + (sheenMap ? '-sh' : '') + (lod1 ? '-l1' : '') + (photo ? '-ph' : '') + (photo && bendZ ? '-bz' : ''),
     caustic: 0.9,
     noCaustic: lod1,
     uniforms: {
@@ -491,6 +494,8 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       float wave = sin( uTime * uSwim.x + ph - position.z * uSwim.z );
       #ifdef BEND_Y
         transformed.y += wave * uSwim.y * aBend;
+      #elif defined( BEND_Z )
+        transformed.z += wave * uSwim.y * aBend;
       #else
         transformed.x += wave * uSwim.y * aBend;
       #endif
@@ -1229,8 +1234,8 @@ export class Creatures {
       const texLo = photoTexture(photo.lo);
       geo = photoGeometry(hiLv, def.kind);
       rt.geo1 = photoGeometry(photo.lo, def.kind);
-      mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo, 0.3, undefined, false, true);
-      mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true);
+      mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo, 0.3, undefined, false, true, hiLv.model.top);
+      mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true, hiLv.model.top);
       rt.photoHi = !!photo.hi;
     } else {
     const b = buildGeometry(def);
