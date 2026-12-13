@@ -32,7 +32,9 @@ const _s = new THREE.Vector3();
 const _p = new THREE.Vector3();
 
 /** 修正バッチ2 F2 (11): 置き物を地面に着ける調整値（足元は置き物の半径 ≒ scale × 0.75 とみなす） */
-export const PLACE = {
+export /** サンゴの置き場所の適性（底面が平たいので、緩やかな面に寄せる）。range＝輪の高低差/半径の上限、crest＝中心が周りの平均より高い量/半径の上限 */
+const FLORA_PLACE = { rad: 0.8, radSmall: 0.5, range: 1.6, crest: 0.02 };
+const PLACE = {
   /** 足元の 4 隅（中心と合わせて 5 点）の、中心からの片側の距離 = scale × この値 */
   corner: 0.6,
   /** 斜面で足元の高い側が浮かないよう、傾き（勾配）× 半径 × この値だけ埋める */
@@ -310,26 +312,6 @@ function tableCoral(coarse = false): THREE.BufferGeometry {
     c[i * 3] = 0.6 + 0.4 * t; c[i * 3 + 1] = 0.6 + 0.4 * t; c[i * 3 + 2] = 0.55 + 0.45 * t;
   }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Leather / mushroom soft coral: short stalk with a frilled cap. */
-function leatherCoral(coarse = false): THREE.BufferGeometry {
-  const pts: THREE.Vector2[] = [new THREE.Vector2(0.12, 0), new THREE.Vector2(0.1, 0.25), new THREE.Vector2(0.14, 0.4), new THREE.Vector2(0.45, 0.5), new THREE.Vector2(0.55, 0.47), new THREE.Vector2(0.5, 0.52), new THREE.Vector2(0.25, 0.56), new THREE.Vector2(0.0, 0.55)];
-  const g = new THREE.LatheGeometry(coarse ? [0, 2, 3, 4, 6, 7].map((i) => pts[i]) : pts, coarse ? 12 : 24);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  const c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const rr = Math.hypot(x, z);
-    const a = Math.atan2(z, x);
-    p.setY(i, y + (rr > 0.35 ? Math.sin(a * 7) * 0.05 * (rr - 0.35) * 5 : 0));
-    const t = Math.min(1, y / 0.5);
-    c[i * 3] = 0.7 + 0.3 * t; c[i * 3 + 1] = 0.7 + 0.3 * t; c[i * 3 + 2] = 0.6 + 0.3 * t;
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.deleteAttribute('uv');
   g.computeVertexNormals();
   return g;
 }
@@ -832,10 +814,20 @@ export class Flora {
     add(tuftG, grassMat, grass.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 0.7, r, 0.5, 0.05), c: color(0.22 + r() * 0.05, 0.4, 0.4 + r() * 0.2) })), 45, 30, undefined, false, undefined, undefined, 'seagrass');
 
     // ---- reef corals
-    const reefOk = (x: number, z: number) => zoneAt(x, z) === 'reef' && slopeAt(x, z) < 0.55 && (bommieAt(x, z) > 0.9 || r() < 0.18);
+    /** 底面が平たいサンゴが自然に接地できる場所か（FLORA_PLACE）。半径 rad の輪の 8 点と中心の高さを見て、傾きが急・頂上や稜線（中心が周りより高い）の場所を外す */
+    const flatAt = (x: number, z: number, rad: number) => {
+      const h0 = heightAt(x, z);
+      let lo = h0, hi = h0, sum = 0;
+      for (let k = 0; k < 8; k++) {
+        const a = k * Math.PI / 4, h = heightAt(x + Math.cos(a) * rad, z + Math.sin(a) * rad);
+        lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h;
+      }
+      return hi - lo <= rad * FLORA_PLACE.range && h0 - sum / 8 <= rad * FLORA_PLACE.crest;
+    };
+    const reefOk = (x: number, z: number) => zoneAt(x, z) === 'reef' && slopeAt(x, z) < 0.55 && (bommieAt(x, z) > 0.9 || r() < 0.18) && flatAt(x, z, FLORA_PLACE.rad);
     const brainG = domeColony(3, 12, 0.12, 1.4, 0.75);
     brainG.computeBoundingBox();
-    const brains = sample(150, [-200, 200, 120, 345], reefOk, 30);
+    const brains = sample(150, [-200, 200, 120, 345], reefOk, 120);
     solid(brainG, brainMat, brains.map(([x, z]) => {
       const c = [color(0.1, 0.35, 0.55), color(0.28, 0.3, 0.5), color(0.08, 0.45, 0.5), color(0.2, 0.4, 0.3)][Math.floor(r() * 4)];
       const sc = 0.5 + r() * 1.1;
@@ -856,7 +848,7 @@ export class Flora {
     stagVariants.forEach((g, vi) => {
       g.computeBoundingBox();
       const topY = g.boundingBox!.max.y;
-      const pts = sample(200, [-200, 200, 125, 345], reefOk, 30);
+      const pts = sample(200, [-200, 200, 125, 345], reefOk, 120);
       solid(g, coralMat, pts.map(([x, z]) => {
         const p = coralPalette[Math.floor(r() * coralPalette.length)];
         const sc = vi === 2 ? 0.9 + r() * 1.2 : 0.55 + r() * 0.6;
@@ -864,7 +856,7 @@ export class Flora {
         return { m: placeMatrix(x, z, sc, r, 0.3, 0.05), c: color(p[0], p[1], p[2]) };
       }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
       // dense coral heads on bommies (higher points)
-      const heads = sample(60, [-200, 200, 130, 340], (x, z) => reefOk(x, z) && bommieAt(x, z) > 2.2 + vi * 0.3, 40);
+      const heads = sample(60, [-200, 200, 130, 340], (x, z) => reefOk(x, z) && bommieAt(x, z) > 1.5 + vi * 0.2, 80);
       solid(g, coralMat, heads.map(([x, z]) => {
         const p = coralPalette[Math.floor(r() * coralPalette.length)];
         const sc = vi === 2 ? 1.0 + r() * 1.2 : 0.7 + r() * 0.6;
@@ -874,7 +866,7 @@ export class Flora {
       this.homes.reefSpots.push(...heads.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z)));
     });
     const tableG = tableCoral();
-    const tables = sample(110, [-200, 200, 140, 340], reefOk, 30);
+    const tables = sample(110, [-200, 200, 140, 340], reefOk, 120);
     solid(tableG, coralMat, tables.map(([x, z]) => {
       const sc = 0.9 + r() * 1.4;
       this.homes.underTables.push(new THREE.Vector3(x, heightAt(x, z) + sc * 0.45, z));
@@ -903,7 +895,7 @@ export class Flora {
     this.mats.push(bushMat);
     const bushG = domeColony(21, 9, 0.35, 3.2, 0.7);
     bushG.computeBoundingBox();
-    const bushes = sample(500, [-200, 200, 125, 345], reefOk, 30);
+    const bushes = sample(500, [-200, 200, 125, 345], reefOk, 120);
     solid(bushG, bushMat, bushes.map(([x, z]) => {
       const p = coralPalette[Math.floor(r() * coralPalette.length)];
       const sc = 0.2 + r() * 0.4;
@@ -915,14 +907,15 @@ export class Flora {
       const carpetBush: ScatterItem[] = [];
       const carpetBrain: ScatterItem[] = [];
       const carpetStag: ScatterItem[] = [];
-      const step = 1.5;
+      const step = 0.7;
       for (let z = 128; z < 348; z += step) {
         for (let x = -198; x < 198; x += step) {
           const px = x + (r() - 0.5) * step, pz = z + (r() - 0.5) * step;
           if (zoneAt(px, pz) !== 'reef') continue;
           const bom = bommieAt(px, pz);
           if (bom < 0.7) continue;
-          if (r() > Math.min(0.5, bom * 0.25)) {
+          if (!flatAt(px, pz, FLORA_PLACE.radSmall)) continue; // 頂上・稜線・急斜面には置かない（底面が合わない）
+          if (r() > Math.min(0.8, bom * 0.5)) {
             // a free patch of bommie surface between colonies: anchor for clams, sea stars, tube worms
             if (r() < 0.15) this.homes.bommieSpots.push(new THREE.Vector3(px, heightAt(px, pz) + 0.02, pz));
             continue;
@@ -951,17 +944,7 @@ export class Flora {
         set.group.traverse((o) => { o.castShadow = false; });
       }
     }
-    const softMat = underwaterMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }), {
-      key: 'soft',
-      vertexBody: SWAY_VERTEX.replace('SWAY_AMT', '0.12'),
-      vertexHead: 'varying vec3 vObj;',
-      fragHead: 'varying vec3 vObj;',
-      fragDiffuse: '{ float pol = uwNoise( vUwPos * 30.0 ); diffuseColor.rgb *= 0.8 + 0.3 * pol; }',
-    });
-    this.mats.push(softMat);
-    const leatherG = leatherCoral();
-    const leathers = sample(160, [-200, 200, 125, 345], reefOk, 30);
-    add(leatherG, softMat, leathers.map(([x, z]) => ({ m: placeMatrix(x, z, 0.5 + r() * 0.8, r, 0.5, 0.02), c: [color(0.15, 0.4, 0.62), color(0.12, 0.45, 0.5), color(0.3, 0.25, 0.55)][Math.floor(r() * 3)] })), 58, 40, undefined, false, leatherCoral(true), undefined, 'soft');
+    // ---- ソフトコーラル（レザー）は廃止（無地の円盤に見えるため削除。ユーザー判断 2026-12-13。GLB スロット 'soft' は残す）
 
     // ---- ウミウチワは廃止（GLB の質が他の景色に届かず、ユーザー承認で削除。要確認事項 TT）
 

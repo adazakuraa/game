@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | `carpet-bush` `carpet-brain` `carpet-stag` `carpet-plate` | サンゴのカーペット（藪・脳・指・板。礁に約 6,000） | なし |
 | `brain` `branch-1` `branch-2` `branch-3` `table` `bush` | 大きなサンゴ（脳・枝 2 種＋指状・テーブル・カリフラワー） | なし |
-| `soft` | ソフトコーラル | あり（0.12） |
+| `soft` | ソフトコーラル（置き物は 2026-12 に廃止。スロットだけ残す） | あり（0.12） |
 | `anemone` | イソギンチャク（0.9×0.4×1 m） | あり（強い） |
 | `sponge` | スポンジ | なし |
 | `seagrass` `kelp` `kelp-under` `kelp-giant` | 海草・海藻・下草・ジャイアントケルプ（単位高さ 1） | あり |
