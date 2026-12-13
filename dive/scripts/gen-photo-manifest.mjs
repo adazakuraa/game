@@ -17,7 +17,9 @@ const LIMIT = { hi: { tris: 6000, bytes: 512 * 1024 }, lo: { tris: 900, bytes: 3
 // 三角形・テクスチャ寸法の上限は変えない。工場側で小さくなったら、この表から外す。
 const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, sujiara: 1,
   // 2026-12-12 の作り直し・新規 GLB（hi 512KB 超：hatampo 527KB・higehagi 544KB・isokasago 541KB・kelpgreenling 540KB。higehagi の lo も 384KB 超の 394KB）。容量は報告のみ・最適化は後段フェーズ
-  hatampo: 1, higehagi: 1, isokasago: 1, kelpgreenling: 1 };
+  hatampo: 1, higehagi: 1, isokasago: 1, kelpgreenling: 1,
+  // 2026-12-13 陳腐化修正の再構築（yuuzen 600KB。容量は報告のみ）
+  yuuzen: 1 };
 // 三角形数だけ緩める長体の種（Phase 12・工場報告の「長体クラス」。hi・lo。長い体を滑らかに曲げるのに必要）。容量の上限は変えない
 const TRI_EXCEPT = { hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
 const TRI_EXCEPT_MAX = { hi: 9000, lo: 1300 };
