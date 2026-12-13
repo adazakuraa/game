@@ -1,4 +1,4 @@
-# 登場する生き物の一覧（全669種）
+# 登場する生き物の一覧（全661種）
 
 分類ごとに分けた一覧。★はレア度（★1=普通、★2=やや珍しい、★3=珍しい、★4=伝説）、🌙は夜行性。
 
@@ -18,7 +18,7 @@
 | 古生物（伝説） | 7 |
 | その他 | 1 |
 
-## 魚類（408種）
+## 魚類（407種）
 
 ### フグ・ハリセンボン・ハコフグ（15種）
 
@@ -442,7 +442,6 @@
 | オニダルマオコゼ | Synanceia verrucosa | サンゴ礁 | 0.5–30m | ★★★ |
 | キミオコゼ | Pterois antennata | サンゴ礁 | 2–50m | ★★ |
 | ヘコアユ | Aeoliscus strigatus | サンゴ礁 | 1–20m | ★ |
-| ヒポカンパス・インゲンス | Hippocampus ingens | 海藻の森 | 2–20m | ★★★ |
 | アオヤガラ | Fistularia commersonii | サンゴ礁 | 1–40m | ★ |
 | タツノオトシゴ | Hippocampus coronatus | 浅瀬ラグーン | 1–10m | ★★ |
 | ヨウジウオ | Syngnathus schlegeli | 浅瀬ラグーン | 1–15m | ★ |
@@ -503,7 +502,7 @@
 | ギンザケ | Oncorhynchus kisutch | 流氷の入り江 | 0–40m | ★★ |
 | ムスジガジ | Opisthocentrus ocellatus | 流氷の入り江 | 1–20m | ★ |
 
-## サメ類（21種）
+## サメ類（20種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
@@ -522,7 +521,6 @@
 | イタチザメ | Galeocerdo cuvier | 沖の大海原 | 2–140m | ★★★ |
 | アオザメ | Isurus oxyrinchus | 沖の大海原 | 5–150m | ★★★ |
 | オオメジロザメ | Carcharhinus leucas | ブルーホール | 10–50m | ★★★ |
-| ヒョウモンザメ | Triakis semifasciata | 海藻の森 | 2–20m | ★★ |
 | コバンザメ | Echeneis naucrates | 沖の大海原 | 0–40m | ★ |
 | ヨシキリザメ | Prionace glauca | 沖の大海原 | 0–150m | ★★ |
 | カグラザメ | Hexanchus griseus | 深海 | 150–430m | ★★★ |
@@ -593,11 +591,10 @@
 | ソデイカ | Thysanoteuthis rhombus | 沖の大海原 | 0–60m | ★★ |
 | ミミックオクトパス | Thaumoctopus mimicus | 浅瀬ラグーン | 1–20m | ★★★ |
 
-## ウミウシ・貝類（36種）
+## ウミウシ・貝類（35種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
-| アオウミウシ | Hypselodoris festiva | 岩礁 | 1–25m | ★★ |
 | センジュナマコ | Scotoplanes globosa | 深海 | 300–430m | ★★ |
 | ミカドウミウシ | Hexabranchus sanguineus | サンゴ礁 | 1–50m | ★★ |
 | アメフラシ | Aplysia kurodai | 岩礁 | 0.5–10m | ★ |
@@ -610,7 +607,7 @@
 | シロタエイロウミウシ | Goniobranchus sp. | サンゴ礁 | 3–30m | ★ |
 | キヌハダウミウシ | Gymnodoris sp. | 岩礁 | 1–20m | ★ |
 | サクラミノウミウシ | Sakuraeolis sakuraensis | 岩礁 | 1–15m | ★★ |
-| アオウミウシ（青型） | Hypselodoris festiva var. | 岩礁 | 1–20m | ★ |
+| アオウミウシ | Hypselodoris festiva var. | 岩礁 | 1–20m | ★ |
 | トゲモミジガイ | Astropecten polyacanthus | 浅瀬ラグーン | 1–50m | ★ |
 | クリオネ | Clione limacina | 流氷の入り江 | 0–30m | ★★ |
 | ムカデミノウミウシ | Pteraeolidia semperi | サンゴ礁 | 1–30m | ★ |
@@ -634,7 +631,7 @@
 | イボウミウシ | Phyllidia varicosa | サンゴ礁 | 5–40m | ★★ |
 | サラサウミウシ | Chromodoris annulata | サンゴ礁 | 3–30m | ★★ |
 
-## エビ・カニ類（30種）
+## エビ・カニ類（29種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
@@ -656,7 +653,6 @@
 | ムカデエビ | Remipedia | 水中洞窟 | 18–30m | ★★★ |
 | ゾウリエビ 🌙 | Parribacus japonicus | サンゴ礁 | 3–30m | ★★ |
 | カリフォルニアイセエビ | Panulirus interruptus | 海藻の森 | 2–40m | ★★ |
-| ケルプクラブ | Pugettia producta | 海藻の森 | 1–20m | ★ |
 | アヤメエビス | Sargocentron rubrum | サンゴ礁 | 2–30m | ★ |
 | テッポウエビ | Alpheus brevicristatus | 浅瀬ラグーン | 1–20m | ★ |
 | モンハナシャコ | Odontodactylus scyllarus | サンゴ礁 | 2–30m | ★★ |
@@ -669,7 +665,7 @@
 | カイカムリ | Lauridromia dehaani | 岩礁 | 5–50m | ★★ |
 | ソメンヤドカリ | Dardanus pedunculatus | サンゴ礁 | 3–30m | ★ |
 
-## ヒトデ・ウニ・ナマコ（28種）
+## ヒトデ・ウニ・ナマコ（27種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
@@ -693,7 +689,6 @@
 | オオイカリナマコ | Synapta maculata | 浅瀬ラグーン | 0.5–20m | ★★ |
 | キタムラサキウニ | Mesocentrotus nudus | 流氷の入り江 | 1–30m | ★ |
 | キヒトデ | Asterias amurensis | 流氷の入り江 | 1–40m | ★ |
-| パープルウニ | Strongylocentrotus purpuratus | 海藻の森 | 1–30m | ★ |
 | ジュズベリヒトデ | Fromia monilis | サンゴ礁 | 1–30m | ★ |
 | ラッパウニ | Toxopneustes pileolus | サンゴ礁 | 1–30m | ★★ |
 | パイプウニ | Heterocentrotus mamillatus | サンゴ礁 | 1–20m | ★ |
@@ -724,19 +719,16 @@
 | アンドンクラゲ | Carybdea brevipedalia | 浅瀬ラグーン | 0–10m | ★ |
 | ギヤマンクラゲ | Tima formosa | 岩礁 | 0–20m | ★ |
 
-## ゴカイ・ホヤ・その他の無脊椎（11種）
+## ゴカイ・ホヤ・その他の無脊椎（8種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
 | ハオリムシ | Lamellibrachia satsuma | 深海 | 300–430m | ★★ |
-| シラナミ | Tridacna maxima | サンゴ礁 | 0.5–20m | ★ |
 | イバラカンザシ | Spirobranchus giganteus | サンゴ礁 | 1–30m | ★ |
 | ヒカリボヤ | Pyrosoma atlanticum | 沖の大海原 | 10–400m | ★★ |
 | トリノアシ | Metacrinus rotundus | 深海 | 150–430m | ★★ |
 | オオグチボヤ | Megalodicopia hians | 深海 | 250–430m | ★★★ |
 | テヅルモヅル | Astrocladus coniferus | 深海 | 100–430m | ★★ |
-| バットスター | Patiria miniata | 海藻の森 | 1–30m | ★ |
-| ケルプシュリンプ | Heptacarpus sp. | 海藻の森 | 1–20m | ★★ |
 | ホシダカラ | Cypraea tigris | サンゴ礁 | 1–30m | ★ |
 | ケヤリムシ | Sabellastarte japonica | 岩礁 | 0–20m | ★ |
 
