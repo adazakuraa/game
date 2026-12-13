@@ -66,6 +66,15 @@ const SWAY_WEIGHTED = /* glsl */ `
 /** GLB に置き換えた置き物のインスタンス色の効き（0＝無視・1＝手続き生成と同じ掛け合わせ）。GLB の画像が色を持つので弱める（AA-7。サンプルは白っぽい基準色ではなかった） */
 export const FLORA_TINT = 0.3;
 
+/**
+ * 岩との重なりの避け方（ユーザーの実機での指摘：GLB に置き換えた置き物が岩にめり込む）。置き物の位置は手続き生成の形を前提に決まっているので、
+ * 置き換えた形の足元の大きさ（GLB の外形 × 個別の拡大率 × FLORA_FOOT）が岩の足元（岩の外形 × FLORA_ROCK_FOOT）と重なるときは、岩から離れる向きにずらし、
+ * ずらす量が上限（FLORA_NUDGE_MAX m ＋ 足元の半径の半分）を超える・ずらしても別の岩と重なるときはその個体を出さない（当たりも無効にする）。
+ */
+export const FLORA_FOOT = 0.9;
+export const FLORA_ROCK_FOOT = 0.9;
+export const FLORA_NUDGE_MAX = 1.2;
+
 export type FloraVariant = {
   slot: string;
   variant: number;

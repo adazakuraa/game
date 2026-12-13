@@ -6,13 +6,13 @@ import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
 import { addSurfaceItem } from './surface';
-import { addCollider, addSphere, resolveCapsule } from './colliders';
+import { addCollider, addSphere, resolveCapsule, type Collider } from './colliders';
 import { SWAY_VERTEX, underwaterMaterial } from '../render/underwater';
 import { baked, pbr } from '../render/baked';
 import { makeBlade, makeSeaFan } from '../render/textures';
 import { fbm2, mulberry32, simplex2 } from '../utils/noise';
 import { boneTuftGeometry, matGeometry, ribGeometry, skullGeometry, vertebraGeometry, whaleLayout } from './whalefall';
-import { FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
+import { FLORA_FOOT, FLORA_NUDGE_MAX, FLORA_ROCK_FOOT, FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
 import { driftwoodGeometry, leafLitterGeometry, mangroveGeometry, planSouth, reedGeometry, SOUTH_HOME_NAMES, sunkenBoatGeometry, sunkenTreeGeometry } from './southScenery';
 
 export const GARDEN_EEL_PATCH = { x: 28, z: 78, r: 13 };
@@ -588,7 +588,13 @@ export class Flora {
   readonly group = new THREE.Group();
   private sets: ScatterSet[] = [];
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
-  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number }[] = [];
+  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[] }[] = [];
+  /** 岩（固い置き物のうち岩の材質）の足元の円。GLB に置き換えた置き物が岩にめり込まないための避け方に使う */
+  rockCircles: { x: number; z: number; r: number }[] = [];
+  /** 岩との重なりの対策の集計（スロット別：ずらした・除外した個数。試験・記録用） */
+  /** 置き換えた形の大きさ（GLB と手続き生成の、水平の半径 x・z と高さ。スロット名-形の番号） */
+  fitInfo: Record<string, { glb: number[]; proc: number[] }> = {};
+  overlapStats: Record<string, { n: number; nudged: number; removed: number; byZone: Record<string, number> }> = {};
   /** 置き換えた形の記録（試験用） */
   modelStatus: string[] = [];
   private mats: THREE.Material[] = [];
@@ -745,20 +751,24 @@ export class Flora {
      *  far: coarse geometry for cells beyond FLORA_LOD.farDist. Cells are never larger than FLORA_LOD.maxCell. */
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, items: ScatterItem[], view = 58, cell = 40, hi?: THREE.BufferGeometry, solid = false, far?: THREE.BufferGeometry, farDist = FLORA_LOD.farDist, slot?: string) => {
       if (!items.length) return;
+      const cols: (Collider | null)[] = [];
       if (solid) {
         geo.computeBoundingBox();
         const bb = geo.boundingBox!;
         const gr = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * 0.8;
         for (const it of items) {
           it.m.decompose(_cp, _cq, _cs);
-          addCollider({ x: _cp.x, z: _cp.z, r: gr * Math.max(_cs.x, _cs.z), y0: _cp.y + bb.min.y * _cs.y, y1: _cp.y + bb.max.y * _cs.y * 0.92 });
+          const col: Collider = { x: _cp.x, z: _cp.z, r: gr * Math.max(_cs.x, _cs.z), y0: _cp.y + bb.min.y * _cs.y, y1: _cp.y + bb.max.y * _cs.y * 0.92 };
+          addCollider(col);
+          cols.push(col);
+          if (mat === rockMat) this.rockCircles.push({ x: _cp.x, z: _cp.z, r: (gr / 0.8) * Math.max(_cs.x, _cs.z) * FLORA_ROCK_FOOT });
           addSurfaceItem(geo, it.m, _cp.x, _cp.z, (gr / 0.8) * Math.max(_cs.x, _cs.z), _cp.y + bb.max.y * _cs.y);
         }
       }
       const set = new ScatterSet(geo, mat, items, view, Math.min(cell, FLORA_LOD.maxCell), hi, undefined, far, farDist);
       this.sets.push(set);
       this.group.add(set.group);
-      if (slot && FLORA_SLOTS[slot]) this.slotted.push({ slot, set, geo, items, view, cell: Math.min(cell, FLORA_LOD.maxCell), farDist });
+      if (slot && FLORA_SLOTS[slot]) this.slotted.push({ slot, set, geo, items, view, cell: Math.min(cell, FLORA_LOD.maxCell), farDist, cols });
     };
     const solid = (geo: THREE.BufferGeometry, mat: THREE.Material, items: ScatterItem[], view = 58, cell = 40, hi?: THREE.BufferGeometry, far?: THREE.BufferGeometry, farDist?: number, slot?: string) => add(geo, mat, items, view, cell, hi, true, far, farDist, slot);
     const slopeAt = (x: number, z: number) => 1 - normalAt(x, z, _n).y;
@@ -1629,20 +1639,81 @@ export class Flora {
    * 景色の GLB（`dive/flora/`）を取って、スロットごとに置き物を差し替える。取れない・壊れている形は手続き生成のまま。
    * 置き物は形ごとに順番に割り振る（`<スロット>_v2.glb` などがあれば 2 形以上）。位置・大きさ・色・当たりは今のまま。
    */
+  /** (x, z) から r + 岩の半径 以内にある岩の足元の円（空間ハッシュ。初回に作る） */
+  private rockGrid: Map<string, { x: number; z: number; r: number }[]> | null = null;
+  private rocksNear(x: number, z: number, rc: number): { x: number; z: number; r: number }[] {
+    const C = 8;
+    if (!this.rockGrid) {
+      this.rockGrid = new Map();
+      for (const q of this.rockCircles) { const k = Math.floor(q.x / C) + ',' + Math.floor(q.z / C); const l = this.rockGrid.get(k); if (l) l.push(q); else this.rockGrid.set(k, [q]); }
+    }
+    const out: { x: number; z: number; r: number }[] = [];
+    const n = Math.ceil((rc + 6) / C), ix = Math.floor(x / C), iz = Math.floor(z / C);
+    for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const q of this.rockGrid.get(ix + a + ',' + (iz + b)) ?? []) if (Math.hypot(q.x - x, q.z - z) < rc + q.r) out.push(q);
+    return out;
+  }
+
   async loadModels(): Promise<void> {
     const models = await loadFloraModels();
     if (!models.length) return;
+    const _cp = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cs = new THREE.Vector3();
     const bySlot = new Map<string, typeof models>();
     for (const m of models) bySlot.set(m.slot, [...(bySlot.get(m.slot) ?? []), m]);
     for (const sl of this.slotted) {
       const vs = bySlot.get(sl.slot);
       if (!vs) continue;
       const made: ScatterSet[] = [];
+      const fits = vs.map((v) => fitFloraGeometry(v, sl.geo));
+      fits.forEach((f, vi) => {
+        const g = f.geo.boundingBox!, pb = (sl.geo.boundingBox ?? (sl.geo.computeBoundingBox(), sl.geo.boundingBox))!;
+        this.fitInfo[`${sl.slot}-${vi + 1}`] = { glb: [Math.max(-g.min.x, g.max.x), Math.max(-g.min.z, g.max.z), g.max.y - g.min.y].map((v) => +v.toFixed(2)), proc: [Math.max(-pb.min.x, pb.max.x), Math.max(-pb.min.z, pb.max.z), pb.max.y - pb.min.y].map((v) => +v.toFixed(2)) };
+      });
+      const foots = fits.map((f) => { const bb = f.geo.boundingBox!; return Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * FLORA_FOOT; });
+      // 岩との重なりを避けて個体ごとに（ずらす／出さない）を決める。形（variant）ごとの足元の大きさで測る
+      const st = (this.overlapStats[sl.slot] ??= { n: 0, nudged: 0, removed: 0, byZone: {} });
+      const perVariant: ScatterItem[][] = vs.map(() => []);
+      sl.items.forEach((it, i) => {
+        const vi = i % vs.length;
+        const col = sl.cols[i] ?? null;
+        st.n++;
+        it.m.decompose(_cp, _cq, _cs);
+        const rc = foots[vi] * Math.max(_cs.x, _cs.z);
+        let x = _cp.x, z = _cp.z, moved = 0, hit = false;
+        for (let k = 0; k < 4; k++) {
+          const near = this.rocksNear(x, z, rc);
+          let any = false;
+          for (const q of near) {
+            const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz), need = rc + q.r;
+            if (d >= need) continue;
+            any = true; hit = true;
+            const ux = d > 1e-3 ? dx / d : 1, uz = d > 1e-3 ? dz / d : 0, push = need - d + 0.05;
+            x += ux * push; z += uz * push; moved += push;
+          }
+          if (!any) break;
+          if (k === 3) moved = Infinity;
+        }
+        if (hit) {
+          const zn = zoneAt(_cp.x, _cp.z);
+          st.byZone[zn] = (st.byZone[zn] ?? 0) + 1;
+        }
+        if (moved > FLORA_NUDGE_MAX + rc * 0.5) {
+          st.removed++;
+          if (col) { col.r = 0; col.y1 = col.y0 - 1; }
+          return;
+        }
+        if (hit) {
+          st.nudged++;
+          const m = it.m.clone();
+          m.setPosition(x, _cp.y + heightAt(x, z) - heightAt(_cp.x, _cp.z), z);
+          if (col) { col.x = x; col.z = z; }
+          perVariant[vi].push({ m, c: it.c });
+        } else perVariant[vi].push(it);
+      });
       vs.forEach((v, vi) => {
         // 画像が色を持っているので、インスタンス色（手続き生成用の暗い掛け合わせ）は白へ寄せて弱める（FLORA_TINT）
-        const items = sl.items.filter((_, i) => i % vs.length === vi).map((it) => (it.c ? { m: it.m, c: new THREE.Color(1, 1, 1).lerp(it.c, FLORA_TINT) } : it));
+        const items = perVariant[vi].map((it) => (it.c ? { m: it.m, c: new THREE.Color(1, 1, 1).lerp(it.c, FLORA_TINT) } : it));
         if (!items.length) return;
-        const f = fitFloraGeometry(v, sl.geo);
+        const f = fits[vi];
         const set = new ScatterSet(f.geo, floraMaterial(v), items, Math.min(sl.view, FLORA_SLOTS[sl.slot].view ?? sl.view), sl.cell, undefined, undefined, f.far ?? undefined, FLORA_SLOTS[sl.slot].farDist ?? sl.farDist);
         set.shadows = sl.set.shadows;
         made.push(set);
@@ -1654,7 +1725,7 @@ export class Flora {
       sl.set.dispose();
       for (const s of made) this.group.add(s.group);
       sl.set = made[0];
-      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個`);
+      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩との重なり：ずらした ${st.nudged}・除外 ${st.removed}）`);
     }
   }
 
