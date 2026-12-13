@@ -29,7 +29,8 @@ const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
 const speciesIds = new Set();
 for (const f of readdirSync(join(root, 'src', 'life')).filter((f) => /^species\d*\.ts$/.test(f))) {
   const src = readFileSync(join(root, 'src', 'life', f), 'utf8');
-  for (const m of src.matchAll(/\bid:\s*'([A-Za-z0-9_-]+)'/g)) speciesIds.add(m[1]);
+  for (const m of src.matchAll(/\bid:\s*['"]([A-Za-z0-9_-]+)['"]/g)) speciesIds.add(m[1]);
+  for (const m of src.matchAll(/\bnf\(\s*['"][A-Za-z0-9_-]+['"]\s*,\s*['"]([A-Za-z0-9_-]+)['"]/g)) speciesIds.add(m[1]);
   // f('id', …)／fx("id", …) 形式の定義（species.ts・species11.ts など）
   for (const m of src.matchAll(/(?:^|[^A-Za-z0-9_])(?:f|fx)\(\s*['"]([A-Za-z0-9_-]+)['"]/gm)) speciesIds.add(m[1]);
 }
