@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CARRY_SHARK, SPECIES, type SpeciesDef } from './species';
+import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, type SpeciesDef } from './species';
 import { surfaceAt, surfaceRestAt } from '../world/surface';
 import { buildFish, buildJelly, buildNudibranch, setAttr, type FishLayout } from './models';
 import { buildCephalopod, paintCephMarks } from './cephalopods';
@@ -32,6 +32,8 @@ import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type Swim
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
   /** 5 m cell key this group is registered under in the crowding map (Phase 4) */
   cell?: string;
+  /** サンゴの周りの魚：この群れの住みかの近くにあって、この群れが「付いた」サンゴの点（`coralCover`） */
+  cov?: THREE.Vector3[];
   /** curious-follow state: 0 idle, 1 following the diver, 2 leaving (Phase 4) */
   cur?: number; curT?: number; curSide?: number;
   /** デバッグ「選んだ魚だけ」で roam を縮める前の値（戻す用） */
@@ -681,6 +683,8 @@ export const NIGHT = {
 const COMPANION = { ahead: 2.2, side: 1.6, minSpeed: 1.2, warp: 25, warpBack: 4 };
 
 /** Phase 4: how schools spread over habitat points and how residents react to the diver. */
+/** サンゴの周りの魚の寄せ方（住みかの選び方だけ。魚の数は変えない）。r＝「サンゴに付く」距離（m）、gain＝まだ魚のいないサンゴ 1 つ分の得点、mismatch＝形が合わない罰点、tries＝候補の数 */
+export const CORAL_FISH = { r: 2, gain: 0.6, mismatch: 0.8, tries: 24 };
 export const SPREAD = { cell: 5, maxSpecies: 3, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
@@ -852,6 +856,7 @@ export class Creatures {
 
   /** Register a group's home cell (and unregister the old one). Only swimming kinds count toward crowding. */
   private mixSet(def: SpeciesDef, g: Group, p: THREE.Vector3): void {
+    if (def.region === 'coralTops') this.coralCover(g, p);
     if (g.cell) {
       const m = this.spotMix.get(g.cell);
       if (m) {
@@ -878,9 +883,57 @@ export class Creatures {
     return (this.homes as unknown as Record<string, THREE.Vector3[]>)[reg];
   }
 
+  /**
+   * サンゴの周りの魚（住みかが coralTops の群れ）：サンゴ礁の 7 割ほどのサンゴに魚が付くよう、住みかの選び方だけを寄せる（魚の数は増やさない）。
+   * 候補の点ごとに「半径 CORAL_FISH.r m 以内の、まだ群れが付いていないサンゴの数」（`coralGain`）が多い点を選ぶ（集合の被覆）。
+   * 付いた印は群れごとに持ち（`Group.cov`）、群れが引っ越せば外す。形の合わない候補（小さなスズメダイ類＝枝状・ブッシュ以外、ハタ・ゴンベ類＝テーブル・塊以外）は罰点。
+   */
+  private coralCovCount = new Map<THREE.Vector3, number>();
+  private coralGrid: Map<string, THREE.Vector3[]> | null = null;
+  private coralCellKey(x: number, z: number): string { return Math.floor(x / CORAL_FISH.r) + ',' + Math.floor(z / CORAL_FISH.r); }
+  /** 点 (x,z) の半径 CORAL_FISH.r m 以内にあるサンゴの点 */
+  private coralWithin(x: number, z: number): THREE.Vector3[] {
+    if (!this.coralGrid) {
+      this.coralGrid = new Map();
+      for (const q of this.homeList('coralTops')) {
+        const k = this.coralCellKey(q.x, q.z);
+        let a = this.coralGrid.get(k);
+        if (!a) this.coralGrid.set(k, (a = []));
+        a.push(q);
+      }
+    }
+    const cx = Math.floor(x / CORAL_FISH.r), cz = Math.floor(z / CORAL_FISH.r), out: THREE.Vector3[] = [];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const a = this.coralGrid.get((cx + i) + ',' + (cz + j));
+      if (a) for (const q of a) if (Math.hypot(q.x - x, q.z - z) <= CORAL_FISH.r) out.push(q);
+    }
+    return out;
+  }
+  private coralGain(x: number, z: number): number {
+    let n = 0;
+    for (const q of this.coralWithin(x, z)) if (!this.coralCovCount.get(q)) n++;
+    return n;
+  }
+  /** 群れ g の住みかが p になった：前の印を外し、p の近くのサンゴに印をつける */
+  private coralCover(g: Group, p: THREE.Vector3): void {
+    if (g.cov) for (const q of g.cov) { const n = (this.coralCovCount.get(q) ?? 1) - 1; if (n > 0) this.coralCovCount.set(q, n); else this.coralCovCount.delete(q); }
+    g.cov = this.coralWithin(p.x, p.z);
+    for (const q of g.cov) this.coralCovCount.set(q, (this.coralCovCount.get(q) ?? 0) + 1);
+  }
+  private coralFit(def: SpeciesDef, q: THREE.Vector3): number {
+    const kind = this.homes.coralKind.get(q);
+    if (!kind) return 0;
+    if (def.hab === 'coralHover') return kind === 'branch' || kind === 'bush' ? 0 : CORAL_FISH.mismatch;
+    if (def.hab === 'perch') return kind === 'table' || kind === 'brain' ? 0 : CORAL_FISH.mismatch;
+    return 0;
+  }
+
   /** Of a few random candidates, take the least crowded habitat point. */
   private pickSpread(arr: THREE.Vector3[], ok: (q: THREE.Vector3) => boolean = () => true, tries = 8, id?: string): THREE.Vector3 | null {
     if (id) tries *= 2; // Phase 4: with a species id, sample more so the crowding check can bite
+    const coral = !!id && arr === this.coralAllCache;
+    const def = coral ? SPECIES_BY_ID.get(id!) : undefined;
+    if (coral) tries = CORAL_FISH.tries;
     let best: THREE.Vector3 | null = null, bestUse = Infinity;
     for (let k = 0, found = 0; k < tries * 5 && found < tries; k++) {
       const q = arr[Math.floor(this.rnd() * arr.length)];
@@ -888,6 +941,7 @@ export class Creatures {
       found++;
       let u = (this.homeUse.get(q) ?? 0) + this.rnd() * 0.5;
       if (id && this.mixFull(id, q.x, q.z)) u += 50; // crowded cell: last resort only
+      if (coral) u += -this.coralGain(q.x, q.z) * CORAL_FISH.gain + (def ? this.coralFit(def, q) : 0);
       if (u < bestUse) { bestUse = u; best = q; }
     }
     if (best) this.homeUse.set(best, (this.homeUse.get(best) ?? 0) + 1);
