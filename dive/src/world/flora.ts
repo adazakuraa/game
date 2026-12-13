@@ -12,7 +12,7 @@ import { baked, pbr } from '../render/baked';
 import { makeBlade, makeSeaFan } from '../render/textures';
 import { fbm2, mulberry32, simplex2 } from '../utils/noise';
 import { boneTuftGeometry, matGeometry, ribGeometry, skullGeometry, vertebraGeometry, whaleLayout } from './whalefall';
-import { FLORA_SLOTS, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
+import { FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
 import { driftwoodGeometry, leafLitterGeometry, mangroveGeometry, planSouth, reedGeometry, SOUTH_HOME_NAMES, sunkenBoatGeometry, sunkenTreeGeometry } from './southScenery';
 
 export const GARDEN_EEL_PATCH = { x: 28, z: 78, r: 13 };
@@ -585,7 +585,7 @@ export class Flora {
   readonly group = new THREE.Group();
   private sets: ScatterSet[] = [];
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
-  private slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number }[] = [];
+  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number }[] = [];
   /** 置き換えた形の記録（試験用） */
   modelStatus: string[] = [];
   private mats: THREE.Material[] = [];
@@ -1636,10 +1636,11 @@ export class Flora {
       if (!vs) continue;
       const made: ScatterSet[] = [];
       vs.forEach((v, vi) => {
-        const items = sl.items.filter((_, i) => i % vs.length === vi);
+        // 画像が色を持っているので、インスタンス色（手続き生成用の暗い掛け合わせ）は白へ寄せて弱める（FLORA_TINT）
+        const items = sl.items.filter((_, i) => i % vs.length === vi).map((it) => (it.c ? { m: it.m, c: new THREE.Color(1, 1, 1).lerp(it.c, FLORA_TINT) } : it));
         if (!items.length) return;
         const f = fitFloraGeometry(v, sl.geo);
-        const set = new ScatterSet(f.geo, floraMaterial(v), items, sl.view, sl.cell, undefined, undefined, f.far ?? undefined, sl.farDist);
+        const set = new ScatterSet(f.geo, floraMaterial(v), items, Math.min(sl.view, FLORA_SLOTS[sl.slot].view ?? sl.view), sl.cell, undefined, undefined, f.far ?? undefined, FLORA_SLOTS[sl.slot].farDist ?? sl.farDist);
         set.shadows = sl.set.shadows;
         made.push(set);
       });
