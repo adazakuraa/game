@@ -585,7 +585,7 @@ export class Flora {
   readonly group = new THREE.Group();
   private sets: ScatterSet[] = [];
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
-  private slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number }[] = [];
+  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number }[] = [];
   /** 置き換えた形の記録（試験用） */
   modelStatus: string[] = [];
   private mats: THREE.Material[] = [];
