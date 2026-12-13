@@ -401,6 +401,7 @@ export class Game {
     this.waterfall = new Waterfall(this.env.pointScale);
     this.scene.add(this.waterfall.group);
     this.creatures = new Creatures(this.flora.homes);
+    this.flora.onHomesSynced = () => this.creatures.syncHomes(this.flora.movedHomes, this.flora.removedHomes); // 景色の GLB への差し替えで動いた・外れた住みか点に、魚の群れが追従する（CF-3）
     this.creatures.renderer = this.renderer; // draws the L2 atlas cells (PHASE8-DESIGN §1.3)
     mark('creatures');
     this.scene.add(this.creatures.group);
