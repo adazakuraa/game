@@ -5,6 +5,7 @@
 const { chromium } = require('playwright');
 const arg = (k, d) => ((process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3)) || d;
 const url = arg('url', 'http://127.0.0.1:5190/'), secs = +arg('secs', 3);
+const RAD = +arg('rad', 60);
 const places = arg('places', 'reef,reefdown,lagoon,rocky,wall,kelp,cold,ruins,wreck,cave').split(',');
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
@@ -16,7 +17,8 @@ const places = arg('places', 'reef,reefdown,lagoon,rocky,wall,kelp,cold,ruins,wr
   await page.waitForFunction(() => window.__floraModels && window.__floraModels.length > 0, null, { timeout: 150000 }).catch(() => {});
   await page.waitForTimeout(2000);
   // 検査の関数を page に入れる
-  await page.evaluate(() => {
+  await page.evaluate((RAD) => {
+    window.__RAD = RAD;
     const T = window.__THREE_GAME_TEST_HOOKS__, g = T.game;
     const V = g.camera.position.constructor, M4 = g.camera.matrixWorld.constructor;
     const slotOf = new Map();
@@ -60,7 +62,7 @@ const places = arg('places', 'reef,reefdown,lagoon,rocky,wall,kelp,cold,ruins,wr
         const d = rt.def;
         rt.agents.forEach((a, k) => {
           const grp = rt.groups[a.g]; if (!grp || grp.absent || a.taken) return;
-          if (Math.hypot(a.p.x - cam.x, a.p.z - cam.z) > 60) return;
+          if (Math.hypot(a.p.x - cam.x, a.p.z - cam.z) > window.__RAD) return;
           const key = d.id + '#' + k; if (window.__buriedSeen.has(key)) return; n++;
           const sink = T.heightAt(a.p.x, a.p.z) - a.p.y;
           const inS = window.__insideScenery(a.p.x, a.p.y, a.p.z);
@@ -73,7 +75,7 @@ const places = arg('places', 'reef,reefdown,lagoon,rocky,wall,kelp,cold,ruins,wr
       }
       return n;
     };
-  });
+  }, RAD);
   for (const pl of places) {
     try { await page.evaluate((p) => window.__THREE_GAME_TEST_HOOKS__.setState(p), pl); } catch (e) { console.log('skip', pl, String(e).slice(0, 80)); continue; }
     await page.waitForTimeout(secs * 1000);

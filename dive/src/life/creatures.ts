@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, type SpeciesDef } from './species';
-import { surfaceAt, surfaceRestAt } from '../world/surface';
+import { insideSolid, surfaceAt, surfaceRestAt } from '../world/surface';
 import { buildFish, buildJelly, buildNudibranch, setAttr, type FishLayout } from './models';
 import { buildCephalopod, paintCephMarks } from './cephalopods';
 import { batoidSpecOf, buildBatoid } from './rays';
@@ -689,6 +689,8 @@ const COMPANION = { ahead: 2.2, side: 1.6, minSpeed: 1.2, warp: 25, warpBack: 4 
 export const CORAL_FISH = { r: 2, gain: 0.6, mismatch: 0.8, tries: 24 };
 /** 床の高さを正確（heightAt）に測る、ダイバーからの距離（m）。これより遠くは 1 m 格子の heightFast（見えないので誤差は気にしない） */
 export const FLOOR_EXACT = 45;
+/** 埋まった個体の寄せ直し：試す輪の半径（m）と、元の高さからの最大のずれ（m） */
+export const UNBURY = { rings: [0.4, 0.8, 1.2, 1.8, 2.5, 3.5], maxDy: 2.5 };
 export const SPREAD = { cell: 5, maxSpecies: 3, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
@@ -823,6 +825,7 @@ export class Creatures {
     this.homes = homes;
     this.imp = new Impostors(this.group);
     for (const def of SPECIES) this.list.push(this.spawn(def, homes));
+    this.settleAll();
   }
 
   /** how many groups were sent to each habitat point this dive (spreads species out instead of stacking them) */
@@ -1472,15 +1475,45 @@ export class Creatures {
       else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > 10) releasePhotoHi(rt.def.id); }
     }
     const now = photoAssets(rt.def.id);
+    // 本体が届いたら、写真風のまま L0 だけを高精細に差し替える（作り直さない。画面に映っていても、近くにいても行う：
+    // 同じ魚の細部が増えるだけで、別の姿に変わる差し替えとは違う）。作り直しは「画面外でだけ」のまま
+    if (now?.hi && rt.photo && !rt.photoHi && this.upgradeHi(rt, now)) return;
     if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) return;
     if (!loading && this.onScreen(rt)) return;
     this.disposeMesh(rt);
     this.buildMesh(rt);
   }
 
-  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の 1/4 以上。早めに取り始める）、またはテストで固定（pin）している種 */
+  /**
+   * 写真風の種の L0 を、軽量版の形・画像から本体（hi）へその場で差し替える。L1 とカード（板）は軽量版のまま。
+   * 板の絵がまだ描かれていない間（旧 L0 の形を参照している）は延ばす。成功したら true。
+   */
+  private upgradeHi(rt: SpeciesRuntime, photo: PhotoAssets): boolean {
+    const mesh = rt.mesh;
+    const hi = photo.hi;
+    if (!mesh || !hi || (rt.cell && !rt.cell.ready && rt.cell.geo)) return false;
+    try {
+      const geo = photoGeometry(hi, rt.def.kind);
+      const mat = makeMaterial(rt.def, photoTexture(hi), 0.3, undefined, false, true, hi.model.top);
+      if (rt.swimAttr) geo.setAttribute('aSwim', rt.swimAttr);
+      const oldGeo = mesh.geometry, oldMat = mesh.material as THREE.MeshStandardMaterial;
+      mesh.geometry = geo;
+      mesh.material = mat;
+      oldGeo.dispose();
+      oldMat.dispose(); // 旧 L0 の画像は軽量版（L1・板と共有）なので、画像は捨てない
+      rt.photoHi = true;
+      return true;
+    } catch (err) {
+      console.warn('本体への差し替えに失敗:', rt.def.id, err);
+      return false;
+    }
+  }
+
+  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の 1/4 以上。早めに取り始める）、ファインダーの対象がいる、またはテストで固定（pin）している種 */
   private photoNeedsHi(rt: SpeciesRuntime): boolean {
     if (this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id)) return true;
+    // ファインダーで狙った個体は常に L0 で描くので、遠くて小さくても本体を取る（LOD 判定 2026-12-13）
+    if (this.focus && rt.agents.includes(this.focus)) return true;
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
@@ -1507,7 +1540,9 @@ export class Creatures {
       const d = Math.hypot(dx, dy, dz);
       if (d > drawCut(a.s)) continue;
       // 視線から 70° 以内（横持ちの画面の隅より広い）か、すぐそば
-      if (d <= a.s * 1.5 + 2 || dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z > d * 0.34) return true;
+      const dot = dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z;
+      // すぐそばは、前〜横（視線から約 100° 以内）なら映っている扱い。真後ろのそばは映らない（以前は距離だけで「映っている」にしていて、近くにいる間は差し替わらなかった）
+      if ((d <= a.s * 1.5 + 2 && dot > -d * 0.2) || dot > d * 0.34) return true;
     }
     return false;
   }
@@ -1690,7 +1725,7 @@ export class Creatures {
   }
 
   /**
-   * Level of detail by the body's height on screen (§1.1): L0 from 120 px, L2 below 24 px, 15% hysteresis on the
+   * Level of detail by the body's height on screen (§1.1): L0 from LOD.l0 px, L2 below LOD.l2 px, 15% hysteresis on the
    * way down. A level the species does not have (no L1 mesh, atlas cell not drawn yet) falls back to more detail.
    */
   private levelOf(rt: SpeciesRuntime, a: Agent, i: number, d: number): 0 | 1 | 2 {
@@ -1946,8 +1981,42 @@ export class Creatures {
       if (reg === 'coralTops') for (const g of rt.groups) { g.cov = undefined; this.coralCover(g, g.home); }
     }
     this.syncStats = { moved: fixed, repicked };
+    this.settleAll();
   }
   syncStats = { moved: 0, repicked: 0 };
+
+  /** 埋まりの寄せ直しの集計（試験用）：調べた個体・寄せた・持ち上げた・直せなかった */
+  unburyStats = { checked: 0, moved: 0, lifted: 0, failed: 0 };
+  /** 寄せ直しの対象にしない個体：隠れる設計（砂に潜る・岩穴・テーブルの下）・固定の置き方・川や洞窟の上など */
+  private unburySkip(def: SpeciesDef, a: Agent): boolean {
+    return a.fixed || def.behavior === 'buried' || def.behavior === 'crevice' || def.hab === 'under' || !!def.anchorHome || def.region === 'caveTopSpots' || SOUTH_REGIONS.has(def.region as string) || def.kind === 'none';
+  }
+  /**
+   * 埋まった個体（地形の下・岩やサンゴの中）を、近くの空いた足元へ寄せ直す。0.4〜3.5 m の輪を内側から 8 方向ずつ試し、
+   * 中に入らない最初の点へ移す（底生は足元に座らせ、遊泳は今の高さを保つか足元より上へ）。見つからなければ真上へ持ち上げる。
+   */
+  private unbury(def: SpeciesDef, a: Agent): void {
+    if (this.unburySkip(def, a)) return;
+    this.unburyStats.checked++;
+    const ground = heightAt(a.p.x, a.p.z);
+    if (!(a.p.y < ground - 0.03 || insideSolid(a.p.x, a.p.y, a.p.z))) return;
+    const rest = def.behavior === 'static' || (def.behavior === 'bottom' && this.benthic(def));
+    const yAt = (x: number, z: number) => rest ? this.restY(def, x, z, a.s) : Math.max(a.p.y, surfaceAt(x, z) + a.s * 0.3 + 0.06);
+    for (const rad of UNBURY.rings) for (let k = 0; k < 8; k++) {
+      const ang = a.ph + (k * Math.PI) / 4, nx = a.p.x + Math.cos(ang) * rad, nz = a.p.z + Math.sin(ang) * rad;
+      const ny = yAt(nx, nz);
+      if (ny > -0.45 || Math.abs(ny - a.p.y) > UNBURY.maxDy || insideSolid(nx, ny, nz)) continue;
+      a.p.set(nx, ny, nz); a.gx = undefined; a.by = undefined;
+      this.unburyStats.moved++;
+      return;
+    }
+    if (!rest) { a.p.y = Math.min(-0.45, surfaceAt(a.p.x, a.p.z) + a.s * 0.3 + 0.06); this.unburyStats.lifted++; return; }
+    this.unburyStats.failed++;
+  }
+  /** 全個体を調べて埋まりを直す（住みかを決めた後・景色の GLB への差し替えの後に 1 回） */
+  settleAll(): void {
+    for (const rt of this.list) for (const a of rt.agents) if (!rt.groups[a.g]?.absent) this.unbury(rt.def, a);
+  }
 
   /** 群れを点 p に置く（住みかの点・群れの中心・各個体の位置をそろえる）。relocate と、デバッグの「選んだ魚だけ」の配置が使う */
   private putGroup(rt: SpeciesRuntime, gi: number, p: THREE.Vector3, src?: THREE.Vector3): void {
@@ -1987,6 +2056,7 @@ export class Creatures {
         // F4-105 (105): 這う底生（ナマコなど）は、まだ動かす前の位置でも表面の上に置く
         if (def.behavior === 'bottom' && this.benthic(def) && !SOUTH_REGIONS.has(def.region as string)) { a.gx = undefined; a.p.y = this.restY(def, a.p.x, a.p.z, a.s); }
       }
+      this.unbury(def, a);
     }
   }
 

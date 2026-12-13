@@ -12,6 +12,7 @@ description: Publish the playable version of a game in this repository. dive is 
 1. `cd dive && npm install && npm run artifact`（ビルド。`dist/artifact.html` は検証用で公開しない）
 2. `node scripts/make-artifact.mjs dist dist/play.html --page`（`meta charset` と `meta viewport` が付く）
 3. `dist/play.html` を `dive/play.html` にコピーしてコミットする。`main` に入ると Pages に反映される。
+4. 先に `git merge --no-edit origin/main` で最新の `main` を取り込み、`bash scripts/check-integrity.sh --build`（play.html がソースと一致するか）を通してから push する（ルート CLAUDE.md「7. 共有ファイルの扱い」）。
 
 ## climb・racing・kanken（アーティファクト）
 

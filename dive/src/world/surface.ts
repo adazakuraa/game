@@ -83,3 +83,43 @@ export function surfaceRestAt(x: number, z: number, r = 0.25, yaw?: number, half
   }
   return y;
 }
+
+/** 登録した置き物（岩・サンゴ）の中に点 (x,y,z) が入っているか。+Y と +X の 2 本の光線で、置き物の三角形との交差数がどちらも奇数なら「中」（開いた形では誤判定がありうる）。埋まった生き物を空いた足元へ寄せ直すのに使う */
+const _inv = new THREE.Matrix4(), _lp = new THREE.Vector3();
+const bbCache = new WeakMap<THREE.BufferGeometry, THREE.Box3>();
+export function insideSolid(x: number, y: number, z: number): boolean {
+  const list = grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
+  if (!list) return false;
+  for (const it of list) {
+    if (y > it.top || Math.hypot(x - it.x, z - it.z) > it.r) continue;
+    const geo = it.geo, idx = geo.index?.array, pos = geo.attributes.position?.array as ArrayLike<number> | undefined;
+    if (!idx || !pos) continue;
+    let bb = bbCache.get(geo);
+    if (!bb) { geo.computeBoundingBox(); bb = geo.boundingBox!; bbCache.set(geo, bb); }
+    _lp.set(x, y, z).applyMatrix4(_inv.copy(it.m).invert());
+    if (_lp.x < bb.min.x || _lp.x > bb.max.x || _lp.y < bb.min.y || _lp.y > bb.max.y || _lp.z < bb.min.z || _lp.z > bb.max.z) continue;
+    const px = _lp.x, py = _lp.y, pz = _lp.z;
+    let nY = 0, nX = 0;
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+      // +Y：XZ に射影した三角形に (px,pz) が入り、その高さが py より上
+      let d = (pos[b + 2] - pos[c + 2]) * (pos[a] - pos[c]) + (pos[c] - pos[b]) * (pos[a + 2] - pos[c + 2]);
+      if (Math.abs(d) > 1e-12) {
+        const u = ((pos[b + 2] - pos[c + 2]) * (px - pos[c]) + (pos[c] - pos[b]) * (pz - pos[c + 2])) / d;
+        const v = ((pos[c + 2] - pos[a + 2]) * (px - pos[c]) + (pos[a] - pos[c]) * (pz - pos[c + 2])) / d;
+        const w = 1 - u - v;
+        if (u >= 0 && v >= 0 && w >= 0 && u * pos[a + 1] + v * pos[b + 1] + w * pos[c + 1] > py) nY++;
+      }
+      // +X：YZ に射影
+      d = (pos[b + 2] - pos[c + 2]) * (pos[a + 1] - pos[c + 1]) + (pos[c + 1] - pos[b + 1]) * (pos[a + 2] - pos[c + 2]);
+      if (Math.abs(d) > 1e-12) {
+        const u = ((pos[b + 2] - pos[c + 2]) * (py - pos[c + 1]) + (pos[c + 1] - pos[b + 1]) * (pz - pos[c + 2])) / d;
+        const v = ((pos[c + 2] - pos[a + 2]) * (py - pos[c + 1]) + (pos[a + 1] - pos[c + 1]) * (pz - pos[c + 2])) / d;
+        const w = 1 - u - v;
+        if (u >= 0 && v >= 0 && w >= 0 && u * pos[a] + v * pos[b] + w * pos[c] > px) nX++;
+      }
+    }
+    if (nY % 2 === 1 && nX % 2 === 1) return true;
+  }
+  return false;
+}
