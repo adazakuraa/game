@@ -122,7 +122,7 @@ const HAB: Record<Habitat, { behavior: SpeciesDef['behavior']; region: Region; s
   reefRoam: { behavior: 'school', region: REEF, speed: 0.55, flee: 3.5, spread: 2.2, label: 'サンゴ礁の上を回遊する' },
   rockyRoam: { behavior: 'school', region: ROCK, speed: 0.5, flee: 3.5, spread: 2.2, label: '岩礁の岩のまわりを泳ぐ' },
   midwater: { behavior: 'school', region: EDGE, speed: 0.9, flee: 5, spread: 4, label: '礁の縁の中層に群れる' },
-  wall: { behavior: 'school', region: 'wallSpots', speed: 0.3, flee: 2.2, spread: 2.2, label: 'ドロップオフの壁沿いに群れる' },
+  wall: { behavior: 'school', region: 'wallSpots', speed: 0.3, flee: 2.2, spread: 3.4, label: 'ドロップオフの壁沿いに群れる' },
   under: { behavior: 'solo', region: 'underTables', speed: 0.12, flee: 1.8, spread: 0.6, label: 'テーブルサンゴや岩棚の下の暗がりに潜む' },
   perch: { behavior: 'static', region: 'coralTops', speed: 0, flee: 1.6, spread: 0.3, label: 'サンゴや岩の上にじっと乗っている' },
   burrow: { behavior: 'buried', region: 'sandSpots', speed: 0, flee: 3.2, spread: 0.6, label: '砂地の巣穴の上でホバリングし、驚くと穴に隠れる' },
