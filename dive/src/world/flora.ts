@@ -582,13 +582,15 @@ export type Homes = {
   /** 大淵（海外の川魚の淵）：中層・底ぎわ */
   riverBasin: THREE.Vector3[];
   riverBasinFloor: THREE.Vector3[];
+  /** ヤギ（枝状のゴルゴニアン）の上・まわり：ピグミーシーホース・クダゴンベの居場所 */
+  yagiSpots: THREE.Vector3[];
 };
 
 export class Flora {
   readonly group = new THREE.Group();
   private sets: ScatterSet[] = [];
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
-  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[] }[] = [];
+  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[]; homes?: THREE.Vector3[] }[] = [];
   /** 岩（固い置き物のうち岩の材質）の足元の円。GLB に置き換えた置き物が岩にめり込まないための避け方に使う */
   rockCircles: { x: number; z: number; r: number }[] = [];
   /** 岩との重なりの対策の集計（スロット別：ずらした・除外した個数。試験・記録用） */
@@ -600,7 +602,7 @@ export class Flora {
   private mats: THREE.Material[] = [];
   /** rock ledges a diver can swim under (for tests and hints) */
   ledges: { x: number; z: number; bottom: number }[] = [];
-  readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [], riverBasin: [], riverBasinFloor: [] };
+  readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [], riverBasin: [], riverBasinFloor: [], yagiSpots: [] };
   boat: THREE.Group;
   /** 修正バッチ2 F2 (14): ボートの錨と錨綱 */
   anchor = new BoatAnchor();
@@ -924,6 +926,31 @@ export class Flora {
     const fanItems = fans.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 1.5, r, 0.0, 0.05) }));
     add(fanG, fanMat, fanItems.filter((_, i) => i % 2 === 0), 58, 40, undefined, false, undefined, undefined, 'fan');
     add(fanG, fanMat2, fanItems.filter((_, i) => i % 2 === 1), 58, 40, undefined, false, undefined, undefined, 'fan');
+
+    // ---- ヤギ（枝状のゴルゴニアン）。手続き生成の形は無く、GLB（`dive/flora/yagi*.glb`）が読めたときだけ描く（スロット 'yagi'）。
+    // ドロップオフと岩場の縁に置く。自前の乱数（ほかの置き物の並びは変えない）。居場所 `yagiSpots`（ピグミーシーホース・クダゴンベ）も同じ点
+    {
+      const yr = mulberry32(7771);
+      const yG = new THREE.BoxGeometry(1.5, 1.3, 0.4); // 工場の寸法（幅 1.5 m×高さ 1.3 m×奥行き 0.4 m）。GLB の高さの合わせ先
+      yG.translate(0, 0.65, 0);
+      const yItems: ScatterItem[] = [], yHomes: THREE.Vector3[] = [];
+      for (let i = 0; i < 6000 && yItems.length < 90; i++) {
+        const x = -200 + yr() * 400, z = 150 + yr() * 250, zn = zoneAt(x, z);
+        if (!(zn === 'dropoff' || (zn === 'rocky' && yr() < 0.35))) continue;
+        const sc = 0.8 + yr() * 0.7;
+        yItems.push({ m: placeMatrix(x, z, sc, yr, 0.0, 0.15) });
+        yHomes.push(new THREE.Vector3(x, heightAt(x, z) + 0.65 * sc, z));
+      }
+      add(yG, fanMat, yItems, 58, 40, undefined, false, undefined, undefined, 'yagi');
+      const ye = this.slotted[this.slotted.length - 1];
+      if (ye && ye.slot === 'yagi') {
+        ye.homes = yHomes;
+        // 代わりの箱は描かない（GLB が読めなければヤギは出ない）
+        this.sets.splice(this.sets.indexOf(ye.set), 1);
+        this.group.remove(ye.set.group);
+      }
+      this.homes.yagiSpots.push(...yHomes);
+    }
 
     // ---- anemones (clownfish homes)
     const anG = anemoneGeometry();
@@ -1706,6 +1733,7 @@ export class Flora {
           const m = it.m.clone();
           m.setPosition(x, _cp.y + heightAt(x, z) - heightAt(_cp.x, _cp.z), z);
           if (col) { col.x = x; col.z = z; }
+          const hv = sl.homes?.[i]; if (hv) { hv.x = x; hv.z = z; hv.y += heightAt(x, z) - heightAt(_cp.x, _cp.z); }
           perVariant[vi].push({ m, c: it.c });
         } else perVariant[vi].push(it);
       });

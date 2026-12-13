@@ -927,6 +927,7 @@ export class Creatures {
     }
     else if (reg === 'caveTopSpots') p = fromList(homes.caveTopSpots);
     else if (reg === 'kelpSpots') p = fromList(homes.kelpSpots);
+    else if (reg === 'yagiSpots') p = fromList(homes.yagiSpots);
     else if (typeof reg === 'string' && SOUTH_REGIONS.has(reg)) {
       p = fromList(this.southHomes(def, homes[reg as keyof Homes] as THREE.Vector3[]));
     }
