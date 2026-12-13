@@ -22,6 +22,9 @@ export type SlotStyle = {
   rough: number;
   emissive?: number;
   caustic?: number;
+  /** 描画距離（m）・遠景に切り替える距離（m）の上書き。三角形の多い形（ウミウチワ 724）を、遠くで軽くするため */
+  view?: number;
+  farDist?: number;
 };
 
 /** 置き換えられるスロット（flora.ts の `add`／`solid` の最後の引数と同じ名前）。形の数の上限は全体で 20 程度（AA-3） */
@@ -37,7 +40,7 @@ export const FLORA_SLOTS: Record<string, SlotStyle> = {
   table: { sway: 0, rough: 0.82 },
   bush: { sway: 0, rough: 0.85 },
   soft: { sway: 0.12, rough: 0.7 },
-  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8 },
+  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10 },
   anemone: { sway: 1.6, speed: 2.1, rough: 0.55, emissive: 0x1a0a10 },
   sponge: { sway: 0, rough: 0.92 },
   seagrass: { sway: 0.12, rough: 0.7, cutout: true, caustic: 0.8 },
@@ -59,6 +62,9 @@ const SWAY_WEIGHTED = /* glsl */ `
     transformed.z += cos( uTime * 0.83 + phase * 1.3 + hgt * 0.6 ) * k * 0.7;
   }
 `;
+
+/** GLB に置き換えた置き物のインスタンス色の効き（0＝無視・1＝手続き生成と同じ掛け合わせ）。GLB の画像が色を持つので弱める（AA-7。サンプルは白っぽい基準色ではなかった） */
+export const FLORA_TINT = 0.3;
 
 export type FloraVariant = {
   slot: string;

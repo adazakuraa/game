@@ -24,3 +24,6 @@
 - 目安（超えると `npm run manifest` が警告）：標準 ≤ 120 KB・≤ 2,500 三角形、遠景 ≤ 60 KB・≤ 600 三角形、画像は 512 以下（スマホは 512 に縮小して読む）。サンゴ礁の景色側は形の総数 20 前後まで。
 - 当たり（足場・衝突）と魚の足場は、置き換え前の手続き生成の形のまま（位置・大きさ・個数も変わらない）。
 - 受け入れの動作確認用の仮 GLB：`node scripts/make-flora-test-glb.mjs <出力先>`（実機のサンプルは工場から届いたものを置く）。
+
+## 配置済みのサンプル（2026-12-13、工場の試作 11 形 → スロット）
+`coral_bush`→`carpet-bush`・`bush`、`coral_brain`→`carpet-brain`・`brain`、`coral_finger`→`carpet-stag`・`branch-3`、`coral_branch`→`carpet-stag_v2`・`branch-1`・`branch-2`、`coral_plate`→`carpet-plate`、`coral_table`→`table`、`seafan_a/b`→`fan`・`fan_v2`、`anemone_a/b`→`anemone`・`anemone_v2`、`kelp_a`→`kelp-giant`（遠景は `_lo` を `_far` に改名）。ウミウチワは遠景 338 三角形のため、`FLORA_SLOTS.fan` で描画 40 m・遠景切り替え 10 m に上書きしている。インスタンス色の効きは `FLORA_TINT`（0.3）。
