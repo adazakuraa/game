@@ -5,7 +5,7 @@ import { CAVE_CURVE, caveMouthGLSL, ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, 
 import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
-import { addSurfaceItem } from './surface';
+import { addSurfaceItem, removeSurfaceItemsByGeo } from './surface';
 import { addCollider, addSphere, resolveCapsule, type Collider } from './colliders';
 import { SWAY_VERTEX, underwaterMaterial } from '../render/underwater';
 import { baked, pbr } from '../render/baked';
@@ -1958,6 +1958,19 @@ export class Flora {
         set.shadows = sl.set.shadows;
         made.push(set);
       });
+      // 足元（surfaceAt）も、差し替えた形・最終の位置で登録し直す（手続き生成の形のままだと、底生の魚が見えているサンゴの中に埋まる・浮く）。軽い遠景用の形（なければ本体）で測る
+      if (sl.cols.length) {
+        removeSurfaceItemsByGeo(sl.geo);
+        vs.forEach((_v, vi) => {
+          const sg = fits[vi].far ?? fits[vi].geo;
+          sg.computeBoundingBox();
+          const bb = sg.boundingBox!;
+          for (const it of perVariant[vi]) {
+            it.m.decompose(_cp, _cq, _cs);
+            addSurfaceItem(sg, it.m, _cp.x, _cp.z, Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * Math.max(_cs.x, _cs.z), _cp.y + bb.max.y * _cs.y);
+          }
+        });
+      }
       if (!made.length) continue;
       const at = this.sets.indexOf(sl.set);
       if (at >= 0) this.sets.splice(at, 1, ...made); else this.sets.push(...made);

@@ -47,6 +47,7 @@ const places = arg('places', 'reef,reefdown,lagoon,rocky,wall,kelp,cold,ruins,wr
           if (Math.abs(e[o + 12] - x) > r * sc + 0.1 || Math.abs(e[o + 14] - z) > r * sc + 0.1) continue;
           inv.fromArray(e, o).invert(); tmp.set(x, y, z).applyMatrix4(inv);
           if (tmp.x < bb.min.x || tmp.x > bb.max.x || tmp.y < bb.min.y || tmp.y > bb.max.y || tmp.z < bb.min.z || tmp.z > bb.max.z) continue;
+          const nm = slotOf.get(m) || ''; if (/^(seagrass|kelp)/.test(nm)) continue; // 草・海藻は薄い板の束で、交差数の判定が合わない（埋まりとは数えない）
           if (crossY(pos, idx, tmp.x, tmp.y, tmp.z) % 2 === 1 && crossX(pos, idx, tmp.x, tmp.y, tmp.z) % 2 === 1) return slotOf.get(m) || 'その他（岩ほか）';
         }
       }
