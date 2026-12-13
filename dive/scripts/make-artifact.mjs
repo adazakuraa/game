@@ -21,7 +21,7 @@ const head = html.match(/<head>([\s\S]*?)<\/head>/)[1]
   .replace(/<meta name="viewport"[^>]*>/, '');
 const body = html.match(/<body>([\s\S]*?)<\/body>/)[1];
 const meta = page
-  ? '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="fish-base" content="fish/">\n'
+  ? '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="fish-base" content="fish/">\n<meta name="flora-base" content="flora/">\n'
   : '';
 writeFileSync(out, `${meta}${head.trim()}\n${body.trim()}\n<script type="module">${js}</script>\n`);
 console.log('wrote', out, (readFileSync(out).length / 1024).toFixed(0) + ' KB');
