@@ -59,3 +59,14 @@ export function deriveMotion(kind: string, position: Float32Array, fin: Float32A
   }
   return out;
 }
+
+/**
+ * 魚以外の写真風モデル（GLB に `_BEND`・`_PULSE` の重みがある）の動きの係数。種の定義（`def.swim`・`def.pulse`）が無いときの既定。
+ * 重み（0〜1.5）× ここの振幅 ＝ 体長に対する動き。係数は GLB に持たせない（NONFISH-DESIGN §1）。
+ *   swim = [周波数, 腕・脚・触角の横ずれの振幅, 進行波の波数]、pulse = [周波数, 外套膜の拍動の振幅]（タコの `_PULSE` は最大 0.25）。
+ * タコ：腕（部位 11）の曲げと外套膜の呼吸。甲殻類：脚・触角・腕（部位 11・14）の波。
+ */
+export const NF_PHOTO_MOTION: Record<string, { swim?: [number, number, number]; pulse?: [number, number] }> = {
+  octopus: { swim: [0.7, 0.05, 1], pulse: [1.5, 0.35] },
+  lobster: { swim: [1.2, 0.07, 3] },
+};

@@ -21,6 +21,8 @@ export type PhotoModel = {
   /** 魚以外：GLB が持つ動きの重み（`_BEND`・`_PULSE`。無ければ undefined＝形から推定する photoMotion.ts）。`_FLAP` があれば aFlap に入る */
   aBendG?: Float32Array;
   aPulseG?: Float32Array;
+  /** 上から撮った形（円盤型）を水平に寝かせて読んだ（`swim.view === 'top'`）。脚の波打ちを前後（Z）へ振る目印（creatures.ts の BEND_Z） */
+  top: boolean;
   index: Uint16Array | Uint32Array;
   image: Uint8Array;
   imageType: string;
@@ -204,7 +206,7 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
   const image = new Uint8Array(data.slice(bin + (iv.byteOffset ?? 0), bin + (iv.byteOffset ?? 0) + iv.byteLength));
 
   return {
-    position, normal, uv: Float32Array.from(U), aFin, aFlap, piv, aBendG, aPulseG,
+    position, normal, uv: Float32Array.from(U), aFin, aFlap, piv, aBendG, aPulseG, top,
     index: n > 65535 ? Uint32Array.from(I) : Uint16Array.from(I),
     image, imageType: img.mimeType, swim: { length: L, snout: swim.snout },
   };
