@@ -92,6 +92,8 @@ export type SpeciesRuntime = {
   photo?: boolean;
   /** 写真風：いまのメッシュが本体（高精細）の形・画像を使っているか。false なら軽量版だけ（段階読み込み） */
   photoHi?: boolean;
+  /** 写真風の見た目の長さの倍率（`photoSizeK`）。写真風でなければ 1。LOD の h と描画の大きさの両方に使う（組み立て時に決める） */
+  sizeK?: number;
   /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
   hiIdleSince?: number;
   agents: Agent[];
@@ -1330,6 +1332,7 @@ export class Creatures {
     if (rt.geo1) mat1 = makeMaterial(def, tex, uvA, lay, true);
     }
     rt.photo = !!photo;
+    rt.sizeK = photo ? photoSizeK(def.id, def.kind) : 1;
     if (def.fish && def.kind === 'fish') rt.hR = def.fish.H;
     else {
       // seen from above (rays, turtles: the span), from the side (squid: the height), else the larger of the two
@@ -1517,7 +1520,7 @@ export class Creatures {
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
-      if ((a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
+      if ((a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
     }
     return false;
   }
@@ -1732,7 +1735,7 @@ export class Creatures {
     let lv: 0 | 1 | 2;
     if (this.forcedL0(rt, a, i)) lv = 0;
     else {
-      const h = (a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05);
+      const h = (a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05);
       const dn = 1 - LOD.hyst;
       const p = a.lod;
       const t0 = p === 0 ? LOD.l0 * dn : LOD.l0;
@@ -1825,8 +1828,8 @@ export class Creatures {
     if (!rt.mesh) return; // not built yet (nothing of it has been in sight)
     if (d > reach && (dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z) < -reach) return;
     if (d < (rt.minD ?? 1e9)) rt.minD = d;
-    // 見た目の長さだけの倍率（写真風の試験適用種のみ。当たり・評価は a.s のまま）
-    const sv = rt.photo ? s * photoSizeK(rt.def.id) : s;
+    // 見た目の長さだけの倍率（写真風の魚。当たり・評価は a.s のまま。LOD の h も同じ倍率で数える）
+    const sv = s * (rt.sizeK ?? 1);
     if (rt.def.behavior === 'buried') {
       _v.copy(a.p);
       _v.y -= a.retract * s * 1.05;

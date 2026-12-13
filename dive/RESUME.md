@@ -1140,3 +1140,4 @@ M-1 のウミガメ（アオ・アカ・タイマイ・オサガメ）を実物�
 - **道具の使い方**：`play.html` と `fish/` を置いた所を `PROBE_ROOT` にして `node scripts/probe-lod-dist.cjs --areas=reef --l0= --teleport=40 --out=結果.json`。フレーム時間は SwiftShader の値で実機の fps ではない。
 - **追記（同日）**：全体 1.2 倍と密度を下げる案も測った（要確認事項.md の SZ-1〜9）。密度の測定道具は `scripts/probe-lod-density.cjs`。コードは未変更。
 - **追記（同日）**：LOD の変更を入れた（要確認事項.md の LOD-6〜8）：L0 30px・板 12px（試行）、`focus` を本体の取得対象に、本体の差し替えはその場で（`upgradeHi`）、`onScreen` の「すぐそば」を前〜横に限定。確認は `scripts/probe-lod-hi.cjs`。
+- **追記（同日）**：見た目の補正 1.169 を写真風の魚（kind `fish`）の全種へ広げ、LOD の h も同じ倍率にそろえた（要確認事項.md の SIZE-1〜3）。魚以外は 1.0 のまま（`PHOTO_SIZE_KINDS`）。
