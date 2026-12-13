@@ -101,9 +101,11 @@ export type FloraVariant = {
 
 let base: string | null = null;
 let urlOff = false;
+let urlV2 = false;
 let mobile = true;
 if (typeof window !== 'undefined') {
   urlOff = new URLSearchParams(window.location.search).get('flora') === '0';
+  urlV2 = new URLSearchParams(window.location.search).get('flora') === 'v2'; // 高精細サンプル（v3）を使わず v2 のまま
   mobile = window.matchMedia?.('(pointer: coarse)').matches ?? true;
   base = document.querySelector<HTMLMetaElement>('meta[name="flora-base"]')?.content ?? (import.meta.env.DEV ? 'flora/' : null);
   if (window.location.protocol === 'file:') base = null;
@@ -132,9 +134,11 @@ async function fetchModel(url: string, upright = false): Promise<ReturnType<type
 }
 
 async function loadEntry(e: FloraEntry): Promise<FloraVariant> {
-  const stem = `${base}${e.slot}${e.variant > 1 ? '_v' + e.variant : ''}`;
-  const std = await fetchModel(`${stem}.glb?v=${e.v}`, !!FLORA_SLOTS[e.slot].upright);
-  const far = e.far ? await fetchModel(`${stem}_far.glb?v=${e.v}`, !!FLORA_SLOTS[e.slot].upright).catch((err) => { console.warn('景色の遠景モデルを読めません:', stem, err); return null; }) : null;
+  const useV3 = !!e.v3 && !urlV2;
+  const stem = `${base}${useV3 ? 'v3/' : ''}${e.slot}${e.variant > 1 ? '_v' + e.variant : ''}`;
+  const ver = useV3 ? e.v3!.v : e.v;
+  const std = await fetchModel(`${stem}.glb?v=${ver}`, !!FLORA_SLOTS[e.slot].upright);
+  const far = (useV3 ? e.v3!.far : e.far) ? await fetchModel(`${stem}_far.glb?v=${ver}`, !!FLORA_SLOTS[e.slot].upright).catch((err) => { console.warn('景色の遠景モデルを読めません:', stem, err); return null; }) : null;
   const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   const blob = new Blob([std.image as BlobPart], { type: std.imageType });
   let image = await createImageBitmap(blob, opts);

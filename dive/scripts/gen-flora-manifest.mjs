@@ -35,6 +35,30 @@ function inspect(file, kind) {
   return { bytes: b.length, tris, data: b, warn, sway: p.attributes._SWAY !== undefined };
 }
 
+// v3（高精細サンプル）：flora/v3/<スロット>[_far].glb。同じスロットの形 1 に「v3 の差し替え」として添える（?flora=v2 で外せる）
+const v3dir = join(dir, 'v3');
+const v3 = new Map();
+if (existsSync(v3dir)) {
+  const re3 = /^([a-z0-9-]+?)(_far)?\.glb$/;
+  const g3 = new Map();
+  for (const f of readdirSync(v3dir).filter((f) => f.endsWith('.glb')).sort()) {
+    const m = re3.exec(f);
+    if (!m) { console.error(`v3/${f}: ファイル名が <スロット>[_far].glb の形でない`); process.exit(1); }
+    const g = g3.get(m[1]) ?? {};
+    g[m[2] ? 'far' : 'std'] = f;
+    g3.set(m[1], g);
+  }
+  for (const [slot, g] of g3) {
+    try {
+      if (!g.std) throw new Error('標準版がない');
+      const std = inspect(join(v3dir, g.std), 'std');
+      const far = g.far ? inspect(join(v3dir, g.far), 'far') : null;
+      const v = createHash('sha256').update(std.data).update(far?.data ?? '').digest('hex').slice(0, 8);
+      v3.set(slot, { v, std, far });
+    } catch (e) { console.error(`v3/${slot}: ${e.message}`); process.exit(1); }
+  }
+}
+
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.glb')).sort() : [];
 const errors = [];
 const rows = [];
@@ -57,7 +81,9 @@ for (const g of groups.values()) {
     for (const w of [...std.warn.map((x) => '標準：' + x), ...(far?.warn ?? []).map((x) => '遠景：' + x)]) console.warn(`警告 ${name}: ${w}`);
     const v = createHash('sha256').update(std.data).update(far?.data ?? '').digest('hex').slice(0, 8);
     const fm = (l) => (l ? `{ bytes: ${l.bytes}, tris: ${l.tris} }` : 'null');
-    rows.push(`  { slot: '${g.slot}', variant: ${g.v}, v: '${v}', std: ${fm(std)}, far: ${fm(far)}, sway: ${std.sway} },`);
+    const x = g.v === 1 ? v3.get(g.slot) : null;
+    const v3s = x ? `, v3: { v: '${x.v}', std: ${fm(x.std)}, far: ${fm(x.far)} }` : '';
+    rows.push(`  { slot: '${g.slot}', variant: ${g.v}, v: '${v}', std: ${fm(std)}, far: ${fm(far)}, sway: ${std.sway}${v3s} },`);
   } catch (e) {
     errors.push(`${name}: ${e.message}`);
   }
@@ -68,7 +94,7 @@ if (errors.length) {
 }
 writeFileSync(out, `// 自動生成：scripts/gen-flora-manifest.mjs（手で編集しない）
 export type FloraFile = { bytes: number; tris: number };
-export type FloraEntry = { slot: string; variant: number; v: string; std: FloraFile; far: FloraFile | null; sway: boolean };
+export type FloraEntry = { slot: string; variant: number; v: string; std: FloraFile; far: FloraFile | null; sway: boolean; v3?: { v: string; std: FloraFile; far: FloraFile | null } };
 export const FLORA_MANIFEST: FloraEntry[] = [
 ${rows.join('\n')}
 ];

@@ -26,10 +26,11 @@ const what = Object.fromEntries(arg('tris', '').split(',').filter(Boolean).map(s
     await page.close();
     return { out, stats };
   };
-  const on = await run(url), off = await run(url + (url.includes('?') ? '&' : '?') + 'flora=0');
+  const q = (x) => url + (url.includes('?') ? '&' : '?') + x;
+  const on = await run(url), v2 = await run(q('flora=v2')), off = await run(q('flora=0'));
   const fs = require('fs');
   const man = fs.readFileSync(__dirname + '/../src/world/floraManifest.gen.ts', 'utf8');
-  const rows = [...man.matchAll(/slot: '([^']+)', variant: (\d+).*?std: \{ bytes: (\d+), tris: (\d+) \}, far: (?:null|\{ bytes: (\d+), tris: (\d+) \})/g)].map(m => ({ slot: m[1], v: +m[2], std: +m[4], far: m[6] ? +m[6] : null, bytes: +m[3] }));
+  const rows = [...man.matchAll(/slot: '([^']+)', variant: (\d+).*?std: \{ bytes: (\d+), tris: (\d+) \}, far: (?:null|\{ bytes: (\d+), tris: (\d+) \})(?:, sway: \w+, v3: \{ v: '\w+', std: \{ bytes: (\d+), tris: (\d+) \}, far: (?:null|\{ bytes: (\d+), tris: (\d+) \}))?/g)].map(m => ({ slot: m[1], v: +m[2], std: m[8] ? +m[8] : +m[4], far: m[10] ? +m[10] : (m[6] ? +m[6] : null), bytes: m[7] ? +m[7] : +m[3], v2std: +m[4], v2far: m[6] ? +m[6] : null }));
   const bySlot = {};
   for (const r of rows) (bySlot[r.slot] ||= []).push(r);
   console.log('## 形ごとの目録（標準/遠景の三角形数・ファイル容量）と個数、全景色の推定（全部が標準の場合の上限）');
@@ -46,7 +47,8 @@ const what = Object.fromEntries(arg('tris', '').split(',').filter(Boolean).map(s
   console.log(`\n全景色の上限: 現状 ${(tot / 1e6).toFixed(2)} M → 仮定 ${(totW / 1e6).toFixed(2)} M（${(totW / tot).toFixed(2)} 倍）。実際に描かれるのは視錐台・距離・遠景切替で絞られた一部。`);
   const avg = (a, k) => a.reduce((s, x) => s + x[k], 0) / a.length;
   const A = avg(on.out, 'tri'), B = avg(off.out, 'tri');
-  console.log(`\n## 実測（${spots} 地点平均・SwiftShader なので ms は相対比較のみ）\n| | tris | calls | frameMs |\n|---|---|---|---|\n| flora あり | ${A.toFixed(0)} | ${avg(on.out, 'calls').toFixed(0)} | ${avg(on.out, 'ms').toFixed(1)} |\n| flora=0（手続き生成） | ${B.toFixed(0)} | ${avg(off.out, 'calls').toFixed(0)} | ${avg(off.out, 'ms').toFixed(1)} |`);
+  console.log(`\n（標準tris は v3 がある形では v3 の値。v2 の値は --v2 の行を参照）`);
+  console.log(`\n## 実測（${spots} 地点平均・SwiftShader なので ms は相対比較のみ）\n| | tris | calls | frameMs |\n|---|---|---|---|\n| flora あり（v3 を含む既定） | ${A.toFixed(0)} | ${avg(on.out, 'calls').toFixed(0)} | ${avg(on.out, 'ms').toFixed(1)} |\n| flora=v2（v3 を使わない） | ${avg(v2.out, 'tri').toFixed(0)} | ${avg(v2.out, 'calls').toFixed(0)} | ${avg(v2.out, 'ms').toFixed(1)} |\n| flora=0（手続き生成） | ${B.toFixed(0)} | ${avg(off.out, 'calls').toFixed(0)} | ${avg(off.out, 'ms').toFixed(1)} |`);
   console.log(`\n実測の「描かれる割合」≈ ${(A / (tot || 1) * 100).toFixed(1)}%（上限に対し）。仮定の三角形数を入れた場合の画面の三角形数の概算: ${(A * totW / (tot || 1)).toFixed(0)}（全形に同じ割合を掛けた粗い見積もり。近距離の形だけ増える場合はこれより小さい）。`);
   await b.close();
 })();
