@@ -1,0 +1,4 @@
+# 生成物は手でマージしない。競合したら「どちらか片方を採って」ソースから作り直す（CLAUDE.md「7. 共有ファイルの扱い」）
+dive/play.html -diff -merge linguist-generated
+dive/src/life/photoManifest.gen.ts linguist-generated
+dive/src/world/floraManifest.gen.ts linguist-generated
