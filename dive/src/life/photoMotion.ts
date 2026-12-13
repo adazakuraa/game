@@ -69,4 +69,7 @@ export function deriveMotion(kind: string, position: Float32Array, fin: Float32A
 export const NF_PHOTO_MOTION: Record<string, { swim?: [number, number, number]; pulse?: [number, number] }> = {
   octopus: { swim: [0.7, 0.05, 1], pulse: [1.5, 0.35] },
   lobster: { swim: [1.2, 0.07, 3] },
+  // クラゲ・メンダコ型（段 2）：触手・口腕・腕（部位 11）の揺れ。拍動（`_PULSE`）は種の `def.pulse`、メンダコ型のひれは `def.flap`
+  jelly: { swim: [0.8, 0.08, 2] },
+  dumbo: { swim: [0.8, 0.05, 2] },
 };

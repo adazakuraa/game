@@ -3,6 +3,10 @@
 - **戻し方**：実機で目立つ欠陥があれば `photoModels.ts` の `PHOTO_DENY` に id を足す（nekozame・megalodon・whaleshark は既知の欠陥あり）。
 - **未確認**：実機の見た目・fps、サイズの食い違い 4 種（LF-4）。
 
+## 魚以外の写真風モデル 段2（クラゲ類・メンダコ型）の取り込み（2026-12-13、ブランチ `claude/trusting-noether-0m4caj`）
+- **何をしたか**：クラゲ 15 種＋メンダコ・コウモリダコ（hi/lo 34 GLB）を `fish/` へ差し替え（`_BEND`・`_PULSE`・メンダコは `_FLAP`）。`def.swim` の無い種のために `NF_PHOTO_MOTION` へ `jelly`・`dumbo` を足した。目録・`play.html` 作り直し済み。判断は要確認事項 0m4caj-1〜8。
+- **未確認**：実機の見た目・fps、振幅の好み（0m4caj-2）、ハナガサクラゲ・アオミノウミウシのサイズ（0m4caj-6）、アオミノウミウシの画像差（0m4caj-7）、`_SWAY` の意味（0m4caj-4）。イカ・ウミウシ・カニ（`isopod`）の部位つき GLB は工場待ち。
+
 ## 魚以外の写真風モデル 段1 量産の取り込み（2026-12-13、ブランチ `claude/awesome-allen-bxscdy`）
 - **何をしたか**：タコ 5・イセエビ類 9（hi/lo）と景色用ハオリムシの量産版を差し替え。動きの係数が無い種に既定値 `NF_PHOTO_MOTION`（`photoMotion.ts`）を当て、上面視点は脚を前後へ振る（`BEND_Z`）。14 種すべてで動きを画像の差で確認。`play.html` を作り直し済み。判断は要確認事項 XX-1〜7。
 - **未確認**：実機の見た目・fps、振幅の好み（XX-7）、サイズの食い違い 2 種（XX-5）。イカ・ウミウシ・カニ（`isopod`）の部位つき GLB は工場待ち。
@@ -1136,3 +1140,4 @@ M-1 のウミガメ（アオ・アカ・タイマイ・オサガメ）を実物�
 - **道具の使い方**：`play.html` と `fish/` を置いた所を `PROBE_ROOT` にして `node scripts/probe-lod-dist.cjs --areas=reef --l0= --teleport=40 --out=結果.json`。フレーム時間は SwiftShader の値で実機の fps ではない。
 - **追記（同日）**：全体 1.2 倍と密度を下げる案も測った（要確認事項.md の SZ-1〜9）。密度の測定道具は `scripts/probe-lod-density.cjs`。コードは未変更。
 - **追記（同日）**：LOD の変更を入れた（要確認事項.md の LOD-6〜8）：L0 30px・板 12px（試行）、`focus` を本体の取得対象に、本体の差し替えはその場で（`upgradeHi`）、`onScreen` の「すぐそば」を前〜横に限定。確認は `scripts/probe-lod-hi.cjs`。
+- **追記（同日）**：見た目の補正 1.169 を写真風の魚（kind `fish`）の全種へ広げ、LOD の h も同じ倍率にそろえた（要確認事項.md の SIZE-1〜3）。魚以外は 1.0 のまま（`PHOTO_SIZE_KINDS`）。
