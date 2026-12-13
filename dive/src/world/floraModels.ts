@@ -44,7 +44,7 @@ export const FLORA_SLOTS: Record<string, SlotStyle> = {
   table: { sway: 0, rough: 0.82 },
   bush: { sway: 0, rough: 0.85 },
   soft: { sway: 0.12, rough: 0.7 },
-  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10, scaleMax: 1.3 },
+  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10, scaleMax: 2.0 },
   /** ヤギ（枝状のゴルゴニアン）。手続き生成の形は無い（GLB 専用。2026-12-13） */
   /** ハオリムシ（熱水噴出域の群れ。魚用 GLB は横に寝ているので立てて読む。NONFISH-DESIGN §5.9） */
   tubeworm: { sway: 0.05, rough: 0.6, cutout: true, caustic: 0.5, upright: true, view: 40, farDist: 8 },
