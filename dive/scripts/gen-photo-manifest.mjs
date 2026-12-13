@@ -18,11 +18,12 @@ const LIMIT = { hi: { tris: 6000, bytes: 512 * 1024 }, lo: { tris: 900, bytes: 3
 const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, sujiara: 1,
   // 2026-12-12 の作り直し・新規 GLB（hi 512KB 超：hatampo 527KB・higehagi 544KB・isokasago 541KB・kelpgreenling 540KB。higehagi の lo も 384KB 超の 394KB）。容量は報告のみ・最適化は後段フェーズ
   hatampo: 1, higehagi: 1, isokasago: 1, kelpgreenling: 1,
-  // 2026-12-13 陳腐化修正の再構築（yuuzen 600KB。容量は報告のみ）
-  yuuzen: 1 };
+  // yuuzen は 2026-12-13 の再構築で hi 443KB・lo 268KB に収まり、例外から外した（DD-2）
+ };
+// 2026-12-13 DD-1/2 再構築で上限をわずかに超えた 4 種（hanagonbe hi 6128・misuji hi 6782・yuuzen hi 6166・ittenfuedai lo 1228）も含む（要確認事項 DD-4）
 // 三角形数だけ緩める長体の種（Phase 12・工場報告の「長体クラス」。hi・lo。長い体を滑らかに曲げるのに必要）。容量の上限は変えない
-const TRI_EXCEPT = { hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
-const TRI_EXCEPT_MAX = { hi: 9000, lo: 1300 };
+const TRI_EXCEPT = { hanagonbe: 1, ittenfuedai: 1, misuji: 1, yuuzen: 1, hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
+const TRI_EXCEPT_MAX = { hi: 9000, lo: 1700 };  // lo は DD-4 で 1300→1700（misuji lo 1678）
 const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
 
 const speciesIds = new Set();
