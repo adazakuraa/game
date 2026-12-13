@@ -6,7 +6,7 @@
  *   出力: <out>/<tag>-<id>-<side|top|front>.png
  */
 const { boot, findSpecies, arg, path, fs } = require('./lib-shapes.cjs');
-const ALL = 'ubazame hammerhead itachizame oomejirozame megalodon yoshikiri aozame shirowani dochizame leopardshark kagurazame ondenzame darumazame yoroizame nitari mitsukurizame hornshark nekozame ootenjiku torafuzame oose'.split(' ');
+const ALL = 'ubazame hammerhead itachizame oomejirozame megalodon yoshikiri aozame shirowani dochizame kagurazame ondenzame darumazame yoroizame nitari mitsukurizame hornshark nekozame ootenjiku torafuzame oose'.split(' ');
 const ids = arg('ids', '') ? arg('ids', '').split(',') : ALL;
 const ARTIFACT = path.resolve(arg('artifact', path.join(__dirname, '..', 'dist', 'artifact.html')));
 const OUT = path.resolve(arg('out', path.join(__dirname, '..', 'docs', 'screenshots')));

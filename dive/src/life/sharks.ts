@@ -88,7 +88,6 @@ export const SHARK_SPEC: Record<string, SharkSpec> = {
   aozame: { head: 'cone', tail: 'crescent' },
   shirowani: { head: 'cone' },
   dochizame: { head: 'blunt' },
-  leopardshark: { head: 'blunt' },
   kagurazame: { head: 'blunt', gills: 6, tail: 'low', pect: 'paddle', dorsal: [{ a: 0.24, b: 0.37, h: 0.075, sweep: 0.5 }] },
   ondenzame: { head: 'blunt', tail: 'low', pect: 'paddle' },
   darumazame: { head: 'blunt', tail: 'low' },

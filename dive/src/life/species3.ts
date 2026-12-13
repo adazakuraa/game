@@ -66,14 +66,6 @@ export const INVERTS: SpeciesDef[] = [
   },
   // ============================== サンゴ礁
   {
-    id: 'shiranami', name: 'シラナミ', sci: 'Tridacna maxima', zone: 'reef', depth: [0.5, 20], size: 0.25, rarity: 1,
-    desc: 'シャコガイの仲間。外套膜の中に褐虫藻を住まわせ、光合成の栄養で育つ。外套膜の色は一つ一つ違う。', hint: 'サンゴの根の上。開いた殻から色鮮やかな外套膜が見える。',
-    habLabel: 'サンゴの根の岩に殻を埋めて固着している',
-    kind: 'inv', build: () => buildClam({ mantle: true }), tex: [128, 128], instColors: ['#ffffff', '#c0f0ff', '#d0ffd0', '#e8d0ff', '#fff0b0'],
-    paint: (p) => { const g = p.g; g.fillStyle = '#d8d2c4'; g.fillRect(0, 0, p.W, p.H); g.fillStyle = '#2a8ab8'; g.fillRect(0, 0, p.W, p.H * 0.45); dots(p, 120, 0.8, 2, '#7af0e0', 0.05, 0.42); g.strokeStyle = 'rgba(20,40,80,0.5)'; for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, i * 5); g.lineTo(p.W, i * 5 + 8); g.stroke(); } g.strokeStyle = 'rgba(120,110,100,0.6)'; for (let i = 0; i < 10; i++) { g.beginPath(); g.moveTo(i * 13, p.H * 0.5); g.lineTo(i * 13, p.H); g.stroke(); } },
-    count: 14, groups: 14, behavior: 'static', region: 'bommieSpots', speed: 0, flee: 0, pulse: [0.6, 0.05], photoRange: 5,
-  },
-  {
     id: 'ibarakanzashi', name: 'イバラカンザシ', sci: 'Spirobranchus giganteus', zone: 'reef', depth: [1, 30], size: 0.035, rarity: 1,
     desc: 'ハマサンゴに棲むゴカイの仲間。クリスマスツリーのような鰓冠を広げ、驚くと一瞬で引っ込める。', hint: 'サンゴの表面。色とりどりの小さな「ツリー」を探そう。',
     habLabel: 'サンゴの表面に棲管を埋め、驚くと鰓冠を一瞬で引っ込める', hab: 'burrow', anchorHome: true,

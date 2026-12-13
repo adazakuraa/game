@@ -18,7 +18,7 @@ const SP = [
   ['whaleshark', 'offshore'], ['ubazame', 'offshore'], ['yogore', 'offshore'], ['yoshikiri', 'offshore'], ['itachizame', 'offshore'], ['aozame', 'offshore'], ['megalodon', 'offshore'],
   ['hammerhead', 'wall'], ['silvertip', 'wall'], ['nitari', 'wall'], ['shirowani', 'wall'],
   ['tsumaguro', 'lagoon'], ['ootenjiku', 'lagoon'], ['torafuzame', 'lagoon'], ['dochizame', 'lagoon'],
-  ['leopardshark', 'kelp'], ['hornshark', 'kelp'], ['oose', 'rocky'], ['nekozame', 'rocky'],
+  ['hornshark', 'kelp'], ['oose', 'rocky'], ['nekozame', 'rocky'],
   ['kagurazame', 'deep'], ['ondenzame', 'deep'], ['darumazame', 'deep'], ['mitsukurizame', 'deep'], ['yoroizame', 'deep'], ['oomejirozame', 'bluehole'],
 ];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
