@@ -18,6 +18,9 @@ const LIMIT = { hi: { tris: 6000, bytes: 512 * 1024 }, lo: { tris: 900, bytes: 3
 const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, sujiara: 1,
   // 2026-12-12 の作り直し・新規 GLB（hi 512KB 超：hatampo 527KB・higehagi 544KB・isokasago 541KB・kelpgreenling 540KB。higehagi の lo も 384KB 超の 394KB）。容量は報告のみ・最適化は後段フェーズ
   hatampo: 1, higehagi: 1, isokasago: 1, kelpgreenling: 1 };
+// 三角形数だけ緩める長体の種（Phase 12・工場報告の「長体クラス」。hi・lo。長い体を滑らかに曲げるのに必要）。容量の上限は変えない
+const TRI_EXCEPT = { hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
+const TRI_EXCEPT_MAX = { hi: 9000, lo: 1300 };
 const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
 
 const speciesIds = new Set();
@@ -48,7 +51,7 @@ function inspect(file, level, id) {
   const swim = j.nodes?.find((n) => n.mesh === 0)?.extras?.swim;
   if (!(swim?.length > 0) || !(swim?.snout > 0)) throw new Error('swim.length / swim.snout がない');
   const tris = j.accessors[p.indices].count / 3;
-  if (tris > LIMIT[level].tris) throw new Error(`三角形 ${tris} が上限 ${LIMIT[level].tris} を超える`);
+  if (tris > (TRI_EXCEPT[id] ? TRI_EXCEPT_MAX[level] : LIMIT[level].tris)) throw new Error(`三角形 ${tris} が上限 ${LIMIT[level].tris} を超える`);
   const maxBytes = SIZE_EXCEPT[id] ? EXCEPT_BYTES[level] : LIMIT[level].bytes;
   if (b.length > maxBytes) throw new Error(`ファイル ${b.length} バイトが上限 ${maxBytes} を超える`);
   const iv = j.bufferViews[j.images[0].bufferView];
