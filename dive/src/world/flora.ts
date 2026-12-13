@@ -316,26 +316,6 @@ function tableCoral(coarse = false): THREE.BufferGeometry {
   return g;
 }
 
-/** Leather / mushroom soft coral: short stalk with a frilled cap. */
-function leatherCoral(coarse = false): THREE.BufferGeometry {
-  const pts: THREE.Vector2[] = [new THREE.Vector2(0.12, 0), new THREE.Vector2(0.1, 0.25), new THREE.Vector2(0.14, 0.4), new THREE.Vector2(0.45, 0.5), new THREE.Vector2(0.55, 0.47), new THREE.Vector2(0.5, 0.52), new THREE.Vector2(0.25, 0.56), new THREE.Vector2(0.0, 0.55)];
-  const g = new THREE.LatheGeometry(coarse ? [0, 2, 3, 4, 6, 7].map((i) => pts[i]) : pts, coarse ? 12 : 24);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  const c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const rr = Math.hypot(x, z);
-    const a = Math.atan2(z, x);
-    p.setY(i, y + (rr > 0.35 ? Math.sin(a * 7) * 0.05 * (rr - 0.35) * 5 : 0));
-    const t = Math.min(1, y / 0.5);
-    c[i * 3] = 0.7 + 0.3 * t; c[i * 3 + 1] = 0.7 + 0.3 * t; c[i * 3 + 2] = 0.6 + 0.3 * t;
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.deleteAttribute('uv');
-  g.computeVertexNormals();
-  return g;
-}
-
 function anemoneGeometry(): THREE.BufferGeometry {
   const r = mulberry32(21);
   const parts: THREE.BufferGeometry[] = [];
@@ -964,17 +944,7 @@ export class Flora {
         set.group.traverse((o) => { o.castShadow = false; });
       }
     }
-    const softMat = underwaterMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }), {
-      key: 'soft',
-      vertexBody: SWAY_VERTEX.replace('SWAY_AMT', '0.12'),
-      vertexHead: 'varying vec3 vObj;',
-      fragHead: 'varying vec3 vObj;',
-      fragDiffuse: '{ float pol = uwNoise( vUwPos * 30.0 ); diffuseColor.rgb *= 0.8 + 0.3 * pol; }',
-    });
-    this.mats.push(softMat);
-    const leatherG = leatherCoral();
-    const leathers = sample(160, [-200, 200, 125, 345], reefOk, 30);
-    add(leatherG, softMat, leathers.map(([x, z]) => ({ m: placeMatrix(x, z, 0.5 + r() * 0.8, r, 0.5, 0.02), c: [color(0.15, 0.4, 0.62), color(0.12, 0.45, 0.5), color(0.3, 0.25, 0.55)][Math.floor(r() * 3)] })), 58, 40, undefined, false, leatherCoral(true), undefined, 'soft');
+    // ---- ソフトコーラル（レザー）は廃止（無地の円盤に見えるため削除。ユーザー判断 2026-12-13。GLB スロット 'soft' は残す）
 
     // ---- ウミウチワは廃止（GLB の質が他の景色に届かず、ユーザー承認で削除。要確認事項 TT）
 
