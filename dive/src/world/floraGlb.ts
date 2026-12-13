@@ -28,6 +28,8 @@ export function parseFloraGlb(data: ArrayBuffer, opt: { upright?: boolean } = {}
   const m = parseFloraGlbRaw(data);
   if (!opt.upright) return m;
   const P = m.position, N = m.normal;
+  // すでに立っている形（Y 方向のほうが長い。工場が立てて作り直した GLB）は回さない
+  { let ex = 0, ey = 0; for (let k = 0; k < P.length; k += 3) { ex = Math.max(ex, Math.abs(P[k])); ey = Math.max(ey, Math.abs(P[k + 1])); } if (ey >= ex) return m; }
   for (let k = 0; k < P.length; k += 3) {
     const x = P[k], y = P[k + 1];
     P[k] = -y; P[k + 1] = x;

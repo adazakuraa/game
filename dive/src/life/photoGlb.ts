@@ -42,6 +42,14 @@ export const EXTRUDE_FLAT = 0.55;
 
 /** `_PIV` を持つ部位：4＝胸びれ（1 点軸）、2＝背びれ・3＝臀びれ（頂点ごとにその列の付け根。分離済みヒレ） */
 const isPivPart = (part: number): boolean => part === 4 || part === 2 || part === 3;
+/**
+ * 魚以外の部位番号（`_FIN` の x。10 番台。魚の 0〜6 と重ならない。NONFISH-DESIGN §1.1）。`_FIN` の y＝重み（付け根 0 → 先端 1。魚と同じ流儀）。
+ * 10 本体（動かさない）／11 腕・脚・触手（`aBend`＝重み×1.2）／12 傘・外套膜・膜の縁（`aPulse`＝重み）／13 翼・ひれ・前肢（`aFlap`＝重み）／
+ * 14 触角・尾・付属肢（`aBend`＝重み）／15 鰓・乳頭突起・とげ（`aBend`＝重み×0.5）／16 管・房（`aBend`＝重み）／17〜19 予約。
+ * `_BEND`・`_FLAP`・`_PULSE` の属性があれば、そちらが先（部位番号の重みは使わない）。
+ */
+export const NF_PART = { body: 10, limb: 11, margin: 12, wing: 13, append: 14, gill: 15, tube: 16 } as const;
+const isNfPart = (part: number): boolean => part >= 10 && part <= 19;
 /** aFin の印：0＝体、1＝ひれ、2＝目、3＝分離した背びれ・臀びれ（シェーダ内では 1＝ひれとして扱う。前後軸まわりの横倒れ sway で回す） */
 export const FIN_SEP = 3;
 
@@ -63,7 +71,7 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
   const node = (json.nodes ?? []).find((n: { mesh?: number }) => n.mesh === 0);
   if (!node) throw new Error('メッシュのノードがない');
   if (node.matrix || node.translation || node.rotation || node.scale) throw new Error('ノードの変形は焼き込んでおく');
-  const raw = node.extras?.swim as (Partial<PhotoSwim> & { view?: string; extrude2d?: boolean }) | undefined;
+  const raw = node.extras?.swim as (Partial<PhotoSwim> & { view?: string; extrude2d?: boolean; origin?: string }) | undefined;
   if (!raw || !(raw.length! > 0)) throw new Error('swim.length がない');
   // 吻端（snout）を持たない種（タコ・ヒトデ類・クラゲの大半など。HH-1）は、体の中心を原点とみなす（snout＝体長の半分）
   const swim: PhotoSwim = { length: raw.length!, snout: raw.snout! > 0 ? raw.snout! : raw.length! / 2 };
@@ -123,6 +131,8 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
   const piv = V ? new Float32Array(n * 3) : null;
   const position = new Float32Array(n * 3), normal = new Float32Array(n * 3);
   const aFin = new Float32Array(n), aFlap = new Float32Array(n);
+  const nfBend = new Float32Array(n), nfPulse = new Float32Array(n), nfFlap = new Float32Array(n);
+  let nfAny = false;
   const L = swim.length;
   for (let k = 0; k < n; k++) {
     const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
@@ -139,7 +149,16 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
     const part = Math.round(F[k * 3]);
     // 部位 2・3（背・臀びれ）は _PIV（頂点ごとの付け根）があるときだけ分離ひれ（3）。_PIV が無い従来の GLB は部位 1 と同じ通常ひれ（1）
     const sep = (part === 2 || part === 3) && !!V && (V[k * 3] !== 0 || V[k * 3 + 1] !== 0 || V[k * 3 + 2] !== 0);
-    aFin[k] = sep ? FIN_SEP : part >= 1 && part <= 5 ? 1 : part === 6 ? 2 : 0;
+    aFin[k] = sep ? FIN_SEP : part >= 1 && part <= 5 ? 1 : part === 6 ? 2 : 0; // 10 番台（魚以外）は体（0）。動きは下の重み
+    if (isNfPart(part)) {
+      nfAny = true;
+      const w = Math.min(1.5, Math.max(0, F[k * 3 + 1]));
+      if (part === NF_PART.limb) nfBend[k] = w * 1.2;
+      else if (part === NF_PART.margin) nfPulse[k] = Math.min(1, w);
+      else if (part === NF_PART.wing) nfFlap[k] = w;
+      else if (part === NF_PART.append || part === NF_PART.tube) nfBend[k] = w;
+      else if (part === NF_PART.gill) nfBend[k] = w * 0.5;
+    }
     if ((part === 4 || sep) && V && piv) {
       // 頭 +X → +Z の変換を位置と同じに（ヒンジ点は位置と同じ座標系）
       piv[k * 3] = (-V[k * 3 + 2] / L) * PHOTO_THICK;
@@ -168,7 +187,16 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
   };
   const gFlap = optAttr('_FLAP');
   if (gFlap) aFlap.set(gFlap);
-  const aBendG = optAttr('_BEND'), aPulseG = optAttr('_PULSE');
+  else if (nfAny && nfFlap.some((v) => v > 0)) aFlap.set(nfFlap);
+  const aBendG = optAttr('_BEND') ?? (nfAny ? nfBend : undefined), aPulseG = optAttr('_PULSE') ?? (nfAny ? nfPulse : undefined);
+  // 原点の規約（`swim.origin`）：'center'（既定。体の中心）・'bottom'（底生：接地面が原点）・'base'（固着：足元が原点）。
+  // ゲームの置き方は「中心が原点」の手続き生成の体に合わせてあるので、bottom／base は高さ方向の中心へ平行移動して読む（NONFISH-DESIGN §2）
+  if (raw.origin === 'bottom' || raw.origin === 'base') {
+    let y0 = Infinity, y1 = -Infinity;
+    for (let k = 0; k < n; k++) { y0 = Math.min(y0, position[k * 3 + 1]); y1 = Math.max(y1, position[k * 3 + 1]); }
+    const c = (y0 + y1) / 2;
+    for (let k = 0; k < n; k++) position[k * 3 + 1] -= c;
+  }
 
   const img = json.images?.[0];
   if (json.images?.length !== 1 || img.bufferView === undefined) throw new Error('画像は 1 枚を埋め込む');
