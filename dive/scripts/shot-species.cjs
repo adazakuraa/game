@@ -17,10 +17,12 @@ const [W, H] = arg('size', '640x480').split('x').map(Number);
 const VIEWS = { side: [0, 0], top: [0, 90], front: [90, 0], oblique: [45, 35], below: [30, -40], eye: [0, 0] }; // eye（MF-E）：目の中心を見る。距離は体長×0.35（0.3〜1m）、--sun=高さ,方位 で太陽の向き
 const ZOOM = parseFloat(arg('eyezoom', '1')); // eye 視点だけ：画面中央を ZOOM 倍に切り出す（dpr を ZOOM にして画素を保つ）
 const SUN = arg('sun', '').split(',').filter(Boolean).map(Number);
+const URL_ = arg('url', null); // 例: --url=http://127.0.0.1:5190/（写真風 GLB を読ませるとき）
+const WAIT = parseInt(arg('wait', '0'), 10); // 各視点の撮影前に待つ ms（GLB の読み込み・差し替え待ち）
 const views = arg('views', 'side,top,front,oblique').split(',');
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const b = await boot(ARTIFACT, { width: W, height: H, dpr: views.includes('eye') ? ZOOM : 1 });
+  const b = await boot(ARTIFACT, { width: W, height: H, dpr: views.includes('eye') ? ZOOM : 1, url: URL_ });
   let missing = 0;
   for (const { id, place } of ids) {
     const found = await findSpecies(b.page, id, place);
@@ -43,6 +45,12 @@ const views = arg('views', 'side,top,front,oblique').split(',');
         h.showcaseView(id, az, el, vd, false, eyeV);
         g.renderer.render(g.scene, g.camera);
       }, [id, az, el, vd, i === 0, eyeV, SUN]);
+      if (WAIT) {
+        for (let k = 0; k < 6; k++) {
+          await b.page.waitForTimeout(WAIT / 6);
+          await b.page.evaluate(([id, az, el, vd, eyeV]) => { const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game; window.__step(2, 0.01); h.showcaseView(id, az, el, vd, false, eyeV); g.renderer.render(g.scene, g.camera); }, [id, az, el, vd, eyeV]);
+        }
+      }
       const file = path.join(OUT, `${TAG}-${id}-${v}.png`);
       await b.page.screenshot(eyeV && ZOOM > 1 ? { path: file, clip: { x: W / 2 - W / ZOOM / 2, y: H / 2 - H / ZOOM / 2, width: W / ZOOM, height: H / ZOOM } } : { path: file });
       console.log(`SHOT  ${id} ${v} (${found}, 体長 ${size}m, 距離 ${dist.toFixed(1)}m) → ${path.relative(process.cwd(), file)}`);

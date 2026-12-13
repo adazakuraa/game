@@ -12,16 +12,17 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require(
 const PLACES = ['reef', 'lagoon', 'rocky', 'wall', 'offshore', 'kelp', 'ruins', 'deep'];
 // 'bluehole' は希望の場所として指定したときだけ行く（自動の探索には入れない。ここへ移ると既存の主ループ側で isReady の例外が出る＝この手順の変更とは無関係）
 
-async function boot(artifact, { width = 640, height = 480, dpr = 1 } = {}) {
-  const server = http.createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(fs.readFileSync(artifact)); });
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+async function boot(artifact, { width = 640, height = 480, dpr = 1, url = null } = {}) {
+  // url を渡すと artifact の代わりに開発サーバー等の URL を開く（写真風 GLB は fish/ を配るサーバーでだけ読める）
+  const server = url ? http.createServer() : http.createServer((q, r) => { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(fs.readFileSync(artifact)); });
+  if (!url) await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ executablePath: process.env.PROBE_CHROME || undefined, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.goto(url ?? `http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   await page.evaluate(() => document.getElementById('pr-skip')?.click());
   await page.waitForTimeout(1500);
@@ -39,7 +40,7 @@ async function boot(artifact, { width = 640, height = 480, dpr = 1 } = {}) {
       g.env.update(dt, g.camera, g.renderer, g.time);
     };
   });
-  return { page, errors, close: async () => { await browser.close(); server.close(); } };
+  return { page, errors, close: async () => { await browser.close(); if (!url) server.close(); } };
 }
 
 async function goPlace(page, pl) {
