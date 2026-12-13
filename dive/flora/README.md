@@ -29,7 +29,7 @@
 **ヤギ（枝状のゴルゴニアン）**：`yagi`（ピンク）・`yagi_v2`（オレンジ赤。同形状の色違い）。手続き生成の形が無い GLB 専用スロットで、読めたときだけ描く。ドロップオフと岩場の縁に 90 個（自前の乱数）。寸法は幅 1.5 m×高さ 1.3 m×奥行き 0.4 m。居場所 `yagiSpots`（ピグミーシーホース・クダゴンベ）を同じ点に置く。
 
 ## 配置済みのサンプル（2026-12-13、工場の試作 11 形 → スロット。v2 で差し替え済み）
-`coral_bush`→`carpet-bush`・`bush`、`coral_brain`→`carpet-brain`・`brain`、`coral_finger`→`carpet-stag`・`branch-3`、`coral_branch`→`carpet-stag_v2`・`branch-1`・`branch-2`、`coral_plate`→`carpet-plate`、`coral_table`→`table`、`anemone_a/b`→`anemone`・`anemone_v2`、`kelp_a`→`kelp-giant`（遠景は `_lo` を `_far` に改名）。ウミウチワは 2026-12 に廃止（質が届かず削除）。インスタンス色の効きは `FLORA_TINT`（0.3）。
+`coral_bush`→`carpet-bush`・`bush`、`coral_brain`→`carpet-brain`・`brain`、`coral_finger`→`carpet-stag`・`branch-3`、`coral_branch`→`carpet-stag_v2`・`branch-1`・`branch-2`、`coral_plate`→`carpet-plate`、`coral_table`→`table`、`anemone_a/b`→`anemone`・`anemone_v2`、`kelp_a`→`kelp-giant`（遠景は `_lo` を `_far` に改名）。ウミウチワは 2026-12 に廃止（質が届かず削除）。インスタンス色の効きは `FLORA_TINT`（0.12）。
 
 **v3（高精細サンプル）**：`flora/v3/<スロット>[_far].glb`。同じスロットの形 1 の差し替えとして目録（`v3` 欄）に載る。使わないときは URL に `?flora=v2`。負荷の測定は `node scripts/probe-flora-v3.cjs`（v2 と v3 を同じ視点で比べる）。
 
