@@ -48,7 +48,6 @@ export const ODD_SPEC: Record<string, OddSpec> = {
   // タツノオトシゴ型（数値違い）
   tatsunootoshigo: { type: 'seahorse', head: 1, snout: 1, crown: 1, belly: 1, coil: 1.3, rings: 11 },
   hanatatsu: { type: 'seahorse', head: 1.05, snout: 1.15, crown: 0.8, belly: 1.0, coil: 1.2, rings: 12 },
-  pacificseahorse: { type: 'seahorse', head: 1.1, snout: 0.95, crown: 0.9, belly: 1.3, coil: 1.4, rings: 10 },
   // ヨウジウオ 3 種（同じ関数でまっすぐな体）
   youjiuo: { type: 'pipe', snout: 0.13, rings: 28, fan: [0.07, 0.03], dorsal: [0.42, 0.58, 0.02] },
   lagoonpipefish: { type: 'pipe', snout: 0.08, rings: 20, fan: [0.11, 0.075], dorsal: [0.42, 0.56, 0.02] },

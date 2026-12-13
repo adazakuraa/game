@@ -42,7 +42,7 @@ export const INVERTS_2: SpeciesDef[] = [
     paint: (p) => { p.fill('#f4ece4'); dots(p, 40, 1.5, 3, '#f08a30'); } }),
   nudi({ id: 'sakuraumiushi', name: 'サクラミノウミウシ', sci: 'Sakuraeolis sakuraensis', zone: 'rocky', d: [1, 15], size: 0.03, r: 2, desc: '背中に桜色の突起（ミノ）がびっしり並ぶ。ミノの先にはクラゲ由来の刺胞をためている。',
     paint: (p) => { p.fill('#f0d0d8'); dots(p, 70, 2, 3.5, '#f08aa0'); } }),
-  nudi({ id: 'umiushi-ao2', name: 'アオウミウシ（青型）', sci: 'Hypselodoris festiva var.', zone: 'rocky', d: [1, 20], size: 0.05, desc: '本州で最もよく見られるウミウシ。青い体に黄色い線と縁取り。',
+  nudi({ id: 'umiushi-ao2', name: 'アオウミウシ', sci: 'Hypselodoris festiva var.', zone: 'rocky', d: [1, 20], size: 0.05, desc: '本州で最もよく見られるウミウシ。青い体に黄色い線と縁取り。',
     paint: (p) => { p.fill('#2050d0'); rim(p, '#f8d020', 0.1); p.g.fillStyle = '#f8d020'; p.g.fillRect(p.W * 0.48, 0, p.W * 0.04, p.H); } }),
   // ============================== ヒトデ・クモヒトデ
   { id: 'yatsudehitode', name: 'ヤツデヒトデ', sci: 'Coscinasterias acutispina', zone: 'rocky', depth: [0.5, 20], size: 0.15, rarity: 1, habLabel: '岩の上で貝やフジツボを食べる',

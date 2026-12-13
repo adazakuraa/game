@@ -274,15 +274,6 @@ export const SPECIES: SpeciesDef[] = [
     hab: 'rockyRoam', count: 9, groups: 3, behavior: 'school', region: [60, 200, 50, 330], speed: 0.6, flee: 3.5, swim: [2.6, 0.05, 4], spread: 2,
   },
   {
-    id: 'nudibranch', name: 'アオウミウシ', sci: 'Hypselodoris festiva', zone: 'rocky', depth: [1, 25], size: 0.06, rarity: 2,
-    desc: '鮮やかな青に黄色の縁取り。派手な色は「毒があるぞ」という警告。カイメンを食べて暮らす。',
-    hint: 'とても小さい。岩の表面をじっくり探そう。',
-    kind: 'nudi',
-    paint: (p) => { p.fill('#2040d0'); p.g.fillStyle = '#f8d020'; p.g.fillRect(0, 0, p.W * 0.12, p.H); p.g.fillRect(p.W * 0.88, 0, p.W * 0.12, p.H); p.g.fillRect(p.W * 0.47, 0, p.W * 0.06, p.H); p.g.fillStyle = '#101010'; p.g.fillRect(p.W * 0.3, 0, p.W * 0.04, p.H); p.g.fillRect(p.W * 0.66, 0, p.W * 0.04, p.H); p.g.fillStyle = '#f08020'; p.g.fillRect(0, 0, p.W, p.H * 0.08); },
-    tex: [64, 128],
-    count: 10, groups: 10, behavior: 'static', region: 'rockSpots', speed: 0, flee: 0, swim: [0.5, 0.05, 2], photoRange: 3.2, mat: { rough: 0.3 },
-  },
-  {
     id: 'whitetip', name: 'ネムリブカ', sci: 'Triaenodon obesus', zone: 'rocky', depth: [8, 40], size: 1.5, rarity: 2,
     desc: '昼間は岩陰や砂地でじっと休んでいることが多い、おとなしいサメ。ヒレの先が白い。夜に狩りをする。',
     hint: '岩礁のまわりの砂地近くをゆっくり泳ぐ。',
@@ -641,7 +632,6 @@ applyCarryAggro();
 export const URCHIN_PICK: Record<string, SpeciesDef['urchin']> = {
   murasakiuni: { edible: true, pts: 1, sting: 0, text: '' },
   kitamurasakiuni: { edible: true, pts: 1, sting: 0, text: '' },
-  purpleurchin: { edible: true, pts: 1, sting: 0, text: '' },
   bafununi: { edible: true, pts: 2, sting: 0, text: '' },
   gangaze: { edible: false, pts: 0, sting: 10, text: 'ガンガゼの長いトゲが刺さった！ 痛い…（エア -10）' },
   rappauni: { edible: false, pts: 0, sting: 14, text: 'ラッパウニの毒でしびれる！（エア -14）' },
