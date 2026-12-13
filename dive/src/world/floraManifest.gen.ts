@@ -18,6 +18,7 @@ export const FLORA_MANIFEST: FloraEntry[] = [
   { slot: 'fan', variant: 2, v: 'a82c8379', std: { bytes: 32312, tris: 388 }, far: { bytes: 16980, tris: 206 }, sway: false },
   { slot: 'kelp-giant', variant: 1, v: 'e5a2ffc5', std: { bytes: 15548, tris: 262 }, far: { bytes: 6856, tris: 83 }, sway: false },
   { slot: 'table', variant: 1, v: 'b1c6b71b', std: { bytes: 82972, tris: 810 }, far: { bytes: 23676, tris: 218 }, sway: false },
+  { slot: 'tubeworm', variant: 1, v: '4d7e8dba', std: { bytes: 169256, tris: 2532 }, far: { bytes: 36432, tris: 296 }, sway: false },
   { slot: 'yagi', variant: 1, v: 'c8c69c15', std: { bytes: 121392, tris: 2352 }, far: { bytes: 40568, tris: 773 }, sway: false },
   { slot: 'yagi', variant: 2, v: '4c38c011', std: { bytes: 116788, tris: 2352 }, far: { bytes: 38788, tris: 773 }, sway: false },
 ];

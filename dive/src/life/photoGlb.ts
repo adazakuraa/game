@@ -18,6 +18,9 @@ export type PhotoModel = {
   aFlap: Float32Array;
   /** 胸びれの付け根のヒンジ点（ゲーム座標）。胸びれの頂点だけ非 0（x の符号が体の左右）、他は 0。無ければ null */
   piv: Float32Array | null;
+  /** 魚以外：GLB が持つ動きの重み（`_BEND`・`_PULSE`。無ければ undefined＝形から推定する photoMotion.ts）。`_FLAP` があれば aFlap に入る */
+  aBendG?: Float32Array;
+  aPulseG?: Float32Array;
   index: Uint16Array | Uint32Array;
   image: Uint8Array;
   imageType: string;
@@ -34,6 +37,8 @@ const COMPS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
  * 1.0 で GLB のまま。長さ・高さ・写真の色は変えない。調整はこの 1 か所。
  */
 export const PHOTO_THICK = 1.1;
+/** 輪郭を押し出しただけの板（`swim.extrude2d`）の高さの倍率（NONFISH-DESIGN §5.1。タコが横から縞の板に見えるのを抑える） */
+export const EXTRUDE_FLAT = 0.55;
 
 /** `_PIV` を持つ部位：4＝胸びれ（1 点軸）、2＝背びれ・3＝臀びれ（頂点ごとにその列の付け根。分離済みヒレ） */
 const isPivPart = (part: number): boolean => part === 4 || part === 2 || part === 3;
@@ -58,11 +63,13 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
   const node = (json.nodes ?? []).find((n: { mesh?: number }) => n.mesh === 0);
   if (!node) throw new Error('メッシュのノードがない');
   if (node.matrix || node.translation || node.rotation || node.scale) throw new Error('ノードの変形は焼き込んでおく');
-  const raw = node.extras?.swim as (Partial<PhotoSwim> & { view?: string }) | undefined;
+  const raw = node.extras?.swim as (Partial<PhotoSwim> & { view?: string; extrude2d?: boolean }) | undefined;
   if (!raw || !(raw.length! > 0)) throw new Error('swim.length がない');
   // 吻端（snout）を持たない種（タコ・ヒトデ類・クラゲの大半など。HH-1）は、体の中心を原点とみなす（snout＝体長の半分）
   const swim: PhotoSwim = { length: raw.length!, snout: raw.snout! > 0 ? raw.snout! : raw.length! / 2 };
   const top = opt.top ?? raw.view === 'top';
+  // 輪郭を押し出しただけの板（extrude2d。タコ・イセエビなど）は厚みが出すぎて、横から縞の板に見える。高さ（厚み）を縮める（EXTRUDE_FLAT）
+  const flatY = raw.extrude2d && !top ? EXTRUDE_FLAT : 1;
   const prim = json.meshes[0].primitives[0];
 
   const read = (i: number, comps: number): number[] => {
@@ -123,9 +130,9 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
     // （背・尾・しりびれは横幅がほぼ 0 なので変わらず、胸びれ・目は体の表面と一緒に外へ出る。法線は逆転置で補正）
     // 上から撮った形（top）は、x＝前・y＝左右・z＝厚み → ゲームの (X, Y, Z) = (y, z, x)（回転のみ。厚みの倍率は掛けない）
     position[k * 3] = top ? y / L : (-z / L) * PHOTO_THICK;
-    position[k * 3 + 1] = top ? z / L : y / L;
+    position[k * 3 + 1] = top ? z / L : (y / L) * flatY;
     position[k * 3 + 2] = 0.5 - (swim.snout - x) / L;
-    const nx = top ? N[k * 3 + 1] : -N[k * 3 + 2] / PHOTO_THICK, ny = top ? N[k * 3 + 2] : N[k * 3 + 1], nz = N[k * 3], nl = Math.hypot(nx, ny, nz) || 1;
+    const nx = top ? N[k * 3 + 1] : -N[k * 3 + 2] / PHOTO_THICK, ny = top ? N[k * 3 + 2] : N[k * 3 + 1] / flatY, nz = N[k * 3], nl = Math.hypot(nx, ny, nz) || 1;
     normal[k * 3] = nx / nl;
     normal[k * 3 + 1] = ny / nl;
     normal[k * 3 + 2] = nz / nl;
@@ -152,13 +159,24 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): P
     for (let k = 0; k < n; k++) if (aFin[k] === FIN_SEP) aFlap[k] = (piv[k * 3 + 1] >= mid ? 1 : -1) * aFlap[k];
   }
 
+  // 魚以外の動きの重み（任意。要求仕様 §3）
+  const optAttr = (name: string): Float32Array | undefined => {
+    const i = prim.attributes?.[name];
+    if (i === undefined) return undefined;
+    const a = read(i, 1);
+    return a.length === n ? Float32Array.from(a) : undefined;
+  };
+  const gFlap = optAttr('_FLAP');
+  if (gFlap) aFlap.set(gFlap);
+  const aBendG = optAttr('_BEND'), aPulseG = optAttr('_PULSE');
+
   const img = json.images?.[0];
   if (json.images?.length !== 1 || img.bufferView === undefined) throw new Error('画像は 1 枚を埋め込む');
   const iv = json.bufferViews[img.bufferView] as View;
   const image = new Uint8Array(data.slice(bin + (iv.byteOffset ?? 0), bin + (iv.byteOffset ?? 0) + iv.byteLength));
 
   return {
-    position, normal, uv: Float32Array.from(U), aFin, aFlap, piv,
+    position, normal, uv: Float32Array.from(U), aFin, aFlap, piv, aBendG, aPulseG,
     index: n > 65535 ? Uint32Array.from(I) : Uint16Array.from(I),
     image, imageType: img.mimeType, swim: { length: L, snout: swim.snout },
   };

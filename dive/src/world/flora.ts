@@ -1151,7 +1151,7 @@ export class Flora {
       const x = VENT.x + Math.cos(a) * d, z = VENT.z + Math.sin(a) * d;
       tubes.push({ m: placeMatrix(x, z, 0.8 + r() * 0.8, r, 0.6, 0.1) });
     }
-    add(tg, tubeMat, tubes, 60);
+    add(tg, tubeMat, tubes, 60, 40, undefined, false, undefined, undefined, 'tubeworm');
     const chimneyPos: THREE.Vector3[] = [];
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + r();

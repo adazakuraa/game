@@ -25,6 +25,7 @@ import { paintEyeSwatch } from './eyes';
 import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
+import { deriveMotion } from './photoMotion';
 import { PHOTO, photoSizeK, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
@@ -726,15 +727,19 @@ function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Fl
 }
 
 /** 読み込んだ写真風モデルから、今の泳ぎのシェーダが使う属性を持つ形を作る */
-function photoGeometry(l: PhotoLevel): THREE.BufferGeometry {
+function photoGeometry(l: PhotoLevel, kind = 'fish'): THREE.BufferGeometry {
   const m = l.model, n = m.aFin.length;
+  // 魚以外（クラゲ・エイ・ウミガメ・タコなど）：GLB に動きの重みが無いので、形から推定する（photoMotion.ts。重みが GLB にあればそちらを使う）
+  const mo = kind === 'fish' ? null : deriveMotion(kind, m.position, m.aFin);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(roundBodyNormals(m.position, m.normal, m.aFin), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
   g.setAttribute('aFin', new THREE.BufferAttribute(m.aFin, 1));
-  g.setAttribute('aFlap', new THREE.BufferAttribute(m.aFlap, 1));
-  for (const a of ['aBend', 'aPulse', 'aGlow']) g.setAttribute(a, new THREE.BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute('aFlap', new THREE.BufferAttribute(mo && m.aFlap.every((v) => v === 0) ? mo.aFlap : m.aFlap, 1));
+  g.setAttribute('aBend', new THREE.BufferAttribute(m.aBendG ?? mo?.aBend ?? new Float32Array(n), 1));
+  g.setAttribute('aPulse', new THREE.BufferAttribute(m.aPulseG ?? mo?.aPulse ?? new Float32Array(n), 1));
+  g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(n), 1));
   g.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
   g.setAttribute('aPiv', new THREE.BufferAttribute(m.piv ?? new Float32Array(n * 3), 3)); // 胸びれのヒンジ点（無ければ 0＝動かさない）
   g.setIndex(new THREE.BufferAttribute(m.index, 1));
@@ -1222,8 +1227,8 @@ export class Creatures {
       // 段階読み込み：本体がまだ無い種は軽量版の形・画像を L0 にも使う（本体が届いたら photoStep が作り直す）
       const hiLv = photo.hi ?? photo.lo;
       const texLo = photoTexture(photo.lo);
-      geo = photoGeometry(hiLv);
-      rt.geo1 = photoGeometry(photo.lo);
+      geo = photoGeometry(hiLv, def.kind);
+      rt.geo1 = photoGeometry(photo.lo, def.kind);
       mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo, 0.3, undefined, false, true);
       mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true);
       rt.photoHi = !!photo.hi;
