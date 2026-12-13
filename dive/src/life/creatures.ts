@@ -94,6 +94,8 @@ export type SpeciesRuntime = {
   photo?: boolean;
   /** 写真風：いまのメッシュが本体（高精細）の形・画像を使っているか。false なら軽量版だけ（段階読み込み） */
   photoHi?: boolean;
+  /** 写真風の見た目の長さの倍率（`photoSizeK`）。写真風でなければ 1。LOD の h と描画の大きさの両方に使う（組み立て時に決める） */
+  sizeK?: number;
   /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
   hiIdleSince?: number;
   agents: Agent[];
@@ -1341,6 +1343,7 @@ export class Creatures {
     if (rt.geo1) mat1 = makeMaterial(def, tex, uvA, lay, true);
     }
     rt.photo = !!photo;
+    rt.sizeK = photo ? photoSizeK(def.id, def.kind) : 1;
     if (def.fish && def.kind === 'fish') rt.hR = def.fish.H;
     else {
       // seen from above (rays, turtles: the span), from the side (squid: the height), else the larger of the two
@@ -1486,19 +1489,49 @@ export class Creatures {
       else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > 10) releasePhotoHi(rt.def.id); }
     }
     const now = photoAssets(rt.def.id);
+    // 本体が届いたら、写真風のまま L0 だけを高精細に差し替える（作り直さない。画面に映っていても、近くにいても行う：
+    // 同じ魚の細部が増えるだけで、別の姿に変わる差し替えとは違う）。作り直しは「画面外でだけ」のまま
+    if (now?.hi && rt.photo && !rt.photoHi && this.upgradeHi(rt, now)) return;
     if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) return;
     if (!loading && this.onScreen(rt)) return;
     this.disposeMesh(rt);
     this.buildMesh(rt);
   }
 
-  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の 1/4 以上。早めに取り始める）、またはテストで固定（pin）している種 */
+  /**
+   * 写真風の種の L0 を、軽量版の形・画像から本体（hi）へその場で差し替える。L1 とカード（板）は軽量版のまま。
+   * 板の絵がまだ描かれていない間（旧 L0 の形を参照している）は延ばす。成功したら true。
+   */
+  private upgradeHi(rt: SpeciesRuntime, photo: PhotoAssets): boolean {
+    const mesh = rt.mesh;
+    const hi = photo.hi;
+    if (!mesh || !hi || (rt.cell && !rt.cell.ready && rt.cell.geo)) return false;
+    try {
+      const geo = photoGeometry(hi, rt.def.kind);
+      const mat = makeMaterial(rt.def, photoTexture(hi), 0.3, undefined, false, true, hi.model.top);
+      if (rt.swimAttr) geo.setAttribute('aSwim', rt.swimAttr);
+      const oldGeo = mesh.geometry, oldMat = mesh.material as THREE.MeshStandardMaterial;
+      mesh.geometry = geo;
+      mesh.material = mat;
+      oldGeo.dispose();
+      oldMat.dispose(); // 旧 L0 の画像は軽量版（L1・板と共有）なので、画像は捨てない
+      rt.photoHi = true;
+      return true;
+    } catch (err) {
+      console.warn('本体への差し替えに失敗:', rt.def.id, err);
+      return false;
+    }
+  }
+
+  /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の 1/4 以上。早めに取り始める）、ファインダーの対象がいる、またはテストで固定（pin）している種 */
   private photoNeedsHi(rt: SpeciesRuntime): boolean {
     if (this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id)) return true;
+    // ファインダーで狙った個体は常に L0 で描くので、遠くて小さくても本体を取る（LOD 判定 2026-12-13）
+    if (this.focus && rt.agents.includes(this.focus)) return true;
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
-      if ((a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
+      if ((a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
     }
     return false;
   }
@@ -1521,7 +1554,9 @@ export class Creatures {
       const d = Math.hypot(dx, dy, dz);
       if (d > drawCut(a.s)) continue;
       // 視線から 70° 以内（横持ちの画面の隅より広い）か、すぐそば
-      if (d <= a.s * 1.5 + 2 || dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z > d * 0.34) return true;
+      const dot = dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z;
+      // すぐそばは、前〜横（視線から約 100° 以内）なら映っている扱い。真後ろのそばは映らない（以前は距離だけで「映っている」にしていて、近くにいる間は差し替わらなかった）
+      if ((d <= a.s * 1.5 + 2 && dot > -d * 0.2) || dot > d * 0.34) return true;
     }
     return false;
   }
@@ -1704,14 +1739,14 @@ export class Creatures {
   }
 
   /**
-   * Level of detail by the body's height on screen (§1.1): L0 from 120 px, L2 below 24 px, 15% hysteresis on the
+   * Level of detail by the body's height on screen (§1.1): L0 from LOD.l0 px, L2 below LOD.l2 px, 15% hysteresis on the
    * way down. A level the species does not have (no L1 mesh, atlas cell not drawn yet) falls back to more detail.
    */
   private levelOf(rt: SpeciesRuntime, a: Agent, i: number, d: number): 0 | 1 | 2 {
     let lv: 0 | 1 | 2;
     if (this.forcedL0(rt, a, i)) lv = 0;
     else {
-      const h = (a.s * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05);
+      const h = (a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05);
       const dn = 1 - LOD.hyst;
       const p = a.lod;
       const t0 = p === 0 ? LOD.l0 * dn : LOD.l0;
@@ -1804,8 +1839,8 @@ export class Creatures {
     if (!rt.mesh) return; // not built yet (nothing of it has been in sight)
     if (d > reach && (dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z) < -reach) return;
     if (d < (rt.minD ?? 1e9)) rt.minD = d;
-    // 見た目の長さだけの倍率（写真風の試験適用種のみ。当たり・評価は a.s のまま）
-    const sv = rt.photo ? s * photoSizeK(rt.def.id) : s;
+    // 見た目の長さだけの倍率（写真風の魚。当たり・評価は a.s のまま。LOD の h も同じ倍率で数える）
+    const sv = s * (rt.sizeK ?? 1);
     if (rt.def.behavior === 'buried') {
       _v.copy(a.p);
       _v.y -= a.retract * s * 1.05;

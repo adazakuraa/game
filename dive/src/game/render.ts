@@ -51,9 +51,10 @@ export const THIN = { mid: 25, far: 45, maxDt: 0.2 };
 
 /**
  * 【生き物の LOD】§1.1: level by the body's height on screen (px at the highest resolution of the device):
- * L0 from `l0` up, L1 between, L2 (atlas card) below `l2`. Going down needs `hyst` less (102 / 20 px).
+ * L0 from `l0` up, L1 between, L2 (atlas card) below `l2`. Going down needs `hyst` less (25.5 / 10.2 px).
+ * 2026-12-13（試行）：120/24 → 30/12。通常の遊泳では L0 がほぼ出なかったため（要確認事項 LOD-1〜5）。実機で見て決める。戻すなら 120/24。
  */
-export const LOD = { l0: 120, l2: 24, hyst: 0.15 };
+export const LOD = { l0: 30, l2: 12, hyst: 0.15 };
 
 /** 【遠景のカード】§1.3: the shared atlas (cells of 128×64), cells drawn per frame, first capacity, card margin */
 export const IMPOSTOR = { atlasW: 2048, atlasH: 1024, cols: 16, rows: 16, supersample: 2, perFrame: 4, capacity: 1024, margin: 0.05, gain: 1.25 };
