@@ -906,6 +906,17 @@ export class Flora {
       if (!isFinite(off.x)) off.set(0, 0, 1.5);
       this.homes.wallSpots.push(new THREE.Vector3(x + off.x, heightAt(x, z) + 1.5, z + off.z));
     }
+    // 散らし：壁の住みか点が 140 個では、壁沿いの群れ（約 30 群れ・最大 144 匹/5 m 四方）が同じ点に重なる。別の乱数列で 280 個足す（他の配置の乱数は動かさない）
+    let wh = 0x9e3779b1;
+    const wr = () => ((wh = Math.imul(wh ^ (wh >>> 15), 0x2c1b3c6d) + 0x7f4a7c15 | 0), ((wh >>> 0) % 100000) / 100000);
+    for (let i = 0; i < 280; i++) {
+      const x = -190 + wr() * 380;
+      const z = reefEdgeZ(x) + 2 + wr() * 12;
+      const n = normalAt(x, z, new THREE.Vector3());
+      const off = new THREE.Vector3(n.x, 0, n.z).normalize().multiplyScalar(1.5 + wr() * 2);
+      if (!isFinite(off.x)) off.set(0, 0, 1.5);
+      this.homes.wallSpots.push(new THREE.Vector3(x + off.x, heightAt(x, z) + 1.5, z + off.z));
+    }
 
     // ---- cauliflower (Pocillopora) bushes and leather corals fill the bommies
     const bushMat = underwaterMaterial(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), {
