@@ -609,6 +609,8 @@ function southTerrain(x: number, z: number, h: number): number {
     // Phase 9 S2: the river is carved into the land (it opens the estuary's closed head); the waterfall's cliff closes its end
     const rc = riverCarve(x, z);
     if (rc < r) r = rc;
+    const oc = obuchiCarve(x, z);
+    if (oc < r) r = oc;
     const cl = cliffAt(x, z);
     if (cl > r) r = cl;
   }
@@ -622,6 +624,64 @@ export const RIVER_PATH: [number, number, number, number][] = [
   [320, -300, 11, 4.5], [300, -340, 10, 5], [272, -380, 9, 3], [256, -420, 8, 1.6], [270, -460, 9, 5.5],
   [300, -500, 7, 1.5], [292, -540, 8, 4], [252, -575, 7, 2.2], [226, -608, 9, 7], [216, -631, 9, 7],
 ];
+/**
+ * 海外の川魚の「大淵」（おおぶち）：川の中流の東岸から短い水路でつながる、広くて深い淵（ユーザー決定 2026-12-13。要確認事項 FF-1〜）。
+ * 川の本流（RIVER_PATH）・滝・河口には手を入れない。水路は川の (300, -500)（瀬・水深 1.5 m）の東の岸に口を開け、淵は東の陸地を掘ってつくる。
+ * 淵は半径 44×36 m・最深 9 m（ピラルクー 2.5 m が回頭できる広さ）、水路は幅 10〜16 m・水深 2.2〜5.5 m。流れはほぼ無し（水路だけ本流へ弱く）。
+ * 掘るだけ（高さを下げるだけ）なので、本流の地形・生き物の置き場所は水路の口のまわり以外は変わらない。
+ */
+export const OBUCHI = {
+  /** 水路の中心線（本流の口 → 淵）：[x, z, 半幅, 水深] */
+  channel: [[303, -499, 5, 2.2], [330, -497, 6, 3.5], [352, -492, 8, 5.5], [366, -488, 12, 7]] as [number, number, number, number][],
+  /** 淵の中心・半径（x, z）・最深 */
+  x: 408, z: -478, rx: 44, rz: 36, depth: 9,
+};
+const obuchiBox = (x: number, z: number) => z < -436 && z > -525 && x > 296 && x < 460;
+export type ObuchiInfo = { w: number; D: number; basin: boolean; tx: number; tz: number };
+const obuchiTmp: ObuchiInfo = { w: 0, D: 0, basin: false, tx: -1, tz: 0 };
+/** 大淵の水の重み w（0..1。岸 0）と、その地点の底の水深 D（m）。水路のときは本流の向き（下流）の接線も。共有オブジェクト */
+export function obuchiAt(x: number, z: number, out: ObuchiInfo = obuchiTmp): ObuchiInfo {
+  out.w = 0; out.D = 0; out.basin = false; out.tx = -1; out.tz = 0;
+  if (!obuchiBox(x, z)) return out;
+  // the basin: u = 1 at the nominal bank
+  const u = Math.hypot((x - OBUCHI.x) / OBUCHI.rx, (z - OBUCHI.z) / OBUCHI.rz);
+  if (u < 1.2) {
+    out.w = 1 - smoothstep(0.88, 1.0, u);
+    out.D = u < 1 ? OBUCHI.depth * Math.pow(1 - u * u, 0.7) : 0;
+    out.basin = true;
+  }
+  const C = OBUCHI.channel;
+  for (let i = 0; i < C.length - 1; i++) {
+    const [ax, az, aw, aD] = C[i], [bx, bz, bw, bD] = C[i + 1];
+    const dx = bx - ax, dz = bz - az;
+    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+    const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+    const w = lerp(aw, bw, t), D = lerp(aD, bD, t);
+    const cw = 1 - smoothstep(0.85, 1.0, d / w);
+    if (cw > out.w) { out.w = cw; out.basin = false; const L = Math.hypot(dx, dz); out.tx = -dx / L; out.tz = -dz / L; }
+    if (d < w) out.D = Math.max(out.D, D * Math.pow(1 - (d / w) ** 2, 0.7));
+  }
+  return out;
+}
+/** the floor the basin / its channel want (positive = bank): the same cross-section as the river (-D (1 - r²)^0.7, then a 3 m bank rising to +2.4 m) */
+function obuchiCarve(x: number, z: number): number {
+  if (!obuchiBox(x, z)) return 4;
+  let best = 4;
+  const u = Math.hypot((x - OBUCHI.x) / OBUCHI.rx, (z - OBUCHI.z) / OBUCHI.rz);
+  if (u < 1) best = -OBUCHI.depth * Math.pow(1 - u * u, 0.7);
+  else { const dm = (u - 1) * Math.min(OBUCHI.rx, OBUCHI.rz); if (dm < 3) best = Math.min(best, lerp(0, 2.4, smoothstep(0, 3, dm))); }
+  const C = OBUCHI.channel;
+  for (let i = 0; i < C.length - 1; i++) {
+    const [ax, az, aw, aD] = C[i], [bx, bz, bw, bD] = C[i + 1];
+    const dx = bx - ax, dz = bz - az;
+    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+    const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+    const w = lerp(aw, bw, t), D = lerp(aD, bD, t);
+    if (d < w) best = Math.min(best, -D * Math.pow(1 - (d / w) ** 2, 0.7));
+    else if (d < w + 3) best = Math.min(best, lerp(0, 2.4, smoothstep(w, w + 3, d)));
+  }
+  return best;
+}
 /** the waterfall (落差 h above the water), at the upstream end; the fall's plane lies on the cliff ramp z = -634 .. -638 */
 export const WATERFALL = { x: 215, z: -635, h: 6, rampZ0: -634, rampLen: 4 };
 /** river terrain exists north of this z only (cheap early-out) */
@@ -676,6 +736,11 @@ export function flowAt(x: number, z: number, out: { x: number; z: number }, y?: 
   out.x = 0; out.z = 0;
   const ew = estuaryWeight(x, z);
   if (ew > 0) out.z = 0.15 * ew * (1 - smoothstep(0.15, 0.28, estuaryU(x, z)));
+  if (obuchiBox(x, z)) {
+    // 大淵：水路だけ本流へ弱く流れ（0.12 m/s）、淵の中はほぼ止水
+    const ob = obuchiAt(x, z);
+    if (!ob.basin && ob.w > 0 && ob.D >= FLOW_MIN_DEPTH) { out.x += ob.tx * 0.12 * ob.w; out.z += ob.tz * 0.12 * ob.w; }
+  }
   if (!riverBox(x, z)) return;
   const r = riverDist(x, z);
   if (r.d >= r.w) return;
@@ -716,6 +781,7 @@ export function zoneAt(x: number, z: number): ZoneId {
   if (z < -60) {
     if (estuaryWeight(x, z) > 0.5) return 'estuary';
     if (riverWeight(x, z) > 0.5) return 'river';
+    if (obuchiAt(x, z).w > 0.5) return 'river';
   }
   if (coldWeight(x, z) > 0.5) return 'cold';
   if (kelpWeight(x, z) > 0.5) return 'kelp';

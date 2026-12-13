@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DRIFTWOOD, estuaryCentreX, estuaryHalfWidth, estuaryU, heightAt, riverDist, riverWeight, zoneAt, type RiverInfo } from './layout';
+import { DRIFTWOOD, estuaryCentreX, estuaryHalfWidth, estuaryU, heightAt, OBUCHI, obuchiAt, riverDist, riverWeight, zoneAt, type RiverInfo } from './layout';
 import { mulberry32 } from '../utils/noise';
 
 /**
@@ -10,11 +10,11 @@ import { mulberry32 } from '../utils/noise';
  */
 
 export type XYZ = [number, number, number];
-export type SouthHomeName = 'estChannel' | 'estFlat' | 'mangrove' | 'reed' | 'riverLow' | 'riverRiffle' | 'riverPool' | 'riverUp' | 'riverStones';
-export const SOUTH_HOME_NAMES: SouthHomeName[] = ['estChannel', 'estFlat', 'mangrove', 'reed', 'riverLow', 'riverRiffle', 'riverPool', 'riverUp', 'riverStones'];
+export type SouthHomeName = 'estChannel' | 'estFlat' | 'mangrove' | 'reed' | 'riverLow' | 'riverRiffle' | 'riverPool' | 'riverUp' | 'riverStones' | 'riverBasin' | 'riverBasinFloor';
+export const SOUTH_HOME_NAMES: SouthHomeName[] = ['estChannel', 'estFlat', 'mangrove', 'reed', 'riverLow', 'riverRiffle', 'riverPool', 'riverUp', 'riverStones', 'riverBasin', 'riverBasinFloor'];
 /** the target counts of the design tables (§2.5 / §3.5); reed = 100 (estuary) + 60 (river's lower reach). `riverSand` is the tenth list. */
 export const SOUTH_HOME_TARGET: Record<SouthHomeName | 'riverSand', number> = {
-  estChannel: 120, estFlat: 160, mangrove: 140, reed: 160, riverLow: 120, riverRiffle: 120, riverPool: 100, riverUp: 80, riverStones: 160, riverSand: 100,
+  estChannel: 120, estFlat: 160, mangrove: 140, reed: 160, riverLow: 120, riverRiffle: 120, riverPool: 100, riverUp: 80, riverStones: 160, riverBasin: 100, riverBasinFloor: 100, riverSand: 100,
 };
 
 export type Tree = { x: number; y: number; z: number; s: number; rot: number };
@@ -305,6 +305,12 @@ export function planSouth(): SouthPlan {
   });
 
   const bed = planRiverBed();
+  // 大淵（海外の川魚の生息域）：自前の乱数で、上の配置・置き場所の並びは変えずに足す
+  const ob = planObuchi();
+  bed.cobbles.push(...ob.cobbles); bed.plants.push(...ob.plants); bed.leaves.push(...ob.leaves);
+  ob.trees.forEach((t, k) => bed.trees[k].push(...t));
+  boulders.push(...ob.boulders);
+  homes.riverBasin = ob.basin; homes.riverBasinFloor = ob.floor;
   return { mangroves, reeds, logs, boat, stones, boulders, weeds, cobbles: bed.cobbles, trees: bed.trees, leaves: bed.leaves, plants: bed.plants, homes };
 }
 
@@ -313,6 +319,91 @@ export function planSouth(): SouthPlan {
  * (2) sunken trees of three shapes, (3) leaf litter on the pools' floors, (4) plant colonies where the water is slow.
  * Uses its own RNG and never touches the height field.
  */
+/**
+ * 大淵（OBUCHI）の飾りと置き場所。自前の乱数で、高さの場には触れない。
+ * 水の中（obuchiAt の重み 0.6 以上・水深 1.2 m 以上）に：大石（solid。ナマズ・プレコ・ウツボの類の物陰）・玉石の帯・沈んだ木・落ち葉・水草の群れ。
+ * 置き場所は 2 種：riverBasin（淵の中層。底から 25〜70%）と riverBasinFloor（底ぎわ、大石・沈木の近く）。
+ */
+function planObuchi() {
+  const r = mulberry32(12121);
+  const rr = (a: number, b: number) => a + r() * (b - a);
+  type P = { x: number; z: number; h: number; D: number; basin: boolean };
+  const pick = (ok?: (p: P) => boolean): P | null => {
+    for (let i = 0; i < 60; i++) {
+      const x = rr(300, 458), z = rr(-518, -438);
+      const o = obuchiAt(x, z);
+      if (o.w < 0.6) continue;
+      const h = heightAt(x, z);
+      if (h > -1.2) continue;
+      const p = { x, z, h, D: o.D, basin: o.basin };
+      if (!ok || ok(p)) return p;
+    }
+    return null;
+  };
+  const mk = (p: P, s: number, flat: number, tone: number, solid: boolean): Stone => ({ x: p.x, z: p.z, y: p.h - s * 0.25, sx: s * rr(0.9, 1.3), sy: s * flat * rr(0.8, 1.1), sz: s * rr(0.9, 1.3), rot: r() * 6.28, tone, solid, r: s });
+  const boulders: Stone[] = [], cobbles: Stone[] = [];
+  // 大石：淵の底に 18 個（水路は避けて通れる幅を空ける）
+  for (let c = 0; c < 400 && boulders.length < 18; c++) {
+    const p = pick((q) => q.basin && q.D > 3);
+    if (p) boulders.push(mk(p, rr(1.4, 3.4), 0.9, rr(0.42, 0.65), true));
+  }
+  // 玉石の帯と岩盤の板（浅いふち）
+  for (let c = 0; c < 14; c++) {
+    const p = pick((q) => q.h > -3.5);
+    if (!p) continue;
+    const rad = rr(3, 6), n = Math.round(rr(14, 24));
+    for (let i = 0; i < n; i++) {
+      const a = r() * 6.28, d = Math.sqrt(r()) * rad, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
+      if (obuchiAt(x, z).w < 0.6 || heightAt(x, z) > -0.9) continue;
+      const s = r() < 0.12 ? rr(0.45, 0.8) : rr(0.12, 0.4);
+      cobbles.push({ x, z, y: heightAt(x, z) - s * 0.3, sx: s * rr(0.9, 1.3), sy: s * 0.7 * rr(0.8, 1.1), sz: s * rr(0.9, 1.3), rot: r() * 6.28, tone: rr(0.45, 0.78), solid: false, r: s });
+    }
+  }
+  // 沈んだ木（3 形・計 9 本）
+  const trees: { m: THREE.Matrix4; tone: number }[][] = [[], [], []];
+  for (let k = 0; k < 3; k++) for (let c = 0; c < 200 && trees[k].length < 3; c++) {
+    const p = pick((q) => q.D > 2 && q.h < -2);
+    if (!p) continue;
+    const s = rr(0.9, 1.4);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(-0.1, 0.1), r() * 6.28, rr(-0.18, 0.18), 'YXZ'));
+    trees[k].push({ m: new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.h + 0.12 * s, p.z), q, new THREE.Vector3(s, s, s)), tone: rr(0.8, 1.15) });
+  }
+  // 落ち葉（淵の底）・水草（浅いふちの止水）
+  const leaves: { m: THREE.Matrix4; tone: number }[] = [];
+  for (let c = 0; c < 60 && leaves.length < 30; c++) {
+    const p = pick((q) => q.h < -3);
+    if (!p) continue;
+    const s = rr(0.9, 1.6);
+    leaves.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.h + 0.04, p.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, 1, s)), tone: rr(0.75, 1.2) });
+  }
+  const plants: Weed[] = [];
+  for (let c = 0; c < 60 && plants.length < 200; c++) {
+    const p = pick((q) => q.h < -1.4 && q.h > -4.5);
+    if (!p) continue;
+    for (let i = 0, n = Math.round(rr(8, 14)); i < n; i++) {
+      const x = p.x + rr(-2.2, 2.2), z = p.z + rr(-2.2, 2.2), h = heightAt(x, z);
+      if (obuchiAt(x, z).w < 0.6 || h > -1.4) continue;
+      plants.push({ x, y: h - 0.05, z, s: rr(0.7, 1.4), flow: 0 });
+    }
+  }
+  // 置き場所
+  const basin: XYZ[] = [], floor: XYZ[] = [];
+  for (let c = 0; c < 8000 && basin.length < 100; c++) {
+    const p = pick((q) => q.D > 2);
+    if (p && zoneAt(p.x, p.z) === 'river') basin.push([p.x, p.h * rr(0.3, 0.75), p.z]);
+  }
+  for (let c = 0; c < 8000 && floor.length < 100; c++) {
+    let x: number, z: number;
+    if (floor.length < 60 && boulders.length) { const b = boulders[Math.floor(r() * boulders.length)]; const a = r() * 6.28, d = b.r * rr(0.9, 1.6); x = b.x + Math.cos(a) * d; z = b.z + Math.sin(a) * d; }
+    else { const p = pick(); if (!p) continue; x = p.x; z = p.z; }
+    const h = heightAt(x, z);
+    if (h > -1.4 || h > -0.9 || zoneAt(x, z) !== 'river' || obuchiAt(x, z).w < 0.6) continue;
+    floor.push([x, h + rr(0.1, 0.5), z]);
+  }
+  void OBUCHI;
+  return { boulders, cobbles, trees, leaves, plants, basin, floor };
+}
+
 function planRiverBed() {
   const r = mulberry32(10101);
   const rr = (a: number, b: number) => a + r() * (b - a);
