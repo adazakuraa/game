@@ -935,7 +935,7 @@ export const DIVE_POINTS: DivePoint[] = [
   { id: 'cave', name: '水中洞窟', sub: 'セノーテから暗い洞窟へ（ライト必須）', x: -330, z: 850 },
   { id: 'kelp', name: '海藻の森', sub: '水面まで伸びるジャイアントケルプの森', x: 330, z: 120 },
   { id: 'estuary', name: '河口', sub: 'マングローブと干潟。川の水と海の水が混ざる', x: 300, z: -110, yaw: 0 },
-  { id: 'river', name: '川', sub: '瀬と淵。流れに逆らって上流の滝へ', x: 300, z: -340, yaw: 0 },
+  { id: 'river', name: '川', sub: '瀬と淵。流れに逆らって上流の滝へ。中流の東岸には大淵への水路', x: 300, z: -340, yaw: 0 },
   { id: 'deep', name: '深海', sub: '大気圧潜水服が必要', x: 20, z: 900, requires: 'ads' },
 ];
 

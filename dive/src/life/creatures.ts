@@ -1199,7 +1199,7 @@ export class Creatures {
    */
   private buildMesh(rt: SpeciesRuntime): void {
     const assets = photoAssets(rt.def.id);
-    if (assets && rt.def.kind === 'fish') {
+    if (assets) {
       try {
         this.assemble(rt, assets);
         return;
@@ -1378,7 +1378,7 @@ export class Creatures {
    * 差し替えは、その種が画面に見えていない時か、潜り始めの暗転中（buildBudgetMs を上げている間）だけ。
    */
   private photoStep(rt: SpeciesRuntime): void {
-    if (rt.def.kind !== 'fish' || !photoIdOf(rt.def.id)) return;
+    if (!photoIdOf(rt.def.id)) return;
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
       if (this.photoWanted(rt)) requestPhoto(rt.def.id);

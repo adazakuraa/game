@@ -342,10 +342,22 @@ function planObuchi() {
   };
   const mk = (p: P, s: number, flat: number, tone: number, solid: boolean): Stone => ({ x: p.x, z: p.z, y: p.h - s * 0.25, sx: s * rr(0.9, 1.3), sy: s * flat * rr(0.8, 1.1), sz: s * rr(0.9, 1.3), rot: r() * 6.28, tone, solid, r: s });
   const boulders: Stone[] = [], cobbles: Stone[] = [];
+  const trees: { m: THREE.Matrix4; tone: number }[][] = [[], [], []];
   // 大石：淵の底に 18 個（水路は避けて通れる幅を空ける）
   for (let c = 0; c < 400 && boulders.length < 18; c++) {
     const p = pick((q) => q.basin && q.D > 3);
     if (p) boulders.push(mk(p, rr(1.4, 3.4), 0.9, rr(0.42, 0.65), true));
+  }
+  // FF-8（2026-12-13・暫定）：水路の入口（本流の東岸）の目印。入口の両脇に大石 1 つずつ（solid）と、入口の手前に沈んだ木 1 本。
+  // 自前の乱数（上の配置の並びは変えない）。水路の中心線（OBUCHI.channel の始点）から横へ 7 m ずらして置く
+  {
+    const mr = mulberry32(3434), c0 = OBUCHI.channel[0];
+    for (const side of [-1, 1]) {
+      const x = c0[0] - 1 + mr() * 2, z = c0[1] + side * 7.5, h = heightAt(x, z), sc = 2.2 + mr() * 0.6;
+      boulders.push({ x, z, y: h - sc * 0.25, sx: sc * 1.1, sy: sc * 0.95, sz: sc, rot: mr() * 6.28, tone: 0.5 + mr() * 0.12, solid: true, r: sc });
+    }
+    const tx = c0[0] - 6, tz = c0[1] + 2, th = heightAt(tx, tz);
+    trees[0].push({ m: new THREE.Matrix4().compose(new THREE.Vector3(tx, th + 0.15, tz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05, 1.2, -0.12, 'YXZ')), new THREE.Vector3(1.5, 1.5, 1.5)), tone: 1 });
   }
   // 玉石の帯と岩盤の板（浅いふち）
   for (let c = 0; c < 14; c++) {
@@ -360,7 +372,6 @@ function planObuchi() {
     }
   }
   // 沈んだ木（3 形・計 9 本）
-  const trees: { m: THREE.Matrix4; tone: number }[][] = [[], [], []];
   for (let k = 0; k < 3; k++) for (let c = 0; c < 200 && trees[k].length < 3; c++) {
     const p = pick((q) => q.D > 2 && q.h < -2);
     if (!p) continue;

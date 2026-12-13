@@ -1,5 +1,5 @@
 import type { SpeciesDef } from './species';
-import { b, fx } from './species11';
+import { b, fx, nf } from './species11';
 
 /**
  * Phase 12 の追加種 66 種（2026-12-13。写真風 GLB 付きで追加。`fish/<id>.glb`）。
@@ -248,4 +248,7 @@ export const PHASE12_SPECIES: SpeciesDef[] = [
     { c: ['#4a3a2a', '#6a5a44', '#a89880'], fin: '#5a4a38', spots: [[40, 0.004, 0.008, 'rgba(30,24,16,0.7)']] },
     '平たい頭に、ふたのような吸い付く口をもつ南アメリカのナマズの仲間。岩や流木に吸いついて、表面の藻をけずって食べる。',
     { region: 'riverBasinFloor', g: 4 }), '大淵（海外の川魚の淵）', '岩や流木に吸いついて、藻をけずり取る'),
+  // HH-2（2026-12-13・工場側から種データ）：アンボイナガイ。殻長約 0.10 m の砂地のイモガイ。夜行性（夜のダイブにだけ出る）
+  set(nf('spindle', 'anboina', 'アンボイナガイ', 'Conus geographus', 'lagoon', [1, 15], 0.1, 3, { len: 0.7, rad: 0.3, rows: 5, open: false }, ['#d8c8a8', '#6a4a30', 50, null], 4, 4,
+    '浅い礁の砂底でじっとしている円すい形の巻貝（イモガイの仲間）。昼は砂にもぐり、夜になると動き出して小魚をとる。毒をもつので、素手でさわってはいけない。', {}), { when: 'night' }),
 ];

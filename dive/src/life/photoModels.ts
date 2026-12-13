@@ -35,6 +35,8 @@ export function photoSizeK(speciesId: string): number { return PHOTO_SIZE_IDS.ha
 /** 1 つのモデルを共有する種（種 id → モデル id） */
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };
 /** 強制的に手続き生成にする種（出来の悪いモデルを 1 行で戻す） */
+/** 上から撮った形で作られているが `swim.view` を持たない円盤型（エイ）。読み込み時に水平に寝かせる（photoGlb.ts `top`） */
+export const PHOTO_TOP = new Set<string>(['madaraei', 'magarei', 'stingray']);
 export const PHOTO_DENY = new Set<string>([]);
 
 export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
@@ -210,11 +212,11 @@ function pump(): void {
 async function loadLevel(id: string, lv: 'lo' | 'hi'): Promise<PhotoLevel> {
   const v = PHOTO_MANIFEST[id].v;
   const size = mobile ? PHOTO.mobile : PHOTO.pc;
-  return level(`${base}${id}${lv === 'lo' ? '_lo' : ''}.glb?v=${v}`, size[lv]);
+  return level(`${base}${id}${lv === 'lo' ? '_lo' : ''}.glb?v=${v}`, size[lv], PHOTO_TOP.has(id));
 }
 
-async function level(url: string, max: [number, number] | null): Promise<PhotoLevel> {
-  const model = parsePhotoGlb(await fetchBytes(url));
+async function level(url: string, max: [number, number] | null, top = false): Promise<PhotoLevel> {
+  const model = parsePhotoGlb(await fetchBytes(url), top ? { top: true } : {});
   const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   const blob = new Blob([model.image as BlobPart], { type: model.imageType });
   let image = await createImageBitmap(blob, opts);

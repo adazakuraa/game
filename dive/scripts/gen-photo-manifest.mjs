@@ -53,7 +53,7 @@ function inspect(file, level, id) {
   const p = j.meshes[0].primitives[0];
   for (const a of ['POSITION', 'NORMAL', 'TEXCOORD_0', '_FIN']) if (p.attributes[a] === undefined) throw new Error(`${a} がない`);
   const swim = j.nodes?.find((n) => n.mesh === 0)?.extras?.swim;
-  if (!(swim?.length > 0) || !(swim?.snout > 0)) throw new Error('swim.length / swim.snout がない');
+  if (!(swim?.length > 0)) throw new Error('swim.length がない'); // snout が無い種（HH-1）は読み込み側が体長の半分を使う
   const tris = j.accessors[p.indices].count / 3;
   if (tris > (TRI_EXCEPT[id] ? TRI_EXCEPT_MAX[level] : LIMIT[level].tris)) throw new Error(`三角形 ${tris} が上限 ${LIMIT[level].tris} を超える`);
   const maxBytes = SIZE_EXCEPT[id] ? EXCEPT_BYTES[level] : LIMIT[level].bytes;
