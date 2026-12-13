@@ -20,7 +20,28 @@ type Accessor = { bufferView: number; byteOffset?: number; componentType: number
 type View = { byteOffset?: number; byteLength: number; byteStride?: number };
 const COMPS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
-export function parseFloraGlb(data: ArrayBuffer): FloraModel {
+/**
+ * `upright`：長い軸が X（横に寝かせた形。ハオリムシの魚用 GLB など）を、立てる（x→+Y の回転）。
+ * 回転後に足元の中心（Y の最小・XZ の中心）を原点にそろえる。NONFISH-DESIGN §5.9。
+ */
+export function parseFloraGlb(data: ArrayBuffer, opt: { upright?: boolean } = {}): FloraModel {
+  const m = parseFloraGlbRaw(data);
+  if (!opt.upright) return m;
+  const P = m.position, N = m.normal;
+  for (let k = 0; k < P.length; k += 3) {
+    const x = P[k], y = P[k + 1];
+    P[k] = -y; P[k + 1] = x;
+    const nx = N[k], ny = N[k + 1];
+    N[k] = -ny; N[k + 1] = nx;
+  }
+  let y0 = Infinity, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let k = 0; k < P.length; k += 3) { y0 = Math.min(y0, P[k + 1]); x0 = Math.min(x0, P[k]); x1 = Math.max(x1, P[k]); z0 = Math.min(z0, P[k + 2]); z1 = Math.max(z1, P[k + 2]); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  for (let k = 0; k < P.length; k += 3) { P[k] -= cx; P[k + 1] -= y0; P[k + 2] -= cz; }
+  return m;
+}
+
+function parseFloraGlbRaw(data: ArrayBuffer): FloraModel {
   const dv = new DataView(data);
   if (data.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) throw new Error('GLB ではない');
   const jsonLen = dv.getUint32(12, true);

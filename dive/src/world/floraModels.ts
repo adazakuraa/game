@@ -25,6 +25,8 @@ export type SlotStyle = {
   /** 描画距離（m）・遠景に切り替える距離（m）の上書き。三角形の多い形（ウミウチワ 724）を、遠くで軽くするため */
   view?: number;
   farDist?: number;
+  /** GLB の長い軸が X（寝かせた形）のとき、読み込み時に立てる（floraGlb.ts `upright`） */
+  upright?: boolean;
 };
 
 /** 置き換えられるスロット（flora.ts の `add`／`solid` の最後の引数と同じ名前）。形の数の上限は全体で 20 程度（AA-3） */
@@ -42,6 +44,8 @@ export const FLORA_SLOTS: Record<string, SlotStyle> = {
   soft: { sway: 0.12, rough: 0.7 },
   fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10 },
   /** ヤギ（枝状のゴルゴニアン）。手続き生成の形は無い（GLB 専用。2026-12-13） */
+  /** ハオリムシ（熱水噴出域の群れ。魚用 GLB は横に寝ているので立てて読む。NONFISH-DESIGN §5.9） */
+  tubeworm: { sway: 0.05, rough: 0.6, cutout: true, caustic: 0.5, upright: true, view: 40, farDist: 8 },
   yagi: { sway: 0.03, rough: 0.9, cutout: true, caustic: 0.5 },
   anemone: { sway: 1.6, speed: 2.1, rough: 0.55, emissive: 0x1a0a10 },
   sponge: { sway: 0, rough: 0.92 },
@@ -115,16 +119,16 @@ function toGeometry(m: ReturnType<typeof parseFloraGlb>): THREE.BufferGeometry {
   return g;
 }
 
-async function fetchModel(url: string): Promise<ReturnType<typeof parseFloraGlb>> {
+async function fetchModel(url: string, upright = false): Promise<ReturnType<typeof parseFloraGlb>> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return parseFloraGlb(await res.arrayBuffer());
+  return parseFloraGlb(await res.arrayBuffer(), { upright });
 }
 
 async function loadEntry(e: FloraEntry): Promise<FloraVariant> {
   const stem = `${base}${e.slot}${e.variant > 1 ? '_v' + e.variant : ''}`;
-  const std = await fetchModel(`${stem}.glb?v=${e.v}`);
-  const far = e.far ? await fetchModel(`${stem}_far.glb?v=${e.v}`).catch((err) => { console.warn('景色の遠景モデルを読めません:', stem, err); return null; }) : null;
+  const std = await fetchModel(`${stem}.glb?v=${e.v}`, !!FLORA_SLOTS[e.slot].upright);
+  const far = e.far ? await fetchModel(`${stem}_far.glb?v=${e.v}`, !!FLORA_SLOTS[e.slot].upright).catch((err) => { console.warn('景色の遠景モデルを読めません:', stem, err); return null; }) : null;
   const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   const blob = new Blob([std.image as BlobPart], { type: std.imageType });
   let image = await createImageBitmap(blob, opts);
