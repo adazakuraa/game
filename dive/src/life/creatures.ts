@@ -9,7 +9,7 @@ import { TURTLE_SPEC, buildSeaTurtle, paintTurtleMarks } from './turtles';
 import { Paint, paintSharkExtras } from './paint';
 import { underwaterMaterial } from '../render/underwater';
 import { makeSoftDot } from '../render/textures';
-import { caveRoofAt, caveTopAt, flowAt, heightFast, riverDist, SHORE_BLOCK, VENT, zoneAt } from '../world/layout';
+import { caveRoofAt, caveTopAt, flowAt, heightAt, heightFast, riverDist, SHORE_BLOCK, VENT, zoneAt } from '../world/layout';
 import { GARDEN_EEL_PATCH, type Homes } from '../world/flora';
 import { whaleHomes } from '../world/whalefall';
 /** Phase 9 S3: regions that name an estuary / river `Homes` list */
@@ -34,6 +34,8 @@ type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE
   cell?: string;
   /** サンゴの周りの魚：この群れの住みかの近くにあって、この群れが「付いた」サンゴの点（`coralCover`） */
   cov?: THREE.Vector3[];
+  /** この群れの住みかを選んだ元の点（Homes の各リストの点。GLB への差し替えで動いた・外れたとき、`syncHomes` が探す） */
+  src?: THREE.Vector3;
   /** curious-follow state: 0 idle, 1 following the diver, 2 leaving (Phase 4) */
   cur?: number; curT?: number; curSide?: number;
   /** デバッグ「選んだ魚だけ」で roam を縮める前の値（戻す用） */
@@ -685,6 +687,8 @@ const COMPANION = { ahead: 2.2, side: 1.6, minSpeed: 1.2, warp: 25, warpBack: 4 
 /** Phase 4: how schools spread over habitat points and how residents react to the diver. */
 /** サンゴの周りの魚の寄せ方（住みかの選び方だけ。魚の数は変えない）。r＝「サンゴに付く」距離（m）、gain＝まだ魚のいないサンゴ 1 つ分の得点、mismatch＝形が合わない罰点、tries＝候補の数 */
 export const CORAL_FISH = { r: 2, gain: 0.6, mismatch: 0.8, tries: 24 };
+/** 床の高さを正確（heightAt）に測る、ダイバーからの距離（m）。これより遠くは 1 m 格子の heightFast（見えないので誤差は気にしない） */
+export const FLOOR_EXACT = 45;
 export const SPREAD = { cell: 5, maxSpecies: 3, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
@@ -945,6 +949,7 @@ export class Creatures {
       if (u < bestUse) { bestUse = u; best = q; }
     }
     if (best) this.homeUse.set(best, (this.homeUse.get(best) ?? 0) + 1);
+    this.lastPick = best;
     return best;
   }
 
@@ -961,18 +966,22 @@ export class Creatures {
   }
 
   private whaleList: THREE.Vector3[] | null = null;
+  /** 直前の pickSpread／pickHome が選んだ元の点（群れの `src` に入れる） */
+  private lastPick: THREE.Vector3 | null = null;
 
   private pickHome(def: SpeciesDef, homes: Homes, i: number): THREE.Vector3 {
     const r = this.rnd;
     const reg = def.region;
     const fromList = (arr: THREE.Vector3[]) => (this.pickSpread(arr, () => true, 8, def.id) ?? arr[Math.floor(r() * arr.length) % Math.max(1, arr.length)]).clone();
     let p: THREE.Vector3;
+    this.lastPick = null;
     if (reg === 'whale' || (def.whale !== undefined && i < def.whale)) {
       p = fromList(this.whaleList ??= whaleHomes());
     } else if (reg === 'anemones') {
       // each anemonefish species keeps its own host anemones
       const off: Record<string, number> = { clownfish: 0, hamakumanomi: 9, kumanomi: 14, hanabirakuma: 19 };
-      p = homes.anemones[((off[def.id] ?? 0) + i) % homes.anemones.length].clone();
+      this.lastPick = homes.anemones[((off[def.id] ?? 0) + i) % homes.anemones.length];
+      p = this.lastPick.clone();
     }
     else if (reg === 'crevices') p = homes.crevices[(i * 7) % homes.crevices.length].clone();
     else if (reg === 'reefSpots') p = fromList(homes.reefSpots);
@@ -1082,8 +1091,8 @@ export class Creatures {
   }
 
   /** Ground under an animal: cave-top sand species stand on the plateau, not in the trench below. */
-  private groundY(def: SpeciesDef, x: number, z: number): number {
-    return def.region === 'caveTopSpots' ? (caveTopAt(x, z) ?? heightFast(x, z)) : heightFast(x, z);
+  private groundY(def: SpeciesDef, x: number, z: number, exact = true): number {
+    return def.region === 'caveTopSpots' ? (caveTopAt(x, z) ?? (exact ? heightAt(x, z) : heightFast(x, z))) : exact ? heightAt(x, z) : heightFast(x, z);
   }
 
   /** Animals that live on the bottom and must sit on it (sand, rock or coral), never hover. */
@@ -1144,11 +1153,11 @@ export class Creatures {
     for (let gi = 0; gi < def.groups; gi++) {
       const home = this.pickHome(def, homes, gi);
       if (def.behavior !== 'static' && def.behavior !== 'buried' && def.behavior !== 'crevice' && def.behavior !== 'anemone') {
-        const g0 = heightFast(home.x, home.z);
+        const g0 = heightAt(home.x, home.z);
         home.y = Math.max(home.y, g0 + this.altitude(def));
       }
       const roam = def.behavior === 'pelagic' ? 60 : def.behavior === 'drift' ? 14 : def.region === 'reefSpots' ? 5 : def.zone === 'river' ? 9 : 20; // the river is 14–22 m wide: a group stays near its pool
-      const gNew = { c: home.clone(), t: home.clone(), home, v: new THREE.Vector3(), roam, timer: 0 };
+      const gNew: Group = { c: home.clone(), t: home.clone(), home, v: new THREE.Vector3(), roam, timer: 0, src: this.lastPick ?? undefined };
       rt.groups.push(gNew);
       this.mixSet(def, gNew, home);
     }
@@ -1210,7 +1219,7 @@ export class Creatures {
         if (def.region === 'eelPatch') {
           const a2 = r() * Math.PI * 2, d = Math.sqrt(r()) * GARDEN_EEL_PATCH.r;
           a.p.set(GARDEN_EEL_PATCH.x + Math.cos(a2) * d, 0, GARDEN_EEL_PATCH.z + Math.sin(a2) * d);
-          a.p.y = heightFast(a.p.x, a.p.z) - 0.12 * a.s;
+          a.p.y = heightAt(a.p.x, a.p.z) - 0.12 * a.s;
           a.fixed = true;
         } else {
           // goby hovering over its burrow (or a tube worm fixed on coral)
@@ -1221,7 +1230,7 @@ export class Creatures {
       } else if (def.behavior === 'crevice' && SOUTH_REGIONS.has(def.region as string)) {
         // Phase 9 S5: river eels / catfish / the giant salamander hide among the stones of their own Homes list, not the reef's crevices
         a.p.set(g.home.x + (r() - 0.5) * 0.8, 0, g.home.z + (r() - 0.5) * 0.8);
-        a.p.y = heightFast(a.p.x, a.p.z) + 0.06 + a.s * 0.08;
+        a.p.y = heightAt(a.p.x, a.p.z) + 0.06 + a.s * 0.08;
         a.yaw = r() * Math.PI * 2;
         a.fixed = true;
       } else if (def.behavior === 'crevice') {
@@ -1232,7 +1241,7 @@ export class Creatures {
         const dir = new THREE.Vector3(Math.sin(a.yaw), 0, Math.cos(a.yaw));
         const d = rad * (def.kind === 'lobster' ? 1.05 : 0.95) + (def.kind === 'lobster' ? 0 : def.size * 0.25);
         a.p.set(c.x + dir.x * d, 0, c.z + dir.z * d);
-        a.p.y = heightFast(a.p.x, a.p.z) + (def.kind === 'lobster' ? 0.05 : 0.35 + r() * 0.4);
+        a.p.y = heightAt(a.p.x, a.p.z) + (def.kind === 'lobster' ? 0.05 : 0.35 + r() * 0.4);
         a.fixed = true;
       } else if (def.behavior === 'static') {
         const onTop = def.region === 'rockSpots' || def.region === 'coralTops' || def.region === 'bommieSpots' || def.region === 'coldSpots' || def.region === 'riverStones' || def.region === 'whale';
@@ -1247,7 +1256,7 @@ export class Creatures {
       if (def.behavior === 'bottom' && this.benthic(def) && !SOUTH_REGIONS.has(def.region as string)) a.p.y = this.restY(def, a.p.x, a.p.z, a.s); // F4-105 (105)
       if (SOUTH_REGIONS.has(def.region as string) && def.behavior !== 'static' && def.behavior !== 'buried' && def.behavior !== 'bottom' && def.behavior !== 'crevice') {
         // Phase 9 S4: a swimmer starts inside the water column of the estuary / river (the first update would do this, but far groups are not stepped yet)
-        const fl = heightFast(a.p.x, a.p.z);
+        const fl = heightAt(a.p.x, a.p.z);
         a.p.y = Math.min(-0.5, Math.max(a.p.y, fl + Math.max(0.1, a.s * 0.3)));
       }
       rt.agents.push(a);
@@ -1885,7 +1894,7 @@ export class Creatures {
     if (def.region === 'caveSpots' && gi % 3 === 0) return false; // 洞窟の奥（出口側）に住む群れは動かさない
     const r = this.rnd;
     const reg = def.region;
-    let p: THREE.Vector3 | null = null;
+    let p: THREE.Vector3 | null = null, srcPick: THREE.Vector3 | undefined;
     const ok = (x: number, z: number) => {
       const d = Math.hypot(x - player.x, z - player.z);
       return d > minD && d < 75 && !this.gate.inside(x, z);
@@ -1895,7 +1904,7 @@ export class Creatures {
       if (SOUTH_REGIONS.has(reg) && list?.length) list = this.southHomes(def, list);
       if (!list?.length) return false;
       const q = this.pickSpread(list, (h) => ok(h.x, h.z), 8, def.id);
-      if (q) p = q.clone();
+      if (q) { p = q.clone(); srcPick = q; }
     } else {
       const x0 = Math.max(reg[0], player.x - 75), x1 = Math.min(reg[1], player.x + 75);
       const z0 = Math.max(reg[2], player.z - 75), z1 = Math.min(reg[3], player.z + 75);
@@ -1904,22 +1913,48 @@ export class Creatures {
         const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0);
         if (!ok(x, z)) continue;
         if (k < 24 && this.mixFull(def.id, x, z)) continue; // Phase 4: keep cells at 2-3 species
-        const ground = heightFast(x, z);
+        const ground = heightAt(x, z);
         const y = -(def.depth[0] + r() * (def.depth[1] - def.depth[0]));
         if (y < ground + 0.5 && def.behavior !== 'bottom' && def.behavior !== 'static') continue;
         p = new THREE.Vector3(x, Math.max(y, ground + this.altitude(def)), z);
       }
     }
     if (!p) return false;
-    this.putGroup(rt, gi, p);
+    this.putGroup(rt, gi, p, srcPick);
     return true;
   }
 
+  /**
+   * 景色の GLB への差し替えが終わって、住みか点が動いた・外れた（Flora.movedHomes／removedHomes）。すでに住みかを決めた群れを直す：
+   * 外れた点に住んでいた群れは選び直し、動いた点に住んでいた群れは新しい点へ置き直す。控え（サンゴの一覧・被覆）も作り直す。
+   */
+  syncHomes(moved: Set<THREE.Vector3>, removed: Set<THREE.Vector3>): void {
+    this.coralAllCache = null; this.coralGrid = null; this.coralCovCount.clear();
+    let fixed = 0, repicked = 0;
+    for (const rt of this.list) {
+      const reg = rt.def.region;
+      if (typeof reg !== 'string') continue;
+      rt.groups.forEach((g, gi) => {
+        const src = g.src;
+        if (!src) return;
+        if (removed.has(src)) {
+          const list = this.homeList(reg);
+          const q = list?.length ? this.pickSpread(list, () => true, 8, rt.def.id) : null;
+          if (q) { this.putGroup(rt, gi, q.clone(), q); repicked++; }
+        } else if (moved.has(src)) { this.putGroup(rt, gi, src.clone(), src); fixed++; }
+      });
+      if (reg === 'coralTops') for (const g of rt.groups) { g.cov = undefined; this.coralCover(g, g.home); }
+    }
+    this.syncStats = { moved: fixed, repicked };
+  }
+  syncStats = { moved: 0, repicked: 0 };
+
   /** 群れを点 p に置く（住みかの点・群れの中心・各個体の位置をそろえる）。relocate と、デバッグの「選んだ魚だけ」の配置が使う */
-  private putGroup(rt: SpeciesRuntime, gi: number, p: THREE.Vector3): void {
+  private putGroup(rt: SpeciesRuntime, gi: number, p: THREE.Vector3, src?: THREE.Vector3): void {
     const def = rt.def;
     const r = this.rnd;
     const g = rt.groups[gi];
+    g.src = src;
     this.mixSet(def, g, p);
     g.cur = 0; g.curT = 0;
     g.home.copy(p);
@@ -1941,12 +1976,12 @@ export class Creatures {
         a.alarm = 0;
       } else if (def.behavior === 'buried') {
         a.p.set(p.x + (r() - 0.5) * 1.2, 0, p.z + (r() - 0.5) * 1.2);
-        a.p.y = def.anchorHome ? p.y + (r() - 0.5) * 0.2 : heightFast(a.p.x, a.p.z) + (def.headOnly ? buriedLift(def, a.s) : 0.12 + a.s * 0.3);
+        a.p.y = def.anchorHome ? p.y + (r() - 0.5) * 0.2 : heightAt(a.p.x, a.p.z) + (def.headOnly ? buriedLift(def, a.s) : 0.12 + a.s * 0.3);
         a.retract = 0; a.by = undefined; a.bmv = false;
       } else {
         a.p.copy(g.c).add(a.off);
         if (SOUTH_REGIONS.has(def.region as string) && heightFast(a.p.x, a.p.z) > -0.9) { a.p.x = g.c.x; a.p.z = g.c.z; } // the formation's offset must not put it on a bank
-        const gy = heightFast(a.p.x, a.p.z) + 0.1;
+        const gy = heightAt(a.p.x, a.p.z) + 0.1;
         if (a.p.y > -0.4) a.p.y = -0.4; // a school's vertical spread never starts above the surface (the per-frame clamp does the same once it is updated)
         if (a.p.y < gy) a.p.y = gy;
         // F4-105 (105): 這う底生（ナマコなど）は、まだ動かす前の位置でも表面の上に置く
@@ -2289,7 +2324,7 @@ export class Creatures {
         const ang = (u - 0.5) * (Math.PI * 70 / 90), dist = 4 + w * 8;
         const dx = fx * Math.cos(ang) - fz * Math.sin(ang), dz = fx * Math.sin(ang) + fz * Math.cos(ang);
         const x = player.x + dx * dist, z = player.z + dz * dist;
-        const ground = heightFast(x, z);
+        const ground = heightAt(x, z);
         const y = Math.min(-0.8, Math.max(player.y - 0.8 + (w - 0.5) * 1.6, ground + this.altitude(def)));
         g.roam0 = g.roam;
         g.roam = Math.min(g.roam, 5); // 遠くへ泳ぎ去らない（群れ・回遊魚の既定は 20〜60 m）
@@ -2398,9 +2433,9 @@ export class Creatures {
         }
         if (def.behavior === 'bottom') {
           // bottom dwellers follow the seafloor wherever it is, regardless of their listed depth range
-          g.t.y = heightFast(g.t.x, g.t.z) + this.altitude(def);
+          g.t.y = heightAt(g.t.x, g.t.z) + this.altitude(def);
         } else if (!def.hab) {
-          const ground = heightFast(g.t.x, g.t.z);
+          const ground = heightAt(g.t.x, g.t.z);
           g.t.y = clamp(g.t.y, Math.max(ground + this.altitude(def), -def.depth[1]), Math.min(-def.depth[0], -0.6));
         } else g.t.y = Math.min(g.t.y, -0.3);
         if (def.behavior === 'anemone') g.t.copy(g.home);
@@ -2434,7 +2469,7 @@ export class Creatures {
           _v.set(g.home.x - g.c.x, 0, g.home.z - g.c.z).normalize();
           g.v.x = _v.x * sp; g.v.z = _v.z * sp;
         }
-        const gg = heightFast(g.c.x, g.c.z);
+        const gg = Math.hypot(g.c.x - player.x, g.c.z - player.z) < FLOOR_EXACT ? heightAt(g.c.x, g.c.z) : heightFast(g.c.x, g.c.z); // 近くは正確な高さ（heightFast は 1 m 格子の補間で、礁の頂上・岩場では 0.15 m 以上低く出る）
         const minAlt = def.hab ? (def.hab === 'sandForage' || def.hab === 'under' ? 0.1 : 0.2) : this.altitude(def) * 0.8;
         g.c.y = clamp(g.c.y, gg + minAlt, -0.3);
       }
@@ -2670,13 +2705,13 @@ export class Creatures {
         // keep a minimum cruising speed for pelagics so they never hover
         if (def.behavior === 'pelagic' && vl < def.speed * 0.4) a.v.add(_v2.set(Math.sin(a.yaw), 0, Math.cos(a.yaw)).multiplyScalar(def.speed * 0.4 * dt * 3));
         a.p.addScaledVector(a.v, dt);
-        let gy = this.groundY(def, a.p.x, a.p.z);
+        let gy = this.groundY(def, a.p.x, a.p.z, dPlayer < FLOOR_EXACT);
         if (a.p.z < -50 && gy > -0.8) {
           // Phase 9 S4: the south's banks and flats are land: a fish that drifts onto one is eased back toward its group (the water is never left)
           const k = gy > -0.5 ? 1 : Math.min(1, dt * 3); // on dry land: straight back into the water
           a.p.x += (g.c.x - a.p.x) * k; a.p.z += (g.c.z - a.p.z) * k;
           a.v.multiplyScalar(0.5);
-          gy = this.groundY(def, a.p.x, a.p.z);
+          gy = this.groundY(def, a.p.x, a.p.z, dPlayer < FLOOR_EXACT);
         }
         const minY = gy + Math.max(0.06, def.behavior === 'bottom' ? this.altitude(def) : def.hab === 'sandForage' ? a.s * 0.15 : a.s * 0.3);
         if (a.p.y < minY) { a.p.y = minY; a.v.y = Math.max(a.v.y, 0); }
