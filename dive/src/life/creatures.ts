@@ -750,6 +750,8 @@ function photoTexture(l: PhotoLevel): THREE.Texture {
 }
 
 const PHOTO_SMALL = 0.04;
+/** 頭だけを砂から出す種（メガネアゴアマダイ・ハナヒゲウツボの幼魚。`headOnly`）の中心の高さ：傾けた体の後ろの端が砂の面に来る（pitch が立つほど高い） */
+const buriedLift = (def: { pitch?: number }, s: number): number => s * 0.5 * Math.sin(-(def.pitch ?? -1.2)) - s * 0.06;
 /** 分離した背びれ・臀びれの横倒れ（sway）。回転角＝付け根の位置の体の横ずれ（体長比）× gain × 重み（付け根 0 → 先端 1）。lag＝体の波より遅らせる位相（rad）、max＝角の上限（rad） */
 const FIN_SWAY = { gain: 4, lag: 0.9, max: 0.45 };
 /** 遠景カードを使う視線の仰角の上限（体の横軸から。tan 40°＝0.84 が入る側、tan 36°＝0.73 が戻る側）。これより上や下から見る遠景は L1 メッシュ */
@@ -1148,7 +1150,7 @@ export class Creatures {
         } else {
           // goby hovering over its burrow (or a tube worm fixed on coral)
           a.p.set(g.home.x + (r() - 0.5) * 1.2, 0, g.home.z + (r() - 0.5) * 1.2);
-          a.p.y = def.anchorHome ? g.home.y + (r() - 0.5) * 0.2 : this.groundY(def, a.p.x, a.p.z) + 0.12 + a.s * 0.3;
+          a.p.y = def.anchorHome ? g.home.y + (r() - 0.5) * 0.2 : this.groundY(def, a.p.x, a.p.z) + (def.headOnly ? buriedLift(def, a.s) : 0.12 + a.s * 0.3);
           if (def.anchorHome) a.fixed = true;
         }
       } else if (def.behavior === 'crevice' && SOUTH_REGIONS.has(def.region as string)) {
@@ -1688,6 +1690,7 @@ export class Creatures {
     if (def.id === 'oarfish') pitch = -1.25;
     if (def.pitch !== undefined) pitch = def.pitch;
     if (def.kind === 'ray' && def.ray?.flounder) pitch = 0;
+    if (def.invert) roll += Math.PI; // 上下逆さに泳ぐ種（ツバメタナバタウオ）。モデルは通常の姿勢で作ってある
     _e.set(pitch, a.yaw, roll);
     a.q.setFromEuler(_e);
   }
@@ -1873,7 +1876,7 @@ export class Creatures {
         a.alarm = 0;
       } else if (def.behavior === 'buried') {
         a.p.set(p.x + (r() - 0.5) * 1.2, 0, p.z + (r() - 0.5) * 1.2);
-        a.p.y = def.anchorHome ? p.y + (r() - 0.5) * 0.2 : heightFast(a.p.x, a.p.z) + 0.12 + a.s * 0.3;
+        a.p.y = def.anchorHome ? p.y + (r() - 0.5) * 0.2 : heightFast(a.p.x, a.p.z) + (def.headOnly ? buriedLift(def, a.s) : 0.12 + a.s * 0.3);
         a.retract = 0; a.by = undefined; a.bmv = false;
       } else {
         a.p.copy(g.c).add(a.off);
@@ -2385,7 +2388,7 @@ export class Creatures {
           if (st.s) a.s = st.s;
           a.v.set(0, 0.01, 0);
           a.yaw = st.yaw;
-          a.q.setFromEuler(_eStage.set(st.pitch, st.yaw + Math.sin(this.time * 0.05 + i) * 0.05, 0, 'YXZ'));
+          a.q.setFromEuler(_eStage.set(st.pitch, st.yaw + Math.sin(this.time * 0.05 + i) * 0.05, def.invert ? Math.PI : 0, 'YXZ'));
           this.writeInstance(rt, a, i);
           continue;
         }
@@ -2399,7 +2402,7 @@ export class Creatures {
           a.p.copy(this.pin.p);
           a.v.set(Math.sin(this.pin.yaw), 0, Math.cos(this.pin.yaw)).multiplyScalar(0.25);
           a.yaw = this.pin.yaw;
-          a.q.setFromEuler(_e.set(def.pitch ?? 0, a.yaw, 0)); // 立って泳ぐ種（タツノオトシゴ・ヘコアユ）は撮影でも種の pitch のまま
+          a.q.setFromEuler(_e.set(def.pitch ?? 0, a.yaw, def.invert ? Math.PI : 0)); // 立って泳ぐ種（タツノオトシゴ・ヘコアユ）は撮影でも種の pitch のまま
           this.writeInstance(rt, a, i);
           continue;
         }
@@ -2436,7 +2439,7 @@ export class Creatures {
               }
               a.by = Math.max(sy, heightFast(a.p.x, a.p.z));
             }
-            a.p.y = (a.by ?? heightFast(a.p.x, a.p.z)) + 0.1 + a.s * 0.3 + Math.sin(this.time * 1.3 + a.ph) * 0.02;
+            a.p.y = (a.by ?? heightFast(a.p.x, a.p.z)) + (def.headOnly ? buriedLift(def, a.s) : 0.1 + a.s * 0.3) + Math.sin(this.time * 1.3 + a.ph) * 0.02;
           }
           this.orient(rt, a, 1);
           this.writeInstance(rt, a, i);

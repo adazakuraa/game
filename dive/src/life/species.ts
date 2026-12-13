@@ -75,6 +75,10 @@ export type SpeciesDef = {
   carryAggro?: NonNullable<SpeciesDef['aggro']>;
   /** fixed body pitch (e.g. razorfish swim head-down) */
   pitch?: number;
+  /** 頭（出ている部分）だけのモデル：砂の巣穴から傾けて頭を出す（behavior 'buried'）。中心の高さは体の後ろの端が砂の面に来るよう pitch から決める */
+  headOnly?: boolean;
+  /** 上下逆さに泳ぐ（モデルは通常の姿勢。ロールを 180° 足す） */
+  invert?: boolean;
   /** F3-7 (72)：ウニ漁の間だけ銛で突いてはがせる図鑑のウニ（印は URCHIN_PICK から付く）。食べられない種は突くと刺さる（sting = エアの減り） */
   urchin?: { edible: boolean; pts: number; sting: number; text: string };
 };
@@ -446,7 +450,8 @@ import { MORE_600 } from './species11';
 import { FUGU_SPECIES } from './species12';
 import { ESTUARY_RIVER_SPECIES } from './species13';
 import { WHALE_FALL_SPECIES } from './species14';
-SPECIES.push(...MORE_SPECIES, ...MORE_FISH, ...FISH_300, ...INVERTS, ...INVERTS_2, ...COLD_SPECIES, ...WILD_SPECIES, ...SITE_SPECIES, ...KELP_SPECIES, ...MORE_600, ...FUGU_SPECIES, ...ESTUARY_RIVER_SPECIES, ...WHALE_FALL_SPECIES);
+import { PHASE12_SPECIES } from './species15';
+SPECIES.push(...MORE_SPECIES, ...MORE_FISH, ...FISH_300, ...INVERTS, ...INVERTS_2, ...COLD_SPECIES, ...WILD_SPECIES, ...SITE_SPECIES, ...KELP_SPECIES, ...MORE_600, ...FUGU_SPECIES, ...ESTUARY_RIVER_SPECIES, ...WHALE_FALL_SPECIES, ...PHASE12_SPECIES);
 
 /**
  * Phase 4 balance pass (runs once, before any Creatures are built):

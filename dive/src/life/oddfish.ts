@@ -59,6 +59,11 @@ export const ODD_SPEC: Record<string, OddSpec> = {
   hekoayu: { type: 'pipe', snout: 0.3, blade: true, fan: [0.05, 0.05], dorsal: [0.2, 0.34, 0.03] },
   // ハコフグ（箱形）
   boxfish: { type: 'box', hk: 0.88, wk: 0.9, soft: true, box: 3.4 },
+  // Phase 12
+  'boxfish-juv': { type: 'box', hk: 0.9, wk: 0.92, soft: true, box: 3.0 },
+  shimaumisuzume: { type: 'box', hk: 0.9, wk: 0.9, soft: true, horns: 0.14, rear: 0.1 },
+  pygmyseahorse: { type: 'seahorse', head: 1.15, snout: 0.7, crown: 0.7, belly: 1.3, coil: 1.4, rings: 9 },
+  nishikifuuraiuo: { type: 'pipe', snout: 0.3, blade: true, fan: [0.05, 0.05], dorsal: [0.2, 0.34, 0.03] },
   kurohako: { type: 'box', hk: 0.85, wk: 0.88, soft: true, box: 3.6  },
   konguoufugu: { type: 'box', hk: 0.92, wk: 0.92, soft: true, horns: 0.12, rear: 0.08 },
   // フグ目（フグ・ハリセンボン）14 種のうちハコフグ以外
