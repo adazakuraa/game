@@ -1841,3 +1841,4 @@ n7は、下の文字はいらないかな。あともう少し早くしてほし
 - 2026-12-13 海外の川魚 14 種の生息域「大淵」を川マップの拡張として新設（`layout.ts` `OBUCHI`・置き場所 `riverBasin`／`riverBasinFloor`・置き物 `planObuchi`）。ウミウチワ CC-F6 は案 1 で確定。要確認事項 FF-1〜FF-8。
 - 2026-12-13 景色 GLB と岩の重なり対策（`flora.ts` `loadModels` で岩の円と重なる配置をずらす／外す。定数 `FLORA_FOOT`・`FLORA_ROCK_FOOT`・`FLORA_NUDGE_MAX`）。
 - 2026-12-13 DD-1〜DD-3：体長・吻端の再構築 5 種と yuuzen の軽量版 GLB を差し替え。yuuzen を容量例外から外し、三角形の例外 4 種を追加（DD-4）。
+- 2026-12-13 未組み込み 315 種の引き渡し・塊 A（魚 58 種）を取り込み。魚以外の種は HH-1 で保留。
