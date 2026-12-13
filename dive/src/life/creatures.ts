@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, type SpeciesDef } from './species';
-import { surfaceAt, surfaceRestAt } from '../world/surface';
+import { insideSolid, surfaceAt, surfaceRestAt } from '../world/surface';
 import { buildFish, buildJelly, buildNudibranch, setAttr, type FishLayout } from './models';
 import { buildCephalopod, paintCephMarks } from './cephalopods';
 import { batoidSpecOf, buildBatoid } from './rays';
@@ -689,6 +689,8 @@ const COMPANION = { ahead: 2.2, side: 1.6, minSpeed: 1.2, warp: 25, warpBack: 4 
 export const CORAL_FISH = { r: 2, gain: 0.6, mismatch: 0.8, tries: 24 };
 /** 床の高さを正確（heightAt）に測る、ダイバーからの距離（m）。これより遠くは 1 m 格子の heightFast（見えないので誤差は気にしない） */
 export const FLOOR_EXACT = 45;
+/** 埋まった個体の寄せ直し：試す輪の半径（m）と、元の高さからの最大のずれ（m） */
+export const UNBURY = { rings: [0.4, 0.8, 1.2, 1.8, 2.5, 3.5], maxDy: 2.5 };
 export const SPREAD = { cell: 5, maxSpecies: 3, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
@@ -823,6 +825,7 @@ export class Creatures {
     this.homes = homes;
     this.imp = new Impostors(this.group);
     for (const def of SPECIES) this.list.push(this.spawn(def, homes));
+    this.settleAll();
   }
 
   /** how many groups were sent to each habitat point this dive (spreads species out instead of stacking them) */
@@ -1946,8 +1949,42 @@ export class Creatures {
       if (reg === 'coralTops') for (const g of rt.groups) { g.cov = undefined; this.coralCover(g, g.home); }
     }
     this.syncStats = { moved: fixed, repicked };
+    this.settleAll();
   }
   syncStats = { moved: 0, repicked: 0 };
+
+  /** 埋まりの寄せ直しの集計（試験用）：調べた個体・寄せた・持ち上げた・直せなかった */
+  unburyStats = { checked: 0, moved: 0, lifted: 0, failed: 0 };
+  /** 寄せ直しの対象にしない個体：隠れる設計（砂に潜る・岩穴・テーブルの下）・固定の置き方・川や洞窟の上など */
+  private unburySkip(def: SpeciesDef, a: Agent): boolean {
+    return a.fixed || def.behavior === 'buried' || def.behavior === 'crevice' || def.hab === 'under' || !!def.anchorHome || def.region === 'caveTopSpots' || SOUTH_REGIONS.has(def.region as string) || def.kind === 'none';
+  }
+  /**
+   * 埋まった個体（地形の下・岩やサンゴの中）を、近くの空いた足元へ寄せ直す。0.4〜3.5 m の輪を内側から 8 方向ずつ試し、
+   * 中に入らない最初の点へ移す（底生は足元に座らせ、遊泳は今の高さを保つか足元より上へ）。見つからなければ真上へ持ち上げる。
+   */
+  private unbury(def: SpeciesDef, a: Agent): void {
+    if (this.unburySkip(def, a)) return;
+    this.unburyStats.checked++;
+    const ground = heightAt(a.p.x, a.p.z);
+    if (!(a.p.y < ground - 0.03 || insideSolid(a.p.x, a.p.y, a.p.z))) return;
+    const rest = def.behavior === 'static' || (def.behavior === 'bottom' && this.benthic(def));
+    const yAt = (x: number, z: number) => rest ? this.restY(def, x, z, a.s) : Math.max(a.p.y, surfaceAt(x, z) + a.s * 0.3 + 0.06);
+    for (const rad of UNBURY.rings) for (let k = 0; k < 8; k++) {
+      const ang = a.ph + (k * Math.PI) / 4, nx = a.p.x + Math.cos(ang) * rad, nz = a.p.z + Math.sin(ang) * rad;
+      const ny = yAt(nx, nz);
+      if (ny > -0.45 || Math.abs(ny - a.p.y) > UNBURY.maxDy || insideSolid(nx, ny, nz)) continue;
+      a.p.set(nx, ny, nz); a.gx = undefined; a.by = undefined;
+      this.unburyStats.moved++;
+      return;
+    }
+    if (!rest) { a.p.y = Math.min(-0.45, surfaceAt(a.p.x, a.p.z) + a.s * 0.3 + 0.06); this.unburyStats.lifted++; return; }
+    this.unburyStats.failed++;
+  }
+  /** 全個体を調べて埋まりを直す（住みかを決めた後・景色の GLB への差し替えの後に 1 回） */
+  settleAll(): void {
+    for (const rt of this.list) for (const a of rt.agents) if (!rt.groups[a.g]?.absent) this.unbury(rt.def, a);
+  }
 
   /** 群れを点 p に置く（住みかの点・群れの中心・各個体の位置をそろえる）。relocate と、デバッグの「選んだ魚だけ」の配置が使う */
   private putGroup(rt: SpeciesRuntime, gi: number, p: THREE.Vector3, src?: THREE.Vector3): void {
@@ -1987,6 +2024,7 @@ export class Creatures {
         // F4-105 (105): 這う底生（ナマコなど）は、まだ動かす前の位置でも表面の上に置く
         if (def.behavior === 'bottom' && this.benthic(def) && !SOUTH_REGIONS.has(def.region as string)) { a.gx = undefined; a.p.y = this.restY(def, a.p.x, a.p.z, a.s); }
       }
+      this.unbury(def, a);
     }
   }
 
