@@ -1839,3 +1839,4 @@ n7は、下の文字はいらないかな。あともう少し早くしてほし
 - 2026-12-13 メガネウオの学名を *Uranoscopus bicinctus* に訂正し、サンゴ礁の砂地・砂に潜る（buried）扱いに変更（ユーザー決定。要確認事項 BB-3 解決）。
 
 - 2026-12-13 海外の川魚 14 種の生息域「大淵」を川マップの拡張として新設（`layout.ts` `OBUCHI`・置き場所 `riverBasin`／`riverBasinFloor`・置き物 `planObuchi`）。ウミウチワ CC-F6 は案 1 で確定。要確認事項 FF-1〜FF-8。
+- 2026-12-13 景色 GLB と岩の重なり対策（`flora.ts` `loadModels` で岩の円と重なる配置をずらす／外す。定数 `FLORA_FOOT`・`FLORA_ROCK_FOOT`・`FLORA_NUDGE_MAX`）。
