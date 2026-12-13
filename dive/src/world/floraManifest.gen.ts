@@ -17,7 +17,7 @@ export const FLORA_MANIFEST: FloraEntry[] = [
   { slot: 'fan', variant: 1, v: '9298820a', std: { bytes: 79032, tris: 524 }, far: { bytes: 37180, tris: 274 }, sway: false },
   { slot: 'fan', variant: 2, v: 'b4a91454', std: { bytes: 57588, tris: 424 }, far: { bytes: 24584, tris: 164 }, sway: false },
   { slot: 'kelp-giant', variant: 1, v: 'e5a2ffc5', std: { bytes: 15548, tris: 262 }, far: { bytes: 6856, tris: 83 }, sway: false },
-  { slot: 'table', variant: 1, v: 'b1c6b71b', std: { bytes: 82972, tris: 810 }, far: { bytes: 23676, tris: 218 }, sway: false, v3: { v: '28ebe8d3', std: { bytes: 293536, tris: 4344 }, far: { bytes: 23776, tris: 340 } } },
+  { slot: 'table', variant: 1, v: 'b1c6b71b', std: { bytes: 82972, tris: 810 }, far: { bytes: 23676, tris: 218 }, sway: false, v3: { v: 'bcb1abd2', std: { bytes: 284516, tris: 5902 }, far: { bytes: 32068, tris: 636 } } },
   { slot: 'tubeworm', variant: 1, v: '4d7e8dba', std: { bytes: 169256, tris: 2532 }, far: { bytes: 36432, tris: 296 }, sway: false },
   { slot: 'yagi', variant: 1, v: 'c8c69c15', std: { bytes: 121392, tris: 2352 }, far: { bytes: 40568, tris: 773 }, sway: false },
   { slot: 'yagi', variant: 2, v: '4c38c011', std: { bytes: 116788, tris: 2352 }, far: { bytes: 38788, tris: 773 }, sway: false },
