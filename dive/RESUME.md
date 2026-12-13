@@ -1134,3 +1134,4 @@ M-1 のウミガメ（アオ・アカ・タイマイ・オサガメ）を実物�
 ## 魚の LOD の実測（2026-12-13、ブランチ `claude/awesome-einstein-pe67lp`）
 - **何をしたか**：LOD の分布と調整案を測り、要確認事項.md の「魚の LOD の実測と調整案」（LOD-1〜5）に書いた。コード変更は、テストフック `lod`（`LOD` を実行中に書き換えられる）と測定道具 `scripts/probe-lod-dist.cjs` の追加だけ。しきい値は未変更（最終値は実機で）。
 - **道具の使い方**：`play.html` と `fish/` を置いた所を `PROBE_ROOT` にして `node scripts/probe-lod-dist.cjs --areas=reef --l0= --teleport=40 --out=結果.json`。フレーム時間は SwiftShader の値で実機の fps ではない。
+- **追記（同日）**：全体 1.2 倍と密度を下げる案も測った（要確認事項.md の SZ-1〜9）。密度の測定道具は `scripts/probe-lod-density.cjs`。コードは未変更。
