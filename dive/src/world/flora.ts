@@ -572,6 +572,8 @@ export type Homes = {
   coralTops: THREE.Vector3[];
   /** tops of every visible coral colony (brain, branching, table, cauliflower): the wide pool of coral homes */
   coralAll: THREE.Vector3[];
+  /** coralTops／coralAll の各点がどの形のサンゴか（魚の住みかの選び方が使う。群れの種に合う形を選ぶ） */
+  coralKind: Map<THREE.Vector3, 'branch' | 'brain' | 'table' | 'bush'>;
   /** shaded space under table corals (y = mid-height under the plate) */
   underTables: THREE.Vector3[];
   /** points just off the drop-off wall face, with outward normal in w-less form */
@@ -627,7 +629,7 @@ export class Flora {
   private mats: THREE.Material[] = [];
   /** rock ledges a diver can swim under (for tests and hints) */
   ledges: { x: number; z: number; bottom: number }[] = [];
-  readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [], riverBasin: [], riverBasinFloor: [], yagiSpots: [] };
+  readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], coralKind: new Map(), underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [], riverBasin: [], riverBasinFloor: [], yagiSpots: [] };
   boat: THREE.Group;
   /** 修正バッチ2 F2 (14): ボートの錨と錨綱 */
   anchor = new BoatAnchor();
@@ -814,6 +816,7 @@ export class Flora {
     add(tuftG, grassMat, grass.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 0.7, r, 0.5, 0.05), c: color(0.22 + r() * 0.05, 0.4, 0.4 + r() * 0.2) })), 45, 30, undefined, false, undefined, undefined, 'seagrass');
 
     // ---- reef corals
+    const coralHome = (v: THREE.Vector3, kind: 'branch' | 'brain' | 'table' | 'bush', top: boolean): void => { (top ? this.homes.coralTops : this.homes.coralAll).push(v); this.homes.coralKind.set(v, kind); };
     /** 底面が平たいサンゴが自然に接地できる場所か（FLORA_PLACE）。半径 rad の輪の 8 点と中心の高さを見て、傾きが急・頂上や稜線（中心が周りより高い）の場所を外す */
     const flatAt = (x: number, z: number, rad: number) => {
       const h0 = heightAt(x, z);
@@ -831,7 +834,7 @@ export class Flora {
     solid(brainG, brainMat, brains.map(([x, z]) => {
       const c = [color(0.1, 0.35, 0.55), color(0.28, 0.3, 0.5), color(0.08, 0.45, 0.5), color(0.2, 0.4, 0.3)][Math.floor(r() * 4)];
       const sc = 0.5 + r() * 1.1;
-      this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * brainG.boundingBox!.max.y * 0.9, z));
+      coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * brainG.boundingBox!.max.y * 0.9, z), 'brain', false);
       return { m: placeMatrix(x, z, sc, r, 0.6, 0.15), c };
     }), 58, 40, undefined, domeColony(3, 7, 0.12, 1.4, 0.75, 3), undefined, 'brain');
     const stagVariants = [branchingCoral(11, 3, 0.9, 0.03), branchingCoral(12, 3, 0.75, 0.026), corymboseCoral(13)];
@@ -852,7 +855,7 @@ export class Flora {
       solid(g, coralMat, pts.map(([x, z]) => {
         const p = coralPalette[Math.floor(r() * coralPalette.length)];
         const sc = vi === 2 ? 0.9 + r() * 1.2 : 0.55 + r() * 0.6;
-        this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.9, z));
+        coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.9, z), 'branch', false);
         return { m: placeMatrix(x, z, sc, r, 0.3, 0.05), c: color(p[0], p[1], p[2]) };
       }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
       // dense coral heads on bommies (higher points)
@@ -860,7 +863,7 @@ export class Flora {
       solid(g, coralMat, heads.map(([x, z]) => {
         const p = coralPalette[Math.floor(r() * coralPalette.length)];
         const sc = vi === 2 ? 1.0 + r() * 1.2 : 0.7 + r() * 0.6;
-        this.homes.coralTops.push(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.95, z));
+        coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.95, z), 'branch', true);
         return { m: placeMatrix(x, z, sc, r, 0.2, 0.05), c: color(p[0], p[1], p[2]) };
       }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
       this.homes.reefSpots.push(...heads.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z)));
@@ -870,7 +873,7 @@ export class Flora {
     solid(tableG, coralMat, tables.map(([x, z]) => {
       const sc = 0.9 + r() * 1.4;
       this.homes.underTables.push(new THREE.Vector3(x, heightAt(x, z) + sc * 0.45, z));
-      this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * 0.9, z));
+      coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * 0.9, z), 'table', false);
       return { m: placeMatrix(x, z, sc, r, 0.1, 0), c: color(0.1 + r() * 0.1, 0.35, 0.55 + r() * 0.15) };
     }), 58, 40, undefined, tableCoral(true), undefined, 'table');
     // habitat anchors: sand patches between bommies, wall face, seagrass
@@ -899,7 +902,7 @@ export class Flora {
     solid(bushG, bushMat, bushes.map(([x, z]) => {
       const p = coralPalette[Math.floor(r() * coralPalette.length)];
       const sc = 0.2 + r() * 0.4;
-      if (sc > 0.4) this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * bushG.boundingBox!.max.y * 0.9, z));
+      if (sc > 0.4) coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * bushG.boundingBox!.max.y * 0.9, z), 'bush', false);
       return { m: placeMatrix(x, z, sc, r, 0.5, 0.03), c: color(p[0], p[1] * 0.9, p[2] * 0.95) };
     }), 58, 40, undefined, domeColony(21, 7, 0.35, 3.2, 0.7, 2), undefined, 'bush');
     // ---- dense coral carpet on the bommies (jittered grid, cheap meshes, culled per 40 m cell)
