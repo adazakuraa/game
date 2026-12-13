@@ -20,10 +20,10 @@ const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, suj
   hatampo: 1, higehagi: 1, isokasago: 1, kelpgreenling: 1,
   // yuuzen は 2026-12-13 の再構築で hi 443KB・lo 268KB に収まり、例外から外した（DD-2）
  };
-// 2026-12-13 DD-1/2 再構築で上限をわずかに超えた 4 種（hanagonbe hi 6128・misuji hi 6782・yuuzen hi 6166・ittenfuedai lo 1228）も含む（要確認事項 DD-4）
+// DD-4（2026-12-13）で hanagonbe・ittenfuedai・misuji・yuuzen は工場の削減で上限内になり、この表から外した
 // 三角形数だけ緩める長体の種（Phase 12・工場報告の「長体クラス」。hi・lo。長い体を滑らかに曲げるのに必要）。容量の上限は変えない
-const TRI_EXCEPT = { hanagonbe: 1, ittenfuedai: 1, misuji: 1, yuuzen: 1, hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
-const TRI_EXCEPT_MAX = { hi: 9000, lo: 1700 };  // lo は DD-4 で 1300→1700（misuji lo 1678）
+const TRI_EXCEPT = { hamo: 1, itachiuo: 1, moyoumongaradooshi: 1, shinonomesakatazame: 1, 'hanahige-juv': 1 };
+const TRI_EXCEPT_MAX = { hi: 9000, lo: 1300 };
 const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
 
 const speciesIds = new Set();
