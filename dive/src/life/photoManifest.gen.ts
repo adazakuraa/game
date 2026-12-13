@@ -418,7 +418,7 @@ export const PHOTO_MANIFEST: Record<string, { v: string; hi: PhotoFile; lo: Phot
   'noro': { v: '60439268', hi: { bytes: 293444, tris: 4856, tex: [2048, 1280] }, lo: { bytes: 149792, tris: 666, tex: [2048, 1280] } },
   'nunosarashi': { v: 'c83d085f', hi: { bytes: 452448, tris: 5090, tex: [2048, 1280] }, lo: { bytes: 301284, tris: 706, tex: [2048, 1280] } },
   'obitensu': { v: 'b4fba6d8', hi: { bytes: 445804, tris: 4986, tex: [2048, 1280] }, lo: { bytes: 297052, tris: 674, tex: [2048, 1280] } },
-  'octopus': { v: 'cbd76708', hi: { bytes: 224548, tris: 5512, tex: [640, 348] }, lo: { bytes: 43324, tris: 880, tex: [320, 174] } },
+  'octopus': { v: '7e01c8ef', hi: { bytes: 223476, tris: 2768, tex: [1024, 512] }, lo: { bytes: 69500, tris: 900, tex: [512, 256] } },
   'odorikakureebi': { v: '9f056f6a', hi: { bytes: 363172, tris: 4990, tex: [2048, 1280] }, lo: { bytes: 213204, tris: 680, tex: [2048, 1280] } },
   'offshoreflying': { v: '9a75e04e', hi: { bytes: 431148, tris: 5286, tex: [2048, 1280] }, lo: { bytes: 273592, tris: 748, tex: [2048, 1280] } },
   'ogurotoragisu': { v: '12b27a3c', hi: { bytes: 379852, tris: 4938, tex: [2048, 1280] }, lo: { bytes: 232796, tris: 666, tex: [2048, 1280] } },

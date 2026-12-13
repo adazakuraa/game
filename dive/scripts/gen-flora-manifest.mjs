@@ -39,14 +39,15 @@ function inspect(file, kind) {
 const v3dir = join(dir, 'v3');
 const v3 = new Map();
 if (existsSync(v3dir)) {
-  const re3 = /^([a-z0-9-]+?)(_far)?\.glb$/;
+  const re3 = /^([a-z0-9-]+?)(?:_v(\d+))?(_far)?\.glb$/;
   const g3 = new Map();
   for (const f of readdirSync(v3dir).filter((f) => f.endsWith('.glb')).sort()) {
     const m = re3.exec(f);
     if (!m) { console.error(`v3/${f}: ファイル名が <スロット>[_far].glb の形でない`); process.exit(1); }
-    const g = g3.get(m[1]) ?? {};
-    g[m[2] ? 'far' : 'std'] = f;
-    g3.set(m[1], g);
+    const key = `${m[1]}|${m[2] ?? 1}`;
+    const g = g3.get(key) ?? {};
+    g[m[3] ? 'far' : 'std'] = f;
+    g3.set(key, g);
   }
   for (const [slot, g] of g3) {
     try {
@@ -81,7 +82,7 @@ for (const g of groups.values()) {
     for (const w of [...std.warn.map((x) => '標準：' + x), ...(far?.warn ?? []).map((x) => '遠景：' + x)]) console.warn(`警告 ${name}: ${w}`);
     const v = createHash('sha256').update(std.data).update(far?.data ?? '').digest('hex').slice(0, 8);
     const fm = (l) => (l ? `{ bytes: ${l.bytes}, tris: ${l.tris} }` : 'null');
-    const x = g.v === 1 ? v3.get(g.slot) : null;
+    const x = v3.get(`${g.slot}|${g.v}`) ?? null;
     const v3s = x ? `, v3: { v: '${x.v}', std: ${fm(x.std)}, far: ${fm(x.far)} }` : '';
     rows.push(`  { slot: '${g.slot}', variant: ${g.v}, v: '${v}', std: ${fm(std)}, far: ${fm(far)}, sway: ${std.sway}${v3s} },`);
   } catch (e) {
