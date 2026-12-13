@@ -1,3 +1,8 @@
+## 写真風モデル 最終便 68 種の取り込み（2026-12-13、ブランチ `claude/magical-galileo-2g8ee4`）
+- **何をしたか**：未組み込み 315 種のうち最終便の 68 種（hi/lo 136 GLB）を `fish/` へ入れ、目録 669 種・`play.html` を作り直した。`mikadoumiushi` は `TRI_EXCEPT` に登録。判断は要確認事項 LF-1〜5。
+- **戻し方**：実機で目立つ欠陥があれば `photoModels.ts` の `PHOTO_DENY` に id を足す（nekozame・megalodon・whaleshark は既知の欠陥あり）。
+- **未確認**：実機の見た目・fps、サイズの食い違い 4 種（LF-4）。
+
 ## 魚以外の写真風モデル 段1 量産の取り込み（2026-12-13、ブランチ `claude/awesome-allen-bxscdy`）
 - **何をしたか**：タコ 5・イセエビ類 9（hi/lo）と景色用ハオリムシの量産版を差し替え。動きの係数が無い種に既定値 `NF_PHOTO_MOTION`（`photoMotion.ts`）を当て、上面視点は脚を前後へ振る（`BEND_Z`）。14 種すべてで動きを画像の差で確認。`play.html` を作り直し済み。判断は要確認事項 XX-1〜7。
 - **未確認**：実機の見た目・fps、振幅の好み（XX-7）、サイズの食い違い 2 種（XX-5）。イカ・ウミウシ・カニ（`isopod`）の部位つき GLB は工場待ち。
