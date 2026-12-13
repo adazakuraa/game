@@ -32,6 +32,8 @@ import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type Swim
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
   /** 5 m cell key this group is registered under in the crowding map (Phase 4) */
   cell?: string;
+  /** 住みかの格子に数えた匹数（散らし用。mixSet が入れる） */
+  head?: number;
   /** サンゴの周りの魚：この群れの住みかの近くにあって、この群れが「付いた」サンゴの点（`coralCover`） */
   cov?: THREE.Vector3[];
   /** この群れの住みかを選んだ元の点（Homes の各リストの点。GLB への差し替えで動いた・外れたとき、`syncHomes` が探す） */
@@ -691,7 +693,7 @@ export const CORAL_FISH = { r: 2, gain: 0.6, mismatch: 0.8, tries: 24 };
 export const FLOOR_EXACT = 45;
 /** 埋まった個体の寄せ直し：試す輪の半径（m）と、元の高さからの最大のずれ（m） */
 export const UNBURY = { rings: [0.4, 0.8, 1.2, 1.8, 2.5, 3.5], maxDy: 2.5 };
-export const SPREAD = { cell: 5, maxSpecies: 3, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
+export const SPREAD = { cell: 5, maxSpecies: 3, maxHead: 28, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
 /**
@@ -846,6 +848,8 @@ export class Creatures {
 
   /** Phase 4 crowding map: 5 m cell -> species id -> number of groups living there (swimming kinds only). */
   private spotMix = new Map<string, Map<string, number>>();
+  /** 散らし：5 m 格子ごとの住みかの匹数（群れの平均の匹数の合計）。SPREAD.maxHead を超える格子は最後の手段 */
+  private spotHead = new Map<string, number>();
   private coralAllCache: THREE.Vector3[] | null = null;
 
   private cellKey(x: number, z: number): string {
@@ -854,7 +858,10 @@ export class Creatures {
 
   /** Would one more group of `id` overcrowd this cell (already SPREAD.maxSpecies other swimming species)? */
   private mixFull(id: string, x: number, z: number): boolean {
-    const m = this.spotMix.get(this.cellKey(x, z));
+    const k = this.cellKey(x, z);
+    const def = SPECIES_BY_ID.get(id);
+    if (def && def.behavior !== 'pelagic' && id !== 'sardine' && (this.spotHead.get(k) ?? 0) + Math.ceil(def.count / Math.max(1, def.groups)) > SPREAD.maxHead) return true;
+    const m = this.spotMix.get(k);
     if (!m) return false;
     let n = 0;
     for (const k of m.keys()) if (k !== id) n++;
@@ -871,13 +878,17 @@ export class Creatures {
         if (n <= 0) m.delete(def.id); else m.set(def.id, n);
         if (!m.size) this.spotMix.delete(g.cell);
       }
-      g.cell = undefined;
+      const h = (this.spotHead.get(g.cell) ?? 0) - (g.head ?? 0);
+      if (h > 0) this.spotHead.set(g.cell, h); else this.spotHead.delete(g.cell);
+      g.cell = undefined; g.head = 0;
     }
     if (!(def.kind === 'fish' || def.kind === 'ray' || def.kind === 'squid' || def.kind === 'turtle')) return;
     const k = this.cellKey(p.x, p.z);
     let m = this.spotMix.get(k);
     if (!m) this.spotMix.set(k, (m = new Map()));
     m.set(def.id, (m.get(def.id) ?? 0) + 1);
+    g.head = Math.ceil(def.count / Math.max(1, def.groups));
+    this.spotHead.set(k, (this.spotHead.get(k) ?? 0) + g.head);
     g.cell = k;
   }
 
