@@ -35,7 +35,7 @@
 | `src/life/eyes.ts` | (109) MF-E 目の共通の作り：指定 `EyeSpec`／`EyeDef`（`FishShape.eye`。書かない種は今の `eyes`・`eyeT` の読み替え）・`buildEye`（角膜＋眼窩の縁）・`drawEyeDisc`（虹彩・瞳孔）・画像の隅の目の見本（サメ・ウミガメ・エイ。`EYE_SWATCH`）。`buildFish`・`sharks.ts`・`mammals.ts`（`mamEye`）・`turtles.ts`・`rays.ts` が呼ぶ。光の映り込みは `creatures.ts` のシェーダの目の分岐。検査は `fish-geometry-hash.mts --noeye`・`shot-species.cjs --views=eye`。設計は `docs/DESIGN-FISH-GROUPS.md` §8 |
 | `scripts/outline-to-e1.mts` | (109) MF-F E1 `outline`（上下別の輪郭）の点列を参照の輪郭 `docs/ref/outline-groups.json` から作る道具（`<種の id> [--ref= --n= --smooth= --w --json]`）。`FishShape` の拡張 `outline`・`mouthSpec`・`tailSpec`・背・しりびれの `notch`/`edge`/`ray`・`pect.kind`/`y`・`adipose`・`freeRays` は `models.ts` の `buildFish`（設計 `docs/DESIGN-FISH-GROUPS.md` §8.6） |
 | `src/life/fishParts.ts` | (123) 種の目印の部品（吻の剣 `bill`・角 `horn`・舵びれ `clavus`・唇 `lips`・くちばし `beak`・小離鰭 `finlets`）。`FishShape.parts` で数値指定し、`buildFish` v2 が同じジオメトリに足す。`beak` の色は `paint.ts` が画像の右上隅に塗る |
-| `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など |
+| `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など。川（`RIVER_PATH`）・滝・海外の川魚の「大淵」（`OBUCHI`・`obuchiAt`）も |
 | `src/world/terrain.ts` / `flora.ts` / `scatter.ts` / `colliders.ts` / `surface.ts` | 地形チャンク、サンゴ・海藻、インスタンス配置、当たり判定、足元の高さ |
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
 | `src/render/underwater.ts` / `textures.ts` / `baked.ts` | 水中シェーダの共通部分、手続きテクスチャ、焼いたテクスチャと PBR |

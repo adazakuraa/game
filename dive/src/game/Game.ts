@@ -25,7 +25,7 @@ import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, WEATHER_COLOR, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
 import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
-import { BLUEHOLE, CAVE_MOUTHS, caveMouthFrame, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
+import { OBUCHI, obuchiAt, BLUEHOLE, CAVE_MOUTHS, caveMouthFrame, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
 import { Audio } from '../core/audio';
 import { Bgm, MENU_SONGS, type BgmMode } from '../core/bgm';
@@ -4595,6 +4595,7 @@ export class Game {
   private shoreText(x: number, z: number): string {
     if (Math.hypot(x - WATERFALL.x, z - WATERFALL.z) < 15) return '滝の上へは登れない';
     if (z < -285 && z > -660) { const r = riverDist(x, z); if (r.d < r.w + 8) return 'ここから先は川岸。陸には上がれない'; }
+    if (z < -436 && z > -525 && x > 296 && x < 460 && obuchiAt(x, z).w < 0.5 && Math.hypot((x - OBUCHI.x) / OBUCHI.rx, (z - OBUCHI.z) / OBUCHI.rz) < 1.25) return 'ここから先は大淵の岸。陸には上がれない';
     return 'ここから先は浜。これ以上は進めない';
   }
   private bodyDepth(): number {

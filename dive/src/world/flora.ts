@@ -579,6 +579,9 @@ export type Homes = {
   riverUp: THREE.Vector3[];
   riverStones: THREE.Vector3[];
   riverSand: THREE.Vector3[];
+  /** 大淵（海外の川魚の淵）：中層・底ぎわ */
+  riverBasin: THREE.Vector3[];
+  riverBasinFloor: THREE.Vector3[];
 };
 
 export class Flora {
@@ -591,7 +594,7 @@ export class Flora {
   private mats: THREE.Material[] = [];
   /** rock ledges a diver can swim under (for tests and hints) */
   ledges: { x: number; z: number; bottom: number }[] = [];
-  readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [] };
+  readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [], riverBasin: [], riverBasinFloor: [] };
   boat: THREE.Group;
   /** 修正バッチ2 F2 (14): ボートの錨と錨綱 */
   anchor = new BoatAnchor();

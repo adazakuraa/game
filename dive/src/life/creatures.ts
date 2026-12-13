@@ -15,7 +15,7 @@ import { whaleHomes } from '../world/whalefall';
 /** Phase 9 S3: regions that name an estuary / river `Homes` list */
 /** 洞窟の出口側の居場所（これより奥の z）。flora.ts が出口の通路に置いた点 */
 const CAVE_EXIT_Z = 966;
-const SOUTH_REGIONS = new Set(['estChannel', 'estFlat', 'mangrove', 'reed', 'riverLow', 'riverRiffle', 'riverPool', 'riverUp', 'riverStones', 'riverSand']);
+const SOUTH_REGIONS = new Set(['estChannel', 'estFlat', 'mangrove', 'reed', 'riverLow', 'riverRiffle', 'riverPool', 'riverUp', 'riverStones', 'riverSand', 'riverBasin', 'riverBasinFloor']);
 import { clamp, mulberry32 } from '../utils/noise';
 import { KEEP, LOD, SHADOW, THIN } from '../game/render';
 import { Impostors, packColor, type ImpostorCell } from './impostors';
@@ -892,7 +892,7 @@ export class Creatures {
     const reg = def.region as string;
     let own = reg === 'reed' ? all.filter((q) => zoneAt(q.x, q.z) === def.zone) : all;
     if (def.zone === 'estuary') own = own.filter((q) => q.z > -285); // the last 15 m of the estuary meet the river's mouth: a group roaming 20 m would swim into the river zone
-    if (def.zone === 'river') own = own.filter((q) => { if (q.z > -312) return false; const r = riverDist(q.x, q.z); return r.d < 0.75 * r.w; });
+    if (def.zone === 'river' && reg !== 'riverBasin' && reg !== 'riverBasinFloor') own = own.filter((q) => { if (q.z > -312) return false; const r = riverDist(q.x, q.z); return r.d < 0.75 * r.w; });
     return own.length ? own : all;
   }
 
