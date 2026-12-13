@@ -40,7 +40,11 @@ const isPivPart = (part: number): boolean => part === 4 || part === 2 || part ==
 /** aFin の印：0＝体、1＝ひれ、2＝目、3＝分離した背びれ・臀びれ（シェーダ内では 1＝ひれとして扱う。前後軸まわりの横倒れ sway で回す） */
 export const FIN_SEP = 3;
 
-export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
+/**
+ * `top`：上から撮った形（GLB の x＝前、y＝左右、z＝厚み）を、水平に寝かせる（エイ・ヒトデ・カニなど。ゲームの円盤型の体と同じ向き：
+ * 翼幅が X、頭が +Z、厚みが Y）。`swim.view === 'top'` の GLB は自動で寝かせる。そうでない円盤型は呼び出し側が指定する。
+ */
+export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean } = {}): PhotoModel {
   const dv = new DataView(data);
   if (data.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) throw new Error('GLB ではない');
   const jsonLen = dv.getUint32(12, true);
@@ -54,8 +58,11 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
   const node = (json.nodes ?? []).find((n: { mesh?: number }) => n.mesh === 0);
   if (!node) throw new Error('メッシュのノードがない');
   if (node.matrix || node.translation || node.rotation || node.scale) throw new Error('ノードの変形は焼き込んでおく');
-  const swim = node.extras?.swim as PhotoSwim | undefined;
-  if (!swim || !(swim.length > 0) || !(swim.snout > 0)) throw new Error('swim.length / swim.snout がない');
+  const raw = node.extras?.swim as (Partial<PhotoSwim> & { view?: string }) | undefined;
+  if (!raw || !(raw.length! > 0)) throw new Error('swim.length がない');
+  // 吻端（snout）を持たない種（タコ・ヒトデ類・クラゲの大半など。HH-1）は、体の中心を原点とみなす（snout＝体長の半分）
+  const swim: PhotoSwim = { length: raw.length!, snout: raw.snout! > 0 ? raw.snout! : raw.length! / 2 };
+  const top = opt.top ?? raw.view === 'top';
   const prim = json.meshes[0].primitives[0];
 
   const read = (i: number, comps: number): number[] => {
@@ -114,10 +121,11 @@ export function parsePhotoGlb(data: ArrayBuffer): PhotoModel {
     const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
     // 頭 +X → +Z（Y 軸まわりに -90°。向きは裏返らない）。横幅（ゲームの X）だけ PHOTO_THICK 倍して体に厚みを持たせる
     // （背・尾・しりびれは横幅がほぼ 0 なので変わらず、胸びれ・目は体の表面と一緒に外へ出る。法線は逆転置で補正）
-    position[k * 3] = (-z / L) * PHOTO_THICK;
-    position[k * 3 + 1] = y / L;
+    // 上から撮った形（top）は、x＝前・y＝左右・z＝厚み → ゲームの (X, Y, Z) = (y, z, x)（回転のみ。厚みの倍率は掛けない）
+    position[k * 3] = top ? y / L : (-z / L) * PHOTO_THICK;
+    position[k * 3 + 1] = top ? z / L : y / L;
     position[k * 3 + 2] = 0.5 - (swim.snout - x) / L;
-    const nx = -N[k * 3 + 2] / PHOTO_THICK, ny = N[k * 3 + 1], nz = N[k * 3], nl = Math.hypot(nx, ny, nz) || 1;
+    const nx = top ? N[k * 3 + 1] : -N[k * 3 + 2] / PHOTO_THICK, ny = top ? N[k * 3 + 2] : N[k * 3 + 1], nz = N[k * 3], nl = Math.hypot(nx, ny, nz) || 1;
     normal[k * 3] = nx / nl;
     normal[k * 3 + 1] = ny / nl;
     normal[k * 3 + 2] = nz / nl;
