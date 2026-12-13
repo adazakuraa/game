@@ -44,7 +44,6 @@ export const FLORA_SLOTS: Record<string, SlotStyle> = {
   table: { sway: 0, rough: 0.82 },
   bush: { sway: 0, rough: 0.85 },
   soft: { sway: 0.12, rough: 0.7 },
-  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10, scaleMax: 2.0 },
   /** ヤギ（枝状のゴルゴニアン）。手続き生成の形は無い（GLB 専用。2026-12-13） */
   /** ハオリムシ（熱水噴出域の群れ。魚用 GLB は横に寝ているので立てて読む。NONFISH-DESIGN §5.9） */
   tubeworm: { sway: 0.05, rough: 0.6, cutout: true, caustic: 0.5, upright: true, view: 40, farDist: 8 },
@@ -72,7 +71,7 @@ const SWAY_WEIGHTED = /* glsl */ `
 `;
 
 /** GLB に置き換えた置き物のインスタンス色の効き（0＝無視・1＝手続き生成と同じ掛け合わせ）。GLB の画像が色を持つので弱める（AA-7。サンプルは白っぽい基準色ではなかった） */
-export const FLORA_TINT = 0.12;
+export const FLORA_TINT = 0.3;
 
 /**
  * 岩との重なりの避け方（ユーザーの実機での指摘：GLB に置き換えた置き物が岩にめり込む）。置き物の位置は手続き生成の形を前提に決まっているので、
