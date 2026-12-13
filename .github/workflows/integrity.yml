@@ -1,0 +1,21 @@
+name: integrity
+# PR を main に入れた後の姿（マージ結果）で、共有ファイルの整合と dive/play.html の一致を検査する
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: fetch main
+        run: git fetch origin main
+      - name: 記録ファイルの番号・main との同期（merge ref なので main の最新を含む）
+        run: BASE_REF=origin/main bash scripts/check-integrity.sh
+      - name: dive/play.html がソースと一致するか
+        run: bash scripts/check-integrity.sh --build
