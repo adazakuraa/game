@@ -30,7 +30,13 @@ export const PHOTO = {
  */
 export const PHOTO_SIZE_K = 1.169;
 export const PHOTO_SIZE_IDS = new Set<string>(['aburahaya', 'adeyakko', 'ainame', 'akaei2', 'akahachihaze', 'akame', 'akasasanoha', 'akebonohaze', 'aobudai', 'aobudai2', 'boxfish', 'dokutsubeni', 'dunkleosteus', 'fuusenuo', 'hanagoi', 'hanahaze', 'himefuedai', 'himetsubameuo', 'honbera', 'hoshigonbe', 'houbou', 'houraieso', 'ishigakidai2', 'isokasago', 'isomaguro', 'ittencho', 'kamasubera', 'kamatsuka', 'katakuchi', 'kelpgreenling', 'kelprockfish', 'kinsenishimochi', 'koroda', 'kurodai', 'kyusen', 'mizuuo', 'nettaisuzu', 'obitensu', 'okizayori', 'onidaruma', 'otomebera', 'ruriyakko', 'soushihagi', 'sujiara', 'tengumodoki', 'teresu', 'tsumuburi', 'tsunohatatate', 'yashahaze', 'yosujifuedai']);
-export function photoSizeK(speciesId: string): number { return PHOTO_SIZE_IDS.has(speciesId) ? PHOTO_SIZE_K : 1; }
+/**
+ * 補正を掛ける種の `kind`（2026-12-13：サンプル 50 種だけだった補正を、写真風の魚（kind `fish`）の全種へ広げた。ユーザーの判断
+ * 「50 種以外も 1 倍の大きさになるように」）。1.169 は魚の手続き生成の体（尾まで 1.169）に合わせた値なので、魚以外（エイ・ウミガメ・
+ * エビ・タコ・イカ・クラゲ・ウミウシなど、体の作りと長さの取り方が別）には掛けていない。掛けるなら kind をここへ足す（要確認事項 SIZE-1）。
+ */
+export const PHOTO_SIZE_KINDS = new Set<string>(['fish']);
+export function photoSizeK(speciesId: string, kind = 'fish'): number { return PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1; }
 
 /** 1 つのモデルを共有する種（種 id → モデル id） */
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };
