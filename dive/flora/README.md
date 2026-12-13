@@ -25,5 +25,9 @@
 - 当たり（足場・衝突）と魚の足場は、置き換え前の手続き生成の形のまま（位置・大きさ・個数も変わらない）。
 - 受け入れの動作確認用の仮 GLB：`node scripts/make-flora-test-glb.mjs <出力先>`（実機のサンプルは工場から届いたものを置く）。
 
-## 配置済みのサンプル（2026-12-13、工場の試作 11 形 → スロット）
+## 配置済みの v2（2026-12-13 差し替え。10 形→スロット。対応は下の v1 と同じ）
+工場が承認済みの生成画像から作り直した 10 形（サンゴ 6・ウミウチワ 2・イソギンチャク 2）。色は画像が主役なので `FLORA_TINT` を 0.3→0.12 に弱めた。ウミウチワ（紫）は 504 三角形。
+**ヤギ（枝状のゴルゴニアン）**：`yagi`（ピンク）・`yagi_v2`（オレンジ赤。同形状の色違い）。手続き生成の形が無い GLB 専用スロットで、読めたときだけ描く。ドロップオフと岩場の縁に 90 個（自前の乱数）。寸法は幅 1.5 m×高さ 1.3 m×奥行き 0.4 m。居場所 `yagiSpots`（ピグミーシーホース・クダゴンベ）を同じ点に置く。
+
+## 配置済みのサンプル（2026-12-13、工場の試作 11 形 → スロット。v2 で差し替え済み）
 `coral_bush`→`carpet-bush`・`bush`、`coral_brain`→`carpet-brain`・`brain`、`coral_finger`→`carpet-stag`・`branch-3`、`coral_branch`→`carpet-stag_v2`・`branch-1`・`branch-2`、`coral_plate`→`carpet-plate`、`coral_table`→`table`、`seafan_a/b`→`fan`・`fan_v2`、`anemone_a/b`→`anemone`・`anemone_v2`、`kelp_a`→`kelp-giant`（遠景は `_lo` を `_far` に改名）。ウミウチワは遠景 338 三角形のため、`FLORA_SLOTS.fan` で描画 40 m・遠景切り替え 10 m に上書きしている。インスタンス色の効きは `FLORA_TINT`（0.3）。
