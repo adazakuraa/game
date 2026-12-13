@@ -27,6 +27,8 @@ export type SlotStyle = {
   farDist?: number;
   /** GLB の長い軸が X（寝かせた形）のとき、読み込み時に立てる（floraGlb.ts `upright`） */
   upright?: boolean;
+  /** 置き物の大きさの上限（GLB の網の棒が太く見えすぎないように）。手続き生成の大きさの上限を超える個体は、読み込み時にこの値へ縮める */
+  scaleMax?: number;
 };
 
 /** 置き換えられるスロット（flora.ts の `add`／`solid` の最後の引数と同じ名前）。形の数の上限は全体で 20 程度（AA-3） */
@@ -42,7 +44,7 @@ export const FLORA_SLOTS: Record<string, SlotStyle> = {
   table: { sway: 0, rough: 0.82 },
   bush: { sway: 0, rough: 0.85 },
   soft: { sway: 0.12, rough: 0.7 },
-  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10 },
+  fan: { sway: 0.02, rough: 0.7, cutout: true, caustic: 0.8, view: 40, farDist: 10, scaleMax: 1.3 },
   /** ヤギ（枝状のゴルゴニアン）。手続き生成の形は無い（GLB 専用。2026-12-13） */
   /** ハオリムシ（熱水噴出域の群れ。魚用 GLB は横に寝ているので立てて読む。NONFISH-DESIGN §5.9） */
   tubeworm: { sway: 0.05, rough: 0.6, cutout: true, caustic: 0.5, upright: true, view: 40, farDist: 8 },
@@ -80,6 +82,10 @@ export const FLORA_TINT = 0.12;
 export const FLORA_FOOT = 0.9;
 export const FLORA_ROCK_FOOT = 0.9;
 export const FLORA_NUDGE_MAX = 1.2;
+/** 岩の表面に座らせる（PR #260）：岩の上面の法線の高さ成分（1＝水平）がこれ以上なら座らせる。未満（ほぼ垂直の側面）は従来のずらす／外す */
+export const FLORA_SEAT_MIN_NY = 0.3;
+/** 座らせるときの傾き：上向きと岩の法線の中間（0＝傾けない・1＝岩の法線に合わせる） */
+export const FLORA_SEAT_TILT = 0.6;
 
 export type FloraVariant = {
   slot: string;

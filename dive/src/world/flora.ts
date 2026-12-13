@@ -12,7 +12,7 @@ import { baked, pbr } from '../render/baked';
 import { makeBlade, makeSeaFan } from '../render/textures';
 import { fbm2, mulberry32, simplex2 } from '../utils/noise';
 import { boneTuftGeometry, matGeometry, ribGeometry, skullGeometry, vertebraGeometry, whaleLayout } from './whalefall';
-import { FLORA_FOOT, FLORA_NUDGE_MAX, FLORA_ROCK_FOOT, FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
+import { FLORA_FOOT, FLORA_NUDGE_MAX, FLORA_ROCK_FOOT, FLORA_SEAT_MIN_NY, FLORA_SEAT_TILT, FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
 import { driftwoodGeometry, leafLitterGeometry, mangroveGeometry, planSouth, reedGeometry, SOUTH_HOME_NAMES, sunkenBoatGeometry, sunkenTreeGeometry } from './southScenery';
 
 export const GARDEN_EEL_PATCH = { x: 28, z: 78, r: 13 };
@@ -46,6 +46,29 @@ function footMin(x: number, z: number, c: number): number {
   let y = heightAt(x, z);
   for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) y = Math.min(y, heightAt(x + dx * c, z + dz * c));
   return y;
+}
+
+/** 岩の楕円体近似（ローカル座標の中心 c・半径 a。inv＝岩の行列の逆）。岩の表面の高さ・傾きを返すために使う */
+type RockEllipsoid = { inv: THREE.Matrix4; c: [number, number, number]; a: [number, number, number] };
+const ROCK_ELL = 0.95;
+const _re0 = new THREE.Vector3(), _re1 = new THREE.Vector3(), _rn = new THREE.Vector3();
+/** (x, z) の真上から見た岩の上面：高さ y と、その点の上向きの法線（無ければ null） */
+function rockSurface(e: RockEllipsoid, x: number, z: number, nOut: THREE.Vector3): number | null {
+  // ローカルの点 = L0 + t·Ly（t＝ワールドの y）。|(local − c)/a|² = 1 の二次方程式の大きい根が上面
+  const m = e.inv.elements;
+  const lx0 = m[0] * x + m[8] * z + m[12] - e.c[0], ly0 = m[1] * x + m[9] * z + m[13] - e.c[1], lz0 = m[2] * x + m[10] * z + m[14] - e.c[2];
+  const dx = m[4], dy = m[5], dz = m[6];
+  const ax = 1 / (e.a[0] * e.a[0]), ay = 1 / (e.a[1] * e.a[1]), az = 1 / (e.a[2] * e.a[2]);
+  const A = dx * dx * ax + dy * dy * ay + dz * dz * az, B = 2 * (lx0 * dx * ax + ly0 * dy * ay + lz0 * dz * az), C = lx0 * lx0 * ax + ly0 * ly0 * ay + lz0 * lz0 * az - 1;
+  const D = B * B - 4 * A * C;
+  if (D < 0 || A < 1e-9) return null;
+  const t = (-B + Math.sqrt(D)) / (2 * A);
+  // 法線：ローカルの勾配 g = (l − c)/a² を、逆行列の転置でワールドへ
+  const gx = (lx0 + dx * t) * ax, gy = (ly0 + dy * t) * ay, gz = (lz0 + dz * t) * az;
+  _re0.set(gx, gy, gz);
+  _re1.set(m[0] * _re0.x + m[1] * _re0.y + m[2] * _re0.z, m[4] * _re0.x + m[5] * _re0.y + m[6] * _re0.z, m[8] * _re0.x + m[9] * _re0.y + m[10] * _re0.z).normalize();
+  nOut.copy(_re1);
+  return t;
 }
 
 function placeMatrix(x: number, z: number, scale: number | THREE.Vector3, r: Rng, alignToNormal = 0, sink = 0): THREE.Matrix4 {
@@ -592,11 +615,11 @@ export class Flora {
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
   slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[]; homes?: THREE.Vector3[] }[] = [];
   /** 岩（固い置き物のうち岩の材質）の足元の円。GLB に置き換えた置き物が岩にめり込まないための避け方に使う */
-  rockCircles: { x: number; z: number; r: number }[] = [];
+  rockCircles: { x: number; z: number; r: number; e: RockEllipsoid }[] = [];
   /** 岩との重なりの対策の集計（スロット別：ずらした・除外した個数。試験・記録用） */
   /** 置き換えた形の大きさ（GLB と手続き生成の、水平の半径 x・z と高さ。スロット名-形の番号） */
   fitInfo: Record<string, { glb: number[]; proc: number[] }> = {};
-  overlapStats: Record<string, { n: number; nudged: number; removed: number; byZone: Record<string, number> }> = {};
+  overlapStats: Record<string, { n: number; hit: number; seated: number; nudged: number; removed: number; byZone: Record<string, number> }> = {};
   /** 置き換えた形の記録（試験用） */
   modelStatus: string[] = [];
   private mats: THREE.Material[] = [];
@@ -763,7 +786,12 @@ export class Flora {
           const col: Collider = { x: _cp.x, z: _cp.z, r: gr * Math.max(_cs.x, _cs.z), y0: _cp.y + bb.min.y * _cs.y, y1: _cp.y + bb.max.y * _cs.y * 0.92 };
           addCollider(col);
           cols.push(col);
-          if (mat === rockMat) this.rockCircles.push({ x: _cp.x, z: _cp.z, r: (gr / 0.8) * Math.max(_cs.x, _cs.z) * FLORA_ROCK_FOOT });
+          if (mat === rockMat) {
+            // 岩を、外接箱にはめた楕円体で近似する（置き物を岩の表面に座らせるため。PR #260）
+            const cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
+            this.rockCircles.push({ x: _cp.x, z: _cp.z, r: (gr / 0.8) * Math.max(_cs.x, _cs.z) * FLORA_ROCK_FOOT,
+              e: { inv: it.m.clone().invert(), c: [cx, cy, cz], a: [(bb.max.x - bb.min.x) / 2 * ROCK_ELL, (bb.max.y - bb.min.y) / 2 * ROCK_ELL, (bb.max.z - bb.min.z) / 2 * ROCK_ELL] } });
+          }
           addSurfaceItem(geo, it.m, _cp.x, _cp.z, (gr / 0.8) * Math.max(_cs.x, _cs.z), _cp.y + bb.max.y * _cs.y);
         }
       }
@@ -1667,14 +1695,14 @@ export class Flora {
    * 置き物は形ごとに順番に割り振る（`<スロット>_v2.glb` などがあれば 2 形以上）。位置・大きさ・色・当たりは今のまま。
    */
   /** (x, z) から r + 岩の半径 以内にある岩の足元の円（空間ハッシュ。初回に作る） */
-  private rockGrid: Map<string, { x: number; z: number; r: number }[]> | null = null;
-  private rocksNear(x: number, z: number, rc: number): { x: number; z: number; r: number }[] {
+  private rockGrid: Map<string, { x: number; z: number; r: number; e: RockEllipsoid }[]> | null = null;
+  private rocksNear(x: number, z: number, rc: number): { x: number; z: number; r: number; e: RockEllipsoid }[] {
     const C = 8;
     if (!this.rockGrid) {
       this.rockGrid = new Map();
       for (const q of this.rockCircles) { const k = Math.floor(q.x / C) + ',' + Math.floor(q.z / C); const l = this.rockGrid.get(k); if (l) l.push(q); else this.rockGrid.set(k, [q]); }
     }
-    const out: { x: number; z: number; r: number }[] = [];
+    const out: { x: number; z: number; r: number; e: RockEllipsoid }[] = [];
     const n = Math.ceil((rc + 6) / C), ix = Math.floor(x / C), iz = Math.floor(z / C);
     for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const q of this.rockGrid.get(ix + a + ',' + (iz + b)) ?? []) if (Math.hypot(q.x - x, q.z - z) < rc + q.r) out.push(q);
     return out;
@@ -1697,14 +1725,57 @@ export class Flora {
       });
       const foots = fits.map((f) => { const bb = f.geo.boundingBox!; return Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * FLORA_FOOT; });
       // 岩との重なりを避けて個体ごとに（ずらす／出さない）を決める。形（variant）ごとの足元の大きさで測る
-      const st = (this.overlapStats[sl.slot] ??= { n: 0, nudged: 0, removed: 0, byZone: {} });
+      const st = (this.overlapStats[sl.slot] ??= { n: 0, hit: 0, seated: 0, nudged: 0, removed: 0, byZone: {} });
       const perVariant: ScatterItem[][] = vs.map(() => []);
       sl.items.forEach((it, i) => {
         const vi = i % vs.length;
         const col = sl.cols[i] ?? null;
         st.n++;
         it.m.decompose(_cp, _cq, _cs);
+        // サンゴの大きさの上限（ウミウチワなど。棒が太く見えすぎないように。SlotStyle.scaleMax）
+        const smax = FLORA_SLOTS[sl.slot].scaleMax;
+        let capped = false;
+        if (smax && Math.max(_cs.x, _cs.z) > smax) { const k = smax / Math.max(_cs.x, _cs.z); _cs.multiplyScalar(k); capped = true; }
         const rc = foots[vi] * Math.max(_cs.x, _cs.z);
+        const near0 = this.rocksNear(_cp.x, _cp.z, rc);
+        if (!near0.length) {
+          if (capped) { const m = new THREE.Matrix4().compose(_cp, _cq, _cs); perVariant[vi].push({ m, c: it.c }); } else perVariant[vi].push(it);
+          return;
+        }
+        st.hit++;
+        const zn = zoneAt(_cp.x, _cp.z);
+        st.byZone[zn] = (st.byZone[zn] ?? 0) + 1;
+        // ① 座らせる：岩の表面の高さ・傾きに合わせて根元を接地面にそろえる（岩の中に半分沈まない）。足元の円の中心と周りの 4 点の高さの平均
+        const sample: [number, number][] = [[_cp.x, _cp.z], [_cp.x + rc * 0.7, _cp.z], [_cp.x - rc * 0.7, _cp.z], [_cp.x, _cp.z + rc * 0.7], [_cp.x, _cp.z - rc * 0.7]];
+        let sumY = 0, nUp = 1, cNy = 1;
+        const nC = new THREE.Vector3(0, 1, 0);
+        sample.forEach(([sx, sz], si) => {
+          let ty = heightAt(sx, sz);
+          for (const q of near0) {
+            const y = rockSurface(q.e, sx, sz, _rn);
+            if (y !== null && y > ty) { ty = y; if (si === 0) { nC.copy(_rn); cNy = _rn.y; } }
+          }
+          sumY += ty;
+        });
+        void nUp;
+        const seatY = sumY / sample.length - (0.03 + 0.05 * Math.max(_cs.x, _cs.z));
+        if (cNy >= FLORA_SEAT_MIN_NY && seatY > _cp.y - 0.5) {
+          const dy = Math.max(0, seatY - _cp.y);
+          const q2 = _cq.clone();
+          if (cNy < 0.9) {
+            // 傾きに合わせる：今の上向き→（上と岩の法線の中間）
+            const upNow = new THREE.Vector3(0, 1, 0).applyQuaternion(q2);
+            const target = new THREE.Vector3(0, 1, 0).lerp(nC, FLORA_SEAT_TILT).normalize();
+            q2.premultiply(new THREE.Quaternion().setFromUnitVectors(upNow, target));
+          }
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(_cp.x, _cp.y + dy, _cp.z), q2, _cs);
+          if (col && dy > 0) { col.y0 += dy; col.y1 += dy; }
+          const hv = sl.homes?.[i]; if (hv) hv.y += dy;
+          st.seated++;
+          perVariant[vi].push({ m, c: it.c });
+          return;
+        }
+        // ② 岩の側面が急（法線がほぼ水平）で座れない：従来どおり岩から離れる向きへずらし、遠すぎれば外す（PR #250）
         let x = _cp.x, z = _cp.z, moved = 0, hit = false;
         for (let k = 0; k < 4; k++) {
           const near = this.rocksNear(x, z, rc);
@@ -1719,10 +1790,6 @@ export class Flora {
           if (!any) break;
           if (k === 3) moved = Infinity;
         }
-        if (hit) {
-          const zn = zoneAt(_cp.x, _cp.z);
-          st.byZone[zn] = (st.byZone[zn] ?? 0) + 1;
-        }
         if (moved > FLORA_NUDGE_MAX + rc * 0.5) {
           st.removed++;
           if (col) { col.r = 0; col.y1 = col.y0 - 1; }
@@ -1730,12 +1797,11 @@ export class Flora {
         }
         if (hit) {
           st.nudged++;
-          const m = it.m.clone();
-          m.setPosition(x, _cp.y + heightAt(x, z) - heightAt(_cp.x, _cp.z), z);
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(x, _cp.y + heightAt(x, z) - heightAt(_cp.x, _cp.z), z), _cq, _cs);
           if (col) { col.x = x; col.z = z; }
           const hv = sl.homes?.[i]; if (hv) { hv.x = x; hv.z = z; hv.y += heightAt(x, z) - heightAt(_cp.x, _cp.z); }
           perVariant[vi].push({ m, c: it.c });
-        } else perVariant[vi].push(it);
+        } else perVariant[vi].push(capped ? { m: new THREE.Matrix4().compose(_cp, _cq, _cs), c: it.c } : it);
       });
       vs.forEach((v, vi) => {
         // 画像が色を持っているので、インスタンス色（手続き生成用の暗い掛け合わせ）は白へ寄せて弱める（FLORA_TINT）
@@ -1753,7 +1819,7 @@ export class Flora {
       sl.set.dispose();
       for (const s of made) this.group.add(s.group);
       sl.set = made[0];
-      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩との重なり：ずらした ${st.nudged}・除外 ${st.removed}）`);
+      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩と重なった ${st.hit}：座らせた ${st.seated}・ずらした ${st.nudged}・除外 ${st.removed}）`);
     }
   }
 
