@@ -395,6 +395,7 @@ export class Game {
     mark('env');
     this.scene.add(this.terrain.group);
     this.flora = new Flora();
+    void this.flora.loadModels().then(() => { (window as unknown as { __floraModels?: string[] }).__floraModels = this.flora.modelStatus; }).catch((e) => console.warn("景色モデルの読み込みに失敗:", e));
     mark('flora');
     this.scene.add(this.flora.group);
     this.waterfall = new Waterfall(this.env.pointScale);

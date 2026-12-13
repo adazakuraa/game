@@ -83,6 +83,11 @@ export class ScatterSet {
     }
   }
 
+  /** 置き換えるとき：このセットの描画用バッファを捨てる（形・材質は共有なので捨てない） */
+  dispose(): void {
+    for (const c of this.cells) c.mesh.dispose();
+  }
+
   get count(): number {
     return this.cells.reduce((a, c) => a + c.mesh.count, 0);
   }

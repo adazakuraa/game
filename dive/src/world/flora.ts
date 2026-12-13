@@ -12,6 +12,7 @@ import { baked, pbr } from '../render/baked';
 import { makeBlade, makeSeaFan } from '../render/textures';
 import { fbm2, mulberry32, simplex2 } from '../utils/noise';
 import { boneTuftGeometry, matGeometry, ribGeometry, skullGeometry, vertebraGeometry, whaleLayout } from './whalefall';
+import { FLORA_SLOTS, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
 import { driftwoodGeometry, leafLitterGeometry, mangroveGeometry, planSouth, reedGeometry, SOUTH_HOME_NAMES, sunkenBoatGeometry, sunkenTreeGeometry } from './southScenery';
 
 export const GARDEN_EEL_PATCH = { x: 28, z: 78, r: 13 };
@@ -583,6 +584,10 @@ export type Homes = {
 export class Flora {
   readonly group = new THREE.Group();
   private sets: ScatterSet[] = [];
+  /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
+  private slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number }[] = [];
+  /** 置き換えた形の記録（試験用） */
+  modelStatus: string[] = [];
   private mats: THREE.Material[] = [];
   /** rock ledges a diver can swim under (for tests and hints) */
   ledges: { x: number; z: number; bottom: number }[] = [];
@@ -735,7 +740,7 @@ export class Flora {
     const _cp = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cs = new THREE.Vector3();
     /** solid: register a cylinder collider per instance (from the geometry's bounds).
      *  far: coarse geometry for cells beyond FLORA_LOD.farDist. Cells are never larger than FLORA_LOD.maxCell. */
-    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, items: ScatterItem[], view = 58, cell = 40, hi?: THREE.BufferGeometry, solid = false, far?: THREE.BufferGeometry, farDist = FLORA_LOD.farDist) => {
+    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, items: ScatterItem[], view = 58, cell = 40, hi?: THREE.BufferGeometry, solid = false, far?: THREE.BufferGeometry, farDist = FLORA_LOD.farDist, slot?: string) => {
       if (!items.length) return;
       if (solid) {
         geo.computeBoundingBox();
@@ -750,8 +755,9 @@ export class Flora {
       const set = new ScatterSet(geo, mat, items, view, Math.min(cell, FLORA_LOD.maxCell), hi, undefined, far, farDist);
       this.sets.push(set);
       this.group.add(set.group);
+      if (slot && FLORA_SLOTS[slot]) this.slotted.push({ slot, set, geo, items, view, cell: Math.min(cell, FLORA_LOD.maxCell), farDist });
     };
-    const solid = (geo: THREE.BufferGeometry, mat: THREE.Material, items: ScatterItem[], view = 58, cell = 40, hi?: THREE.BufferGeometry, far?: THREE.BufferGeometry, farDist?: number) => add(geo, mat, items, view, cell, hi, true, far, farDist);
+    const solid = (geo: THREE.BufferGeometry, mat: THREE.Material, items: ScatterItem[], view = 58, cell = 40, hi?: THREE.BufferGeometry, far?: THREE.BufferGeometry, farDist?: number, slot?: string) => add(geo, mat, items, view, cell, hi, true, far, farDist, slot);
     const slopeAt = (x: number, z: number) => 1 - normalAt(x, z, _n).y;
 
     // ---- seagrass meadows (lagoon)
@@ -761,7 +767,7 @@ export class Flora {
       return fbm2(x * 0.025, z * 0.025, 3) > 0.05 && zoneAt(x, z) === 'lagoon';
     });
     this.homes.grassSpots.push(...grass.filter((_, i) => i % 12 === 0).map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z)));
-    add(tuftG, grassMat, grass.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 0.7, r, 0.5, 0.05), c: color(0.22 + r() * 0.05, 0.4, 0.4 + r() * 0.2) })), 45, 30);
+    add(tuftG, grassMat, grass.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 0.7, r, 0.5, 0.05), c: color(0.22 + r() * 0.05, 0.4, 0.4 + r() * 0.2) })), 45, 30, undefined, false, undefined, undefined, 'seagrass');
 
     // ---- reef corals
     const reefOk = (x: number, z: number) => zoneAt(x, z) === 'reef' && slopeAt(x, z) < 0.55 && (bommieAt(x, z) > 0.9 || r() < 0.18);
@@ -773,7 +779,7 @@ export class Flora {
       const sc = 0.5 + r() * 1.1;
       this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * brainG.boundingBox!.max.y * 0.9, z));
       return { m: placeMatrix(x, z, sc, r, 0.6, 0.15), c };
-    }), 58, 40, undefined, domeColony(3, 7, 0.12, 1.4, 0.75, 3));
+    }), 58, 40, undefined, domeColony(3, 7, 0.12, 1.4, 0.75, 3), undefined, 'brain');
     const stagVariants = [branchingCoral(11, 3, 0.9, 0.03), branchingCoral(12, 3, 0.75, 0.026), corymboseCoral(13)];
     const stagFar = [branchingCoral(11, 3, 0.9, 0.03, true), branchingCoral(12, 3, 0.75, 0.026, true), corymboseCoral(13, true)];
     const coralPalette = [
@@ -794,7 +800,7 @@ export class Flora {
         const sc = vi === 2 ? 0.9 + r() * 1.2 : 0.55 + r() * 0.6;
         this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.9, z));
         return { m: placeMatrix(x, z, sc, r, 0.3, 0.05), c: color(p[0], p[1], p[2]) };
-      }), 58, 40, undefined, stagFar[vi]);
+      }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
       // dense coral heads on bommies (higher points)
       const heads = sample(60, [-200, 200, 130, 340], (x, z) => reefOk(x, z) && bommieAt(x, z) > 2.2 + vi * 0.3, 40);
       solid(g, coralMat, heads.map(([x, z]) => {
@@ -802,7 +808,7 @@ export class Flora {
         const sc = vi === 2 ? 1.0 + r() * 1.2 : 0.7 + r() * 0.6;
         this.homes.coralTops.push(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.95, z));
         return { m: placeMatrix(x, z, sc, r, 0.2, 0.05), c: color(p[0], p[1], p[2]) };
-      }), 58, 40, undefined, stagFar[vi]);
+      }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
       this.homes.reefSpots.push(...heads.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z)));
     });
     const tableG = tableCoral();
@@ -812,7 +818,7 @@ export class Flora {
       this.homes.underTables.push(new THREE.Vector3(x, heightAt(x, z) + sc * 0.45, z));
       this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * 0.9, z));
       return { m: placeMatrix(x, z, sc, r, 0.1, 0), c: color(0.1 + r() * 0.1, 0.35, 0.55 + r() * 0.15) };
-    }), 58, 40, undefined, tableCoral(true));
+    }), 58, 40, undefined, tableCoral(true), undefined, 'table');
     // habitat anchors: sand patches between bommies, wall face, seagrass
     for (const [x, z] of sample(160, [-200, 200, 125, 350], (x, z) => (zoneAt(x, z) === 'reef' || zoneAt(x, z) === 'dropoff') && bommieAt(x, z) < 0.4 && slopeAt(x, z) < 0.2, 20))
       this.homes.sandSpots.push(new THREE.Vector3(x, heightAt(x, z), z));
@@ -841,7 +847,7 @@ export class Flora {
       const sc = 0.2 + r() * 0.4;
       if (sc > 0.4) this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * bushG.boundingBox!.max.y * 0.9, z));
       return { m: placeMatrix(x, z, sc, r, 0.5, 0.03), c: color(p[0], p[1] * 0.9, p[2] * 0.95) };
-    }), 58, 40, undefined, domeColony(21, 7, 0.35, 3.2, 0.7, 2));
+    }), 58, 40, undefined, domeColony(21, 7, 0.35, 3.2, 0.7, 2), undefined, 'bush');
     // ---- dense coral carpet on the bommies (jittered grid, cheap meshes, culled per 40 m cell)
     {
       const carpetBush: ScatterItem[] = [];
@@ -871,11 +877,11 @@ export class Flora {
       const smallStag = corymboseCoral(41);
       // S8 budget: the carpet is two thirds of the reef's flora triangles, so its coarse
       // geometry takes over earlier (16 m instead of the shared 25 m).
-      solid(bushG, bushMat, carpetBush, 42, 32, cauliflowerColony(21), domeColony(21, 7, 0.35, 3.2, 0.7, 2), 16);
-      solid(smallBrain, brainMat, carpetBrain, 42, 32, domeColony(31, 16, 0.1, 1.4, 0.7), domeColony(31, 6, 0.12, 1.4, 0.7, 2), 16);
+      solid(bushG, bushMat, carpetBush, 42, 32, cauliflowerColony(21), domeColony(21, 7, 0.35, 3.2, 0.7, 2), 16, 'carpet-bush');
+      solid(smallBrain, brainMat, carpetBrain, 42, 32, domeColony(31, 16, 0.1, 1.4, 0.7), domeColony(31, 6, 0.12, 1.4, 0.7, 2), 16, 'carpet-brain');
       // split the branching carpet: half digitate cushions, half foliose plates
-      solid(smallStag, coralMat, carpetStag.filter((_, i) => i % 2 === 0), 38, 48, undefined, corymboseCoral(41, true), 16);
-      solid(plateColony(51), coralMat, carpetStag.filter((_, i) => i % 2 === 1), 38, 48, undefined, plateColony(51, true), 16);
+      solid(smallStag, coralMat, carpetStag.filter((_, i) => i % 2 === 0), 38, 48, undefined, corymboseCoral(41, true), 16, 'carpet-stag');
+      solid(plateColony(51), coralMat, carpetStag.filter((_, i) => i % 2 === 1), 38, 48, undefined, plateColony(51, true), 16, 'carpet-plate');
       this.carpetCount = carpetBush.length + carpetBrain.length + carpetStag.length;
       // small colonies don't need to render into the sun shadow map
       for (const set of this.sets.slice(-4)) {
@@ -893,7 +899,7 @@ export class Flora {
     this.mats.push(softMat);
     const leatherG = leatherCoral();
     const leathers = sample(160, [-200, 200, 125, 345], reefOk, 30);
-    add(leatherG, softMat, leathers.map(([x, z]) => ({ m: placeMatrix(x, z, 0.5 + r() * 0.8, r, 0.5, 0.02), c: [color(0.15, 0.4, 0.62), color(0.12, 0.45, 0.5), color(0.3, 0.25, 0.55)][Math.floor(r() * 3)] })), 58, 40, undefined, false, leatherCoral(true));
+    add(leatherG, softMat, leathers.map(([x, z]) => ({ m: placeMatrix(x, z, 0.5 + r() * 0.8, r, 0.5, 0.02), c: [color(0.15, 0.4, 0.62), color(0.12, 0.45, 0.5), color(0.3, 0.25, 0.55)][Math.floor(r() * 3)] })), 58, 40, undefined, false, leatherCoral(true), undefined, 'soft');
 
     // ---- sea fans on reef edge, wall, rocky zone
     const fanG = new THREE.PlaneGeometry(1.8, 1.8);
@@ -903,13 +909,13 @@ export class Flora {
       return zn === 'dropoff' || (zn === 'rocky' && r() < 0.5) || (zn === 'reef' && z > reefEdgeZ(x) - 40);
     });
     const fanItems = fans.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 1.5, r, 0.0, 0.05) }));
-    add(fanG, fanMat, fanItems.filter((_, i) => i % 2 === 0));
-    add(fanG, fanMat2, fanItems.filter((_, i) => i % 2 === 1));
+    add(fanG, fanMat, fanItems.filter((_, i) => i % 2 === 0), 58, 40, undefined, false, undefined, undefined, 'fan');
+    add(fanG, fanMat2, fanItems.filter((_, i) => i % 2 === 1), 58, 40, undefined, false, undefined, undefined, 'fan');
 
     // ---- anemones (clownfish homes)
     const anG = anemoneGeometry();
     const anem = sample(28, [-150, 90, 150, 330], (x, z) => reefOk(x, z) && heightAt(x, z) > -12.5, 30);
-    add(anG, anemoneMat, anem.map(([x, z]) => ({ m: placeMatrix(x, z, 1.1 + r() * 0.5, r, 0.8, 0), c: [color(0.9, 0.55, 0.62), color(0.06, 0.6, 0.66), color(0.78, 0.45, 0.62), color(0.22, 0.45, 0.6)][Math.floor(r() * 4)] })));
+    add(anG, anemoneMat, anem.map(([x, z]) => ({ m: placeMatrix(x, z, 1.1 + r() * 0.5, r, 0.8, 0), c: [color(0.9, 0.55, 0.62), color(0.06, 0.6, 0.66), color(0.78, 0.45, 0.62), color(0.22, 0.45, 0.6)][Math.floor(r() * 4)] })), 58, 40, undefined, false, undefined, undefined, 'anemone');
     this.homes.anemones = anem.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z) + 0.45, z));
 
     // ---- rocks
@@ -1020,7 +1026,7 @@ export class Flora {
     const kelp = sample(700, [0, 210, 40, 345], (x, z) => rockyWeight(x, z) > 0.5 && heightAt(x, z) > -22);
     // cold cove kelp forest (tall, dense)
     kelp.push(...sample(2200, [-425, -215, -40, 330], (x, z) => zoneAt(x, z) === 'cold' && heightAt(x, z) > -22, 3));
-    add(kelpG, kelpMat, kelp.map(([x, z]) => ({ m: placeMatrix(x, z, 0.7 + r() * 0.8, r, 0.3, 0.1), c: color(0.12 + r() * 0.04, 0.5, 0.45 + r() * 0.15) })), 50, 30);
+    add(kelpG, kelpMat, kelp.map(([x, z]) => ({ m: placeMatrix(x, z, 0.7 + r() * 0.8, r, 0.3, 0.1), c: color(0.12 + r() * 0.04, 0.5, 0.45 + r() * 0.15) })), 50, 30, undefined, false, undefined, undefined, 'kelp');
 
     // ---- kelp forest (east): giant kelp stipes from the rocks to the surface, canopy fronds on top,
     //      an understory of short kelp and sargassum, and boulders
@@ -1060,10 +1066,10 @@ export class Flora {
         giant.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, g - 0.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(1 + r() * 0.4, H, 1 + r() * 0.4)), c: color(0.11 + r() * 0.03, 0.55, 0.42 + r() * 0.12) });
         if (r() < 0.18) this.homes.kelpSpots.push(new THREE.Vector3(x + 0.08, g + H * (0.25 + r() * 0.5), z));
       }
-      add(giantKelpG, giantMat, giant, 70, 40);
+      add(giantKelpG, giantMat, giant, 70, 40, undefined, false, undefined, undefined, 'kelp-giant');
       // understory: short kelp (カジメ/アラメ-like) and sargassum tufts
       const under = sample(4000, [232, 425, 45, 395], (x, z) => kelpWeight(x, z) > 0.6, 2);
-      add(bladeTuft(17, 7, 1.6, 0.26, 4, 0.9), kelpMat, under.map(([x, z]) => ({ m: placeMatrix(x, z, 0.9 + r() * 1.1, r, 0.3, 0.1), c: color(0.12 + r() * 0.05, 0.55, 0.4 + r() * 0.15) })), 45, 30);
+      add(bladeTuft(17, 7, 1.6, 0.26, 4, 0.9), kelpMat, under.map(([x, z]) => ({ m: placeMatrix(x, z, 0.9 + r() * 1.1, r, 0.3, 0.1), c: color(0.12 + r() * 0.05, 0.55, 0.4 + r() * 0.15) })), 45, 30, undefined, false, undefined, undefined, 'kelp-under');
       void KELP;
     }
 
@@ -1094,7 +1100,7 @@ export class Flora {
       const zn = zoneAt(x, z);
       return (zn === 'dropoff' || zn === 'rocky') && slopeAt(x, z) < 0.75;
     });
-    solid(spG, spongeMat, sponges.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 1.4, r, 0.4, 0.1), c: [color(0.05, 0.5, 0.45), color(0.75, 0.3, 0.45), color(0.12, 0.6, 0.55)][Math.floor(r() * 3)] })));
+    solid(spG, spongeMat, sponges.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 1.4, r, 0.4, 0.1), c: [color(0.05, 0.5, 0.45), color(0.75, 0.3, 0.45), color(0.12, 0.6, 0.55)][Math.floor(r() * 3)] })), 58, 40, undefined, undefined, undefined, 'sponge');
 
     // ---- deep: hydrothermal vent field
     const tubes: ScatterItem[] = [];
@@ -1613,6 +1619,38 @@ export class Flora {
       const m = this.smoke.material as THREE.ShaderMaterial;
       m.uniforms.uTime.value = time;
       m.uniforms.uScale.value = innerHeight * 0.6;
+    }
+  }
+
+  /**
+   * 景色の GLB（`dive/flora/`）を取って、スロットごとに置き物を差し替える。取れない・壊れている形は手続き生成のまま。
+   * 置き物は形ごとに順番に割り振る（`<スロット>_v2.glb` などがあれば 2 形以上）。位置・大きさ・色・当たりは今のまま。
+   */
+  async loadModels(): Promise<void> {
+    const models = await loadFloraModels();
+    if (!models.length) return;
+    const bySlot = new Map<string, typeof models>();
+    for (const m of models) bySlot.set(m.slot, [...(bySlot.get(m.slot) ?? []), m]);
+    for (const sl of this.slotted) {
+      const vs = bySlot.get(sl.slot);
+      if (!vs) continue;
+      const made: ScatterSet[] = [];
+      vs.forEach((v, vi) => {
+        const items = sl.items.filter((_, i) => i % vs.length === vi);
+        if (!items.length) return;
+        const f = fitFloraGeometry(v, sl.geo);
+        const set = new ScatterSet(f.geo, floraMaterial(v), items, sl.view, sl.cell, undefined, undefined, f.far ?? undefined, sl.farDist);
+        set.shadows = sl.set.shadows;
+        made.push(set);
+      });
+      if (!made.length) continue;
+      const at = this.sets.indexOf(sl.set);
+      if (at >= 0) this.sets.splice(at, 1, ...made); else this.sets.push(...made);
+      this.group.remove(sl.set.group);
+      sl.set.dispose();
+      for (const s of made) this.group.add(s.group);
+      sl.set = made[0];
+      this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個`);
     }
   }
 
