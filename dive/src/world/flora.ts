@@ -737,8 +737,7 @@ export class Flora {
       );
     const grassMat = plantMat('grass', makeBlade('#3f5a1e', '#9fb04a'), 0.12);
     const kelpMat = plantMat('kelp', makeBlade('#4a3a14', '#a08a32'), 0.045);
-    const fanMat = plantMat('fan', makeSeaFan('#c8463c'), 0.02);
-    const fanMat2 = plantMat('fan2', makeSeaFan('#e9b44a'), 0.02);
+    const yagiMat = plantMat('yagi', makeSeaFan('#c8463c'), 0.02);
     const anemoneMat = underwaterMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, emissive: 0x1a0a10 }), {
       key: 'anemone',
       vertexBody: SWAY_VERTEX.replace('SWAY_AMT', '1.6').replace('uTime * 1.1', 'uTime * 2.3'),
@@ -778,7 +777,7 @@ export class Flora {
       },
     );
     const darkMat = underwaterMaterial(new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.95 }), { key: 'dark' });
-    this.mats.push(rockMat, archMat, caveMat, coralMat, brainMat, grassMat, kelpMat, fanMat, fanMat2, anemoneMat, spongeMat, tubeMat, chimneyMat, rustMat, darkMat);
+    this.mats.push(rockMat, archMat, caveMat, coralMat, brainMat, grassMat, kelpMat, yagiMat, anemoneMat, spongeMat, tubeMat, chimneyMat, rustMat, darkMat);
 
     // ---- scatter helpers
     const sample = (count: number, region: [number, number, number, number], ok: (x: number, z: number) => boolean, tries = 8) => {
@@ -836,9 +835,9 @@ export class Flora {
     const reefOk = (x: number, z: number) => zoneAt(x, z) === 'reef' && slopeAt(x, z) < 0.55 && (bommieAt(x, z) > 0.9 || r() < 0.18);
     const brainG = domeColony(3, 12, 0.12, 1.4, 0.75);
     brainG.computeBoundingBox();
-    const brains = sample(420, [-200, 200, 120, 345], reefOk, 30);
+    const brains = sample(150, [-200, 200, 120, 345], reefOk, 30);
     solid(brainG, brainMat, brains.map(([x, z]) => {
-      const c = [color(0.1, 0.35, 0.55), color(0.28, 0.3, 0.5), color(0.08, 0.45, 0.5), color(0.6, 0.2, 0.55)][Math.floor(r() * 4)];
+      const c = [color(0.1, 0.35, 0.55), color(0.28, 0.3, 0.5), color(0.08, 0.45, 0.5), color(0.2, 0.4, 0.3)][Math.floor(r() * 4)];
       const sc = 0.5 + r() * 1.1;
       this.homes.coralAll.push(new THREE.Vector3(x, heightAt(x, z) + sc * brainG.boundingBox!.max.y * 0.9, z));
       return { m: placeMatrix(x, z, sc, r, 0.6, 0.15), c };
@@ -847,7 +846,7 @@ export class Flora {
     const stagFar = [branchingCoral(11, 3, 0.9, 0.03, true), branchingCoral(12, 3, 0.75, 0.026, true), corymboseCoral(13, true)];
     const coralPalette = [
       [0.08, 0.5, 0.42], // brown
-      [0.82, 0.5, 0.5], // purple
+      [0.3, 0.55, 0.6], // green
       [0.56, 0.55, 0.55], // blue tip
       [0.16, 0.6, 0.5], // olive yellow
       [0.96, 0.62, 0.6], // pink
@@ -904,7 +903,7 @@ export class Flora {
     this.mats.push(bushMat);
     const bushG = domeColony(21, 9, 0.35, 3.2, 0.7);
     bushG.computeBoundingBox();
-    const bushes = sample(900, [-200, 200, 125, 345], reefOk, 30);
+    const bushes = sample(500, [-200, 200, 125, 345], reefOk, 30);
     solid(bushG, bushMat, bushes.map(([x, z]) => {
       const p = coralPalette[Math.floor(r() * coralPalette.length)];
       const sc = 0.2 + r() * 0.4;
@@ -923,7 +922,7 @@ export class Flora {
           if (zoneAt(px, pz) !== 'reef') continue;
           const bom = bommieAt(px, pz);
           if (bom < 0.7) continue;
-          if (r() > Math.min(0.92, bom * 0.5)) {
+          if (r() > Math.min(0.5, bom * 0.25)) {
             // a free patch of bommie surface between colonies: anchor for clams, sea stars, tube worms
             if (r() < 0.15) this.homes.bommieSpots.push(new THREE.Vector3(px, heightAt(px, pz) + 0.02, pz));
             continue;
@@ -932,7 +931,7 @@ export class Flora {
           const c = color(pc[0], pc[1] * 0.95, pc[2] * 0.9);
           const t = r();
           if (t < 0.5) carpetBush.push({ m: placeMatrix(px, pz, 0.25 + r() * 0.45, r, 0.7, 0.05), c });
-          else if (t < 0.78) carpetBrain.push({ m: placeMatrix(px, pz, 0.3 + r() * 0.5, r, 0.8, 0.12), c });
+          else if (t < 0.62) carpetBrain.push({ m: placeMatrix(px, pz, 0.3 + r() * 0.5, r, 0.8, 0.12), c });
           else carpetStag.push({ m: placeMatrix(px, pz, 0.35 + r() * 0.45, r, 0.4, 0.03), c });
         }
       }
@@ -964,16 +963,7 @@ export class Flora {
     const leathers = sample(160, [-200, 200, 125, 345], reefOk, 30);
     add(leatherG, softMat, leathers.map(([x, z]) => ({ m: placeMatrix(x, z, 0.5 + r() * 0.8, r, 0.5, 0.02), c: [color(0.15, 0.4, 0.62), color(0.12, 0.45, 0.5), color(0.3, 0.25, 0.55)][Math.floor(r() * 3)] })), 58, 40, undefined, false, leatherCoral(true), undefined, 'soft');
 
-    // ---- sea fans on reef edge, wall, rocky zone
-    const fanG = new THREE.PlaneGeometry(1.8, 1.8);
-    fanG.translate(0, 0.88, 0);
-    const fans = sample(260, [-200, 200, 150, 400], (x, z) => {
-      const zn = zoneAt(x, z);
-      return zn === 'dropoff' || (zn === 'rocky' && r() < 0.5) || (zn === 'reef' && z > reefEdgeZ(x) - 40);
-    });
-    const fanItems = fans.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 1.5, r, 0.0, 0.05) }));
-    add(fanG, fanMat, fanItems.filter((_, i) => i % 2 === 0), 58, 40, undefined, false, undefined, undefined, 'fan');
-    add(fanG, fanMat2, fanItems.filter((_, i) => i % 2 === 1), 58, 40, undefined, false, undefined, undefined, 'fan');
+    // ---- ウミウチワは廃止（GLB の質が他の景色に届かず、ユーザー承認で削除。要確認事項 TT）
 
     // ---- ヤギ（枝状のゴルゴニアン）。手続き生成の形は無く、GLB（`dive/flora/yagi*.glb`）が読めたときだけ描く（スロット 'yagi'）。
     // ドロップオフと岩場の縁に置く。自前の乱数（ほかの置き物の並びは変えない）。居場所 `yagiSpots`（ピグミーシーホース・クダゴンベ）も同じ点
@@ -989,7 +979,7 @@ export class Flora {
         yItems.push({ m: placeMatrix(x, z, sc, yr, 0.0, 0.15) });
         yHomes.push(new THREE.Vector3(x, heightAt(x, z) + 0.65 * sc, z));
       }
-      add(yG, fanMat, yItems, 58, 40, undefined, false, undefined, undefined, 'yagi');
+      add(yG, yagiMat, yItems, 58, 40, undefined, false, undefined, undefined, 'yagi');
       const ye = this.slotted[this.slotted.length - 1];
       if (ye && ye.slot === 'yagi') {
         ye.homes = yHomes;
@@ -1742,6 +1732,19 @@ export class Flora {
     return bad / n;
   }
 
+  /** 最も低い頂点の地面からの高さ（浮き具合）。0 以下なら接地 */
+  private floatGap(samples: Float32Array, m: THREE.Matrix4): number {
+    const e = m.elements;
+    let lo = Infinity;
+    const n = samples.length / 3;
+    for (let i = 0; i < n; i++) {
+      const px = samples[i * 3], py = samples[i * 3 + 1], pz = samples[i * 3 + 2];
+      const x = e[0] * px + e[4] * py + e[8] * pz + e[12], y = e[1] * px + e[5] * py + e[9] * pz + e[13], z = e[2] * px + e[6] * py + e[10] * pz + e[14];
+      lo = Math.min(lo, y - heightAt(x, z));
+    }
+    return lo;
+  }
+
   /** 通常の遊泳視点（周りの 8 方向・足元より少し上）から、個体の中心か上の方が岩・地形に遮られずに見える方向の数 */
   private clearViews(px: number, py: number, pz: number, height: number, radius: number, rocks: PlacedRock[]): number {
     const targets = [py + height * 0.5, py + height * 0.85];
@@ -1795,13 +1798,13 @@ export class Flora {
     if (bad && !handled) st.before.unhandled++;
     if (!bad) return same;
     if (!fix) { if (b0 > 0.3) st.after.buried30++; if (v0 === 0) st.after.hidden++; return same; }
-    const test = (m: THREE.Matrix4) => this.buriedFrac(samples, m, rocks) <= 0.1 && views(m) >= 2;
+    const test = (m: THREE.Matrix4) => this.buriedFrac(samples, m, rocks) <= 0.1 && this.floatGap(samples, m) <= height * 0.1 + 0.04 && views(m) >= 2;
     // ① 持ち上げる：まず今の高さから少し、だめなら「中心の地面の高さ」に座らせ直す（斜面では上向きを面の向きへ傾ける）。
     //    置くときの「足元の最低点＋勾配ぶん埋める」は急な斜面で本体ごと地面に埋まる（調査：要確認事項 RR）ので、中心の地面を基準にする
     const g0 = heightAt(p.x, p.z) - 0.03 * Math.max(sc.x, sc.z);
     const tries: [number, number, number][] = [];
     for (const f of [0, 0.05, 0.1, 0.2, 0.35]) tries.push([p.y + height * f, 0, f]);
-    for (const tilt of [0.5, 0.85]) for (const f of [0, 0.1, 0.2, 0.35]) { tries.push([g0 + height * f, tilt, f]); if (tilt === 0.5) tries.push([p.y + height * f, tilt, f]); }
+    for (const tilt of [0.25, 0.4]) for (const f of [0, 0.1, 0.2, 0.35]) { tries.push([g0 + height * f, tilt, f]); tries.push([p.y + height * f, tilt, f]); }
     for (const [y, tilt] of tries) {
       const m = mk(p.x, y, p.z, tilt);
       if (test(m)) { st.lifted++; return { kind: 'lifted', item: { m, c: it.c }, dx: 0, dy: y - p.y, dz: 0 }; }
@@ -1815,7 +1818,7 @@ export class Flora {
         const nx = p.x + Math.cos(base + da) * d, nz = p.z + Math.sin(base + da) * d;
         for (const f of [0, 0.1, 0.25]) {
           const ny = heightAt(nx, nz) + height * f;
-          const m = mk(nx, ny, nz, 0.5);
+          const m = mk(nx, ny, nz, 0.3);
           if (test(m)) { st.moved++; return { kind: 'moved', item: { m, c: it.c }, dx: nx - p.x, dy: ny - p.y, dz: nz - p.z }; }
         }
       }
