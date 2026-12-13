@@ -22,6 +22,17 @@ export function addSurfaceItem(geo: THREE.BufferGeometry, m: THREE.Matrix4, x: n
     }
 }
 
+/** geo で登録した置き物の面を全部外す（景色を GLB に差し替えたとき、手続き生成の形の面を外して GLB の形で登録し直す） */
+export function removeSurfaceItemsByGeo(geo: THREE.BufferGeometry): number {
+  let n = 0;
+  for (const [k, l] of grid) {
+    const keep = l.filter((it) => it.geo !== geo);
+    n += l.length - keep.length;
+    if (keep.length) grid.set(k, keep); else grid.delete(k);
+  }
+  return n;
+}
+
 const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const probe = new THREE.Mesh(new THREE.BufferGeometry(), mat);
 const ray = new THREE.Raycaster();

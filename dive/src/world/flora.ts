@@ -5,7 +5,7 @@ import { CAVE_CURVE, caveMouthGLSL, ARCH, bommieAt, CAVE_EXIT, CAVE_EXIT_MOUTH, 
 import { smoothstep } from '../utils/noise';
 import { ScatterSet, type ScatterItem } from './scatter';
 import { FLORA_LOD } from '../game/render';
-import { addSurfaceItem } from './surface';
+import { addSurfaceItem, removeSurfaceItemsByGeo } from './surface';
 import { addCollider, addSphere, resolveCapsule, type Collider } from './colliders';
 import { SWAY_VERTEX, underwaterMaterial } from '../render/underwater';
 import { baked, pbr } from '../render/baked';
@@ -615,7 +615,10 @@ export class Flora {
   readonly group = new THREE.Group();
   private sets: ScatterSet[] = [];
   /** 景色の GLB への置き換え用：スロット名のついた置き物の元の指定（loadModels が使う） */
-  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[]; homes?: THREE.Vector3[] }[] = [];
+  slotted: { slot: string; set: ScatterSet; geo: THREE.BufferGeometry; items: ScatterItem[]; view: number; cell: number; farDist: number; cols: (Collider | null)[]; homes?: (THREE.Vector3 | undefined)[]; /** 同じ個体のもう 1 つの住みか点（テーブルサンゴの下） */ homes2?: (THREE.Vector3 | undefined)[] }[] = [];
+  /** GLB への差し替えで動いた・外された住みか点（Creatures.syncHomes が、すでに決めた群れの住みかを直す） */
+  readonly movedHomes = new Set<THREE.Vector3>();
+  readonly removedHomes = new Set<THREE.Vector3>();
   /** 岩（固い置き物のうち岩の材質）の足元の円。GLB に置き換えた置き物が岩にめり込まないための避け方に使う */
   /** 最終的に置いた景色（スロットごと）。埋没・遮蔽の調査用 */
   burialStats: Record<string, { n: number; near: number; before: { buried30: number; buried60: number; hidden: number; unhandled: number }; after: { buried30: number; hidden: number }; lifted: number; moved: number; removed: number }> = {};
@@ -816,7 +819,12 @@ export class Flora {
     add(tuftG, grassMat, grass.map(([x, z]) => ({ m: placeMatrix(x, z, 0.8 + r() * 0.7, r, 0.5, 0.05), c: color(0.22 + r() * 0.05, 0.4, 0.4 + r() * 0.2) })), 45, 30, undefined, false, undefined, undefined, 'seagrass');
 
     // ---- reef corals
-    const coralHome = (v: THREE.Vector3, kind: 'branch' | 'brain' | 'table' | 'bush', top: boolean): void => { (top ? this.homes.coralTops : this.homes.coralAll).push(v); this.homes.coralKind.set(v, kind); };
+    const coralHome = (v: THREE.Vector3, kind: 'branch' | 'brain' | 'table' | 'bush', top: boolean): THREE.Vector3 => { (top ? this.homes.coralTops : this.homes.coralAll).push(v); this.homes.coralKind.set(v, kind); return v; };
+    /** 直前に足した置き物（スロット slot）の個体と、住みか点を 1 対 1 でむすぶ（GLB への差し替えで岩と重なって動いた・外された時に、住みか点も追従する） */
+    const bind = (slot: string, homes: (THREE.Vector3 | undefined)[], homes2?: (THREE.Vector3 | undefined)[]): void => {
+      const e = this.slotted[this.slotted.length - 1];
+      if (e && e.slot === slot && e.items.length === homes.length) { e.homes = homes; e.homes2 = homes2; }
+    };
     /** 底面が平たいサンゴが自然に接地できる場所か（FLORA_PLACE）。半径 rad の輪の 8 点と中心の高さを見て、傾きが急・頂上や稜線（中心が周りより高い）の場所を外す */
     const flatAt = (x: number, z: number, rad: number) => {
       const h0 = heightAt(x, z);
@@ -831,12 +839,14 @@ export class Flora {
     const brainG = domeColony(3, 12, 0.12, 1.4, 0.75);
     brainG.computeBoundingBox();
     const brains = sample(150, [-200, 200, 120, 345], reefOk, 120);
+    const brainHomes: THREE.Vector3[] = [];
     solid(brainG, brainMat, brains.map(([x, z]) => {
       const c = [color(0.1, 0.35, 0.55), color(0.28, 0.3, 0.5), color(0.08, 0.45, 0.5), color(0.2, 0.4, 0.3)][Math.floor(r() * 4)];
       const sc = 0.5 + r() * 1.1;
-      coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * brainG.boundingBox!.max.y * 0.9, z), 'brain', false);
+      brainHomes.push(coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * brainG.boundingBox!.max.y * 0.9, z), 'brain', false));
       return { m: placeMatrix(x, z, sc, r, 0.6, 0.15), c };
     }), 58, 40, undefined, domeColony(3, 7, 0.12, 1.4, 0.75, 3), undefined, 'brain');
+    bind('brain', brainHomes);
     const stagVariants = [branchingCoral(11, 3, 0.9, 0.03), branchingCoral(12, 3, 0.75, 0.026), corymboseCoral(13)];
     const stagFar = [branchingCoral(11, 3, 0.9, 0.03, true), branchingCoral(12, 3, 0.75, 0.026, true), corymboseCoral(13, true)];
     const coralPalette = [
@@ -852,30 +862,38 @@ export class Flora {
       g.computeBoundingBox();
       const topY = g.boundingBox!.max.y;
       const pts = sample(200, [-200, 200, 125, 345], reefOk, 120);
+      const ptHomes: THREE.Vector3[] = [];
       solid(g, coralMat, pts.map(([x, z]) => {
         const p = coralPalette[Math.floor(r() * coralPalette.length)];
         const sc = vi === 2 ? 0.9 + r() * 1.2 : 0.55 + r() * 0.6;
-        coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.9, z), 'branch', false);
+        ptHomes.push(coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.9, z), 'branch', false));
         return { m: placeMatrix(x, z, sc, r, 0.3, 0.05), c: color(p[0], p[1], p[2]) };
       }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
+      bind(`branch-${vi + 1}`, ptHomes);
       // dense coral heads on bommies (higher points)
       const heads = sample(60, [-200, 200, 130, 340], (x, z) => reefOk(x, z) && bommieAt(x, z) > 1.5 + vi * 0.2, 80);
+      const headHomes: THREE.Vector3[] = [];
       solid(g, coralMat, heads.map(([x, z]) => {
         const p = coralPalette[Math.floor(r() * coralPalette.length)];
         const sc = vi === 2 ? 1.0 + r() * 1.2 : 0.7 + r() * 0.6;
-        coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.95, z), 'branch', true);
+        headHomes.push(coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * topY * 0.95, z), 'branch', true));
         return { m: placeMatrix(x, z, sc, r, 0.2, 0.05), c: color(p[0], p[1], p[2]) };
       }), 58, 40, undefined, stagFar[vi], undefined, `branch-${vi + 1}`);
+      bind(`branch-${vi + 1}`, headHomes);
       this.homes.reefSpots.push(...heads.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z)));
     });
     const tableG = tableCoral();
     const tables = sample(110, [-200, 200, 140, 340], reefOk, 120);
+    const tableHomes: THREE.Vector3[] = [], tableUnder: THREE.Vector3[] = [];
     solid(tableG, coralMat, tables.map(([x, z]) => {
       const sc = 0.9 + r() * 1.4;
-      this.homes.underTables.push(new THREE.Vector3(x, heightAt(x, z) + sc * 0.45, z));
-      coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * 0.9, z), 'table', false);
+      const under = new THREE.Vector3(x, heightAt(x, z) + sc * 0.45, z);
+      this.homes.underTables.push(under);
+      tableUnder.push(under);
+      tableHomes.push(coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * 0.9, z), 'table', false));
       return { m: placeMatrix(x, z, sc, r, 0.1, 0), c: color(0.1 + r() * 0.1, 0.35, 0.55 + r() * 0.15) };
     }), 58, 40, undefined, tableCoral(true), undefined, 'table');
+    bind('table', tableHomes, tableUnder);
     // habitat anchors: sand patches between bommies, wall face, seagrass
     for (const [x, z] of sample(160, [-200, 200, 125, 350], (x, z) => (zoneAt(x, z) === 'reef' || zoneAt(x, z) === 'dropoff') && bommieAt(x, z) < 0.4 && slopeAt(x, z) < 0.2, 20))
       this.homes.sandSpots.push(new THREE.Vector3(x, heightAt(x, z), z));
@@ -899,12 +917,14 @@ export class Flora {
     const bushG = domeColony(21, 9, 0.35, 3.2, 0.7);
     bushG.computeBoundingBox();
     const bushes = sample(500, [-200, 200, 125, 345], reefOk, 120);
+    const bushHomes: (THREE.Vector3 | undefined)[] = [];
     solid(bushG, bushMat, bushes.map(([x, z]) => {
       const p = coralPalette[Math.floor(r() * coralPalette.length)];
       const sc = 0.2 + r() * 0.4;
-      if (sc > 0.4) coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * bushG.boundingBox!.max.y * 0.9, z), 'bush', false);
+      bushHomes.push(sc > 0.4 ? coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * bushG.boundingBox!.max.y * 0.9, z), 'bush', false) : undefined);
       return { m: placeMatrix(x, z, sc, r, 0.5, 0.03), c: color(p[0], p[1] * 0.9, p[2] * 0.95) };
     }), 58, 40, undefined, domeColony(21, 7, 0.35, 3.2, 0.7, 2), undefined, 'bush');
+    bind('bush', bushHomes);
     // ---- dense coral carpet on the bommies (jittered grid, cheap meshes, culled per 40 m cell)
     {
       const carpetBush: ScatterItem[] = [];
@@ -981,6 +1001,7 @@ export class Flora {
     const anem = sample(28, [-150, 90, 150, 330], (x, z) => reefOk(x, z) && heightAt(x, z) > -12.5, 30);
     add(anG, anemoneMat, anem.map(([x, z]) => ({ m: placeMatrix(x, z, 1.1 + r() * 0.5, r, 0.8, 0), c: [color(0.9, 0.55, 0.62), color(0.06, 0.6, 0.66), color(0.78, 0.45, 0.62), color(0.22, 0.45, 0.6)][Math.floor(r() * 4)] })), 58, 40, undefined, false, undefined, undefined, 'anemone');
     this.homes.anemones = anem.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z) + 0.45, z));
+    bind('anemone', this.homes.anemones);
 
     // ---- rocks
     const rockGs = [rockGeometry(1, 3), rockGeometry(7, 3, 0.55), rockGeometry(13, 2, 0.85)];
@@ -1842,11 +1863,12 @@ export class Flora {
         const col2 = sl.cols[i] ?? null;
         if (r.kind === 'removed') {
           if (col2) { col2.r = 0; col2.y1 = col2.y0 - 1; }
+          this.dropHome(sl, i);
           return;
         }
         if (r.kind !== 'ok') {
           if (col2) { col2.x += r.dx; col2.z += r.dz; col2.y0 += r.dy; col2.y1 += r.dy; }
-          const hv = sl.homes?.[i]; if (hv) hv.add(new THREE.Vector3(r.dx, r.dy, r.dz));
+          this.moveHome(sl, i, r.dx, r.dy, r.dz);
         }
         perVariant[vi].push(r.item);
       };
@@ -1893,7 +1915,7 @@ export class Flora {
           }
           const m = new THREE.Matrix4().compose(new THREE.Vector3(_cp.x, _cp.y + dy, _cp.z), q2, _cs);
           if (col && dy > 0) { col.y0 += dy; col.y1 += dy; }
-          const hv = sl.homes?.[i]; if (hv) hv.y += dy;
+          this.moveHome(sl, i, 0, dy, 0);
           st.seated++;
           done(vi, i, { m, c: it.c }, true);
           return;
@@ -1916,13 +1938,14 @@ export class Flora {
         if (moved > FLORA_NUDGE_MAX + rc * 0.5) {
           st.removed++;
           if (col) { col.r = 0; col.y1 = col.y0 - 1; }
+          this.dropHome(sl, i);
           return;
         }
         if (hit) {
           st.nudged++;
           const m = new THREE.Matrix4().compose(new THREE.Vector3(x, _cp.y + heightAt(x, z) - heightAt(_cp.x, _cp.z), z), _cq, _cs);
           if (col) { col.x = x; col.z = z; }
-          const hv = sl.homes?.[i]; if (hv) { hv.x = x; hv.z = z; hv.y += heightAt(x, z) - heightAt(_cp.x, _cp.z); }
+          this.moveHome(sl, i, x - _cp.x, heightAt(x, z) - heightAt(_cp.x, _cp.z), z - _cp.z);
           done(vi, i, { m, c: it.c }, true);
         } else done(vi, i, capped ? { m: new THREE.Matrix4().compose(_cp, _cq, _cs), c: it.c } : it, true);
       });
@@ -1935,6 +1958,19 @@ export class Flora {
         set.shadows = sl.set.shadows;
         made.push(set);
       });
+      // 足元（surfaceAt）も、差し替えた形・最終の位置で登録し直す（手続き生成の形のままだと、底生の魚が見えているサンゴの中に埋まる・浮く）。軽い遠景用の形（なければ本体）で測る
+      if (sl.cols.length) {
+        removeSurfaceItemsByGeo(sl.geo);
+        vs.forEach((_v, vi) => {
+          const sg = fits[vi].far ?? fits[vi].geo;
+          sg.computeBoundingBox();
+          const bb = sg.boundingBox!;
+          for (const it of perVariant[vi]) {
+            it.m.decompose(_cp, _cq, _cs);
+            addSurfaceItem(sg, it.m, _cp.x, _cp.z, Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * Math.max(_cs.x, _cs.z), _cp.y + bb.max.y * _cs.y);
+          }
+        });
+      }
       if (!made.length) continue;
       const at = this.sets.indexOf(sl.set);
       if (at >= 0) this.sets.splice(at, 1, ...made); else this.sets.push(...made);
@@ -1944,7 +1980,33 @@ export class Flora {
       sl.set = made[0];
       this.modelStatus.push(`${sl.slot}: ${vs.length} 形・${sl.items.length} 個（岩と重なった ${st.hit}：座らせた ${st.seated}・ずらした ${st.nudged}・除外 ${st.removed}）／埋没・遮蔽の検査：岩の近く ${bst.near}・持ち上げ ${bst.lifted}・移動 ${bst.moved}・除外 ${bst.removed}`);
     }
+    this.dropRemovedHomes();
+    if (this.movedHomes.size || this.removedHomes.size) this.onHomesSynced?.();
   }
+
+  /** 個体 i の住みか点（と、あれば下の点）を動かす。GLB への差し替えで景色が動いたとき、魚の住みかも追従させる */
+  private moveHome(sl: Flora['slotted'][number], i: number, dx: number, dy: number, dz: number): void {
+    for (const h of [sl.homes?.[i], sl.homes2?.[i]]) if (h) { h.x += dx; h.y += dy; h.z += dz; this.movedHomes.add(h); }
+  }
+  /** 個体 i が出なくなった：住みか点を外す（loadModels の終わりに各リストから抜く） */
+  private dropHome(sl: Flora['slotted'][number], i: number): void {
+    for (const h of [sl.homes?.[i], sl.homes2?.[i]]) if (h) this.removedHomes.add(h);
+  }
+  /** loadModels の終わりに 1 回：外した住みか点を Homes の各リストから抜く（同じ配列のまま。Creatures の控えは onHomesSynced で作り直す） */
+  private dropRemovedHomes(): void {
+    if (!this.removedHomes.size) return;
+    const H = this.homes as unknown as Record<string, unknown>;
+    for (const k of Object.keys(H)) {
+      const list = H[k];
+      if (!Array.isArray(list)) continue;
+      let w = 0;
+      for (let r = 0; r < list.length; r++) if (!(list[r] instanceof THREE.Vector3 && this.removedHomes.has(list[r]))) list[w++] = list[r];
+      list.length = w;
+    }
+    for (const h of this.removedHomes) this.homes.coralKind.delete(h);
+  }
+  /** loadModels が終わって住みか点が変わった（動いた・外れた）ときに呼ぶ。Game が Creatures.syncHomes をつなぐ */
+  onHomesSynced: (() => void) | null = null;
 
   get instanceCount(): number {
     return this.sets.reduce((a, s) => a + s.count, 0);
