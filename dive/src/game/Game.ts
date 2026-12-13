@@ -5,7 +5,7 @@ import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, typ
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
-import { RENDER } from './render';
+import { RENDER, LOD } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
 import { photoAvailable, photoSetting, photoStats, setPhotoSetting } from '../life/photoModels';
@@ -5012,6 +5012,8 @@ export class Game {
       currentF: () => this.currentF,
       /** 写真風の魚：読み込みの状態と保持しているテクスチャ容量（確認用） */
       photoStats: () => photoStats(),
+      /** LOD のしきい値そのもの（実行中に書き換えて測れる。測定用） */
+      lod: LOD,
       showcase: (id: string, dist = 2, side = 1) => {
         const cam = this.camera;
         cam.updateMatrixWorld();
