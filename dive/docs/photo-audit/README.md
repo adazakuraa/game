@@ -37,3 +37,6 @@ Muse が「種ごとに違和感を点検するリストのページ」を作る
 cd dive && node scripts/audit-photo-shots.cjs --shard=0/1 --only=<id,id> [--min=0.15 --k=1.3] [--out=docs/photo-audit]
 ```
 全種を回すときは `bash scripts/run-audit-photo-shots.sh <0/3|1/3|2/3>`（30 種ごとにブラウザを起動し直す）。
+
+## 点検ページ（2026-12-14）
+`index.html`＝全種の写真チェックのページ。公開サイト（GitHub Pages）では `https://adazakuraa.github.io/game/dive/docs/photo-audit/` で開ける（`main` に入ると反映）。種ごとに「違和感ナシ／アリ」と理由を付け、進捗・絞り込み（未チェック／アリ／ナシ／高精細で撮れなかった種）、「アリ」の書き出し（コピー・txt 保存）ができる。記録はブラウザの `localStorage`（キー `blue-depths-photo-audit-v1`）に保存し、「全記録の保存・復元」で JSON のバックアップもできる。`records.json` を fetch するので、`file://` では開けない。
