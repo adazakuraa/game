@@ -99,14 +99,6 @@ export const INVERTS: SpeciesDef[] = [
     count: 60, groups: 15, behavior: 'static', region: 'rockSpots', speed: 0, flee: 0, photoRange: 4,
   },
   {
-    id: 'amefurashi', name: 'アメフラシ', sci: 'Aplysia kurodai', zone: 'rocky', depth: [0.5, 10], size: 0.25, rarity: 1,
-    desc: '殻が退化した巻貝の仲間。刺激すると紫色の汁を出す。春の磯でよく見られる。', hint: '岩礁の海藻の多い岩の上。',
-    habLabel: '海藻の生えた岩の上をゆっくり這う',
-    kind: 'nudi', tex: [64, 128],
-    paint: (p) => { p.fill('#4a3a2a'); dots(p, 70, 0.8, 2.2, 'rgba(240,235,220,0.8)'); },
-    count: 6, groups: 6, behavior: 'bottom', region: 'rockSpots', speed: 0.015, flee: 0, photoRange: 5,
-  },
-  {
     id: 'itomakihitode', name: 'イトマキヒトデ', sci: 'Patiria pectinifera', zone: 'rocky', depth: [0.5, 30], size: 0.1, rarity: 1,
     desc: '腕の短い五角形のヒトデ。青地にオレンジの斑紋。日本の磯で最もよく見られるヒトデ。', hint: '岩礁の岩の上。',
     habLabel: '岩の上をゆっくり移動し、貝などを食べる',
