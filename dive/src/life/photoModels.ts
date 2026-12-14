@@ -13,13 +13,13 @@ export const PHOTO = {
   mobile: { hi: [1024, 640], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] },
   pc: { hi: null, lo: [512, 320] } as { hi: null; lo: [number, number] },
   /** 本体（高精細）を同時に持てる種数。軽量版は全種ぶん持てるように、残りの予算を軽量版に回す（段階読み込み。設計 §5.1・P3 の実測：本体＋軽量版を一括で持つと PC で約 15 種しか写真風にならなかった） */
-  hiMaxMobile: 6,
-  hiMaxPc: 10,
+  hiMaxMobile: 1000, // 2026-12-14：種数の上限は実質撤廃（ユーザー決定）。メモリは下の予算だけで守る
+  hiMaxPc: 1000,
   /** 写真テクスチャの上限（描き込みテクスチャの KEEP.texMB とは別枠） */
   /** 光沢の抑え（全種一律。写真に光と影が焼き込まれているので、鏡面は弱く）。材質は creatures.ts の makeMaterial の photo 分岐。目（vFin>1.5）の映り込みはシェーダ側で別に残す */
   matte: { roughness: 0.95, metalness: 0, envMapIntensity: 0.12 },
-  budgetMobileMB: 96,
-  budgetPcMB: 256,
+  budgetMobileMB: 192,
+  budgetPcMB: 512,
 };
 
 /**
@@ -130,7 +130,7 @@ const hiMax = (): number => (mobile ? PHOTO.hiMaxMobile : PHOTO.hiMaxPc);
 /** 本体を hiMax 種ぶん持つための予約（軽量版はこの分を除いた予算で持つ） */
 function hiReserve(): number {
   const one = mobile ? 1024 * 640 * 4 * (4 / 3) : 2048 * 1280 * 4 * (4 / 3);
-  return hiMax() * one;
+  return Math.min(hiMax(), mobile ? 24 : 24) * one; // 予約は最大 24 種ぶんで頭打ち（上限撤廃後も軽量版の枠が消えないように）
 }
 function hiCount(): number {
   let n = 0;
