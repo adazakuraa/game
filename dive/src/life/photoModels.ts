@@ -37,12 +37,14 @@ export const PHOTO_SIZE_IDS = new Set<string>(['aburahaya', 'adeyakko', 'ainame'
  */
 export const PHOTO_SIZE_KINDS = new Set<string>(['fish']);
 /**
- * 2026-12-14（ユーザー決定）：体の大きさは図鑑の値の **1.2 倍**で見せる。写真風の全種に掛ける（魚以外も）。
- * 魚は従来の 1.169（手続き生成と同じ長さ＝図鑑どおりの 1 倍）の上に 1.2 を掛けて約 1.403、魚以外は 1.0 の上に 1.2。1 に戻すなら `PHOTO_SIZE_SCALE` を 1 に。
+ * 2026-12-14（ユーザー決定。訂正後）：写真風の全種を図鑑値（`a.s`）の **1.2 倍の見た目**に統一する（魚も魚以外も同じ）。
+ * 写真風の体は長さ 1 に正規化されているので、描画の倍率は 1.2 そのもの（従来の魚の 1.169 は 1.2 に置き換え。重ねない）。
+ * 手続き生成の体は長さ 1.169 なので、差し替え前（手続き生成）は 1.2÷1.169 を掛けて同じ見た目にそろえる（`PHOTO_PROC_K`）。
  * 描画の倍率・LOD の h・本体の取得判定は全部 `rt.sizeK` を使う。当たり・撮影の評価・出現・行動は `a.s`（図鑑値）のまま。
  */
-export const PHOTO_SIZE_SCALE = 1.2;
-export function photoSizeK(speciesId: string, kind = 'fish'): number { return (PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1) * PHOTO_SIZE_SCALE; }
+export const PHOTO_VISUAL = 1.2;
+export const PHOTO_PROC_K = PHOTO_VISUAL / PHOTO_SIZE_K;
+export function photoSizeK(_speciesId?: string, _kind = 'fish'): number { return PHOTO_VISUAL; }
 
 /** 1 つのモデルを共有する種（種 id → モデル id） */
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };

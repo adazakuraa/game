@@ -26,7 +26,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
-import { PHOTO, PHOTO_SIZE_SCALE, photoEnabled, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, PHOTO_PROC_K, photoEnabled, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -1343,8 +1343,8 @@ export class Creatures {
     if (rt.geo1) mat1 = makeMaterial(def, tex, uvA, lay, true);
     }
     rt.photo = !!photo;
-    // 写真風なら種ごとの倍率。手続き生成でも、写真風のある種（あとで差し替わる）は同じ見た目の 1.2 倍にそろえて、差し替えで大きさが跳ばないようにする
-    rt.sizeK = photo ? photoSizeK(def.id, def.kind) : photoIdOf(def.id) && photoEnabled() ? PHOTO_SIZE_SCALE : 1;
+    // 写真風なら種ごとの倍率。手続き生成でも、写真風のある種（あとで差し替わる）は同じ見た目（図鑑値の 1.2 倍）にそろえて、差し替えで大きさが跳ばないようにする
+    rt.sizeK = photo ? photoSizeK(def.id, def.kind) : photoIdOf(def.id) && photoEnabled() ? PHOTO_PROC_K : 1;
     if (def.fish && def.kind === 'fish') rt.hR = def.fish.H;
     else {
       // seen from above (rays, turtles: the span), from the side (squid: the height), else the larger of the two
