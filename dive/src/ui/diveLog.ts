@@ -72,7 +72,7 @@ export class DiveLog {
       const step = (): void => {
         const now = performance.now(), s = (now - t0) / 1000;
         // 入りが終わったら潜水の準備を始めてもらう
-        if (!started && s >= DIVE_LOG.inSec) { started = true; void onIn().catch(() => undefined).then(() => { ready = true; }); }
+        if (!started && s >= DIVE_LOG.inSec) { started = true; void Promise.resolve().then(() => onIn()).catch(() => undefined).then(() => { ready = true; }); } // onIn が同期で例外を投げても、この更新（rAF）の連鎖を止めない
         // 書き終えても準備がまだなら「準備中」を点滅（点滅そのものは CSS）
         if (!outFrom) wait.classList.toggle('on', s >= writeEnd && !ready);
         // 待ち：最低の長さ（入り＋minSec）と準備の両方がそろったら出へ

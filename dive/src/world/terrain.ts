@@ -213,7 +213,8 @@ export class Terrain {
   }
 
   /** budget：1 回で作る区画の上限。ms を渡すと、その時間を超えたら（最低 1 区画作ったあと）そこでやめる */
-  update(x: number, z: number, r = this.radius, budget = 2, ms = Infinity): void {
+  /** 戻り値：まだ作っていない（範囲内の）区画の数 */
+  update(x: number, z: number, r = this.radius, budget = 2, ms = Infinity): number {
     const t0 = performance.now();
     const c0x = Math.floor((x - r) / CHUNK);
     const c1x = Math.floor((x + r) / CHUNK);
@@ -233,12 +234,14 @@ export class Terrain {
       }
     }
     want.sort((a, b) => a[0] - b[0]);
+    let built = 0;
     for (let i = 0; i < Math.min(budget, want.length); i++) {
       if (i > 0 && performance.now() - t0 > ms) break;
       const [, k, cx, cz] = want[i];
       const mesh = this.build(cx, cz);
       this.chunks.set(k, mesh);
       this.group.add(mesh);
+      built++;
     }
     // visibility + eviction
     for (const [k, mesh] of this.chunks) {
@@ -254,5 +257,6 @@ export class Terrain {
         this.chunks.delete(k);
       }
     }
+    return want.length - built;
   }
 }
