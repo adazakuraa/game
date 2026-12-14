@@ -418,5 +418,257 @@
     }
    }
   }
+ },
+ "akamanbou": {
+  "id": "akamanbou",
+  "name": "アカマンボウ",
+  "kind": "fish",
+  "size": 1.5,
+  "model": "akamanbou",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5078,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 670,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akamanbou-side.jpg",
+   "oblique": "photos/akamanbou-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5078,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 82,
+    "loading": 157,
+    "failed": 0,
+    "hi": 76,
+    "bytes": 569536170.6666664,
+    "net": {
+     "fetched": 165,
+     "netBytes": 32810724,
+     "netMs": 372541.3000000001,
+     "netMax": 12363.100000000035,
+     "cacheHits": 2,
+     "decodeMs": 508033.10000000015,
+     "jobs": 166
+    }
+   }
+  },
+  "waitMs": 19664,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5078,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 89,
+    "loading": 150,
+    "failed": 0,
+    "hi": 80,
+    "bytes": 595366911.9999998,
+    "net": {
+     "fetched": 175,
+     "netBytes": 34746832,
+     "netMs": 392771.2000000001,
+     "netMax": 12363.100000000035,
+     "cacheHits": 4,
+     "decodeMs": 534599.5000000003,
+     "jobs": 177
+    }
+   }
+  }
+ },
+ "akamongara": {
+  "id": "akamongara",
+  "name": "アカモンガラ",
+  "kind": "fish",
+  "size": 0.3,
+  "model": "akamongara",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4972,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 714,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akamongara-side.jpg",
+   "oblique": "photos/akamongara-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4972,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 97,
+    "loading": 144,
+    "failed": 0,
+    "hi": 92,
+    "bytes": 685885098.6666667,
+    "net": {
+     "fetched": 193,
+     "netBytes": 39003080,
+     "netMs": 421932.4000000001,
+     "netMax": 12363.100000000035,
+     "cacheHits": 5,
+     "decodeMs": 585583.9000000003,
+     "jobs": 197
+    }
+   }
+  },
+  "waitMs": 18310,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4972,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 106,
+    "loading": 135,
+    "failed": 0,
+    "hi": 94,
+    "bytes": 709478058.6666667,
+    "net": {
+     "fetched": 204,
+     "netBytes": 40381392,
+     "netMs": 440865.00000000006,
+     "netMax": 12363.100000000035,
+     "cacheHits": 5,
+     "decodeMs": 603328.3000000004,
+     "jobs": 208
+    }
+   }
+  }
+ },
+ "akasasanoha": {
+  "id": "akasasanoha",
+  "name": "アカササノハベラ",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "akasasanoha",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4964,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 662,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akasasanoha-side.jpg",
+   "oblique": "photos/akasasanoha-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4964,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 114,
+    "loading": 128,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 794633898.6666671,
+    "net": {
+     "fetched": 224,
+     "netBytes": 45104496,
+     "netMs": 473982.0999999997,
+     "netMax": 12363.100000000035,
+     "cacheHits": 5,
+     "decodeMs": 645282.2000000008,
+     "jobs": 226
+    }
+   }
+  },
+  "waitMs": 17798,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4964,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 120,
+    "loading": 122,
+    "failed": 0,
+    "hi": 108,
+    "bytes": 825053525.3333338,
+    "net": {
+     "fetched": 235,
+     "netBytes": 46489316,
+     "netMs": 489151.09999999957,
+     "netMax": 12363.100000000035,
+     "cacheHits": 5,
+     "decodeMs": 662306.6000000007,
+     "jobs": 236
+    }
+   }
+  }
  }
 }

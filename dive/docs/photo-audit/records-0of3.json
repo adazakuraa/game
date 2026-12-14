@@ -418,5 +418,341 @@
     }
    }
   }
+ },
+ "akakurage": {
+  "id": "akakurage",
+  "name": "アカクラゲ",
+  "kind": "jelly",
+  "size": 0.25,
+  "model": "akakurage",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 1716,
+   "hiTex": [
+    512,
+    293
+   ],
+   "loTris": 780,
+   "loTex": [
+    256,
+    147
+   ]
+  },
+  "shots": {
+   "side": "photos/akakurage-side.jpg",
+   "oblique": "photos/akakurage-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 1716,
+   "texW": 512,
+   "texH": 293,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 81,
+    "loading": 191,
+    "failed": 0,
+    "hi": 72,
+    "bytes": 551496021.3333329,
+    "net": {
+     "fetched": 158,
+     "netBytes": 30898944,
+     "netMs": 354299.9999999998,
+     "netMax": 11163.100000000035,
+     "cacheHits": 1,
+     "decodeMs": 495850.69999999955,
+     "jobs": 158
+    }
+   }
+  },
+  "waitMs": 20157,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 1716,
+   "texW": 512,
+   "texH": 293,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 89,
+    "loading": 183,
+    "failed": 0,
+    "hi": 75,
+    "bytes": 581486933.333333,
+    "net": {
+     "fetched": 169,
+     "netBytes": 32913656,
+     "netMs": 376611.2999999999,
+     "netMax": 11163.100000000035,
+     "cacheHits": 1,
+     "decodeMs": 520381.4999999996,
+     "jobs": 169
+    }
+   }
+  }
+ },
+ "akame": {
+  "id": "akame",
+  "name": "アカメ",
+  "kind": "fish",
+  "size": 1,
+  "model": "akame",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5062,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 688,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akame-side.jpg",
+   "oblique": "photos/akame-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5062,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 97,
+    "loading": 176,
+    "failed": 0,
+    "hi": 86,
+    "bytes": 663876608.0000002,
+    "net": {
+     "fetched": 187,
+     "netBytes": 36971916,
+     "netMs": 406652.29999999964,
+     "netMax": 11163.100000000035,
+     "cacheHits": 2,
+     "decodeMs": 567144.6999999996,
+     "jobs": 188
+    }
+   }
+  },
+  "waitMs": 18258,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5062,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 102,
+    "loading": 171,
+    "failed": 0,
+    "hi": 90,
+    "bytes": 699702954.666667,
+    "net": {
+     "fetched": 198,
+     "netBytes": 39702452,
+     "netMs": 424938.09999999945,
+     "netMax": 11163.100000000035,
+     "cacheHits": 2,
+     "decodeMs": 586837.7999999997,
+     "jobs": 197
+    }
+   }
+  }
+ },
+ "akanehanagoi": {
+  "id": "akanehanagoi",
+  "name": "アカネハナゴイ",
+  "kind": "fish",
+  "size": 0.09,
+  "model": "akanehanagoi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5118,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 698,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akanehanagoi-side.jpg",
+   "oblique": "photos/akanehanagoi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5118,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 112,
+    "loading": 162,
+    "failed": 0,
+    "hi": 100,
+    "bytes": 787084288.0000008,
+    "net": {
+     "fetched": 217,
+     "netBytes": 44199032,
+     "netMs": 455000.2999999994,
+     "netMax": 11163.100000000035,
+     "cacheHits": 3,
+     "decodeMs": 634133.5999999992,
+     "jobs": 217
+    }
+   }
+  },
+  "waitMs": 16653,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5118,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 115,
+    "loading": 159,
+    "failed": 0,
+    "hi": 105,
+    "bytes": 829027328.0000011,
+    "net": {
+     "fetched": 225,
+     "netBytes": 45746012,
+     "netMs": 464449.8999999995,
+     "netMax": 11163.100000000035,
+     "cacheHits": 3,
+     "decodeMs": 654066.099999999,
+     "jobs": 225
+    }
+   }
+  }
+ },
+ "akaumi": {
+  "id": "akaumi",
+  "name": "コブヒトデ",
+  "kind": "inv",
+  "size": 0.25,
+  "model": "akaumi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5100,
+   "hiTex": [
+    640,
+    464
+   ],
+   "loTris": 800,
+   "loTex": [
+    320,
+    232
+   ]
+  },
+  "shots": {
+   "side": "photos/akaumi-side.jpg",
+   "oblique": "photos/akaumi-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "本体（hi）が届かなかった（軽量版のまま。41 秒待った）",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": false,
+   "tris": 800,
+   "texW": 320,
+   "texH": 232,
+   "lod": 0,
+   "assets": {
+    "hi": false
+   },
+   "stats": {
+    "ready": 179,
+    "loading": 95,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 896524629.3333359,
+    "net": {
+     "fetched": 292,
+     "netBytes": 50347384,
+     "netMs": 545952.4999999999,
+     "netMax": 11163.100000000035,
+     "cacheHits": 3,
+     "decodeMs": 735952.4999999992,
+     "jobs": 291
+    }
+   }
+  },
+  "waitMs": 40903,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": false,
+   "tris": 800,
+   "texW": 320,
+   "texH": 232,
+   "lod": 0,
+   "assets": {
+    "hi": false
+   },
+   "stats": {
+    "ready": 186,
+    "loading": 83,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 902641322.6666694,
+    "net": {
+     "fetched": 303,
+     "netBytes": 51029704,
+     "netMs": 556790.7000000002,
+     "netMax": 11163.100000000035,
+     "cacheHits": 3,
+     "decodeMs": 749549.7999999988,
+     "jobs": 303
+    }
+   }
+  }
  }
 }
