@@ -12,38 +12,7 @@ const dots = (p: Paint, n: number, r0: number, r1: number, col: string, y0 = 0, 
     p.g.fill();
   }
 };
-const rim = (p: Paint, col: string, w = 0.1) => {
-  p.g.fillStyle = col;
-  p.g.fillRect(0, 0, p.W * w, p.H);
-  p.g.fillRect(p.W * (1 - w), 0, p.W * w, p.H);
-};
-
-type NudiSpec = { id: string; name: string; sci: string; zone: SpeciesDef['zone']; d: [number, number]; size: number; r?: 1 | 2 | 3; paint: (p: Paint) => void; desc: string; region?: SpeciesDef['region'] };
-const nudi = (s: NudiSpec): SpeciesDef => ({
-  id: s.id, name: s.name, sci: s.sci, zone: s.zone, depth: s.d, size: s.size, rarity: s.r ?? 1,
-  desc: s.desc, hint: 'とても小さい。岩やサンゴの表面をじっくり探そう。', habLabel: '岩やサンゴの上をゆっくり這い、カイメンなどを食べる',
-  kind: 'nudi', tex: [64, 128], paint: s.paint,
-  count: 8, groups: 8, behavior: 'static', region: s.region ?? (s.zone === 'rocky' ? 'rockSpots' : 'bommieSpots'), speed: 0, flee: 0, swim: [0.5, 0.05, 2], photoRange: 3, mat: { rough: 0.3 },
-});
-
 export const INVERTS_2: SpeciesDef[] = [
-  // ============================== ウミウシ
-  nudi({ id: 'koiboumiushi', name: 'コイボウミウシ', sci: 'Phyllidiella pustulosa', zone: 'reef', d: [1, 30], size: 0.05, desc: '黒い体にピンク色のいぼが並ぶ。サンゴ礁で最もよく見られるウミウシのひとつ。',
-    paint: (p) => { p.fill('#141414'); dots(p, 40, 2, 4, '#f0a0b8'); } }),
-  nudi({ id: 'mizoreumiushi', name: 'ミゾレウミウシ', sci: 'Chromodoris willani', zone: 'reef', d: [3, 30], size: 0.05, r: 2, desc: '淡い水色に白いみぞれ模様と黒い縦線。透明感のある美しいウミウシ。',
-    paint: (p) => { p.fill('#c8e0f0'); dots(p, 60, 1, 2.5, '#f8fbff'); p.g.fillStyle = '#1a1a2a'; p.g.fillRect(p.W * 0.28, 0, 3, p.H); p.g.fillRect(p.W * 0.7, 0, 3, p.H); } }),
-  nudi({ id: 'zougeiro', name: 'ゾウゲイロウミウシ', sci: 'Hypselodoris bullocki', zone: 'reef', d: [3, 30], size: 0.05, r: 2, desc: '象牙色からピンク色まで色に幅がある。黄色い鰓と触角が目立つ。',
-    paint: (p) => { p.fill('#f0c8d8'); rim(p, '#f8e8f0', 0.12); } }),
-  nudi({ id: 'kurosujiryugu', name: 'クロスジリュウグウウミウシ', sci: 'Nembrotha kubaryana', zone: 'reef', d: [2, 25], size: 0.1, r: 2, desc: '黒と緑のしま模様に赤い触角と鰓。ホヤを食べる大型のウミウシ。',
-    paint: (p) => { p.fill('#1a2a1a'); for (let i = 0; i < 10; i++) { p.g.fillStyle = '#4ac080'; p.g.fillRect(0, i * 13 + 4, p.W, 4); } rim(p, '#e05030', 0.06); } }),
-  nudi({ id: 'aoumiushi2', name: 'シロタエイロウミウシ', sci: 'Goniobranchus sp.', zone: 'reef', d: [3, 30], size: 0.04, desc: '白地に黄色い縁取りと紫の点。サンゴ礁のがれ場で見られる。',
-    paint: (p) => { p.fill('#f6f4f8'); rim(p, '#f0c020', 0.1); dots(p, 18, 1.5, 3, '#8a4ac0'); } }),
-  nudi({ id: 'mushiumiushi', name: 'キヌハダウミウシ', sci: 'Gymnodoris sp.', zone: 'rocky', d: [1, 20], size: 0.05, desc: '半透明の白い体にオレンジの突起。ほかのウミウシを食べることもある。',
-    paint: (p) => { p.fill('#f4ece4'); dots(p, 40, 1.5, 3, '#f08a30'); } }),
-  nudi({ id: 'sakuraumiushi', name: 'サクラミノウミウシ', sci: 'Sakuraeolis sakuraensis', zone: 'rocky', d: [1, 15], size: 0.03, r: 2, desc: '背中に桜色の突起（ミノ）がびっしり並ぶ。ミノの先にはクラゲ由来の刺胞をためている。',
-    paint: (p) => { p.fill('#f0d0d8'); dots(p, 70, 2, 3.5, '#f08aa0'); } }),
-  nudi({ id: 'umiushi-ao2', name: 'アオウミウシ', sci: 'Hypselodoris festiva var.', zone: 'rocky', d: [1, 20], size: 0.05, desc: '本州で最もよく見られるウミウシ。青い体に黄色い線と縁取り。',
-    paint: (p) => { p.fill('#2050d0'); rim(p, '#f8d020', 0.1); p.g.fillStyle = '#f8d020'; p.g.fillRect(p.W * 0.48, 0, p.W * 0.04, p.H); } }),
   // ============================== ヒトデ・クモヒトデ
   { id: 'yatsudehitode', name: 'ヤツデヒトデ', sci: 'Coscinasterias acutispina', zone: 'rocky', depth: [0.5, 20], size: 0.15, rarity: 1, habLabel: '岩の上で貝やフジツボを食べる',
     desc: '腕が8本前後ある褐色のヒトデ。体が二つに分かれて増えることができる。', hint: '岩礁の岩の上。',
