@@ -9,7 +9,10 @@ type Count = { calls: number; tris: number };
 
 function photoLine(): string {
   const s = photoStats();
-  return `写真風 ${s.ready}種（読込中 ${s.loading}・失敗 ${s.failed}）${(s.bytes / 1048576).toFixed(1)}MB`;
+  const n = s.net;
+  // 通信：取得 件数・合計 MB・平均/最大 ms（キャッシュ命中は別）。変換：1 件あたりの平均 ms（解析＋画像の縮小）。通信が遅いなら平均 ms が大きい、端末が遅いなら変換が大きい
+  const net = n.fetched ? ` ／通信 ${n.fetched}件 ${(n.netBytes / 1048576).toFixed(1)}MB 平均${Math.round(n.netMs / n.fetched)}ms 最大${Math.round(n.netMax)}ms` : '';
+  return `写真風 ${s.ready}種（読込中 ${s.loading}・失敗 ${s.failed}・本体 ${s.hi}）${(s.bytes / 1048576).toFixed(1)}MB${net} ／キャッシュ ${n.cacheHits}件 ／変換 ${n.jobs ? Math.round(n.decodeMs / n.jobs) : 0}ms/件`;
 }
 
 /**

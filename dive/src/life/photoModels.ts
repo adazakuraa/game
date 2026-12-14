@@ -11,15 +11,15 @@ export const PHOTO = {
   parallel: 6, // 2026-12-14：3→6（待ち行列が長く、近くの種の軽量版が届くのが遅かったため）
   /** 読み込み時の縮小の上限（本体 / 軽量版）。試作の画像はどちらも 2048×1280。PC の本体は縮小しない */
   mobile: { hi: [1024, 640], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] },
-  pc: { hi: null, lo: [512, 320] } as { hi: null; lo: [number, number] },
+  pc: { hi: [1536, 960], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] }, // 2026-12-14：PC の本体も縮小（2048×1280 は 1 種 14MB で、見える魚すべてを本体にすると持ちきれない）
   /** 本体（高精細）を同時に持てる種数。軽量版は全種ぶん持てるように、残りの予算を軽量版に回す（段階読み込み。設計 §5.1・P3 の実測：本体＋軽量版を一括で持つと PC で約 15 種しか写真風にならなかった） */
   hiMaxMobile: 1000, // 2026-12-14：種数の上限は実質撤廃（ユーザー決定）。メモリは下の予算だけで守る
   hiMaxPc: 1000,
   /** 写真テクスチャの上限（描き込みテクスチャの KEEP.texMB とは別枠） */
   /** 光沢の抑え（全種一律。写真に光と影が焼き込まれているので、鏡面は弱く）。材質は creatures.ts の makeMaterial の photo 分岐。目（vFin>1.5）の映り込みはシェーダ側で別に残す */
   matte: { roughness: 0.95, metalness: 0, envMapIntensity: 0.12 },
-  budgetMobileMB: 192,
-  budgetPcMB: 512,
+  budgetMobileMB: 360, // 2026-12-14：192→360（見える魚すべてを本体にする方針。1 種 3.5MB×約 60 種＋軽量版）。実機で落ちる／重いなら下げる
+  budgetPcMB: 800,
 };
 
 /**
@@ -76,6 +76,8 @@ const KEY = 'blue-depths-photo';
 const CACHE = 'blue-depths-fish';
 
 const entries = new Map<string, Entry>();
+/** 通信の内訳（実機で通信が詰まっているかを見る用。診断表示 `?diag` に出る） */
+const NET = { fetched: 0, netBytes: 0, netMs: 0, netMax: 0, cacheHits: 0, decodeMs: 0, jobs: 0 };
 type Job = { id: string; level: 'lo' | 'hi' };
 const queue: Job[] = [];
 let running = 0;
@@ -155,7 +157,7 @@ const budgetBytes = (): number => (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetP
 const hiMax = (): number => (mobile ? PHOTO.hiMaxMobile : PHOTO.hiMaxPc);
 /** 本体を hiMax 種ぶん持つための予約（軽量版はこの分を除いた予算で持つ） */
 function hiReserve(): number {
-  const one = mobile ? 1024 * 640 * 4 * (4 / 3) : 2048 * 1280 * 4 * (4 / 3);
+  const one = mobile ? 1024 * 640 * 4 * (4 / 3) : 1536 * 960 * 4 * (4 / 3);
   return Math.min(hiMax(), 12) * one; // 予約は最大 12 種ぶんで頭打ち（上限撤廃後も軽量版の枠が消えないように。24 だと本体が増えた時に近くの軽量版が断られた）
 }
 function hiCount(): number {
@@ -237,8 +239,8 @@ export function failPhoto(speciesId: string): void {
   if (id) entries.set(id, { state: 'failed' });
 }
 
-export function photoStats(): { ready: number; loading: number; failed: number; hi: number; bytes: number } {
-  const s = { ready: 0, loading: 0, failed: 0, hi: 0, bytes: heldBytes() };
+export function photoStats(): { ready: number; loading: number; failed: number; hi: number; bytes: number; net: typeof NET } {
+  const s = { ready: 0, loading: 0, failed: 0, hi: 0, bytes: heldBytes(), net: NET };
   for (const e of entries.values()) { if (e.state !== 'idle') s[e.state]++; if (e.assets?.hi) s.hi++; }
   return s;
 }
@@ -273,7 +275,9 @@ async function loadLevel(id: string, lv: 'lo' | 'hi'): Promise<PhotoLevel> {
 }
 
 async function level(url: string, max: [number, number] | null, top = false, mirror = false): Promise<PhotoLevel> {
-  const model = parsePhotoGlb(await fetchBytes(url), top ? { top: true, flip: true, mirror } : {});
+  const bytes = await fetchBytes(url);
+  const td = performance.now();
+  const model = parsePhotoGlb(bytes, top ? { top: true, flip: true, mirror } : {});
   const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   const blob = new Blob([model.image as BlobPart], { type: model.imageType });
   let image = await createImageBitmap(blob, opts);
@@ -282,6 +286,7 @@ async function level(url: string, max: [number, number] | null, top = false, mir
     image.close();
     image = await createImageBitmap(blob, { ...opts, resizeWidth: max[0], resizeHeight: h, resizeQuality: 'high' });
   }
+  NET.decodeMs += performance.now() - td; NET.jobs++;
   return { model, image };
 }
 
@@ -291,9 +296,11 @@ async function fetchBytes(url: string): Promise<ArrayBuffer> {
   try { cache = 'caches' in window ? await caches.open(CACHE) : null; } catch { cache = null; }
   const hit = await cache?.match(url).catch(() => undefined);
   if (hit) {
+    NET.cacheHits++;
     const buf = await hit.arrayBuffer();
     try { parsePhotoGlb(buf); return buf; } catch { await cache!.delete(url); }
   }
+  const t0 = performance.now();
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   if (cache) {
@@ -305,5 +312,8 @@ async function fetchBytes(url: string): Promise<ArrayBuffer> {
       await cache!.put(url, copy);
     })().catch(() => {});
   }
-  return res.arrayBuffer();
+  const buf = await res.arrayBuffer();
+  const dt = performance.now() - t0;
+  NET.fetched++; NET.netBytes += buf.byteLength; NET.netMs += dt; NET.netMax = Math.max(NET.netMax, dt);
+  return buf;
 }

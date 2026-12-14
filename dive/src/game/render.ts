@@ -54,8 +54,8 @@ export const THIN = { mid: 25, far: 45, maxDt: 0.2 };
  * L0 from `l0` up, L1 between, L2 (atlas card) below `l2`. Going down needs `hyst` less (25.5 / 10.2 px).
  * 2026-12-13（試行）：120/24 → 30/12。通常の遊泳では L0 がほぼ出なかったため（要確認事項 LOD-1〜5）。実機で見て決める。戻すなら 120/24。
  */
-/** near：自分からこの距離（m）以内の個体は大きさによらず L0（高精細）。2026-12-14 に 8→12 m（範囲方式。ユーザー方針）。0 で無効 */
-export const LOD = { l0: 30, l2: 12, hyst: 0.15, near: 12 };
+/** near：自分からこの距離（m）以内の個体は大きさによらず L0（高精細）。2026-12-14 に 8→12→50 m（範囲方式。ユーザー方針「見える魚はすべて高精細」。霧 FogExp2 0.03 で 50 m は見え方が約 10%＝見える限界）。preload：ダイブ開始の先読みで待つ範囲 m。0 で無効 */
+export const LOD = { l0: 30, l2: 12, hyst: 0.15, near: 50, preload: 12 };
 
 /** 【遠景のカード】§1.3: the shared atlas (cells of 128×64), cells drawn per frame, first capacity, card margin */
 export const IMPOSTOR = { atlasW: 2048, atlasH: 1024, cols: 16, rows: 16, supersample: 2, perFrame: 4, capacity: 1024, margin: 0.05, gain: 1.25 };
