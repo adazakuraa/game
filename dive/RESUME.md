@@ -1141,3 +1141,7 @@ M-1 のウミガメ（アオ・アカ・タイマイ・オサガメ）を実物�
 - **追記（同日）**：全体 1.2 倍と密度を下げる案も測った（要確認事項.md の SZ-1〜9）。密度の測定道具は `scripts/probe-lod-density.cjs`。コードは未変更。
 - **追記（同日）**：LOD の変更を入れた（要確認事項.md の LOD-6〜8）：L0 30px・板 12px（試行）、`focus` を本体の取得対象に、本体の差し替えはその場で（`upgradeHi`）、`onScreen` の「すぐそば」を前〜横に限定。確認は `scripts/probe-lod-hi.cjs`。
 - **追記（同日）**：見た目の補正 1.169 を写真風の魚（kind `fish`）の全種へ広げ、LOD の h も同じ倍率にそろえた（要確認事項.md の SIZE-1〜3）。魚以外は 1.0 のまま（`PHOTO_SIZE_KINDS`）。
+
+## ダイブ開始のフリーズの切り分け（2026-12-14、ブランチ `claude/loving-dijkstra-z6q3zc`）
+- 計測と対策は 要確認事項.md の z6q3zc-1〜3。道具：`scripts/probe-dive-start.cjs`（内訳）・`probe-dive-chain.cjs`（準備のあとの新規シェーダ）。実機の切り分け：`play.html?perf=1`、記録は `localStorage['blue-depths-divestart-v1']`（`src/game/diveProbe.ts`）。
+- 変更：`Game.ts`（影用シェーダの見本 `shadowWarmupObjects`／`warmShadowVariants`、地形の分割 `primeTerrainSpread`、`beginDive` の例外処理）、`terrain.ts`（`update` が残り区画数を返す）、`diveLog.ts`（`onIn` の例外で rAF の連鎖が止まらない）。**実機での確認待ち。**

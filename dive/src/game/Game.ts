@@ -39,6 +39,7 @@ import { applyAreaHero } from '../ui/areaHero';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
 import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
+import { DiveProbe } from './diveProbe';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
@@ -282,6 +283,8 @@ export class Game {
   private diveLog!: DiveLog;
   /** 潜水の準備（シェーダの事前コンパイル。最大 RENDER.warmMaxMs）の完了。ダイブログが待つ */
   private diveWarm: Promise<unknown> = Promise.resolve();
+  /** ダイブ開始の内訳の記録（実機の切り分け用。diveProbe.ts） */
+  private diveProbe = new DiveProbe(() => this.renderer.info.programs?.length ?? 0);
   /** いまの時間帯（朝方・昼・夕方・夜）。暖簾の外の空の色に使う */
   private norenTod(): NorenTod { const l = timeLabel(this.save.clock ?? 0); return l === '朝' ? 'asa' : l === '昼' ? 'hiru' : l === '夕方' ? 'yu' : 'yoru'; }
   private scenes!: Scenes;
@@ -2428,6 +2431,7 @@ export class Game {
     }
     if (!quick) this.quick = null;
     this.audio.unlock();
+    this.diveProbe.begin(dp.id);
     const fade = $('fade');
     if (prologue || instant) {
       fade.classList.add('on');
@@ -2443,7 +2447,17 @@ export class Game {
     let hold!: Promise<void>;
     hold = this.diveLog.play(this.diveLogInfo(dp, site), () => {
       fade.classList.add('on');
-      this.beginDive(site, quick, prologue, fade, hold);
+      try {
+        this.diveProbe.time('潜水の準備 全体（同期）', () => this.beginDive(site, quick, prologue, fade, hold));
+      } catch (e) {
+        // 潜水の準備が途中で例外になっても、暗転とダイブログで固まらないよう、ボート画面へ戻す
+        console.error('beginDive failed', e);
+        fade.classList.remove('on');
+        this.paused = true;
+        this.toTitle();
+        this.toast('潜水の準備に失敗しました。もう一度ためしてください', 'warn', 4);
+        return Promise.resolve();
+      }
       return this.diveWarm;
     });
     void hold.then(() => { this.traveling = false; });
@@ -2510,7 +2524,8 @@ export class Game {
       this.flora.placeBoat(site.boat.x, site.boat.z, site.boat.yaw); // 河口・川（上流向き）はボートが下流（+z）側
       this.ensureMinimap();
       this.flora.boat.visible = !this.ads;
-      this.terrain.prime(site.x, site.z, 80);
+      // 足元のまわりだけ同期で作る（以前は半径 80m を一度に作って 100〜500ms 止まっていた）。残りは暗転の間にコマを分けて作る（primeTerrainSpread）
+      this.diveProbe.time('地形（足元）', () => this.terrain.prime(site.x, site.z, 30));
       this.creatures.night = !this.ads && nightOf(this.save.clock ?? 0) >= 0.5;
       // Phase 4: the day's weather shapes this dive (ADS dives are always calm and clear)
       this.weather = this.ads ? 'sunny' : weatherOf(this.save.day ?? 1);
@@ -2527,7 +2542,7 @@ export class Game {
         zone: (z) => (GATE.areas as readonly string[]).includes(z) && !this.discovered.has(z) && !this.gateFree.has(z),
         inside: (x, z) => this.gateBlocked(x, z, GATE.soft),
       };
-      this.creatures.reshuffle(this.camera.position);
+      this.diveProbe.time('生き物の配置（reshuffle）', () => this.creatures.reshuffle(this.camera.position));
       this.creatures.events.length = 0;
       this.placeCurrents();
       if (this.save.dives === 0 && !this.ads && !this.tutDive) {
@@ -2538,7 +2553,7 @@ export class Game {
       // the new site's species are built while the screen is still fading in
       this.creatures.buildBudgetMs = 40;
       window.setTimeout(() => (this.creatures.buildBudgetMs = 6), 2500);
-      this.creatures.primeAround(this.camera.position);
+      this.diveProbe.time('生き物の生成（primeAround）', () => this.creatures.primeAround(this.camera.position));
       // DEBUG-PANEL:BEGIN 「選んだ魚だけ」モード（無効なら null で通常どおり。有効なら選んだ種だけを周囲に置く）
       this.creatures.only = debugOnlySetting();
       this.creatures.applyOnly(this.camera.position, this.yaw);
@@ -2633,9 +2648,12 @@ export class Game {
       this.clock.getDelta();
       // the screen stays black until this dive's shaders are compiled (never longer than RENDER.warmMaxMs)
       this.diveNight = !this.ads && !quick && !prologue && nightOf(this.save.clock ?? 0) >= 0.5;
-      this.diveWarm = Promise.race([this.warmShaders(), new Promise((r) => window.setTimeout(r, RENDER.warmMaxMs))]);
+      this.diveWarm = Promise.all([
+        Promise.race([this.diveProbe.time('シェーダの準備（同期の部分）', () => this.warmShaders()).then((v) => { this.diveProbe.mark('シェーダの準備 完了'); return v; }), new Promise((r) => window.setTimeout(r, RENDER.warmMaxMs))]),
+        this.primeTerrainSpread(site.x, site.z).then(() => this.diveProbe.mark('地形（残り）完了')),
+      ]);
       void Promise.all([this.diveWarm, hold])
-        .finally(() => { fade.classList.remove('on'); });
+        .finally(() => { fade.classList.remove('on'); this.diveProbe.ready(); });
       if (prologue) {
         // the opening story sits over the first view of the sea; the dive (and the tutorial) waits for a tap
         this.paused = true;
@@ -2647,6 +2665,19 @@ export class Game {
       }
       // (114)：潜水開始時の操作説明（#help の一覧・道具の説明の小型吹き出し）は出さない
     }
+  }
+
+  /** 潜水の準備の地形：半径 80m の残りを、1 コマ約 8ms ずつ作る（暗転の間。最長 6 秒で打ち切り、残りはいつもの 1 コマ 1 区画に任せる） */
+  private primeTerrainSpread(x: number, z: number): Promise<void> {
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      const step = (): void => {
+        const left = this.terrain.update(x, z, 80, 99, 8);
+        if (left <= 0 || performance.now() - t0 > 6000 || this.state !== 'diving') resolve();
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   /** stand-ins for materials that only appear during a dive; kept so that their programs stay compiled */
@@ -2693,7 +2724,50 @@ export class Game {
       this.renderer.shadowMap.needsUpdate = true;
       this.renderer.render(this.scene, this.camera);
       this.scene.remove(warm);
+      return this.warmShadowVariants();
     });
+  }
+
+  /** 影用シェーダの組み合わせの見本を数個ずつ、コマを分けて描く（1 コマに全部を詰めて固めない） */
+  private async warmShadowVariants(): Promise<void> {
+    const all = this.shadowWarmupObjects();
+    for (let i = 0; i < all.length; i += 2) {
+      const g = new THREE.Group();
+      g.add(...all.slice(i, i + 2));
+      g.position.copy(this.camera.position);
+      g.scale.setScalar(1e-4);
+      this.scene.add(g);
+      this.renderer.shadowMap.needsUpdate = true;
+      this.renderer.render(this.scene, this.camera);
+      this.scene.remove(g);
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
+    }
+  }
+
+  /**
+   * 影（深度パス）の組み合わせの見本。景色のインスタンス（サンゴ・海藻・岩）は、実際に画面へ入るまで影用のシェーダが作られず、
+   * 潜水の最初の数コマ（暗転の裏）で 3〜4 本まとめてコンパイルされて固まっていた（2026-12-14 計測）。
+   * 影を落とす物の「インスタンス／インスタンスの色／アルファテスト」の全組み合わせを、先に 1 回描いて作っておく。
+   */
+  private shadowWarmupObjects(): THREE.Object3D[] {
+    const geo = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) {
+      geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3 * size), size));
+    }
+    const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.needsUpdate = true;
+    const out: THREE.Object3D[] = [];
+    // 面の向き（前面・両面）で影用のシェーダも別になる（裏面は影用が前面と同じ。景色には使われていない）。
+    // 本描画（色）のシェーダも一緒にできるので、いちばん軽い MeshBasicMaterial を使う
+    for (const side of [THREE.FrontSide, THREE.DoubleSide]) for (const inst of [false, true]) for (const color of inst ? [false, true] : [false]) for (const alpha of [false, true]) {
+      const mat = new THREE.MeshBasicMaterial(alpha ? { alphaTest: 0.5, map: tex, side } : { color: 0xffffff, side });
+      const mesh = inst ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat);
+      if (mesh instanceof THREE.InstancedMesh && color) mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+      mesh.castShadow = true;
+      mesh.frustumCulled = false;
+      out.push(mesh);
+    }
+    return out;
   }
 
   /** 2-3 down-current cells at the drop-off edge and in the blue, different on every dive. */
