@@ -94,8 +94,6 @@ export type SpeciesRuntime = {
   photo?: boolean;
   /** 写真風：いまのメッシュが本体（高精細）の形・画像を使っているか。false なら軽量版だけ（段階読み込み） */
   photoHi?: boolean;
-  /** 写真風へ差し替えたいが、映っているので待ち始めた時刻（`PHOTO_SWAP_WAIT` 秒で打ち切る） */
-  swapWaitSince?: number;
   /** 写真風の見た目の長さの倍率（`photoSizeK`）。写真風でなければ 1。LOD の h と描画の大きさの両方に使う（組み立て時に決める） */
   sizeK?: number;
   /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
@@ -784,8 +782,6 @@ const FIN_SWAY = { gain: 4, lag: 0.9, max: 0.45 };
 export const CARD_TOP = { enter: Math.tan((40 * Math.PI) / 180), leave: Math.tan((36 * Math.PI) / 180), range: 28 };
 /** 遠景の魚の出現数の絞り：from m より遠い小〜中型の魚は、決まった個体を keep の割合だけ描く（近景の賑わいは残す。当たり・撮影の対象にもしない） */
 export const FAR_THIN = { from: 14, keep: 0.5 }; // 2026-12-14：16 m 以遠で 70%→14 m 以遠で 50%（高精細化の相殺。ユーザー許可）
-/** 映っている種を写真風へ差し替えるまでの待ち（秒）。0 にすると待たない */
-export const PHOTO_SWAP_WAIT = 6;
 const _qv = new THREE.Vector3();
 /** 砂地の巣穴の魚（ハゼ類）：岩への埋まり防止と、撮影できる距離の窓。hide=隠れる半径(m)（旧 flee 3.2 は小型種だと撮れる距離より遠く、近づくと必ず隠れて撮れなかった） */
 const BURY_FIX = { range: 45, every: 8, rockOver: 0.12, rings: [0.6, 1.2, 2.0], hide: 1.0, minFrac: 0.015 };
@@ -1507,14 +1503,8 @@ export class Creatures {
     // 本体が届いたら、写真風のまま L0 だけを高精細に差し替える（作り直さない。画面に映っていても、近くにいても行う：
     // 同じ魚の細部が増えるだけで、別の姿に変わる差し替えとは違う）。作り直しは「画面外でだけ」のまま
     if (now?.hi && rt.photo && !rt.photoHi && this.upgradeHi(rt, now)) return;
-    if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) { rt.swapWaitSince = undefined; return; }
-    if (!loading && this.onScreen(rt)) {
-      // 映っている間は別の姿への差し替えを待つ（急に変わるのを見せない）。ただし大型や群れで「いつも映っている」種は永遠に待つことに
-      // なる（ジンベエザメ・メガロドンが手続き生成のまま。2026-12-14 の洗い出し）ので、届いてから PHOTO_SWAP_WAIT 秒たったら映っていても差し替える
-      rt.swapWaitSince ??= this.time;
-      if (this.time - rt.swapWaitSince < PHOTO_SWAP_WAIT) return;
-    }
-    rt.swapWaitSince = undefined;
+    if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) return;
+    if (!loading && this.onScreen(rt)) return; // 映っている間は差し替えない（ユーザー決定 2026-12-14：画面外のときだけ差し替える）
     this.disposeMesh(rt);
     this.buildMesh(rt);
   }
