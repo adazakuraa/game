@@ -18,7 +18,11 @@ let shotCount = 0;
 const MIND = parseFloat(arg('min', '0.4')), DK = parseFloat(arg('k', '1.5')); // 撮影距離 = max(min, 体長 × k)。小さい種を大きく写すには --min=0.15 --k=1.3
 const W = 640, H = 480;
 const PLACES = ['reef', 'lagoon', 'rocky', 'wall', 'offshore', 'kelp', 'ruins', 'deep', 'bluehole'];
-const VIEWS = { side: [0, 0], oblique: [40, 14] }; // az：0＝個体の右側・90＝正面。斜め前＝右前 40°、少し上から
+const ALL_VIEWS = { side: [0, 0], oblique: [40, 14], top: [0, 90] }; // az：0＝個体の右側・90＝正面。斜め前＝右前 40°、少し上から。top＝真上から（el 90°）
+const VIEWS = Object.fromEntries(arg('views', 'side,oblique').split(',').map((v) => [v, ALL_VIEWS[v]])); // --views=top で真上だけ撮る（貝・ウニ・ナマコ・ヒトデの確認資料用）
+const FIT = process.argv.includes('--fit');
+const FITK = parseFloat(arg("fitk", "0.55"));
+const FIRST = Object.keys(VIEWS)[0];
 const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' };
 
 (async () => {
@@ -66,7 +70,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       await ev((p) => window.__THREE_GAME_TEST_HOOKS__.setState(p), place);
       await page.waitForTimeout(1200);
       await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 60000 });
-      await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; g.creatures.buildBudgetMs = 6; for (const rt of g.creatures.list) for (const gr of rt.groups) gr.absent = true; window.__step(20); g.paused = true; });
+      await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; g.creatures.buildBudgetMs = 6; for (const rt of g.creatures.list) for (const gr of rt.groups) gr.absent = true; window.__step(20); g.paused = true; window.__camHome = { p: g.camera.position.clone(), r: g.camera.rotation.clone(), yaw: g.yaw, pitch: g.pitch }; });
     } catch (e) { console.log('場所に入れない', place, String(e).slice(0, 100)); continue; }
     const here = await ev((ids) => ids.filter((id) => { const rt = window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.find((x) => x.def.id === id); return !!(rt && rt.agents[0]); }), todo.map((s) => s.id));
     console.log(`場所 ${place}: ${here.length} 種が出ている`);
@@ -76,15 +80,21 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       const s = targets.find((x) => x.id === id), mf = manifest[s.model];
       const r = { id, name: s.name, kind: s.kind, size: s.size, model: s.model, alias: s.model !== id, place, manifest: mf || null, shots: {}, ok: false, reason: '' };
       const dist = Math.max(MIND, s.size * DK);
-      const view = (name, fresh) => ev(([id, az, el, d, fresh]) => {
+      const view = (name, fresh) => ev(([id, az, el, d, fresh, fit, FITK]) => {
         const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game;
         h.hudVisible(false);
+        if (fresh && window.__camHome) { const c = window.__camHome; g.camera.position.copy(c.p); g.camera.rotation.copy(c.r); g.yaw = c.yaw; g.pitch = c.pitch; g.camera.updateMatrixWorld(); } // 前の種の撮影位置から基準点を取り直すと、種ごとに深く沈んで暗くなる
+        if (fit) { // --fit：個体の実際の大きさ（形の外寸 × 個体の倍率）で画面の約 55% になる距離にする
+          const rt = g.creatures.list.find((x) => x.def.id === id);
+          if (rt && rt.mesh) { const bb = rt.mesh.geometry.boundingBox || (rt.mesh.geometry.computeBoundingBox(), rt.mesh.geometry.boundingBox); const sc = (rt.agents[0] && rt.agents[0].s) || 1; const ext = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * sc; d = Math.max(0.1, ext / (FITK * 2 * Math.tan((g.camera.fov * Math.PI) / 360))); window.__fitDist = window.__fitDist || {}; window.__fitDist[id] = { d, ext }; }
+          else if (window.__fitDist && window.__fitDist[id]) d = window.__fitDist[id].d;
+        }
         for (const rt of g.creatures.list) { const me = rt.def.id === id; for (const gr of rt.groups) { if (!me) gr.absent = true; } }
         h.showcaseView(id, az, el, d, fresh);
         window.__step(2, 0.01);
         h.showcaseView(id, az, el, d, false);
         g.renderer.render(g.scene, g.camera);
-      }, [id, ...VIEWS[name], dist, fresh]);
+      }, [id, ...VIEWS[name], dist, fresh, FIT, FITK]);
       const state = () => ev((id) => {
         const H = window.__THREE_GAME_TEST_HOOKS__, rt = H.game.creatures.list.find((x) => x.def.id === id);
         if (!rt || !rt.mesh) return { mesh: false, assets: H.photoAssets(id) };
@@ -92,15 +102,15 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
         return { mesh: true, idOf: H.photoIdOf(id), absent: rt.groups.map((x) => x.absent), pin: !!H.game.creatures.pin, photo: !!rt.photo, photoHi: !!rt.photoHi, tris, texW: im ? im.width : 0, texH: im ? im.height : 0, lod: rt.agents[0].lod, assets: H.photoAssets(id), stats: H.photoStats() };
       }, id);
       try {
-        await view('side', true);
+        await view(FIRST, true);
         const t0 = Date.now(); let st = null;
         while (Date.now() - t0 < WAIT) {
           await page.waitForTimeout(700);
-          await view('side', false);
+          await view(FIRST, false);
           st = await state();
           // 手続き生成の体が先にできていると、ゲームは「映っている間は差し替えない」規則で保留する（撮影の個体は常に画面内）。潜り始めの暗転と同じ条件（buildBudgetMs を上げる）で 1 回だけ差し替えを促し、印を残す
           if (st.mesh && st.assets && (!st.photo || (st.assets.hi && !st.photoHi))) { r.swapNudged = true; await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.creatures.buildBudgetMs = 1e9; window.__step(2, 0.01); g.creatures.buildBudgetMs = 6; }); st = await state(); }
-          if (st.mesh && st.photo && st.photoHi && st.assets && st.assets.hi) { await page.waitForTimeout(300); await view('side', false); st = await state(); break; }
+          if (st.mesh && st.photo && st.photoHi && st.assets && st.assets.hi) { await page.waitForTimeout(300); await view(FIRST, false); st = await state(); break; }
         }
         r.state = st; r.waitMs = Date.now() - t0;
         const hiOk = st && st.mesh && st.photo && st.photoHi;
@@ -118,6 +128,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
           await page.screenshot({ path: path.join(OUT, 'photos', file), type: 'jpeg', quality: 80 });
           r.shots[v] = 'photos/' + file;
         }
+        r.fit = await ev((id) => (window.__fitDist && window.__fitDist[id]) || null, id);
         r.stateAtOblique = await state();
         if (r.ok && r.stateAtOblique && !(r.stateAtOblique.photo && r.stateAtOblique.photoHi)) { r.ok = false; r.reason = '2 枚目の撮影の時点で軽量版に戻っていた'; }
       } catch (e) { r.reason = '撮影中のエラー: ' + String(e).slice(0, 160); }
