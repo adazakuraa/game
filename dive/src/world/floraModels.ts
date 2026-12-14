@@ -110,6 +110,9 @@ if (typeof window !== 'undefined') {
   if (window.location.protocol === 'file:') base = null;
 }
 
+/** 目録にあるスロット（差し替えの対象）。届くまで手続き生成の置き物を隠す対象を決める */
+export const FLORA_MANIFEST_SLOTS = new Set<string>(FLORA_MANIFEST.map((e) => e.slot));
+
 /** この公開版で景色の GLB を取りに行くか */
 export const floraModelsEnabled = (): boolean => base !== null && !urlOff && FLORA_MANIFEST.length > 0 && typeof createImageBitmap === 'function';
 

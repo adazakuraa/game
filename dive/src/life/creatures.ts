@@ -26,7 +26,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
-import { PHOTO, PHOTO_PROC_K, photoEnabled, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, PHOTO_PROC_K, photoEnabled, photoHiExpected, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -98,6 +98,8 @@ export type SpeciesRuntime = {
   sizeK?: number;
   /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
   hiIdleSince?: number;
+  /** 本体（高精細）がそろうまで描かない種（このフレームの beginSpecies で決める）。写真風の姿が整うまで、軽量版・手続き生成の姿は見せない */
+  hidden?: boolean;
   agents: Agent[];
   groups: Group[];
   active: boolean;
@@ -1310,11 +1312,12 @@ export class Creatures {
     if (photo) {
       // 段階読み込み：本体がまだ無い種は軽量版の形・画像を L0 にも使う（本体が届いたら photoStep が作り直す）
       const hiLv = photo.hi ?? photo.lo;
-      const texLo = photoTexture(photo.lo);
+      // 本体を持つ種は L1・板を使わない（全距離 L0。軽量版の画像は本体が届いた時に閉じてある）
+      const texLo = photo.hi ? null : photoTexture(photo.lo);
       geo = photoGeometry(hiLv, def.kind);
-      rt.geo1 = photoGeometry(photo.lo, def.kind);
-      mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo, 0.3, undefined, false, true, hiLv.model.top);
-      mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true, hiLv.model.top);
+      if (texLo) rt.geo1 = photoGeometry(photo.lo, def.kind);
+      mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo!, 0.3, undefined, false, true, hiLv.model.top);
+      if (texLo) mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true, hiLv.model.top);
       rt.photoHi = !!photo.hi;
     } else {
     const b = buildGeometry(def);
@@ -1387,7 +1390,7 @@ export class Creatures {
       rt.geo1 = undefined;
     }
     // L2 (§1.2): fish and squid from the side, rays and turtles from above; the other kinds have no card
-    const card = def.kind === 'fish' || def.kind === 'ray' || def.kind === 'squid' || def.kind === 'turtle';
+    const card = (def.kind === 'fish' || def.kind === 'ray' || def.kind === 'squid' || def.kind === 'turtle') && !(photo && rt.photoHi); // 本体を持つ種は板を使わない
     if (card) this.allocCell(rt, geo, mat.map!, FLAT_CARD.has(def.kind), !!photo);
     if (def.mat?.glow) {
       rt.haloPos = new Float32Array(def.count * 3);
@@ -1476,15 +1479,20 @@ export class Creatures {
       let md = 1e9;
       for (const a of rt.agents) {
         if (rt.groups[a.g].absent || a.taken) continue;
-        const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
+        let d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
+        // 視線の後ろにいる個体は少し遠い扱い（予算が足りない時は、前方に見えている種を先に高精細にする）
+        if (d > 3 && (a.p.x - this.viewPos.x) * this.viewDir.x + (a.p.y - this.viewPos.y) * this.viewDir.y + (a.p.z - this.viewPos.z) * this.viewDir.z < 0) d *= 1.5;
         if (d < md) md = d;
       }
       setPhotoPriority(rt.def.id, md);
     }
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
-      if (this.photoWanted(rt)) requestPhoto(rt.def.id);
-      else releasePhoto(rt.def.id); // 読み込んだのに使われないまま遠ざかった・不在の種は枠を返す
+      if (this.photoWanted(rt)) {
+        requestPhoto(rt.def.id);
+        // メッシュを作る前から本体まで取る（本体がそろうまで描かない方式。そろってから作る）
+        if (photoAssets(rt.def.id) && this.photoNeedsHi(rt)) requestPhotoHi(rt.def.id);
+      } else releasePhoto(rt.def.id); // 読み込んだのに使われないまま遠ざかった・不在の種は枠を返す
       return;
     }
     if (!rt.photo) {
@@ -1504,9 +1512,11 @@ export class Creatures {
     // 同じ魚の細部が増えるだけで、別の姿に変わる差し替えとは違う）。作り直しは「画面外でだけ」のまま
     if (now?.hi && rt.photo && !rt.photoHi && this.upgradeHi(rt, now)) return;
     if (!!now === !!rt.photo && (!now || !!now.hi === !!rt.photoHi)) return;
-    if (!loading && this.onScreen(rt)) return; // 映っている間は差し替えない（ユーザー決定 2026-12-14：画面外のときだけ差し替える）
+    // 映っている間は差し替えない（ユーザー決定 2026-12-14：画面外のときだけ差し替える）。
+    // ただし本体がそろうまで描かない種（hidden）は、何も映っていないので、いつ作り直しても見た目は変わらない
+    if (!loading && !this.hiHidden(rt) && this.onScreen(rt)) return;
     this.disposeMesh(rt);
-    this.buildMesh(rt);
+    if (this.hiGate(rt) !== 2) this.buildMesh(rt); // 本体待ちなら作らない（そろったら build ループが作る）
   }
 
   /**
@@ -1534,6 +1544,24 @@ export class Creatures {
     }
   }
 
+  /**
+   * 本体（高精細）の関門（2026-12-14、ユーザー目標「視界に入る魚はすべて高精細」）。
+   * 0＝関門なし（モデルが無い・オフ・失敗・同行/演出/テスト固定の種。従来どおり描く）、1＝本体が届いている、2＝本体待ち（描かない）。
+   * 写真風モデルがある種は、本体が届くまで描かない。軽量版・手続き生成の姿で視界に入って、見ている間は差し替えられない、を無くす。
+   */
+  private hiGate(rt: SpeciesRuntime): 0 | 1 | 2 {
+    const id = rt.def.id;
+    if (!photoHiExpected(id) || this.pin?.id === id || this.companion?.id === id || this.stage.has(id)) return 0;
+    return photoAssets(id)?.hi ? 1 : 2;
+  }
+  /** いま描かない種：本体待ち、または本体は届いたがメッシュがまだ軽量版・手続き生成（次の photoStep で作り直す） */
+  private hiHidden(rt: SpeciesRuntime): boolean {
+    const g = this.hiGate(rt);
+    return g === 2 || (g === 1 && !rt.photoHi);
+  }
+  /** 本体を取りに行く距離：描く距離（drawCut）のさらに外側（LOD.pre）まで。近づく前に届いているように */
+  private preloadReach(a: Agent): number { return drawCut(a.s) * 1.1 + LOD.pre; }
+
   /** 本体（高精細）の画像がほしい種：L0 に近い個体がいる（画面上の高さが L0 の閾値の 1/4 以上。早めに取り始める）、ファインダーの対象がいる、またはテストで固定（pin）している種 */
   private photoNeedsHi(rt: SpeciesRuntime): boolean {
     if (this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id)) return true;
@@ -1542,7 +1570,7 @@ export class Creatures {
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
-      if (LOD.near > 0 && d <= LOD.near * 1.2) return true; // 範囲方式：入る前（20% 手前）から本体を取り始める
+      if (d <= this.preloadReach(a)) return true; // 描く距離の外側（LOD.pre）まで先に取る。本体がそろうまで描かないので、近づく前に届いているのが前提
       if ((a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
     }
     return false;
@@ -1589,6 +1617,11 @@ export class Creatures {
   /** 写真風の枠を取ってよい種：近くに描ける個体がいる、またはテストで固定（pin）している種 */
   private photoWanted(rt: SpeciesRuntime): boolean {
     if (this.pin?.id === rt.def.id || this.drawable(rt) > 0) return true;
+    // 描く距離の外側（LOD.pre）に近づいてきた個体がいる種も、先に取っておく
+    for (const a of rt.agents) {
+      if (rt.groups[a.g].absent || a.taken) continue;
+      if (Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z) <= this.preloadReach(a)) return true;
+    }
     // 暗転中（読み込み画面）は、近くにいる種の軽量版を先に取っておく（潜った直後の差し替えを早める。枠の上限は requestPhoto が守る）
     // ただし全種ではなく、入水地点から 45 m 以内に個体がいる種だけ（全種を並べると待ち行列の見積もりが予算を埋め、近くの種が断られた：2026-12-14 の測定）
     if (this.buildBudgetMs <= 6) return false;
@@ -1757,6 +1790,7 @@ export class Creatures {
     rt.slot1 = 0;
     rt.slotH = 0;
     rt.minD = 1e9;
+    rt.hidden = this.hiHidden(rt);
   }
 
   /** Instance counts, uploads, visibility and shadows of the L0 / L1 meshes and the halo after packing. */
@@ -1800,7 +1834,7 @@ export class Creatures {
    */
   private levelOf(rt: SpeciesRuntime, a: Agent, i: number, d: number): 0 | 1 | 2 {
     let lv: 0 | 1 | 2;
-    if (this.forcedL0(rt, a, i)) lv = 0;
+    if (this.forcedL0(rt, a, i) || rt.photoHi) lv = 0; // 本体を持つ種は、描く距離のすべてを L0（軽量版・板に落とさない）
     else if (LOD.near > 0 && d <= LOD.near * (a.lod === 0 ? 1.15 : 1)) lv = 0; // 範囲方式：近くは全部高精細
     else {
       const h = (a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05);
@@ -1893,7 +1927,7 @@ export class Creatures {
     if (d > drawCut(s)) return;
     if (this.farThinned(rt, a, d)) return;
     rt.lastNear = this.time;
-    if (!rt.mesh) return; // not built yet (nothing of it has been in sight)
+    if (!rt.mesh || rt.hidden) return; // not built yet (nothing of it has been in sight) / 本体がそろうまで描かない
     if (d > reach && (dx * this.viewDir.x + dy * this.viewDir.y + dz * this.viewDir.z) < -reach) return;
     if (d < (rt.minD ?? 1e9)) rt.minD = d;
     // 見た目の長さだけの倍率（写真風の魚。当たり・評価は a.s のまま。LOD の h も同じ倍率で数える）
@@ -2527,7 +2561,7 @@ export class Creatures {
       const forced = this.pin?.id === rt.def.id || this.companion?.id === rt.def.id || this.stage.has(rt.def.id);
       if (forced) near = true;
       if (near) this.photoStep(rt);
-      if (near && !rt.mesh && rt.def.kind !== 'none') {
+      if (near && !rt.mesh && rt.def.kind !== 'none' && this.hiGate(rt) !== 2) { // 本体待ちの種は作らない（そろってから作る）
         // lazy build, a few species per frame so a dive never stalls on texture painting
         // (the budget counts build time only, and at least one species is built every frame).
         // A species is built once it could be drawn, not merely because it lives within 68 m (§6.3-⑥).
@@ -2930,7 +2964,7 @@ export class Creatures {
     type Cand = { rt: SpeciesRuntime; a: Agent; dist: number; angle: number; reason: PhotoTarget['reason']; frac: number; centred: number; side: number; clear: number; score: number };
     const cands: Cand[] = [];
     for (const rt of this.list) {
-      if (!rt.active || (!rt.mesh && rt.def.kind !== 'none')) continue;
+      if (!rt.active || (!rt.mesh && rt.def.kind !== 'none') || rt.hidden) continue; // 描いていない種は撮れない
       const def = rt.def;
       for (const a of rt.agents) {
         if (rt.groups[a.g].absent || a.taken) continue;
