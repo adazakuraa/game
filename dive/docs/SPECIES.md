@@ -1,4 +1,4 @@
-# 登場する生き物の一覧（全661種）
+# 登場する生き物の一覧（全637種）
 
 分類ごとに分けた一覧。★はレア度（★1=普通、★2=やや珍しい、★3=珍しい、★4=伝説）、🌙は夜行性。
 
@@ -10,7 +10,7 @@
 | 海生哺乳類・鳥類 | 15 |
 | ウミガメ・爬虫類 | 5 |
 | イカ・タコ | 14 |
-| ウミウシ・貝類 | 36 |
+| ウミウシ・貝類 | 12 |
 | エビ・カニ類 | 30 |
 | ヒトデ・ウニ・ナマコ | 28 |
 | クラゲ・サンゴ・イソギンチャク | 17 |
@@ -591,45 +591,21 @@
 | ソデイカ | Thysanoteuthis rhombus | 沖の大海原 | 0–60m | ★★ |
 | ミミックオクトパス | Thaumoctopus mimicus | 浅瀬ラグーン | 1–20m | ★★★ |
 
-## ウミウシ・貝類（35種）
+## ウミウシ・貝類（11種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
 | センジュナマコ | Scotoplanes globosa | 深海 | 300–430m | ★★ |
-| ミカドウミウシ | Hexabranchus sanguineus | サンゴ礁 | 1–50m | ★★ |
 | アメフラシ | Aplysia kurodai | 岩礁 | 0.5–10m | ★ |
-| シロウミウシ | Chromodoris orientalis | 岩礁 | 1–20m | ★ |
 | シロウリガイ | Calyptogena soyoae | 深海 | 300–430m | ★★ |
-| コイボウミウシ | Phyllidiella pustulosa | サンゴ礁 | 1–30m | ★ |
-| ミゾレウミウシ | Chromodoris willani | サンゴ礁 | 3–30m | ★★ |
-| ゾウゲイロウミウシ | Hypselodoris bullocki | サンゴ礁 | 3–30m | ★★ |
-| クロスジリュウグウウミウシ | Nembrotha kubaryana | サンゴ礁 | 2–25m | ★★ |
-| シロタエイロウミウシ | Goniobranchus sp. | サンゴ礁 | 3–30m | ★ |
-| キヌハダウミウシ | Gymnodoris sp. | 岩礁 | 1–20m | ★ |
-| サクラミノウミウシ | Sakuraeolis sakuraensis | 岩礁 | 1–15m | ★★ |
-| アオウミウシ | Hypselodoris festiva var. | 岩礁 | 1–20m | ★ |
 | トゲモミジガイ | Astropecten polyacanthus | 浅瀬ラグーン | 1–50m | ★ |
 | クリオネ | Clione limacina | 流氷の入り江 | 0–30m | ★★ |
-| ムカデミノウミウシ | Pteraeolidia semperi | サンゴ礁 | 1–30m | ★ |
-| ウデフリツノザヤウミウシ | Thecacera pacifica | 岩礁 | 3–30m | ★★ |
-| キイロウミウシ | Doriprismatica atromarginata | サンゴ礁 | 1–25m | ★ |
-| ニシキウミウシ | Ceratosoma trilobatum | サンゴ礁 | 2–40m | ★ |
-| メリベウミウシ | Melibe viridis | 浅瀬ラグーン | 1–20m | ★★ |
-| フジタウミウシ | Polycera fujitai | 岩礁 | 1–20m | ★ |
-| オトメウミウシ | Dermatobranchus otome | 岩礁 | 3–30m | ★★ |
-| コモンウミウシ | Goniobranchus aureopurpureus | サンゴ礁 | 1–30m | ★ |
-| ツノザヤウミウシ | Thecacera pennigera | 岩礁 | 3–30m | ★★ |
-| エムラミノウミウシ | Hermissenda emurai | 流氷の入り江 | 1–20m | ★ |
 | コノハミドリガイ | Elysia ornata | サンゴ礁 | 3–25m | ★★ |
-| ヤマトウミウシ | Homoiodoris japonica | 岩礁 | 1–20m | ★ |
 | ヒメシャコガイ | Tridacna crocea | サンゴ礁 | 0.5–10m | ★ |
 | クロアワビ | Haliotis discus | 岩礁 | 1–20m | ★★ |
 | ホラガイ | Charonia tritonis | サンゴ礁 | 1–30m | ★★ |
 | サザエ | Turbo sazae | 岩礁 | 0–20m | ★ |
 | ウミウサギガイ | Ovula ovum | サンゴ礁 | 1–20m | ★★ |
-| アオミノウミウシ | Glaucus atlanticus | 沖の大海原 | 0–1m | ★★★ |
-| イボウミウシ | Phyllidia varicosa | サンゴ礁 | 5–40m | ★★ |
-| サラサウミウシ | Chromodoris annulata | サンゴ礁 | 3–30m | ★★ |
 
 ## エビ・カニ類（29種）
 

@@ -55,16 +55,15 @@ export function photoSizeK(speciesId: string, kind = 'fish'): number { return (P
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };
 /** 強制的に手続き生成にする種（出来の悪いモデルを 1 行で戻す） */
 /**
- * 上から撮った形で作られているが `swim.view` を持たない円盤型（エイ・カレイ・アンコウ・ウミウシ）。読み込み時に水平に寝かせる（photoGlb.ts `top`）。
+ * 上から撮った形で作られているが `swim.view` を持たない円盤型（エイ・カレイ・アンコウ）。読み込み時に水平に寝かせる（photoGlb.ts `top`）。
  * 工場の GLB は x＝前・y＝翼幅・z＝厚み（背は −z 側。目が −z 側に付いている）なので、`flip` で前後軸まわりに 180° 回して背を上へ向ける。
- * 見分け方：`extras.swim.flat === true` で `view` が無いもの（エイ類・ヒラメ・マガレイ・アンコウ・ウミウシ 6 種）。`view: 'top'` の GLB（カニ・ヒトデなど）は目が無く、
+ * 見分け方：`extras.swim.flat === true` で `view` が無いもの（エイ類・ヒラメ・マガレイ・アンコウ）。`view: 'top'` の GLB（カニ・ヒトデなど）は目が無く、
  * 上下が対称なので触らない。新しい円盤型の GLB は工場側で `view: 'top'`（背が +z）を書いてもらうのが本筋（NONFISH-FACTORY-SPEC §1）。
  */
 export const PHOTO_TOP = new Set<string>([
   'stingray', 'madaraei', 'yakkoei', 'gangiei', 'manta', 'madaratobiei', 'ushibanatobiei', // エイ
   'flounder', 'magarei', // ヒラメ・マガレイ
   'anko', // アンコウ
-  'hanagasaumiushi', 'koiboumiushi', 'mikadoumiushi', 'sarasaumiushi', 'udefuritsuno', 'aominoumiushi', // ウミウシ
 ]);
 /** `PHOTO_TOP` のうち左右を反転して読む種（GLB の目の側が種の実際と逆のもの）。ヒラメは左、カレイは右に目がある（手続き生成の `BATOID_SPEC.eyeSide` と同じ） */
 export const PHOTO_MIRROR = new Set<string>(['magarei']);

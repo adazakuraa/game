@@ -113,14 +113,6 @@ export const INVERTS: SpeciesDef[] = [
     paint: (p) => { p.fill('#3a7a7a'); p.blotch(80, 2, 6, ['rgba(240,200,60,0.6)', 'rgba(20,40,60,0.5)']); for (let i = 0; i < 8; i++) { p.g.fillStyle = 'rgba(20,20,30,0.7)'; p.g.fillRect(0, i * 32 + 14, p.W, 4); } },
     count: 5, groups: 5, behavior: 'static', region: 'underTables', speed: 0, flee: 0, swim: [1.2, 0.04, 3], photoRange: 6,
   },
-  {
-    id: 'mikadoumiushi', name: 'ミカドウミウシ', sci: 'Hexabranchus sanguineus', zone: 'reef', depth: [1, 50], size: 0.25, rarity: 2,
-    desc: '真っ赤な大型のウミウシ。外套膜を波打たせて泳ぐ姿は「スパニッシュダンサー」と呼ばれる。', hint: 'サンゴ礁の砂地やがれ場を這っている。',
-    habLabel: 'サンゴのがれ場を這い、ときどき体を波打たせて泳ぐ',
-    kind: 'nudi', tex: [64, 128],
-    paint: (p) => { p.fill('#d02a2a'); p.blotch(40, 2, 6, ['rgba(255,220,220,0.4)', 'rgba(120,10,10,0.4)']); p.g.fillStyle = '#f8f0e8'; p.g.fillRect(0, 0, p.W * 0.08, p.H); p.g.fillRect(p.W * 0.92, 0, p.W * 0.08, p.H); },
-    count: 4, groups: 4, behavior: 'bottom', region: 'sandSpots', speed: 0.02, flee: 0, flap: [1.6, 0.05, 6], photoRange: 5,
-  },
   // ============================== 岩礁
   {
     id: 'murasakiuni', name: 'ムラサキウニ', sci: 'Heliocidaris crassispina', zone: 'rocky', depth: [0.5, 15], size: 0.08, rarity: 1,
@@ -145,14 +137,6 @@ export const INVERTS: SpeciesDef[] = [
     kind: 'inv', build: () => buildStar({ arms: 5, arm: 0.22, core: 0.26, thick: 0.08, sharp: 1.3 }), tex: [128, 128],
     paint: (p) => { p.fill('#2a4a9a'); p.blotch(30, 4, 10, ['rgba(240,120,40,0.75)']); },
     count: 14, groups: 14, behavior: 'static', region: 'rockSpots', speed: 0, flee: 0, photoRange: 4,
-  },
-  {
-    id: 'shiroumiushi', name: 'シロウミウシ', sci: 'Chromodoris orientalis', zone: 'rocky', depth: [1, 20], size: 0.05, rarity: 1,
-    desc: '白い体に黒い点、縁が黄色いウミウシ。日本の岩礁で最も普通に見られる種のひとつ。', hint: 'とても小さい。岩の表面をよく探そう。',
-    habLabel: '岩の上のカイメンを食べている',
-    kind: 'nudi', tex: [64, 128],
-    paint: (p) => { p.fill('#f6f4f0'); dots(p, 18, 1.5, 3, '#141414'); p.g.fillStyle = '#f0c020'; p.g.fillRect(0, 0, p.W * 0.1, p.H); p.g.fillRect(p.W * 0.9, 0, p.W * 0.1, p.H); },
-    count: 10, groups: 10, behavior: 'static', region: 'rockSpots', speed: 0, flee: 0, photoRange: 2.6,
   },
   // ============================== ドロップオフ・沖
   {
