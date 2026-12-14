@@ -1990,5 +1990,165 @@
     }
    }
   }
+ },
+ "boxfish": {
+  "id": "boxfish",
+  "name": "ミナミハコフグ",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "boxfish",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5076,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 686,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/boxfish-side.jpg",
+   "oblique": "photos/boxfish-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 948,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 846817621.3333354,
+    "net": {
+     "fetched": 390,
+     "netBytes": 67548224,
+     "netMs": 680040.3000000009,
+     "netMax": 10217.100000000093,
+     "cacheHits": 11,
+     "decodeMs": 900566.0999999982,
+     "jobs": 401
+    }
+   }
+  },
+  "waitMs": 40675,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 948,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 846817621.3333354,
+    "net": {
+     "fetched": 390,
+     "netBytes": 67548224,
+     "netMs": 680040.3000000009,
+     "netMax": 10217.100000000093,
+     "cacheHits": 11,
+     "decodeMs": 900566.0999999982,
+     "jobs": 401
+    }
+   }
+  }
+ },
+ "buri": {
+  "id": "buri",
+  "name": "ブリ",
+  "kind": "fish",
+  "size": 1,
+  "model": "buri",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4852,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 650,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/buri-side.jpg",
+   "oblique": "photos/buri-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1698,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 178,
+    "loading": 0,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 830650026.6666683,
+    "net": {
+     "fetched": 391,
+     "netBytes": 67924088,
+     "netMs": 680373.6000000009,
+     "netMax": 10217.100000000093,
+     "cacheHits": 15,
+     "decodeMs": 905413.799999998,
+     "jobs": 406
+    }
+   }
+  },
+  "waitMs": 41097,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1698,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 178,
+    "loading": 0,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 830650026.6666683,
+    "net": {
+     "fetched": 391,
+     "netBytes": 67924088,
+     "netMs": 680373.6000000009,
+     "netMax": 10217.100000000093,
+     "cacheHits": 15,
+     "decodeMs": 905413.799999998,
+     "jobs": 406
+    }
+   }
+  }
  }
 }

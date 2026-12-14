@@ -1994,5 +1994,417 @@
     }
    }
   }
+ },
+ "boxfish-juv": {
+  "id": "boxfish-juv",
+  "name": "ミナミハコフグの幼魚",
+  "kind": "fish",
+  "size": 0.05,
+  "model": "boxfish-juv",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5098,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 692,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/boxfish-juv-side.jpg",
+   "oblique": "photos/boxfish-juv-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 948,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 205,
+    "loading": 0,
+    "failed": 0,
+    "hi": 103,
+    "bytes": 864330069.3333348,
+    "net": {
+     "fetched": 410,
+     "netBytes": 67145744,
+     "netMs": 667504.5000000026,
+     "netMax": 10528.400000000023,
+     "cacheHits": 14,
+     "decodeMs": 897755.7999999957,
+     "jobs": 424
+    }
+   }
+  },
+  "waitMs": 40267,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 948,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 205,
+    "loading": 0,
+    "failed": 0,
+    "hi": 103,
+    "bytes": 864330069.3333348,
+    "net": {
+     "fetched": 410,
+     "netBytes": 67145744,
+     "netMs": 667504.5000000026,
+     "netMax": 10528.400000000023,
+     "cacheHits": 14,
+     "decodeMs": 897755.7999999957,
+     "jobs": 424
+    }
+   }
+  }
+ },
+ "burimodoki": {
+  "id": "burimodoki",
+  "name": "ブリモドキ",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "burimodoki",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4932,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 682,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/burimodoki-side.jpg",
+   "oblique": "photos/burimodoki-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1698,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 205,
+    "loading": 0,
+    "failed": 0,
+    "hi": 97,
+    "bytes": 816002730.6666679,
+    "net": {
+     "fetched": 411,
+     "netBytes": 67559408,
+     "netMs": 667838.4000000025,
+     "netMax": 10528.400000000023,
+     "cacheHits": 18,
+     "decodeMs": 902348.1999999956,
+     "jobs": 429
+    }
+   }
+  },
+  "waitMs": 40300,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1698,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 205,
+    "loading": 0,
+    "failed": 0,
+    "hi": 97,
+    "bytes": 816002730.6666679,
+    "net": {
+     "fetched": 411,
+     "netBytes": 67559408,
+     "netMs": 667838.4000000025,
+     "netMax": 10528.400000000023,
+     "cacheHits": 18,
+     "decodeMs": 902348.1999999956,
+     "jobs": 429
+    }
+   }
+  }
+ },
+ "calspinylobster": {
+  "id": "calspinylobster",
+  "name": "カリフォルニアイセエビ",
+  "kind": "lobster",
+  "size": 0.4,
+  "model": "calspinylobster",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 1518,
+   "hiTex": [
+    1024,
+    512
+   ],
+   "loTris": 866,
+   "loTex": [
+    512,
+    256
+   ]
+  },
+  "shots": {
+   "side": "photos/calspinylobster-side.jpg",
+   "oblique": "photos/calspinylobster-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 1518,
+   "texW": 1024,
+   "texH": 512,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 212,
+    "loading": 13,
+    "failed": 0,
+    "hi": 90,
+    "bytes": 756583424.0000011,
+    "net": {
+     "fetched": 423,
+     "netBytes": 70212900,
+     "netMs": 674190.1000000024,
+     "netMax": 10528.400000000023,
+     "cacheHits": 29,
+     "decodeMs": 913885.099999996,
+     "jobs": 446
+    }
+   }
+  },
+  "waitMs": 6616,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 1518,
+   "texW": 1024,
+   "texH": 512,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 218,
+    "loading": 7,
+    "failed": 0,
+    "hi": 96,
+    "bytes": 808837461.3333347,
+    "net": {
+     "fetched": 429,
+     "netBytes": 71501676,
+     "netMs": 678641.4000000027,
+     "netMax": 10528.400000000023,
+     "cacheHits": 29,
+     "decodeMs": 924401.4999999959,
+     "jobs": 458
+    }
+   }
+  }
+ },
+ "chouchouuo": {
+  "id": "chouchouuo",
+  "name": "チョウチョウウオ",
+  "kind": "fish",
+  "size": 0.18,
+  "model": "chouchouuo",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5294,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 754,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/chouchouuo-side.jpg",
+   "oblique": "photos/chouchouuo-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5294,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 217,
+    "loading": 0,
+    "failed": 0,
+    "hi": 94,
+    "bytes": 791535957.3333346,
+    "net": {
+     "fetched": 438,
+     "netBytes": 73233944,
+     "netMs": 683090.1000000031,
+     "netMax": 10528.400000000023,
+     "cacheHits": 33,
+     "decodeMs": 932197.4999999962,
+     "jobs": 470
+    }
+   }
+  },
+  "waitMs": 4065,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5294,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 217,
+    "loading": 0,
+    "failed": 0,
+    "hi": 94,
+    "bytes": 791535957.3333346,
+    "net": {
+     "fetched": 438,
+     "netBytes": 73233944,
+     "netMs": 683090.1000000031,
+     "netMax": 10528.400000000023,
+     "cacheHits": 33,
+     "decodeMs": 933400.599999996,
+     "jobs": 471
+    }
+   }
+  }
+ },
+ "chromis": {
+  "id": "chromis",
+  "name": "デバスズメダイ",
+  "kind": "fish",
+  "size": 0.08,
+  "model": "chromis",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5072,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 582,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/chromis-side.jpg",
+   "oblique": "photos/chromis-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5072,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 217,
+    "loading": 12,
+    "failed": 0,
+    "hi": 82,
+    "bytes": 697164117.3333336,
+    "net": {
+     "fetched": 440,
+     "netBytes": 73379120,
+     "netMs": 683701.9000000032,
+     "netMax": 10528.400000000023,
+     "cacheHits": 37,
+     "decodeMs": 936018.9999999959,
+     "jobs": 477
+    }
+   }
+  },
+  "waitMs": 1569,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5072,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 220,
+    "loading": 9,
+    "failed": 0,
+    "hi": 83,
+    "bytes": 707120128.0000004,
+    "net": {
+     "fetched": 442,
+     "netBytes": 73796440,
+     "netMs": 684278.0000000035,
+     "netMax": 10528.400000000023,
+     "cacheHits": 51,
+     "decodeMs": 939187.8999999958,
+     "jobs": 487
+    }
+   }
+  }
  }
 }

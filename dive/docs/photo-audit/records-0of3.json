@@ -1826,5 +1826,245 @@
     }
    }
   }
+ },
+ "blackcolossoma": {
+  "id": "blackcolossoma",
+  "name": "ブラックコロソマ",
+  "kind": "fish",
+  "size": 0.9,
+  "model": "blackcolossoma",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4978,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 682,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/blackcolossoma-side.jpg",
+   "oblique": "photos/blackcolossoma-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1758,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 867928405.3333348,
+    "net": {
+     "fetched": 389,
+     "netBytes": 65575180,
+     "netMs": 664357.5000000001,
+     "netMax": 12420,
+     "cacheHits": 6,
+     "decodeMs": 844579.0000000013,
+     "jobs": 395
+    }
+   }
+  },
+  "waitMs": 40749,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1758,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 867928405.3333348,
+    "net": {
+     "fetched": 389,
+     "netBytes": 65575180,
+     "netMs": 664357.5000000001,
+     "netMax": 12420,
+     "cacheHits": 6,
+     "decodeMs": 844579.0000000013,
+     "jobs": 395
+    }
+   }
+  }
+ },
+ "blueholeanthias": {
+  "id": "blueholeanthias",
+  "name": "フタイロハナゴイ",
+  "kind": "fish",
+  "size": 0.1,
+  "model": "blueholeanthias",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4944,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 672,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/blueholeanthias-side.jpg",
+   "oblique": "photos/blueholeanthias-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1392,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 103,
+    "bytes": 836471125.3333347,
+    "net": {
+     "fetched": 390,
+     "netBytes": 65924928,
+     "netMs": 664852.7000000001,
+     "netMax": 12420,
+     "cacheHits": 7,
+     "decodeMs": 847049.1000000014,
+     "jobs": 397
+    }
+   }
+  },
+  "waitMs": 40906,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1392,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 103,
+    "bytes": 836471125.3333347,
+    "net": {
+     "fetched": 390,
+     "netBytes": 65924928,
+     "netMs": 664852.7000000001,
+     "netMax": 12420,
+     "cacheHits": 7,
+     "decodeMs": 847049.1000000014,
+     "jobs": 397
+    }
+   }
+  }
+ },
+ "botanebi": {
+  "id": "botanebi",
+  "name": "トヤマエビ",
+  "kind": "inv",
+  "size": 0.12,
+  "model": "botanebi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4920,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 672,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/botanebi-side.jpg",
+   "oblique": "photos/botanebi-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 854,
+   "texW": 64,
+   "texH": 128,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 180,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 834849109.3333344,
+    "net": {
+     "fetched": 393,
+     "netBytes": 67071128,
+     "netMs": 666788.9999999999,
+     "netMax": 12420,
+     "cacheHits": 8,
+     "decodeMs": 851934.2000000017,
+     "jobs": 401
+    }
+   }
+  },
+  "waitMs": 40106,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 854,
+   "texW": 64,
+   "texH": 128,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 180,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 834849109.3333344,
+    "net": {
+     "fetched": 393,
+     "netBytes": 67071128,
+     "netMs": 666788.9999999999,
+     "netMax": 12420,
+     "cacheHits": 8,
+     "decodeMs": 851934.2000000017,
+     "jobs": 401
+    }
+   }
+  }
  }
 }
