@@ -12,7 +12,7 @@ import { baked, pbr } from '../render/baked';
 import { makeBlade, makeSeaFan } from '../render/textures';
 import { fbm2, mulberry32, simplex2 } from '../utils/noise';
 import { boneTuftGeometry, matGeometry, ribGeometry, skullGeometry, vertebraGeometry, whaleLayout } from './whalefall';
-import { FLORA_FOOT, FLORA_NUDGE_MAX, FLORA_ROCK_FOOT, FLORA_SEAT_MIN_NY, FLORA_SEAT_TILT, FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, loadFloraModels } from './floraModels';
+import { FLORA_FOOT, FLORA_NUDGE_MAX, FLORA_ROCK_FOOT, FLORA_SEAT_MIN_NY, FLORA_SEAT_TILT, FLORA_MANIFEST_SLOTS, FLORA_SLOTS, FLORA_TINT, fitFloraGeometry, floraMaterial, floraModelsEnabled, loadFloraModels } from './floraModels';
 import { driftwoodGeometry, leafLitterGeometry, mangroveGeometry, planSouth, reedGeometry, SOUTH_HOME_NAMES, sunkenBoatGeometry, sunkenTreeGeometry } from './southScenery';
 
 export const GARDEN_EEL_PATCH = { x: 28, z: 78, r: 13 };
@@ -1846,7 +1846,25 @@ export class Flora {
     return { kind: 'removed', item: it, dx: 0, dy: 0, dz: 0 };
   }
 
-  async loadModels(): Promise<void> {
+  /** 景色モデルの読み込みと差し替えが終わった（成功・失敗・対象なしのどれでも）。ダイブ開始の待ちが使う */
+  modelsReady: Promise<void> = Promise.resolve();
+  /** `?floraFar=1`：従来どおり遠景の簡易形へ落とす（負荷の比較用） */
+  private floraFarUrl = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('floraFar');
+
+  /**
+   * 景色の GLB への差し替え。届くまで、差し替え対象のスロットの手続き生成の置き物は隠す（簡易な姿を見せて、見ている間に差し替わらないように。
+   * 2026-12-14「視界に入るものはすべて高精細」）。失敗・対象外の置き物は、終わった時に手続き生成のまま出す。
+   */
+  loadModels(): Promise<void> {
+    const hidden = floraModelsEnabled() ? this.slotted.filter((sl) => FLORA_MANIFEST_SLOTS.has(sl.slot)) : [];
+    for (const sl of hidden) sl.set.group.visible = false;
+    this.modelsReady = this.applyModels().catch((e) => console.warn('景色モデルの読み込みに失敗:', e)).finally(() => {
+      for (const sl of hidden) sl.set.group.visible = true; // 差し替わった形は新しいセット（visible 済み）。残った手続き生成はここで出す
+    });
+    return this.modelsReady;
+  }
+
+  private async applyModels(): Promise<void> {
     const models = await loadFloraModels();
     if (!models.length) return;
     const _cp = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cs = new THREE.Vector3();
@@ -1965,7 +1983,7 @@ export class Flora {
         const items = perVariant[vi].map((it) => (it.c ? { m: it.m, c: new THREE.Color(1, 1, 1).lerp(it.c, FLORA_TINT) } : it));
         if (!items.length) return;
         const f = fits[vi];
-        const set = new ScatterSet(f.geo, floraMaterial(v), items, Math.min(sl.view, FLORA_SLOTS[sl.slot].view ?? sl.view), sl.cell, undefined, undefined, f.far ?? undefined, FLORA_SLOTS[sl.slot].farDist ?? sl.farDist);
+        const set = new ScatterSet(f.geo, floraMaterial(v), items, Math.min(sl.view, FLORA_SLOTS[sl.slot].view ?? sl.view), sl.cell, undefined, undefined, f.far ?? undefined, this.floraFarUrl ? FLORA_SLOTS[sl.slot].farDist ?? sl.farDist : FLORA_LOD.glbFarDist);
         set.shadows = sl.set.shadows;
         made.push(set);
       });

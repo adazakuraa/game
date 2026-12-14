@@ -18,8 +18,12 @@ export const PHOTO = {
   /** 写真テクスチャの上限（描き込みテクスチャの KEEP.texMB とは別枠） */
   /** 光沢の抑え（全種一律。写真に光と影が焼き込まれているので、鏡面は弱く）。材質は creatures.ts の makeMaterial の photo 分岐。目（vFin>1.5）の映り込みはシェーダ側で別に残す */
   matte: { roughness: 0.95, metalness: 0, envMapIntensity: 0.12 },
-  budgetMobileMB: 360, // 2026-12-14：192→360（見える魚すべてを本体にする方針。1 種 3.5MB×約 60 種＋軽量版）。実機で落ちる／重いなら下げる
-  budgetPcMB: 800,
+  // 2026-12-14（ユーザー決定「視界に入るものはすべて高精細のために必要なら引き上げてよい」）：スマホ 360→800MB、PC 800→1800MB。
+  // 根拠：同時に必要な本体の数を数えた（scripts/probe-hi-demand.cjs。描く距離＋先読み 30 m 以内に個体がいる写真風の種）。最多は reef の約 217 種
+  // ＝スマホ 217×3.5MB＝約 760MB、PC 217×7.9MB＝約 1,714MB。これに読み込み中の余裕（約 5%）を足した。全 668 種の本体の合計はスマホ約 2,050MB・PC 約 4,354MB
+  // （一度に持つ必要は無く、遠い種から手放す）。本体を持つ種は軽量版の画像を閉じるので、1 種の保持はスマホ 3.5MB・PC 7.9MB。
+  budgetMobileMB: 800,
+  budgetPcMB: 1800,
 };
 
 /**
@@ -70,7 +74,7 @@ export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
 /** lo は必ずある。hi は近づいた種だけ（段階読み込み） */
 export type PhotoAssets = { lo: PhotoLevel; hi?: PhotoLevel; bytes: number };
 
-type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean; prio?: number };
+type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean; prio?: number; prioAt?: number };
 
 const KEY = 'blue-depths-photo';
 const CACHE = 'blue-depths-fish';
@@ -140,8 +144,35 @@ const active = new Set<Job>();
 export function setPhotoPriority(speciesId: string, dist: number): void {
   const id = photoIdOf(speciesId);
   const e = id ? entries.get(id) : undefined;
-  if (e) e.prio = dist;
+  if (e) { e.prio = dist; e.prioAt = performance.now(); }
 }
+/** 優先度の実効値。しばらく更新されていない種（近くにいなくなった種）は最も遠い扱い */
+const effPrio = (e: Entry): number => (e.prioAt !== undefined && performance.now() - e.prioAt < 1500 ? e.prio ?? 1e5 : 1e5);
+/**
+ * 予算に `need` バイトの空きを作る。優先度が `prio + EVICT_MARGIN` より遠い種から、遠い順に手放す：
+ * しばらく近くにいない種（優先度が古い）は本体も軽量版も全部、いま近くにいるがもっと遠い種は本体だけ。空いたら true
+ */
+const EVICT_MARGIN = 12;
+function evictFarHi(prio: number, need: number, limit: number, withPending = true): boolean {
+  while (heldBytes() + (withPending ? pendingBytes(prio) : 0) + need > limit) {
+    let victim: Entry | null = null, vp = prio + EVICT_MARGIN;
+    for (const e of entries.values()) {
+      if (!e.assets || e.hiLoading) continue;
+      const p = effPrio(e);
+      if (p > vp && (e.assets.hi || p >= 1e5)) { victim = e; vp = p; }
+    }
+    if (!victim?.assets) return false;
+    // 全部手放す（本体を持つ種の軽量版の画像は閉じてあるので、本体だけ残す形は取れない。メッシュは photoStep／evict が片づける）
+    victim.assets.hi?.image.close();
+    victim.assets.lo.image.close();
+    victim.assets = undefined;
+    victim.state = 'idle';
+    EVICTED.n++;
+  }
+  return true;
+}
+/** 予算のために、遠い種の本体を手放した回数（診断・測定用） */
+export const EVICTED = { n: 0 };
 function takeNext(): Job {
   let best = 0, bs = Infinity;
   for (let i = 0; i < queue.length; i++) {
@@ -178,6 +209,14 @@ export function photoUnderPressure(): boolean {
   return heldBytes() + pendingBytes(60) > budgetBytes() - hiReserve() - 8 * 1048576;
 }
 
+/** この種は本体（高精細）が使える見込みがある（写真風が有効で、モデルがあり、読み込みが失敗していない）。false なら手続き生成か軽量版のまま描くしかない */
+export function photoHiExpected(speciesId: string): boolean {
+  const id = photoEnabled() ? photoIdOf(speciesId) : null;
+  if (!id) return false;
+  const e = entries.get(id);
+  return !(e && (e.state === 'failed' || e.hiFailed));
+}
+
 /** 本体（hi）を取りに行く意味がもう無い（読み込み済み・失敗・モデル無し・オフ）。先読みの完了判定に使う */
 export function photoHiSettled(speciesId: string): boolean {
   const id = photoEnabled() ? photoIdOf(speciesId) : null;
@@ -194,7 +233,7 @@ export function requestPhoto(speciesId: string): void {
   entries.set(id, e);
   if (e.state !== 'idle') return;
   // 読み込み済み＋読み込み中＋この種の見積もりが（本体用の予約を除いた）上限を超えるなら予約しない（idle のまま。枠が空けば次の呼び出しで予約される）
-  if (heldBytes() + pendingBytes(e.prio ?? 1e5) + estimateBytes(id, 'lo') > budgetBytes() - hiReserve()) return;
+  if (!evictFarHi(effPrio(e), estimateBytes(id, 'lo'), budgetBytes() - hiReserve())) return;
   e.state = 'loading';
   queue.push({ id, level: 'lo' });
   pump();
@@ -206,7 +245,7 @@ export function requestPhotoHi(speciesId: string): void {
   const e = id ? entries.get(id) : undefined;
   if (!id || !e || e.state !== 'ready' || !e.assets || e.assets.hi || e.hiLoading || e.hiFailed) return;
   if (hiCount() >= hiMax()) return;
-  if (heldBytes() + pendingBytes(e.prio ?? 1e5) + estimateBytes(id, 'hi') > budgetBytes()) return;
+  if (!evictFarHi(effPrio(e), estimateBytes(id, 'hi'), budgetBytes())) return; // 予算が足りなければ、もっと遠い種の本体を手放す（近い種を優先）
   e.hiLoading = true;
   queue.unshift({ id, level: 'hi' }); // 本体は近づいている種のものなので先に
   pump();
@@ -218,7 +257,9 @@ export function releasePhotoHi(speciesId: string): void {
   const e = id ? entries.get(id) : undefined;
   if (!e?.assets?.hi) return;
   e.assets.hi.image.close();
-  e.assets = { lo: e.assets.lo, bytes: bytesOf(e.assets.lo) };
+  e.assets.lo.image.close();
+  e.assets = undefined;
+  e.state = 'idle'; // 軽量版の画像は本体が届いた時に閉じてあるので、全部手放す（次に近づいたらキャッシュから取り直す）
 }
 
 /** その種の画像を全部捨てる（メッシュを解放した時）。次に近づいたら取り直す（キャッシュから） */
@@ -256,7 +297,14 @@ function pump(): void {
       .catch(() => loadLevel(job.id, job.level)) // 再試行は 1 回だけ
       .then((lv) => {
         if (job.level === 'lo') { e.assets = { lo: lv, bytes: bytesOf(lv) }; e.state = 'ready'; }
-        else if (e.assets && e.state === 'ready') { e.assets = { lo: e.assets.lo, hi: lv, bytes: bytesOf(e.assets.lo) + bytesOf(lv) }; }
+        else if (e.assets && e.state === 'ready') {
+          // 本体が届いたら軽量版の画像は閉じる（本体の種は L1・板を使わず、軽量版の形・画像は要らない。1 種あたり約 0.9MB 減る）
+          const keepLo = e.assets.lo;
+          const loBytes = bytesOf(keepLo);
+          keepLo.image.close();
+          e.assets = { lo: keepLo, hi: lv, bytes: bytesOf(lv) };
+          void loBytes;
+        }
         else lv.image.close(); // 読み込み中に軽量版ごと捨てられた
       })
       .catch((err) => {
@@ -264,7 +312,13 @@ function pump(): void {
         else e.hiFailed = true; // 本体だけ失敗した種は軽量版のまま使い続ける（このセッションでは本体を取り直さない）
         console.warn('写真風モデルを読めません:', job.id, job.level, err);
       })
-      .finally(() => { if (job.level === 'hi') e.hiLoading = false; active.delete(job); running--; pump(); });
+      .finally(() => {
+        if (job.level === 'hi') e.hiLoading = false;
+        active.delete(job); running--;
+        // 「遠い種の待ち」は予約の判定に数えないので、届いた後に予算を超えることがある。届くたびに、遠い種から手放して上限に収める
+        if (heldBytes() > budgetBytes()) evictFarHi(0, 0, budgetBytes(), false);
+        pump();
+      });
   }
 }
 

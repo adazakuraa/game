@@ -5,7 +5,7 @@ import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, typ
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
-import { RENDER, LOD } from './render';
+import { RENDER, LOD, FLORA_LOD } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
 import { photoAssets, photoAvailable, photoIdOf, photoSetting, photoStats, setPhotoSetting } from '../life/photoModels';
@@ -2462,7 +2462,8 @@ export class Game {
         this.toast('潜水の準備に失敗しました。もう一度ためしてください', 'warn', 4);
         return Promise.resolve();
       }
-      return Promise.all([this.diveWarm, this.divePreload]);
+      // 景色の GLB も待つ（そろうまで手続き生成の景色は隠してある。上限を超えたら待たずに入る）
+      return Promise.all([this.diveWarm, this.divePreload, Promise.race([this.flora.modelsReady, new Promise<void>((r) => window.setTimeout(r, FLORA_LOD.waitMs))])]);
     });
     void hold.then(() => { this.traveling = false; });
   }
