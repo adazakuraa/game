@@ -249,15 +249,6 @@ export const SPECIES: SpeciesDef[] = [
     count: 5, groups: 5, behavior: 'crevice', region: 'crevices', speed: 0, flee: 0, swim: [0.8, 0.015, 8], photoRange: 9,
   },
   {
-    id: 'lobster', name: 'イセエビ', sci: 'Panulirus japonicus', zone: 'rocky', depth: [5, 30], size: 0.35, rarity: 2,
-    desc: '長い触角をもつ大型のエビ。昼間は岩穴に潜み、夜になると出てきて貝などを食べる。',
-    hint: '岩の隙間から長い触角がのぞいている。',
-    kind: 'lobster',
-    paint: (p) => { p.fill('#8a3a20'); p.blotch(80, 2, 6, ['rgba(250,200,120,0.4)', 'rgba(60,20,10,0.5)']); for (let i = 0; i < 8; i++) { p.g.fillStyle = 'rgba(240,220,160,0.6)'; p.g.fillRect(0, i * 32 + 12, p.W, 3); } },
-    tex: [128, 256],
-    count: 6, groups: 6, behavior: 'crevice', region: 'crevices', speed: 0, flee: 0, swim: [1.2, 0.04, 3], photoRange: 7,
-  },
-  {
     id: 'octopus', name: 'マダコ', sci: 'Octopus sinensis', zone: 'rocky', depth: [2, 40], size: 0.6, rarity: 2,
     desc: '高い知能をもち、皮膚の色や質感を一瞬で変えて岩に溶け込む。危険を感じると墨を吐いて逃げる。',
     hint: '岩礁の岩の上。擬態しているのでよく見て。',
@@ -412,15 +403,6 @@ export const SPECIES: SpeciesDef[] = [
     count: 5, groups: 5, behavior: 'bottom', region: [-140, 160, 820, 1060], speed: 0.15, flee: 0, pulse: [0.8, 0.06], flap: [1.0, 0.1, 0], mat: { rough: 0.5 }, photoRange: 9,
   },
   {
-    id: 'isopod', name: 'ダイオウグソクムシ', sci: 'Bathynomus giganteus', zone: 'deep', depth: [250, 430], size: 0.4, rarity: 2,
-    desc: 'ダンゴムシの仲間で最大級。海底に落ちてくる死骸を食べる深海の掃除屋。何年も絶食できるという。',
-    hint: '深海の海底、熱水噴出孔や鯨骨の近くを這っている。',
-    kind: 'isopod',
-    paint: (p) => { p.fill('#c8b8a0'); for (let i = 0; i < 9; i++) { p.g.fillStyle = 'rgba(120,100,80,0.6)'; p.g.fillRect(0, i * 28 + 22, p.W, 4); } p.noise(0.25, true, false); },
-    tex: [128, 256],
-    count: 6, groups: 6, behavior: 'bottom', region: 'vent', speed: 0.06, flee: 0, swim: [1.5, 0.02, 3], photoRange: 8,
-  },
-  {
     id: 'tubeworm', name: 'ハオリムシ', sci: 'Lamellibrachia satsuma', zone: 'deep', depth: [300, 430], size: 1.2, rarity: 2,
     desc: '口も消化管もなく、体内の共生細菌が熱水の硫化水素からつくる栄養で生きる。熱水噴出孔に群生する。',
     hint: '深海の熱水噴出孔（ブラックスモーカー）のまわり。',
@@ -520,7 +502,6 @@ applyMapMoves();
  * 群れが 1 つだけの種（グソクムシ以外）は、元の場所を残すため群れ・頭数を増やしてから割り当てる。
  */
 const WHALE_HOMES_OF: { id: string; whale: number; groups?: number; count?: number }[] = [
-  { id: 'isopod', whale: 3 },
   { id: 'goemonkoshiori', whale: 1, groups: 2 },
   { id: 'sodara', whale: 1 },
   { id: 'kagurazame', whale: 1, groups: 2, count: 2 },

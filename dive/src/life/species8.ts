@@ -1,4 +1,4 @@
-import { buildAmmonite, buildAnomalocaris, buildCrustacean, buildPlesiosaur, type FishShape } from './models';
+import { buildAmmonite, buildCrustacean, buildPlesiosaur, type FishShape } from './models';
 import type { Paint } from './paint';
 import { MAM_LOOK, paintLook, paintMammal, type Look, type MammalLook } from './paint';
 import type { Region, SpeciesDef } from './species';
@@ -91,14 +91,6 @@ export const WILD_SPECIES: SpeciesDef[] = [
     kind: 'inv', build: buildAmmonite, tex: [128, 128],
     paint: (p) => { p.fill('#c8a070'); for (let i = 0; i < 26; i++) { p.g.fillStyle = i % 2 ? 'rgba(120,80,40,0.55)' : 'rgba(240,210,170,0.4)'; p.g.fillRect((i / 26) * p.W, 0, p.W / 52, p.H); } },
     count: 3, groups: 1, behavior: 'solo', region: DROP, speed: 0.15, flee: 0, swim: [1.2, 0.02, 2], photoRange: 6,
-  },
-  {
-    id: 'anomalocaris', name: 'アノマロカリス', sci: 'Anomalocaris canadensis', zone: 'dropoff', depth: [8, 40], size: 0.9, rarity: 4,
-    desc: '約5億年前、カンブリア紀の海の最強の捕食者。体の横のヒレを波打たせて泳ぎ、トゲのある触手で獲物を捕らえた。', hint: 'サンゴ礁の縁からドロップオフの壁沿い。',
-    habLabel: '体側のヒレを波打たせて泳ぐ',
-    kind: 'inv', build: buildAnomalocaris, tex: [128, 256],
-    paint: (p) => { p.fill('#b0603a'); dots(p, 140, 1, 3, 'rgba(90,40,20,0.5)'); p.g.fillStyle = 'rgba(240,200,150,0.35)'; for (let i = 0; i < 12; i++) p.g.fillRect(0, (i / 12) * p.H, p.W, 3); },
-    count: 2, groups: 1, behavior: 'solo', region: EDGE, speed: 0.45, flee: 3, flap: [2.6, 0.22, 0.4], swim: [1, 0.02, 2], photoRange: 9,
   },
   {
     id: 'sanyouchu', name: '三葉虫', sci: 'Trilobita', zone: 'deep', depth: [150, 430], size: 0.3, rarity: 4,

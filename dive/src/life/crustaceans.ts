@@ -105,18 +105,11 @@ export type CrustSpec =
 const W_ROUND: Pts = [[0, 0.45], [0.12, 0.8], [0.5, 1], [0.82, 0.95], [1, 0.62]];
 
 const SPINY: LobsterSpec = { hl: 0.4, W: 0.15, H: 0.11, aW: 0.13, aH: 0.1, fan: 0.12, ant: { len: 0.55, r: 0.022, spread: 0.5 }, horns: 0.06, legs: { n: 5, reach: 0.22, r: 0.012 } };
-const SLIPPER: LobsterSpec = { ridge: 0.14, hl: 0.3, W: 0.26, H: 0.06, aW: 0.2, aH: 0.07, fan: 0.1, box: 3, ant: { len: 0, r: 0, spread: 0.5, plate: [0.17, 0.15] }, legs: { n: 5, reach: 0.2, r: 0.012 } };
 
-/** 27 種の振り分け表（系統と数値）。種の kind（lobster／isopod）は変えない＝行動・当たり判定は不変 */
+/** 振り分け表（系統と数値）。2026-12-14 にイセエビ類・ゾウリエビ類・ダイオウグソクムシの種を削除したので、`lobster`・`isopod` は種ではなく kind の既定の体（id が表に無い種の代わり）として残す。種の kind（lobster／isopod）は変えない＝行動・当たり判定は不変 */
 export const CRUST_SPEC: Record<string, CrustSpec> = {
-  // ---- エビ型 9
+  // ---- エビ型（既定＋ミナミテナガエビ・オドリカクレエビ）
   lobster: { t: 'lobster', s: SPINY },
-  nishikiebi: { t: 'lobster', s: { ...SPINY, hl: 0.42, W: 0.16, H: 0.12, ant: { len: 0.5, r: 0.024, spread: 0.45 } } },
-  goshikiebi: { t: 'lobster', s: { ...SPINY, W: 0.14, ant: { len: 0.6, r: 0.02, spread: 0.55 } } },
-  calspinylobster: { t: 'lobster', s: { ...SPINY, hl: 0.38, ant: { len: 0.45, r: 0.026, spread: 0.4 }, horns: 0.09 } },
-  semiebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.3, W: 0.27, ant: { len: 0, r: 0, spread: 0.5, plate: [0.2, 0.17] } } },
-  zouriebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.26, W: 0.29, aW: 0.2, ant: { len: 0, r: 0, spread: 0.5, plate: [0.16, 0.2] } } },
-  uchiwaebi: { t: 'lobster', s: { ...SLIPPER, hl: 0.32, W: 0.28, aW: 0.18, fan: 0.12, ant: { len: 0, r: 0, spread: 0.5, plate: [0.2, 0.22] } } },
   minamitenagaebi: { t: 'lobster', s: { hl: 0.34, W: 0.08, H: 0.12, aW: 0.075, aH: 0.11, fan: 0.1, ant: { len: 0.5, r: 0.008, spread: 0.4 }, horns: 0.05, claw: { len: 0.5, palm: 0.022 }, legs: { n: 4, reach: 0.16, r: 0.008 }, arch: 0.07 } },
   odorikakureebi: { t: 'lobster', s: { hl: 0.3, W: 0.075, H: 0.1, aW: 0.07, aH: 0.1, fan: 0.1, ant: { len: 0.6, r: 0.006, spread: 0.5 }, horns: 0.04, claw: { len: 0.25, palm: 0.018 }, legs: { n: 4, reach: 0.14, r: 0.007 }, arch: 0.09 } },
   // ---- カニ型 15
@@ -136,7 +129,7 @@ export const CRUST_SPEC: Record<string, CrustSpec> = {
   yahazu: { t: 'crab', s: { W: 0.12, L: 0.28, z0: -0.08, H: 0.06, up: 0.06, abd: 0.1, shell: 0.17, claw: { len: 0.1, palm: 0.07, finger: 0.13, asym: 0.55, big: -1 }, legs: { pairs: 3, reach: 0.28, r: 0.015 } } },
   // シオマネキ（種の kind は 'inv'。species13 が build で呼ぶ）：片方だけ体ほどの大きさのはさみ
   shiomaneki: { t: 'crab', s: { W: 0.27, L: 0.3, z0: -0.17, H: 0.06, up: 0.06, plainEye: true, claw: { len: 0.1, palm: 0.1, finger: 0.2, asym: 0.28 }, legs: { pairs: 4, reach: 0.25, r: 0.012 } } },
-  // ---- グソクムシ・三葉虫 3
+  // ---- グソクムシ型（既定）・三葉虫・ムカデエビ
   isopod: { t: 'isopod', s: { kind: 'isopod', W: 0.21, H: 0.17, n: 7, head: 0.13, tail: 0.15, step: 0.12, w: [[0, 0.3], [0.1, 0.7], [0.2, 0.9], [0.5, 1], [0.75, 0.95], [0.88, 0.8], [1, 0.4]], ant: 0.2, legs: 7, legLen: 0.09, eye: 0.03 } },
   sanyouchu: { t: 'isopod', s: { kind: 'trilobite', W: 0.22, H: 0.075, n: 9, head: 0.3, tail: 0.16, step: 0.09, box: 3.2, w: [[0, 0.35], [0.1, 0.75], [0.2, 0.86], [0.6, 0.9], [0.68, 0.97], [0.82, 1], [0.95, 0.8], [1, 0.4]], axial: 0.4, genal: 0.15, ant: 0.25, legs: 0, legLen: 0, eye: 0.025 } },
   mukadeebi: { t: 'isopod', s: { kind: 'remipede', W: 0.075, H: 0.07, n: 14, head: 0.1, tail: 0.05, step: 0.08, w: [[0, 0.4], [0.06, 0.85], [0.3, 1], [0.85, 0.95], [0.93, 0.8], [1, 0.45]], ant: 0.12, legs: 14, legLen: 0.07, eye: 0.0, rad: 8 } },

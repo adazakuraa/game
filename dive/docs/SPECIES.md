@@ -1,24 +1,24 @@
-# 登場する生き物の一覧（全637種）
+# 登場する生き物の一覧（全565種）
 
 分類ごとに分けた一覧。★はレア度（★1=普通、★2=やや珍しい、★3=珍しい、★4=伝説）、🌙は夜行性。
 
 | 分類 | 種数 |
 |---|---|
-| 魚類 | 408 |
+| 魚類 | 401 |
 | サメ類 | 21 |
 | エイ類 | 10 |
 | 海生哺乳類・鳥類 | 15 |
 | ウミガメ・爬虫類 | 5 |
 | イカ・タコ | 14 |
 | ウミウシ・貝類 | 12 |
-| エビ・カニ類 | 30 |
+| エビ・カニ類 | 24 |
 | ヒトデ・ウニ・ナマコ | 28 |
 | クラゲ・サンゴ・イソギンチャク | 17 |
 | ゴカイ・ホヤ・その他の無脊椎 | 11 |
-| 古生物（伝説） | 7 |
+| 古生物（伝説） | 6 |
 | その他 | 1 |
 
-## 魚類（407種）
+## 魚類（400種）
 
 ### フグ・ハリセンボン・ハコフグ（15種）
 
@@ -311,7 +311,6 @@
 | ハダカイワシ | Myctophidae | 深海 | 150–400m | ★ |
 | ソコダラ | Coryphaenoides sp. | 深海 | 250–430m | ★ |
 | ナガヅエエソ | Bathypterois guentheri | 深海 | 300–430m | ★★ |
-| フウセンウナギ | Eurypharynx pelecanoides | 深海 | 250–430m | ★★★ |
 | キンメダイ | Beryx splendens | 深海 | 150–430m | ★ |
 | ムネエソ | Argyropelecus sp. | 深海 | 150–430m | ★ |
 | ミズウオ | Alepisaurus ferox | 深海 | 150–430m | ★★★ |
@@ -460,7 +459,6 @@
 | イトヒキハゼ | Myersina filifer | 浅瀬ラグーン | 2–20m | ★ |
 | オウゴンニジギンポ | Meiacanthus atrodorsalis | サンゴ礁 | 1–30m | ★ |
 | アケボノハゼ | Nemateleotris decora | ドロップオフ | 25–70m | ★★★ |
-| ダイナンギンポ | Dictyosoma burgeri | 岩礁 | 0.5–10m | ★ |
 | イソギンポ | Parablennius yatabei | 岩礁 | 0.5–10m | ★ |
 | ヘビギンポ | Enneapterygius etheostoma | 岩礁 | 0.5–10m | ★ |
 | オキナワベニハゼ | Trimma caudomaculatum | 水中洞窟 | 10–30m | ★★ |
@@ -607,17 +605,13 @@
 | サザエ | Turbo sazae | 岩礁 | 0–20m | ★ |
 | ウミウサギガイ | Ovula ovum | サンゴ礁 | 1–20m | ★★ |
 
-## エビ・カニ類（29種）
+## エビ・カニ類（23種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
-| イセエビ | Panulirus japonicus | 岩礁 | 5–30m | ★★ |
-| ダイオウグソクムシ | Bathynomus giganteus | 深海 | 250–430m | ★★ |
 | ゴエモンコシオリエビ | Shinkaia crosnieri | 深海 | 300–430m | ★★ |
 | コモンヤドカリ | Dardanus megistos | 浅瀬ラグーン | 1–30m | ★ |
 | オトヒメエビ | Stenopus hispidus | サンゴ礁 | 1–30m | ★★ |
-| ニシキエビ | Panulirus ornatus | サンゴ礁 | 1–30m | ★★ |
-| セミエビ | Scyllarides squammosus | サンゴ礁 | 3–40m | ★★ |
 | イソギンチャクモエビ | Thor amboinensis | サンゴ礁 | 1–30m | ★★ |
 | コトブキテッポウエビ | Alpheus randalli | サンゴ礁 | 10–40m | ★★ |
 | メガネカラッパ | Calappa calappa | 浅瀬ラグーン | 2–50m | ★★ |
@@ -627,8 +621,6 @@
 | ホッコクアカエビ | Pandalus eous | 流氷の入り江 | 20–80m | ★ |
 | アカシマシラヒゲエビ | Lysmata amboinensis | 水中洞窟 | 10–30m | ★ |
 | ムカデエビ | Remipedia | 水中洞窟 | 18–30m | ★★★ |
-| ゾウリエビ 🌙 | Parribacus japonicus | サンゴ礁 | 3–30m | ★★ |
-| カリフォルニアイセエビ | Panulirus interruptus | 海藻の森 | 2–40m | ★★ |
 | アヤメエビス | Sargocentron rubrum | サンゴ礁 | 2–30m | ★ |
 | テッポウエビ | Alpheus brevicristatus | 浅瀬ラグーン | 1–20m | ★ |
 | モンハナシャコ | Odontodactylus scyllarus | サンゴ礁 | 2–30m | ★★ |
@@ -708,7 +700,7 @@
 | ホシダカラ | Cypraea tigris | サンゴ礁 | 1–30m | ★ |
 | ケヤリムシ | Sabellastarte japonica | 岩礁 | 0–20m | ★ |
 
-## 古生物（伝説）（7種）
+## 古生物（伝説）（6種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
@@ -717,7 +709,6 @@
 | メガロドン | Otodus megalodon | 沖の大海原 | 5–80m | ★★★★ |
 | フタバスズキリュウ | Futabasaurus suzukii | 沖の大海原 | 5–50m | ★★★★ |
 | アンモナイト | Ammonoidea | ドロップオフ | 20–80m | ★★★★ |
-| アノマロカリス | Anomalocaris canadensis | ドロップオフ | 8–40m | ★★★★ |
 | 三葉虫 | Trilobita | 深海 | 150–430m | ★★★★ |
 
 ## その他（1種）
