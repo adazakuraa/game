@@ -26,7 +26,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
-import { PHOTO, PHOTO_PROC_K, photoEnabled, photoHiExpected, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, PHOTO_NO_EYE, PHOTO_PROC_K, photoEnabled, photoHiExpected, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -748,12 +748,15 @@ function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Fl
 }
 
 /** 読み込んだ写真風モデルから、今の泳ぎのシェーダが使う属性を持つ形を作る */
-function photoGeometry(l: PhotoLevel, kind = 'fish'): THREE.BufferGeometry {
+function photoGeometry(l: PhotoLevel, kind = 'fish', noEye = false): THREE.BufferGeometry {
   const m = l.model, n = m.aFin.length;
+  // 写真に描かれた目と別に、モデルの目の部品（aFin=2）が別の位置に出て「目が 4 つ」に見える種：目の部品を体の中心線へ引き込んで隠す（PHOTO_NO_EYE）
+  let pos = m.position;
+  if (noEye) { pos = Float32Array.from(m.position); for (let k = 0; k < n; k++) if (m.aFin[k] === 2) pos[k * 3] = 0; }
   // 魚以外（クラゲ・エイ・ウミガメ・タコなど）：GLB に動きの重みが無いので、形から推定する（photoMotion.ts。重みが GLB にあればそちらを使う）
   const mo = kind === 'fish' ? null : deriveMotion(kind, m.position, m.aFin);
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(roundBodyNormals(m.position, m.normal, m.aFin), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
   g.setAttribute('aFin', new THREE.BufferAttribute(m.aFin, 1));
@@ -1314,8 +1317,8 @@ export class Creatures {
       const hiLv = photo.hi ?? photo.lo;
       // 本体を持つ種は L1・板を使わない（全距離 L0。軽量版の画像は本体が届いた時に閉じてある）
       const texLo = photo.hi ? null : photoTexture(photo.lo);
-      geo = photoGeometry(hiLv, def.kind);
-      if (texLo) rt.geo1 = photoGeometry(photo.lo, def.kind);
+      geo = photoGeometry(hiLv, def.kind, PHOTO_NO_EYE.has(def.id));
+      if (texLo) rt.geo1 = photoGeometry(photo.lo, def.kind, PHOTO_NO_EYE.has(def.id));
       mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo!, 0.3, undefined, false, true, hiLv.model.top);
       if (texLo) mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true, hiLv.model.top);
       rt.photoHi = !!photo.hi;
@@ -1528,7 +1531,7 @@ export class Creatures {
     const hi = photo.hi;
     if (!mesh || !hi || (rt.cell && !rt.cell.ready && rt.cell.geo)) return false;
     try {
-      const geo = photoGeometry(hi, rt.def.kind);
+      const geo = photoGeometry(hi, rt.def.kind, PHOTO_NO_EYE.has(rt.def.id));
       const mat = makeMaterial(rt.def, photoTexture(hi), 0.3, undefined, false, true, hi.model.top);
       if (rt.swimAttr) geo.setAttribute('aSwim', rt.swimAttr);
       const oldGeo = mesh.geometry, oldMat = mesh.material as THREE.MeshStandardMaterial;
