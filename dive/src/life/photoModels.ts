@@ -8,7 +8,7 @@ import { PHOTO_MANIFEST } from './photoManifest.gen';
 
 export const PHOTO = {
   /** 同時に取りに行くファイル数 */
-  parallel: 3,
+  parallel: 6, // 2026-12-14：3→6（待ち行列が長く、近くの種の軽量版が届くのが遅かったため）
   /** 読み込み時の縮小の上限（本体 / 軽量版）。試作の画像はどちらも 2048×1280。PC の本体は縮小しない */
   mobile: { hi: [1024, 640], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] },
   pc: { hi: null, lo: [512, 320] } as { hi: null; lo: [number, number] },
@@ -61,7 +61,7 @@ export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
 /** lo は必ずある。hi は近づいた種だけ（段階読み込み） */
 export type PhotoAssets = { lo: PhotoLevel; hi?: PhotoLevel; bytes: number };
 
-type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean };
+type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean; prio?: number };
 
 const KEY = 'blue-depths-photo';
 const CACHE = 'blue-depths-fish';
@@ -124,6 +124,22 @@ function pendingBytes(): number {
   return b;
 }
 const active = new Set<Job>();
+/** 読み込みの優先度：その種の一番近い個体の距離（m）。小さいほど先。呼ばれていない種は遠い扱い */
+export function setPhotoPriority(speciesId: string, dist: number): void {
+  const id = photoIdOf(speciesId);
+  const e = id ? entries.get(id) : undefined;
+  if (e) e.prio = dist;
+}
+function takeNext(): Job {
+  let best = 0, bs = Infinity;
+  for (let i = 0; i < queue.length; i++) {
+    const j = queue[i];
+    // 本体は軽量版より先。同じ段の中では近い種から
+    const sc = (j.level === 'hi' ? 0 : 1e6) + (entries.get(j.id)?.prio ?? 1e5);
+    if (sc < bs) { bs = sc; best = i; }
+  }
+  return queue.splice(best, 1)[0];
+}
 
 const budgetBytes = (): number => (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetPcMB) * 1048576;
 const hiMax = (): number => (mobile ? PHOTO.hiMaxMobile : PHOTO.hiMaxPc);
@@ -207,7 +223,7 @@ export function photoStats(): { ready: number; loading: number; failed: number; 
 function pump(): void {
   // 同時に parallel 件まで
   while (running < PHOTO.parallel && queue.length) {
-    const job = queue.shift()!;
+    const job = takeNext();
     const e = entries.get(job.id)!;
     running++;
     active.add(job);

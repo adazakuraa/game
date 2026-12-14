@@ -26,7 +26,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
-import { PHOTO, photoSizeK, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -1470,6 +1470,16 @@ export class Creatures {
    */
   private photoStep(rt: SpeciesRuntime): void {
     if (!photoIdOf(rt.def.id)) return;
+    {
+      // 読み込みの順番：その種の一番近い個体が近い順（近くの種を先に。遠い種で待ち行列が埋まらないように）
+      let md = 1e9;
+      for (const a of rt.agents) {
+        if (rt.groups[a.g].absent || a.taken) continue;
+        const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
+        if (d < md) md = d;
+      }
+      setPhotoPriority(rt.def.id, md);
+    }
     const loading = this.buildBudgetMs > 6;
     if (!rt.mesh) {
       if (this.photoWanted(rt)) requestPhoto(rt.def.id);
@@ -1484,7 +1494,7 @@ export class Creatures {
     }
     // 本体（高精細）：L0 に近い個体がいる間だけ持つ。遠ざかって 10 秒たったら捨てる（軽量版は残る）
     const as = photoAssets(rt.def.id);
-    if (as && rt.photo) {
+    if (as) { // 差し替え前（まだ手続き生成）の種でも、軽量版が届いたら本体を先に取る（差し替える時に最初から本体で作れる）
       if (this.photoNeedsHi(rt)) { rt.hiIdleSince = undefined; requestPhotoHi(rt.def.id); }
       else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > 10) releasePhotoHi(rt.def.id); }
     }
