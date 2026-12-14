@@ -27,14 +27,6 @@ export const SITE_SPECIES: SpeciesDef[] = [
   F({ id: 'tsumagurohatanpo', name: 'ツマグロハタンポ', sci: 'Pempheris japonica', zone: 'cave', d: [10, 30], size: 0.15, body: sh('sweeper'), hab: 'under', region: 'caveSpots', n: 60, g: 8, metal: 0.4,
     look: { c: ['#a0703a', '#c08a4a', '#e8c890'], fin: '#a0703a', iris: '#111' }, desc: '洞窟や岩陰の暗がりに大群でひしめく。光が当たると一斉に向きを変えて奥へ逃げる。' }),
   {
-    id: 'akashimashirahige', name: 'アカシマシラヒゲエビ', sci: 'Lysmata amboinensis', zone: 'cave', depth: [10, 30], size: 0.06, rarity: 1,
-    desc: '赤と白の帯に長い白いヒゲ。洞窟の壁で客の魚を待ち、口の中まで入ってクリーニングする。', hint: '水中洞窟の壁や天井の近く。',
-    habLabel: '洞窟の壁でクリーニングを営む',
-    kind: 'inv', build: () => buildCrustacean({ shrimp: true }), tex: [64, 128],
-    paint: (p) => { p.fill('#f4ecd8'); p.g.fillStyle = '#d8282a'; p.g.fillRect(0, 0, p.W * 0.35, p.H); p.g.fillRect(p.W * 0.65, 0, p.W * 0.35, p.H); p.g.fillStyle = '#ffffff'; p.g.fillRect(p.W * 0.47, 0, p.W * 0.06, p.H); },
-    count: 18, groups: 9, behavior: 'static', region: 'caveSpots', speed: 0, flee: 0.8, photoRange: 3,
-  },
-  {
     id: 'mukadeebi', name: 'ムカデエビ', sci: 'Remipedia', zone: 'cave', depth: [18, 30], size: 0.04, rarity: 3,
     desc: '洞窟の奥の暗闇だけにすむ、目のない原始的な甲殻類。体の両側の多数の脚を漕いで泳ぐ。', hint: '水中洞窟のいちばん奥の大広間。ライトでよく探そう。',
     habLabel: '真っ暗な洞窟の奥を漂う',
@@ -88,22 +80,6 @@ export const SITE_SPECIES: SpeciesDef[] = [
     behavior: 'static',
   }),
   // ---- more night-only animals (the day shift is asleep; these come out)
-  night({
-    id: 'mizuhikigani', name: 'ミズヒキガニ', sci: 'Lauridromia dehaani', zone: 'rocky', depth: [3, 40], size: 0.16, rarity: 2,
-    desc: '赤い毛におおわれたカニ。昼は海綿や貝殻を背負って隠れ、夜に岩の上へ出てくる。', hint: '岩礁の岩の上を夜に歩く。',
-    habLabel: '夜に岩の上をゆっくり歩く',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('#c05a3a'); dots(p, 160, 0.8, 1.8, 'rgba(250,200,150,0.7)'); },
-    count: 4, groups: 4, behavior: 'static', region: 'bommieSpots', speed: 0, flee: 1.2, photoRange: 4,
-  }),
-  night({
-    id: 'odorikakureebi', name: 'オドリカクレエビ', sci: 'Urocaridella antonbruunii', zone: 'reef', depth: [2, 25], size: 0.05, rarity: 3,
-    desc: '透きとおった体に紫の点をもつ小さなエビ。尾を振り上げて踊るように体を揺らす。夜はサンゴの上に出てくる。', hint: 'サンゴ礁の岩の上を夜に揺れている。',
-    habLabel: '夜にサンゴの上で尾を振る',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('rgba(230,240,240,0.9)'); dots(p, 40, 1.2, 2.4, 'rgba(150,60,160,0.85)'); },
-    count: 3, groups: 3, behavior: 'static', region: 'bommieSpots', speed: 0, flee: 1, photoRange: 3,
-  }),
   night({
     id: 'himeika', name: 'ヒメイカ', sci: 'Idiosepius paradoxus', zone: 'lagoon', depth: [1, 8], size: 0.025, rarity: 3,
     desc: '米粒ほどの極小のイカ。昼は海草や海藻にくっついて眠り、夜になると浅瀬をふわふわと泳ぎ回る。', hint: '浅瀬の夜の水中を漂う。ライトで探そう。',

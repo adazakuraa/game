@@ -137,20 +137,4 @@ export const WILD_SPECIES: SpeciesDef[] = [
     paint: (p) => { p.fill('#8a7a5a'); p.blotch(60, 2, 7, ['rgba(60,50,30,0.4)', 'rgba(180,160,120,0.3)']); p.g.fillStyle = '#e4dcd0'; p.g.fillRect(0, p.H / 2, p.W, p.H / 2); },
     count: 3, groups: 3, behavior: 'bottom', region: COLD, speed: 0.4, flee: 3, flap: [0.8, 0.06, 4], swim: [0.8, 0.1, 2], photoRange: 12,
   },
-  {
-    id: 'kegani', name: 'ケガニ', sci: 'Erimacrus isenbeckii', zone: 'cold', depth: [5, 60], size: 0.15, rarity: 1,
-    desc: '甲羅が短い毛でびっしり覆われた北の海のカニ。砂地や岩場を横歩きする。', hint: '流氷の入り江の海底。',
-    habLabel: '海底を歩き回る',
-    kind: 'isopod', tex: [128, 256],
-    paint: (p) => { p.fill('#9a5a3a'); dots(p, 300, 0.5, 1.2, 'rgba(60,30,20,0.6)'); },
-    count: 8, groups: 4, behavior: 'bottom', region: COLD, speed: 0.08, flee: 0, spread: 2, photoRange: 4,
-  },
-  {
-    id: 'hokkokuakaebi', name: 'ホッコクアカエビ', sci: 'Pandalus eous', zone: 'cold', depth: [20, 80], size: 0.1, rarity: 1,
-    desc: '「甘エビ」の名で知られる赤いエビ。冷たく深い海の泥底近くに群れる。', hint: '流氷の入り江の岩の陰。',
-    habLabel: '岩陰の海底近くに群れる',
-    kind: 'inv', build: () => buildCrustacean({ shrimp: true }), tex: [64, 128],
-    paint: (p) => { p.fill('#e8604a'); },
-    count: 14, groups: 4, behavior: 'static', region: 'coldSpots', speed: 0, flee: 1.2, photoRange: 4,
-  },
 ];

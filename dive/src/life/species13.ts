@@ -1,5 +1,4 @@
 import { buildSalamander } from './models';
-import { buildCrust } from './crustaceans';
 import type { SpeciesDef } from './species';
 import { b, fx, nf } from './species11';
 
@@ -73,12 +72,6 @@ export const ESTUARY_RIVER_SPECIES: SpeciesDef[] = [
     { c: ['#bcc4c4', '#dce0e0', '#f4f6f6'], fin: '#e8c83a', tail: '#d8d8c0' },
     '銀色の円盤のような体で、背びれとしりびれの先が黄色い。汽水の入り江のマングローブの根のあいだに群れる。',
     { region: 'mangrove', g: 3, behavior: 'school', metal: 0.6 }),
-  nf('crab', 'nokogirigazami', 'ノコギリガザミ', 'Scylla serrata', 'estuary', [1, 4], 0.2, 2, {}, ['#3e4a30', '#6a7a4a', 30, null], 8, 4,
-    'マングローブの泥底に穴を掘ってすむ大きなカニ。はさみの力が強く、貝の殻も砕く。沖縄では「ガサミ」と呼ばれる高級食材。',
-    { region: 'mangrove' }),
-  nf('crab', 'shiomaneki', 'シオマネキ', 'Tubuca arcuata', 'estuary', [0.9, 1.3], 0.04, 1, {}, ['#8a6a48', '#e07a3a', 18, null], 30, 6,
-    '雄は片方のはさみだけが大きく、赤橙色。干潟の水際で、大きなはさみを振って雌を招く。',
-    { region: 'estFlat', kind: 'inv', behavior: 'static', speed: 0, build: () => buildCrust('shiomaneki', 'isopod') }),
   nf('clam', 'yamatoshijimi', 'ヤマトシジミ', 'Corbicula japonica', 'estuary', [1, 4], 0.03, 1, { mantle: false }, ['#2a2218', '#7a6a4c', 24, null], 40, 8,
     '黒褐色で光沢のある二枚貝。汽水の砂泥に半分もぐり、水をこして餌を食べる。みそ汁の「しじみ」。',
     { region: 'estFlat' }),
@@ -169,15 +162,6 @@ export const ESTUARY_RIVER_SPECIES: SpeciesDef[] = [
     '頭が大きく、暗い褐色のまだら模様。上流の石の上にじっとして、近くを通る虫や小魚をぱくりと食べる。',
     { region: 'riverStones', g: 6 }), '上流の石の上', '大きな胸びれで石の上にじっとしている'),
   // invertebrates
-  river(nf('lobster', 'minamitenagaebi', 'ミナミテナガエビ', 'Macrobrachium formosense', 'river', [0.9, 4], 0.1, 1, {}, ['#5a4a38', '#8a6a48', 18, '#3a2e22'], 16, 6,
-    '雄は体より長い、細くて長いはさみ脚をもつ。昼は石や流木の陰に隠れ、夜に出て歩きまわる。',
-    { region: 'riverStones', behavior: 'static' }), '中流の石や流木', '石や流木の陰で長いはさみを広げている'),
-  river(nf('crab', 'mokuzugani', 'モクズガニ', 'Eriocheir japonica', 'river', [1, 4], 0.08, 1, {}, ['#5a4e34', '#8a7a52', 26, null], 8, 5,
-    'はさみに茶色の毛が房のように生えている。川で育ち、秋に海へ下って産卵する。石の間を歩きまわる。',
-    { region: 'riverStones' }), '中流の石のあいだ', '川底の石のあいだを歩きまわる'),
-  river(nf('crab', 'sawagani', 'サワガニ', 'Geothelphusa dehaani', 'river', [0.9, 1.5], 0.03, 1, {}, ['#8a4a34', '#c06a48', 16, null], 12, 6,
-    '赤褐色の小さな淡水のカニ。一生を川で過ごし、海には行かない。上流の浅い石の上や岸の湿ったところにいる。',
-    { region: 'riverUp' }), '上流の浅い石の上', '浅い石の上をはいまわる'),
   river(nf('clam', 'dobugai', 'ドブガイ', 'Sinanodonta woodiana', 'river', [1, 3], 0.15, 1, { mantle: false }, ['#4a5a34', '#7a8a52', 20, null], 10, 4,
     '緑褐色の大きな淡水の二枚貝。泥底に半分うまっている。タナゴの仲間は、この貝の中に卵を産みつける。',
     { region: 'reed' }), '下流のヨシ原の泥底', '泥底に半分うまってじっとしている'),

@@ -49,14 +49,6 @@ export const INVERTS: SpeciesDef[] = [
     count: 8, groups: 8, behavior: 'static', region: 'grassSpots', speed: 0, flee: 0, photoRange: 7,
   },
   {
-    id: 'komonyadokari', name: 'コモンヤドカリ', sci: 'Dardanus megistos', zone: 'lagoon', depth: [1, 30], size: 0.12, rarity: 1,
-    desc: '白い斑点が並ぶ赤い脚の大型ヤドカリ。成長に合わせて大きな貝殻へ引っ越す。', hint: '浅瀬やサンゴ礁の砂地を歩いている。',
-    habLabel: '砂地を貝殻ごと歩き回る',
-    kind: 'inv', build: () => buildHermit(), tex: [128, 128],
-    paint: (p) => { p.fill('#c83020'); dots(p, 30, 1, 2.5, '#f6f0e8', 0.6, 1); const g = p.g; g.fillStyle = '#9a7a5a'; g.fillRect(0, 0, p.W, p.H * 0.5); g.strokeStyle = 'rgba(60,40,20,0.6)'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(0, i * 12); g.lineTo(p.W, i * 12 + 20); g.stroke(); } },
-    count: 10, groups: 5, behavior: 'bottom', region: [-170, 170, 0, 330], speed: 0.04, flee: 1.5, spread: 2, photoRange: 4,
-  },
-  {
     id: 'erabuumihebi', name: 'エラブウミヘビ', sci: 'Laticauda semifasciata', zone: 'reef', depth: [0, 30], size: 1.2, rarity: 2,
     desc: '強い毒をもつが性質はおとなしいウミヘビ。肺で呼吸するため、ときどき水面へ息継ぎに上がる。', hint: 'サンゴ礁の岩の隙間を探りながら泳ぐ。',
     habLabel: 'サンゴの隙間で獲物を探し、ときどき水面へ息継ぎに行く', hab: 'reefRoam',
@@ -96,14 +88,6 @@ export const INVERTS: SpeciesDef[] = [
     kind: 'inv', build: () => buildUrchin({ spine: 1.4, n: 70, thin: 0.015 }), tex: [64, 128],
     paint: (p) => { vgrad(p, [[0, '#1a1018'], [0.4, '#141016'], [1, '#0a0a0c']]); dots(p, 10, 1, 2, '#4ab0f0', 0.0, 0.35); p.g.fillStyle = '#e86a20'; p.g.fillRect(p.W * 0.45, p.H * 0.62, p.W * 0.1, p.H * 0.06); },
     count: 24, groups: 8, behavior: 'static', region: 'underTables', speed: 0, flee: 0, swim: [0.6, 0.02, 1], photoRange: 6,
-  },
-  {
-    id: 'otohimeebi', name: 'オトヒメエビ', sci: 'Stenopus hispidus', zone: 'reef', depth: [1, 30], size: 0.07, rarity: 2,
-    desc: '赤と白のしま模様に長い白い触角。魚の体を掃除するクリーナーシュリンプとして知られる。', hint: 'テーブルサンゴや岩の下の暗がり。白い触角が目印。',
-    habLabel: '岩陰で長い触角を揺らし、魚の掃除をする',
-    kind: 'inv', build: () => buildCrustacean({ shrimp: true }), tex: [64, 128],
-    paint: (p) => { p.fill('#f4f0ea'); for (let i = 0; i < 8; i++) { p.g.fillStyle = '#d02020'; p.g.fillRect(0, i * 16 + 4, p.W, 7); } },
-    count: 10, groups: 10, behavior: 'static', region: 'underTables', speed: 0, flee: 0, swim: [1.5, 0.05, 2], photoRange: 2.6,
   },
   // ============================== 岩礁
   {
