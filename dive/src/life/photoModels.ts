@@ -37,13 +37,13 @@ export const PHOTO_SIZE_IDS = new Set<string>(['aburahaya', 'adeyakko', 'ainame'
  */
 export const PHOTO_SIZE_KINDS = new Set<string>(['fish']);
 /**
- * 2026-12-14（ユーザー決定・確定）：体の見た目は **「図鑑どおりの見た目」の 1.2 倍**（はっきり大きくなる方）。写真風の全種（魚も魚以外も）に同じ 1.2 を掛ける。
+ * 2026-12-14（ユーザー決定・確定）：体の見た目は **「図鑑どおりの見た目」の 1.1 倍**（ユーザーが 1.2 から再決定）。写真風の全種（魚も魚以外も）に同じ 1.1 を掛ける。
  * 「図鑑どおりの見た目」は、魚が補正 `PHOTO_SIZE_K`（1.169。手続き生成の体の長さに合わせた値）を掛けた状態、魚以外は補正なし（1.0）の状態。
- * したがって描画の倍率は **魚＝1.169×1.2＝約 1.403、魚以外＝1.2**。補正の値そのものを 1.2 に置き換えてはいけない（魚が約 2.6% しか大きくならない）。
+ * したがって描画の倍率は **魚＝1.169×1.1＝約 1.286、魚以外＝1.1**。補正の値そのものを 1.1 に置き換えてはいけない（魚が約 6% 小さくなる）。
  * 描画の倍率・LOD の h・本体の取得判定は全部 `rt.sizeK` を使う。当たり・撮影の評価・出現・行動は `a.s`（図鑑値）のまま。
- * 手続き生成の体の長さは魚で 1.169 なので、差し替え前（手続き生成）は 1.2 を掛ければ写真風と同じ見た目になる（`PHOTO_PROC_K`）。
+ * 手続き生成の体の長さは魚で 1.169 なので、差し替え前（手続き生成）は 1.1 を掛ければ写真風と同じ見た目になる（`PHOTO_PROC_K`）。
  */
-export const PHOTO_VISUAL = 1.2;
+export const PHOTO_VISUAL = 1.1;
 export const PHOTO_PROC_K = PHOTO_VISUAL;
 export function photoSizeK(speciesId: string, kind = 'fish'): number { return (PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1) * PHOTO_VISUAL; }
 
