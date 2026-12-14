@@ -15,6 +15,7 @@ const ONLY = arg('only', '').split(',').filter(Boolean);
 const WAIT = parseInt(arg('wait', '40000'), 10);
 const LIMIT = parseInt(arg('limit', '0'), 10); // 1 回の起動で撮る種数。読み込み済みの画像が積み上がって予算を使い切るのを避けるため、少数ごとに起動し直す（run-audit-photo-shots.sh）
 let shotCount = 0;
+const MIND = parseFloat(arg('min', '0.4')), DK = parseFloat(arg('k', '1.5')); // 撮影距離 = max(min, 体長 × k)。小さい種を大きく写すには --min=0.15 --k=1.3
 const W = 640, H = 480;
 const PLACES = ['reef', 'lagoon', 'rocky', 'wall', 'offshore', 'kelp', 'ruins', 'deep', 'bluehole'];
 const VIEWS = { side: [0, 0], oblique: [40, 14] }; // az：0＝個体の右側・90＝正面。斜め前＝右前 40°、少し上から
@@ -22,7 +23,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
 
 (async () => {
   fs.mkdirSync(path.join(OUT, 'photos'), { recursive: true });
-  const recFile = path.join(OUT, `records-${SI}of${SN}.json`);
+  const TAG = arg('tag', `${SI}of${SN}`); // 記録ファイルの名前（撮り直しは別名にして元の記録を壊さない）
+  const recFile = path.join(OUT, `records-${TAG}.json`);
   const rec = fs.existsSync(recFile) ? JSON.parse(fs.readFileSync(recFile, 'utf8')) : {};
   const save = () => fs.writeFileSync(recFile, JSON.stringify(rec, null, 1));
   const server = http.createServer((q, r) => {
@@ -73,7 +75,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       shotCount++;
       const s = targets.find((x) => x.id === id), mf = manifest[s.model];
       const r = { id, name: s.name, kind: s.kind, size: s.size, model: s.model, alias: s.model !== id, place, manifest: mf || null, shots: {}, ok: false, reason: '' };
-      const dist = Math.max(0.4, s.size * 1.5);
+      const dist = Math.max(MIND, s.size * DK);
       const view = (name, fresh) => ev(([id, az, el, d, fresh]) => {
         const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game;
         h.hudVisible(false);
@@ -87,7 +89,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
         const H = window.__THREE_GAME_TEST_HOOKS__, rt = H.game.creatures.list.find((x) => x.def.id === id);
         if (!rt || !rt.mesh) return { mesh: false, assets: H.photoAssets(id) };
         const g = rt.mesh.geometry, tris = (g.index ? g.index.count : g.attributes.position.count) / 3, map = rt.mesh.material && rt.mesh.material.map, im = map && map.image;
-        return { mesh: true, photo: !!rt.photo, photoHi: !!rt.photoHi, tris, texW: im ? im.width : 0, texH: im ? im.height : 0, lod: rt.agents[0].lod, assets: H.photoAssets(id), stats: H.photoStats() };
+        return { mesh: true, idOf: H.photoIdOf(id), absent: rt.groups.map((x) => x.absent), pin: !!H.game.creatures.pin, photo: !!rt.photo, photoHi: !!rt.photoHi, tris, texW: im ? im.width : 0, texH: im ? im.height : 0, lod: rt.agents[0].lod, assets: H.photoAssets(id), stats: H.photoStats() };
       }, id);
       try {
         await view('side', true);
