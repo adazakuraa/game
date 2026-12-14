@@ -1,0 +1,338 @@
+{
+ "adeyakko": {
+  "id": "adeyakko",
+  "name": "アデヤッコ",
+  "kind": "fish",
+  "size": 0.35,
+  "model": "adeyakko",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4874,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 650,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/adeyakko-side.jpg",
+   "oblique": "photos/adeyakko-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4874,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 19,
+    "loading": 230,
+    "failed": 0,
+    "hi": 7,
+    "bytes": 63923200.000000015,
+    "net": {
+     "fetched": 34,
+     "netBytes": 5097244,
+     "netMs": 88944.1999999999,
+     "netMax": 3581.5,
+     "cacheHits": 0,
+     "decodeMs": 91742.40000000014,
+     "jobs": 30
+    }
+   }
+  },
+  "waitMs": 26165,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4874,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 24,
+    "loading": 225,
+    "failed": 0,
+    "hi": 13,
+    "bytes": 115478186.66666666,
+    "net": {
+     "fetched": 44,
+     "netBytes": 7228304,
+     "netMs": 110330.29999999987,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 134660.40000000014,
+     "jobs": 41
+    }
+   }
+  }
+ },
+ "akaei2": {
+  "id": "akaei2",
+  "name": "ホウセキキントキ",
+  "kind": "fish",
+  "size": 0.35,
+  "model": "akaei2",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5038,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 684,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akaei2-side.jpg",
+   "oblique": "photos/akaei2-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5038,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 36,
+    "loading": 213,
+    "failed": 0,
+    "hi": 20,
+    "bytes": 165143210.6666667,
+    "net": {
+     "fetched": 63,
+     "netBytes": 10262760,
+     "netMs": 150276.8999999998,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 189927.1000000002,
+     "jobs": 60
+    }
+   }
+  },
+  "waitMs": 24283,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5038,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 39,
+    "loading": 210,
+    "failed": 0,
+    "hi": 27,
+    "bytes": 209397760.00000006,
+    "net": {
+     "fetched": 72,
+     "netBytes": 12645432,
+     "netMs": 170982.09999999986,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 250045.7000000002,
+     "jobs": 70
+    }
+   }
+  }
+ },
+ "akahata": {
+  "id": "akahata",
+  "name": "アカハタ",
+  "kind": "fish",
+  "size": 0.3,
+  "model": "akahata",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5006,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 692,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akahata-side.jpg",
+   "oblique": "photos/akahata-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5006,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 49,
+    "loading": 201,
+    "failed": 0,
+    "hi": 37,
+    "bytes": 289485824.00000006,
+    "net": {
+     "fetched": 93,
+     "netBytes": 17119224,
+     "netMs": 215702.89999999997,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 316549.40000000026,
+     "jobs": 90
+    }
+   }
+  },
+  "waitMs": 23625,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5006,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 53,
+    "loading": 198,
+    "failed": 0,
+    "hi": 43,
+    "bytes": 333975210.66666657,
+    "net": {
+     "fetched": 103,
+     "netBytes": 19130872,
+     "netMs": 236306.8,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 349093.3000000002,
+     "jobs": 100
+    }
+   }
+  }
+ },
+ "akahochibi": {
+  "id": "akahochibi",
+  "name": "オオスジイシモチ",
+  "kind": "fish",
+  "size": 0.09,
+  "model": "akahochibi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5078,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 740,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akahochibi-side.jpg",
+   "oblique": "photos/akahochibi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5078,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 64,
+    "loading": 187,
+    "failed": 0,
+    "hi": 50,
+    "bytes": 393581567.99999976,
+    "net": {
+     "fetched": 121,
+     "netBytes": 23275024,
+     "netMs": 273065.4,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 398676.4000000002,
+     "jobs": 119
+    }
+   }
+  },
+  "waitMs": 20053,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5078,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 71,
+    "loading": 180,
+    "failed": 0,
+    "hi": 54,
+    "bytes": 423592277.33333313,
+    "net": {
+     "fetched": 131,
+     "netBytes": 24629808,
+     "netMs": 297437.69999999995,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 0,
+     "decodeMs": 422144.60000000027,
+     "jobs": 130
+    }
+   }
+  }
+ }
+}
