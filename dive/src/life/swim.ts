@@ -97,6 +97,8 @@ const CARANX = /アジ|カマス|ブリ|カンパチ|ヒラマサ|ツムブリ|�
 const LABRUS = /ベラ|ブダイ|フグ|ハリセンボン|ハギ|モンガラ|ハコ|マンボウ/;
 /** 体を曲げずにヒレの波で進むもの（タツノオトシゴ・ヨウジウオ、リュウグウノツカイの仲間）：体型テンプレートより優先 */
 const FIN_WAVE = /リュウグウノツカイ|サケガシラ|アカナマダ/;
+/** 体は曲げず、尾びれだけを振って進むもの（ヤガラ・オキザヨリ・ヘコアユ。2026-12-14 写真チェック：くねくね泳ぐことはない）。ANGUILLA より先に判定 */
+const TAIL_ONLY = /ヤガラ|オキザヨリ|ヘコアユ/;
 /** (M-6) 背びれだけで小さく揺れる専用の型 */
 const SEAHORSE = /タツノオトシゴ|ハナタツ|ヒポカンパス|ヨウジ/;
 /** 魚の体で作ってあるが魚ではないもの（鳥）は従来の動きのまま。ウミヘビは 2026-12-14 に外した（体は専用のウナギ型・写真風はまっすぐに直して、左右にくねらせる） */
@@ -122,7 +124,8 @@ export function swimModeOf(def: SpeciesDef): SwimMode | null {
   if (f.bendY || f.tail === 'flukes' || NOT_FISH.test(def.name)) return null;
   if (SEAHORSE.test(def.name)) return 'seahorse';
   if (FIN_WAVE.test(def.name)) return 'labriform';
-  if (FIXED_MODE[def.id]) return FIXED_MODE[def.id];
+  if (FIXED_MODE[def.id]) return FIXED_MODE[def.id]; // 種ごとの指定が先（ヘコアユは体を曲げない seahorse）
+  if (TAIL_ONLY.test(def.name)) return 'thunniform';
   if (f.swimMode) return f.swimMode;
   if (!SWIM_V2_ALL) return null;
   if (ANGUILLA.test(def.name)) return 'anguilliform';

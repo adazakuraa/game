@@ -71,6 +71,12 @@ export const PHOTO_MIRROR = new Set<string>(['magarei']);
 /** 体が曲がって撮られている種。読み込み時に背骨をまっすぐにする（photoGlb.ts `straighten`。2026-12-14 写真チェック：エラブウミヘビ「体自体はまっすぐ」） */
 export const PHOTO_STRAIGHT = new Set<string>(['erabuumihebi']);
 export const PHOTO_DENY = new Set<string>([]);
+/**
+ * 目の部品を隠す種（2026-12-14 写真チェック「目が 4 つある」）。写真の目と、モデルの目の部品（部位 6）が別の位置に出て、片側に目が 2 つ見える。
+ * 写真に目は描かれているので、部品を体の中心線へ引き込んで隠す（光の映り込みは無くなる）。本筋は工場側で目の位置を写真に合わせること
+ * （docs/photo-audit/DEFECT-REPORT.md）。
+ */
+export const PHOTO_NO_EYE = new Set<string>(['amimecho', 'chouchouuo', 'hakuren']);
 
 export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
 /** lo は必ずある。hi は近づいた種だけ（段階読み込み） */
