@@ -754,5 +754,89 @@
     }
    }
   }
+ },
+ "akashimashirahige": {
+  "id": "akashimashirahige",
+  "name": "アカシマシラヒゲエビ",
+  "kind": "inv",
+  "size": 0.06,
+  "model": "akashimashirahige",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5262,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 782,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akashimashirahige-side.jpg",
+   "oblique": "photos/akashimashirahige-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5262,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 17,
+    "loading": 245,
+    "failed": 0,
+    "hi": 6,
+    "bytes": 61353984.000000015,
+    "net": {
+     "fetched": 32,
+     "netBytes": 4751300,
+     "netMs": 77357.90000000037,
+     "netMax": 3700.5,
+     "cacheHits": 0,
+     "decodeMs": 83927.89999999932,
+     "jobs": 29
+    }
+   }
+  },
+  "waitMs": 22259,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5262,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 21,
+    "loading": 241,
+    "failed": 0,
+    "hi": 13,
+    "bytes": 112783359.99999997,
+    "net": {
+     "fetched": 42,
+     "netBytes": 7183952,
+     "netMs": 98524.70000000042,
+     "netMax": 3700.5,
+     "cacheHits": 0,
+     "decodeMs": 120891.99999999942,
+     "jobs": 40
+    }
+   }
+  }
  }
 }

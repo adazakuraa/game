@@ -754,5 +754,89 @@
     }
    }
   }
+ },
+ "akaumigame": {
+  "id": "akaumigame",
+  "name": "アカウミガメ",
+  "kind": "turtle",
+  "size": 1,
+  "model": "akaumigame",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4868,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 642,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akaumigame-side.jpg",
+   "oblique": "photos/akaumigame-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4868,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 16,
+    "loading": 213,
+    "failed": 0,
+    "hi": 2,
+    "bytes": 28938239.999999993,
+    "net": {
+     "fetched": 28,
+     "netBytes": 3655436,
+     "netMs": 69663.49999999977,
+     "netMax": 3722.4000000000233,
+     "cacheHits": 0,
+     "decodeMs": 64046.900000000256,
+     "jobs": 24
+    }
+   }
+  },
+  "waitMs": 18465,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4868,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 20,
+    "loading": 209,
+    "failed": 0,
+    "hi": 10,
+    "bytes": 95348053.33333331,
+    "net": {
+     "fetched": 36,
+     "netBytes": 5436188,
+     "netMs": 89326.19999999984,
+     "netMax": 3722.4000000000233,
+     "cacheHits": 0,
+     "decodeMs": 107864.40000000014,
+     "jobs": 36
+    }
+   }
+  }
  }
 }

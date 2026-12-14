@@ -670,5 +670,89 @@
     }
    }
   }
+ },
+ "akaumi": {
+  "id": "akaumi",
+  "name": "コブヒトデ",
+  "kind": "inv",
+  "size": 0.25,
+  "model": "akaumi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5100,
+   "hiTex": [
+    640,
+    464
+   ],
+   "loTris": 800,
+   "loTex": [
+    320,
+    232
+   ]
+  },
+  "shots": {
+   "side": "photos/akaumi-side.jpg",
+   "oblique": "photos/akaumi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5100,
+   "texW": 640,
+   "texH": 464,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 19,
+    "loading": 222,
+    "failed": 0,
+    "hi": 5,
+    "bytes": 48718506.66666669,
+    "net": {
+     "fetched": 30,
+     "netBytes": 3534452,
+     "netMs": 78092.30000000005,
+     "netMax": 3917.8000000000466,
+     "cacheHits": 0,
+     "decodeMs": 83644.19999999995,
+     "jobs": 29
+    }
+   }
+  },
+  "waitMs": 22503,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5100,
+   "texW": 640,
+   "texH": 464,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 21,
+    "loading": 220,
+    "failed": 0,
+    "hi": 11,
+    "bytes": 91494399.99999999,
+    "net": {
+     "fetched": 41,
+     "netBytes": 6750004,
+     "netMs": 102643.99999999977,
+     "netMax": 3917.8000000000466,
+     "cacheHits": 0,
+     "decodeMs": 111822.80000000028,
+     "jobs": 37
+    }
+   }
+  }
  }
 }
