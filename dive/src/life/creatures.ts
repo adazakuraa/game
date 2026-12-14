@@ -1542,7 +1542,7 @@ export class Creatures {
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
-      if (LOD.near > 0 && d <= LOD.near * 1.5) return true; // 範囲方式：近づく前に本体を取り始める
+      if (LOD.near > 0 && d <= LOD.near * 1.2) return true; // 範囲方式：入る前（20% 手前）から本体を取り始める
       if ((a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
     }
     return false;
@@ -1552,14 +1552,14 @@ export class Creatures {
   preloadInfo: { ms: number; done: boolean; need: number; got: number } | null = null;
 
   /**
-   * ダイブ開始のローディング中の先読み（2026-12-14）。入水地点（player）の近く（`LOD.near` 以内）に個体がいる種の本体（hi）を、
+   * ダイブ開始のローディング中の先読み（2026-12-14）。入水地点（player）の近く（`LOD.preload` 以内）に個体がいる種の本体（hi）を、
    * 近い順に（`setPhotoPriority`）取り、その種が本体の L0 になるまで待つ。そろったら即終了、そろわなければ maxMs で打ち切る（続きは入水後）。
    * 読み込みそのものは photoStep が進める（暗転中は buildBudgetMs が高く、映っている種も差し替える）。
    */
   photoPreload(player: THREE.Vector3, maxMs: number): Promise<void> {
     if (!photoEnabled() || this.only) return Promise.resolve();
     const t0 = performance.now();
-    const R = LOD.near; // 先読みで待つのは範囲方式の L0 の範囲（12 m）の種だけ。その外は入水後に続ける
+    const R = LOD.preload; // 先読みで待つのは入水地点の近く（12 m）の種だけ。その外は入水後に続ける
     const check = (): { need: number; got: number } => {
       let need = 0, got = 0;
       for (const rt of this.list) {
