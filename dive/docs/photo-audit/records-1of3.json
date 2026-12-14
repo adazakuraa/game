@@ -1,0 +1,172 @@
+{
+ "aburahaya": {
+  "id": "aburahaya",
+  "name": "アブラハヤ",
+  "kind": "fish",
+  "size": 0.1,
+  "model": "aburahaya",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4970,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 676,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/aburahaya-side.jpg",
+   "oblique": "photos/aburahaya-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4970,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 12,
+    "loading": 219,
+    "failed": 0,
+    "hi": 2,
+    "bytes": 26214400.000000007,
+    "net": {
+     "fetched": 32,
+     "netBytes": 2538452,
+     "netMs": 76855.20000000019,
+     "netMax": 3990.399999999907,
+     "cacheHits": 0,
+     "decodeMs": 76606.29999999981,
+     "jobs": 31
+    }
+   }
+  },
+  "waitMs": 22724,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4970,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 15,
+    "loading": 208,
+    "failed": 0,
+    "hi": 2,
+    "bytes": 28835840,
+    "net": {
+     "fetched": 46,
+     "netBytes": 3460976,
+     "netMs": 101669.49999999953,
+     "netMax": 3990.399999999907,
+     "cacheHits": 0,
+     "decodeMs": 101205.29999999981,
+     "jobs": 42
+    }
+   }
+  }
+ },
+ "ainame": {
+  "id": "ainame",
+  "name": "アイナメ",
+  "kind": "fish",
+  "size": 0.4,
+  "model": "ainame",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4990,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 680,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ainame-side.jpg",
+   "oblique": "photos/ainame-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4990,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 13,
+    "loading": 188,
+    "failed": 0,
+    "hi": 3,
+    "bytes": 34952533.33333334,
+    "net": {
+     "fetched": 65,
+     "netBytes": 5108568,
+     "netMs": 134762.5,
+     "netMax": 3990.399999999907,
+     "cacheHits": 0,
+     "decodeMs": 147158.00000000047,
+     "jobs": 64
+    }
+   }
+  },
+  "waitMs": 18256,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4990,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 17,
+    "loading": 177,
+    "failed": 0,
+    "hi": 3,
+    "bytes": 38447786.66666667,
+    "net": {
+     "fetched": 77,
+     "netBytes": 5917208,
+     "netMs": 188671.20000000112,
+     "netMax": 10017.799999999814,
+     "cacheHits": 0,
+     "decodeMs": 167404.5,
+     "jobs": 75
+    }
+   }
+  }
+ }
+}
