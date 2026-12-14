@@ -99,8 +99,15 @@ const LABRUS = /ベラ|ブダイ|フグ|ハリセンボン|ハギ|モンガラ|�
 const FIN_WAVE = /リュウグウノツカイ|サケガシラ|アカナマダ/;
 /** (M-6) 背びれだけで小さく揺れる専用の型 */
 const SEAHORSE = /タツノオトシゴ|ハナタツ|ヒポカンパス|ヨウジ/;
-/** 魚の体で作ってあるが魚ではないもの（鳥・爬虫類）は従来の動きのまま */
-const NOT_FISH = /ペンギン|ウミヘビ/;
+/** 魚の体で作ってあるが魚ではないもの（鳥）は従来の動きのまま。ウミヘビは 2026-12-14 に外した（体は専用のウナギ型・写真風はまっすぐに直して、左右にくねらせる） */
+const NOT_FISH = /ペンギン/;
+
+/**
+ * 種ごとの泳ぎ方の指定（体型・名前からの推定より優先）。2026-12-14 写真チェック：
+ *  - アオヤガラ・ヘラヤガラ・オキザヨリ：体はくねらせず、尾びれ（尾柄から後ろ）だけを振る（thunniform）。名前の判定（ヤガラ→ウナギ型）ではくねくねしていた
+ *  - ヘコアユ：頭を下に向けて立つ細い体で、体はまったく曲げない（seahorse：ひれだけが小さく揺れる）
+ */
+const FIXED_MODE: Record<string, SwimMode> = { aoyagara: 'thunniform', herayagara: 'thunniform', okizayori: 'thunniform', hekoayu: 'seahorse' };
 
 /**
  * 泳ぎ方の型。体型テンプレートに書いた `fish.swimMode` が優先、なければ kind・体型・名前から推定。
@@ -115,6 +122,7 @@ export function swimModeOf(def: SpeciesDef): SwimMode | null {
   if (f.bendY || f.tail === 'flukes' || NOT_FISH.test(def.name)) return null;
   if (SEAHORSE.test(def.name)) return 'seahorse';
   if (FIN_WAVE.test(def.name)) return 'labriform';
+  if (FIXED_MODE[def.id]) return FIXED_MODE[def.id];
   if (f.swimMode) return f.swimMode;
   if (!SWIM_V2_ALL) return null;
   if (ANGUILLA.test(def.name)) return 'anguilliform';

@@ -64,9 +64,12 @@ export const PHOTO_TOP = new Set<string>([
   'stingray', 'madaraei', 'yakkoei', 'gangiei', 'manta', 'madaratobiei', 'ushibanatobiei', // エイ
   'flounder', 'magarei', // ヒラメ・マガレイ
   'anko', // アンコウ
+  'magochi', // マゴチ（2026-12-14 写真チェック：背面の写真。90° 回して腹を下にする）
 ]);
 /** `PHOTO_TOP` のうち左右を反転して読む種（GLB の目の側が種の実際と逆のもの）。ヒラメは左、カレイは右に目がある（手続き生成の `BATOID_SPEC.eyeSide` と同じ） */
 export const PHOTO_MIRROR = new Set<string>(['magarei']);
+/** 体が曲がって撮られている種。読み込み時に背骨をまっすぐにする（photoGlb.ts `straighten`。2026-12-14 写真チェック：エラブウミヘビ「体自体はまっすぐ」） */
+export const PHOTO_STRAIGHT = new Set<string>(['erabuumihebi']);
 export const PHOTO_DENY = new Set<string>([]);
 
 export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
@@ -324,13 +327,13 @@ function pump(): void {
 async function loadLevel(id: string, lv: 'lo' | 'hi'): Promise<PhotoLevel> {
   const v = PHOTO_MANIFEST[id].v;
   const size = mobile ? PHOTO.mobile : PHOTO.pc;
-  return level(`${base}${id}${lv === 'lo' ? '_lo' : ''}.glb?v=${v}`, size[lv], PHOTO_TOP.has(id), PHOTO_MIRROR.has(id));
+  return level(`${base}${id}${lv === 'lo' ? '_lo' : ''}.glb?v=${v}`, size[lv], PHOTO_TOP.has(id), PHOTO_MIRROR.has(id), PHOTO_STRAIGHT.has(id));
 }
 
-async function level(url: string, max: [number, number] | null, top = false, mirror = false): Promise<PhotoLevel> {
+async function level(url: string, max: [number, number] | null, top = false, mirror = false, straighten = false): Promise<PhotoLevel> {
   const bytes = await fetchBytes(url);
   const td = performance.now();
-  const model = parsePhotoGlb(bytes, top ? { top: true, flip: true, mirror } : {});
+  const model = parsePhotoGlb(bytes, { ...(top ? { top: true, flip: true, mirror } : {}), ...(straighten ? { straighten: true } : {}) });
   const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
   const blob = new Blob([model.image as BlobPart], { type: model.imageType });
   let image = await createImageBitmap(blob, opts);

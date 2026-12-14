@@ -323,7 +323,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   // 写真風：うろこ・ひれの塗り分けは写真にあるので重ねない。ひれの周りは切り抜く
   const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
   if (photo) {
-    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', FIN_SWAY_LAG: FIN_SWAY.lag.toFixed(3), FIN_SWAY_GAIN: FIN_SWAY.gain.toFixed(3), FIN_SWAY_MAX: FIN_SWAY.max.toFixed(3), ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}) };
+    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', FIN_SWAY_LAG: FIN_SWAY.lag.toFixed(3), FIN_SWAY_GAIN: FIN_SWAY.gain.toFixed(3), FIN_SWAY_MAX: FIN_SWAY.max.toFixed(3), ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}), ...(def.id === 'gardeneel' ? { PHOTO_ARCH: '', PHOTO_ARCH_Z0: ARCH.z0.toFixed(3), PHOTO_ARCH_TH: ARCH.th.toFixed(3) } : {}), ...(PHOTO_FOLD_FINS.has(def.id) ? { PHOTO_FOLD: '', PHOTO_FOLD_Y: FOLD_FIN.y.toFixed(3), PHOTO_FOLD_K: FOLD_FIN.k.toFixed(3), PHOTO_FOLD_X: FOLD_FIN.x.toFixed(3) } : {}) };
     mat.alphaTest = 0.5;
     // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
     // 全種一律（調整値は photoModels.ts の PHOTO.matte。2026-12-12：0.8 / 0.35 → 0.95 / 0.12）
@@ -409,6 +409,14 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
         // 写真風：胸びれ（aPiv が非 0 の頂点）をヒンジ点のまわりで回す。uSwimB.z は振れ角（rad）。左右は同じ位相で漕ぐ：
         //   漕ぎ＝体の横軸（X）まわり（左右同じ向き）／開閉＝縦軸（Y）・体軸（Z）まわり（左右対称に外へ開く）。
         //   振れ角は aFlap の重み（付け根 0 → 先端 1）で付け根側を小さく、sw.y（速さ・滑空）で止まっている時も小さく動かす。
+        #ifdef PHOTO_FOLD
+        // トビウオ類（2026-12-14 写真チェック「泳いでいるときは羽根は畳まれているはず」）：写真から起こしたモデルの羽根（胸びれ）は、体の上へ扇状に立っている
+        // （一部は体の部位、一部はヒンジ付きの胸びれ）。背の高さ PHOTO_FOLD_Y より上で、羽根のある前後の範囲（Z）の頂点を、背の面へ押しつぶして畳んだ見た目にする
+        if ( transformed.y > PHOTO_FOLD_Y && transformed.z > -0.3 && transformed.z < 0.35 ) {
+          transformed.y = PHOTO_FOLD_Y + ( transformed.y - PHOTO_FOLD_Y ) * PHOTO_FOLD_K;
+          transformed.x *= PHOTO_FOLD_X;
+        }
+        #endif
         if ( aFin > 2.5 ) {
           // 分離した背びれ・臀びれ：付け根（aPiv＝その列の付け根の点）を通る前後軸（Z）まわりに回す＝ひれの横倒れ（sway）。
           // 付け根の位置の体の波打ち（横ずれ）に位相を少し遅らせて同期。aFlap＝重み（付け根 0 → 先端 1）、符号＝背びれ＋・臀びれ−
@@ -426,6 +434,9 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
           transformed = aPiv + fd;
           objectNormal = normalize( fn );
         } else if ( dot( aPiv, aPiv ) > 0.0 ) {
+          #ifdef PHOTO_FOLD
+          // トビウオ類：胸びれは羽ばたかせない（畳んだまま。形は下の「畳み込み」で作る）
+          #else
           float fsd = aPiv.x < 0.0 ? -1.0 : 1.0;
           float fa0 = uSwimB.z * ( 0.35 + 0.65 * sw.y ) * ( 0.4 + 0.6 * abs( aFlap ) );
           float frow = fa0 * sin( sw.w );
@@ -449,6 +460,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
           fn = vec3( fn.x * fc - fn.y * fs, fn.x * fs + fn.y * fc, fn.z );
           transformed = aPiv + fd;
           objectNormal = normalize( fn );
+          #endif
         }
         #else
         float fa = abs( aFlap );
@@ -501,6 +513,21 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
         #endif
       }
       #else
+      #ifdef PHOTO_ARCH
+      {
+        // チンアナゴ：穴から立ち上がった体の上のほうを、前（腹側。体を立てたとき進行方向）へ緩やかに曲げる（Γ 字）。体の途中（Z＝PHOTO_ARCH_Z0）から頭まで、一定の曲率で PHOTO_ARCH_TH だけ曲がる。
+        // 貼った写真（UV）は頂点に付いてくる。曲げは体の縦断面（Y–Z）の中だけで、板の厚み（X）は変えない
+        float az0 = PHOTO_ARCH_Z0;
+        if ( transformed.z > az0 ) {
+          float ak = PHOTO_ARCH_TH / ( 0.5 - az0 );
+          float aph = ak * ( transformed.z - az0 );
+          float asn = sin( aph ), acs = cos( aph );
+          float ay = transformed.y;
+          transformed.y = -( 1.0 - acs ) / ak + ay * acs;
+          transformed.z = az0 + asn / ak + ay * asn;
+        }
+      }
+      #endif
       float wave = sin( uTime * uSwim.x + ph - position.z * uSwim.z );
       #ifdef BEND_Y
         transformed.y += wave * uSwim.y * aBend;
@@ -780,6 +807,13 @@ const PHOTO_SMALL = 0.04;
 const buriedLift = (def: { pitch?: number }, s: number): number => s * 0.5 * Math.sin(-(def.pitch ?? -1.2)) - s * 0.06;
 /** 分離した背びれ・臀びれの横倒れ（sway）。回転角＝付け根の位置の体の横ずれ（体長比）× gain × 重み（付け根 0 → 先端 1）。lag＝体の波より遅らせる位相（rad）、max＝角の上限（rad） */
 const FIN_SWAY = { gain: 4, lag: 0.9, max: 0.45 };
+/** 腹を砂につけて休む平たい魚（写真風の寝かせた板。2026-12-14 写真チェック「アンコウ…砂に埋もれる想定？」）：普通の魚の休む高さ s×0.1（約 6cm 浮く）だと砂から浮いて見えるので、ほぼ接地（s×0.02）にする。埋もれさせない */
+/** チンアナゴの曲げ（写真風）：z0＝曲げ始め（体長 1 に対し頭が +0.5）、th＝頭までに曲がる角（rad）。2026-12-14 写真チェック「Γみたいな形で出るべき（直角じゃなくて緩やか）」 */
+const ARCH = { z0: -0.1, th: 1.0 };
+const FLAT_REST = new Set(['anko', 'magochi']);
+/** 写真風：胸びれ（羽根）を畳んで泳ぐ種（2026-12-14 写真チェック：トビウオ・ハマトビウオ「泳いでいるときは羽根は畳まれているはず」）。y＝背の高さ（これより上を押しつぶす。体長 1 に対する値。両種とも体の背は約 0.09）、k＝上の部分を残す割合、x＝その部分の横幅の残し方 */
+const PHOTO_FOLD_FINS = new Set(['tobiuo', 'offshoreflying']);
+const FOLD_FIN = { y: 0.1, k: 0.1, x: 0.6 };
 /** 遠景カードを使う視線の仰角の上限（体の横軸から。tan 40°＝0.84 が入る側、tan 36°＝0.73 が戻る側）。これより上や下から見る遠景は L1 メッシュ */
 export const CARD_TOP = { enter: Math.tan((40 * Math.PI) / 180), leave: Math.tan((36 * Math.PI) / 180), range: 28 };
 /** 遠景の魚の出現数の絞り：from m より遠い小〜中型の魚は、決まった個体を keep の割合だけ描く（近景の賑わいは残す。当たり・撮影の対象にもしない） */
@@ -1123,7 +1157,7 @@ export class Creatures {
   private restY(def: SpeciesDef, x: number, z: number, s: number, yaw?: number): number {
     // 修正バッチ4 F4-105 (105): ウニ・ナマコなどの無脊椎は体の下の点の最大値に置く（最小値だと斜面・岩の縁でめり込んだ）。這うナマコは向き yaw があれば体の幅の輪と前後の線、なければ体の長さの半分の輪
     const base = def.region === 'caveTopSpots' ? (caveTopAt(x, z) ?? surfaceAt(x, z)) : def.kind === 'inv' ? (yaw !== undefined ? surfaceRestAt(x, z, s * 0.12, yaw, s * 0.4) : surfaceRestAt(x, z, Math.min(0.4, s * 0.4))) : surfaceAt(x, z);
-    return base + (def.kind === 'fish' ? s * 0.1 : def.kind === 'octopus' ? s * 0.08 : 0.005);
+    return base + (def.kind === 'fish' ? s * (FLAT_REST.has(def.id) ? 0.02 : 0.1) : def.kind === 'octopus' ? s * 0.08 : 0.005);
   }
 
   /**
