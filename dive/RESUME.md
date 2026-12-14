@@ -1,3 +1,7 @@
+## 頭付近の色・模様の欠陥の修正版 24 種の取り込み（2026-12-14、ブランチ `claude/pensive-sagan-vfx6ja`）
+- **何をしたか**：工場から届いた修正版 24 種（hi/lo 48 GLB）を `fish/` へ上書き。軽量版は 512 幅に縮め直し、目録・`play.html` を作り直した。詳細は要確認事項 vfx6ja-1。
+- **未確認**：実機で頭付近の色・模様が直っているか。
+
 ## 写真風モデル 最終便 68 種の取り込み（2026-12-13、ブランチ `claude/magical-galileo-2g8ee4`）
 - **何をしたか**：未組み込み 315 種のうち最終便の 68 種（hi/lo 136 GLB）を `fish/` へ入れ、目録 669 種・`play.html` を作り直した。`mikadoumiushi` は `TRI_EXCEPT` に登録。判断は要確認事項 LF-1〜5。
 - **戻し方**：実機で目立つ欠陥があれば `photoModels.ts` の `PHOTO_DENY` に id を足す（nekozame・megalodon・whaleshark は既知の欠陥あり）。

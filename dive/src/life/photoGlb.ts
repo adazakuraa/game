@@ -61,7 +61,36 @@ export const FIN_SEP = 3;
  * `flip`（top のときだけ）：背が GLB の −z 側にある円盤型（エイ・カレイ・アンコウ・ウミウシ。目が −z 側に付いている）を、前後軸（長さの向き）まわりに
  * 180° 回して背を上（+Y）へ向ける（(X,Y,Z)=(−y,−z,x)。回転のみで裏返らない）。`mirror`：さらに左右を反転する（カレイの目の側を種に合わせる。面の順も逆にする）。
  */
-export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean; flip?: boolean; mirror?: boolean } = {}): PhotoModel {
+/** 体の各断面（Z）の高さの中央を、体長方向になめらかにつないで求め、全頂点の Y から引く */
+function straightenSpine(position: Float32Array, aFin: Float32Array, n: number): void {
+  const NB = 64;
+  const lo = new Float32Array(NB).fill(Infinity), hi = new Float32Array(NB).fill(-Infinity);
+  const bin = (z: number) => Math.min(NB - 1, Math.max(0, Math.floor((z + 0.5) * NB)));
+  for (let k = 0; k < n; k++) {
+    if (aFin[k] === 2) continue; // 目
+    const b = bin(position[k * 3 + 2]), y = position[k * 3 + 1];
+    if (y < lo[b]) lo[b] = y;
+    if (y > hi[b]) hi[b] = y;
+  }
+  const mid = new Float32Array(NB), has: boolean[] = [];
+  for (let b = 0; b < NB; b++) { has[b] = hi[b] >= lo[b]; mid[b] = has[b] ? (hi[b] + lo[b]) / 2 : 0; }
+  // 空の断面は、前後の断面から補う
+  for (let b = 0; b < NB; b++) {
+    if (has[b]) continue;
+    let a = b - 1, c = b + 1;
+    while (a >= 0 && !has[a]) a--;
+    while (c < NB && !has[c]) c++;
+    mid[b] = a >= 0 && c < NB ? mid[a] + ((mid[c] - mid[a]) * (b - a)) / (c - a) : a >= 0 ? mid[a] : c < NB ? mid[c] : 0;
+  }
+  const sm = new Float32Array(NB);
+  for (let b = 0; b < NB; b++) { let t = 0, w = 0; for (let d = -2; d <= 2; d++) { const q = b + d; if (q >= 0 && q < NB) { t += mid[q]; w++; } } sm[b] = t / w; }
+  for (let k = 0; k < n; k++) {
+    const f = (position[k * 3 + 2] + 0.5) * NB - 0.5, b0 = Math.min(NB - 1, Math.max(0, Math.floor(f))), b1 = Math.min(NB - 1, b0 + 1), u = Math.min(1, Math.max(0, f - b0));
+    position[k * 3 + 1] -= sm[b0] * (1 - u) + sm[b1] * u;
+  }
+}
+
+export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean; flip?: boolean; mirror?: boolean; straighten?: boolean } = {}): PhotoModel {
   const dv = new DataView(data);
   if (data.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) throw new Error('GLB ではない');
   const jsonLen = dv.getUint32(12, true);
@@ -203,6 +232,10 @@ export function parsePhotoGlb(data: ArrayBuffer, opt: { top?: boolean; flip?: bo
     const c = (y0 + y1) / 2;
     for (let k = 0; k < n; k++) position[k * 3 + 1] -= c;
   }
+
+  // 背骨をまっすぐにする（`straighten`）：写真の体が曲がって撮られている種（エラブウミヘビ）の体の中心線（体長に沿った各断面の高さの中央）を引き算して、体をまっすぐ読む。
+  // うねりはシェーダの泳ぎ（左右）が付ける。写真の貼り方（UV）は頂点に付いてくるので、模様は崩れない
+  if (opt.straighten) straightenSpine(position, aFin, n);
 
   if (mirror) for (let t = 0; t + 2 < I.length; t += 3) { const a = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = a; } // 左右反転は面の向きが裏返るので順を入れ替える
 
