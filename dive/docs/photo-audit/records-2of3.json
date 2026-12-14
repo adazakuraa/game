@@ -838,5 +838,257 @@
     }
    }
   }
+ },
+ "amiaigo": {
+  "id": "amiaigo",
+  "name": "アミアイゴ",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "amiaigo",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5268,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 762,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amiaigo-side.jpg",
+   "oblique": "photos/amiaigo-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5268,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 32,
+    "loading": 231,
+    "failed": 0,
+    "hi": 20,
+    "bytes": 163962880,
+    "net": {
+     "fetched": 59,
+     "netBytes": 9923660,
+     "netMs": 136990.2000000003,
+     "netMax": 3700.5,
+     "cacheHits": 0,
+     "decodeMs": 171333.89999999944,
+     "jobs": 58
+    }
+   }
+  },
+  "waitMs": 21981,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5268,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 33,
+    "loading": 230,
+    "failed": 0,
+    "hi": 27,
+    "bytes": 212119552.0000001,
+    "net": {
+     "fetched": 69,
+     "netBytes": 12403300,
+     "netMs": 186648.80000000028,
+     "netMax": 10528.400000000023,
+     "cacheHits": 0,
+     "decodeMs": 228720.99999999942,
+     "jobs": 66
+    }
+   }
+  }
+ },
+ "amimehagi": {
+  "id": "amimehagi",
+  "name": "アミメハギ",
+  "kind": "fish",
+  "size": 0.06,
+  "model": "amimehagi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5044,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 692,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amimehagi-side.jpg",
+   "oblique": "photos/amimehagi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5044,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 43,
+    "loading": 220,
+    "failed": 0,
+    "hi": 39,
+    "bytes": 293899605.33333343,
+    "net": {
+     "fetched": 92,
+     "netBytes": 17351408,
+     "netMs": 233994.90000000037,
+     "netMax": 10528.400000000023,
+     "cacheHits": 0,
+     "decodeMs": 298854.09999999905,
+     "jobs": 89
+    }
+   }
+  },
+  "waitMs": 25709,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5044,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 49,
+    "loading": 214,
+    "failed": 0,
+    "hi": 42,
+    "bytes": 322735445.3333334,
+    "net": {
+     "fetched": 104,
+     "netBytes": 20085448,
+     "netMs": 256296.70000000042,
+     "netMax": 10528.400000000023,
+     "cacheHits": 0,
+     "decodeMs": 328571.09999999916,
+     "jobs": 98
+    }
+   }
+  }
+ },
+ "angler": {
+  "id": "angler",
+  "name": "チョウチンアンコウ",
+  "kind": "fish",
+  "size": 0.3,
+  "model": "angler",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5132,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 712,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/angler-side.jpg",
+   "oblique": "photos/angler-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5132,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 58,
+    "loading": 207,
+    "failed": 0,
+    "hi": 51,
+    "bytes": 392640511.9999999,
+    "net": {
+     "fetched": 117,
+     "netBytes": 23215480,
+     "netMs": 284254.2000000003,
+     "netMax": 10528.400000000023,
+     "cacheHits": 0,
+     "decodeMs": 383080.1999999988,
+     "jobs": 116
+    }
+   }
+  },
+  "waitMs": 20069,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5132,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 65,
+    "loading": 200,
+    "failed": 0,
+    "hi": 55,
+    "bytes": 429289471.9999997,
+    "net": {
+     "fetched": 128,
+     "netBytes": 25054968,
+     "netMs": 305609.6000000002,
+     "netMax": 10528.400000000023,
+     "cacheHits": 0,
+     "decodeMs": 412834.39999999886,
+     "jobs": 127
+    }
+   }
+  }
  }
 }

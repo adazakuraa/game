@@ -754,5 +754,257 @@
     }
    }
   }
+ },
+ "akebonohaze": {
+  "id": "akebonohaze",
+  "name": "アケボノハゼ",
+  "kind": "fish",
+  "size": 0.08,
+  "model": "akebonohaze",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5012,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 698,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akebonohaze-side.jpg",
+   "oblique": "photos/akebonohaze-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5012,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 32,
+    "loading": 212,
+    "failed": 0,
+    "hi": 22,
+    "bytes": 185796608.00000006,
+    "net": {
+     "fetched": 60,
+     "netBytes": 10562772,
+     "netMs": 145092.0999999995,
+     "netMax": 3917.8000000000466,
+     "cacheHits": 0,
+     "decodeMs": 178873.6000000008,
+     "jobs": 59
+    }
+   }
+  },
+  "waitMs": 24216,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5012,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 34,
+    "loading": 210,
+    "failed": 0,
+    "hi": 28,
+    "bytes": 213867861.33333343,
+    "net": {
+     "fetched": 70,
+     "netBytes": 13176220,
+     "netMs": 190784.39999999956,
+     "netMax": 12420,
+     "cacheHits": 0,
+     "decodeMs": 212676.30000000063,
+     "jobs": 67
+    }
+   }
+  }
+ },
+ "amefurashi": {
+  "id": "amefurashi",
+  "name": "アメフラシ",
+  "kind": "nudi",
+  "size": 0.25,
+  "model": "amefurashi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4518,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 610,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amefurashi-side.jpg",
+   "oblique": "photos/amefurashi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4518,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 46,
+    "loading": 200,
+    "failed": 0,
+    "hi": 37,
+    "bytes": 294957738.6666668,
+    "net": {
+     "fetched": 90,
+     "netBytes": 16981928,
+     "netMs": 233316.89999999944,
+     "netMax": 12420,
+     "cacheHits": 0,
+     "decodeMs": 276967.0000000006,
+     "jobs": 88
+    }
+   }
+  },
+  "waitMs": 23755,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4518,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 49,
+    "loading": 197,
+    "failed": 0,
+    "hi": 44,
+    "bytes": 343192234.66666657,
+    "net": {
+     "fetched": 100,
+     "netBytes": 19545664,
+     "netMs": 252129.49999999965,
+     "netMax": 12420,
+     "cacheHits": 1,
+     "decodeMs": 308441.20000000054,
+     "jobs": 98
+    }
+   }
+  }
+ },
+ "amicho": {
+  "id": "amicho",
+  "name": "アミチョウチョウウオ",
+  "kind": "fish",
+  "size": 0.15,
+  "model": "amicho",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4984,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 682,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amicho-side.jpg",
+   "oblique": "photos/amicho-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4984,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 60,
+    "loading": 188,
+    "failed": 0,
+    "hi": 52,
+    "bytes": 400452607.99999976,
+    "net": {
+     "fetched": 117,
+     "netBytes": 22696000,
+     "netMs": 285547.59999999986,
+     "netMax": 12420,
+     "cacheHits": 1,
+     "decodeMs": 363483.6000000003,
+     "jobs": 117
+    }
+   }
+  },
+  "waitMs": 22084,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4984,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 64,
+    "loading": 184,
+    "failed": 0,
+    "hi": 58,
+    "bytes": 450678101.333333,
+    "net": {
+     "fetched": 129,
+     "netBytes": 25674584,
+     "netMs": 309605.6999999996,
+     "netMax": 12420,
+     "cacheHits": 1,
+     "decodeMs": 395202.00000000035,
+     "jobs": 127
+    }
+   }
+  }
  }
 }

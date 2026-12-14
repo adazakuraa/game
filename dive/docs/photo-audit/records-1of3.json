@@ -838,5 +838,257 @@
     }
    }
   }
+ },
+ "akoudai": {
+  "id": "akoudai",
+  "name": "アコウダイ",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "akoudai",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5184,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 724,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/akoudai-side.jpg",
+   "oblique": "photos/akoudai-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5184,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 32,
+    "loading": 201,
+    "failed": 0,
+    "hi": 16,
+    "bytes": 145778005.33333328,
+    "net": {
+     "fetched": 57,
+     "netBytes": 9176200,
+     "netMs": 136476.49999999988,
+     "netMax": 3722.4000000000233,
+     "cacheHits": 0,
+     "decodeMs": 160200.50000000023,
+     "jobs": 54
+    }
+   }
+  },
+  "waitMs": 24508,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5184,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 32,
+    "loading": 200,
+    "failed": 0,
+    "hi": 22,
+    "bytes": 192498005.33333337,
+    "net": {
+     "fetched": 66,
+     "netBytes": 11631260,
+     "netMs": 176655.7999999998,
+     "netMax": 10132.599999999977,
+     "cacheHits": 0,
+     "decodeMs": 194535.80000000028,
+     "jobs": 61
+    }
+   }
+  }
+ },
+ "amia": {
+  "id": "amia",
+  "name": "アミア",
+  "kind": "fish",
+  "size": 0.7,
+  "model": "amia",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4946,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 674,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amia-side.jpg",
+   "oblique": "photos/amia-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4946,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 42,
+    "loading": 194,
+    "failed": 0,
+    "hi": 32,
+    "bytes": 258050048.0000001,
+    "net": {
+     "fetched": 83,
+     "netBytes": 15112912,
+     "netMs": 220463.59999999963,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 287621.69999999984,
+     "jobs": 81
+    }
+   }
+  },
+  "waitMs": 22433,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4946,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 48,
+    "loading": 188,
+    "failed": 0,
+    "hi": 37,
+    "bytes": 295996074.66666675,
+    "net": {
+     "fetched": 93,
+     "netBytes": 16762180,
+     "netMs": 242878.19999999972,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 316012.69999999995,
+     "jobs": 92
+    }
+   }
+  }
+ },
+ "anboina": {
+  "id": "anboina",
+  "name": "アンボイナガイ",
+  "kind": "inv",
+  "size": 0.1,
+  "model": "anboina",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 3520,
+   "hiTex": [
+    512,
+    230
+   ],
+   "loTris": 576,
+   "loTex": [
+    256,
+    115
+   ]
+  },
+  "shots": {
+   "side": "photos/anboina-side.jpg",
+   "oblique": "photos/anboina-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 3520,
+   "texW": 512,
+   "texH": 230,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 56,
+    "loading": 183,
+    "failed": 0,
+    "hi": 45,
+    "bytes": 357948074.66666657,
+    "net": {
+     "fetched": 111,
+     "netBytes": 20978284,
+     "netMs": 281891.09999999986,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 365572.3000000003,
+     "jobs": 108
+    }
+   }
+  },
+  "waitMs": 20653,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 3520,
+   "texW": 512,
+   "texH": 230,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 59,
+    "loading": 180,
+    "failed": 0,
+    "hi": 53,
+    "bytes": 423484074.6666664,
+    "net": {
+     "fetched": 120,
+     "netBytes": 23603692,
+     "netMs": 299595,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 402012.6000000002,
+     "jobs": 119
+    }
+   }
+  }
  }
 }
