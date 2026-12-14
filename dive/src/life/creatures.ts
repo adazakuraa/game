@@ -1531,6 +1531,7 @@ export class Creatures {
     for (const a of rt.agents) {
       if (rt.groups[a.g].absent || a.taken) continue;
       const d = Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z);
+      if (LOD.near > 0 && d <= LOD.near * 1.5) return true; // 範囲方式：近づく前に本体を取り始める
       if ((a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05) >= LOD.l0 * 0.25) return true;
     }
     return false;
@@ -1745,6 +1746,7 @@ export class Creatures {
   private levelOf(rt: SpeciesRuntime, a: Agent, i: number, d: number): 0 | 1 | 2 {
     let lv: 0 | 1 | 2;
     if (this.forcedL0(rt, a, i)) lv = 0;
+    else if (LOD.near > 0 && d <= LOD.near * (a.lod === 0 ? 1.15 : 1)) lv = 0; // 範囲方式：近くは全部高精細
     else {
       const h = (a.s * (rt.sizeK ?? 1) * (rt.hR ?? 0.3) * this.lodFocal) / Math.max(d, 0.05);
       const dn = 1 - LOD.hyst;
