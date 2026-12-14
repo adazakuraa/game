@@ -74,20 +74,4 @@ export const COLD_SPECIES: SpeciesDef[] = [
     paint: (p) => { p.fill('#e0a830'); dots(p, 70, 1.5, 3.5, '#7a3a8a'); },
     count: 16, groups: 8, behavior: 'static', region: 'coldSpots', speed: 0, flee: 0, photoRange: 6,
   },
-  {
-    id: 'tarabagani', name: 'タラバガニ', sci: 'Paralithodes camtschaticus', zone: 'cold', depth: [5, 60], size: 0.8, rarity: 3,
-    desc: '脚を広げると1mを超える大型のヤドカリの仲間。トゲだらけの甲羅で海底をゆっくり歩く。', hint: '流氷の入り江の深めの海底。',
-    habLabel: '海底をゆっくり歩き回る',
-    kind: 'isopod', tex: [128, 256],
-    paint: (p) => { p.fill('#a83a24'); dots(p, 160, 1, 2.6, '#d86a40'); },
-    count: 3, groups: 3, behavior: 'bottom', region: COLD, speed: 0.06, flee: 0, spread: 2, photoRange: 10,
-  },
-  {
-    id: 'botanebi', name: 'トヤマエビ', sci: 'Pandalus hypsinotus', zone: 'cold', depth: [5, 60], size: 0.12, rarity: 2,
-    desc: '「ボタンエビ」の名で知られる赤い大型のエビ。冷たい岩場の陰で群れている。', hint: '流氷の入り江の岩の陰。',
-    habLabel: '岩の陰に集まっている',
-    kind: 'inv', build: () => buildCrustacean({ shrimp: true }), tex: [64, 128],
-    paint: (p) => { p.fill('#e06a4a'); dots(p, 40, 1, 2.2, '#f8e0d0'); },
-    count: 12, groups: 4, behavior: 'static', region: 'coldSpots', speed: 0, flee: 1.2, photoRange: 4,
-  },
 ];

@@ -1,4 +1,4 @@
-# 登場する生き物の一覧（全565種）
+# 登場する生き物の一覧（全546種）
 
 分類ごとに分けた一覧。★はレア度（★1=普通、★2=やや珍しい、★3=珍しい、★4=伝説）、🌙は夜行性。
 
@@ -11,7 +11,7 @@
 | ウミガメ・爬虫類 | 5 |
 | イカ・タコ | 14 |
 | ウミウシ・貝類 | 12 |
-| エビ・カニ類 | 24 |
+| エビ・カニ類 | 5 |
 | ヒトデ・ウニ・ナマコ | 28 |
 | クラゲ・サンゴ・イソギンチャク | 17 |
 | ゴカイ・ホヤ・その他の無脊椎 | 11 |
@@ -605,33 +605,14 @@
 | サザエ | Turbo sazae | 岩礁 | 0–20m | ★ |
 | ウミウサギガイ | Ovula ovum | サンゴ礁 | 1–20m | ★★ |
 
-## エビ・カニ類（23種）
+## エビ・カニ類（4種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
 | ゴエモンコシオリエビ | Shinkaia crosnieri | 深海 | 300–430m | ★★ |
-| コモンヤドカリ | Dardanus megistos | 浅瀬ラグーン | 1–30m | ★ |
-| オトヒメエビ | Stenopus hispidus | サンゴ礁 | 1–30m | ★★ |
-| イソギンチャクモエビ | Thor amboinensis | サンゴ礁 | 1–30m | ★★ |
-| コトブキテッポウエビ | Alpheus randalli | サンゴ礁 | 10–40m | ★★ |
-| メガネカラッパ | Calappa calappa | 浅瀬ラグーン | 2–50m | ★★ |
-| タラバガニ | Paralithodes camtschaticus | 流氷の入り江 | 5–60m | ★★★ |
-| トヤマエビ | Pandalus hypsinotus | 流氷の入り江 | 5–60m | ★★ |
-| ケガニ | Erimacrus isenbeckii | 流氷の入り江 | 5–60m | ★ |
-| ホッコクアカエビ | Pandalus eous | 流氷の入り江 | 20–80m | ★ |
-| アカシマシラヒゲエビ | Lysmata amboinensis | 水中洞窟 | 10–30m | ★ |
 | ムカデエビ | Remipedia | 水中洞窟 | 18–30m | ★★★ |
 | アヤメエビス | Sargocentron rubrum | サンゴ礁 | 2–30m | ★ |
-| テッポウエビ | Alpheus brevicristatus | 浅瀬ラグーン | 1–20m | ★ |
 | モンハナシャコ | Odontodactylus scyllarus | サンゴ礁 | 2–30m | ★★ |
-| ガザミ | Portunus trituberculatus | 浅瀬ラグーン | 1–30m | ★ |
-| イシガニ | Charybdis japonica | 岩礁 | 0–20m | ★ |
-| タカアシガニ | Macrocheira kaempferi | 深海 | 150–400m | ★★★ |
-| サンゴガニ | Trapezia cymodoce | サンゴ礁 | 1–20m | ★ |
-| サラサエビ | Rhynchocinetes uritai | 岩礁 | 1–30m | ★ |
-| アカホシカクレエビ | Ancylomenes brevicarpalis | サンゴ礁 | 1–30m | ★ |
-| カイカムリ | Lauridromia dehaani | 岩礁 | 5–50m | ★★ |
-| ソメンヤドカリ | Dardanus pedunculatus | サンゴ礁 | 3–30m | ★ |
 
 ## ヒトデ・ウニ・ナマコ（27種）
 

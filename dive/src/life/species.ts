@@ -629,7 +629,6 @@ for (const d of SPECIES) { const u = URCHIN_PICK[d.id]; if (u) d.urchin = u; }
 const WEATHER_LABEL: Record<WeatherId, string> = { sunny: '晴れ', cloudy: '曇り', rain: '雨', storm: '荒天' };
 export const WEATHER_ONLY: { id: string; weather: WeatherId[]; hint: string }[] = [
   { id: 'himetsubameuo', weather: ['rain'], hint: '雨で川の水が増えた日、河口の濁りに群れて現れる。' },
-  { id: 'nokogirigazami', weather: ['rain'], hint: '雨の日、マングローブの河口の底を歩き回る。' },
   { id: 'namazu', weather: ['rain'], hint: '雨で水かさが増した日、川の岩陰からのそりと出てくる。' },
   { id: 'unagi', weather: ['rain'], hint: '雨の日、川を下って海へ向かう。' },
   { id: 'yoshikiri', weather: ['storm'], hint: '海が荒れた日、沖の浅いところまで上がってくる。' },

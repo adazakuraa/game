@@ -108,27 +108,10 @@ const SPINY: LobsterSpec = { hl: 0.4, W: 0.15, H: 0.11, aW: 0.13, aH: 0.1, fan: 
 
 /** 振り分け表（系統と数値）。2026-12-14 にイセエビ類・ゾウリエビ類・ダイオウグソクムシの種を削除したので、`lobster`・`isopod` は種ではなく kind の既定の体（id が表に無い種の代わり）として残す。種の kind（lobster／isopod）は変えない＝行動・当たり判定は不変 */
 export const CRUST_SPEC: Record<string, CrustSpec> = {
-  // ---- エビ型（既定＋ミナミテナガエビ・オドリカクレエビ）
+  // ---- エビ型（既定。エビの種は 2026-12-14 に全部削除）
   lobster: { t: 'lobster', s: SPINY },
-  minamitenagaebi: { t: 'lobster', s: { hl: 0.34, W: 0.08, H: 0.12, aW: 0.075, aH: 0.11, fan: 0.1, ant: { len: 0.5, r: 0.008, spread: 0.4 }, horns: 0.05, claw: { len: 0.5, palm: 0.022 }, legs: { n: 4, reach: 0.16, r: 0.008 }, arch: 0.07 } },
-  odorikakureebi: { t: 'lobster', s: { hl: 0.3, W: 0.075, H: 0.1, aW: 0.07, aH: 0.1, fan: 0.1, ant: { len: 0.6, r: 0.006, spread: 0.5 }, horns: 0.04, claw: { len: 0.25, palm: 0.018 }, legs: { n: 4, reach: 0.14, r: 0.007 }, arch: 0.09 } },
-  // ---- カニ型 15
-  gazami: { t: 'crab', s: { W: 0.31, L: 0.4, z0: -0.22, H: 0.07, up: 0.075, box: 2.4, w: [[0, 0.42], [0.15, 0.8], [0.55, 1], [0.85, 0.94], [1, 0.6]], teeth: 5, tooth: 0.03, side: 0.13, claw: { len: 0.09, palm: 0.055, finger: 0.15, asym: 0.75 }, legs: { pairs: 4, reach: 0.32, r: 0.018, paddle: true } } },
-  nokogirigazami: { t: 'crab', s: { W: 0.31, L: 0.42, z0: -0.22, H: 0.085, up: 0.08, box: 2.4, teeth: 4, tooth: 0.04, claw: { len: 0.11, palm: 0.075, finger: 0.16, asym: 0.8 }, legs: { pairs: 4, reach: 0.3, r: 0.02, paddle: true } } },
-  ishigani: { t: 'crab', s: { W: 0.3, L: 0.4, z0: -0.22, H: 0.07, up: 0.07, box: 2.4, teeth: 6, tooth: 0.022, claw: { len: 0.09, palm: 0.05, finger: 0.13, asym: 0.85 }, legs: { pairs: 4, reach: 0.3, r: 0.016, paddle: true } } },
-  karappa: { t: 'crab', s: { W: 0.29, L: 0.5, z0: -0.3, H: 0.12, up: 0.06, box: 2.2, w: [[0, 0.6], [0.2, 0.9], [0.5, 1], [0.8, 0.85], [1, 0.55]], claw: { len: 0.1, palm: 0.09, finger: 0.08, asym: 0.95, x: 0.45, tall: 1.7 }, legs: { pairs: 4, reach: 0.22, r: 0.016 } } },
-  tarabagani: { t: 'crab', s: { fine: 1.4, W: 0.27, L: 0.44, z0: -0.26, H: 0.1, up: 0.1, box: 2.3, w: [[0, 0.5], [0.2, 0.9], [0.55, 1], [0.85, 0.8], [1, 0.45]], teeth: 4, tooth: 0.035, spines: 14, horns: 0.08, claw: { len: 0.11, palm: 0.06, finger: 0.12, asym: 0.7 }, legs: { pairs: 3, reach: 0.42, r: 0.026 } } },
-  kegani: { t: 'crab', s: { W: 0.27, L: 0.34, z0: -0.2, H: 0.09, up: 0.06, box: 2.3, claw: { len: 0.08, palm: 0.055, finger: 0.09, asym: 0.9 }, legs: { pairs: 4, reach: 0.24, r: 0.02 } } },
-  takaashigani: { t: 'crab', s: { W: 0.09, L: 0.22, z0: -0.2, H: 0.06, up: 0.2, box: 2.4, fine: 1.9, teeth: 2, tooth: 0.02, spines: 8, horns: 0.1, claw: { len: 0.12, palm: 0.025, finger: 0.12, asym: 0.8, x: 4 }, legs: { pairs: 4, reach: 0.55, r: 0.012, fan: 0.7 } } },
-  sangogani: { t: 'crab', s: { W: 0.26, L: 0.3, z0: -0.16, H: 0.075, up: 0.055, claw: { len: 0.08, palm: 0.05, finger: 0.1, asym: 0.95 }, legs: { pairs: 4, reach: 0.22, r: 0.016 } } },
-  kurenai: { t: 'crab', s: { W: 0.27, L: 0.36, z0: -0.2, H: 0.1, up: 0.07, box: 2.3, claw: { len: 0.09, palm: 0.055, finger: 0.1, asym: 0.9 }, legs: { pairs: 4, reach: 0.26, r: 0.018, raise: 2 } } },
-  mizuhikigani: { t: 'crab', s: { W: 0.27, L: 0.36, z0: -0.2, H: 0.1, up: 0.07, box: 2.3, claw: { len: 0.09, palm: 0.055, finger: 0.1, asym: 0.9 }, legs: { pairs: 4, reach: 0.26, r: 0.018, raise: 2 } } },
-  mokuzugani: { t: 'crab', s: { W: 0.29, L: 0.34, z0: -0.18, H: 0.08, up: 0.06, w: [[0, 0.6], [0.2, 0.92], [0.55, 1], [0.85, 0.92], [1, 0.7]], claw: { len: 0.1, palm: 0.08, finger: 0.1, asym: 0.9 }, legs: { pairs: 4, reach: 0.3, r: 0.016 } } },
-  sawagani: { t: 'crab', s: { W: 0.27, L: 0.32, z0: -0.17, H: 0.075, up: 0.06, claw: { len: 0.09, palm: 0.06, finger: 0.1, asym: 0.85 }, legs: { pairs: 4, reach: 0.3, r: 0.014 } } },
+  // ---- カニ型（ゴエモンコシオリエビのみ。カニの種は 2026-12-14 に全部削除）
   goemonkoshiori: { t: 'crab', s: { W: 0.17, L: 0.42, z0: -0.3, H: 0.08, up: 0.07, w: [[0, 0.6], [0.3, 1], [0.7, 0.95], [1, 0.4]], horns: 0.05, abd: 0.12, claw: { len: 0.12, palm: 0.06, finger: 0.18, asym: 1, x: 0.5 }, legs: { pairs: 3, reach: 0.22, r: 0.014 } } },
-  yahazu: { t: 'crab', s: { W: 0.12, L: 0.28, z0: -0.08, H: 0.06, up: 0.06, abd: 0.1, shell: 0.17, claw: { len: 0.1, palm: 0.07, finger: 0.13, asym: 0.55, big: -1 }, legs: { pairs: 3, reach: 0.28, r: 0.015 } } },
-  // シオマネキ（種の kind は 'inv'。species13 が build で呼ぶ）：片方だけ体ほどの大きさのはさみ
-  shiomaneki: { t: 'crab', s: { W: 0.27, L: 0.3, z0: -0.17, H: 0.06, up: 0.06, plainEye: true, claw: { len: 0.1, palm: 0.1, finger: 0.2, asym: 0.28 }, legs: { pairs: 4, reach: 0.25, r: 0.012 } } },
   // ---- グソクムシ型（既定）・三葉虫・ムカデエビ
   isopod: { t: 'isopod', s: { kind: 'isopod', W: 0.21, H: 0.17, n: 7, head: 0.13, tail: 0.15, step: 0.12, w: [[0, 0.3], [0.1, 0.7], [0.2, 0.9], [0.5, 1], [0.75, 0.95], [0.88, 0.8], [1, 0.4]], ant: 0.2, legs: 7, legLen: 0.09, eye: 0.03 } },
   sanyouchu: { t: 'isopod', s: { kind: 'trilobite', W: 0.22, H: 0.075, n: 9, head: 0.3, tail: 0.16, step: 0.09, box: 3.2, w: [[0, 0.35], [0.1, 0.75], [0.2, 0.86], [0.6, 0.9], [0.68, 0.97], [0.82, 1], [0.95, 0.8], [1, 0.4]], axial: 0.4, genal: 0.15, ant: 0.25, legs: 0, legLen: 0, eye: 0.025 } },
