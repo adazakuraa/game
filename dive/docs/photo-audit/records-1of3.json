@@ -1666,5 +1666,329 @@
     }
    }
   }
+ },
+ "bara-fuedai": {
+  "id": "bara-fuedai",
+  "name": "バラフエダイ",
+  "kind": "fish",
+  "size": 0.7,
+  "model": "bara-fuedai",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5084,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 718,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/bara-fuedai-side.jpg",
+   "oblique": "photos/bara-fuedai-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1758,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 184,
+    "loading": 0,
+    "failed": 0,
+    "hi": 101,
+    "bytes": 840930986.666668,
+    "net": {
+     "fetched": 355,
+     "netBytes": 55173292,
+     "netMs": 657054.9000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 845941.2999999986,
+     "jobs": 361
+    }
+   }
+  },
+  "waitMs": 40714,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1758,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 184,
+    "loading": 0,
+    "failed": 0,
+    "hi": 101,
+    "bytes": 840930986.666668,
+    "net": {
+     "fetched": 355,
+     "netBytes": 55173292,
+     "netMs": 657054.9000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 845941.2999999986,
+     "jobs": 361
+    }
+   }
+  }
+ },
+ "benigonbe": {
+  "id": "benigonbe",
+  "name": "ベニゴンベ",
+  "kind": "fish",
+  "size": 0.09,
+  "model": "benigonbe",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5252,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 714,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/benigonbe-side.jpg",
+   "oblique": "photos/benigonbe-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1392,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 183,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 838662485.3333346,
+    "net": {
+     "fetched": 359,
+     "netBytes": 56060148,
+     "netMs": 660104.3000000006,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 848852.0999999989,
+     "jobs": 365
+    }
+   }
+  },
+  "waitMs": 40227,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1392,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 183,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 838662485.3333346,
+    "net": {
+     "fetched": 359,
+     "netBytes": 56060148,
+     "netMs": 660104.3000000006,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 848852.0999999989,
+     "jobs": 365
+    }
+   }
+  }
+ },
+ "blackghost": {
+  "id": "blackghost",
+  "name": "ブラックゴースト",
+  "kind": "fish",
+  "size": 0.45,
+  "model": "blackghost",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4828,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 658,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/blackghost-side.jpg",
+   "oblique": "photos/blackghost-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1582,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 182,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 837788672.0000013,
+    "net": {
+     "fetched": 365,
+     "netBytes": 58580732,
+     "netMs": 664571.6000000004,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 858486.399999999,
+     "jobs": 371
+    }
+   }
+  },
+  "waitMs": 41030,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1582,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 103,
+    "bytes": 838764885.3333346,
+    "net": {
+     "fetched": 366,
+     "netBytes": 58831844,
+     "netMs": 664921.6000000004,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 858719.0999999989,
+     "jobs": 372
+    }
+   }
+  }
+ },
+ "bluetang": {
+  "id": "bluetang",
+  "name": "ナンヨウハギ",
+  "kind": "fish",
+  "size": 0.25,
+  "model": "bluetang",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5448,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 836,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/bluetang-side.jpg",
+   "oblique": "photos/bluetang-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5448,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 90,
+    "bytes": 747825493.3333344,
+    "net": {
+     "fetched": 372,
+     "netBytes": 60896312,
+     "netMs": 669598.3000000006,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 858719.0999999989,
+     "jobs": 372
+    }
+   }
+  },
+  "waitMs": 2077,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5448,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 837828266.6666683,
+    "net": {
+     "fetched": 379,
+     "netBytes": 63515636,
+     "netMs": 673928.200000001,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 874539.6999999983,
+     "jobs": 384
+    }
+   }
+  }
  }
 }

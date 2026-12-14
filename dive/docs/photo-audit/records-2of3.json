@@ -1754,5 +1754,245 @@
     }
    }
   }
+ },
+ "benizake": {
+  "id": "benizake",
+  "name": "ベニザケ",
+  "kind": "fish",
+  "size": 0.6,
+  "model": "benizake",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4926,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 678,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/benizake-side.jpg",
+   "oblique": "photos/benizake-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1686,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 207,
+    "loading": 0,
+    "failed": 0,
+    "hi": 98,
+    "bytes": 841704448.0000014,
+    "net": {
+     "fetched": 387,
+     "netBytes": 59104716,
+     "netMs": 652673.9000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 855616.0999999946,
+     "jobs": 391
+    }
+   }
+  },
+  "waitMs": 41117,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1686,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 207,
+    "loading": 0,
+    "failed": 0,
+    "hi": 98,
+    "bytes": 841704448.0000014,
+    "net": {
+     "fetched": 387,
+     "netBytes": 59104716,
+     "netMs": 652673.9000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 855616.0999999946,
+     "jobs": 391
+    }
+   }
+  }
+ },
+ "blacksmith": {
+  "id": "blacksmith",
+  "name": "ブラックスミス",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "blacksmith",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5124,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 704,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/blacksmith-side.jpg",
+   "oblique": "photos/blacksmith-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1392,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 206,
+    "loading": 0,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 891202560.0000015,
+    "net": {
+     "fetched": 404,
+     "netBytes": 64851308,
+     "netMs": 663986.6000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 5,
+     "decodeMs": 879532.6999999947,
+     "jobs": 409
+    }
+   }
+  },
+  "waitMs": 40756,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1392,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 206,
+    "loading": 0,
+    "failed": 0,
+    "hi": 104,
+    "bytes": 891202560.0000015,
+    "net": {
+     "fetched": 404,
+     "netBytes": 64851308,
+     "netMs": 663986.6000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 5,
+     "decodeMs": 879532.6999999947,
+     "jobs": 409
+    }
+   }
+  }
+ },
+ "bora": {
+  "id": "bora",
+  "name": "ボラ",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "bora",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4934,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 678,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/bora-side.jpg",
+   "oblique": "photos/bora-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1662,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 205,
+    "loading": 0,
+    "failed": 0,
+    "hi": 98,
+    "bytes": 843142826.6666682,
+    "net": {
+     "fetched": 404,
+     "netBytes": 64851308,
+     "netMs": 663986.6000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 5,
+     "decodeMs": 879532.6999999947,
+     "jobs": 409
+    }
+   }
+  },
+  "waitMs": 40714,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1662,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 205,
+    "loading": 0,
+    "failed": 0,
+    "hi": 98,
+    "bytes": 843142826.6666682,
+    "net": {
+     "fetched": 404,
+     "netBytes": 64851308,
+     "netMs": 663986.6000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 5,
+     "decodeMs": 879532.6999999947,
+     "jobs": 409
+    }
+   }
+  }
  }
 }

@@ -1586,5 +1586,245 @@
     }
    }
   }
+ },
+ "ayu": {
+  "id": "ayu",
+  "name": "アユ",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "ayu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4926,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 674,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ayu-side.jpg",
+   "oblique": "photos/ayu-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1344,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 185,
+    "loading": 0,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 836217856.0000013,
+    "net": {
+     "fetched": 366,
+     "netBytes": 56079364,
+     "netMs": 648970.7000000003,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 811637.7000000019,
+     "jobs": 371
+    }
+   }
+  },
+  "waitMs": 40365,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1344,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 185,
+    "loading": 0,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 836217856.0000013,
+    "net": {
+     "fetched": 366,
+     "netBytes": 56079364,
+     "netMs": 648970.7000000003,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 811637.7000000019,
+     "jobs": 371
+    }
+   }
+  }
+ },
+ "baikanamako": {
+  "id": "baikanamako",
+  "name": "バイカナマコ",
+  "kind": "inv",
+  "size": 0.6,
+  "model": "baikanamako",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4450,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 554,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/baikanamako-side.jpg",
+   "oblique": "photos/baikanamako-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 448,
+   "texW": 128,
+   "texH": 128,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 836217856.0000013,
+    "net": {
+     "fetched": 372,
+     "netBytes": 58562164,
+     "netMs": 652893.1,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 820953.1000000021,
+     "jobs": 377
+    }
+   }
+  },
+  "waitMs": 40987,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 448,
+   "texW": 128,
+   "texH": 128,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 836217856.0000013,
+    "net": {
+     "fetched": 372,
+     "netBytes": 58562164,
+     "netMs": 652893.1,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 820953.1000000021,
+     "jobs": 377
+    }
+   }
+  }
+ },
+ "basyou": {
+  "id": "basyou",
+  "name": "バショウカジキ",
+  "kind": "fish",
+  "size": 2.6,
+  "model": "basyou",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5034,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 688,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/basyou-side.jpg",
+   "oblique": "photos/basyou-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1766,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 105,
+    "bytes": 836526421.3333347,
+    "net": {
+     "fetched": 376,
+     "netBytes": 60209784,
+     "netMs": 655832.9,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 826703.5000000017,
+     "jobs": 381
+    }
+   }
+  },
+  "waitMs": 40698,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1766,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 181,
+    "loading": 0,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 837091669.3333347,
+    "net": {
+     "fetched": 376,
+     "netBytes": 60209784,
+     "netMs": 655832.9,
+     "netMax": 12420,
+     "cacheHits": 6,
+     "decodeMs": 826930.4000000017,
+     "jobs": 382
+    }
+   }
+  }
  }
 }
