@@ -65,7 +65,8 @@
    "side": "photos/aburahaya-side.jpg",
    "oblique": "photos/aburahaya-oblique.jpg"
   },
-  "waitMs": 22724
+  "waitMs": 21777,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "adeyakko",
@@ -235,7 +236,8 @@
    "side": "photos/akahachihaze-side.jpg",
    "oblique": "photos/akahachihaze-oblique.jpg"
   },
-  "waitMs": 15637
+  "waitMs": 18314,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akaharayakko",
@@ -246,7 +248,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -269,7 +271,8 @@
    "side": "photos/akaharayakko-side.jpg",
    "oblique": "photos/akaharayakko-oblique.jpg"
   },
-  "waitMs": 19307
+  "waitMs": 25056,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akahata",
@@ -371,7 +374,8 @@
    "side": "photos/akahitode-side.jpg",
    "oblique": "photos/akahitode-oblique.jpg"
   },
-  "waitMs": 14311
+  "waitMs": 17341,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akahochibi",
@@ -405,7 +409,8 @@
    "side": "photos/akahochibi-side.jpg",
    "oblique": "photos/akahochibi-oblique.jpg"
   },
-  "waitMs": 16600
+  "waitMs": 19006,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akakamasu",
@@ -484,7 +489,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -507,7 +512,8 @@
    "side": "photos/akakukuri-juv-side.jpg",
    "oblique": "photos/akakukuri-juv-oblique.jpg"
   },
-  "waitMs": 18012
+  "waitMs": 18118,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akakurage",
@@ -518,7 +524,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -541,7 +547,8 @@
    "side": "photos/akakurage-side.jpg",
    "oblique": "photos/akakurage-oblique.jpg"
   },
-  "waitMs": 14071
+  "waitMs": 17667,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akamanbou",
@@ -586,7 +593,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -609,7 +616,8 @@
    "side": "photos/akamatsukasa-side.jpg",
    "oblique": "photos/akamatsukasa-oblique.jpg"
   },
-  "waitMs": 13812
+  "waitMs": 18943,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akame",
@@ -722,7 +730,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -745,7 +753,8 @@
    "side": "photos/akanehanagoi-side.jpg",
    "oblique": "photos/akanehanagoi-oblique.jpg"
   },
-  "waitMs": 12096
+  "waitMs": 16308,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akasasanoha",
@@ -779,7 +788,8 @@
    "side": "photos/akasasanoha-side.jpg",
    "oblique": "photos/akasasanoha-oblique.jpg"
   },
-  "waitMs": 12690
+  "waitMs": 14622,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akashimashirahige",
@@ -790,7 +800,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.06,
   "observed": {
@@ -813,7 +823,8 @@
    "side": "photos/akashimashirahige-side.jpg",
    "oblique": "photos/akashimashirahige-oblique.jpg"
   },
-  "waitMs": 12978
+  "waitMs": 18807,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akaumi",
@@ -847,7 +858,8 @@
    "side": "photos/akaumi-side.jpg",
    "oblique": "photos/akaumi-oblique.jpg"
   },
-  "waitMs": 11815
+  "waitMs": 15201,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akaumigame",
@@ -892,7 +904,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -915,7 +927,8 @@
    "side": "photos/akebono-side.jpg",
    "oblique": "photos/akebono-oblique.jpg"
   },
-  "waitMs": 10318
+  "waitMs": 17859,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akebonohaze",
@@ -949,7 +962,8 @@
    "side": "photos/akebonohaze-side.jpg",
    "oblique": "photos/akebonohaze-oblique.jpg"
   },
-  "waitMs": 9576
+  "waitMs": 15902,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "akoudai",
@@ -1017,7 +1031,8 @@
    "side": "photos/amamisuzu-side.jpg",
    "oblique": "photos/amamisuzu-oblique.jpg"
   },
-  "waitMs": 8927
+  "waitMs": 16769,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "amefurashi",
@@ -1028,7 +1043,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -1051,7 +1066,8 @@
    "side": "photos/amefurashi-side.jpg",
    "oblique": "photos/amefurashi-oblique.jpg"
   },
-  "waitMs": 6425
+  "waitMs": 15619,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "amia",
@@ -1119,7 +1135,8 @@
    "side": "photos/amiaigo-side.jpg",
    "oblique": "photos/amiaigo-oblique.jpg"
   },
-  "waitMs": 8444
+  "waitMs": 15230,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "amicho",
@@ -1130,7 +1147,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -1153,7 +1170,8 @@
    "side": "photos/amicho-side.jpg",
    "oblique": "photos/amicho-oblique.jpg"
   },
-  "waitMs": 8645
+  "waitMs": 13853,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "amimecho",
@@ -1164,7 +1182,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.13,
   "observed": {
@@ -1187,7 +1205,8 @@
    "side": "photos/amimecho-side.jpg",
    "oblique": "photos/amimecho-oblique.jpg"
   },
-  "waitMs": 8387
+  "waitMs": 12613,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "amimehagi",
@@ -1221,7 +1240,8 @@
    "side": "photos/amimehagi-side.jpg",
    "oblique": "photos/amimehagi-oblique.jpg"
   },
-  "waitMs": 6331
+  "waitMs": 12080,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ammonite",
@@ -1289,7 +1309,8 @@
    "side": "photos/anboina-side.jpg",
    "oblique": "photos/anboina-oblique.jpg"
   },
-  "waitMs": 6264
+  "waitMs": 11108,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "angler",
@@ -1425,7 +1446,8 @@
    "side": "photos/aobasuzu-side.jpg",
    "oblique": "photos/aobasuzu-oblique.jpg"
   },
-  "waitMs": 5237
+  "waitMs": 12489,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "aobudai",
@@ -1629,7 +1651,8 @@
    "side": "photos/aominoumiushi-side.jpg",
    "oblique": "photos/aominoumiushi-oblique.jpg"
   },
-  "waitMs": 5935
+  "waitMs": 13124,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "aonomehata",
@@ -1731,7 +1754,8 @@
    "side": "photos/aoumiushi2-side.jpg",
    "oblique": "photos/aoumiushi2-oblique.jpg"
   },
-  "waitMs": 5838
+  "waitMs": 13105,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "aoyagara",
@@ -1844,7 +1868,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -1867,7 +1891,8 @@
    "side": "photos/atolla-side.jpg",
    "oblique": "photos/atolla-oblique.jpg"
   },
-  "waitMs": 5615
+  "waitMs": 10081,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "atsumoriuo",
@@ -1878,7 +1903,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -1901,7 +1926,8 @@
    "side": "photos/atsumoriuo-side.jpg",
    "oblique": "photos/atsumoriuo-oblique.jpg"
   },
-  "waitMs": 5132
+  "waitMs": 9788,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ayameebisu",
@@ -1912,7 +1938,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -1935,7 +1961,8 @@
    "side": "photos/ayameebisu-side.jpg",
    "oblique": "photos/ayameebisu-oblique.jpg"
   },
-  "waitMs": 4685
+  "waitMs": 8856,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ayu",
@@ -1969,7 +1996,8 @@
    "side": "photos/ayu-side.jpg",
    "oblique": "photos/ayu-oblique.jpg"
   },
-  "waitMs": 4475
+  "waitMs": 8817,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "azahata",
@@ -2037,7 +2065,8 @@
    "side": "photos/bafununi-side.jpg",
    "oblique": "photos/bafununi-oblique.jpg"
   },
-  "waitMs": 4144
+  "waitMs": 7188,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "baikanamako",
@@ -2207,7 +2236,8 @@
    "side": "photos/benigonbe-side.jpg",
    "oblique": "photos/benigonbe-oblique.jpg"
   },
-  "waitMs": 3563
+  "waitMs": 8036,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "benizake",
@@ -2320,7 +2350,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -2343,7 +2373,8 @@
    "side": "photos/blacksmith-side.jpg",
    "oblique": "photos/blacksmith-oblique.jpg"
   },
-  "waitMs": 5757
+  "waitMs": 8933,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "blueholeanthias",
@@ -2377,7 +2408,8 @@
    "side": "photos/blueholeanthias-side.jpg",
    "oblique": "photos/blueholeanthias-oblique.jpg"
   },
-  "waitMs": 5017
+  "waitMs": 8834,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "bluetang",
@@ -2388,7 +2420,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -2411,7 +2443,8 @@
    "side": "photos/bluetang-side.jpg",
    "oblique": "photos/bluetang-oblique.jpg"
   },
-  "waitMs": 5403
+  "waitMs": 8449,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "bora",
@@ -2479,7 +2512,8 @@
    "side": "photos/botanebi-side.jpg",
    "oblique": "photos/botanebi-oblique.jpg"
   },
-  "waitMs": 5051
+  "waitMs": 6514,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "boxfish",
@@ -2513,7 +2547,8 @@
    "side": "photos/boxfish-side.jpg",
    "oblique": "photos/boxfish-oblique.jpg"
   },
-  "waitMs": 5234
+  "waitMs": 6220,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "boxfish-juv",
@@ -2547,7 +2582,8 @@
    "side": "photos/boxfish-juv-side.jpg",
    "oblique": "photos/boxfish-juv-oblique.jpg"
   },
-  "waitMs": 5366
+  "waitMs": 5821,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "budai",
@@ -2683,7 +2719,8 @@
    "side": "photos/butterfly-side.jpg",
    "oblique": "photos/butterfly-oblique.jpg"
   },
-  "waitMs": 1845
+  "waitMs": 2109,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "calsealion",
@@ -2819,7 +2856,8 @@
    "side": "photos/chouchoukoshoudai-juv-side.jpg",
    "oblique": "photos/chouchoukoshoudai-juv-oblique.jpg"
   },
-  "waitMs": 5188
+  "waitMs": 5772,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "chouchouuo",
@@ -2830,7 +2868,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -2853,7 +2891,8 @@
    "side": "photos/chouchouuo-side.jpg",
    "oblique": "photos/chouchouuo-oblique.jpg"
   },
-  "waitMs": 4240
+  "waitMs": 6007,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "chouhan",
@@ -2887,7 +2926,8 @@
    "side": "photos/chouhan-side.jpg",
    "oblique": "photos/chouhan-oblique.jpg"
   },
-  "waitMs": 4814
+  "waitMs": 5687,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "chouzame",
@@ -2955,7 +2995,8 @@
    "side": "photos/chromis-side.jpg",
    "oblique": "photos/chromis-oblique.jpg"
   },
-  "waitMs": 1564
+  "waitMs": 5824,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "clione",
@@ -2989,7 +3030,8 @@
    "side": "photos/clione-side.jpg",
    "oblique": "photos/clione-oblique.jpg"
   },
-  "waitMs": 3835
+  "waitMs": 6411,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "clownfish",
@@ -3023,7 +3065,8 @@
    "side": "photos/clownfish-side.jpg",
    "oblique": "photos/clownfish-oblique.jpg"
   },
-  "waitMs": 3548
+  "waitMs": 5604,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "coelacanth",
@@ -3068,7 +3111,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -3091,7 +3134,8 @@
    "side": "photos/dainangin-side.jpg",
    "oblique": "photos/dainangin-oblique.jpg"
   },
-  "waitMs": 22328
+  "waitMs": 5314,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "daitoukaji",
@@ -3136,7 +3180,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.03,
   "observed": {
@@ -3159,7 +3203,8 @@
    "side": "photos/dangouo-side.jpg",
    "oblique": "photos/dangouo-oblique.jpg"
   },
-  "waitMs": 20390
+  "waitMs": 5498,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "darumazame",
@@ -3204,7 +3249,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -3227,7 +3272,8 @@
    "side": "photos/datehaze-side.jpg",
    "oblique": "photos/datehaze-oblique.jpg"
   },
-  "waitMs": 18350
+  "waitMs": 5317,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "dekobugaraa",
@@ -3238,7 +3284,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -3261,7 +3307,8 @@
    "side": "photos/dekobugaraa-side.jpg",
    "oblique": "photos/dekobugaraa-oblique.jpg"
   },
-  "waitMs": 18152
+  "waitMs": 5477,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "demenigisu",
@@ -3295,7 +3342,8 @@
    "side": "photos/demenigisu-side.jpg",
    "oblique": "photos/demenigisu-oblique.jpg"
   },
-  "waitMs": 19209
+  "waitMs": 5382,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "denkinamazu",
@@ -3340,7 +3388,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -3363,7 +3411,8 @@
    "side": "photos/dobugai-side.jpg",
    "oblique": "photos/dobugai-oblique.jpg"
   },
-  "waitMs": 16831
+  "waitMs": 5323,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "dochizame",
@@ -3431,7 +3480,8 @@
    "side": "photos/dojou-side.jpg",
    "oblique": "photos/dojou-oblique.jpg"
   },
-  "waitMs": 18161
+  "waitMs": 5269,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "dokutsubeni",
@@ -3465,7 +3515,8 @@
    "side": "photos/dokutsubeni-side.jpg",
    "oblique": "photos/dokutsubeni-oblique.jpg"
   },
-  "waitMs": 17672
+  "waitMs": 5159,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "dolphin",
@@ -3533,7 +3584,8 @@
    "side": "photos/dumbo-side.jpg",
    "oblique": "photos/dumbo-oblique.jpg"
   },
-  "waitMs": 17073
+  "waitMs": 5646,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "dunkleosteus",
@@ -3601,7 +3653,8 @@
    "side": "photos/elephantnose-side.jpg",
    "oblique": "photos/elephantnose-oblique.jpg"
   },
-  "waitMs": 15737
+  "waitMs": 4801,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "entsuyui-juv",
@@ -3635,7 +3688,8 @@
    "side": "photos/entsuyui-juv-side.jpg",
    "oblique": "photos/entsuyui-juv-oblique.jpg"
   },
-  "waitMs": 15415
+  "waitMs": 4954,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "erabuumihebi",
@@ -3680,7 +3734,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -3703,7 +3757,8 @@
    "side": "photos/ezomebaru-side.jpg",
    "oblique": "photos/ezomebaru-oblique.jpg"
   },
-  "waitMs": 13215
+  "waitMs": 3855,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "flounder",
@@ -3748,7 +3803,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -3771,7 +3826,8 @@
    "side": "photos/fueyakko-side.jpg",
    "oblique": "photos/fueyakko-oblique.jpg"
   },
-  "waitMs": 13314
+  "waitMs": 4684,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "fujitaumiushi",
@@ -3805,7 +3861,8 @@
    "side": "photos/fujitaumiushi-side.jpg",
    "oblique": "photos/fujitaumiushi-oblique.jpg"
   },
-  "waitMs": 13272
+  "waitMs": 4442,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "futabasuzukiryu",
@@ -3850,7 +3907,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.08,
   "observed": {
@@ -3873,7 +3930,8 @@
    "side": "photos/futairo-side.jpg",
    "oblique": "photos/futairo-oblique.jpg"
   },
-  "waitMs": 12123
+  "waitMs": 4197,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "futasujihimeji",
@@ -3941,7 +3999,8 @@
    "side": "photos/futasujitamagashira-side.jpg",
    "oblique": "photos/futasujitamagashira-oblique.jpg"
   },
-  "waitMs": 7611
+  "waitMs": 3646,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "fuurai",
@@ -3952,7 +4011,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.17,
   "observed": {
@@ -3975,7 +4034,8 @@
    "side": "photos/fuurai-side.jpg",
    "oblique": "photos/fuurai-oblique.jpg"
   },
-  "waitMs": 12194
+  "waitMs": 4956,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "fuusenunagi",
@@ -4043,7 +4103,8 @@
    "side": "photos/fuusenuo-side.jpg",
    "oblique": "photos/fuusenuo-oblique.jpg"
   },
-  "waitMs": 8752
+  "waitMs": 5553,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "gangaze",
@@ -4213,7 +4274,8 @@
    "side": "photos/gazami-side.jpg",
    "oblique": "photos/gazami-oblique.jpg"
   },
-  "waitMs": 7075
+  "waitMs": 6229,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "gengorobuna",
@@ -4394,7 +4456,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -4417,7 +4479,8 @@
    "side": "photos/gigi-side.jpg",
    "oblique": "photos/gigi-oblique.jpg"
   },
-  "waitMs": 6446
+  "waitMs": 5461,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ginkagami",
@@ -4451,7 +4514,8 @@
    "side": "photos/ginkagami-side.jpg",
    "oblique": "photos/ginkagami-oblique.jpg"
   },
-  "waitMs": 8647
+  "waitMs": 5538,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ginkakurage",
@@ -4485,7 +4549,8 @@
    "side": "photos/ginkakurage-side.jpg",
    "oblique": "photos/ginkakurage-oblique.jpg"
   },
-  "waitMs": 6416
+  "waitMs": 6230,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ginmedai",
@@ -4689,7 +4754,8 @@
    "side": "photos/goemonkoshiori-side.jpg",
    "oblique": "photos/goemonkoshiori-oblique.jpg"
   },
-  "waitMs": 6135
+  "waitMs": 6135,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "gomaaigo",
@@ -4757,7 +4823,8 @@
    "side": "photos/gomacho-side.jpg",
    "oblique": "photos/gomacho-oblique.jpg"
   },
-  "waitMs": 5393
+  "waitMs": 5303,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "gomafuazarashi",
@@ -4859,7 +4926,8 @@
    "side": "photos/gomahagi-side.jpg",
    "oblique": "photos/gomahagi-oblique.jpg"
   },
-  "waitMs": 5603
+  "waitMs": 5407,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "gomamongara",
@@ -4927,7 +4995,8 @@
    "side": "photos/gonzui-side.jpg",
    "oblique": "photos/gonzui-oblique.jpg"
   },
-  "waitMs": 4800
+  "waitMs": 5332,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "goshikiebi",
@@ -5029,7 +5098,8 @@
    "side": "photos/habukurage-side.jpg",
    "oblique": "photos/habukurage-oblique.jpg"
   },
-  "waitMs": 4567
+  "waitMs": 5836,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hadakaiwashi",
@@ -5063,7 +5133,8 @@
    "side": "photos/hadakaiwashi-side.jpg",
    "oblique": "photos/hadakaiwashi-oblique.jpg"
   },
-  "waitMs": 5056
+  "waitMs": 5446,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hagebudai",
@@ -5176,7 +5247,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.11,
   "observed": {
@@ -5199,7 +5270,8 @@
    "side": "photos/hamakumanomi-side.jpg",
    "oblique": "photos/hamakumanomi-oblique.jpg"
   },
-  "waitMs": 5474
+  "waitMs": 5534,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hammerhead",
@@ -5301,7 +5373,8 @@
    "side": "photos/hanabirakuma-side.jpg",
    "oblique": "photos/hanabirakuma-oblique.jpg"
   },
-  "waitMs": 4210
+  "waitMs": 6308,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanabirautsubo",
@@ -5369,7 +5442,8 @@
    "side": "photos/hanagasa-side.jpg",
    "oblique": "photos/hanagasa-oblique.jpg"
   },
-  "waitMs": 5390
+  "waitMs": 6499,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanagasaumiushi",
@@ -5403,7 +5477,8 @@
    "side": "photos/hanagasaumiushi-side.jpg",
    "oblique": "photos/hanagasaumiushi-oblique.jpg"
   },
-  "waitMs": 4184
+  "waitMs": 5954,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanagoi",
@@ -5437,7 +5512,8 @@
    "side": "photos/hanagoi-side.jpg",
    "oblique": "photos/hanagoi-oblique.jpg"
   },
-  "waitMs": 5106
+  "waitMs": 5090,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanagonbe",
@@ -5448,7 +5524,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -5471,7 +5547,8 @@
    "side": "photos/hanagonbe-side.jpg",
    "oblique": "photos/hanagonbe-oblique.jpg"
   },
-  "waitMs": 3941
+  "waitMs": 5061,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanagondou",
@@ -5539,7 +5616,8 @@
    "side": "photos/hanagurocho-side.jpg",
    "oblique": "photos/hanagurocho-oblique.jpg"
   },
-  "waitMs": 5134
+  "waitMs": 5087,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanahaze",
@@ -5573,7 +5651,8 @@
    "side": "photos/hanahaze-side.jpg",
    "oblique": "photos/hanahaze-oblique.jpg"
   },
-  "waitMs": 5208
+  "waitMs": 4697,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanahige",
@@ -5652,7 +5731,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.08,
   "observed": {
@@ -5675,7 +5754,8 @@
    "side": "photos/hanaika-side.jpg",
    "oblique": "photos/hanaika-oblique.jpg"
   },
-  "waitMs": 5088
+  "waitMs": 4791,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hanatatsu",
@@ -5709,7 +5789,8 @@
    "side": "photos/hanatatsu-side.jpg",
    "oblique": "photos/hanatatsu-oblique.jpg"
   },
-  "waitMs": 2886
+  "waitMs": 3646,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "haokoze",
@@ -5743,7 +5824,8 @@
    "side": "photos/haokoze-side.jpg",
    "oblique": "photos/haokoze-oblique.jpg"
   },
-  "waitMs": 5172
+  "waitMs": 3911,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "harisenbon",
@@ -5811,7 +5893,8 @@
    "side": "photos/hatampo-side.jpg",
    "oblique": "photos/hatampo-oblique.jpg"
   },
-  "waitMs": 5388
+  "waitMs": 5064,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hatatatedai",
@@ -5845,7 +5928,8 @@
    "side": "photos/hatatatedai-side.jpg",
    "oblique": "photos/hatatatedai-oblique.jpg"
   },
-  "waitMs": 4844
+  "waitMs": 5382,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hatatatehaze",
@@ -5879,7 +5963,8 @@
    "side": "photos/hatatatehaze-side.jpg",
    "oblique": "photos/hatatatehaze-oblique.jpg"
   },
-  "waitMs": 5540
+  "waitMs": 4770,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hebiginpo",
@@ -5890,7 +5975,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.05,
   "observed": {
@@ -5913,7 +5998,8 @@
    "side": "photos/hebiginpo-side.jpg",
    "oblique": "photos/hebiginpo-oblique.jpg"
   },
-  "waitMs": 4935
+  "waitMs": 5172,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hekoayu",
@@ -5947,7 +6033,8 @@
    "side": "photos/hekoayu-side.jpg",
    "oblique": "photos/hekoayu-oblique.jpg"
   },
-  "waitMs": 3540
+  "waitMs": 4734,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "herayagara",
@@ -6049,7 +6136,8 @@
    "side": "photos/hifukiaigo-side.jpg",
    "oblique": "photos/hifukiaigo-oblique.jpg"
   },
-  "waitMs": 4655
+  "waitMs": 4842,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "higanfugu",
@@ -6094,7 +6182,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -6117,7 +6205,8 @@
    "side": "photos/higehagi-side.jpg",
    "oblique": "photos/higehagi-oblique.jpg"
   },
-  "waitMs": 4915
+  "waitMs": 4303,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hiiragi",
@@ -6151,7 +6240,8 @@
    "side": "photos/hiiragi-side.jpg",
    "oblique": "photos/hiiragi-oblique.jpg"
   },
-  "waitMs": 19421
+  "waitMs": 4251,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hikaribo",
@@ -6219,7 +6309,8 @@
    "side": "photos/hikarikinme-side.jpg",
    "oblique": "photos/hikarikinme-oblique.jpg"
   },
-  "waitMs": 23289
+  "waitMs": 24916,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hikarikinme2",
@@ -6321,7 +6412,8 @@
    "side": "photos/himeika-side.jpg",
    "oblique": "photos/himeika-oblique.jpg"
   },
-  "waitMs": 17644
+  "waitMs": 23694,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "himeji",
@@ -6332,7 +6424,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -6355,7 +6447,8 @@
    "side": "photos/himeji-side.jpg",
    "oblique": "photos/himeji-oblique.jpg"
   },
-  "waitMs": 16241
+  "waitMs": 22641,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "himeshako",
@@ -6389,7 +6482,8 @@
    "side": "photos/himeshako-side.jpg",
    "oblique": "photos/himeshako-oblique.jpg"
   },
-  "waitMs": 16094
+  "waitMs": 26954,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "himetsubameuo",
@@ -6400,7 +6494,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -6423,7 +6517,8 @@
    "side": "photos/himetsubameuo-side.jpg",
    "oblique": "photos/himetsubameuo-oblique.jpg"
   },
-  "waitMs": 20356
+  "waitMs": 21018,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hirenaga",
@@ -6502,7 +6597,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -6525,7 +6620,8 @@
    "side": "photos/hirenagasuzu-side.jpg",
    "oblique": "photos/hirenagasuzu-oblique.jpg"
   },
-  "waitMs": 17515
+  "waitMs": 19923,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hitozurahari",
@@ -6695,7 +6791,8 @@
    "side": "photos/hokkokuakaebi-side.jpg",
    "oblique": "photos/hokkokuakaebi-oblique.jpg"
   },
-  "waitMs": 14572
+  "waitMs": 17612,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "honbera",
@@ -6729,7 +6826,8 @@
    "side": "photos/honbera-side.jpg",
    "oblique": "photos/honbera-oblique.jpg"
   },
-  "waitMs": 7924
+  "waitMs": 17787,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "honekuihanamushi",
@@ -6797,7 +6895,8 @@
    "side": "photos/honmoroko-side.jpg",
    "oblique": "photos/honmoroko-oblique.jpg"
   },
-  "waitMs": 13992
+  "waitMs": 18322,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "honsomewake",
@@ -6808,7 +6907,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -6831,7 +6930,8 @@
    "side": "photos/honsomewake-side.jpg",
    "oblique": "photos/honsomewake-oblique.jpg"
   },
-  "waitMs": 10319
+  "waitMs": 15915,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "horagai",
@@ -6899,7 +6999,8 @@
    "side": "photos/hoshidakara-side.jpg",
    "oblique": "photos/hoshidakara-oblique.jpg"
   },
-  "waitMs": 11718
+  "waitMs": 16310,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hoshigonbe",
@@ -6910,7 +7011,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -6933,7 +7034,8 @@
    "side": "photos/hoshigonbe-side.jpg",
    "oblique": "photos/hoshigonbe-oblique.jpg"
   },
-  "waitMs": 12116
+  "waitMs": 18226,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hoshikaiwari",
@@ -6978,7 +7080,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -7001,7 +7103,8 @@
    "side": "photos/hoshisasanoha-side.jpg",
    "oblique": "photos/hoshisasanoha-oblique.jpg"
   },
-  "waitMs": 11529
+  "waitMs": 18844,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hotaruika",
@@ -7035,7 +7138,8 @@
    "side": "photos/hotaruika-side.jpg",
    "oblique": "photos/hotaruika-oblique.jpg"
   },
-  "waitMs": 11798
+  "waitMs": 17151,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "hoteiuo",
@@ -7137,7 +7241,8 @@
    "side": "photos/hounenneso-side.jpg",
    "oblique": "photos/hounenneso-oblique.jpg"
   },
-  "waitMs": 9313
+  "waitMs": 14484,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "houraieso",
@@ -7250,7 +7355,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -7273,7 +7378,8 @@
    "side": "photos/hyoumondako-side.jpg",
    "oblique": "photos/hyoumondako-oblique.jpg"
   },
-  "waitMs": 6652
+  "waitMs": 13955,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ibarakanzashi",
@@ -7307,7 +7413,8 @@
    "side": "photos/ibarakanzashi-side.jpg",
    "oblique": "photos/ibarakanzashi-oblique.jpg"
   },
-  "waitMs": 6710
+  "waitMs": 11843,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ikegatsuo",
@@ -7409,7 +7516,8 @@
    "side": "photos/indokaeruuo-side.jpg",
    "oblique": "photos/indokaeruuo-oblique.jpg"
   },
-  "waitMs": 5517
+  "waitMs": 12832,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ira",
@@ -7647,7 +7755,8 @@
    "side": "photos/ishigakisuzu-side.jpg",
    "oblique": "photos/ishigakisuzu-oblique.jpg"
   },
-  "waitMs": 5816
+  "waitMs": 14897,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ishigani",
@@ -7658,7 +7767,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -7681,7 +7790,8 @@
    "side": "photos/ishigani-side.jpg",
    "oblique": "photos/ishigani-oblique.jpg"
   },
-  "waitMs": 5148
+  "waitMs": 11230,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ishiyouji",
@@ -7715,7 +7825,8 @@
    "side": "photos/ishiyouji-side.jpg",
    "oblique": "photos/ishiyouji-oblique.jpg"
   },
-  "waitMs": 5123
+  "waitMs": 13104,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "isoginchakumoebi",
@@ -7749,7 +7860,8 @@
    "side": "photos/isoginchakumoebi-side.jpg",
    "oblique": "photos/isoginchakumoebi-oblique.jpg"
   },
-  "waitMs": 4789
+  "waitMs": 11122,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "isoginpo",
@@ -7783,7 +7895,8 @@
    "side": "photos/isoginpo-side.jpg",
    "oblique": "photos/isoginpo-oblique.jpg"
   },
-  "waitMs": 5096
+  "waitMs": 14434,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "isogonbe",
@@ -7817,7 +7930,8 @@
    "side": "photos/isogonbe-side.jpg",
    "oblique": "photos/isogonbe-oblique.jpg"
   },
-  "waitMs": 2997
+  "waitMs": 10881,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "isokasago",
@@ -7828,7 +7942,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -7851,7 +7965,8 @@
    "side": "photos/isokasago-side.jpg",
    "oblique": "photos/isokasago-oblique.jpg"
   },
-  "waitMs": 5207
+  "waitMs": 9864,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "isomaguro",
@@ -7953,7 +8068,8 @@
    "side": "photos/issentakasago-side.jpg",
    "oblique": "photos/issentakasago-oblique.jpg"
   },
-  "waitMs": 5456
+  "waitMs": 10336,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "itachiuo",
@@ -8055,7 +8171,8 @@
    "side": "photos/itohikiaji-juv-side.jpg",
    "oblique": "photos/itohikiaji-juv-oblique.jpg"
   },
-  "waitMs": 5452
+  "waitMs": 8639,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "itohikibera",
@@ -8066,7 +8183,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -8089,7 +8206,8 @@
    "side": "photos/itohikibera-side.jpg",
    "oblique": "photos/itohikibera-oblique.jpg"
   },
-  "waitMs": 4446
+  "waitMs": 8202,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "itohikihaze",
@@ -8123,7 +8241,8 @@
    "side": "photos/itohikihaze-side.jpg",
    "oblique": "photos/itohikihaze-oblique.jpg"
   },
-  "waitMs": 4563
+  "waitMs": 9702,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "itomakihitode",
@@ -8134,7 +8253,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -8157,7 +8276,8 @@
    "side": "photos/itomakihitode-side.jpg",
    "oblique": "photos/itomakihitode-oblique.jpg"
   },
-  "waitMs": 5084
+  "waitMs": 6979,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "itoyo",
@@ -8191,7 +8311,8 @@
    "side": "photos/itoyo-side.jpg",
    "oblique": "photos/itoyo-oblique.jpg"
   },
-  "waitMs": 3444
+  "waitMs": 9105,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ittencho",
@@ -8225,7 +8346,8 @@
    "side": "photos/ittencho-side.jpg",
    "oblique": "photos/ittencho-oblique.jpg"
   },
-  "waitMs": 3551
+  "waitMs": 9026,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ittenfuedai",
@@ -8440,7 +8562,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -8463,7 +8585,8 @@
    "side": "photos/jyuzuberi-side.jpg",
    "oblique": "photos/jyuzuberi-oblique.jpg"
   },
-  "waitMs": 4222
+  "waitMs": 6585,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kaeruanko",
@@ -8531,7 +8654,8 @@
    "side": "photos/kaeruuo-side.jpg",
    "oblique": "photos/kaeruuo-oblique.jpg"
   },
-  "waitMs": 4958
+  "waitMs": 7678,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kagamicho",
@@ -8542,7 +8666,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -8565,7 +8689,8 @@
    "side": "photos/kagamicho-side.jpg",
    "oblique": "photos/kagamicho-oblique.jpg"
   },
-  "waitMs": 3481
+  "waitMs": 8251,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kagokakidai",
@@ -8599,7 +8724,8 @@
    "side": "photos/kagokakidai-side.jpg",
    "oblique": "photos/kagokakidai-oblique.jpg"
   },
-  "waitMs": 5571
+  "waitMs": 4799,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kagurazame",
@@ -8667,7 +8793,8 @@
    "side": "photos/kajika-side.jpg",
    "oblique": "photos/kajika-oblique.jpg"
   },
-  "waitMs": 5208
+  "waitMs": 5673,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kakurekumanomiebi",
@@ -8701,7 +8828,8 @@
    "side": "photos/kakurekumanomiebi-side.jpg",
    "oblique": "photos/kakurekumanomiebi-oblique.jpg"
   },
-  "waitMs": 5200
+  "waitMs": 5453,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kamasubera",
@@ -8769,7 +8897,8 @@
    "side": "photos/kamatsuka-side.jpg",
    "oblique": "photos/kamatsuka-oblique.jpg"
   },
-  "waitMs": 5040
+  "waitMs": 5671,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kanmonhata",
@@ -8803,7 +8932,8 @@
    "side": "photos/kanmonhata-side.jpg",
    "oblique": "photos/kanmonhata-oblique.jpg"
   },
-  "waitMs": 5030
+  "waitMs": 6267,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kanmuri",
@@ -8950,7 +9080,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -8973,7 +9103,8 @@
    "side": "photos/karappa-side.jpg",
    "oblique": "photos/karappa-oblique.jpg"
   },
-  "waitMs": 5334
+  "waitMs": 5921,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kasago",
@@ -8984,7 +9115,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.22,
   "observed": {
@@ -9007,7 +9138,8 @@
    "side": "photos/kasago-side.jpg",
    "oblique": "photos/kasago-oblique.jpg"
   },
-  "waitMs": 2526
+  "waitMs": 4153,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kasagoaka",
@@ -9086,7 +9218,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -9109,7 +9241,8 @@
    "side": "photos/kasumichouchouuo-side.jpg",
    "oblique": "photos/kasumichouchouuo-oblique.jpg"
   },
-  "waitMs": 5053
+  "waitMs": 7053,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "katakuchi",
@@ -9120,7 +9253,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -9143,7 +9276,8 @@
    "side": "photos/katakuchi-side.jpg",
    "oblique": "photos/katakuchi-oblique.jpg"
   },
-  "waitMs": 4512
+  "waitMs": 7942,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "katsuo",
@@ -9188,7 +9322,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -9211,7 +9345,8 @@
    "side": "photos/katsuonoeboshi-side.jpg",
    "oblique": "photos/katsuonoeboshi-oblique.jpg"
   },
-  "waitMs": 22653
+  "waitMs": 7451,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "katsuonokanmuri",
@@ -9245,7 +9380,8 @@
    "side": "photos/katsuonokanmuri-side.jpg",
    "oblique": "photos/katsuonokanmuri-oblique.jpg"
   },
-  "waitMs": 19041
+  "waitMs": 6395,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kawahagi",
@@ -9256,7 +9392,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -9279,7 +9415,8 @@
    "side": "photos/kawahagi-side.jpg",
    "oblique": "photos/kawahagi-oblique.jpg"
   },
-  "waitMs": 25106
+  "waitMs": 6654,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kawamutsu",
@@ -9290,7 +9427,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.13,
   "observed": {
@@ -9313,7 +9450,8 @@
    "side": "photos/kawamutsu-side.jpg",
    "oblique": "photos/kawamutsu-oblique.jpg"
   },
-  "waitMs": 19168
+  "waitMs": 5177,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kawayoshinobori",
@@ -9324,7 +9462,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.06,
   "observed": {
@@ -9347,7 +9485,8 @@
    "side": "photos/kawayoshinobori-side.jpg",
    "oblique": "photos/kawayoshinobori-oblique.jpg"
   },
-  "waitMs": 19230
+  "waitMs": 5123,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kegani",
@@ -9358,7 +9497,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -9381,7 +9520,8 @@
    "side": "photos/kegani-side.jpg",
    "oblique": "photos/kegani-oblique.jpg"
   },
-  "waitMs": 16195
+  "waitMs": 5005,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kelpbass",
@@ -9449,7 +9589,8 @@
    "side": "photos/kelpgreenling-side.jpg",
    "oblique": "photos/kelpgreenling-oblique.jpg"
   },
-  "waitMs": 18778
+  "waitMs": 5238,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kelprockfish",
@@ -9562,7 +9703,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -9585,7 +9726,8 @@
    "side": "photos/kerama-side.jpg",
    "oblique": "photos/kerama-oblique.jpg"
   },
-  "waitMs": 17715
+  "waitMs": 5884,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "keyari",
@@ -9619,7 +9761,8 @@
    "side": "photos/keyari-side.jpg",
    "oblique": "photos/keyari-oblique.jpg"
   },
-  "waitMs": 8928
+  "waitMs": 4093,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kihada",
@@ -9664,7 +9807,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -9687,7 +9830,8 @@
    "side": "photos/kihassoku-side.jpg",
    "oblique": "photos/kihassoku-oblique.jpg"
   },
-  "waitMs": 16802
+  "waitMs": 4979,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kihitode",
@@ -9698,7 +9842,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.22,
   "observed": {
@@ -9721,7 +9865,8 @@
    "side": "photos/kihitode-side.jpg",
    "oblique": "photos/kihitode-oblique.jpg"
   },
-  "waitMs": 11694
+  "waitMs": 5327,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kiirohagi",
@@ -9755,7 +9900,8 @@
    "side": "photos/kiirohagi-side.jpg",
    "oblique": "photos/kiirohagi-oblique.jpg"
   },
-  "waitMs": 14868
+  "waitMs": 4043,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kiiroumiushi",
@@ -9766,7 +9912,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.08,
   "observed": {
@@ -9789,7 +9935,8 @@
    "side": "photos/kiiroumiushi-side.jpg",
    "oblique": "photos/kiiroumiushi-oblique.jpg"
   },
-  "waitMs": 13283
+  "waitMs": 5048,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kinchakudai",
@@ -9800,7 +9947,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -9823,7 +9970,8 @@
    "side": "photos/kinchakudai-side.jpg",
    "oblique": "photos/kinchakudai-oblique.jpg"
   },
-  "waitMs": 11299
+  "waitMs": 4865,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kinchakudai2",
@@ -9857,7 +10005,8 @@
    "side": "photos/kinchakudai2-side.jpg",
    "oblique": "photos/kinchakudai2-oblique.jpg"
   },
-  "waitMs": 14102
+  "waitMs": 3809,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kinchakuhagi",
@@ -9925,7 +10074,8 @@
    "side": "photos/kingyohanadai-side.jpg",
    "oblique": "photos/kingyohanadai-oblique.jpg"
   },
-  "waitMs": 11189
+  "waitMs": 5415,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kinmedai",
@@ -9993,7 +10143,8 @@
    "side": "photos/kinmemodoki2-side.jpg",
    "oblique": "photos/kinmemodoki2-oblique.jpg"
   },
-  "waitMs": 10684
+  "waitMs": 5438,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kinsenishimochi",
@@ -10027,7 +10178,8 @@
    "side": "photos/kinsenishimochi-side.jpg",
    "oblique": "photos/kinsenishimochi-oblique.jpg"
   },
-  "waitMs": 12223
+  "waitMs": 5507,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kinubari",
@@ -10038,7 +10190,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -10061,7 +10213,8 @@
    "side": "photos/kinubari-side.jpg",
    "oblique": "photos/kinubari-oblique.jpg"
   },
-  "waitMs": 12887
+  "waitMs": 5420,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kirinmino",
@@ -10095,7 +10248,8 @@
    "side": "photos/kirinmino-side.jpg",
    "oblique": "photos/kirinmino-oblique.jpg"
   },
-  "waitMs": 9226
+  "waitMs": 5445,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kitamakura",
@@ -10129,7 +10283,8 @@
    "side": "photos/kitamakura-side.jpg",
    "oblique": "photos/kitamakura-oblique.jpg"
   },
-  "waitMs": 9992
+  "waitMs": 4205,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kitamurasakiuni",
@@ -10140,7 +10295,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -10163,7 +10318,8 @@
    "side": "photos/kitamurasakiuni-side.jpg",
    "oblique": "photos/kitamurasakiuni-oblique.jpg"
   },
-  "waitMs": 8008
+  "waitMs": 5770,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kitaottosei",
@@ -10435,7 +10591,8 @@
    "side": "photos/koganeyakko-side.jpg",
    "oblique": "photos/koganeyakko-oblique.jpg"
   },
-  "waitMs": 5493
+  "waitMs": 5553,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "koi",
@@ -10503,7 +10660,8 @@
    "side": "photos/koiboumiushi-side.jpg",
    "oblique": "photos/koiboumiushi-oblique.jpg"
   },
-  "waitMs": 6128
+  "waitMs": 6084,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kokuhanara",
@@ -10571,7 +10729,8 @@
    "side": "photos/kokutenfugu-side.jpg",
    "oblique": "photos/kokutenfugu-oblique.jpg"
   },
-  "waitMs": 5741
+  "waitMs": 6884,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "komai",
@@ -10639,7 +10798,8 @@
    "side": "photos/komonumiushi-side.jpg",
    "oblique": "photos/komonumiushi-oblique.jpg"
   },
-  "waitMs": 6305
+  "waitMs": 6005,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "komonyadokari",
@@ -10673,7 +10833,8 @@
    "side": "photos/komonyadokari-side.jpg",
    "oblique": "photos/komonyadokari-oblique.jpg"
   },
-  "waitMs": 6113
+  "waitMs": 6451,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "konguoufugu",
@@ -10741,7 +10902,8 @@
    "side": "photos/konoshiro-side.jpg",
    "oblique": "photos/konoshiro-oblique.jpg"
   },
-  "waitMs": 5570
+  "waitMs": 5383,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kooriuo",
@@ -10843,7 +11005,8 @@
    "side": "photos/kotobukiebi-side.jpg",
    "oblique": "photos/kotobukiebi-oblique.jpg"
   },
-  "waitMs": 5309
+  "waitMs": 5049,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kotohiki",
@@ -10877,7 +11040,8 @@
    "side": "photos/kotohiki-side.jpg",
    "oblique": "photos/kotohiki-oblique.jpg"
   },
-  "waitMs": 5209
+  "waitMs": 5550,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kouika",
@@ -10945,7 +11109,8 @@
    "side": "photos/koumoridako-side.jpg",
    "oblique": "photos/koumoridako-oblique.jpg"
   },
-  "waitMs": 5626
+  "waitMs": 5817,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kouteipengin",
@@ -10990,7 +11155,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -11013,7 +11178,8 @@
    "side": "photos/kudagonbe-side.jpg",
    "oblique": "photos/kudagonbe-oblique.jpg"
   },
-  "waitMs": 4861
+  "waitMs": 5280,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kue",
@@ -11081,7 +11247,8 @@
    "side": "photos/kugibera-side.jpg",
    "oblique": "photos/kugibera-oblique.jpg"
   },
-  "waitMs": 4759
+  "waitMs": 4136,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kumadori",
@@ -11126,7 +11293,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.13,
   "observed": {
@@ -11149,7 +11316,8 @@
    "side": "photos/kumadorikaeruankou-side.jpg",
    "oblique": "photos/kumadorikaeruankou-oblique.jpg"
   },
-  "waitMs": 3425
+  "waitMs": 2954,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kumanomi",
@@ -11183,7 +11351,8 @@
    "side": "photos/kumanomi-side.jpg",
    "oblique": "photos/kumanomi-oblique.jpg"
   },
-  "waitMs": 4570
+  "waitMs": 5076,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kumasasa",
@@ -11228,7 +11397,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -11251,7 +11420,8 @@
    "side": "photos/kumohitode-side.jpg",
    "oblique": "photos/kumohitode-oblique.jpg"
   },
-  "waitMs": 3995
+  "waitMs": 3725,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurakakecho",
@@ -11262,7 +11432,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -11285,7 +11455,8 @@
    "side": "photos/kurakakecho-side.jpg",
    "oblique": "photos/kurakakecho-oblique.jpg"
   },
-  "waitMs": 4253
+  "waitMs": 4983,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurenai",
@@ -11319,7 +11490,8 @@
    "side": "photos/kurenai-side.jpg",
    "oblique": "photos/kurenai-oblique.jpg"
   },
-  "waitMs": 2459
+  "waitMs": 4524,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kuroawabi",
@@ -11353,7 +11525,8 @@
    "side": "photos/kuroawabi-side.jpg",
    "oblique": "photos/kuroawabi-oblique.jpg"
   },
-  "waitMs": 2980
+  "waitMs": 3055,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurodai",
@@ -11455,7 +11628,8 @@
    "side": "photos/kurohako-side.jpg",
    "oblique": "photos/kurohako-oblique.jpg"
   },
-  "waitMs": 5075
+  "waitMs": 4879,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kuroheriitohikibera",
@@ -11489,7 +11663,8 @@
    "side": "photos/kuroheriitohikibera-side.jpg",
    "oblique": "photos/kuroheriitohikibera-oblique.jpg"
   },
-  "waitMs": 5251
+  "waitMs": 4977,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurohoshi",
@@ -11523,7 +11698,8 @@
    "side": "photos/kurohoshi-side.jpg",
    "oblique": "photos/kurohoshi-oblique.jpg"
   },
-  "waitMs": 5159
+  "waitMs": 4853,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurohoshimanjuu",
@@ -11534,7 +11710,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -11557,7 +11733,8 @@
    "side": "photos/kurohoshimanjuu-side.jpg",
    "oblique": "photos/kurohoshimanjuu-oblique.jpg"
   },
-  "waitMs": 6241
+  "waitMs": 4999,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kuromaguro2",
@@ -11568,7 +11745,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.06,
   "observed": {
@@ -11591,7 +11768,8 @@
    "side": "photos/kuromaguro2-side.jpg",
    "oblique": "photos/kuromaguro2-oblique.jpg"
   },
-  "waitMs": 5149
+  "waitMs": 4263,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kuronamako",
@@ -11693,7 +11871,8 @@
    "side": "photos/kurosora-side.jpg",
    "oblique": "photos/kurosora-oblique.jpg"
   },
-  "waitMs": 5417
+  "waitMs": 3784,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurosujiryugu",
@@ -11704,7 +11883,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -11727,7 +11906,8 @@
    "side": "photos/kurosujiryugu-side.jpg",
    "oblique": "photos/kurosujiryugu-oblique.jpg"
   },
-  "waitMs": 5417
+  "waitMs": 25933,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurosuzu",
@@ -11738,7 +11918,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -11761,7 +11941,8 @@
    "side": "photos/kurosuzu-side.jpg",
    "oblique": "photos/kurosuzu-oblique.jpg"
   },
-  "waitMs": 5094
+  "waitMs": 26115,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kuroyurihaze",
@@ -11772,7 +11953,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -11795,7 +11976,8 @@
    "side": "photos/kuroyurihaze-side.jpg",
    "oblique": "photos/kuroyurihaze-oblique.jpg"
   },
-  "waitMs": 5147
+  "waitMs": 25020,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kurumi",
@@ -11806,7 +11988,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -11829,7 +12011,8 @@
    "side": "photos/kurumi-side.jpg",
    "oblique": "photos/kurumi-oblique.jpg"
   },
-  "waitMs": 4995
+  "waitMs": 18617,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kusafugu",
@@ -11863,7 +12046,8 @@
    "side": "photos/kusafugu-side.jpg",
    "oblique": "photos/kusafugu-oblique.jpg"
   },
-  "waitMs": 3392
+  "waitMs": 21794,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kushikurage",
@@ -11874,7 +12058,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -11897,7 +12081,8 @@
    "side": "photos/kushikurage-side.jpg",
    "oblique": "photos/kushikurage-oblique.jpg"
   },
-  "waitMs": 5116
+  "waitMs": 20097,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kyuriuo",
@@ -11931,7 +12116,8 @@
    "side": "photos/kyuriuo-side.jpg",
    "oblique": "photos/kyuriuo-oblique.jpg"
   },
-  "waitMs": 5080
+  "waitMs": 20020,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "kyusen",
@@ -11965,7 +12151,8 @@
    "side": "photos/kyusen-side.jpg",
    "oblique": "photos/kyusen-oblique.jpg"
   },
-  "waitMs": 5177
+  "waitMs": 17002,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "lagoonpipefish",
@@ -11999,7 +12186,8 @@
    "side": "photos/lagoonpipefish-side.jpg",
    "oblique": "photos/lagoonpipefish-oblique.jpg"
   },
-  "waitMs": 4691
+  "waitMs": 22241,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "lionfish",
@@ -12101,7 +12289,8 @@
    "side": "photos/maaji-side.jpg",
    "oblique": "photos/maaji-oblique.jpg"
   },
-  "waitMs": 3615
+  "waitMs": 20958,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "maanago",
@@ -12373,7 +12562,8 @@
    "side": "photos/magaki-side.jpg",
    "oblique": "photos/magaki-oblique.jpg"
   },
-  "waitMs": 16066
+  "waitMs": 17611,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "magarei",
@@ -12486,7 +12676,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -12509,7 +12699,8 @@
    "side": "photos/mahaze-side.jpg",
    "oblique": "photos/mahaze-oblique.jpg"
   },
-  "waitMs": 17665
+  "waitMs": 19086,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mahitode",
@@ -12543,7 +12734,8 @@
    "side": "photos/mahitode-side.jpg",
    "oblique": "photos/mahitode-oblique.jpg"
   },
-  "waitMs": 18254
+  "waitMs": 15118,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "majiriaigo",
@@ -12645,7 +12837,8 @@
    "side": "photos/manamako-side.jpg",
    "oblique": "photos/manamako-oblique.jpg"
   },
-  "waitMs": 12223
+  "waitMs": 15433,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "manjuhitode",
@@ -12679,7 +12872,8 @@
    "side": "photos/manjuhitode-side.jpg",
    "oblique": "photos/manjuhitode-oblique.jpg"
   },
-  "waitMs": 13293
+  "waitMs": 17653,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "manta",
@@ -12792,7 +12986,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -12815,7 +13009,8 @@
    "side": "photos/matsukasa-side.jpg",
    "oblique": "photos/matsukasa-oblique.jpg"
   },
-  "waitMs": 17085
+  "waitMs": 16658,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mebachi",
@@ -12860,7 +13055,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -12883,7 +13078,8 @@
    "side": "photos/mebaru-side.jpg",
    "oblique": "photos/mebaru-oblique.jpg"
   },
-  "waitMs": 6850
+  "waitMs": 13885,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "medai",
@@ -12928,7 +13124,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.03,
   "observed": {
@@ -12951,7 +13147,8 @@
    "side": "photos/medaka-side.jpg",
    "oblique": "photos/medaka-oblique.jpg"
   },
-  "waitMs": 13535
+  "waitMs": 12846,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "megalodon",
@@ -12996,7 +13193,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -13019,7 +13216,8 @@
    "side": "photos/megane-gonbe-side.jpg",
    "oblique": "photos/megane-gonbe-oblique.jpg"
   },
-  "waitMs": 18382
+  "waitMs": 12685,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "meganeagoamadai",
@@ -13053,7 +13251,8 @@
    "side": "photos/meganeagoamadai-side.jpg",
    "oblique": "photos/meganeagoamadai-oblique.jpg"
   },
-  "waitMs": 12253
+  "waitMs": 13417,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "meganeuo",
@@ -13087,7 +13286,8 @@
    "side": "photos/meganeuo-side.jpg",
    "oblique": "photos/meganeuo-oblique.jpg"
   },
-  "waitMs": 16489
+  "waitMs": 12028,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mehikari",
@@ -13098,7 +13298,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -13121,7 +13321,8 @@
    "side": "photos/mehikari-side.jpg",
    "oblique": "photos/mehikari-oblique.jpg"
   },
-  "waitMs": 13115
+  "waitMs": 14105,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mejina",
@@ -13189,7 +13390,8 @@
    "side": "photos/meribeumiushi-side.jpg",
    "oblique": "photos/meribeumiushi-oblique.jpg"
   },
-  "waitMs": 11163
+  "waitMs": 13341,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mikadocho",
@@ -13200,7 +13402,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.14,
   "observed": {
@@ -13223,7 +13425,8 @@
    "side": "photos/mikadocho-side.jpg",
    "oblique": "photos/mikadocho-oblique.jpg"
   },
-  "waitMs": 9544
+  "waitMs": 14225,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mikadoumiushi",
@@ -13257,7 +13460,8 @@
    "side": "photos/mikadoumiushi-side.jpg",
    "oblique": "photos/mikadoumiushi-oblique.jpg"
   },
-  "waitMs": 9226
+  "waitMs": 11429,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mikazukitsubame",
@@ -13336,7 +13540,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -13359,7 +13563,8 @@
    "side": "photos/minamiakaeso-side.jpg",
    "oblique": "photos/minamiakaeso-oblique.jpg"
   },
-  "waitMs": 9277
+  "waitMs": 10306,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "minamihatatate",
@@ -13393,7 +13598,8 @@
    "side": "photos/minamihatatate-side.jpg",
    "oblique": "photos/minamihatatate-oblique.jpg"
   },
-  "waitMs": 8597
+  "waitMs": 10942,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "minamiisuzumi",
@@ -13472,7 +13678,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -13495,7 +13701,8 @@
    "side": "photos/minamitenagaebi-side.jpg",
    "oblique": "photos/minamitenagaebi-oblique.jpg"
   },
-  "waitMs": 7907
+  "waitMs": 7549,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "minokasago",
@@ -13563,7 +13770,8 @@
    "side": "photos/misuji-side.jpg",
    "oblique": "photos/misuji-oblique.jpg"
   },
-  "waitMs": 5937
+  "waitMs": 8501,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "misujicho",
@@ -13597,7 +13805,8 @@
    "side": "photos/misujicho-side.jpg",
    "oblique": "photos/misujicho-oblique.jpg"
   },
-  "waitMs": 7442
+  "waitMs": 8543,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mitsuboshi",
@@ -13608,7 +13817,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -13631,7 +13840,8 @@
    "side": "photos/mitsuboshi-side.jpg",
    "oblique": "photos/mitsuboshi-oblique.jpg"
   },
-  "waitMs": 9295
+  "waitMs": 9090,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mitsukurizame",
@@ -13710,7 +13920,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.13,
   "observed": {
@@ -13733,7 +13943,8 @@
    "side": "photos/mizorecho-side.jpg",
    "oblique": "photos/mizorecho-oblique.jpg"
   },
-  "waitMs": 7884
+  "waitMs": 9156,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mizoreumiushi",
@@ -13744,7 +13955,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.05,
   "observed": {
@@ -13767,7 +13978,8 @@
    "side": "photos/mizoreumiushi-side.jpg",
    "oblique": "photos/mizoreumiushi-oblique.jpg"
   },
-  "waitMs": 5910
+  "waitMs": 8913,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mizudako",
@@ -13835,7 +14047,8 @@
    "side": "photos/mizuhikigani-side.jpg",
    "oblique": "photos/mizuhikigani-oblique.jpg"
   },
-  "waitMs": 6517
+  "waitMs": 6760,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mizuuo",
@@ -13903,7 +14116,8 @@
    "side": "photos/mokuzugani-side.jpg",
    "oblique": "photos/mokuzugani-oblique.jpg"
   },
-  "waitMs": 5270
+  "waitMs": 6603,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "monhanashako",
@@ -13914,7 +14128,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -13937,7 +14151,8 @@
    "side": "photos/monhanashako-side.jpg",
    "oblique": "photos/monhanashako-oblique.jpg"
   },
-  "waitMs": 6571
+  "waitMs": 6722,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "monngara",
@@ -14073,7 +14288,8 @@
    "side": "photos/moorishidol-side.jpg",
    "oblique": "photos/moorishidol-oblique.jpg"
   },
-  "waitMs": 5475
+  "waitMs": 6025,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "moray",
@@ -14175,7 +14391,8 @@
    "side": "photos/mukadeebi-side.jpg",
    "oblique": "photos/mukadeebi-oblique.jpg"
   },
-  "waitMs": 5527
+  "waitMs": 6252,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mukademino",
@@ -14209,7 +14426,8 @@
    "side": "photos/mukademino-side.jpg",
    "oblique": "photos/mukademino-oblique.jpg"
   },
-  "waitMs": 4906
+  "waitMs": 5510,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "muneeso",
@@ -14220,7 +14438,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.07,
   "observed": {
@@ -14243,7 +14461,8 @@
    "side": "photos/muneeso-side.jpg",
    "oblique": "photos/muneeso-oblique.jpg"
   },
-  "waitMs": 4426
+  "waitMs": 5524,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "murasakiuni",
@@ -14277,7 +14496,8 @@
    "side": "photos/murasakiuni-side.jpg",
    "oblique": "photos/murasakiuni-oblique.jpg"
   },
-  "waitMs": 3791
+  "waitMs": 5922,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "murasame",
@@ -14311,7 +14531,8 @@
    "side": "photos/murasame-side.jpg",
    "oblique": "photos/murasame-oblique.jpg"
   },
-  "waitMs": 5024
+  "waitMs": 5804,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "mushiumiushi",
@@ -14345,7 +14566,8 @@
    "side": "photos/mushiumiushi-side.jpg",
    "oblique": "photos/mushiumiushi-oblique.jpg"
   },
-  "waitMs": 5927
+  "waitMs": 6912,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "musujikoshoudai",
@@ -14390,7 +14612,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -14413,7 +14635,8 @@
    "side": "photos/nagahanadai-side.jpg",
    "oblique": "photos/nagahanadai-oblique.jpg"
   },
-  "waitMs": 4780
+  "waitMs": 8060,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nagasakisuzu",
@@ -14447,7 +14670,8 @@
    "side": "photos/nagasakisuzu-side.jpg",
    "oblique": "photos/nagasakisuzu-oblique.jpg"
   },
-  "waitMs": 3910
+  "waitMs": 5557,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "namazu",
@@ -14492,7 +14716,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -14515,7 +14739,8 @@
    "side": "photos/namidakurohagi-side.jpg",
    "oblique": "photos/namidakurohagi-oblique.jpg"
   },
-  "waitMs": 4849
+  "waitMs": 6965,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nannyoukinme",
@@ -14617,7 +14842,8 @@
    "side": "photos/nejirinbou-side.jpg",
    "oblique": "photos/nejirinbou-oblique.jpg"
   },
-  "waitMs": 3604
+  "waitMs": 5437,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nekozame",
@@ -14662,7 +14888,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.07,
   "observed": {
@@ -14685,7 +14911,8 @@
    "side": "photos/nettaisuzu-side.jpg",
    "oblique": "photos/nettaisuzu-oblique.jpg"
   },
-  "waitMs": 5526
+  "waitMs": 5976,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nezumigochi",
@@ -14719,7 +14946,8 @@
    "side": "photos/nezumigochi-side.jpg",
    "oblique": "photos/nezumigochi-oblique.jpg"
   },
-  "waitMs": 2538
+  "waitMs": 5276,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nezusuzu",
@@ -14730,7 +14958,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -14753,7 +14981,8 @@
    "side": "photos/nezusuzu-side.jpg",
    "oblique": "photos/nezusuzu-oblique.jpg"
   },
-  "waitMs": 4045
+  "waitMs": 5552,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nigoi",
@@ -14821,7 +15050,8 @@
    "side": "photos/nijiginpo-side.jpg",
    "oblique": "photos/nijiginpo-oblique.jpg"
   },
-  "waitMs": 5154
+  "waitMs": 5316,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nijihagi",
@@ -14889,7 +15119,8 @@
    "side": "photos/nijihata-side.jpg",
    "oblique": "photos/nijihata-oblique.jpg"
   },
-  "waitMs": 6713
+  "waitMs": 4942,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nipponbaratanago",
@@ -14923,7 +15154,8 @@
    "side": "photos/nipponbaratanago-side.jpg",
    "oblique": "photos/nipponbaratanago-oblique.jpg"
   },
-  "waitMs": 5211
+  "waitMs": 5076,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nisefuurai",
@@ -15059,7 +15291,8 @@
    "side": "photos/nisemochi-side.jpg",
    "oblique": "photos/nisemochi-oblique.jpg"
   },
-  "waitMs": 5492
+  "waitMs": 5141,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nishikibera",
@@ -15093,7 +15326,8 @@
    "side": "photos/nishikibera-side.jpg",
    "oblique": "photos/nishikibera-oblique.jpg"
   },
-  "waitMs": 4829
+  "waitMs": 4699,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nishikiebi",
@@ -15161,7 +15395,8 @@
    "side": "photos/nishikifuuraiuo-side.jpg",
    "oblique": "photos/nishikifuuraiuo-oblique.jpg"
   },
-  "waitMs": 5318
+  "waitMs": 4828,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nishikigoi",
@@ -15195,7 +15430,8 @@
    "side": "photos/nishikigoi-side.jpg",
    "oblique": "photos/nishikigoi-oblique.jpg"
   },
-  "waitMs": 4770
+  "waitMs": 4938,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nishikigoi-p12",
@@ -15240,7 +15476,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -15263,7 +15499,8 @@
    "side": "photos/nishikiumiushi-side.jpg",
    "oblique": "photos/nishikiumiushi-oblique.jpg"
   },
-  "waitMs": 5153
+  "waitMs": 4459,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nishikiyakko",
@@ -15297,7 +15534,8 @@
    "side": "photos/nishikiyakko-side.jpg",
    "oblique": "photos/nishikiyakko-oblique.jpg"
   },
-  "waitMs": 4700
+  "waitMs": 5250,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nishin",
@@ -15365,7 +15603,8 @@
    "side": "photos/nisikiteguri-side.jpg",
    "oblique": "photos/nisikiteguri-oblique.jpg"
   },
-  "waitMs": 19269
+  "waitMs": 4441,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nitari",
@@ -15478,7 +15717,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -15501,7 +15740,8 @@
    "side": "photos/nokogiridai-side.jpg",
    "oblique": "photos/nokogiridai-oblique.jpg"
   },
-  "waitMs": 18451
+  "waitMs": 5445,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nokogirigazami",
@@ -15535,7 +15775,8 @@
    "side": "photos/nokogirigazami-side.jpg",
    "oblique": "photos/nokogirigazami-oblique.jpg"
   },
-  "waitMs": 23052
+  "waitMs": 5487,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "nokogirihagi",
@@ -15569,7 +15810,8 @@
    "side": "photos/nokogirihagi-side.jpg",
    "oblique": "photos/nokogirihagi-oblique.jpg"
   },
-  "waitMs": 18517
+  "waitMs": 5554,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "noro",
@@ -15716,7 +15958,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -15739,7 +15981,8 @@
    "side": "photos/obitensu-side.jpg",
    "oblique": "photos/obitensu-oblique.jpg"
   },
-  "waitMs": 17485
+  "waitMs": 5427,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "octopus",
@@ -15784,7 +16027,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.05,
   "observed": {
@@ -15807,7 +16050,8 @@
    "side": "photos/odorikakureebi-side.jpg",
    "oblique": "photos/odorikakureebi-oblique.jpg"
   },
-  "waitMs": 15649
+  "waitMs": 4908,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "offshoreflying",
@@ -15875,7 +16119,8 @@
    "side": "photos/ogurotoragisu-side.jpg",
    "oblique": "photos/ogurotoragisu-oblique.jpg"
   },
-  "waitMs": 13578
+  "waitMs": 5416,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ojisan",
@@ -15886,7 +16131,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -15909,7 +16154,8 @@
    "side": "photos/ojisan-side.jpg",
    "oblique": "photos/ojisan-oblique.jpg"
   },
-  "waitMs": 16890
+  "waitMs": 5427,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "okinahimeji",
@@ -16079,7 +16325,8 @@
    "side": "photos/onihatatate-side.jpg",
    "oblique": "photos/onihatatate-oblique.jpg"
   },
-  "waitMs": 12920
+  "waitMs": 6481,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "onihitode",
@@ -16181,7 +16428,8 @@
    "side": "photos/onikasago-side.jpg",
    "oblique": "photos/onikasago-oblique.jpg"
   },
-  "waitMs": 8871
+  "waitMs": 5437,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "onikinme",
@@ -16215,7 +16463,8 @@
    "side": "photos/onikinme-side.jpg",
    "oblique": "photos/onikinme-oblique.jpg"
   },
-  "waitMs": 9188
+  "waitMs": 4374,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "oofueyakkodai",
@@ -16249,7 +16498,8 @@
    "side": "photos/oofueyakkodai-side.jpg",
    "oblique": "photos/oofueyakkodai-oblique.jpg"
   },
-  "waitMs": 10307
+  "waitMs": 6603,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ooguchiboya",
@@ -16283,7 +16533,8 @@
    "side": "photos/ooguchiboya-side.jpg",
    "oblique": "photos/ooguchiboya-oblique.jpg"
   },
-  "waitMs": 8999
+  "waitMs": 6475,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ooikari",
@@ -16385,7 +16636,8 @@
    "side": "photos/ookamiuo2-side.jpg",
    "oblique": "photos/ookamiuo2-oblique.jpg"
   },
-  "waitMs": 7480
+  "waitMs": 5391,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "oomejirozame",
@@ -16623,7 +16875,8 @@
    "side": "photos/otohimeebi-side.jpg",
    "oblique": "photos/otohimeebi-oblique.jpg"
   },
-  "waitMs": 6819
+  "waitMs": 5395,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "otomebera",
@@ -16657,7 +16910,8 @@
    "side": "photos/otomebera-side.jpg",
    "oblique": "photos/otomebera-oblique.jpg"
   },
-  "waitMs": 5573
+  "waitMs": 5437,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "otomeumiushi",
@@ -16668,7 +16922,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.03,
   "observed": {
@@ -16691,7 +16945,8 @@
    "side": "photos/otomeumiushi-side.jpg",
    "oblique": "photos/otomeumiushi-oblique.jpg"
   },
-  "waitMs": 6065
+  "waitMs": 5604,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "oumugai",
@@ -16702,7 +16957,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -16725,7 +16980,8 @@
    "side": "photos/oumugai-side.jpg",
    "oblique": "photos/oumugai-oblique.jpg"
   },
-  "waitMs": 7406
+  "waitMs": 5038,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "owankurage",
@@ -16736,7 +16992,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -16759,7 +17015,8 @@
    "side": "photos/owankurage-side.jpg",
    "oblique": "photos/owankurage-oblique.jpg"
   },
-  "waitMs": 6741
+  "waitMs": 5856,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "oyabicha",
@@ -16793,7 +17050,8 @@
    "side": "photos/oyabicha-side.jpg",
    "oblique": "photos/oyabicha-oblique.jpg"
   },
-  "waitMs": 4120
+  "waitMs": 2924,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "paipuuni",
@@ -16827,7 +17085,8 @@
    "side": "photos/paipuuni-side.jpg",
    "oblique": "photos/paipuuni-oblique.jpg"
   },
-  "waitMs": 6733
+  "waitMs": 3997,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "parrotfish",
@@ -17031,7 +17290,8 @@
    "side": "photos/pygmyseahorse-side.jpg",
    "oblique": "photos/pygmyseahorse-oblique.jpg"
   },
-  "waitMs": 5330
+  "waitMs": 4637,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "rabuka",
@@ -17133,7 +17393,8 @@
    "side": "photos/rappauni-side.jpg",
    "oblique": "photos/rappauni-oblique.jpg"
   },
-  "waitMs": 5564
+  "waitMs": 5888,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "reefdragonet",
@@ -17144,7 +17405,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.08,
   "observed": {
@@ -17167,7 +17428,8 @@
    "side": "photos/reefdragonet-side.jpg",
    "oblique": "photos/reefdragonet-oblique.jpg"
   },
-  "waitMs": 3686
+  "waitMs": 4655,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "remonsuzu",
@@ -17201,7 +17463,8 @@
    "side": "photos/remonsuzu-side.jpg",
    "oblique": "photos/remonsuzu-oblique.jpg"
   },
-  "waitMs": 4863
+  "waitMs": 4977,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "renten",
@@ -17235,7 +17498,8 @@
    "side": "photos/renten-side.jpg",
    "oblique": "photos/renten-oblique.jpg"
   },
-  "waitMs": 5471
+  "waitMs": 5247,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "renten2",
@@ -17269,7 +17533,8 @@
    "side": "photos/renten2-side.jpg",
    "oblique": "photos/renten2-oblique.jpg"
   },
-  "waitMs": 3763
+  "waitMs": 4811,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "rockyfilefish",
@@ -17280,7 +17545,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -17303,7 +17568,8 @@
    "side": "photos/rockyfilefish-side.jpg",
    "oblique": "photos/rockyfilefish-oblique.jpg"
   },
-  "waitMs": 4528
+  "waitMs": 4824,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "rokusen",
@@ -17337,7 +17603,8 @@
    "side": "photos/rokusen-side.jpg",
    "oblique": "photos/rokusen-oblique.jpg"
   },
-  "waitMs": 5083
+  "waitMs": 4723,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "rokusenfuedai",
@@ -17439,7 +17706,8 @@
    "side": "photos/rurisuzu-side.jpg",
    "oblique": "photos/rurisuzu-oblique.jpg"
   },
-  "waitMs": 4843
+  "waitMs": 1540,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ruriyakko",
@@ -17450,7 +17718,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -17473,7 +17741,8 @@
    "side": "photos/ruriyakko-side.jpg",
    "oblique": "photos/ruriyakko-oblique.jpg"
   },
-  "waitMs": 4049
+  "waitMs": 3587,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ryuuguuberaginpo",
@@ -17484,7 +17753,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -17507,7 +17776,8 @@
    "side": "photos/ryuuguuberaginpo-side.jpg",
    "oblique": "photos/ryuuguuberaginpo-oblique.jpg"
   },
-  "waitMs": 2705
+  "waitMs": 18658,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sabahi",
@@ -17552,7 +17822,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -17575,7 +17845,8 @@
    "side": "photos/sakasakurage-side.jpg",
    "oblique": "photos/sakasakurage-oblique.jpg"
   },
-  "waitMs": 5331
+  "waitMs": 23074,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sakegashira",
@@ -17654,7 +17925,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.03,
   "observed": {
@@ -17677,7 +17948,8 @@
    "side": "photos/sakuraumiushi-side.jpg",
    "oblique": "photos/sakuraumiushi-oblique.jpg"
   },
-  "waitMs": 5724
+  "waitMs": 17748,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sakuraumiushi2",
@@ -17688,7 +17960,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.04,
   "observed": {
@@ -17711,7 +17983,8 @@
    "side": "photos/sakuraumiushi2-side.jpg",
    "oblique": "photos/sakuraumiushi2-oblique.jpg"
   },
-  "waitMs": 5253
+  "waitMs": 22829,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sangoaigo",
@@ -17745,7 +18018,8 @@
    "side": "photos/sangoaigo-side.jpg",
    "oblique": "photos/sangoaigo-oblique.jpg"
   },
-  "waitMs": 4841
+  "waitMs": 19801,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sangogani",
@@ -17756,7 +18030,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.03,
   "observed": {
@@ -17779,7 +18053,8 @@
    "side": "photos/sangogani-side.jpg",
    "oblique": "photos/sangogani-oblique.jpg"
   },
-  "waitMs": 4901
+  "waitMs": 17386,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sanyouchu",
@@ -17824,7 +18099,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -17847,7 +18122,8 @@
    "side": "photos/sappa-side.jpg",
    "oblique": "photos/sappa-oblique.jpg"
   },
-  "waitMs": 2997
+  "waitMs": 18335,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sarasaebi",
@@ -17881,7 +18157,8 @@
    "side": "photos/sarasaebi-side.jpg",
    "oblique": "photos/sarasaebi-oblique.jpg"
   },
-  "waitMs": 6023
+  "waitMs": 22135,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sarasagonbe",
@@ -17892,7 +18169,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.07,
   "observed": {
@@ -17915,7 +18192,8 @@
    "side": "photos/sarasagonbe-side.jpg",
    "oblique": "photos/sarasagonbe-oblique.jpg"
   },
-  "waitMs": 7114
+  "waitMs": 29734,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sarasahata",
@@ -17983,7 +18261,8 @@
    "side": "photos/sarasaumiushi-side.jpg",
    "oblique": "photos/sarasaumiushi-oblique.jpg"
   },
-  "waitMs": 5725
+  "waitMs": 19537,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sardine",
@@ -18017,7 +18296,8 @@
    "side": "photos/sardine-side.jpg",
    "oblique": "photos/sardine-oblique.jpg"
   },
-  "waitMs": 5174
+  "waitMs": 19342,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sawagani",
@@ -18051,7 +18331,8 @@
    "side": "photos/sawagani-side.jpg",
    "oblique": "photos/sawagani-oblique.jpg"
   },
-  "waitMs": 5314
+  "waitMs": 16555,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sawara",
@@ -18096,7 +18377,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.1,
   "observed": {
@@ -18119,7 +18400,8 @@
    "side": "photos/sazae-side.jpg",
    "oblique": "photos/sazae-oblique.jpg"
   },
-  "waitMs": 4372
+  "waitMs": 15406,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sazanamifugu",
@@ -18187,7 +18469,8 @@
    "side": "photos/sazanamihagi-side.jpg",
    "oblique": "photos/sazanamihagi-oblique.jpg"
   },
-  "waitMs": 4778
+  "waitMs": 21918,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sazanamiyakko",
@@ -18255,7 +18538,8 @@
    "side": "photos/segurocho-side.jpg",
    "oblique": "photos/segurocho-oblique.jpg"
   },
-  "waitMs": 5315
+  "waitMs": 16439,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "semiebi",
@@ -18323,7 +18607,8 @@
    "side": "photos/senasuji-side.jpg",
    "oblique": "photos/senasuji-oblique.jpg"
   },
-  "waitMs": 5156
+  "waitMs": 14290,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "senjunamako",
@@ -18357,7 +18642,8 @@
    "side": "photos/senjunamako-side.jpg",
    "oblique": "photos/senjunamako-oblique.jpg"
   },
-  "waitMs": 6133
+  "waitMs": 14487,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sennendai",
@@ -18402,7 +18688,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -18425,7 +18711,8 @@
    "side": "photos/senorita-side.jpg",
    "oblique": "photos/senorita-oblique.jpg"
   },
-  "waitMs": 19875
+  "waitMs": 15131,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shachi",
@@ -18504,7 +18791,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -18527,7 +18814,8 @@
    "side": "photos/shichisencho-side.jpg",
    "oblique": "photos/shichisencho-oblique.jpg"
   },
-  "waitMs": 19531
+  "waitMs": 14727,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shiira",
@@ -18629,7 +18917,8 @@
    "side": "photos/shikokusuzu-side.jpg",
    "oblique": "photos/shikokusuzu-oblique.jpg"
   },
-  "waitMs": 20378
+  "waitMs": 12521,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shikonhatatatehaze",
@@ -18663,7 +18952,8 @@
    "side": "photos/shikonhatatatehaze-side.jpg",
    "oblique": "photos/shikonhatatatehaze-oblique.jpg"
   },
-  "waitMs": 29331
+  "waitMs": 12446,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shimahagi",
@@ -18674,7 +18964,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -18697,7 +18987,8 @@
    "side": "photos/shimahagi-side.jpg",
    "oblique": "photos/shimahagi-oblique.jpg"
   },
-  "waitMs": 17061
+  "waitMs": 13062,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shimaisaki",
@@ -18731,7 +19022,8 @@
    "side": "photos/shimaisaki-side.jpg",
    "oblique": "photos/shimaisaki-oblique.jpg"
   },
-  "waitMs": 16191
+  "waitMs": 11009,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shimakinchaku",
@@ -18742,7 +19034,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -18765,7 +19057,8 @@
    "side": "photos/shimakinchaku-side.jpg",
    "oblique": "photos/shimakinchaku-oblique.jpg"
   },
-  "waitMs": 16914
+  "waitMs": 13349,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shimaumisuzume",
@@ -18799,7 +19092,8 @@
    "side": "photos/shimaumisuzume-side.jpg",
    "oblique": "photos/shimaumisuzume-oblique.jpg"
   },
-  "waitMs": 15269
+  "waitMs": 10738,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shinkaikusauo",
@@ -18833,7 +19127,8 @@
    "side": "photos/shinkaikusauo-side.jpg",
    "oblique": "photos/shinkaikusauo-oblique.jpg"
   },
-  "waitMs": 18161
+  "waitMs": 10332,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shinonomesakatazame",
@@ -18878,7 +19173,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.04,
   "observed": {
@@ -18901,7 +19196,8 @@
    "side": "photos/shiomaneki-side.jpg",
    "oblique": "photos/shiomaneki-oblique.jpg"
   },
-  "waitMs": 12441
+  "waitMs": 10814,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shirakodai",
@@ -18935,7 +19231,8 @@
    "side": "photos/shirakodai-side.jpg",
    "oblique": "photos/shirakodai-oblique.jpg"
   },
-  "waitMs": 13414
+  "waitMs": 10102,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shirikiruri",
@@ -18946,7 +19243,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.06,
   "observed": {
@@ -18969,7 +19266,8 @@
    "side": "photos/shirikiruri-side.jpg",
    "oblique": "photos/shirikiruri-oblique.jpg"
   },
-  "waitMs": 17582
+  "waitMs": 8954,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shirogisu",
@@ -19003,7 +19301,8 @@
    "side": "photos/shirogisu-side.jpg",
    "oblique": "photos/shirogisu-oblique.jpg"
   },
-  "waitMs": 12324
+  "waitMs": 6848,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shironagasu",
@@ -19082,7 +19381,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.05,
   "observed": {
@@ -19105,7 +19404,8 @@
    "side": "photos/shiroumiushi-side.jpg",
    "oblique": "photos/shiroumiushi-oblique.jpg"
   },
-  "waitMs": 11169
+  "waitMs": 8231,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shirouri",
@@ -19139,7 +19439,8 @@
    "side": "photos/shirouri-side.jpg",
    "oblique": "photos/shirouri-oblique.jpg"
   },
-  "waitMs": 15464
+  "waitMs": 6956,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "shirowani",
@@ -19207,7 +19508,8 @@
    "side": "photos/shitenyakko-side.jpg",
    "oblique": "photos/shitenyakko-oblique.jpg"
   },
-  "waitMs": 10798
+  "waitMs": 9214,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "silvertip",
@@ -19343,7 +19645,8 @@
    "side": "photos/sorasuzu-side.jpg",
    "oblique": "photos/sorasuzu-oblique.jpg"
   },
-  "waitMs": 9221
+  "waitMs": 2170,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "soushihagi",
@@ -19445,7 +19748,8 @@
    "side": "photos/sudarecho-side.jpg",
    "oblique": "photos/sudarecho-oblique.jpg"
   },
-  "waitMs": 10910
+  "waitMs": 6421,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sujiara",
@@ -19547,7 +19851,8 @@
    "side": "photos/sujiyakko-side.jpg",
    "oblique": "photos/sujiyakko-oblique.jpg"
   },
-  "waitMs": 10425
+  "waitMs": 8770,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sukashitenjiku",
@@ -19581,7 +19886,8 @@
    "side": "photos/sukashitenjiku-side.jpg",
    "oblique": "photos/sukashitenjiku-oblique.jpg"
   },
-  "waitMs": 8038
+  "waitMs": 5454,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sumirenaga",
@@ -19615,7 +19921,8 @@
    "side": "photos/sumirenaga-side.jpg",
    "oblique": "photos/sumirenaga-oblique.jpg"
   },
-  "waitMs": 5632
+  "waitMs": 5511,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "sumitsuki",
@@ -19626,7 +19933,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -19649,7 +19956,8 @@
    "side": "photos/sumitsuki-side.jpg",
    "oblique": "photos/sumitsuki-oblique.jpg"
   },
-  "waitMs": 9165
+  "waitMs": 6377,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "suzuki",
@@ -19762,7 +20070,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -19785,7 +20093,8 @@
    "side": "photos/takabe-side.jpg",
    "oblique": "photos/takabe-oblique.jpg"
   },
-  "waitMs": 7190
+  "waitMs": 4349,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "takanohadai",
@@ -19830,7 +20139,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -19853,7 +20162,8 @@
    "side": "photos/takasago-side.jpg",
    "oblique": "photos/takasago-oblique.jpg"
   },
-  "waitMs": 9142
+  "waitMs": 5537,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "takibera",
@@ -19921,7 +20231,8 @@
    "side": "photos/takokurage-side.jpg",
    "oblique": "photos/takokurage-oblique.jpg"
   },
-  "waitMs": 6267
+  "waitMs": 7243,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tarabagani",
@@ -20000,7 +20311,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.08,
   "observed": {
@@ -20023,7 +20334,8 @@
    "side": "photos/tatsunootoshigo-side.jpg",
    "oblique": "photos/tatsunootoshigo-oblique.jpg"
   },
-  "waitMs": 5187
+  "waitMs": 5393,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tengudai",
@@ -20125,7 +20437,8 @@
    "side": "photos/tengukawahagi-side.jpg",
    "oblique": "photos/tengukawahagi-oblique.jpg"
   },
-  "waitMs": 4901
+  "waitMs": 5670,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tengumodoki",
@@ -20170,7 +20483,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.05,
   "observed": {
@@ -20193,7 +20506,8 @@
    "side": "photos/teppouebi-side.jpg",
    "oblique": "photos/teppouebi-oblique.jpg"
   },
-  "waitMs": 5885
+  "waitMs": 6861,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "teppouuo",
@@ -20204,7 +20518,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -20227,7 +20541,8 @@
    "side": "photos/teppouuo-side.jpg",
    "oblique": "photos/teppouuo-oblique.jpg"
   },
-  "waitMs": 4570
+  "waitMs": 5512,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "teresu",
@@ -20306,7 +20621,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.09,
   "observed": {
@@ -20329,7 +20644,8 @@
    "side": "photos/tobihaze-side.jpg",
    "oblique": "photos/tobihaze-oblique.jpg"
   },
-  "waitMs": 4382
+  "waitMs": 5342,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tobiuo",
@@ -20408,7 +20724,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.15,
   "observed": {
@@ -20431,7 +20747,8 @@
    "side": "photos/togemomiji-side.jpg",
    "oblique": "photos/togemomiji-oblique.jpg"
   },
-  "waitMs": 3924
+  "waitMs": 5045,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "torafu",
@@ -20601,7 +20918,8 @@
    "side": "photos/tsubametanabatauo-side.jpg",
    "oblique": "photos/tsubametanabatauo-oblique.jpg"
   },
-  "waitMs": 4588
+  "waitMs": 5236,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tsubameuo",
@@ -20669,7 +20987,8 @@
    "side": "photos/tsukicho-side.jpg",
    "oblique": "photos/tsukicho-oblique.jpg"
   },
-  "waitMs": 5090
+  "waitMs": 5044,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tsumaguro",
@@ -20737,7 +21056,8 @@
    "side": "photos/tsumajiro-side.jpg",
    "oblique": "photos/tsumajiro-oblique.jpg"
   },
-  "waitMs": 5305
+  "waitMs": 5070,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tsumuburi",
@@ -20782,7 +21102,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.18,
   "observed": {
@@ -20805,7 +21125,8 @@
    "side": "photos/tsunohatatate-side.jpg",
    "oblique": "photos/tsunohatatate-oblique.jpg"
   },
-  "waitMs": 4148
+  "waitMs": 5178,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tsunozaya",
@@ -20839,7 +21160,8 @@
    "side": "photos/tsunozaya-side.jpg",
    "oblique": "photos/tsunozaya-oblique.jpg"
   },
-  "waitMs": 5330
+  "waitMs": 4747,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "tsuyubera",
@@ -21077,7 +21399,8 @@
    "side": "photos/uchiwaebi-side.jpg",
    "oblique": "photos/uchiwaebi-oblique.jpg"
   },
-  "waitMs": 3535
+  "waitMs": 4593,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "udefuritsuno",
@@ -21088,7 +21411,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.03,
   "observed": {
@@ -21111,7 +21434,8 @@
    "side": "photos/udefuritsuno-side.jpg",
    "oblique": "photos/udefuritsuno-oblique.jpg"
   },
-  "waitMs": 5741
+  "waitMs": 4722,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "ugui",
@@ -21281,7 +21605,8 @@
    "side": "photos/umihotaru-side.jpg",
    "oblique": "photos/umihotaru-oblique.jpg"
   },
-  "waitMs": 6138
+  "waitMs": 2580,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "umishida",
@@ -21349,7 +21674,8 @@
    "side": "photos/umitanago-side.jpg",
    "oblique": "photos/umitanago-oblique.jpg"
   },
-  "waitMs": 4685
+  "waitMs": 4744,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "umitengu",
@@ -21383,7 +21709,8 @@
    "side": "photos/umitengu-side.jpg",
    "oblique": "photos/umitengu-oblique.jpg"
   },
-  "waitMs": 5332
+  "waitMs": 2656,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "umiusagi",
@@ -21417,7 +21744,8 @@
    "side": "photos/umiusagi-side.jpg",
    "oblique": "photos/umiusagi-oblique.jpg"
   },
-  "waitMs": 4860
+  "waitMs": 3196,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "umiushi-ao2",
@@ -21451,7 +21779,8 @@
    "side": "photos/umiushi-ao2-side.jpg",
    "oblique": "photos/umiushi-ao2-oblique.jpg"
   },
-  "waitMs": 26774
+  "waitMs": 4078,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "umiyuri",
@@ -21564,7 +21893,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -21587,7 +21916,8 @@
    "side": "photos/usumebaru-side.jpg",
    "oblique": "photos/usumebaru-oblique.jpg"
   },
-  "waitMs": 17989
+  "waitMs": 5345,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "utsubo",
@@ -21768,7 +22098,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -21791,7 +22121,8 @@
    "side": "photos/yaeyamaginpo-side.jpg",
    "oblique": "photos/yaeyamaginpo-oblique.jpg"
   },
-  "waitMs": 14724
+  "waitMs": 5404,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yahazu",
@@ -21802,7 +22133,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.12,
   "observed": {
@@ -21825,7 +22156,8 @@
    "side": "photos/yahazu-side.jpg",
    "oblique": "photos/yahazu-oblique.jpg"
   },
-  "waitMs": 12184
+  "waitMs": 4219,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yaitohata",
@@ -21927,7 +22259,8 @@
    "side": "photos/yamabuki-side.jpg",
    "oblique": "photos/yamabuki-oblique.jpg"
   },
-  "waitMs": 19901
+  "waitMs": 5495,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yamatoshijimi",
@@ -21961,7 +22294,8 @@
    "side": "photos/yamatoshijimi-side.jpg",
    "oblique": "photos/yamatoshijimi-oblique.jpg"
   },
-  "waitMs": 13731
+  "waitMs": 4595,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yamatoumiushi",
@@ -21972,7 +22306,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.08,
   "observed": {
@@ -21995,7 +22329,8 @@
    "side": "photos/yamatoumiushi-side.jpg",
    "oblique": "photos/yamatoumiushi-oblique.jpg"
   },
-  "waitMs": 14162
+  "waitMs": 5061,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yamihata",
@@ -22006,7 +22341,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": false,
+  "swapNudged": true,
   "place": "reef",
   "size": 0.2,
   "observed": {
@@ -22029,7 +22364,8 @@
    "side": "photos/yamihata-side.jpg",
    "oblique": "photos/yamihata-oblique.jpg"
   },
-  "waitMs": 15528
+  "waitMs": 6357,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yanodatehaze",
@@ -22063,7 +22399,8 @@
    "side": "photos/yanodatehaze-side.jpg",
    "oblique": "photos/yanodatehaze-oblique.jpg"
   },
-  "waitMs": 14701
+  "waitMs": 5285,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yashahaze",
@@ -22097,7 +22434,8 @@
    "side": "photos/yashahaze-side.jpg",
    "oblique": "photos/yashahaze-oblique.jpg"
   },
-  "waitMs": 11986
+  "waitMs": 5324,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yatsudehitode",
@@ -22131,7 +22469,8 @@
    "side": "photos/yatsudehitode-side.jpg",
    "oblique": "photos/yatsudehitode-oblique.jpg"
   },
-  "waitMs": 14789
+  "waitMs": 3270,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yogore",
@@ -22199,7 +22538,8 @@
    "side": "photos/yokoeso-side.jpg",
    "oblique": "photos/yokoeso-oblique.jpg"
   },
-  "waitMs": 13459
+  "waitMs": 5497,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yokosimakurodai",
@@ -22301,7 +22641,8 @@
    "side": "photos/yomehimeji-side.jpg",
    "oblique": "photos/yomehimeji-oblique.jpg"
   },
-  "waitMs": 10285
+  "waitMs": 5423,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yoroizame",
@@ -22403,7 +22744,8 @@
    "side": "photos/yosuji-side.jpg",
    "oblique": "photos/yosuji-oblique.jpg"
   },
-  "waitMs": 7680
+  "waitMs": 4897,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yosujifuedai",
@@ -22471,7 +22813,8 @@
    "side": "photos/yotsumeuo-side.jpg",
    "oblique": "photos/yotsumeuo-oblique.jpg"
   },
-  "waitMs": 10067
+  "waitMs": 5125,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "youjiuo",
@@ -22482,7 +22825,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -22505,7 +22848,8 @@
    "side": "photos/youjiuo-side.jpg",
    "oblique": "photos/youjiuo-oblique.jpg"
   },
-  "waitMs": 8226
+  "waitMs": 5174,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yukatahata",
@@ -22550,7 +22894,7 @@
   "hiOk": true,
   "reason": "",
   "caveat": "",
-  "swapNudged": true,
+  "swapNudged": false,
   "place": "reef",
   "size": 0.25,
   "observed": {
@@ -22573,7 +22917,8 @@
    "side": "photos/yumenamako-side.jpg",
    "oblique": "photos/yumenamako-oblique.jpg"
   },
-  "waitMs": 10104
+  "waitMs": 5628,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "yureikurage",
@@ -22641,7 +22986,8 @@
    "side": "photos/yuuzen-side.jpg",
    "oblique": "photos/yuuzen-oblique.jpg"
   },
-  "waitMs": 9300
+  "waitMs": 4891,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "zebrautsubo",
@@ -22709,7 +23055,8 @@
    "side": "photos/zougeiro-side.jpg",
    "oblique": "photos/zougeiro-oblique.jpg"
   },
-  "waitMs": 5408
+  "waitMs": 3917,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  },
  {
   "id": "zouriebi",
@@ -22743,6 +23090,7 @@
    "side": "photos/zouriebi-side.jpg",
    "oblique": "photos/zouriebi-oblique.jpg"
   },
-  "waitMs": 6847
+  "waitMs": 4193,
+  "framing": "近接（体長に比例した距離、下限 0.15m）"
  }
 ]
