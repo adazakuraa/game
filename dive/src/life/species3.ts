@@ -105,14 +105,6 @@ export const INVERTS: SpeciesDef[] = [
     paint: (p) => { p.fill('#f4f0ea'); for (let i = 0; i < 8; i++) { p.g.fillStyle = '#d02020'; p.g.fillRect(0, i * 16 + 4, p.W, 7); } },
     count: 10, groups: 10, behavior: 'static', region: 'underTables', speed: 0, flee: 0, swim: [1.5, 0.05, 2], photoRange: 2.6,
   },
-  {
-    id: 'nishikiebi', name: 'ニシキエビ', sci: 'Panulirus ornatus', zone: 'reef', depth: [1, 30], size: 0.45, rarity: 2,
-    desc: '青緑に黄色の斑紋が鮮やかなイセエビの仲間。昼間は岩陰から長い触角だけを出している。', hint: 'サンゴ礁の岩棚やテーブルサンゴの下。',
-    habLabel: '岩棚の下に隠れて触角を出している',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('#3a7a7a'); p.blotch(80, 2, 6, ['rgba(240,200,60,0.6)', 'rgba(20,40,60,0.5)']); for (let i = 0; i < 8; i++) { p.g.fillStyle = 'rgba(20,20,30,0.7)'; p.g.fillRect(0, i * 32 + 14, p.W, 4); } },
-    count: 5, groups: 5, behavior: 'static', region: 'underTables', speed: 0, flee: 0, swim: [1.2, 0.04, 3], photoRange: 6,
-  },
   // ============================== 岩礁
   {
     id: 'murasakiuni', name: 'ムラサキウニ', sci: 'Heliocidaris crassispina', zone: 'rocky', depth: [0.5, 15], size: 0.08, rarity: 1,

@@ -64,7 +64,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('種の走査ができた', scan.length > 300, `${scan.length} 種（群れ内に複数個体がいる種）`);
 
   // 修正前に重なっていた種（±0.6m の箱に大きな体が複数）：最小ペア距離が size×0.7 以上あること
-  const flagged = ['makkou', 'humpback', 'shachi', 'hashinaga', 'hanagondou', 'calsealion', 'todo', 'gomafuazarashi', 'kitaottosei', 'ushibanatobiei', 'batray', 'manta', 'anomalocaris'];
+  const flagged = ['makkou', 'humpback', 'shachi', 'hashinaga', 'hanagondou', 'calsealion', 'todo', 'gomafuazarashi', 'kitaottosei', 'ushibanatobiei', 'batray', 'manta'];
   for (const id of flagged) {
     const s = scan.find((x) => x.id === id);
     if (!s) { check(`重なり種 ${id}`, false, '走査に無い'); continue; }

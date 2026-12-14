@@ -96,11 +96,6 @@ export const INVERTS_2: SpeciesDef[] = [
     paint: (p) => { p.fill('#2a6ae0'); },
     count: 30, groups: 3, behavior: 'drift', region: [-150, 150, 380, 700], speed: 0.1, flee: 0, pulse: [0.2, 0.01], spread: 10, mat: { translucent: 0.8, rough: 0.3 }, photoRange: 3 },
   // ============================== エビ・カニ・タコ・イカ
-  { id: 'semiebi', name: 'セミエビ', sci: 'Scyllarides squammosus', zone: 'reef', depth: [3, 40], size: 0.3, rarity: 2, habLabel: '岩棚の下や洞窟の天井に張り付いている',
-    desc: '平たい体とうちわのような触角をもつイセエビの仲間。セミの抜け殻に似ている。', hint: 'サンゴ礁の岩棚やテーブルサンゴの下。',
-    kind: 'isopod', tex: [128, 256],
-    paint: (p) => { p.fill('#a07050'); p.blotch(60, 2, 5, ['rgba(60,30,20,0.5)', 'rgba(230,190,150,0.4)']); },
-    count: 6, groups: 6, behavior: 'static', region: 'underTables', speed: 0, flee: 0, swim: [1, 0.02, 3], photoRange: 5 },
   { id: 'isoginchakumoebi', name: 'イソギンチャクモエビ', sci: 'Thor amboinensis', zone: 'reef', depth: [1, 30], size: 0.02, rarity: 2, habLabel: 'イソギンチャクのまわりで腰を振っている',
     desc: '腰をフリフリ振る小さなエビ。英名はセクシーシュリンプ。イソギンチャクと共生する。', hint: 'イソギンチャクの根元。とても小さい。',
     kind: 'inv', build: () => buildCrustacean({ shrimp: true }), tex: [64, 128],

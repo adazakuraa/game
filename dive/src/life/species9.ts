@@ -75,14 +75,6 @@ export const SITE_SPECIES: SpeciesDef[] = [
     count: 60, groups: 6, behavior: 'drift', region: [-150, 150, 0, 120], speed: 0.05, flee: 0, pulse: [4, 0.15], swim: [1, 0.05, 2], spread: 2, mat: { translucent: 0.7, glow: 0x3ad8ff, rough: 0.2 }, photoRange: 2,
   }),
   night({
-    id: 'zouriebi', name: 'ゾウリエビ', sci: 'Parribacus japonicus', zone: 'reef', depth: [3, 30], size: 0.2, rarity: 2,
-    desc: 'ぞうりのように平たいエビ。昼は岩の割れ目に隠れ、夜になると出てきて貝や死骸を食べる。', hint: 'サンゴ礁の岩の上を夜に歩き回る。',
-    habLabel: '夜に岩の上を歩き回る',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('#a07a54'); dots(p, 120, 1, 2.4, 'rgba(70,46,26,0.6)'); },
-    count: 4, groups: 4, behavior: 'static', region: 'bommieSpots', speed: 0, flee: 1.5, photoRange: 5,
-  }),
-  night({
     id: 'hanaika', name: 'ハナイカ', sci: 'Metasepia pfefferi', zone: 'lagoon', depth: [3, 20], size: 0.08, rarity: 3,
     desc: '紫・黄・赤の派手な色を波のように変化させる小さなコウイカ。泳ぐより海底を「歩く」。体に毒がある。', hint: '浅瀬の砂地を夜に歩く。',
     habLabel: '夜の砂地を腕で歩く',
@@ -96,22 +88,6 @@ export const SITE_SPECIES: SpeciesDef[] = [
     behavior: 'static',
   }),
   // ---- more night-only animals (the day shift is asleep; these come out)
-  night({
-    id: 'goshikiebi', name: 'ゴシキエビ', sci: 'Panulirus versicolor', zone: 'reef', depth: [3, 30], size: 0.35, rarity: 3,
-    desc: '青・緑・白の縞が派手なイセエビの仲間。昼は岩穴の奥にいて、夜になると長い触角を揺らして歩き出す。', hint: 'サンゴ礁の岩棚の近くを夜に歩く。',
-    habLabel: '夜に岩棚のまわりを歩き回る',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('#2f7a8a'); p.blotch(70, 2, 6, ['rgba(240,240,230,0.6)', 'rgba(30,90,60,0.5)']); for (let i = 0; i < 8; i++) { p.g.fillStyle = 'rgba(245,245,235,0.75)'; p.g.fillRect(0, i * 32 + 12, p.W, 4); } },
-    count: 3, groups: 3, behavior: 'static', region: 'underTables', speed: 0, flee: 2, photoRange: 6,
-  }),
-  night({
-    id: 'uchiwaebi', name: 'ウチワエビ', sci: 'Ibacus ciliatus', zone: 'reef', depth: [3, 40], size: 0.22, rarity: 2,
-    desc: 'うちわのように平たい頭をもつエビ。昼は砂に潜り、夜になると海底を歩いて餌を探す。', hint: 'サンゴ礁の砂地や岩の上を夜に歩く。',
-    habLabel: '夜に砂地や岩の上を歩く',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('#b87a58'); dots(p, 140, 1, 2.6, 'rgba(120,70,40,0.5)'); },
-    count: 4, groups: 4, behavior: 'static', region: 'bommieSpots', speed: 0, flee: 1.5, photoRange: 5,
-  }),
   night({
     id: 'mizuhikigani', name: 'ミズヒキガニ', sci: 'Lauridromia dehaani', zone: 'rocky', depth: [3, 40], size: 0.16, rarity: 2,
     desc: '赤い毛におおわれたカニ。昼は海綿や貝殻を背負って隠れ、夜に岩の上へ出てくる。', hint: '岩礁の岩の上を夜に歩く。',
