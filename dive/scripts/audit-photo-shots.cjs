@@ -13,6 +13,8 @@ const OUT = path.resolve(arg('out', path.join(ROOT, 'docs', 'photo-audit')));
 const [SI, SN] = arg('shard', '0/1').split('/').map(Number);
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const WAIT = parseInt(arg('wait', '40000'), 10);
+const LIMIT = parseInt(arg('limit', '0'), 10); // 1 回の起動で撮る種数。読み込み済みの画像が積み上がって予算を使い切るのを避けるため、少数ごとに起動し直す（run-audit-photo-shots.sh）
+let shotCount = 0;
 const W = 640, H = 480;
 const PLACES = ['reef', 'lagoon', 'rocky', 'wall', 'offshore', 'kelp', 'ruins', 'deep', 'bluehole'];
 const VIEWS = { side: [0, 0], oblique: [40, 14] }; // az：0＝個体の右側・90＝正面。斜め前＝右前 40°、少し上から
@@ -67,6 +69,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     const here = await ev((ids) => ids.filter((id) => { const rt = window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.find((x) => x.def.id === id); return !!(rt && rt.agents[0]); }), todo.map((s) => s.id));
     console.log(`場所 ${place}: ${here.length} 種が出ている`);
     for (const id of here) {
+      if (LIMIT && shotCount >= LIMIT) break;
+      shotCount++;
       const s = targets.find((x) => x.id === id), mf = manifest[s.model];
       const r = { id, name: s.name, kind: s.kind, size: s.size, model: s.model, alias: s.model !== id, place, manifest: mf || null, shots: {}, ok: false, reason: '' };
       const dist = Math.max(0.4, s.size * 1.5);
@@ -118,7 +122,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
     }
     todo = targets.filter((s) => !rec[s.id]);
   }
-  for (const s of todo) {
+  if (!LIMIT || shotCount < LIMIT) for (const s of todo) {
     rec[s.id] = { id: s.id, name: s.name, kind: s.kind, size: s.size, model: s.model, alias: s.model !== s.id, place: null, manifest: manifest[s.model] || null, shots: {}, ok: false, reason: 'どの場所にも個体が出なかったので撮れなかった（出現しない・昼夜や条件つきの可能性）' };
     console.log('MISS', s.id);
   }

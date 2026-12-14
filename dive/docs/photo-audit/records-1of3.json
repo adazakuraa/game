@@ -670,5 +670,89 @@
     }
    }
   }
+ },
+ "amimecho": {
+  "id": "amimecho",
+  "name": "アミメチョウチョウウオ",
+  "kind": "fish",
+  "size": 0.13,
+  "model": "amimecho",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4960,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 670,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amimecho-side.jpg",
+   "oblique": "photos/amimecho-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4960,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 176,
+    "loading": 0,
+    "failed": 0,
+    "hi": 99,
+    "bytes": 811921066.6666679,
+    "net": {
+     "fetched": 360,
+     "netBytes": 56831952,
+     "netMs": 642513.1999999998,
+     "netMax": 12363.100000000035,
+     "cacheHits": 7,
+     "decodeMs": 809912.5000000005,
+     "jobs": 363
+    }
+   }
+  },
+  "waitMs": 2312,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4960,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 176,
+    "loading": 0,
+    "failed": 0,
+    "hi": 103,
+    "bytes": 836814506.666668,
+    "net": {
+     "fetched": 360,
+     "netBytes": 56831952,
+     "netMs": 642513.1999999998,
+     "netMax": 12363.100000000035,
+     "cacheHits": 7,
+     "decodeMs": 817443.0000000005,
+     "jobs": 367
+    }
+   }
+  }
  }
 }

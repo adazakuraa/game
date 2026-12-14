@@ -587,82 +587,170 @@
    }
   }
  },
- "akashimashirahige": {
-  "id": "akashimashirahige",
-  "name": "アカシマシラヒゲエビ",
-  "kind": "inv",
-  "size": 0.06,
-  "model": "akashimashirahige",
+ "akebono": {
+  "id": "akebono",
+  "name": "アケボノチョウチョウウオ",
+  "kind": "fish",
+  "size": 0.15,
+  "model": "akebono",
   "alias": false,
   "place": "reef",
   "manifest": {
-   "hiTris": 5262,
+   "hiTris": 4930,
    "hiTex": [
     2048,
     1280
    ],
-   "loTris": 782,
+   "loTris": 668,
    "loTex": [
     512,
     320
    ]
   },
   "shots": {
-   "side": "photos/akashimashirahige-side.jpg",
-   "oblique": "photos/akashimashirahige-oblique.jpg"
+   "side": "photos/akebono-side.jpg",
+   "oblique": "photos/akebono-oblique.jpg"
   },
-  "ok": false,
-  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "ok": true,
+  "reason": "",
   "state": {
    "mesh": true,
-   "photo": false,
-   "photoHi": false,
-   "tris": 854,
-   "texW": 64,
-   "texH": 128,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4930,
+   "texW": 1536,
+   "texH": 960,
    "lod": 0,
-   "assets": null,
+   "assets": {
+    "hi": true
+   },
    "stats": {
-    "ready": 156,
-    "loading": 98,
+    "ready": 167,
+    "loading": 83,
     "failed": 0,
-    "hi": 112,
-    "bytes": 890613418.666668,
-    "net": {
-     "fetched": 272,
-     "netBytes": 49353004,
-     "netMs": 517191.4999999996,
-     "netMax": 3997.2999999999884,
-     "cacheHits": 6,
-     "decodeMs": 734765.8000000009,
-     "jobs": 275
-    }
-   }
-  },
-  "waitMs": 40706,
-  "stateAtOblique": {
-   "mesh": true,
-   "photo": false,
-   "photoHi": false,
-   "tris": 854,
-   "texW": 64,
-   "texH": 128,
-   "lod": 0,
-   "assets": null,
-   "stats": {
-    "ready": 166,
-    "loading": 88,
-    "failed": 0,
-    "hi": 112,
-    "bytes": 899351552.0000017,
+    "hi": 108,
+    "bytes": 868768085.333335,
     "net": {
      "fetched": 284,
      "netBytes": 50174916,
      "netMs": 528995.9999999997,
      "netMax": 3997.2999999999884,
-     "cacheHits": 6,
-     "decodeMs": 748741.600000001,
-     "jobs": 285
+     "cacheHits": 7,
+     "decodeMs": 754170.1000000009,
+     "jobs": 290
+    }
+   }
+  },
+  "waitMs": 2648,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4930,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 175,
+    "loading": 71,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 867241642.6666685,
+    "net": {
+     "fetched": 301,
+     "netBytes": 51284176,
+     "netMs": 545799.0999999996,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 7,
+     "decodeMs": 771680.6000000009,
+     "jobs": 302
+    }
+   }
+  }
+ },
+ "amamisuzu": {
+  "id": "amamisuzu",
+  "name": "アマミスズメダイ",
+  "kind": "fish",
+  "size": 0.12,
+  "model": "amamisuzu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4970,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 680,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/amamisuzu-side.jpg",
+   "oblique": "photos/amamisuzu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4970,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 168,
+    "loading": 65,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 853738496.0000017,
+    "net": {
+     "fetched": 304,
+     "netBytes": 51497992,
+     "netMs": 549587.2999999997,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 7,
+     "decodeMs": 777574.5000000008,
+     "jobs": 308
+    }
+   }
+  },
+  "waitMs": 2879,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4970,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 175,
+    "loading": 53,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 859855189.3333352,
+    "net": {
+     "fetched": 315,
+     "netBytes": 52228456,
+     "netMs": 560135.5999999999,
+     "netMax": 3997.2999999999884,
+     "cacheHits": 7,
+     "decodeMs": 792515.8000000006,
+     "jobs": 320
     }
    }
   }
