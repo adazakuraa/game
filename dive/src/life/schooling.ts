@@ -7,6 +7,8 @@ import type { SpeciesDef } from './species';
  * （単独か、つがい・ペアの少数で散らばって出る）。サンゴ周りの住みか（`region`・`hab`・サンゴへの集まり）は触らない。
  */
 export const LONER_GROUP = 2;
+/** 本人の許可（2026-12-14「魚をもっと減らしてもいい」）：群れない魚の総数にかける係数。4 匹未満の種は減らさない（どの種も必ず残る） */
+export const LONER_COUNT_K = 0.7;
 
 export const SCHOOLERS: ReadonlySet<string> = new Set([
   // ニシン・イワシ類とその仲間（ベイトボール）
@@ -35,6 +37,11 @@ export const SCHOOLERS: ReadonlySet<string> = new Set([
 export function applyGroupSizes(all: SpeciesDef[]): void {
   for (const d of all) {
     if (d.kind !== 'fish' || SCHOOLERS.has(d.id)) continue;
+    if (d.count >= 4) {
+      const n = Math.max(3, Math.round(d.count * LONER_COUNT_K));
+      d.count = n;
+      if (d.groups > n) d.groups = n;
+    }
     if (d.count / Math.max(1, d.groups) <= LONER_GROUP) continue;
     d.groups = Math.ceil(d.count / LONER_GROUP);
   }
