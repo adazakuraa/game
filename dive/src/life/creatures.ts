@@ -26,7 +26,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
-import { PHOTO, PHOTO_NO_EYE, PHOTO_PROC_K, photoEnabled, photoHiExpected, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, PHOTO_NO_EYE, PHOTO_PECT_FLAT, PHOTO_PROC_K, photoEnabled, photoHiExpected, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -747,12 +747,44 @@ function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Fl
   return out;
 }
 
+/** 胸びれの部品を体の表面へ沿わせるときの、表面からの浮き（体長 1 に対する割合。めり込みで消えない程度） */
+const PECT_FLAT_GAP = 0.004;
+/** 胸びれを動かす種：サメ・海生哺乳類（クジラ・アザラシなど）。それ以外の魚の胸びれは動かさない（2026-12-14 ユーザー決定。部品は残す） */
+const photoPectMoves = (def: SpeciesDef): boolean => !!(def.fish && (def.fish.shark || def.fish.cet || def.fish.pin));
+const photoPect = (def: SpeciesDef): 'move' | 'still' | 'flat' => def.kind !== 'fish' || photoPectMoves(def) ? 'move' : PHOTO_PECT_FLAT.has(def.id) ? 'flat' : 'still';
+
 /** 読み込んだ写真風モデルから、今の泳ぎのシェーダが使う属性を持つ形を作る */
-function photoGeometry(l: PhotoLevel, kind = 'fish', noEye = false): THREE.BufferGeometry {
+function photoGeometry(l: PhotoLevel, kind = 'fish', noEye = false, pect: 'move' | 'still' | 'flat' = 'move'): THREE.BufferGeometry {
   const m = l.model, n = m.aFin.length;
+  // 胸びれ（aFin=1 で aPiv が非 0 の頂点）：魚は動かさない（still：aPiv を 0 にする＝シェーダが回さない）。部品は消さない。
+  // flat：さらに写真の胸びれと二重に見える種で、部品の頂点を体の表面へ沿わせる（体の外へ張り出させない）
+  let piv = m.piv, pos0: Float32Array | null = null;
+  if (piv && pect !== 'move') {
+    const isP = (k: number) => m.aFin[k] === 1 && (piv![k * 3] !== 0 || piv![k * 3 + 1] !== 0 || piv![k * 3 + 2] !== 0);
+    if (pect === 'flat') {
+      const body: number[] = [];
+      for (let k = 0; k < n; k++) if (m.aFin[k] === 0) body.push(k);
+      const p2 = Float32Array.from(m.position);
+      for (let k = 0; k < n; k++) {
+        if (!isP(k)) continue;
+        const sx = piv[k * 3] < 0 ? -1 : 1;
+        let best = -1, bd = Infinity;
+        for (const j of body) {
+          if (m.position[j * 3] * sx <= 0) continue;
+          const dy = m.position[j * 3 + 1] - m.position[k * 3 + 1], dz = m.position[j * 3 + 2] - m.position[k * 3 + 2], d = dy * dy + dz * dz;
+          if (d < bd) { bd = d; best = j; }
+        }
+        if (best >= 0) p2[k * 3] = sx * (Math.abs(m.position[best * 3]) + PECT_FLAT_GAP);
+      }
+      pos0 = p2;
+    }
+    const p3 = new Float32Array(piv.length);
+    for (let k = 0; k < n; k++) if (!isP(k)) p3.set(piv.subarray(k * 3, k * 3 + 3), k * 3);
+    piv = p3;
+  }
   // 写真に描かれた目と別に、モデルの目の部品（aFin=2）が別の位置に出て「目が 4 つ」に見える種：目の部品を体の中心線へ引き込んで隠す（PHOTO_NO_EYE）
-  let pos = m.position;
-  if (noEye) { pos = Float32Array.from(m.position); for (let k = 0; k < n; k++) if (m.aFin[k] === 2) pos[k * 3] = 0; }
+  let pos = pos0 ?? m.position;
+  if (noEye) { pos = Float32Array.from(pos); for (let k = 0; k < n; k++) if (m.aFin[k] === 2) pos[k * 3] = 0; }
   // 魚以外（クラゲ・エイ・ウミガメ・タコなど）：GLB に動きの重みが無いので、形から推定する（photoMotion.ts。重みが GLB にあればそちらを使う）
   const mo = kind === 'fish' ? null : deriveMotion(kind, m.position, m.aFin);
   const g = new THREE.BufferGeometry();
@@ -765,7 +797,7 @@ function photoGeometry(l: PhotoLevel, kind = 'fish', noEye = false): THREE.Buffe
   g.setAttribute('aPulse', new THREE.BufferAttribute(m.aPulseG ?? mo?.aPulse ?? new Float32Array(n), 1));
   g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(n), 1));
   g.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
-  g.setAttribute('aPiv', new THREE.BufferAttribute(m.piv ?? new Float32Array(n * 3), 3)); // 胸びれのヒンジ点（無ければ 0＝動かさない）
+  g.setAttribute('aPiv', new THREE.BufferAttribute(piv ?? new Float32Array(n * 3), 3)); // 胸びれのヒンジ点（無ければ 0＝動かさない）
   g.setIndex(new THREE.BufferAttribute(m.index, 1));
   return g;
 }
@@ -1317,8 +1349,8 @@ export class Creatures {
       const hiLv = photo.hi ?? photo.lo;
       // 本体を持つ種は L1・板を使わない（全距離 L0。軽量版の画像は本体が届いた時に閉じてある）
       const texLo = photo.hi ? null : photoTexture(photo.lo);
-      geo = photoGeometry(hiLv, def.kind, PHOTO_NO_EYE.has(def.id));
-      if (texLo) rt.geo1 = photoGeometry(photo.lo, def.kind, PHOTO_NO_EYE.has(def.id));
+      geo = photoGeometry(hiLv, def.kind, PHOTO_NO_EYE.has(def.id), photoPect(def));
+      if (texLo) rt.geo1 = photoGeometry(photo.lo, def.kind, PHOTO_NO_EYE.has(def.id), photoPect(def));
       mat = makeMaterial(def, photo.hi ? photoTexture(photo.hi) : texLo!, 0.3, undefined, false, true, hiLv.model.top);
       if (texLo) mat1 = makeMaterial(def, texLo, 0.3, undefined, true, true, hiLv.model.top);
       rt.photoHi = !!photo.hi;
@@ -1531,7 +1563,7 @@ export class Creatures {
     const hi = photo.hi;
     if (!mesh || !hi || (rt.cell && !rt.cell.ready && rt.cell.geo)) return false;
     try {
-      const geo = photoGeometry(hi, rt.def.kind, PHOTO_NO_EYE.has(rt.def.id));
+      const geo = photoGeometry(hi, rt.def.kind, PHOTO_NO_EYE.has(rt.def.id), photoPect(rt.def));
       const mat = makeMaterial(rt.def, photoTexture(hi), 0.3, undefined, false, true, hi.model.top);
       if (rt.swimAttr) geo.setAttribute('aSwim', rt.swimAttr);
       const oldGeo = mesh.geometry, oldMat = mesh.material as THREE.MeshStandardMaterial;
