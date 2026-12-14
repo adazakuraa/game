@@ -1426,5 +1426,245 @@
     }
    }
   }
+ },
+ "aozame": {
+  "id": "aozame",
+  "name": "アオザメ",
+  "kind": "fish",
+  "size": 2.8,
+  "model": "aozame",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4894,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 670,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/aozame-side.jpg",
+   "oblique": "photos/aozame-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 3072,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 168,
+    "loading": 72,
+    "failed": 0,
+    "hi": 109,
+    "bytes": 882565461.333335,
+    "net": {
+     "fetched": 285,
+     "netBytes": 50567640,
+     "netMs": 569841.9,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 753842.199999999,
+     "jobs": 289
+    }
+   }
+  },
+  "waitMs": 41297,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 3072,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 176,
+    "loading": 60,
+    "failed": 0,
+    "hi": 109,
+    "bytes": 889555968.0000017,
+    "net": {
+     "fetched": 297,
+     "netBytes": 51400140,
+     "netMs": 587083.1999999998,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 768144.5999999987,
+     "jobs": 301
+    }
+   }
+  }
+ },
+ "atsumoriuo": {
+  "id": "atsumoriuo",
+  "name": "アツモリウオ",
+  "kind": "fish",
+  "size": 0.25,
+  "model": "atsumoriuo",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5464,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 754,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/atsumoriuo-side.jpg",
+   "oblique": "photos/atsumoriuo-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1448,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 188,
+    "loading": 0,
+    "failed": 0,
+    "hi": 108,
+    "bytes": 892177408.000002,
+    "net": {
+     "fetched": 355,
+     "netBytes": 55173292,
+     "netMs": 657054.9000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 845941.2999999986,
+     "jobs": 361
+    }
+   }
+  },
+  "waitMs": 41261,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1448,
+   "texW": 160,
+   "texH": 80,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 188,
+    "loading": 0,
+    "failed": 0,
+    "hi": 108,
+    "bytes": 892177408.000002,
+    "net": {
+     "fetched": 355,
+     "netBytes": 55173292,
+     "netMs": 657054.9000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 845941.2999999986,
+     "jobs": 361
+    }
+   }
+  }
+ },
+ "azahata": {
+  "id": "azahata",
+  "name": "アザハタ",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "azahata",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5016,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 694,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/azahata-side.jpg",
+   "oblique": "photos/azahata-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1966,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 186,
+    "loading": 0,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 874701141.3333352,
+    "net": {
+     "fetched": 355,
+     "netBytes": 55173292,
+     "netMs": 657054.9000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 845941.2999999986,
+     "jobs": 361
+    }
+   }
+  },
+  "waitMs": 40887,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1966,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 186,
+    "loading": 0,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 874701141.3333352,
+    "net": {
+     "fetched": 355,
+     "netBytes": 55173292,
+     "netMs": 657054.9000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 6,
+     "decodeMs": 845941.2999999986,
+     "jobs": 361
+    }
+   }
+  }
  }
 }

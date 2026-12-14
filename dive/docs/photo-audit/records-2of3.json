@@ -1510,5 +1510,249 @@
     }
    }
   }
+ },
+ "ayameebisu": {
+  "id": "ayameebisu",
+  "name": "アヤメエビス",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "ayameebisu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5148,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 722,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ayameebisu-side.jpg",
+   "oblique": "photos/ayameebisu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5148,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 162,
+    "loading": 86,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 861555370.6666678,
+    "net": {
+     "fetched": 303,
+     "netBytes": 53468044,
+     "netMs": 569555.2000000009,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 773410.4999999973,
+     "jobs": 305
+    }
+   }
+  },
+  "waitMs": 3134,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5148,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 170,
+    "loading": 74,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 868545877.3333346,
+    "net": {
+     "fetched": 314,
+     "netBytes": 54160640,
+     "netMs": 582292.5000000009,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 785078.7999999969,
+     "jobs": 317
+    }
+   }
+  }
+ },
+ "bafununi": {
+  "id": "bafununi",
+  "name": "バフンウニ",
+  "kind": "inv",
+  "size": 0.05,
+  "model": "bafununi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 3496,
+   "hiTex": [
+    512,
+    370
+   ],
+   "loTris": 880,
+   "loTex": [
+    256,
+    185
+   ]
+  },
+  "shots": {
+   "side": "photos/bafununi-side.jpg",
+   "oblique": "photos/bafununi-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 906,
+   "texW": 64,
+   "texH": 128,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 212,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 873161728.0000014,
+    "net": {
+     "fetched": 387,
+     "netBytes": 59104716,
+     "netMs": 652673.9000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 855616.0999999946,
+     "jobs": 391
+    }
+   }
+  },
+  "waitMs": 40286,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 906,
+   "texW": 64,
+   "texH": 128,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 212,
+    "loading": 0,
+    "failed": 0,
+    "hi": 102,
+    "bytes": 873161728.0000014,
+    "net": {
+     "fetched": 387,
+     "netBytes": 59104716,
+     "netMs": 652673.9000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 855616.0999999946,
+     "jobs": 391
+    }
+   }
+  }
+ },
+ "barahata": {
+  "id": "barahata",
+  "name": "バラハタ",
+  "kind": "fish",
+  "size": 0.6,
+  "model": "barahata",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4890,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 666,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/barahata-side.jpg",
+   "oblique": "photos/barahata-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1882,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 211,
+    "loading": 0,
+    "failed": 0,
+    "hi": 99,
+    "bytes": 853064021.3333348,
+    "net": {
+     "fetched": 387,
+     "netBytes": 59104716,
+     "netMs": 652673.9000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 855616.0999999946,
+     "jobs": 391
+    }
+   }
+  },
+  "waitMs": 40856,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 1882,
+   "texW": 320,
+   "texH": 160,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 211,
+    "loading": 0,
+    "failed": 0,
+    "hi": 99,
+    "bytes": 853064021.3333348,
+    "net": {
+     "fetched": 387,
+     "netBytes": 59104716,
+     "netMs": 652673.9000000029,
+     "netMax": 10528.400000000023,
+     "cacheHits": 4,
+     "decodeMs": 855616.0999999946,
+     "jobs": 391
+    }
+   }
+  }
  }
 }

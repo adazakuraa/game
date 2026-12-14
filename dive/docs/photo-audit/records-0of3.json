@@ -1338,5 +1338,253 @@
     }
    }
   }
+ },
+ "aonomehata": {
+  "id": "aonomehata",
+  "name": "アオノメハタ",
+  "kind": "fish",
+  "size": 0.4,
+  "model": "aonomehata",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5898,
+   "hiTex": [
+    1024,
+    640
+   ],
+   "loTris": 670,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/aonomehata-side.jpg",
+   "oblique": "photos/aonomehata-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5898,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 168,
+    "loading": 80,
+    "failed": 0,
+    "hi": 109,
+    "bytes": 856615936.0000012,
+    "net": {
+     "fetched": 284,
+     "netBytes": 49683476,
+     "netMs": 558280.2999999997,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 717954.4000000003,
+     "jobs": 287
+    }
+   }
+  },
+  "waitMs": 2521,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5898,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 169,
+    "loading": 71,
+    "failed": 0,
+    "hi": 109,
+    "bytes": 857489749.3333347,
+    "net": {
+     "fetched": 296,
+     "netBytes": 50524608,
+     "netMs": 571315.7999999999,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 730023.6000000007,
+     "jobs": 296
+    }
+   }
+  }
+ },
+ "aoyagara": {
+  "id": "aoyagara",
+  "name": "アオヤガラ",
+  "kind": "fish",
+  "size": 1,
+  "model": "aoyagara",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5454,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 774,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/aoyagara-side.jpg",
+   "oblique": "photos/aoyagara-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "本体（hi）が届かなかった（軽量版のまま。40 秒待った）",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": false,
+   "tris": 774,
+   "texW": 512,
+   "texH": 320,
+   "lod": 0,
+   "assets": {
+    "hi": false
+   },
+   "stats": {
+    "ready": 188,
+    "loading": 0,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 858188800.0000015,
+    "net": {
+     "fetched": 362,
+     "netBytes": 54749232,
+     "netMs": 646191.6000000002,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 806038.7000000017,
+     "jobs": 367
+    }
+   }
+  },
+  "waitMs": 40203,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": false,
+   "tris": 774,
+   "texW": 512,
+   "texH": 320,
+   "lod": 0,
+   "assets": {
+    "hi": false
+   },
+   "stats": {
+    "ready": 187,
+    "loading": 0,
+    "failed": 0,
+    "hi": 107,
+    "bytes": 857314986.6666682,
+    "net": {
+     "fetched": 362,
+     "netBytes": 54749232,
+     "netMs": 646191.6000000002,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 806038.7000000017,
+     "jobs": 367
+    }
+   }
+  }
+ },
+ "atolla": {
+  "id": "atolla",
+  "name": "ムラサキカムリクラゲ",
+  "kind": "jelly",
+  "size": 0.18,
+  "model": "atolla",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 1544,
+   "hiTex": [
+    512,
+    509
+   ],
+   "loTris": 828,
+   "loTex": [
+    256,
+    254
+   ]
+  },
+  "shots": {
+   "side": "photos/atolla-side.jpg",
+   "oblique": "photos/atolla-oblique.jpg"
+  },
+  "ok": false,
+  "reason": "写真風の画像が読み込まれなかった（手続き生成のまま。読み込み待ちの時間切れか、予算の枠が足りない）",
+  "state": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 996,
+   "texW": 256,
+   "texH": 256,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 185,
+    "loading": 0,
+    "failed": 0,
+    "hi": 105,
+    "bytes": 839838720.0000013,
+    "net": {
+     "fetched": 362,
+     "netBytes": 54749232,
+     "netMs": 646191.6000000002,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 806038.7000000017,
+     "jobs": 367
+    }
+   }
+  },
+  "waitMs": 40051,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": false,
+   "photoHi": false,
+   "tris": 996,
+   "texW": 256,
+   "texH": 256,
+   "lod": 0,
+   "assets": null,
+   "stats": {
+    "ready": 185,
+    "loading": 0,
+    "failed": 0,
+    "hi": 105,
+    "bytes": 839838720.0000013,
+    "net": {
+     "fetched": 362,
+     "netBytes": 54749232,
+     "netMs": 646191.6000000002,
+     "netMax": 12420,
+     "cacheHits": 5,
+     "decodeMs": 806038.7000000017,
+     "jobs": 367
+    }
+   }
+  }
  }
 }
