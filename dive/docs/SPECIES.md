@@ -1,4 +1,4 @@
-# 登場する生き物の一覧（全637種）
+# 登場する生き物の一覧（全632種）
 
 分類ごとに分けた一覧。★はレア度（★1=普通、★2=やや珍しい、★3=珍しい、★4=伝説）、🌙は夜行性。
 
@@ -311,7 +311,6 @@
 | ハダカイワシ | Myctophidae | 深海 | 150–400m | ★ |
 | ソコダラ | Coryphaenoides sp. | 深海 | 250–430m | ★ |
 | ナガヅエエソ | Bathypterois guentheri | 深海 | 300–430m | ★★ |
-| フウセンウナギ | Eurypharynx pelecanoides | 深海 | 250–430m | ★★★ |
 | キンメダイ | Beryx splendens | 深海 | 150–430m | ★ |
 | ムネエソ | Argyropelecus sp. | 深海 | 150–430m | ★ |
 | ミズウオ | Alepisaurus ferox | 深海 | 150–430m | ★★★ |
@@ -460,7 +459,6 @@
 | イトヒキハゼ | Myersina filifer | 浅瀬ラグーン | 2–20m | ★ |
 | オウゴンニジギンポ | Meiacanthus atrodorsalis | サンゴ礁 | 1–30m | ★ |
 | アケボノハゼ | Nemateleotris decora | ドロップオフ | 25–70m | ★★★ |
-| ダイナンギンポ | Dictyosoma burgeri | 岩礁 | 0.5–10m | ★ |
 | イソギンポ | Parablennius yatabei | 岩礁 | 0.5–10m | ★ |
 | ヘビギンポ | Enneapterygius etheostoma | 岩礁 | 0.5–10m | ★ |
 | オキナワベニハゼ | Trimma caudomaculatum | 水中洞窟 | 10–30m | ★★ |
@@ -612,7 +610,6 @@
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
 | イセエビ | Panulirus japonicus | 岩礁 | 5–30m | ★★ |
-| ダイオウグソクムシ | Bathynomus giganteus | 深海 | 250–430m | ★★ |
 | ゴエモンコシオリエビ | Shinkaia crosnieri | 深海 | 300–430m | ★★ |
 | コモンヤドカリ | Dardanus megistos | 浅瀬ラグーン | 1–30m | ★ |
 | オトヒメエビ | Stenopus hispidus | サンゴ礁 | 1–30m | ★★ |
@@ -628,7 +625,6 @@
 | アカシマシラヒゲエビ | Lysmata amboinensis | 水中洞窟 | 10–30m | ★ |
 | ムカデエビ | Remipedia | 水中洞窟 | 18–30m | ★★★ |
 | ゾウリエビ 🌙 | Parribacus japonicus | サンゴ礁 | 3–30m | ★★ |
-| カリフォルニアイセエビ | Panulirus interruptus | 海藻の森 | 2–40m | ★★ |
 | アヤメエビス | Sargocentron rubrum | サンゴ礁 | 2–30m | ★ |
 | テッポウエビ | Alpheus brevicristatus | 浅瀬ラグーン | 1–20m | ★ |
 | モンハナシャコ | Odontodactylus scyllarus | サンゴ礁 | 2–30m | ★★ |
@@ -717,7 +713,6 @@
 | メガロドン | Otodus megalodon | 沖の大海原 | 5–80m | ★★★★ |
 | フタバスズキリュウ | Futabasaurus suzukii | 沖の大海原 | 5–50m | ★★★★ |
 | アンモナイト | Ammonoidea | ドロップオフ | 20–80m | ★★★★ |
-| アノマロカリス | Anomalocaris canadensis | ドロップオフ | 8–40m | ★★★★ |
 | 三葉虫 | Trilobita | 深海 | 150–430m | ★★★★ |
 
 ## その他（1種）

@@ -392,8 +392,6 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#6a6058', '#8a8078', '#a8a098'], fin: '#6a6058', scales: 0.2 }, desc: 'ネズミのしっぽのように細く伸びた尾をもつ。深海底で最もよく見られる魚のひとつ。' }),
   F({ id: 'nagazueeso', name: 'ナガヅエエソ', sci: 'Bathypterois guentheri', zone: 'deep', d: [300, 430], size: 0.25, r: 2, body: sh('tripod'), hab: 'perch', region: [-150, 150, 850, 1060], n: 5, g: 5, flee: 0,
     look: { c: ['#3a3a3a', '#4a4a48', '#5a5a58'], fin: '#2a2a2a' }, desc: '長いヒレを三脚のように使って海底に立ち、流れてくる餌を待つ。' }),
-  F({ id: 'fuusenunagi', name: 'フウセンウナギ', sci: 'Eurypharynx pelecanoides', zone: 'deep', d: [250, 430], size: 0.6, r: 3, body: sh('gulper'), hab: 'midwater', region: DEEP, n: 2, g: 2, speed: 0.2, flee: 0, swim: [0.8, 0.08, 6], glow: 0xff60a0,
-    look: { c: ['#141414', '#1a1a1a', '#222'], fin: '#141414', front: [0.35, '#2a2a2a'], ocel: [[-0.52, 0, 3, '#ff6aa0']] }, desc: '体のほとんどが口という深海魚。風船のように口を膨らませて獲物を丸のみにする。' }),
   // ============================== 魚以外・エイ・カメ
   {
     id: 'yakkoei', name: 'ヤッコエイ', sci: 'Neotrygon orientalis', zone: 'lagoon', depth: [2, 50], size: 0.4, rarity: 2, hab: 'sandForage', habLabel: HAB.sandForage.label,

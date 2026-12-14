@@ -42,12 +42,4 @@ export const KELP_SPECIES: SpeciesDef[] = [
     count: 3, groups: 1, behavior: 'solo', region: KF, speed: 2.2, flee: 0, curious: true, swim: [1.6, 0.06, 2], photoRange: 22,
   },
   // ------------------------------------------------------------ invertebrates
-  {
-    id: 'calspinylobster', name: 'カリフォルニアイセエビ', sci: 'Panulirus interruptus', zone: 'kelp', depth: [2, 40], size: 0.4, rarity: 2,
-    desc: 'はさみのない大きなイセエビの仲間。昼は岩の割れ目に隠れ、長い触角だけをのぞかせている。', hint: '海藻の森の岩の割れ目。',
-    habLabel: '岩の割れ目に隠れる',
-    kind: 'lobster', tex: [128, 256],
-    paint: (p) => { p.fill('#a83a24'); dots(p, 60, 1, 2.4, '#d8784a'); },
-    count: 4, groups: 4, behavior: 'static', region: KF, speed: 0, flee: 1.5, photoRange: 6,
-  },
 ];
