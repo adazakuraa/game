@@ -445,11 +445,4 @@ export const MORE_SPECIES: SpeciesDef[] = [
     paint: (p) => { p.fill('#e8a8b0'); p.blotch(30, 2, 5, ['rgba(255,220,220,0.5)', 'rgba(180,100,110,0.4)']); },
     count: 14, groups: 3, behavior: 'bottom', region: [-140, 160, 860, 1060], speed: 0.04, flee: 0, swim: [0.6, 0.03, 2], spread: 3, photoRange: 6, mat: { rough: 0.4, translucent: 0.85 },
   },
-  {
-    id: 'goemonkoshiori', name: 'ゴエモンコシオリエビ', sci: 'Shinkaia crosnieri', zone: 'deep', depth: [300, 430], size: 0.12, rarity: 2, hab: 'perch', habLabel: '熱水噴出孔のまわりに密集する',
-    desc: '熱水噴出孔の周りに群がるエビ。胸の毛に共生細菌を育てて食べる。', hint: '深海の熱水噴出孔のまわりにびっしり。',
-    kind: 'isopod', tex: [128, 256],
-    paint: (p) => { p.fill('#f0ece4'); p.noise(0.2, true, false); for (let i = 0; i < 9; i++) { p.g.fillStyle = 'rgba(180,170,160,0.6)'; p.g.fillRect(0, i * 28 + 22, p.W, 3); } },
-    count: 30, groups: 1, behavior: 'bottom', region: 'vent', speed: 0.03, flee: 0, swim: [1.5, 0.02, 3], spread: 6, photoRange: 6,
-  },
 ];

@@ -502,7 +502,6 @@ applyMapMoves();
  * 群れが 1 つだけの種（グソクムシ以外）は、元の場所を残すため群れ・頭数を増やしてから割り当てる。
  */
 const WHALE_HOMES_OF: { id: string; whale: number; groups?: number; count?: number }[] = [
-  { id: 'goemonkoshiori', whale: 1, groups: 2 },
   { id: 'sodara', whale: 1 },
   { id: 'kagurazame', whale: 1, groups: 2, count: 2 },
   { id: 'ondenzame', whale: 1, groups: 2, count: 2 },
