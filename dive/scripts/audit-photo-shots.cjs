@@ -64,7 +64,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       await ev((p) => window.__THREE_GAME_TEST_HOOKS__.setState(p), place);
       await page.waitForTimeout(1200);
       await page.waitForFunction(() => !document.getElementById('fade').classList.contains('on'), null, { timeout: 60000 });
-      await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; g.creatures.time += 100; g.creatures.buildBudgetMs = 1e9; window.__step(40); g.paused = true; });
+      await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.tut.step = -1; g.paused = false; g.creatures.buildBudgetMs = 6; for (const rt of g.creatures.list) for (const gr of rt.groups) gr.absent = true; window.__step(20); g.paused = true; });
     } catch (e) { console.log('場所に入れない', place, String(e).slice(0, 100)); continue; }
     const here = await ev((ids) => ids.filter((id) => { const rt = window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.find((x) => x.def.id === id); return !!(rt && rt.agents[0]); }), todo.map((s) => s.id));
     console.log(`場所 ${place}: ${here.length} 種が出ている`);
@@ -77,6 +77,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
       const view = (name, fresh) => ev(([id, az, el, d, fresh]) => {
         const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game;
         h.hudVisible(false);
+        for (const rt of g.creatures.list) { const me = rt.def.id === id; for (const gr of rt.groups) { if (!me) gr.absent = true; } }
         h.showcaseView(id, az, el, d, fresh);
         window.__step(2, 0.01);
         h.showcaseView(id, az, el, d, false);
@@ -95,6 +96,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
           await page.waitForTimeout(700);
           await view('side', false);
           st = await state();
+          // 手続き生成の体が先にできていると、ゲームは「映っている間は差し替えない」規則で保留する（撮影の個体は常に画面内）。潜り始めの暗転と同じ条件（buildBudgetMs を上げる）で 1 回だけ差し替えを促し、印を残す
+          if (st.mesh && st.assets && (!st.photo || (st.assets.hi && !st.photoHi))) { r.swapNudged = true; await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.creatures.buildBudgetMs = 1e9; window.__step(2, 0.01); g.creatures.buildBudgetMs = 6; }); st = await state(); }
           if (st.mesh && st.photo && st.photoHi && st.assets && st.assets.hi) { await page.waitForTimeout(300); await view('side', false); st = await state(); break; }
         }
         r.state = st; r.waitMs = Date.now() - t0;
