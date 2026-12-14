@@ -38,13 +38,14 @@ const res = []; const check = (n, ok, d = '') => { res.push(ok); console.log(`${
   check('写真風（軽量版）に差し替わった', !!s?.photo, JSON.stringify(s));
   if (!s?.photo) { console.log('errors', errs); await browser.close(); server.close(); process.exit(1); }
   const k = await ev((id) => { const rt = window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.find((r) => r.def.id === id); return rt.sizeK; }, ID);
-  check('写真風の魚（改良サンプル 50 種の外）にも見た目の補正 1.169 が掛かっている（LOD の h と描画で共通の sizeK）', Math.abs(k - 1.169) < 1e-6, 'sizeK=' + k);
+  check('写真風の魚（改良サンプル 50 種の外）にも見た目が図鑑値の 1.2 倍（sizeK=1.2）（LOD の h と描画で共通の sizeK）', Math.abs(k - 1.2) < 1e-6, 'sizeK=' + k);
   // 狙った個体 focus を指定（遠くて小さいまま）：本体が来て、同じメッシュのまま高精細になる
   const dist = await ev((id) => { const g = window.__THREE_GAME_TEST_HOOKS__.game, rt = g.creatures.list.find((r) => r.def.id === id); { const fa = rt.agents[0]; Object.defineProperty(g.creatures, 'focus', { configurable: true, get: () => fa, set: () => {} }); } return rt.agents[0].p.distanceTo(g.camera.position); }, ID);
   const before = await st();
   for (let i = 0; i < 200; i++) { await page.waitForTimeout(1500); s = await st(); if (s.hi) break; }
   if (!s.hi) console.log('debug-hi', JSON.stringify(await ev((id) => { const H = window.__THREE_GAME_TEST_HOOKS__, cr = H.game.creatures, rt = cr.list.find((r) => r.def.id === id); return { stats: H.photoStats(), needsHi: cr.photoNeedsHi(rt), focusIn: rt.agents.includes(cr.focus), focus: !!cr.focus }; }, ID)));
-  check(`focus（距離 ${dist.toFixed(1)}m）に本体が届き L0 が高精細になった`, s.hi && s.tris > before.tris * 3, `before ${before.tris} → after ${s.tris}`);
+  check(`focus（距離 ${dist.toFixed(1)}m）に本体が届き L0 が高精細になった`, s.hi && (s.tris > before.tris * 3 || before.tris > 4000), // 範囲方式（12 m）で、近い個体は focus 前に本体が届いていることもある
+     `before ${before.tris} → after ${s.tris}`);
   check('作り直さずにその場で差し替えた（メッシュが同じ）', s.uuid === before.uuid);
   // 背後のそば／前のそば
   const on = await ev((id) => { const g = window.__THREE_GAME_TEST_HOOKS__.game, cr = g.creatures, rt = cr.list.find((r) => r.def.id === id), a = rt.agents[0]; delete cr.focus; cr.focus = null; a.lod = 1;

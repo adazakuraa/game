@@ -26,7 +26,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__.game.state === 'diving', null, { timeout: 90000, polling: 300 });
   await page.waitForFunction(() => !window.__THREE_GAME_TEST_HOOKS__.game.descent, null, { timeout: 60000, polling: 500 }).catch(() => {});
   for (let t = 0; t <= SEC; t += 15) {
-    const r = await ev(() => { const H = window.__THREE_GAME_TEST_HOOKS__, cr = H.game.creatures; let hi = 0, photo = 0; for (const rt of cr.list) { if (rt.photoHi) hi++; if (rt.photo) photo++; } return { photo, hi, lod: cr.lodCounts(), stats: H.photoStats() }; });
+    const r = await ev(() => { const H = window.__THREE_GAME_TEST_HOOKS__, cr = H.game.creatures; let hi = 0, photo = 0, blocked = 0, blockedScr = 0; for (const rt of cr.list) { if (rt.mesh && !rt.photo && H.photoAssets?.(rt.def.id)) { blocked++; if (cr.onScreen(rt)) blockedScr++; } if (rt.photoHi) hi++; if (rt.photo) photo++; } const cp = H.game.camera.position, nearSp = {}; let nearN = 0; const cls = { hiL0: 0, loL0: 0, procL0: 0, other: 0 };
+      for (const rt of cr.list) { if (!rt.mesh) continue; for (const a of rt.agents) { if (rt.groups[a.g].absent || a.taken) continue; const d = a.p.distanceTo(cp); if (d > 8) continue; nearN++; const k = rt.photoHi ? 'hiL0' : rt.photo ? 'loL0' : 'procL0'; cls[k]++; const ph = rt.def.id; nearSp[ph] = { st: k, onScreen: cr.onScreen(rt), photoable: !!H.photoIdOf?.(ph), as: !!H.photoAssets?.(ph), hasHi: !!H.photoAssets?.(ph)?.hi, n: (nearSp[ph]?.n || 0) + 1 }; } }
+      return { photo, hi, blocked, blockedScr, nearN, cls, nearSp: Object.entries(nearSp).slice(0, 40).map(([k, v]) => k + ':' + v.st + (v.onScreen ? '/scr' : '') + (v.as ? '/as' : '') + (v.hasHi ? '/hi' : '')).join(' '), lod: cr.lodCounts(), stats: H.photoStats() }; });
     console.log(`t=${t}s`, JSON.stringify(r));
     await page.waitForTimeout(15000);
   }

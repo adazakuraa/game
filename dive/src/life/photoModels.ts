@@ -8,7 +8,7 @@ import { PHOTO_MANIFEST } from './photoManifest.gen';
 
 export const PHOTO = {
   /** 同時に取りに行くファイル数 */
-  parallel: 3,
+  parallel: 6, // 2026-12-14：3→6（待ち行列が長く、近くの種の軽量版が届くのが遅かったため）
   /** 読み込み時の縮小の上限（本体 / 軽量版）。試作の画像はどちらも 2048×1280。PC の本体は縮小しない */
   mobile: { hi: [1024, 640], lo: [512, 320] } as { hi: [number, number]; lo: [number, number] },
   pc: { hi: null, lo: [512, 320] } as { hi: null; lo: [number, number] },
@@ -36,7 +36,15 @@ export const PHOTO_SIZE_IDS = new Set<string>(['aburahaya', 'adeyakko', 'ainame'
  * エビ・タコ・イカ・クラゲ・ウミウシなど、体の作りと長さの取り方が別）には掛けていない。掛けるなら kind をここへ足す（要確認事項 SIZE-1）。
  */
 export const PHOTO_SIZE_KINDS = new Set<string>(['fish']);
-export function photoSizeK(speciesId: string, kind = 'fish'): number { return PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1; }
+/**
+ * 2026-12-14（ユーザー決定。訂正後）：写真風の全種を図鑑値（`a.s`）の **1.2 倍の見た目**に統一する（魚も魚以外も同じ）。
+ * 写真風の体は長さ 1 に正規化されているので、描画の倍率は 1.2 そのもの（従来の魚の 1.169 は 1.2 に置き換え。重ねない）。
+ * 手続き生成の体は長さ 1.169 なので、差し替え前（手続き生成）は 1.2÷1.169 を掛けて同じ見た目にそろえる（`PHOTO_PROC_K`）。
+ * 描画の倍率・LOD の h・本体の取得判定は全部 `rt.sizeK` を使う。当たり・撮影の評価・出現・行動は `a.s`（図鑑値）のまま。
+ */
+export const PHOTO_VISUAL = 1.2;
+export const PHOTO_PROC_K = PHOTO_VISUAL / PHOTO_SIZE_K;
+export function photoSizeK(_speciesId?: string, _kind = 'fish'): number { return PHOTO_VISUAL; }
 
 /** 1 つのモデルを共有する種（種 id → モデル id） */
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };
@@ -61,7 +69,7 @@ export type PhotoLevel = { model: PhotoModel; image: ImageBitmap };
 /** lo は必ずある。hi は近づいた種だけ（段階読み込み） */
 export type PhotoAssets = { lo: PhotoLevel; hi?: PhotoLevel; bytes: number };
 
-type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean };
+type Entry = { state: 'idle' | 'loading' | 'ready' | 'failed'; assets?: PhotoAssets; hiLoading?: boolean; hiFailed?: boolean; prio?: number };
 
 const KEY = 'blue-depths-photo';
 const CACHE = 'blue-depths-fish';
@@ -117,20 +125,37 @@ function estimateBytes(id: string, lv: 'lo' | 'hi'): number {
 const bytesOf = (l: PhotoLevel): number => l.image.width * l.image.height * 4 * (4 / 3);
 
 /** 読み込み中（まだ heldBytes に入っていない）の見積もりの合計。これを数えないと、近くの種が一斉に予約されて上限を大きく超える（P3 の実測：PC で 594MB） */
-function pendingBytes(): number {
+function pendingBytes(upTo = Infinity): number {
   let b = 0;
-  for (const j of queue) b += estimateBytes(j.id, j.level);
+  // upTo：この距離（優先度）より遠い種の待ちは数えない。遠い種の待ち行列が予算を埋めて、近い種が断られないように（2026-12-14）
+  for (const j of queue) if ((entries.get(j.id)?.prio ?? 1e5) <= upTo) b += estimateBytes(j.id, j.level);
   for (const j of active) b += estimateBytes(j.id, j.level);
   return b;
 }
 const active = new Set<Job>();
+/** 読み込みの優先度：その種の一番近い個体の距離（m）。小さいほど先。呼ばれていない種は遠い扱い */
+export function setPhotoPriority(speciesId: string, dist: number): void {
+  const id = photoIdOf(speciesId);
+  const e = id ? entries.get(id) : undefined;
+  if (e) e.prio = dist;
+}
+function takeNext(): Job {
+  let best = 0, bs = Infinity;
+  for (let i = 0; i < queue.length; i++) {
+    const j = queue[i];
+    // 近い種から。本体は同じ距離なら軽量版より先（4 m 分だけ近い扱い）。遠い種の本体が、近い種の軽量版を追い越さないように（2026-12-14 の測定）
+    const sc = (entries.get(j.id)?.prio ?? 1e5) - (j.level === 'hi' ? 4 : 0);
+    if (sc < bs) { bs = sc; best = i; }
+  }
+  return queue.splice(best, 1)[0];
+}
 
 const budgetBytes = (): number => (mobile ? PHOTO.budgetMobileMB : PHOTO.budgetPcMB) * 1048576;
 const hiMax = (): number => (mobile ? PHOTO.hiMaxMobile : PHOTO.hiMaxPc);
 /** 本体を hiMax 種ぶん持つための予約（軽量版はこの分を除いた予算で持つ） */
 function hiReserve(): number {
   const one = mobile ? 1024 * 640 * 4 * (4 / 3) : 2048 * 1280 * 4 * (4 / 3);
-  return Math.min(hiMax(), mobile ? 24 : 24) * one; // 予約は最大 24 種ぶんで頭打ち（上限撤廃後も軽量版の枠が消えないように）
+  return Math.min(hiMax(), 12) * one; // 予約は最大 12 種ぶんで頭打ち（上限撤廃後も軽量版の枠が消えないように。24 だと本体が増えた時に近くの軽量版が断られた）
 }
 function hiCount(): number {
   let n = 0;
@@ -145,6 +170,19 @@ export function photoAssets(speciesId: string): PhotoAssets | null {
   return (id && entries.get(id)?.assets) || null;
 }
 
+/** 軽量版の枠が埋まりかけている（読み込み済み＋読み込み中が、軽量版の上限に近い）。本体を遠慮なく手放してよい合図 */
+export function photoUnderPressure(): boolean {
+  return heldBytes() + pendingBytes(60) > budgetBytes() - hiReserve() - 8 * 1048576;
+}
+
+/** 本体（hi）を取りに行く意味がもう無い（読み込み済み・失敗・モデル無し・オフ）。先読みの完了判定に使う */
+export function photoHiSettled(speciesId: string): boolean {
+  const id = photoEnabled() ? photoIdOf(speciesId) : null;
+  if (!id) return true;
+  const e = entries.get(id);
+  return !!e && (e.state === 'failed' || !!e.hiFailed || !!e.assets?.hi);
+}
+
 /** 軽量版の読み込みを予約する（何度呼んでもよい） */
 export function requestPhoto(speciesId: string): void {
   const id = photoEnabled() ? photoIdOf(speciesId) : null;
@@ -153,7 +191,7 @@ export function requestPhoto(speciesId: string): void {
   entries.set(id, e);
   if (e.state !== 'idle') return;
   // 読み込み済み＋読み込み中＋この種の見積もりが（本体用の予約を除いた）上限を超えるなら予約しない（idle のまま。枠が空けば次の呼び出しで予約される）
-  if (heldBytes() + pendingBytes() + estimateBytes(id, 'lo') > budgetBytes() - hiReserve()) return;
+  if (heldBytes() + pendingBytes(e.prio ?? 1e5) + estimateBytes(id, 'lo') > budgetBytes() - hiReserve()) return;
   e.state = 'loading';
   queue.push({ id, level: 'lo' });
   pump();
@@ -165,7 +203,7 @@ export function requestPhotoHi(speciesId: string): void {
   const e = id ? entries.get(id) : undefined;
   if (!id || !e || e.state !== 'ready' || !e.assets || e.assets.hi || e.hiLoading || e.hiFailed) return;
   if (hiCount() >= hiMax()) return;
-  if (heldBytes() + pendingBytes() + estimateBytes(id, 'hi') > budgetBytes()) return;
+  if (heldBytes() + pendingBytes(e.prio ?? 1e5) + estimateBytes(id, 'hi') > budgetBytes()) return;
   e.hiLoading = true;
   queue.unshift({ id, level: 'hi' }); // 本体は近づいている種のものなので先に
   pump();
@@ -207,7 +245,7 @@ export function photoStats(): { ready: number; loading: number; failed: number; 
 function pump(): void {
   // 同時に parallel 件まで
   while (running < PHOTO.parallel && queue.length) {
-    const job = queue.shift()!;
+    const job = takeNext();
     const e = entries.get(job.id)!;
     running++;
     active.add(job);
