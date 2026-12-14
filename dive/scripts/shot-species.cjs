@@ -20,6 +20,7 @@ const SUN = arg('sun', '').split(',').filter(Boolean).map(Number);
 const URL_ = arg('url', null); // 例: --url=http://127.0.0.1:5190/（写真風 GLB を読ませるとき）
 const WAIT = parseInt(arg('wait', '0'), 10); // 各視点の撮影前に待つ ms（GLB の読み込み・差し替え待ち）
 const views = arg('views', 'side,top,front,oblique').split(',');
+const PITCH = arg('pitch', null); // 例: --pitch=-1.2：種の def.pitch を上書きして撮る（砂から立ち上がるチンアナゴなど、撮影の既定の水平姿勢でない向きを見る用）
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await boot(ARTIFACT, { width: W, height: H, dpr: views.includes('eye') ? ZOOM : 1, url: URL_ });
@@ -28,6 +29,7 @@ const views = arg('views', 'side,top,front,oblique').split(',');
     const found = await findSpecies(b.page, id, place);
     if (!found) { console.log(`SKIP  ${id}: どの場所にも出ていない`); missing++; continue; }
     const { size, kind } = await b.page.evaluate((id) => { const d = window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.find((x) => x.def.id === id).def; return { size: d.size, kind: d.kind }; }, id);
+    if (PITCH !== null) await b.page.evaluate(([id, p]) => { window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.find((x) => x.def.id === id).def.pitch = p; }, [id, parseFloat(PITCH)]);
     const dist = Math.max(MIN, size * K);
     await b.page.evaluate(() => { window.__THREE_GAME_TEST_HOOKS__.hudVisible(false); });
     for (let i = 0; i < views.length; i++) {
