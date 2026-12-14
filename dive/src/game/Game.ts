@@ -38,12 +38,8 @@ import { areaTerrainSvg } from '../ui/areaTerrain';
 import { applyAreaHero } from '../ui/areaHero';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
-<<<<<<< HEAD
 import { DiveLog, DIVE_LOG, type DiveLogInfo } from '../ui/diveLog';
-=======
-import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
 import { DiveProbe } from './diveProbe';
->>>>>>> origin/main
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
@@ -287,14 +283,11 @@ export class Game {
   private diveLog!: DiveLog;
   /** 潜水の準備（シェーダの事前コンパイル。最大 RENDER.warmMaxMs）の完了。ダイブログが待つ */
   private diveWarm: Promise<unknown> = Promise.resolve();
-<<<<<<< HEAD
   /** ダイブログ中の写真風モデルの先読み（beginDive が作る。使わない入り方では解決済み） */
   private divePreload: Promise<unknown> = Promise.resolve();
   private wantPreload = false;
-=======
   /** ダイブ開始の内訳の記録（実機の切り分け用。diveProbe.ts） */
   private diveProbe = new DiveProbe(() => this.renderer.info.programs?.length ?? 0);
->>>>>>> origin/main
   /** いまの時間帯（朝方・昼・夕方・夜）。暖簾の外の空の色に使う */
   private norenTod(): NorenTod { const l = timeLabel(this.save.clock ?? 0); return l === '朝' ? 'asa' : l === '昼' ? 'hiru' : l === '夕方' ? 'yu' : 'yoru'; }
   private scenes!: Scenes;
@@ -2457,11 +2450,7 @@ export class Game {
     let hold!: Promise<void>;
     hold = this.diveLog.play(this.diveLogInfo(dp, site), () => {
       fade.classList.add('on');
-<<<<<<< HEAD
       this.wantPreload = true;
-      this.beginDive(site, quick, prologue, fade, hold);
-      return Promise.all([this.diveWarm, this.divePreload]);
-=======
       try {
         this.diveProbe.time('潜水の準備 全体（同期）', () => this.beginDive(site, quick, prologue, fade, hold));
       } catch (e) {
@@ -2473,8 +2462,7 @@ export class Game {
         this.toast('潜水の準備に失敗しました。もう一度ためしてください', 'warn', 4);
         return Promise.resolve();
       }
-      return this.diveWarm;
->>>>>>> origin/main
+      return Promise.all([this.diveWarm, this.divePreload]);
     });
     void hold.then(() => { this.traveling = false; });
   }
@@ -2571,14 +2559,9 @@ export class Game {
       }
       // the new site's species are built while the screen is still fading in
       this.creatures.buildBudgetMs = 40;
-<<<<<<< HEAD
       window.setTimeout(() => (this.creatures.buildBudgetMs = 6), pre ? DIVE_LOG.preloadMs + 400 : 2500); // 先読みの間は暗転の中なので、映っている種の差し替えも許す
-      this.creatures.primeAround(this.camera.position);
-      if (pre) this.divePreload = this.creatures.photoPreload(this.camera.position, DIVE_LOG.preloadMs);
-=======
-      window.setTimeout(() => (this.creatures.buildBudgetMs = 6), 2500);
       this.diveProbe.time('生き物の生成（primeAround）', () => this.creatures.primeAround(this.camera.position));
->>>>>>> origin/main
+      if (pre) this.divePreload = this.creatures.photoPreload(this.camera.position, DIVE_LOG.preloadMs);
       // DEBUG-PANEL:BEGIN 「選んだ魚だけ」モード（無効なら null で通常どおり。有効なら選んだ種だけを周囲に置く）
       this.creatures.only = debugOnlySetting();
       this.creatures.applyOnly(this.camera.position, this.yaw);
