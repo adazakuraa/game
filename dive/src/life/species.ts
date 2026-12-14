@@ -249,15 +249,6 @@ export const SPECIES: SpeciesDef[] = [
     count: 5, groups: 5, behavior: 'crevice', region: 'crevices', speed: 0, flee: 0, swim: [0.8, 0.015, 8], photoRange: 9,
   },
   {
-    id: 'lobster', name: 'イセエビ', sci: 'Panulirus japonicus', zone: 'rocky', depth: [5, 30], size: 0.35, rarity: 2,
-    desc: '長い触角をもつ大型のエビ。昼間は岩穴に潜み、夜になると出てきて貝などを食べる。',
-    hint: '岩の隙間から長い触角がのぞいている。',
-    kind: 'lobster',
-    paint: (p) => { p.fill('#8a3a20'); p.blotch(80, 2, 6, ['rgba(250,200,120,0.4)', 'rgba(60,20,10,0.5)']); for (let i = 0; i < 8; i++) { p.g.fillStyle = 'rgba(240,220,160,0.6)'; p.g.fillRect(0, i * 32 + 12, p.W, 3); } },
-    tex: [128, 256],
-    count: 6, groups: 6, behavior: 'crevice', region: 'crevices', speed: 0, flee: 0, swim: [1.2, 0.04, 3], photoRange: 7,
-  },
-  {
     id: 'octopus', name: 'マダコ', sci: 'Octopus sinensis', zone: 'rocky', depth: [2, 40], size: 0.6, rarity: 2,
     desc: '高い知能をもち、皮膚の色や質感を一瞬で変えて岩に溶け込む。危険を感じると墨を吐いて逃げる。',
     hint: '岩礁の岩の上。擬態しているのでよく見て。',

@@ -1,4 +1,4 @@
-import { buildAmmonite, buildAnomalocaris, buildCrustacean, buildPlesiosaur, type FishShape } from './models';
+import { buildAmmonite, buildCrustacean, buildPlesiosaur, type FishShape } from './models';
 import type { Paint } from './paint';
 import { MAM_LOOK, paintLook, paintMammal, type Look, type MammalLook } from './paint';
 import type { Region, SpeciesDef } from './species';
