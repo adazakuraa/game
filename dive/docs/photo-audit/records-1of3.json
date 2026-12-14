@@ -1090,5 +1090,341 @@
     }
    }
   }
+ },
+ "anomalocaris": {
+  "id": "anomalocaris",
+  "name": "アノマロカリス",
+  "kind": "inv",
+  "size": 0.9,
+  "model": "anomalocaris",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4894,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 766,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/anomalocaris-side.jpg",
+   "oblique": "photos/anomalocaris-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4894,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 69,
+    "loading": 174,
+    "failed": 0,
+    "hi": 67,
+    "bytes": 519167317.333333,
+    "net": {
+     "fetched": 145,
+     "netBytes": 29467680,
+     "netMs": 351346.1000000002,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 468815.59999999974,
+     "jobs": 143
+    }
+   }
+  },
+  "waitMs": 26127,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4894,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 80,
+    "loading": 163,
+    "failed": 0,
+    "hi": 68,
+    "bytes": 534080853.33333284,
+    "net": {
+     "fetched": 156,
+     "netBytes": 30414548,
+     "netMs": 374795.3000000005,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 489866.1999999996,
+     "jobs": 155
+    }
+   }
+  }
+ },
+ "aobudai-sleep": {
+  "id": "aobudai-sleep",
+  "name": "ブダイ（寝袋）",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "aobudai-sleep",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4934,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 682,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/aobudai-sleep-side.jpg",
+   "oblique": "photos/aobudai-sleep-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4934,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 87,
+    "loading": 157,
+    "failed": 0,
+    "hi": 80,
+    "bytes": 605815125.3333331,
+    "net": {
+     "fetched": 175,
+     "netBytes": 34629404,
+     "netMs": 409082.6000000009,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 544562.6999999996,
+     "jobs": 174
+    }
+   }
+  },
+  "waitMs": 20153,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4934,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 92,
+    "loading": 152,
+    "failed": 0,
+    "hi": 85,
+    "bytes": 636670293.3333335,
+    "net": {
+     "fetched": 186,
+     "netBytes": 36704308,
+     "netMs": 430195.5000000006,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 566849.0999999999,
+     "jobs": 184
+    }
+   }
+  }
+ },
+ "aohitode": {
+  "id": "aohitode",
+  "name": "アオヒトデ",
+  "kind": "inv",
+  "size": 0.28,
+  "model": "aohitode",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5540,
+   "hiTex": [
+    640,
+    500
+   ],
+   "loTris": 868,
+   "loTex": [
+    320,
+    250
+   ]
+  },
+  "shots": {
+   "side": "photos/aohitode-side.jpg",
+   "oblique": "photos/aohitode-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5540,
+   "texW": 640,
+   "texH": 500,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 93,
+    "loading": 151,
+    "failed": 0,
+    "hi": 86,
+    "bytes": 645408426.6666669,
+    "net": {
+     "fetched": 192,
+     "netBytes": 37800072,
+     "netMs": 441769.6000000002,
+     "netMax": 10217.100000000093,
+     "cacheHits": 0,
+     "decodeMs": 571074.8999999999,
+     "jobs": 186
+    }
+   }
+  },
+  "waitMs": 2847,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5540,
+   "texW": 640,
+   "texH": 500,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 98,
+    "loading": 146,
+    "failed": 0,
+    "hi": 93,
+    "bytes": 704224256.0000004,
+    "net": {
+     "fetched": 198,
+     "netBytes": 40014300,
+     "netMs": 448870.20000000007,
+     "netMax": 10217.100000000093,
+     "cacheHits": 2,
+     "decodeMs": 598396.9999999998,
+     "jobs": 198
+    }
+   }
+  }
+ },
+ "aoriika": {
+  "id": "aoriika",
+  "name": "アオリイカ",
+  "kind": "squid",
+  "size": 0.35,
+  "model": "aoriika",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4836,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 656,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/aoriika-side.jpg",
+   "oblique": "photos/aoriika-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4836,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 106,
+    "loading": 138,
+    "failed": 0,
+    "hi": 101,
+    "bytes": 774129322.6666673,
+    "net": {
+     "fetched": 215,
+     "netBytes": 44217104,
+     "netMs": 479526.19999999984,
+     "netMax": 10217.100000000093,
+     "cacheHits": 3,
+     "decodeMs": 642776.5000000005,
+     "jobs": 214
+    }
+   }
+  },
+  "waitMs": 18366,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4836,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 113,
+    "loading": 131,
+    "failed": 0,
+    "hi": 106,
+    "bytes": 818912256.0000008,
+    "net": {
+     "fetched": 224,
+     "netBytes": 46397732,
+     "netMs": 491299.1,
+     "netMax": 10217.100000000093,
+     "cacheHits": 5,
+     "decodeMs": 667890.9000000004,
+     "jobs": 226
+    }
+   }
+  }
  }
 }
