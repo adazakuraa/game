@@ -26,7 +26,7 @@ import { buildShark } from './sharks';
 import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
-import { PHOTO, PHOTO_SIZE_SCALE, photoEnabled, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { PHOTO, PHOTO_SIZE_SCALE, photoEnabled, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -1497,7 +1497,7 @@ export class Creatures {
     const as = photoAssets(rt.def.id);
     if (as) { // 差し替え前（まだ手続き生成）の種でも、軽量版が届いたら本体を先に取る（差し替える時に最初から本体で作れる）
       if (this.photoNeedsHi(rt)) { rt.hiIdleSince = undefined; requestPhotoHi(rt.def.id); }
-      else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > 10) releasePhotoHi(rt.def.id); }
+      else if (as.hi) { rt.hiIdleSince ??= this.time; if (this.time - rt.hiIdleSince > (photoUnderPressure() ? 0 : 10)) releasePhotoHi(rt.def.id); } // 軽量版の枠が埋まりかけたら、遠い種の本体はすぐ手放す
     }
     const now = photoAssets(rt.def.id);
     // 本体が届いたら、写真風のまま L0 だけを高精細に差し替える（作り直さない。画面に映っていても、近くにいても行う：
@@ -1548,11 +1548,55 @@ export class Creatures {
     return false;
   }
 
+  /** 直近の先読みの結果（測定・記録用） */
+  preloadInfo: { ms: number; done: boolean; need: number; got: number } | null = null;
+
+  /**
+   * ダイブ開始のローディング中の先読み（2026-12-14）。入水地点（player）の近く（`LOD.near` 以内）に個体がいる種の本体（hi）を、
+   * 近い順に（`setPhotoPriority`）取り、その種が本体の L0 になるまで待つ。そろったら即終了、そろわなければ maxMs で打ち切る（続きは入水後）。
+   * 読み込みそのものは photoStep が進める（暗転中は buildBudgetMs が高く、映っている種も差し替える）。
+   */
+  photoPreload(player: THREE.Vector3, maxMs: number): Promise<void> {
+    if (!photoEnabled() || this.only) return Promise.resolve();
+    const t0 = performance.now();
+    const R = LOD.near; // 先読みで待つのは範囲方式の L0 の範囲（12 m）の種だけ。その外は入水後に続ける
+    const check = (): { need: number; got: number } => {
+      let need = 0, got = 0;
+      for (const rt of this.list) {
+        if (!photoIdOf(rt.def.id)) continue;
+        let near = false;
+        for (const a of rt.agents) {
+          if (rt.groups[a.g].absent || a.taken) continue;
+          if (Math.hypot(a.p.x - player.x, a.p.y - player.y, a.p.z - player.z) <= R) { near = true; break; }
+        }
+        if (!near) continue;
+        need++;
+        if (rt.photoHi || photoHiSettled(rt.def.id)) got++;
+      }
+      return { need, got };
+    };
+    return new Promise((resolve) => {
+      const tick = (): void => {
+        const ms = performance.now() - t0, c = check();
+        const done = c.got >= Math.ceil(c.need * 0.9); // 9 割そろえば打ち切る（最後の 1〜2 種のために待たない）
+        if (done || ms >= maxMs) { this.preloadInfo = { ms: Math.round(ms), done, ...c }; resolve(); return; }
+        window.setTimeout(tick, 100);
+      };
+      tick();
+    });
+  }
+
   /** 写真風の枠を取ってよい種：近くに描ける個体がいる、またはテストで固定（pin）している種 */
   private photoWanted(rt: SpeciesRuntime): boolean {
     if (this.pin?.id === rt.def.id || this.drawable(rt) > 0) return true;
     // 暗転中（読み込み画面）は、近くにいる種の軽量版を先に取っておく（潜った直後の差し替えを早める。枠の上限は requestPhoto が守る）
-    return this.buildBudgetMs > 6 && rt.groups.some((g) => !g.absent);
+    // ただし全種ではなく、入水地点から 45 m 以内に個体がいる種だけ（全種を並べると待ち行列の見積もりが予算を埋め、近くの種が断られた：2026-12-14 の測定）
+    if (this.buildBudgetMs <= 6) return false;
+    for (const a of rt.agents) {
+      if (rt.groups[a.g].absent || a.taken) continue;
+      if (Math.hypot(a.p.x - this.viewPos.x, a.p.y - this.viewPos.y, a.p.z - this.viewPos.z) <= 45) return true;
+    }
+    return false;
   }
 
   /** その種の個体が L0 / L1 で画面に見えているか（広めに判定する）。同行・演出・ファインダーの対象は常に見えている扱い */

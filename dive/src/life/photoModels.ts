@@ -123,9 +123,10 @@ function estimateBytes(id: string, lv: 'lo' | 'hi'): number {
 const bytesOf = (l: PhotoLevel): number => l.image.width * l.image.height * 4 * (4 / 3);
 
 /** 読み込み中（まだ heldBytes に入っていない）の見積もりの合計。これを数えないと、近くの種が一斉に予約されて上限を大きく超える（P3 の実測：PC で 594MB） */
-function pendingBytes(): number {
+function pendingBytes(upTo = Infinity): number {
   let b = 0;
-  for (const j of queue) b += estimateBytes(j.id, j.level);
+  // upTo：この距離（優先度）より遠い種の待ちは数えない。遠い種の待ち行列が予算を埋めて、近い種が断られないように（2026-12-14）
+  for (const j of queue) if ((entries.get(j.id)?.prio ?? 1e5) <= upTo) b += estimateBytes(j.id, j.level);
   for (const j of active) b += estimateBytes(j.id, j.level);
   return b;
 }
@@ -140,8 +141,8 @@ function takeNext(): Job {
   let best = 0, bs = Infinity;
   for (let i = 0; i < queue.length; i++) {
     const j = queue[i];
-    // 本体は軽量版より先。同じ段の中では近い種から
-    const sc = (j.level === 'hi' ? 0 : 1e6) + (entries.get(j.id)?.prio ?? 1e5);
+    // 近い種から。本体は同じ距離なら軽量版より先（4 m 分だけ近い扱い）。遠い種の本体が、近い種の軽量版を追い越さないように（2026-12-14 の測定）
+    const sc = (entries.get(j.id)?.prio ?? 1e5) - (j.level === 'hi' ? 4 : 0);
     if (sc < bs) { bs = sc; best = i; }
   }
   return queue.splice(best, 1)[0];
@@ -152,7 +153,7 @@ const hiMax = (): number => (mobile ? PHOTO.hiMaxMobile : PHOTO.hiMaxPc);
 /** 本体を hiMax 種ぶん持つための予約（軽量版はこの分を除いた予算で持つ） */
 function hiReserve(): number {
   const one = mobile ? 1024 * 640 * 4 * (4 / 3) : 2048 * 1280 * 4 * (4 / 3);
-  return Math.min(hiMax(), mobile ? 24 : 24) * one; // 予約は最大 24 種ぶんで頭打ち（上限撤廃後も軽量版の枠が消えないように）
+  return Math.min(hiMax(), 12) * one; // 予約は最大 12 種ぶんで頭打ち（上限撤廃後も軽量版の枠が消えないように。24 だと本体が増えた時に近くの軽量版が断られた）
 }
 function hiCount(): number {
   let n = 0;
@@ -167,6 +168,19 @@ export function photoAssets(speciesId: string): PhotoAssets | null {
   return (id && entries.get(id)?.assets) || null;
 }
 
+/** 軽量版の枠が埋まりかけている（読み込み済み＋読み込み中が、軽量版の上限に近い）。本体を遠慮なく手放してよい合図 */
+export function photoUnderPressure(): boolean {
+  return heldBytes() + pendingBytes(60) > budgetBytes() - hiReserve() - 8 * 1048576;
+}
+
+/** 本体（hi）を取りに行く意味がもう無い（読み込み済み・失敗・モデル無し・オフ）。先読みの完了判定に使う */
+export function photoHiSettled(speciesId: string): boolean {
+  const id = photoEnabled() ? photoIdOf(speciesId) : null;
+  if (!id) return true;
+  const e = entries.get(id);
+  return !!e && (e.state === 'failed' || !!e.hiFailed || !!e.assets?.hi);
+}
+
 /** 軽量版の読み込みを予約する（何度呼んでもよい） */
 export function requestPhoto(speciesId: string): void {
   const id = photoEnabled() ? photoIdOf(speciesId) : null;
@@ -175,7 +189,7 @@ export function requestPhoto(speciesId: string): void {
   entries.set(id, e);
   if (e.state !== 'idle') return;
   // 読み込み済み＋読み込み中＋この種の見積もりが（本体用の予約を除いた）上限を超えるなら予約しない（idle のまま。枠が空けば次の呼び出しで予約される）
-  if (heldBytes() + pendingBytes() + estimateBytes(id, 'lo') > budgetBytes() - hiReserve()) return;
+  if (heldBytes() + pendingBytes(e.prio ?? 1e5) + estimateBytes(id, 'lo') > budgetBytes() - hiReserve()) return;
   e.state = 'loading';
   queue.push({ id, level: 'lo' });
   pump();
@@ -187,7 +201,7 @@ export function requestPhotoHi(speciesId: string): void {
   const e = id ? entries.get(id) : undefined;
   if (!id || !e || e.state !== 'ready' || !e.assets || e.assets.hi || e.hiLoading || e.hiFailed) return;
   if (hiCount() >= hiMax()) return;
-  if (heldBytes() + pendingBytes() + estimateBytes(id, 'hi') > budgetBytes()) return;
+  if (heldBytes() + pendingBytes(e.prio ?? 1e5) + estimateBytes(id, 'hi') > budgetBytes()) return;
   e.hiLoading = true;
   queue.unshift({ id, level: 'hi' }); // 本体は近づいている種のものなので先に
   pump();

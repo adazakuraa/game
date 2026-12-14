@@ -38,7 +38,7 @@ import { areaTerrainSvg } from '../ui/areaTerrain';
 import { applyAreaHero } from '../ui/areaHero';
 import { NorenFx, type NorenTod } from '../ui/noren';
 import { FinderFx, type FinderTarget } from '../ui/finder';
-import { DiveLog, type DiveLogInfo } from '../ui/diveLog';
+import { DiveLog, DIVE_LOG, type DiveLogInfo } from '../ui/diveLog';
 import { Minimap } from '../ui/minimap';
 import { TALK, TalkUI, type TalkLine } from '../ui/talk';
 import { TOPLANE, TopLane } from '../ui/topLane';
@@ -282,6 +282,9 @@ export class Game {
   private diveLog!: DiveLog;
   /** 潜水の準備（シェーダの事前コンパイル。最大 RENDER.warmMaxMs）の完了。ダイブログが待つ */
   private diveWarm: Promise<unknown> = Promise.resolve();
+  /** ダイブログ中の写真風モデルの先読み（beginDive が作る。使わない入り方では解決済み） */
+  private divePreload: Promise<unknown> = Promise.resolve();
+  private wantPreload = false;
   /** いまの時間帯（朝方・昼・夕方・夜）。暖簾の外の空の色に使う */
   private norenTod(): NorenTod { const l = timeLabel(this.save.clock ?? 0); return l === '朝' ? 'asa' : l === '昼' ? 'hiru' : l === '夕方' ? 'yu' : 'yoru'; }
   private scenes!: Scenes;
@@ -2443,8 +2446,9 @@ export class Game {
     let hold!: Promise<void>;
     hold = this.diveLog.play(this.diveLogInfo(dp, site), () => {
       fade.classList.add('on');
+      this.wantPreload = true;
       this.beginDive(site, quick, prologue, fade, hold);
-      return this.diveWarm;
+      return Promise.all([this.diveWarm, this.divePreload]);
     });
     void hold.then(() => { this.traveling = false; });
   }
@@ -2474,6 +2478,9 @@ export class Game {
 
   private beginDive(site: DiveSite, quick: boolean, prologue: boolean, fade: HTMLElement, hold: Promise<void>): void {
     {
+      const pre = this.wantPreload;
+      this.wantPreload = false;
+      this.divePreload = Promise.resolve();
       this.site = site;
       this.boatAt = quick ? this.boatAt : { x: site.x, z: site.z };
       this.ads = site.ads;
@@ -2537,8 +2544,9 @@ export class Game {
       }
       // the new site's species are built while the screen is still fading in
       this.creatures.buildBudgetMs = 40;
-      window.setTimeout(() => (this.creatures.buildBudgetMs = 6), 2500);
+      window.setTimeout(() => (this.creatures.buildBudgetMs = 6), pre ? DIVE_LOG.preloadMs + 400 : 2500); // 先読みの間は暗転の中なので、映っている種の差し替えも許す
       this.creatures.primeAround(this.camera.position);
+      if (pre) this.divePreload = this.creatures.photoPreload(this.camera.position, DIVE_LOG.preloadMs);
       // DEBUG-PANEL:BEGIN 「選んだ魚だけ」モード（無効なら null で通常どおり。有効なら選んだ種だけを周囲に置く）
       this.creatures.only = debugOnlySetting();
       this.creatures.applyOnly(this.camera.position, this.yaw);
@@ -5013,6 +5021,8 @@ export class Game {
       currentF: () => this.currentF,
       /** 写真風の魚：読み込みの状態と保持しているテクスチャ容量（確認用） */
       photoStats: () => photoStats(),
+      /** 測定用：直近のダイブ開始の先読みの結果（待った ms・そろったか・必要な種数・そろった種数） */
+      preloadInfo: () => this.creatures.preloadInfo,
       /** 測定用：その種の写真風の画像が読み込み済みか（lo / hi）と、目録の id */
       photoAssets: (id: string) => { const a = photoAssets(id); return a ? { hi: !!a.hi } : null; },
       photoIdOf: (id: string) => photoIdOf(id),
