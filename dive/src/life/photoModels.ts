@@ -36,7 +36,13 @@ export const PHOTO_SIZE_IDS = new Set<string>(['aburahaya', 'adeyakko', 'ainame'
  * エビ・タコ・イカ・クラゲ・ウミウシなど、体の作りと長さの取り方が別）には掛けていない。掛けるなら kind をここへ足す（要確認事項 SIZE-1）。
  */
 export const PHOTO_SIZE_KINDS = new Set<string>(['fish']);
-export function photoSizeK(speciesId: string, kind = 'fish'): number { return PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1; }
+/**
+ * 2026-12-14（ユーザー決定）：体の大きさは図鑑の値の **1.2 倍**で見せる。写真風の全種に掛ける（魚以外も）。
+ * 魚は従来の 1.169（手続き生成と同じ長さ＝図鑑どおりの 1 倍）の上に 1.2 を掛けて約 1.403、魚以外は 1.0 の上に 1.2。1 に戻すなら `PHOTO_SIZE_SCALE` を 1 に。
+ * 描画の倍率・LOD の h・本体の取得判定は全部 `rt.sizeK` を使う。当たり・撮影の評価・出現・行動は `a.s`（図鑑値）のまま。
+ */
+export const PHOTO_SIZE_SCALE = 1.2;
+export function photoSizeK(speciesId: string, kind = 'fish'): number { return (PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1) * PHOTO_SIZE_SCALE; }
 
 /** 1 つのモデルを共有する種（種 id → モデル id） */
 export const PHOTO_ALIAS: Record<string, string> = { hikarikinme2: 'hikarikinme' };

@@ -8,7 +8,7 @@ import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDe
 import { RENDER, LOD } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
-import { photoAvailable, photoSetting, photoStats, setPhotoSetting } from '../life/photoModels';
+import { photoAssets, photoAvailable, photoIdOf, photoSetting, photoStats, setPhotoSetting } from '../life/photoModels';
 import { makeQuest, placeQuestIn, QUEST, questArriveLine, questFarFromEntries, questThanksLine, type Quest } from './quests';
 import { FIND_NAME, FINDS, Finds, openFind, type FindKind } from './finds';
 import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
@@ -5013,6 +5013,9 @@ export class Game {
       currentF: () => this.currentF,
       /** 写真風の魚：読み込みの状態と保持しているテクスチャ容量（確認用） */
       photoStats: () => photoStats(),
+      /** 測定用：その種の写真風の画像が読み込み済みか（lo / hi）と、目録の id */
+      photoAssets: (id: string) => { const a = photoAssets(id); return a ? { hi: !!a.hi } : null; },
+      photoIdOf: (id: string) => photoIdOf(id),
       /** LOD のしきい値そのもの（実行中に書き換えて測れる。測定用） */
       lod: LOD,
       showcase: (id: string, dist = 2, side = 1) => {
