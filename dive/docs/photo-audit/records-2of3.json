@@ -11797,5 +11797,3296 @@
     }
    }
   }
+ },
+ "musujikoshoudai": {
+  "id": "musujikoshoudai",
+  "name": "ムスジコショウダイ",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "musujikoshoudai",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5958,
+   "hiTex": [
+    1024,
+    640
+   ],
+   "loTris": 837,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/musujikoshoudai-side.jpg",
+   "oblique": "photos/musujikoshoudai-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5958,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 50,
+    "loading": 0,
+    "failed": 0,
+    "hi": 21,
+    "bytes": 184693760,
+    "net": {
+     "fetched": 298,
+     "netBytes": 25152240,
+     "netMs": 495764.700000016,
+     "netMax": 9251.5,
+     "cacheHits": 19,
+     "decodeMs": 499834.69999999367,
+     "jobs": 317
+    }
+   }
+  },
+  "waitMs": 2844,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5958,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 50,
+    "loading": 0,
+    "failed": 0,
+    "hi": 21,
+    "bytes": 184693760,
+    "net": {
+     "fetched": 298,
+     "netBytes": 25152240,
+     "netMs": 495764.700000016,
+     "netMax": 9251.5,
+     "cacheHits": 19,
+     "decodeMs": 499834.69999999367,
+     "jobs": 317
+    }
+   }
+  }
+ },
+ "namazu": {
+  "id": "namazu",
+  "name": "ナマズ",
+  "kind": "fish",
+  "size": 0.6,
+  "model": "namazu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4884,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 682,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/namazu-side.jpg",
+   "oblique": "photos/namazu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4884,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 51,
+    "loading": 0,
+    "failed": 0,
+    "hi": 22,
+    "bytes": 193431893.33333334,
+    "net": {
+     "fetched": 300,
+     "netBytes": 25567120,
+     "netMs": 496307.00000001583,
+     "netMax": 9251.5,
+     "cacheHits": 19,
+     "decodeMs": 501173.7999999933,
+     "jobs": 319
+    }
+   }
+  },
+  "waitMs": 4696,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4884,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 51,
+    "loading": 0,
+    "failed": 0,
+    "hi": 22,
+    "bytes": 193431893.33333334,
+    "net": {
+     "fetched": 300,
+     "netBytes": 25567120,
+     "netMs": 496307.00000001583,
+     "netMax": 9251.5,
+     "cacheHits": 19,
+     "decodeMs": 501173.7999999933,
+     "jobs": 319
+    }
+   }
+  }
+ },
+ "napoleon": {
+  "id": "napoleon",
+  "name": "メガネモチノウオ",
+  "kind": "fish",
+  "size": 1.6,
+  "model": "napoleon",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5564,
+   "hiTex": [
+    1024,
+    640
+   ],
+   "loTris": 717,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/napoleon-side.jpg",
+   "oblique": "photos/napoleon-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5564,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 52,
+    "loading": 0,
+    "failed": 0,
+    "hi": 23,
+    "bytes": 197800960,
+    "net": {
+     "fetched": 302,
+     "netBytes": 26002688,
+     "netMs": 497275.50000001583,
+     "netMax": 9251.5,
+     "cacheHits": 19,
+     "decodeMs": 501937.5999999931,
+     "jobs": 321
+    }
+   }
+  },
+  "waitMs": 4218,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5564,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 52,
+    "loading": 0,
+    "failed": 0,
+    "hi": 23,
+    "bytes": 197800960,
+    "net": {
+     "fetched": 302,
+     "netBytes": 26002688,
+     "netMs": 497275.50000001583,
+     "netMax": 9251.5,
+     "cacheHits": 19,
+     "decodeMs": 501937.5999999931,
+     "jobs": 321
+    }
+   }
+  }
+ },
+ "nettaisuzu": {
+  "id": "nettaisuzu",
+  "name": "ネッタイスズメダイ",
+  "kind": "fish",
+  "size": 0.07,
+  "model": "nettaisuzu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5102,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 686,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nettaisuzu-side.jpg",
+   "oblique": "photos/nettaisuzu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5102,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 53,
+    "loading": 0,
+    "failed": 0,
+    "hi": 24,
+    "bytes": 206539093.33333328,
+    "net": {
+     "fetched": 306,
+     "netBytes": 26562820,
+     "netMs": 498974.7000000151,
+     "netMax": 9251.5,
+     "cacheHits": 20,
+     "decodeMs": 505240.59999999497,
+     "jobs": 326
+    }
+   }
+  },
+  "waitMs": 5526,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5102,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 53,
+    "loading": 0,
+    "failed": 0,
+    "hi": 24,
+    "bytes": 206539093.33333328,
+    "net": {
+     "fetched": 306,
+     "netBytes": 26562820,
+     "netMs": 498974.7000000151,
+     "netMax": 9251.5,
+     "cacheHits": 20,
+     "decodeMs": 505240.59999999497,
+     "jobs": 326
+    }
+   }
+  }
+ },
+ "nigoi": {
+  "id": "nigoi",
+  "name": "ニゴイ",
+  "kind": "fish",
+  "size": 0.45,
+  "model": "nigoi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4982,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 676,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nigoi-side.jpg",
+   "oblique": "photos/nigoi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4982,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 54,
+    "loading": 1,
+    "failed": 0,
+    "hi": 25,
+    "bytes": 215277226.66666663,
+    "net": {
+     "fetched": 308,
+     "netBytes": 26999264,
+     "netMs": 499951.8000000147,
+     "netMax": 9251.5,
+     "cacheHits": 20,
+     "decodeMs": 506790.6999999946,
+     "jobs": 328
+    }
+   }
+  },
+  "waitMs": 5469,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4982,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 54,
+    "loading": 0,
+    "failed": 0,
+    "hi": 25,
+    "bytes": 215277226.66666663,
+    "net": {
+     "fetched": 308,
+     "netBytes": 26999264,
+     "netMs": 499951.8000000147,
+     "netMax": 9251.5,
+     "cacheHits": 21,
+     "decodeMs": 507281.49999999534,
+     "jobs": 329
+    }
+   }
+  }
+ },
+ "nijihata": {
+  "id": "nijihata",
+  "name": "ニジハタ",
+  "kind": "fish",
+  "size": 0.25,
+  "model": "nijihata",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5832,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 846,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nijihata-side.jpg",
+   "oblique": "photos/nijihata-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5832,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 55,
+    "loading": 0,
+    "failed": 0,
+    "hi": 26,
+    "bytes": 224015359.99999994,
+    "net": {
+     "fetched": 309,
+     "netBytes": 27456828,
+     "netMs": 500505.3000000147,
+     "netMax": 9251.5,
+     "cacheHits": 24,
+     "decodeMs": 510942.0999999959,
+     "jobs": 333
+    }
+   }
+  },
+  "waitMs": 6713,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5832,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 55,
+    "loading": 1,
+    "failed": 0,
+    "hi": 26,
+    "bytes": 224015359.99999994,
+    "net": {
+     "fetched": 310,
+     "netBytes": 27529584,
+     "netMs": 500635.40000001434,
+     "netMax": 9251.5,
+     "cacheHits": 24,
+     "decodeMs": 510942.0999999959,
+     "jobs": 333
+    }
+   }
+  }
+ },
+ "nisekurohoshi": {
+  "id": "nisekurohoshi",
+  "name": "ニセクロホシフエダイ",
+  "kind": "fish",
+  "size": 0.3,
+  "model": "nisekurohoshi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5680,
+   "hiTex": [
+    1024,
+    640
+   ],
+   "loTris": 846,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nisekurohoshi-side.jpg",
+   "oblique": "photos/nisekurohoshi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5680,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 56,
+    "loading": 1,
+    "failed": 0,
+    "hi": 27,
+    "bytes": 228384426.66666666,
+    "net": {
+     "fetched": 311,
+     "netBytes": 27854820,
+     "netMs": 500819.70000001416,
+     "netMax": 9251.5,
+     "cacheHits": 25,
+     "decodeMs": 512140.19999999646,
+     "jobs": 336
+    }
+   }
+  },
+  "waitMs": 4934,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5680,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 56,
+    "loading": 0,
+    "failed": 0,
+    "hi": 27,
+    "bytes": 228384426.66666666,
+    "net": {
+     "fetched": 312,
+     "netBytes": 27936704,
+     "netMs": 501750.20000001416,
+     "netMax": 9251.5,
+     "cacheHits": 26,
+     "decodeMs": 512774.19999999646,
+     "jobs": 338
+    }
+   }
+  }
+ },
+ "nishikibera": {
+  "id": "nishikibera",
+  "name": "ニシキベラ",
+  "kind": "fish",
+  "size": 0.15,
+  "model": "nishikibera",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4926,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 652,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nishikibera-side.jpg",
+   "oblique": "photos/nishikibera-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4926,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 57,
+    "loading": 0,
+    "failed": 0,
+    "hi": 28,
+    "bytes": 237122560,
+    "net": {
+     "fetched": 313,
+     "netBytes": 28322444,
+     "netMs": 502218.70000001416,
+     "netMax": 9251.5,
+     "cacheHits": 28,
+     "decodeMs": 514487.4999999963,
+     "jobs": 341
+    }
+   }
+  },
+  "waitMs": 4829,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4926,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 57,
+    "loading": 0,
+    "failed": 0,
+    "hi": 28,
+    "bytes": 237122560,
+    "net": {
+     "fetched": 313,
+     "netBytes": 28322444,
+     "netMs": 502218.70000001416,
+     "netMax": 9251.5,
+     "cacheHits": 28,
+     "decodeMs": 514487.4999999963,
+     "jobs": 341
+    }
+   }
+  }
+ },
+ "nishikigoi": {
+  "id": "nishikigoi",
+  "name": "ネンブツダイ",
+  "kind": "fish",
+  "size": 0.1,
+  "model": "nishikigoi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5156,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 692,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nishikigoi-side.jpg",
+   "oblique": "photos/nishikigoi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5156,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 58,
+    "loading": 0,
+    "failed": 0,
+    "hi": 29,
+    "bytes": 245860693.33333334,
+    "net": {
+     "fetched": 315,
+     "netBytes": 28795372,
+     "netMs": 502926.20000001416,
+     "netMax": 9251.5,
+     "cacheHits": 28,
+     "decodeMs": 515835.7999999961,
+     "jobs": 343
+    }
+   }
+  },
+  "waitMs": 4770,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5156,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 58,
+    "loading": 0,
+    "failed": 0,
+    "hi": 29,
+    "bytes": 245860693.33333334,
+    "net": {
+     "fetched": 315,
+     "netBytes": 28795372,
+     "netMs": 502926.20000001416,
+     "netMax": 9251.5,
+     "cacheHits": 28,
+     "decodeMs": 515835.7999999961,
+     "jobs": 343
+    }
+   }
+  }
+ },
+ "nishikiyakko": {
+  "id": "nishikiyakko",
+  "name": "ニシキヤッコ",
+  "kind": "fish",
+  "size": 0.22,
+  "model": "nishikiyakko",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4906,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 664,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nishikiyakko-side.jpg",
+   "oblique": "photos/nishikiyakko-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4906,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 59,
+    "loading": 0,
+    "failed": 0,
+    "hi": 30,
+    "bytes": 254598826.66666675,
+    "net": {
+     "fetched": 316,
+     "netBytes": 29223972,
+     "netMs": 503239.50000001397,
+     "netMax": 9251.5,
+     "cacheHits": 29,
+     "decodeMs": 517261.99999999534,
+     "jobs": 345
+    }
+   }
+  },
+  "waitMs": 4700,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4906,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 60,
+    "loading": 0,
+    "failed": 0,
+    "hi": 30,
+    "bytes": 255472640.0000001,
+    "net": {
+     "fetched": 317,
+     "netBytes": 29284956,
+     "netMs": 503337.1000000136,
+     "netMax": 9251.5,
+     "cacheHits": 29,
+     "decodeMs": 517444.99999999534,
+     "jobs": 346
+    }
+   }
+  }
+ },
+ "nitari": {
+  "id": "nitari",
+  "name": "ニタリ",
+  "kind": "fish",
+  "size": 3,
+  "model": "nitari",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4974,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 718,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nitari-side.jpg",
+   "oblique": "photos/nitari-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4974,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 13,
+    "loading": 208,
+    "failed": 0,
+    "hi": 4,
+    "bytes": 42816853.33333333,
+    "net": {
+     "fetched": 30,
+     "netBytes": 3112264,
+     "netMs": 68755.5,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 72392.10000000242,
+     "jobs": 30
+    }
+   }
+  },
+  "waitMs": 20381,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4974,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 19,
+    "loading": 196,
+    "failed": 0,
+    "hi": 4,
+    "bytes": 48059733.33333334,
+    "net": {
+     "fetched": 42,
+     "netBytes": 3901880,
+     "netMs": 100145.30000000075,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 92060.30000000168,
+     "jobs": 42
+    }
+   }
+  }
+ },
+ "nokogiridai": {
+  "id": "nokogiridai",
+  "name": "ノコギリダイ",
+  "kind": "fish",
+  "size": 0.25,
+  "model": "nokogiridai",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5438,
+   "hiTex": [
+    1024,
+    640
+   ],
+   "loTris": 766,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/nokogiridai-side.jpg",
+   "oblique": "photos/nokogiridai-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5438,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 13,
+    "loading": 179,
+    "failed": 0,
+    "hi": 5,
+    "bytes": 46312106.66666666,
+    "net": {
+     "fetched": 61,
+     "netBytes": 5472300,
+     "netMs": 136959.19999999925,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 128267.20000000205,
+     "jobs": 61
+    }
+   }
+  },
+  "waitMs": 18451,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5438,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 19,
+    "loading": 167,
+    "failed": 0,
+    "hi": 5,
+    "bytes": 51554986.66666667,
+    "net": {
+     "fetched": 73,
+     "netBytes": 6277672,
+     "netMs": 164174.39999999944,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 203627.10000000242,
+     "jobs": 73
+    }
+   }
+  }
+ },
+ "noro": {
+  "id": "noro",
+  "name": "ノロゲンゲ",
+  "kind": "fish",
+  "size": 0.3,
+  "model": "noro",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4848,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 686,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/noro-side.jpg",
+   "oblique": "photos/noro-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4848,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 15,
+    "loading": 150,
+    "failed": 0,
+    "hi": 6,
+    "bytes": 55924053.33333333,
+    "net": {
+     "fetched": 96,
+     "netBytes": 7904032,
+     "netMs": 207620.09999999776,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 243153.00000000186,
+     "jobs": 92
+    }
+   }
+  },
+  "waitMs": 17857,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4848,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 18,
+    "loading": 139,
+    "failed": 0,
+    "hi": 6,
+    "bytes": 56786261.333333336,
+    "net": {
+     "fetched": 108,
+     "netBytes": 8638292,
+     "netMs": 223704.29999999795,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 267002.00000000186,
+     "jobs": 103
+    }
+   }
+  }
+ },
+ "oarfish": {
+  "id": "oarfish",
+  "name": "リュウグウノツカイ",
+  "kind": "fish",
+  "size": 5.5,
+  "model": "oarfish",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5490,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 800,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/oarfish-side.jpg",
+   "oblique": "photos/oarfish-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5490,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 15,
+    "loading": 118,
+    "failed": 0,
+    "hi": 7,
+    "bytes": 63788373.33333333,
+    "net": {
+     "fetched": 126,
+     "netBytes": 10092788,
+     "netMs": 253900.2999999961,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 305553.00000000466,
+     "jobs": 126
+    }
+   }
+  },
+  "waitMs": 17712,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5490,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 21,
+    "loading": 106,
+    "failed": 0,
+    "hi": 7,
+    "bytes": 67679573.33333334,
+    "net": {
+     "fetched": 138,
+     "netBytes": 10766088,
+     "netMs": 281868.4999999963,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 327910.60000000335,
+     "jobs": 138
+    }
+   }
+  }
+ },
+ "odorikakureebi": {
+  "id": "odorikakureebi",
+  "name": "オドリカクレエビ",
+  "kind": "lobster",
+  "size": 0.05,
+  "model": "odorikakureebi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 1384,
+   "hiTex": [
+    1024,
+    512
+   ],
+   "loTris": 776,
+   "loTex": [
+    512,
+    256
+   ]
+  },
+  "shots": {
+   "side": "photos/odorikakureebi-side.jpg",
+   "oblique": "photos/odorikakureebi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 1384,
+   "texW": 1024,
+   "texH": 512,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 16,
+    "loading": 90,
+    "failed": 0,
+    "hi": 8,
+    "bytes": 67283626.66666666,
+    "net": {
+     "fetched": 156,
+     "netBytes": 11898480,
+     "netMs": 317215.8999999976,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 356333.50000000466,
+     "jobs": 156
+    }
+   }
+  },
+  "waitMs": 15649,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 1384,
+   "texW": 1024,
+   "texH": 512,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 22,
+    "loading": 78,
+    "failed": 0,
+    "hi": 8,
+    "bytes": 72526506.66666667,
+    "net": {
+     "fetched": 169,
+     "netBytes": 12705568,
+     "netMs": 341401.0999999987,
+     "netMax": 4060.5,
+     "cacheHits": 0,
+     "decodeMs": 378575.50000000466,
+     "jobs": 168
+    }
+   }
+  }
+ },
+ "ojisan": {
+  "id": "ojisan",
+  "name": "オジサン",
+  "kind": "fish",
+  "size": 0.25,
+  "model": "ojisan",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5034,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 692,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ojisan-side.jpg",
+   "oblique": "photos/ojisan-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5034,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 18,
+    "loading": 60,
+    "failed": 0,
+    "hi": 9,
+    "bytes": 76895573.33333336,
+    "net": {
+     "fetched": 190,
+     "netBytes": 14216756,
+     "netMs": 377501.4999999972,
+     "netMax": 4060.5,
+     "cacheHits": 1,
+     "decodeMs": 416153.00000000186,
+     "jobs": 188
+    }
+   }
+  },
+  "waitMs": 16890,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5034,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 21,
+    "loading": 48,
+    "failed": 0,
+    "hi": 9,
+    "bytes": 79517013.33333336,
+    "net": {
+     "fetched": 202,
+     "netBytes": 14999968,
+     "netMs": 394733.49999999534,
+     "netMax": 4060.5,
+     "cacheHits": 1,
+     "decodeMs": 434054.40000000224,
+     "jobs": 200
+    }
+   }
+  }
+ },
+ "ondenzame": {
+  "id": "ondenzame",
+  "name": "オンデンザメ",
+  "kind": "fish",
+  "size": 4,
+  "model": "ondenzame",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4868,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 666,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ondenzame-side.jpg",
+   "oblique": "photos/ondenzame-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4868,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 20,
+    "loading": 27,
+    "failed": 0,
+    "hi": 10,
+    "bytes": 86507520.00000001,
+    "net": {
+     "fetched": 224,
+     "netBytes": 16564724,
+     "netMs": 429277.69999999553,
+     "netMax": 4060.5,
+     "cacheHits": 1,
+     "decodeMs": 473148.30000000075,
+     "jobs": 223
+    }
+   }
+  },
+  "waitMs": 17358,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4868,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 23,
+    "loading": 16,
+    "failed": 0,
+    "hi": 10,
+    "bytes": 89128960.00000001,
+    "net": {
+     "fetched": 235,
+     "netBytes": 17290132,
+     "netMs": 447375.9999999935,
+     "netMax": 4060.5,
+     "cacheHits": 1,
+     "decodeMs": 488587.8000000026,
+     "jobs": 234
+    }
+   }
+  }
+ },
+ "onihitode": {
+  "id": "onihitode",
+  "name": "オニヒトデ",
+  "kind": "inv",
+  "size": 0.4,
+  "model": "onihitode",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5856,
+   "hiTex": [
+    640,
+    477
+   ],
+   "loTris": 892,
+   "loTex": [
+    320,
+    239
+   ]
+  },
+  "shots": {
+   "side": "photos/onihitode-side.jpg",
+   "oblique": "photos/onihitode-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5856,
+   "texW": 640,
+   "texH": 477,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 19,
+    "loading": 0,
+    "failed": 0,
+    "hi": 11,
+    "bytes": 86795946.66666669,
+    "net": {
+     "fetched": 250,
+     "netBytes": 18514308,
+     "netMs": 469522.69999999553,
+     "netMax": 4060.5,
+     "cacheHits": 2,
+     "decodeMs": 514460.8000000017,
+     "jobs": 252
+    }
+   }
+  },
+  "waitMs": 13411,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5856,
+   "texW": 640,
+   "texH": 477,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 19,
+    "loading": 0,
+    "failed": 0,
+    "hi": 11,
+    "bytes": 86795946.66666669,
+    "net": {
+     "fetched": 250,
+     "netBytes": 18514308,
+     "netMs": 469522.69999999553,
+     "netMax": 4060.5,
+     "cacheHits": 2,
+     "decodeMs": 514460.8000000017,
+     "jobs": 252
+    }
+   }
+  }
+ },
+ "onikinme": {
+  "id": "onikinme",
+  "name": "オニキンメ",
+  "kind": "fish",
+  "size": 0.16,
+  "model": "onikinme",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5656,
+   "hiTex": [
+    1024,
+    640
+   ],
+   "loTris": 826,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/onikinme-side.jpg",
+   "oblique": "photos/onikinme-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5656,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 20,
+    "loading": 0,
+    "failed": 0,
+    "hi": 12,
+    "bytes": 91165013.33333336,
+    "net": {
+     "fetched": 252,
+     "netBytes": 18940300,
+     "netMs": 471455.7999999961,
+     "netMax": 4060.5,
+     "cacheHits": 2,
+     "decodeMs": 516784.6000000015,
+     "jobs": 254
+    }
+   }
+  },
+  "waitMs": 9188,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5656,
+   "texW": 1024,
+   "texH": 640,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 20,
+    "loading": 0,
+    "failed": 0,
+    "hi": 12,
+    "bytes": 91165013.33333336,
+    "net": {
+     "fetched": 252,
+     "netBytes": 18940300,
+     "netMs": 471455.7999999961,
+     "netMax": 4060.5,
+     "cacheHits": 2,
+     "decodeMs": 516784.6000000015,
+     "jobs": 254
+    }
+   }
+  }
+ },
+ "ooikari": {
+  "id": "ooikari",
+  "name": "オオイカリナマコ",
+  "kind": "inv",
+  "size": 1.2,
+  "model": "ooikari",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5202,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 680,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ooikari-side.jpg",
+   "oblique": "photos/ooikari-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5202,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 21,
+    "loading": 0,
+    "failed": 0,
+    "hi": 13,
+    "bytes": 99903146.66666669,
+    "net": {
+     "fetched": 254,
+     "netBytes": 19435100,
+     "netMs": 472752.9999999963,
+     "netMax": 4060.5,
+     "cacheHits": 3,
+     "decodeMs": 520781.50000000186,
+     "jobs": 257
+    }
+   }
+  },
+  "waitMs": 8903,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5202,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 21,
+    "loading": 0,
+    "failed": 0,
+    "hi": 13,
+    "bytes": 99903146.66666669,
+    "net": {
+     "fetched": 254,
+     "netBytes": 19435100,
+     "netMs": 472752.9999999963,
+     "netMax": 4060.5,
+     "cacheHits": 3,
+     "decodeMs": 520781.50000000186,
+     "jobs": 257
+    }
+   }
+  }
+ },
+ "oomejirozame": {
+  "id": "oomejirozame",
+  "name": "オオメジロザメ",
+  "kind": "fish",
+  "size": 2.4,
+  "model": "oomejirozame",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4894,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 726,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/oomejirozame-side.jpg",
+   "oblique": "photos/oomejirozame-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4894,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 22,
+    "loading": 0,
+    "failed": 0,
+    "hi": 14,
+    "bytes": 108641280.00000001,
+    "net": {
+     "fetched": 256,
+     "netBytes": 19812652,
+     "netMs": 474393.19999999646,
+     "netMax": 4060.5,
+     "cacheHits": 3,
+     "decodeMs": 523715.00000000186,
+     "jobs": 259
+    }
+   }
+  },
+  "waitMs": 8583,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4894,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 22,
+    "loading": 0,
+    "failed": 0,
+    "hi": 14,
+    "bytes": 108641280.00000001,
+    "net": {
+     "fetched": 256,
+     "netBytes": 19812652,
+     "netMs": 474393.19999999646,
+     "netMax": 4060.5,
+     "cacheHits": 3,
+     "decodeMs": 523715.00000000186,
+     "jobs": 259
+    }
+   }
+  }
+ },
+ "ootenjiku": {
+  "id": "ootenjiku",
+  "name": "オオテンジクザメ",
+  "kind": "fish",
+  "size": 2.6,
+  "model": "ootenjiku",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4910,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 686,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/ootenjiku-side.jpg",
+   "oblique": "photos/ootenjiku-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4910,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 22,
+    "loading": 0,
+    "failed": 0,
+    "hi": 15,
+    "bytes": 116505600,
+    "net": {
+     "fetched": 257,
+     "netBytes": 20126956,
+     "netMs": 475228.0999999959,
+     "netMax": 4060.5,
+     "cacheHits": 3,
+     "decodeMs": 525220.1000000024,
+     "jobs": 260
+    }
+   }
+  },
+  "waitMs": 5469,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4910,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 22,
+    "loading": 0,
+    "failed": 0,
+    "hi": 15,
+    "bytes": 116505600,
+    "net": {
+     "fetched": 257,
+     "netBytes": 20126956,
+     "netMs": 475228.0999999959,
+     "netMax": 4060.5,
+     "cacheHits": 3,
+     "decodeMs": 525220.1000000024,
+     "jobs": 260
+    }
+   }
+  }
+ },
+ "otohimeebi": {
+  "id": "otohimeebi",
+  "name": "オトヒメエビ",
+  "kind": "inv",
+  "size": 0.07,
+  "model": "otohimeebi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5004,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 718,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/otohimeebi-side.jpg",
+   "oblique": "photos/otohimeebi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5004,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 23,
+    "loading": 1,
+    "failed": 0,
+    "hi": 16,
+    "bytes": 125243733.33333334,
+    "net": {
+     "fetched": 258,
+     "netBytes": 20457220,
+     "netMs": 475793.0999999959,
+     "netMax": 4060.5,
+     "cacheHits": 4,
+     "decodeMs": 527247.3000000026,
+     "jobs": 262
+    }
+   }
+  },
+  "waitMs": 6819,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5004,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 24,
+    "loading": 0,
+    "failed": 0,
+    "hi": 16,
+    "bytes": 126117546.66666667,
+    "net": {
+     "fetched": 258,
+     "netBytes": 20457220,
+     "netMs": 475793.0999999959,
+     "netMax": 4060.5,
+     "cacheHits": 6,
+     "decodeMs": 528473.0000000028,
+     "jobs": 264
+    }
+   }
+  }
+ },
+ "oumugai": {
+  "id": "oumugai",
+  "name": "オウムガイ",
+  "kind": "inv",
+  "size": 0.2,
+  "model": "oumugai",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 3454,
+   "hiTex": [
+    512,
+    323
+   ],
+   "loTris": 776,
+   "loTex": [
+    256,
+    162
+   ]
+  },
+  "shots": {
+   "side": "photos/oumugai-side.jpg",
+   "oblique": "photos/oumugai-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 3454,
+   "texW": 512,
+   "texH": 323,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 24,
+    "loading": 0,
+    "failed": 0,
+    "hi": 17,
+    "bytes": 126346922.66666667,
+    "net": {
+     "fetched": 260,
+     "netBytes": 20723532,
+     "netMs": 477508.2999999961,
+     "netMax": 4060.5,
+     "cacheHits": 6,
+     "decodeMs": 530385.8000000026,
+     "jobs": 266
+    }
+   }
+  },
+  "waitMs": 7406,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 3454,
+   "texW": 512,
+   "texH": 323,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 24,
+    "loading": 0,
+    "failed": 0,
+    "hi": 17,
+    "bytes": 126346922.66666667,
+    "net": {
+     "fetched": 260,
+     "netBytes": 20723532,
+     "netMs": 477508.2999999961,
+     "netMax": 4060.5,
+     "cacheHits": 7,
+     "decodeMs": 530951.6000000024,
+     "jobs": 267
+    }
+   }
+  }
+ },
+ "paipuuni": {
+  "id": "paipuuni",
+  "name": "パイプウニ",
+  "kind": "inv",
+  "size": 0.15,
+  "model": "paipuuni",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 3216,
+   "hiTex": [
+    512,
+    321
+   ],
+   "loTris": 880,
+   "loTex": [
+    256,
+    160
+   ]
+  },
+  "shots": {
+   "side": "photos/paipuuni-side.jpg",
+   "oblique": "photos/paipuuni-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 3216,
+   "texW": 512,
+   "texH": 321,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 25,
+    "loading": 0,
+    "failed": 0,
+    "hi": 18,
+    "bytes": 127441920,
+    "net": {
+     "fetched": 261,
+     "netBytes": 20908608,
+     "netMs": 478214.4999999963,
+     "netMax": 4060.5,
+     "cacheHits": 8,
+     "decodeMs": 532193.3000000017,
+     "jobs": 269
+    }
+   }
+  },
+  "waitMs": 6733,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 3216,
+   "texW": 512,
+   "texH": 321,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 25,
+    "loading": 0,
+    "failed": 0,
+    "hi": 18,
+    "bytes": 127441920,
+    "net": {
+     "fetched": 261,
+     "netBytes": 20908608,
+     "netMs": 478214.4999999963,
+     "netMax": 4060.5,
+     "cacheHits": 8,
+     "decodeMs": 532193.3000000017,
+     "jobs": 269
+    }
+   }
+  }
+ },
+ "piranha": {
+  "id": "piranha",
+  "name": "ピラニア",
+  "kind": "fish",
+  "size": 0.3,
+  "model": "piranha",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4984,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 702,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/piranha-side.jpg",
+   "oblique": "photos/piranha-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4984,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 26,
+    "loading": 0,
+    "failed": 0,
+    "hi": 19,
+    "bytes": 136180053.33333334,
+    "net": {
+     "fetched": 263,
+     "netBytes": 21436628,
+     "netMs": 480164.19999999553,
+     "netMax": 4060.5,
+     "cacheHits": 8,
+     "decodeMs": 534380.200000002,
+     "jobs": 271
+    }
+   }
+  },
+  "waitMs": 7365,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4984,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 26,
+    "loading": 0,
+    "failed": 0,
+    "hi": 19,
+    "bytes": 136180053.33333334,
+    "net": {
+     "fetched": 263,
+     "netBytes": 21436628,
+     "netMs": 480164.19999999553,
+     "netMax": 4060.5,
+     "cacheHits": 8,
+     "decodeMs": 534380.200000002,
+     "jobs": 271
+    }
+   }
+  }
+ },
+ "pygmyseahorse": {
+  "id": "pygmyseahorse",
+  "name": "ピグミーシーホース",
+  "kind": "fish",
+  "size": 0.03,
+  "model": "pygmyseahorse",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4990,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 698,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/pygmyseahorse-side.jpg",
+   "oblique": "photos/pygmyseahorse-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4990,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 27,
+    "loading": 0,
+    "failed": 0,
+    "hi": 20,
+    "bytes": 144918186.6666667,
+    "net": {
+     "fetched": 265,
+     "netBytes": 21919168,
+     "netMs": 481077.69999999553,
+     "netMax": 4060.5,
+     "cacheHits": 9,
+     "decodeMs": 536842.2000000011,
+     "jobs": 274
+    }
+   }
+  },
+  "waitMs": 5330,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4990,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 27,
+    "loading": 0,
+    "failed": 0,
+    "hi": 20,
+    "bytes": 144918186.6666667,
+    "net": {
+     "fetched": 265,
+     "netBytes": 21919168,
+     "netMs": 481077.69999999553,
+     "netMax": 4060.5,
+     "cacheHits": 9,
+     "decodeMs": 536842.2000000011,
+     "jobs": 274
+    }
+   }
+  }
+ },
+ "rappauni": {
+  "id": "rappauni",
+  "name": "ラッパウニ",
+  "kind": "inv",
+  "size": 0.12,
+  "model": "rappauni",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 2596,
+   "hiTex": [
+    512,
+    412
+   ],
+   "loTris": 880,
+   "loTex": [
+    256,
+    206
+   ]
+  },
+  "shots": {
+   "side": "photos/rappauni-side.jpg",
+   "oblique": "photos/rappauni-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 2596,
+   "texW": 512,
+   "texH": 412,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 28,
+    "loading": 0,
+    "failed": 0,
+    "hi": 21,
+    "bytes": 146324480.00000003,
+    "net": {
+     "fetched": 266,
+     "netBytes": 22138224,
+     "netMs": 481594.49999999534,
+     "netMax": 4060.5,
+     "cacheHits": 10,
+     "decodeMs": 538070.3000000017,
+     "jobs": 276
+    }
+   }
+  },
+  "waitMs": 5564,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 2596,
+   "texW": 512,
+   "texH": 412,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 28,
+    "loading": 0,
+    "failed": 0,
+    "hi": 21,
+    "bytes": 146324480.00000003,
+    "net": {
+     "fetched": 266,
+     "netBytes": 22138224,
+     "netMs": 481594.49999999534,
+     "netMax": 4060.5,
+     "cacheHits": 10,
+     "decodeMs": 538070.3000000017,
+     "jobs": 276
+    }
+   }
+  }
+ },
+ "renten": {
+  "id": "renten",
+  "name": "レンテンヤッコ",
+  "kind": "fish",
+  "size": 0.12,
+  "model": "renten",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5310,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 654,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/renten-side.jpg",
+   "oblique": "photos/renten-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5310,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 29,
+    "loading": 0,
+    "failed": 0,
+    "hi": 22,
+    "bytes": 155062613.33333334,
+    "net": {
+     "fetched": 267,
+     "netBytes": 22560124,
+     "netMs": 482068.8999999957,
+     "netMax": 4060.5,
+     "cacheHits": 11,
+     "decodeMs": 539601.6000000024,
+     "jobs": 278
+    }
+   }
+  },
+  "waitMs": 5471,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5310,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 29,
+    "loading": 0,
+    "failed": 0,
+    "hi": 22,
+    "bytes": 155062613.33333334,
+    "net": {
+     "fetched": 267,
+     "netBytes": 22560124,
+     "netMs": 482068.8999999957,
+     "netMax": 4060.5,
+     "cacheHits": 11,
+     "decodeMs": 539601.6000000024,
+     "jobs": 278
+    }
+   }
+  }
+ },
+ "rokusen": {
+  "id": "rokusen",
+  "name": "ロクセンスズメダイ",
+  "kind": "fish",
+  "size": 0.15,
+  "model": "rokusen",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5544,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 865,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/rokusen-side.jpg",
+   "oblique": "photos/rokusen-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5544,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 30,
+    "loading": 0,
+    "failed": 0,
+    "hi": 23,
+    "bytes": 163800746.6666667,
+    "net": {
+     "fetched": 269,
+     "netBytes": 23038256,
+     "netMs": 482819.99999999534,
+     "netMax": 4060.5,
+     "cacheHits": 11,
+     "decodeMs": 541217.8000000026,
+     "jobs": 280
+    }
+   }
+  },
+  "waitMs": 5083,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5544,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 30,
+    "loading": 0,
+    "failed": 0,
+    "hi": 23,
+    "bytes": 163800746.6666667,
+    "net": {
+     "fetched": 269,
+     "netBytes": 23038256,
+     "netMs": 482819.99999999534,
+     "netMax": 4060.5,
+     "cacheHits": 11,
+     "decodeMs": 541217.8000000026,
+     "jobs": 280
+    }
+   }
+  }
+ },
+ "rurisuzu": {
+  "id": "rurisuzu",
+  "name": "ルリスズメダイ",
+  "kind": "fish",
+  "size": 0.07,
+  "model": "rurisuzu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4952,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 666,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/rurisuzu-side.jpg",
+   "oblique": "photos/rurisuzu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4952,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 31,
+    "loading": 0,
+    "failed": 0,
+    "hi": 24,
+    "bytes": 172538880.00000003,
+    "net": {
+     "fetched": 270,
+     "netBytes": 23404872,
+     "netMs": 483189.79999999516,
+     "netMax": 4060.5,
+     "cacheHits": 12,
+     "decodeMs": 542726.8000000026,
+     "jobs": 282
+    }
+   }
+  },
+  "waitMs": 4843,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4952,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 31,
+    "loading": 0,
+    "failed": 0,
+    "hi": 24,
+    "bytes": 172538880.00000003,
+    "net": {
+     "fetched": 270,
+     "netBytes": 23404872,
+     "netMs": 483189.79999999516,
+     "netMax": 4060.5,
+     "cacheHits": 12,
+     "decodeMs": 542726.8000000026,
+     "jobs": 282
+    }
+   }
+  }
+ },
+ "sabahi": {
+  "id": "sabahi",
+  "name": "サバヒー",
+  "kind": "fish",
+  "size": 1,
+  "model": "sabahi",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4958,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 676,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/sabahi-side.jpg",
+   "oblique": "photos/sabahi-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4958,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 32,
+    "loading": 0,
+    "failed": 0,
+    "hi": 25,
+    "bytes": 181277013.33333337,
+    "net": {
+     "fetched": 272,
+     "netBytes": 23907116,
+     "netMs": 483663.6999999946,
+     "netMax": 4060.5,
+     "cacheHits": 12,
+     "decodeMs": 543870.1000000034,
+     "jobs": 284
+    }
+   }
+  },
+  "waitMs": 3887,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4958,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 32,
+    "loading": 0,
+    "failed": 0,
+    "hi": 25,
+    "bytes": 181277013.33333337,
+    "net": {
+     "fetched": 272,
+     "netBytes": 23907116,
+     "netMs": 483663.6999999946,
+     "netMax": 4060.5,
+     "cacheHits": 12,
+     "decodeMs": 543870.1000000034,
+     "jobs": 284
+    }
+   }
+  }
+ },
+ "sakuramasu": {
+  "id": "sakuramasu",
+  "name": "サクラマス",
+  "kind": "fish",
+  "size": 0.5,
+  "model": "sakuramasu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4942,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 678,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/sakuramasu-side.jpg",
+   "oblique": "photos/sakuramasu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4942,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 33,
+    "loading": 0,
+    "failed": 0,
+    "hi": 26,
+    "bytes": 190015146.66666672,
+    "net": {
+     "fetched": 275,
+     "netBytes": 24484188,
+     "netMs": 484594.3999999948,
+     "netMax": 4060.5,
+     "cacheHits": 12,
+     "decodeMs": 545351.5000000028,
+     "jobs": 287
+    }
+   }
+  },
+  "waitMs": 4596,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4942,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 33,
+    "loading": 0,
+    "failed": 0,
+    "hi": 26,
+    "bytes": 190015146.66666672,
+    "net": {
+     "fetched": 275,
+     "netBytes": 24484188,
+     "netMs": 484594.3999999948,
+     "netMax": 4060.5,
+     "cacheHits": 12,
+     "decodeMs": 545351.5000000028,
+     "jobs": 287
+    }
+   }
+  }
+ },
+ "sangoaigo": {
+  "id": "sangoaigo",
+  "name": "サンゴアイゴ",
+  "kind": "fish",
+  "size": 0.25,
+  "model": "sangoaigo",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5074,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 692,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/sangoaigo-side.jpg",
+   "oblique": "photos/sangoaigo-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5074,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 34,
+    "loading": 0,
+    "failed": 0,
+    "hi": 27,
+    "bytes": 198753280.00000003,
+    "net": {
+     "fetched": 276,
+     "netBytes": 24977648,
+     "netMs": 485325.8999999948,
+     "netMax": 4060.5,
+     "cacheHits": 13,
+     "decodeMs": 546511.3000000026,
+     "jobs": 289
+    }
+   }
+  },
+  "waitMs": 4841,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5074,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 34,
+    "loading": 0,
+    "failed": 0,
+    "hi": 27,
+    "bytes": 198753280.00000003,
+    "net": {
+     "fetched": 276,
+     "netBytes": 24977648,
+     "netMs": 485325.8999999948,
+     "netMax": 4060.5,
+     "cacheHits": 13,
+     "decodeMs": 546511.3000000026,
+     "jobs": 289
+    }
+   }
+  }
+ },
+ "sappa": {
+  "id": "sappa",
+  "name": "サッパ",
+  "kind": "fish",
+  "size": 0.15,
+  "model": "sappa",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4874,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 682,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/sappa-side.jpg",
+   "oblique": "photos/sappa-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4874,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 35,
+    "loading": 1,
+    "failed": 0,
+    "hi": 28,
+    "bytes": 207491413.33333337,
+    "net": {
+     "fetched": 278,
+     "netBytes": 25462432,
+     "netMs": 485725.8999999948,
+     "netMax": 4060.5,
+     "cacheHits": 14,
+     "decodeMs": 547235.200000002,
+     "jobs": 291
+    }
+   }
+  },
+  "waitMs": 2997,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4874,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 35,
+    "loading": 0,
+    "failed": 0,
+    "hi": 28,
+    "bytes": 207491413.33333337,
+    "net": {
+     "fetched": 278,
+     "netBytes": 25462432,
+     "netMs": 485725.8999999948,
+     "netMax": 4060.5,
+     "cacheHits": 15,
+     "decodeMs": 547797.9000000022,
+     "jobs": 293
+    }
+   }
+  }
+ },
+ "sarasahata": {
+  "id": "sarasahata",
+  "name": "サラサハタ",
+  "kind": "fish",
+  "size": 0.7,
+  "model": "sarasahata",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5026,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 690,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/sarasahata-side.jpg",
+   "oblique": "photos/sarasahata-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5026,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 36,
+    "loading": 0,
+    "failed": 0,
+    "hi": 29,
+    "bytes": 216229546.66666672,
+    "net": {
+     "fetched": 279,
+     "netBytes": 25876096,
+     "netMs": 486071.7999999942,
+     "netMax": 4060.5,
+     "cacheHits": 16,
+     "decodeMs": 549413.200000002,
+     "jobs": 295
+    }
+   }
+  },
+  "waitMs": 5375,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5026,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 36,
+    "loading": 0,
+    "failed": 0,
+    "hi": 29,
+    "bytes": 216229546.66666672,
+    "net": {
+     "fetched": 279,
+     "netBytes": 25876096,
+     "netMs": 486071.7999999942,
+     "netMax": 4060.5,
+     "cacheHits": 16,
+     "decodeMs": 549413.200000002,
+     "jobs": 295
+    }
+   }
+  }
+ },
+ "sawagani": {
+  "id": "sawagani",
+  "name": "サワガニ",
+  "kind": "isopod",
+  "size": 0.03,
+  "model": "sawagani",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5608,
+   "hiTex": [
+    640,
+    323
+   ],
+   "loTris": 656,
+   "loTex": [
+    320,
+    162
+   ]
+  },
+  "shots": {
+   "side": "photos/sawagani-side.jpg",
+   "oblique": "photos/sawagani-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "swapNudged": true,
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5608,
+   "texW": 640,
+   "texH": 323,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 37,
+    "loading": 0,
+    "failed": 0,
+    "hi": 30,
+    "bytes": 217608533.33333337,
+    "net": {
+     "fetched": 281,
+     "netBytes": 26122840,
+     "netMs": 486955.4999999944,
+     "netMax": 4060.5,
+     "cacheHits": 17,
+     "decodeMs": 551133.5000000028,
+     "jobs": 298
+    }
+   }
+  },
+  "waitMs": 5314,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5608,
+   "texW": 640,
+   "texH": 323,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 37,
+    "loading": 0,
+    "failed": 0,
+    "hi": 30,
+    "bytes": 217608533.33333337,
+    "net": {
+     "fetched": 281,
+     "netBytes": 26122840,
+     "netMs": 486955.4999999944,
+     "netMax": 4060.5,
+     "cacheHits": 17,
+     "decodeMs": 551133.5000000028,
+     "jobs": 298
+    }
+   }
+  }
+ },
+ "sazanamifugu": {
+  "id": "sazanamifugu",
+  "name": "サザナミフグ",
+  "kind": "fish",
+  "size": 0.4,
+  "model": "sazanamifugu",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 5024,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 660,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/sazanamifugu-side.jpg",
+   "oblique": "photos/sazanamifugu-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5024,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 38,
+    "loading": 0,
+    "failed": 0,
+    "hi": 31,
+    "bytes": 226346666.66666672,
+    "net": {
+     "fetched": 282,
+     "netBytes": 26527532,
+     "netMs": 487457.4999999944,
+     "netMax": 4060.5,
+     "cacheHits": 18,
+     "decodeMs": 552973.200000003,
+     "jobs": 300
+    }
+   }
+  },
+  "waitMs": 5581,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 5024,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 38,
+    "loading": 0,
+    "failed": 0,
+    "hi": 31,
+    "bytes": 226346666.66666672,
+    "net": {
+     "fetched": 282,
+     "netBytes": 26527532,
+     "netMs": 487457.4999999944,
+     "netMax": 4060.5,
+     "cacheHits": 18,
+     "decodeMs": 552973.200000003,
+     "jobs": 300
+    }
+   }
+  }
+ },
+ "segurocho": {
+  "id": "segurocho",
+  "name": "セグロチョウチョウウオ",
+  "kind": "fish",
+  "size": 0.2,
+  "model": "segurocho",
+  "alias": false,
+  "place": "reef",
+  "manifest": {
+   "hiTris": 4914,
+   "hiTex": [
+    2048,
+    1280
+   ],
+   "loTris": 670,
+   "loTex": [
+    512,
+    320
+   ]
+  },
+  "shots": {
+   "side": "photos/segurocho-side.jpg",
+   "oblique": "photos/segurocho-oblique.jpg"
+  },
+  "ok": true,
+  "reason": "",
+  "state": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4914,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 39,
+    "loading": 0,
+    "failed": 0,
+    "hi": 32,
+    "bytes": 235084800.00000006,
+    "net": {
+     "fetched": 283,
+     "netBytes": 26854636,
+     "netMs": 487909.09999999497,
+     "netMax": 4060.5,
+     "cacheHits": 19,
+     "decodeMs": 554654.1000000024,
+     "jobs": 302
+    }
+   }
+  },
+  "waitMs": 5315,
+  "stateAtOblique": {
+   "mesh": true,
+   "photo": true,
+   "photoHi": true,
+   "tris": 4914,
+   "texW": 1536,
+   "texH": 960,
+   "lod": 0,
+   "assets": {
+    "hi": true
+   },
+   "stats": {
+    "ready": 39,
+    "loading": 0,
+    "failed": 0,
+    "hi": 32,
+    "bytes": 235084800.00000006,
+    "net": {
+     "fetched": 283,
+     "netBytes": 26854636,
+     "netMs": 487909.09999999497,
+     "netMax": 4060.5,
+     "cacheHits": 19,
+     "decodeMs": 554654.1000000024,
+     "jobs": 302
+    }
+   }
+  }
  }
 }
