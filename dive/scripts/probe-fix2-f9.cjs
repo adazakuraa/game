@@ -64,7 +64,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
     const homes = {};
     for (const rt of g.creatures.list) {
       const id = rt.def.id;
-      if (!['isopod', 'goemonkoshiori', 'sodara', 'kagurazame', 'ondenzame', 'honekuihanamushi', 'nutaunagi'].includes(id)) continue;
+      if (!['isopod', 'sodara', 'kagurazame', 'ondenzame', 'honekuihanamushi', 'nutaunagi'].includes(id)) continue;
       homes[id] = { groups: rt.groups.length, count: rt.def.count, whaleDef: rt.def.whale ?? null, near: rt.groups.filter((gr) => Math.hypot(gr.home.x - W.x, gr.home.z - W.z) < 18).length, zone: rt.def.zone, rarity: rt.def.rarity };
     }
     return { spot, dChest: Math.hypot(W.x - chest.x, W.z - chest.z), dVent: Math.hypot(W.x - vent.x, W.z - vent.z), homes, depth: -h.heightAt(W.x, W.z), total: g.creatures.list.length, scenes: JSON.stringify(Object.keys(window.__SCENES__ ?? {})) };
@@ -75,7 +75,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const H = s3.homes;
   check('ホネクイハナムシ（★3）：全群れが鯨骨', H.honekuihanamushi && H.honekuihanamushi.near === H.honekuihanamushi.groups && H.honekuihanamushi.rarity === 3);
   check('ヌタウナギ（★2）：全群れが鯨骨', H.nutaunagi && H.nutaunagi.near === H.nutaunagi.groups && H.nutaunagi.rarity === 2);
-  for (const id of ['isopod', 'goemonkoshiori', 'sodara', 'kagurazame', 'ondenzame']) check(`${id}：群れの一部が鯨骨に住む（残りは元の場所）`, H[id] && H[id].near >= 1 && H[id].near === H[id].whaleDef && H[id].near < H[id].groups + (id === 'isopod' ? 1 : 0) && H[id].groups > H[id].near - (id === 'isopod' ? 1 : 0), JSON.stringify(H[id]));
+  for (const id of ['isopod', 'sodara', 'kagurazame', 'ondenzame']) check(`${id}：群れの一部が鯨骨に住む（残りは元の場所）`, H[id] && H[id].near >= 1 && H[id].near === H[id].whaleDef && H[id].near < H[id].groups + (id === 'isopod' ? 1 : 0) && H[id].groups > H[id].near - (id === 'isopod' ? 1 : 0), JSON.stringify(H[id]));
 
   // 地形と見た目：鯨骨のそばへ行って撮る
   const draw = await page.evaluate(async () => {

@@ -26,14 +26,6 @@ export const SITE_SPECIES: SpeciesDef[] = [
     look: { c: ['#1a1a20', '#22222a', '#30303a'], fin: '#1a1a20', ocel: [[0.38, -0.05, 9, '#e8fbff']] }, desc: '目の下に発光バクテリアをすまわせた魚。光をまぶたのような膜で点滅させ、暗い洞窟の中で合図を送り合う。' }),
   F({ id: 'tsumagurohatanpo', name: 'ツマグロハタンポ', sci: 'Pempheris japonica', zone: 'cave', d: [10, 30], size: 0.15, body: sh('sweeper'), hab: 'under', region: 'caveSpots', n: 60, g: 8, metal: 0.4,
     look: { c: ['#a0703a', '#c08a4a', '#e8c890'], fin: '#a0703a', iris: '#111' }, desc: '洞窟や岩陰の暗がりに大群でひしめく。光が当たると一斉に向きを変えて奥へ逃げる。' }),
-  {
-    id: 'mukadeebi', name: 'ムカデエビ', sci: 'Remipedia', zone: 'cave', depth: [18, 30], size: 0.04, rarity: 3,
-    desc: '洞窟の奥の暗闇だけにすむ、目のない原始的な甲殻類。体の両側の多数の脚を漕いで泳ぐ。', hint: '水中洞窟のいちばん奥の大広間。ライトでよく探そう。',
-    habLabel: '真っ暗な洞窟の奥を漂う',
-    kind: 'isopod', tex: [64, 128],
-    paint: (p) => { p.fill('rgba(240,236,224,0.95)'); p.g.fillStyle = 'rgba(200,190,170,0.6)'; for (let i = 0; i < 20; i++) p.g.fillRect(0, (i / 20) * p.H, p.W, 1); },
-    count: 4, groups: 2, behavior: 'bottom', region: [-372, -346, 952, 976], speed: 0.04, flee: 0, spread: 2, photoRange: 2.5,
-  },
   // ============================================================ blue hole
   {
     id: 'oumugai', name: 'オウムガイ', sci: 'Nautilus pompilius', zone: 'bluehole', depth: [35, 55], size: 0.2, rarity: 3,
