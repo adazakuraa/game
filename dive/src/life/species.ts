@@ -1,4 +1,5 @@
 import { BLUEHOLE, RUINS, type ZoneId } from '../world/layout';
+import { applyGroupSizes } from './schooling';
 import type { RayShape } from './models';
 import type { GroupedShape } from './fishGroups';
 import { MAM_LOOK, paintBeakPatch, paintMammal, type Paint } from './paint';
@@ -666,6 +667,7 @@ function applyWeatherOnly() {
 }
 applyWeatherOnly();
 balanceZones();
+applyGroupSizes(SPECIES);
 
 export const SPECIES_BY_ID = new Map(SPECIES.map((s) => [s.id, s]));
 export const ZONE_ORDER: ZoneId[] = ['lagoon', 'estuary', 'river', 'reef', 'rocky', 'dropoff', 'offshore', 'kelp', 'cold', 'ruins', 'bluehole', 'cave', 'deep'];
