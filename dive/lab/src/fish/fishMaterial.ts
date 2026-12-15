@@ -7,8 +7,10 @@
 // ・回転の中心は重心の近く（uPivot）。頭の振れは尾より小さい。
 import * as THREE from 'three';
 import { underwater } from '../water/optics';
+import { OFF } from '../flags';
+const OFF_ARC = OFF.has('arcuv');
 
-export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number };
+export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -33,20 +35,23 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uAmp: { value: swim.amp },
     uGlint: { value: glint },
     uScaleCells: { value: new THREE.Vector2(110, 240) }, // 板の縦は 3 段（体・ひれ・胸びれ）なので縦を細かく
-    uBelly: { value: swim.belly ?? 0 }, // 平たい魚の腹を白く（板は背の 1 枚だけなので）
+    uBelly: { value: swim.belly ?? 0 },
+    uClearFin: { value: swim.clearFin ?? 1 },
+    uTopBlur: { value: swim.flat ? 0 : OFF_ARC ? 3.2 : 1.6 }, // 背の割り当てを角度に寄せた（body.ts）ので、ぼかしは弱めでよい // 背と腹の面は板の縁の 1 行が引き伸ばされて縞になるので、ぼかした段（ミップ）を読む // 平たい魚の腹を白く（板は背の 1 枚だけなので）
     uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
   };
   underwater(mat, {
     uniforms,
     vertexHead: /* glsl */ `
-      attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge;
+      attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge; attribute vec2 aUvB;
+      varying vec2 vUvB; varying float vFin;
       attribute vec4 iSwim; // x 尾の位相, y 振幅の倍率, z 胸びれの位相, w ひれの縁の波の位相
       attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
       uniform float uL, uZHead, uLambda, uPivot, uAmp;
       uniform vec3 uEnv;
       uniform vec4 uFlap; // x 振れ, y 波の数, z 速さの比, w 翼の半分の幅（m）
-      uniform float uBelly;
-      varying float vBelly;
+      uniform float uBelly, uTopBlur;
+      varying float vBelly; varying float vUp;
       varying float vKind;
       float envA(float s) { return uAmp * max(0.0, uEnv.x + uEnv.y * s + uEnv.z * s * s); }
       float bendAt(float s) {
@@ -84,7 +89,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
-        vKind = aKind;
+        vKind = aKind; vUvB = aUvB; vFin = aFin;
+        vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) : 0.0;
         vBelly = uBelly * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
         if (aKind > 1.5 && aKind < 2.5) {
@@ -138,6 +144,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     fragmentHead: /* glsl */ `
       varying float vKind;
       varying float vBelly;
+      varying vec2 vUvB; varying float vFin; varying float vUp; uniform float uClearFin;
       uniform float uGlint;
       uniform vec2 uScaleCells;
       vec2 hash22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
@@ -163,7 +170,21 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <map_fragment>', `
+        vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
+        diffuseColor *= sampledDiffuseColor;
+        if (vKind > 1.5 && vKind < 2.5) {
+          // 胸びれは薄い膜：裏の体の色が透けて見える。付け根はひれの色、先ほど透ける。明るすぎる白も抑える
+          vec3 behind = texture2D(map, vUvB).rgb;
+          float own = mix(0.5, 0.2, clamp(vFin * 6.0, 0.0, 1.0));
+          vec3 fin = diffuseColor.rgb;
+          float lf = dot(fin, vec3(0.3, 0.59, 0.11)), lb = dot(behind, vec3(0.3, 0.59, 0.11));
+          fin *= min(1.0, (lb * 1.0 + 0.03) / max(lf, 1e-3)); // 体より明るいひれは体の明るさまで（白い貼り紙に見えないように）
+          diffuseColor.rgb = mix(behind * 0.8, fin, own) * 0.85; // 上を向いた膜は日差しを多く受けるので、その分を抑える
+          // 薄い膜は向こうの水が透ける：先ほど水の色（暗い青緑）に寄せる。白い貼り紙のように浮かない
+          float clear = mix(0.25, 0.55, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin; // サメの胸びれは厚く透けない
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.3, 0.36) * (0.6 + 0.6 * lb), clear);
+        }
         // エイの腹は白い（縁は背の色が少し回り込む）
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.81, 0.78) * (0.85 + 0.15 * dot(diffuseColor.rgb, vec3(0.33))), vBelly);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>

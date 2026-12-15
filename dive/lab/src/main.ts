@@ -185,7 +185,7 @@ async function openView(id: string) {
   f.yaw = 0;
   f.hist.fill(0);
   scene.add(viewGroup.mesh);
-  viewDist = Math.max(0.35, ext > 2 ? ext * 0.85 + 1 : ext * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
+  viewDist = Math.max(0.16, ext > 2 ? ext * 0.85 + 1 : ext * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
   pipe.focus = viewDist;
   setMode('view');
   $('info').textContent = `${e.name}（${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
