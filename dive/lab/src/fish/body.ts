@@ -1,0 +1,322 @@
+// 板（横の画像）と形のデータから、魚の体を組む。WildTank の作り方を参考にした。
+// ・体：上下の輪郭（列ごとに測った値）に、幅と断面の形（shapes.ts）を掛けた断面を並べてつなぐ（ロフト）。
+//   色は横から投影（左右とも同じ板。背と腹の縁は少し内側を取って、縁の色が伸びた筋を抑える）。
+// ・正中のひれ（背・しり・尾）：体の中心を通る 1 枚の膜。板のアルファで形を切り抜く。透明な区画は作らない。
+// ・胸びれ：付け根をヒンジにして体から外へ開いた膜（前と上から見ても見える）。
+// ・目：体の表面から出た球の一部。
+// 座標：頭が +Z、上が +Y、左右が X。長さはメートル。各頂点に s（吻端 0 → 尾柄 1、尾びれは 1 より先）を持たせ、
+// シェーダの背骨（fishMaterial.ts）がこれで体を曲げる。
+import * as THREE from 'three';
+import { FIN_FRINGE, fringeAt, formK, formOf, type BodyForm } from './shapes';
+
+export type PlateData = {
+  id: string;
+  L: number;
+  snout: number;
+  tail: number;
+  plate: { w: number; h: number; left: number; right: number; top: number; bottom: number; ph: number };
+  stations: [number, number, number][];
+  eye: { x: number; y: number; r: number } | null;
+  pect: { x0: number; x1: number; y0: number; y1: number; hx: number; hy: number; px: [number, number, number, number] } | null;
+  fins: { x0: number; x1: number; y0: number; y1: number } | null;
+  swim: { freq?: number; amp?: number; lambda?: number };
+};
+
+export const KIND = { body: 0, fin: 1, pect: 2, eye: 3 } as const;
+
+export type FishBuild = {
+  geometry: THREE.BufferGeometry;
+  length: number; // 体長（吻端〜尾柄、m）
+  zHead: number; // s=0 の z
+  form: BodyForm;
+  halfWidth: (s: number) => number;
+  bounds: THREE.Box3;
+};
+
+type Arrays = { pos: number[]; nor: number[]; uv: number[]; s: number[]; kind: number[]; fin: number[]; hinge: number[]; idx: number[] };
+
+/**
+ * alphaAt(u, v): 板のアルファ（0〜1。u,v はテクスチャ座標）。ひれの膜の透明な区画を除くのに使う
+ */
+export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: number) => number): FishBuild {
+  const P = d.plate;
+  const T = P.h * 2 + P.ph; // 板の全体の高さ（px）
+  const form = formOf(d.id, grp);
+  const st = d.stations;
+  const xHead = st[0][0], xTail = st[st.length - 1][0];
+  const L = xHead - xTail; // 体の長さ（GLB の座標）
+  // GLB の x（頭が +x）→ ここの z（頭が +z）。原点は体の中央
+  const zOf = (x: number) => x - (xHead + xTail) / 2;
+  const sOf = (x: number) => (xHead - x) / L;
+  const u = (x: number) => (P.left - x) / (P.left - P.right);
+  const vBody = (y: number) => 1 - ((P.top - y) / (P.top - P.bottom) * P.h) / T;
+  const vFin = (y: number) => 1 - (P.h + (P.top - y) / (P.top - P.bottom) * P.h) / T;
+
+  // 輪郭を s で補間（Catmull-Rom）
+  const sts = st.map(([x, t, b]) => ({ s: sOf(x), t, b }));
+  const contour = (s: number) => {
+    const x = Math.min(1, Math.max(0, s));
+    let i = 0;
+    while (i < sts.length - 2 && sts[i + 1].s < x) i++;
+    const a = sts[Math.max(0, i - 1)], b = sts[i], c = sts[i + 1], e = sts[Math.min(sts.length - 1, i + 2)];
+    const f = (x - b.s) / Math.max(1e-6, c.s - b.s);
+    const cr = (p0: number, p1: number, p2: number, p3: number) =>
+      0.5 * (2 * p1 + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f * f * f);
+    return { t: cr(a.t, b.t, c.t, e.t), b: cr(a.b, b.b, c.b, e.b) };
+  };
+  // ひれが体に混ざった種は、体の芯の高さで幅を決める（form.core：半分の高さの上限 ÷ 体長）
+  // 尾柄（尾の付け根のいちばん細い所）。元の GLB の「体」に尾びれの付け根が含まれる種は、そこから後ろで高さがまた増える。
+  // その部分は体ではなく尾びれなので、幅を尾柄から細らせて膜の厚さにする（バラハタ・クマノミなどで尾が太く見えた）
+  let sPed = 1;
+  {
+    let minH = Infinity, minS = 1;
+    for (let k = 0; k <= 60; k++) {
+      const ss = 0.55 + (k / 60) * 0.43;
+      const c = contour(ss), h = c.t - c.b;
+      if (h < minH) { minH = h; minS = ss; }
+    }
+    let after = 0;
+    for (let k = 1; k <= 20; k++) {
+      const ss = minS + (k / 20) * (1 - minS);
+      const c = contour(ss);
+      after = Math.max(after, c.t - c.b);
+    }
+    if (after > minH * 1.12) sPed = minS;
+  }
+  const baseWidth = (s: number) => {
+    const { t, b } = contour(s);
+    let hh = Math.max(0, (t - b) / 2);
+    if (form.core) hh = Math.min(hh, form.core * L);
+    let w = formK(form, s) * hh;
+    if (form.maxW) w = Math.min(w, form.maxW * L);
+    return w;
+  };
+  const wPed0 = baseWidth(Math.min(1, sPed));
+  // 尾柄の後ろ 15% は、体の太さから尾びれの付け根の厚さへなめらかに細る（太い体からいきなり薄い膜にしない）
+  const finRoot = 0.006 * L;
+  const taper = (s: number, w: number) => {
+    const s0 = Math.min(sPed, 1) - 0.15;
+    if (s <= s0) return w;
+    const f = Math.min(1, (s - s0) / 0.15);
+    const k = f * f * (3 - 2 * f);
+    return Math.max(Math.min(w, finRoot), w * (1 - k) + finRoot * k);
+  };
+  const halfWidth = (s: number) => {
+    if (s <= sPed) return taper(s, baseWidth(s));
+    // 尾柄より後ろ：尾柄の幅から、膜の厚さ（0.4% L）まで細る
+    const f = Math.min(1, (s - sPed) / Math.max(0.02, 1 - sPed));
+    const fin = 0.004 * L;
+    const wPed = Math.min(wPed0, finRoot);
+    return Math.min(baseWidth(s), fin + (wPed - fin) * Math.pow(1 - f, 1.6));
+  };
+
+  const A: Arrays = { pos: [], nor: [], uv: [], s: [], kind: [], fin: [], hinge: [], idx: [] };
+  const vert = (x: number, y: number, z: number, U: number, V: number, s: number, kind: number, fin = 0, h: number[] = [0, 0, 0, 0]) => {
+    A.pos.push(x, y, z);
+    A.nor.push(0, 0, 0);
+    A.uv.push(U, V);
+    A.s.push(s);
+    A.kind.push(kind);
+    A.fin.push(fin);
+    A.hinge.push(...h);
+    return A.s.length - 1;
+  };
+
+  // ---- 体（ロフト）
+  const NS = 56, NR = 32;
+  const ring0 = A.s.length;
+  const fringe = FIN_FRINGE[d.id];
+  const finT = 0.0025 * L; // 体に混ざったひれの所の厚さ（半分）
+  for (let i = 0; i <= NS; i++) {
+    const q = i / NS;
+    const s = q < 0.3 ? 0.3 * Math.pow(q / 0.3, 1.6) : q; // 頭の近くを細かく
+    const x = xHead - s * L;
+    const { t, b } = contour(s);
+    const yc = (t + b) / 2, hh = Math.max(1e-5, (t - b) / 2);
+    const w = Math.max(1e-5, halfWidth(s));
+    for (let j = 0; j < NR; j++) {
+      const a = (j / NR) * Math.PI * 2; // 0＝背、π＝腹
+      const c = Math.cos(a), sn = Math.sin(a);
+      const n = c >= 0 ? form.nTop : form.nBot;
+      const y = yc + hh * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+      let lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      if (fringe) {
+        // 体の芯（ひれを除いた高さ）で断面を作り直す。芯の外は膜の厚さ
+        const fd = fringeAt(fringe.d, s), fa = fringeAt(fringe.a, s);
+        if (fd > 0 || fa > 0) {
+          const ct = t - fd * (t - b), cb = b + fa * (t - b);
+          const ycC = (ct + cb) / 2, hhC = Math.max(1e-5, (ct - cb) / 2);
+          const yn = Math.min(1, Math.abs(y - ycC) / hhC);
+          const nn = y >= ycC ? form.nTop : form.nBot;
+          const m = Math.pow(Math.max(0, 1 - Math.pow(yn, nn)), 1 / nn);
+          lat = Math.sign(sn) * Math.max(Math.min(w, finT) * Math.pow(Math.abs(sn), 0.3), w * m);
+        }
+      }
+      // 背と腹の縁ほど、板の少し内側の色を取る（縁の画素の伸びを防ぐ）
+      const edge = Math.pow(Math.abs(c), 6);
+      const yUV = yc + (y - yc) * (1 - 0.06 * edge);
+      vert(lat, y, zOf(x), u(x), vBody(yUV), s, KIND.body);
+    }
+  }
+  for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) {
+    const a = ring0 + i * NR + j, b = ring0 + i * NR + ((j + 1) % NR), c = a + NR, e = b + NR;
+    A.idx.push(a, c, b, b, c, e);
+  }
+  // 吻端と尾柄の端をふさぐ
+  for (const end of [0, NS]) {
+    const s = end === 0 ? 0 : 1;
+    const x = xHead - s * L;
+    const { t, b } = contour(s);
+    const yc = (t + b) / 2;
+    const tip = vert(0, yc, zOf(x) + (end === 0 ? 0.004 * L : 0), u(x), vBody(yc), s, KIND.body);
+    for (let j = 0; j < NR; j++) {
+      const a = ring0 + end * NR + j, b2 = ring0 + end * NR + ((j + 1) % NR);
+      end === 0 ? A.idx.push(tip, a, b2) : A.idx.push(tip, b2, a);
+    }
+  }
+
+  // ---- 正中のひれ（背・しり・尾）：厚みのある膜（左右 2 枚）
+  // 実物のひれは付け根が厚く（筋肉と鰭条の基部）、縁へ向かって薄くなる。尾びれは尾柄の太さから続けて細る。
+  // 厚さ（半分）＝ 縁の厚さ ＋（付け根の厚さ − 縁）× exp(−付け根からの距離 / 0.045L)
+  const finSides: [number, number, number][] = []; // [始まり, 終わり, 向き] 法線の向きを後でそろえる
+  if (d.fins) {
+    const fx0 = d.fins.x0, fx1 = d.fins.x1, fy0 = d.fins.y0, fy1 = d.fins.y1;
+    const GX = 72, GY = 36;
+    const edgeT = 0.0008 * L;
+    const keep: boolean[] = [];
+    for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+      // 区画の中の板のアルファを数点で見て、すべて透明なら作らない
+      let any = false;
+      for (let q = 0; q <= 2 && !any; q++) for (let r = 0; r <= 2 && !any; r++) {
+        const x = fx0 + (fx1 - fx0) * ((i + q / 2) / GX), y = fy0 + (fy1 - fy0) * ((j + r / 2) / GY);
+        if (alphaAt(u(x), vFin(y)) > 0.05) any = true;
+      }
+      keep.push(any);
+    }
+    for (const side of [1, -1]) {
+      const base = A.s.length;
+      for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
+        const x = fx0 + (fx1 - fx0) * (i / GX), y = fy0 + (fy1 - fy0) * (j / GY);
+        const s = sOf(x);
+        // 体の輪郭からの距離（体長比）。ひれの縁ほど大きく揺れる
+        let dist: number, baseT: number;
+        if (s >= 0 && s <= 1) {
+          const c = contour(s);
+          dist = Math.max(0, y - c.t, c.b - y) / L;
+          // 背・しりびれは薄い膜。付け根だけわずかに厚い（ユーザー確認：厚さはほとんど要らない）
+          baseT = Math.min(halfWidth(s) * 0.12, 0.003 * L);
+        } else {
+          dist = (s > 1 ? s - 1 : -s) + 0.02;
+          // 尾びれは尾柄の太さから続ける
+          baseT = halfWidth(1); // 体の終わりの厚さから続ける
+        }
+        const th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / (s >= 0 && s <= 1 ? 0.015 : 0.045));
+        vert(side * th, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist);
+      }
+      for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+        if (!keep[j * GX + i]) continue;
+        const a = base + j * (GX + 1) + i, b = a + 1, c = a + GX + 1, e = c + 1;
+        side > 0 ? A.idx.push(a, b, c, b, e, c) : A.idx.push(a, c, b, b, c, e);
+      }
+      finSides.push([base, A.s.length, side]);
+    }
+  }
+
+  // ---- 胸びれ：付け根をヒンジに、体から外へ開く（左右）
+  if (d.pect) {
+    const p = d.pect;
+    const sH = sOf(p.hx);
+    const cH = contour(sH);
+    const hy = Math.min(cH.t, Math.max(cH.b, p.hy));
+    const GX = 14, GY = 10;
+    for (const side of [1, -1]) {
+      const base = A.s.length;
+      const wH = halfWidth(sH);
+      // 付け根の高さでの体の表面の横位置（断面の形から）
+      const yc = (cH.t + cH.b) / 2, hh = Math.max(1e-5, (cH.t - cH.b) / 2);
+      const yn = Math.min(0.98, Math.abs(hy - yc) / hh);
+      const n = hy >= yc ? form.nTop : form.nBot;
+      const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
+      const hz = zOf(p.hx), hx = side * (surf + 0.004 * L);
+      const splay = 0.42, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
+      for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
+        const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
+        // 付け根からの距離に沿って外へ回す（ヒンジは縦の軸）
+        const dz = zOf(x) - hz, dy = y - hy;
+        const r = -dz; // 後ろへの長さ
+        const zz = hz - r * Math.cos(splay);
+        const xx = hx + side * r * Math.sin(splay);
+        const yy = hy + dy - r * Math.sin(droop) * 0.5;
+        const U = (p.px[0] + (i / GX) * p.px[2]) / P.w;
+        const V = 1 - (P.h * 2 + (j / GY) * p.px[3]) / T;
+        vert(xx, yy, zz, U, V, sOf(p.hx) + (r / L) * 0.6, KIND.pect, Math.max(0, r / L), [hx, hy, hz, side]);
+      }
+      for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+        let any = false;
+        for (let q = 0; q <= 2 && !any; q++) for (let rr = 0; rr <= 2 && !any; rr++) {
+          const U = (p.px[0] + ((i + q / 2) / GX) * p.px[2]) / P.w;
+          const V = 1 - (P.h * 2 + ((j + rr / 2) / GY) * p.px[3]) / T;
+          if (alphaAt(U, V) > 0.05) any = true;
+        }
+        if (!any) continue;
+        const a = base + j * (GX + 1) + i, b = a + 1, c = a + GX + 1, e = c + 1;
+        A.idx.push(a, b, c, b, e, c);
+      }
+    }
+  }
+
+  // ---- 目：体の表面から出た球の一部（左右）
+  if (d.eye) {
+    const e = d.eye;
+    const sE = sOf(e.x);
+    const cE = contour(sE);
+    const yc = (cE.t + cE.b) / 2, hh = Math.max(1e-5, (cE.t - cE.b) / 2);
+    const yn = Math.min(0.95, Math.abs(e.y - yc) / hh);
+    const n = e.y >= yc ? form.nTop : form.nBot;
+    const surf = halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
+    const R = e.r * 1.08, bulge = e.r * 0.42;
+    const NA = 16, NB = 6;
+    for (const side of [1, -1]) {
+      const base = A.s.length;
+      const top = vert(side * (surf + bulge), e.y, zOf(e.x), u(e.x), vBody(e.y), sE, KIND.eye);
+      for (let b = 1; b <= NB; b++) {
+        const ph = (b / NB) * (Math.PI / 2);
+        const rr = R * Math.sin(ph);
+        const out = surf + bulge * Math.cos(ph) - e.r * 0.05 * (b / NB);
+        for (let a = 0; a < NA; a++) {
+          const th = (a / NA) * Math.PI * 2;
+          const x = e.x + Math.cos(th) * rr, y = e.y + Math.sin(th) * rr;
+          vert(side * out, y, zOf(x), u(x), vBody(y), sOf(x), KIND.eye);
+        }
+      }
+      for (let a = 0; a < NA; a++) {
+        const a1 = (a + 1) % NA;
+        side > 0 ? A.idx.push(top, base + 1 + a, base + 1 + a1) : A.idx.push(top, base + 1 + a1, base + 1 + a);
+        for (let b = 1; b < NB; b++) {
+          const p0 = base + 1 + (b - 1) * NA + a, p1 = base + 1 + (b - 1) * NA + a1, q0 = p0 + NA, q1 = p1 + NA;
+          side > 0 ? A.idx.push(p0, q0, p1, p1, q0, q1) : A.idx.push(p0, p1, q0, p1, q1, q0);
+        }
+      }
+    }
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2));
+  g.setAttribute('aS', new THREE.Float32BufferAttribute(A.s, 1));
+  g.setAttribute('aKind', new THREE.Float32BufferAttribute(A.kind, 1));
+  g.setAttribute('aFin', new THREE.Float32BufferAttribute(A.fin, 1));
+  g.setAttribute('aHinge', new THREE.Float32BufferAttribute(A.hinge, 4));
+  g.setIndex(A.idx);
+  g.computeVertexNormals();
+  // ひれの 2 枚は外を向く法線にそろえる（膨らみの分だけ傾くので、付け根が丸く見える）
+  {
+    const nA = g.attributes.normal as THREE.BufferAttribute;
+    for (const [a, b, side] of finSides) for (let i = a; i < b; i++) {
+      if (nA.getX(i) * side < 0) nA.setXYZ(i, -nA.getX(i), -nA.getY(i), -nA.getZ(i));
+    }
+  }
+  g.computeBoundingBox();
+  return { geometry: g, length: L, zHead: zOf(xHead), form, halfWidth, bounds: g.boundingBox!.clone() };
+}

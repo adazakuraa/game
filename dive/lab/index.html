@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLUE DEPTHS LAB（試作）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04121c; overflow: hidden; font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; color: #e8f4f8; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #view { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .bar { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; display: flex; gap: 6px; padding: 8px; align-items: center; pointer-events: none; z-index: 5; flex-wrap: wrap; }
+  .bar > * { pointer-events: auto; }
+  button, select { font: inherit; font-size: 13px; color: #e8f4f8; background: rgba(6, 28, 40, .72); border: 1px solid rgba(160, 220, 240, .35); border-radius: 8px; padding: 7px 10px; }
+  button.on { background: rgba(40, 140, 170, .8); }
+  button.pressed { background: rgba(80, 180, 210, .9); }
+  #title { font-weight: 700; letter-spacing: .06em; font-size: 13px; padding: 6px 8px; background: rgba(0,0,0,.35); border-radius: 8px; }
+  #panel { position: fixed; top: 52px; right: 8px; width: min(300px, 86vw); max-height: 70vh; overflow: auto; background: rgba(4, 22, 32, .88); border: 1px solid rgba(160,220,240,.3); border-radius: 10px; padding: 10px; display: none; z-index: 6; font-size: 13px; }
+  #panel.show { display: block; }
+  #panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0; }
+  #list { position: fixed; top: 52px; left: 8px; width: min(320px, 90vw); max-height: 72vh; overflow: auto; background: rgba(4, 22, 32, .9); border: 1px solid rgba(160,220,240,.3); border-radius: 10px; padding: 6px; display: none; z-index: 6; }
+  #list.show { display: block; }
+  #list .grp { font-size: 11px; opacity: .7; margin: 8px 4px 2px; }
+  #list button { display: block; width: 100%; text-align: left; margin: 2px 0; }
+  #info { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0)); font-size: 12px; background: rgba(0,0,0,.4); padding: 6px 8px; border-radius: 8px; z-index: 4; max-width: 60vw; }
+  #views { position: fixed; bottom: calc(8px + env(safe-area-inset-bottom, 0)); left: 50%; transform: translateX(-50%); display: none; gap: 6px; z-index: 5; flex-wrap: wrap; justify-content: center; width: 96vw; }
+  #views.show { display: flex; }
+  #stick { position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 2px solid rgba(200,240,255,.35); display: none; pointer-events: none; z-index: 3; }
+  #stick.active { display: block; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: rgba(200,240,255,.35); transform: translate(-50%,-50%); }
+  #updown { position: fixed; right: 10px; bottom: calc(70px + env(safe-area-inset-bottom, 0)); display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+  #updown button { width: 58px; height: 58px; border-radius: 50%; font-size: 12px; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: #04121c; z-index: 10; font-size: 14px; }
+  #loading .bar2 { width: 220px; height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
+  #loading .bar2 div { height: 100%; width: 0; background: #6fd3ee; }
+  #perf { position: fixed; left: 8px; top: 52px; font: 11px/1.45 ui-monospace, monospace; background: rgba(0,10,20,.6); padding: 6px 8px; border-radius: 6px; z-index: 6; display: none; white-space: pre; pointer-events: none; }
+  #perf.show { display: block; }
+  #fps { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0)); font-size: 11px; opacity: .7; z-index: 4; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div class="bar">
+  <span id="title">BLUE DEPTHS LAB</span>
+  <button id="bDive" class="on">泳ぐ</button>
+  <button id="bView">観察</button>
+  <button id="bList">魚の一覧</button>
+  <button id="bSet">設定</button>
+  <button id="bPerf">計測</button>
+</div>
+<div id="list"></div>
+<div id="panel"></div>
+<div id="views">
+  <button data-v="side">横</button><button data-v="front">前</button><button data-v="top">上</button><button data-v="below">下</button><button data-v="back">後ろ</button><button data-v="quarter">斜め</button>
+  <button id="bPrev">◀ 前の種</button><button id="bNext">次の種 ▶</button><button id="bTour">自動めぐり</button><button id="bSnap">写真を保存</button>
+  <button id="bOld">旧モデルと並べる</button><button id="bSwim">泳ぎ：ゆっくり</button><button id="bTurn">曲がる</button>
+</div>
+<div id="stick"><div id="knob"></div></div>
+<div id="updown"><button id="bUp">上へ</button><button id="bDown">下へ</button></div>
+<div id="info"></div>
+<div id="fps"></div>
+<div id="perf"></div>
+<div id="loading"><div>海を準備しています…</div><div class="bar2"><div id="lbar"></div></div><div id="ltext" style="font-size:12px;opacity:.7"></div></div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

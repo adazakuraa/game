@@ -1,0 +1,1729 @@
+[
+ {
+  "id": "clownfish",
+  "name": "カクレクマノミ",
+  "grp": "SZ",
+  "size": 0.1,
+  "depth": [
+   3,
+   15
+  ],
+  "fam": "スズメダイ科"
+ },
+ {
+  "id": "fuurai",
+  "name": "フウライチョウチョウウオ",
+  "grp": "CH",
+  "size": 0.17,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "チョウチョウウオ科"
+ },
+ {
+  "id": "adeyakko",
+  "name": "アデヤッコ",
+  "grp": "CH",
+  "size": 0.35,
+  "depth": [
+   5,
+   40
+  ],
+  "fam": "キンチャクダイ科"
+ },
+ {
+  "id": "moorishidol",
+  "name": "ツノダシ",
+  "grp": "CH",
+  "size": 0.2,
+  "depth": [
+   3,
+   60
+  ],
+  "fam": "ツノダシ科"
+ },
+ {
+  "id": "kagokakidai",
+  "name": "カゴカキダイ",
+  "grp": "CH",
+  "size": 0.15,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "カゴカキダイ科"
+ },
+ {
+  "id": "bluetang",
+  "name": "ナンヨウハギ",
+  "grp": "NZ",
+  "size": 0.25,
+  "depth": [
+   2,
+   40
+  ],
+  "fam": "ニザダイ科"
+ },
+ {
+  "id": "hifukiaigo",
+  "name": "ヒフキアイゴ",
+  "grp": "NZ",
+  "size": 0.2,
+  "depth": [
+   1,
+   25
+  ],
+  "fam": "アイゴ科"
+ },
+ {
+  "id": "napoleon",
+  "name": "メガネモチノウオ",
+  "grp": "BE",
+  "size": 1.6,
+  "depth": [
+   3,
+   60
+  ],
+  "fam": "ベラ科"
+ },
+ {
+  "id": "parrotfish",
+  "name": "ナンヨウブダイ",
+  "grp": "BE",
+  "size": 0.65,
+  "depth": [
+   2,
+   30
+  ],
+  "fam": "ブダイ科"
+ },
+ {
+  "id": "barahata",
+  "name": "バラハタ",
+  "grp": "HA",
+  "size": 0.6,
+  "depth": [
+   3,
+   150
+  ],
+  "fam": "ハタ科"
+ },
+ {
+  "id": "kingyohanadai",
+  "name": "キンギョハナダイ",
+  "grp": "HN",
+  "size": 0.1,
+  "depth": [
+   3,
+   35
+  ],
+  "fam": "ハタ科（ハナダイ亜科）"
+ },
+ {
+  "id": "megane-gonbe",
+  "name": "メガネゴンベ",
+  "grp": "HN",
+  "size": 0.12,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ゴンベ科"
+ },
+ {
+  "id": "yosujifuedai",
+  "name": "ヨスジフエダイ",
+  "grp": "TA",
+  "size": 0.3,
+  "depth": [
+   3,
+   150
+  ],
+  "fam": "フエダイ科"
+ },
+ {
+  "id": "chouchoukoshoudai",
+  "name": "チョウチョウコショウダイ",
+  "grp": "TA",
+  "size": 0.7,
+  "depth": [
+   3,
+   30
+  ],
+  "fam": "イサキ科"
+ },
+ {
+  "id": "hamafuefuki",
+  "name": "ハマフエフキ",
+  "grp": "TA",
+  "size": 0.6,
+  "depth": [
+   5,
+   75
+  ],
+  "fam": "フエフキダイ科"
+ },
+ {
+  "id": "futasujitamagashira",
+  "name": "フタスジタマガシラ",
+  "grp": "TA",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "イトヨリダイ科"
+ },
+ {
+  "id": "madai",
+  "name": "マダイ",
+  "grp": "TA",
+  "size": 0.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "タイ科"
+ },
+ {
+  "id": "knifejaw",
+  "name": "イシダイ",
+  "grp": "TA",
+  "size": 0.45,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "イシダイ科"
+ },
+ {
+  "id": "mejina",
+  "name": "メジナ",
+  "grp": "TA",
+  "size": 0.35,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "メジナ科"
+ },
+ {
+  "id": "takanohadai",
+  "name": "タカノハダイ",
+  "grp": "TA",
+  "size": 0.35,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "タカノハダイ科"
+ },
+ {
+  "id": "tengudai",
+  "name": "テングダイ",
+  "grp": "TA",
+  "size": 0.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "カワビシャ科"
+ },
+ {
+  "id": "ittoudai",
+  "name": "ウケグチイットウダイ",
+  "grp": "ME",
+  "size": 0.35,
+  "depth": [
+   3,
+   120
+  ],
+  "fam": "イットウダイ科"
+ },
+ {
+  "id": "kinsenishimochi",
+  "name": "キンセンイシモチ",
+  "grp": "ME",
+  "size": 0.09,
+  "depth": [
+   1,
+   20
+  ],
+  "fam": "テンジクダイ科"
+ },
+ {
+  "id": "hatampo",
+  "name": "ミナミハタンポ",
+  "grp": "ME",
+  "size": 0.18,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ハタンポ科"
+ },
+ {
+  "id": "matsukasa",
+  "name": "マツカサウオ",
+  "grp": "ME",
+  "size": 0.15,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "マツカサウオ科"
+ },
+ {
+  "id": "kinmedai",
+  "name": "キンメダイ",
+  "grp": "ME",
+  "size": 0.4,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "キンメダイ科"
+ },
+ {
+  "id": "hiuchidai",
+  "name": "オレンジラフィー",
+  "grp": "ME",
+  "size": 0.45,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヒウチダイ科"
+ },
+ {
+  "id": "hikarikinme",
+  "name": "ヒカリキンメダイ",
+  "grp": "ME",
+  "size": 0.2,
+  "depth": [
+   2,
+   40
+  ],
+  "fam": "ヒカリキンメダイ科"
+ },
+ {
+  "id": "akaei2",
+  "name": "ホウセキキントキ",
+  "grp": "ME",
+  "size": 0.35,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "キントキダイ科"
+ },
+ {
+  "id": "nodoguro",
+  "name": "アカムツ",
+  "grp": "TA",
+  "size": 0.35,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ホタルジャコ科"
+ },
+ {
+  "id": "ubemehamata",
+  "name": "ムツ",
+  "grp": "TA",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ムツ科"
+ },
+ {
+  "id": "ginmedai",
+  "name": "ギンメダイ",
+  "grp": "TA",
+  "size": 0.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ギンメダイ科"
+ },
+ {
+  "id": "medai",
+  "name": "メダイ",
+  "grp": "TA",
+  "size": 0.7,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "イボダイ科"
+ },
+ {
+  "id": "tsubameuo",
+  "name": "ツバメウオ",
+  "grp": "CH",
+  "size": 0.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "マンジュウダイ科"
+ },
+ {
+  "id": "kurohoshimanjuu",
+  "name": "クロホシマンジュウダイ",
+  "grp": "CH",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "クロホシマンジュウダイ科"
+ },
+ {
+  "id": "himetsubameuo",
+  "name": "ヒメツバメウオ",
+  "grp": "CH",
+  "size": 0.15,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヒメツバメウオ科"
+ },
+ {
+  "id": "hiiragi",
+  "name": "ヒイラギ",
+  "grp": "CH",
+  "size": 0.1,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヒイラギ科"
+ },
+ {
+  "id": "ginkagami",
+  "name": "ギンカガミ",
+  "grp": "CH",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ギンカガミ科"
+ },
+ {
+  "id": "teppouuo",
+  "name": "テッポウウオ",
+  "grp": "TA",
+  "size": 0.2,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "テッポウウオ科"
+ },
+ {
+  "id": "shimaisaki",
+  "name": "シマイサキ",
+  "grp": "TA",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "シマイサキ科"
+ },
+ {
+  "id": "suzuki",
+  "name": "スズキ",
+  "grp": "TA",
+  "size": 0.7,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "スズキ科"
+ },
+ {
+  "id": "umitanago",
+  "name": "ウミタナゴ",
+  "grp": "TA",
+  "size": 0.22,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ウミタナゴ科"
+ },
+ {
+  "id": "giantseabass",
+  "name": "ジャイアントシーバス",
+  "grp": "HA",
+  "size": 2.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "イシナギ科"
+ },
+ {
+  "id": "tsubametanabatauo",
+  "name": "ツバメタナバタウオ",
+  "grp": "SZ",
+  "size": 0.07,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "タナバタウオ科"
+ },
+ {
+  "id": "meganeagoamadai",
+  "name": "メガネアゴアマダイ",
+  "grp": "HZ",
+  "size": 0.06,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アゴアマダイ科"
+ },
+ {
+  "id": "ryuuguuberaginpo",
+  "name": "リュウグウベラギンポ",
+  "grp": "HZ",
+  "size": 0.2,
+  "depth": [
+   3,
+   25
+  ],
+  "fam": "メギス科"
+ },
+ {
+  "id": "monngara",
+  "name": "モンガラカワハギ",
+  "grp": "KW",
+  "size": 0.4,
+  "depth": [
+   1,
+   75
+  ],
+  "fam": "モンガラカワハギ科"
+ },
+ {
+  "id": "tengukawahagi",
+  "name": "テングカワハギ",
+  "grp": "KW",
+  "size": 0.1,
+  "depth": [
+   0.5,
+   30
+  ],
+  "fam": "カワハギ科"
+ },
+ {
+  "id": "boxfish",
+  "name": "ミナミハコフグ",
+  "grp": "-",
+  "size": 0.2,
+  "depth": [
+   2,
+   14
+  ],
+  "fam": "ハコフグ科"
+ },
+ {
+  "id": "kokutenfugu",
+  "name": "コクテンフグ",
+  "grp": "-",
+  "size": 0.25,
+  "depth": [
+   2,
+   25
+  ],
+  "fam": "フグ科"
+ },
+ {
+  "id": "harisenbon",
+  "name": "ハリセンボン",
+  "grp": "-",
+  "size": 0.3,
+  "depth": [
+   1,
+   40
+  ],
+  "fam": "ハリセンボン科"
+ },
+ {
+  "id": "herayagara",
+  "name": "ヘラヤガラ",
+  "grp": "-",
+  "size": 0.6,
+  "depth": [
+   1,
+   120
+  ],
+  "fam": "ヘラヤガラ科"
+ },
+ {
+  "id": "aoyagara",
+  "name": "アオヤガラ",
+  "grp": "-",
+  "size": 1,
+  "depth": [
+   1,
+   40
+  ],
+  "fam": "ヤガラ科"
+ },
+ {
+  "id": "hekoayu",
+  "name": "ヘコアユ",
+  "grp": "-",
+  "size": 0.14,
+  "depth": [
+   1,
+   20
+  ],
+  "fam": "ヘコアユ科"
+ },
+ {
+  "id": "nishikifuuraiuo",
+  "name": "ニシキフウライウオ",
+  "grp": "-",
+  "size": 0.12,
+  "depth": [
+   5,
+   30
+  ],
+  "fam": "カミソリウオ科"
+ },
+ {
+  "id": "tatsunootoshigo",
+  "name": "タツノオトシゴ",
+  "grp": "-",
+  "size": 0.08,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヨウジウオ科"
+ },
+ {
+  "id": "lionfish",
+  "name": "ハナミノカサゴ",
+  "grp": "KS",
+  "size": 0.3,
+  "depth": [
+   2,
+   50
+  ],
+  "fam": "フサカサゴ科"
+ },
+ {
+  "id": "mebaru",
+  "name": "メバル",
+  "grp": "KS",
+  "size": 0.2,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "メバル科"
+ },
+ {
+  "id": "onidaruma",
+  "name": "オニダルマオコゼ",
+  "grp": "KS",
+  "size": 0.3,
+  "depth": [
+   0.5,
+   30
+  ],
+  "fam": "オニオコゼ科"
+ },
+ {
+  "id": "haokoze",
+  "name": "ハオコゼ",
+  "grp": "KS",
+  "size": 0.08,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ハオコゼ科"
+ },
+ {
+  "id": "houbou",
+  "name": "ホウボウ",
+  "grp": "KS",
+  "size": 0.35,
+  "depth": [
+   5,
+   100
+  ],
+  "fam": "ホウボウ科"
+ },
+ {
+  "id": "magochi",
+  "name": "マゴチ",
+  "grp": "KS",
+  "size": 0.45,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "コチ科"
+ },
+ {
+  "id": "umitengu",
+  "name": "ウミテング",
+  "grp": "HZ",
+  "size": 0.08,
+  "depth": [
+   2,
+   30
+  ],
+  "fam": "ウミテング科"
+ },
+ {
+  "id": "ainame",
+  "name": "アイナメ",
+  "grp": "KS",
+  "size": 0.4,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アイナメ科"
+ },
+ {
+  "id": "kajika",
+  "name": "カジカ",
+  "grp": "KS",
+  "size": 0.13,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "カジカ科"
+ },
+ {
+  "id": "dangouo",
+  "name": "ダンゴウオ",
+  "grp": "KS",
+  "size": 0.03,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ダンゴウオ科"
+ },
+ {
+  "id": "shinkaikusauo",
+  "name": "シンカイクサウオ",
+  "grp": "KS",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "クサウオ科"
+ },
+ {
+  "id": "aburabouzu",
+  "name": "アブラボウズ",
+  "grp": "TR",
+  "size": 1.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ギンダラ科"
+ },
+ {
+  "id": "kooriuo",
+  "name": "コオリウオ",
+  "grp": "HA",
+  "size": 0.55,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "コオリウオ科"
+ },
+ {
+  "id": "hanabirautsubo",
+  "name": "ハナビラウツボ",
+  "grp": "-",
+  "size": 0.9,
+  "depth": [
+   1,
+   40
+  ],
+  "fam": "ウツボ科"
+ },
+ {
+  "id": "maanago",
+  "name": "アナゴ",
+  "grp": "-",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アナゴ科"
+ },
+ {
+  "id": "unagi",
+  "name": "ウナギ",
+  "grp": "-",
+  "size": 0.7,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ウナギ科"
+ },
+ {
+  "id": "hamo",
+  "name": "ハモ",
+  "grp": "-",
+  "size": 1.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ハモ科"
+ },
+ {
+  "id": "gt",
+  "name": "ロウニンアジ",
+  "grp": "AJ",
+  "size": 1.4,
+  "depth": [
+   5,
+   80
+  ],
+  "fam": "アジ科"
+ },
+ {
+  "id": "katsuo",
+  "name": "カツオ",
+  "grp": "SB",
+  "size": 0.7,
+  "depth": [
+   1,
+   100
+  ],
+  "fam": "サバ科"
+ },
+ {
+  "id": "basyou",
+  "name": "バショウカジキ",
+  "grp": "SB",
+  "size": 2.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "マカジキ科"
+ },
+ {
+  "id": "shiira",
+  "name": "シイラ",
+  "grp": "TM",
+  "size": 1.2,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "シイラ科"
+ },
+ {
+  "id": "onikamasu",
+  "name": "オニカマス",
+  "grp": "TM",
+  "size": 1.3,
+  "depth": [
+   1,
+   100
+  ],
+  "fam": "カマス科"
+ },
+ {
+  "id": "kobanzame",
+  "name": "コバンザメ",
+  "grp": "TM",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "コバンザメ科"
+ },
+ {
+  "id": "shiira2",
+  "name": "ツバメコノシロ",
+  "grp": "TM",
+  "size": 0.35,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ツバメコノシロ科"
+ },
+ {
+  "id": "bora",
+  "name": "ボラ",
+  "grp": "TM",
+  "size": 0.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ボラ科"
+ },
+ {
+  "id": "okizayori",
+  "name": "オキザヨリ",
+  "grp": "DT",
+  "size": 1.1,
+  "depth": [
+   0.2,
+   3
+  ],
+  "fam": "ダツ科"
+ },
+ {
+  "id": "tobiuo",
+  "name": "トビウオ",
+  "grp": "DT",
+  "size": 0.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "トビウオ科"
+ },
+ {
+  "id": "medaka",
+  "name": "メダカ",
+  "grp": "DT",
+  "size": 0.03,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "メダカ科"
+ },
+ {
+  "id": "yotsumeuo",
+  "name": "ヨツメウオ",
+  "grp": "HZ",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヨツメウオ科"
+ },
+ {
+  "id": "ojisan",
+  "name": "オジサン",
+  "grp": "SN",
+  "size": 0.25,
+  "depth": [
+   1,
+   40
+  ],
+  "fam": "ヒメジ科"
+ },
+ {
+  "id": "ogurotoragisu",
+  "name": "オグロトラギス",
+  "grp": "SN",
+  "size": 0.22,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "トラギス科"
+ },
+ {
+  "id": "shirogisu",
+  "name": "シロギス",
+  "grp": "SN",
+  "size": 0.2,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "キス科"
+ },
+ {
+  "id": "meganeuo",
+  "name": "メガネウオ",
+  "grp": "HZ",
+  "size": 0.09,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ミシマオコゼ科"
+ },
+ {
+  "id": "yashahaze",
+  "name": "ヤシャハゼ",
+  "grp": "HZ",
+  "size": 0.05,
+  "depth": [
+   10,
+   40
+  ],
+  "fam": "ハゼ科"
+ },
+ {
+  "id": "hatatatehaze",
+  "name": "ハタタテハゼ",
+  "grp": "HZ",
+  "size": 0.07,
+  "depth": [
+   6,
+   60
+  ],
+  "fam": "クロユリハゼ科"
+ },
+ {
+  "id": "futairo",
+  "name": "フタイロカエルウオ",
+  "grp": "HZ",
+  "size": 0.08,
+  "depth": [
+   1,
+   25
+  ],
+  "fam": "イソギンポ科"
+ },
+ {
+  "id": "hebiginpo",
+  "name": "ヘビギンポ",
+  "grp": "HZ",
+  "size": 0.05,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヘビギンポ科"
+ },
+ {
+  "id": "nisikiteguri",
+  "name": "ニシキテグリ",
+  "grp": "HZ",
+  "size": 0.06,
+  "depth": [
+   1,
+   18
+  ],
+  "fam": "ネズッポ科"
+ },
+ {
+  "id": "giantkelpfish",
+  "name": "ジャイアントケルプフィッシュ",
+  "grp": "HZ",
+  "size": 0.4,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アサヒギンポ科"
+ },
+ {
+  "id": "minamiakaeso",
+  "name": "ミナミアカエソ",
+  "grp": "HZ",
+  "size": 0.25,
+  "depth": [
+   2,
+   50
+  ],
+  "fam": "エソ科"
+ },
+ {
+  "id": "sardine",
+  "name": "マイワシ",
+  "grp": "IW",
+  "size": 0.2,
+  "depth": [
+   4,
+   30
+  ],
+  "fam": "ニシン科"
+ },
+ {
+  "id": "sabahi",
+  "name": "サバヒー",
+  "grp": "IW",
+  "size": 1.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "サバヒー科"
+ },
+ {
+  "id": "gonzui",
+  "name": "ゴンズイ",
+  "grp": "KO",
+  "size": 0.15,
+  "depth": [
+   1,
+   20
+  ],
+  "fam": "ゴンズイ科"
+ },
+ {
+  "id": "namazu",
+  "name": "ナマズ",
+  "grp": "KO",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ナマズ科"
+ },
+ {
+  "id": "gigi",
+  "name": "ギギ",
+  "grp": "KO",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ギギ科"
+ },
+ {
+  "id": "denkinamazu",
+  "name": "デンキナマズ",
+  "grp": "KO",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "デンキナマズ科"
+ },
+ {
+  "id": "pleco",
+  "name": "プレコ",
+  "grp": "KO",
+  "size": 0.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ロリカリア科"
+ },
+ {
+  "id": "koi",
+  "name": "コイ",
+  "grp": "KO",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "コイ科"
+ },
+ {
+  "id": "dojou",
+  "name": "ドジョウ",
+  "grp": "KO",
+  "size": 0.12,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ドジョウ科"
+ },
+ {
+  "id": "piranha",
+  "name": "ピラニア",
+  "grp": "TA",
+  "size": 0.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "セラサルムス科"
+ },
+ {
+  "id": "piraruku",
+  "name": "ピラルクー",
+  "grp": "KO",
+  "size": 2.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アラパイマ科"
+ },
+ {
+  "id": "elephantnose",
+  "name": "エレファントノーズフィッシュ",
+  "grp": "TA",
+  "size": 0.25,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "モルミルス科"
+ },
+ {
+  "id": "blackghost",
+  "name": "ブラックゴースト",
+  "grp": "KO",
+  "size": 0.45,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アプテロノートゥス科"
+ },
+ {
+  "id": "sakuramasu",
+  "name": "サクラマス",
+  "grp": "SK",
+  "size": 0.5,
+  "depth": [
+   0,
+   30
+  ],
+  "fam": "サケ科"
+ },
+ {
+  "id": "ayu",
+  "name": "アユ",
+  "grp": "SK",
+  "size": 0.2,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アユ科"
+ },
+ {
+  "id": "kyuriuo",
+  "name": "キュウリウオ",
+  "grp": "IW",
+  "size": 0.2,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "キュウリウオ科"
+ },
+ {
+  "id": "pike",
+  "name": "パイク",
+  "grp": "TM",
+  "size": 1.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "カワカマス科"
+ },
+ {
+  "id": "itoyo",
+  "name": "イトヨ",
+  "grp": "HZ",
+  "size": 0.08,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "トゲウオ科"
+ },
+ {
+  "id": "amia",
+  "name": "アミア",
+  "grp": "KO",
+  "size": 0.7,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アミア科"
+ },
+ {
+  "id": "chouzame",
+  "name": "チョウザメ",
+  "grp": "-",
+  "size": 1.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "チョウザメ科"
+ },
+ {
+  "id": "madara",
+  "name": "マダラ",
+  "grp": "TR",
+  "size": 0.8,
+  "depth": [
+   10,
+   80
+  ],
+  "fam": "タラ科"
+ },
+ {
+  "id": "sodara",
+  "name": "ソコダラ",
+  "grp": "TR",
+  "size": 0.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ソコダラ科"
+ },
+ {
+  "id": "noro",
+  "name": "ノロゲンゲ",
+  "grp": "TR",
+  "size": 0.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ゲンゲ科"
+ },
+ {
+  "id": "ookamiuo",
+  "name": "オオカミウオ",
+  "grp": "-",
+  "size": 1.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "オオカミウオ科"
+ },
+ {
+  "id": "itachiuo",
+  "name": "イタチウオ",
+  "grp": "-",
+  "size": 0.8,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アシロ科"
+ },
+ {
+  "id": "houraieso",
+  "name": "ホウライエソ",
+  "grp": "SH",
+  "size": 0.3,
+  "depth": [
+   200,
+   430
+  ],
+  "fam": "ワニトカゲギス科"
+ },
+ {
+  "id": "onikinme",
+  "name": "オニキンメ",
+  "grp": "SH",
+  "size": 0.16,
+  "depth": [
+   250,
+   430
+  ],
+  "fam": "オニキンメ科"
+ },
+ {
+  "id": "demenigisu",
+  "name": "デメニギス",
+  "grp": "SH",
+  "size": 0.15,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "デメニギス科"
+ },
+ {
+  "id": "hadakaiwashi",
+  "name": "ハダカイワシ",
+  "grp": "SH",
+  "size": 0.08,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ハダカイワシ科"
+ },
+ {
+  "id": "muneeso",
+  "name": "ムネエソ",
+  "grp": "SH",
+  "size": 0.07,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ムネエソ科"
+ },
+ {
+  "id": "yokoeso",
+  "name": "ヨコエソ",
+  "grp": "SH",
+  "size": 0.12,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヨコエソ科"
+ },
+ {
+  "id": "mizuuo",
+  "name": "ミズウオ",
+  "grp": "SH",
+  "size": 1.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ミズウオ科"
+ },
+ {
+  "id": "mehikari",
+  "name": "アオメエソ",
+  "grp": "SH",
+  "size": 0.15,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アオメエソ科"
+ },
+ {
+  "id": "yokozunaiwashi",
+  "name": "ヨコヅナイワシ",
+  "grp": "TA",
+  "size": 2.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "セキトリイワシ科"
+ },
+ {
+  "id": "oarfish",
+  "name": "リュウグウノツカイ",
+  "grp": "-",
+  "size": 5.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "リュウグウノツカイ科"
+ },
+ {
+  "id": "sakegashira",
+  "name": "サケガシラ",
+  "grp": "-",
+  "size": 1.8,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "フリソデウオ科"
+ },
+ {
+  "id": "akanamada",
+  "name": "アカナマダ",
+  "grp": "-",
+  "size": 1.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アカナマダ科"
+ },
+ {
+  "id": "akamanbou",
+  "name": "アカマンボウ",
+  "grp": "CH",
+  "size": 1.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アカマンボウ科"
+ },
+ {
+  "id": "anko",
+  "name": "アンコウ",
+  "grp": "-",
+  "size": 0.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "アンコウ科"
+ },
+ {
+  "id": "kaeruanko",
+  "name": "オオモンカエルアンコウ",
+  "grp": "-",
+  "size": 0.3,
+  "depth": [
+   1,
+   40
+  ],
+  "fam": "カエルアンコウ科"
+ },
+ {
+  "id": "angler",
+  "name": "チョウチンアンコウ",
+  "grp": "-",
+  "size": 0.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "チョウチンアンコウ科"
+ },
+ {
+  "id": "tsumaguro",
+  "name": "ツマグロ",
+  "grp": "-",
+  "size": 1.4,
+  "depth": [
+   0.5,
+   20
+  ],
+  "fam": "メジロザメ科"
+ },
+ {
+  "id": "hammerhead",
+  "name": "アカシュモクザメ",
+  "grp": "-",
+  "size": 2.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "シュモクザメ科"
+ },
+ {
+  "id": "whaleshark",
+  "name": "ジンベエザメ",
+  "grp": "-",
+  "size": 9.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ジンベエザメ科"
+ },
+ {
+  "id": "ootenjiku",
+  "name": "オオテンジクザメ",
+  "grp": "-",
+  "size": 2.6,
+  "depth": [
+   3,
+   70
+  ],
+  "fam": "コモリザメ科"
+ },
+ {
+  "id": "oose",
+  "name": "オオセ",
+  "grp": "-",
+  "size": 1.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "オオセ科"
+ },
+ {
+  "id": "torafuzame",
+  "name": "トラフザメ",
+  "grp": "-",
+  "size": 2.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "トラフザメ科"
+ },
+ {
+  "id": "nekozame",
+  "name": "ネコザメ",
+  "grp": "-",
+  "size": 0.9,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ネコザメ科"
+ },
+ {
+  "id": "dochizame",
+  "name": "ドチザメ",
+  "grp": "-",
+  "size": 1.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ドチザメ科"
+ },
+ {
+  "id": "aozame",
+  "name": "アオザメ",
+  "grp": "-",
+  "size": 2.8,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ネズミザメ科"
+ },
+ {
+  "id": "shirowani",
+  "name": "シロワニ",
+  "grp": "-",
+  "size": 2.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "オオワニザメ科"
+ },
+ {
+  "id": "nitari",
+  "name": "ニタリ",
+  "grp": "-",
+  "size": 3.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "オナガザメ科"
+ },
+ {
+  "id": "ubazame",
+  "name": "ウバザメ",
+  "grp": "-",
+  "size": 8.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ウバザメ科"
+ },
+ {
+  "id": "mitsukurizame",
+  "name": "ミツクリザメ",
+  "grp": "-",
+  "size": 3.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ミツクリザメ科"
+ },
+ {
+  "id": "rabuka",
+  "name": "ラブカ",
+  "grp": "-",
+  "size": 1.6,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ラブカ科"
+ },
+ {
+  "id": "kagurazame",
+  "name": "カグラザメ",
+  "grp": "-",
+  "size": 4.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "カグラザメ科"
+ },
+ {
+  "id": "ondenzame",
+  "name": "オンデンザメ",
+  "grp": "-",
+  "size": 4.0,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "オンデンザメ科"
+ },
+ {
+  "id": "yoroizame",
+  "name": "ヨロイザメ",
+  "grp": "-",
+  "size": 1.3,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヨロイザメ科"
+ },
+ {
+  "id": "ginzame",
+  "name": "ギンザメ",
+  "grp": "-",
+  "size": 0.9,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ギンザメ科"
+ },
+ {
+  "id": "coelacanth",
+  "name": "シーラカンス",
+  "grp": "-",
+  "size": 1.8,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "シーラカンス科"
+ },
+ {
+  "id": "nutaunagi",
+  "name": "ヌタウナギ",
+  "grp": "-",
+  "size": 0.5,
+  "depth": [
+   1,
+   30
+  ],
+  "fam": "ヌタウナギ科"
+ }
+]
