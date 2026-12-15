@@ -323,7 +323,7 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
   // 写真風：うろこ・ひれの塗り分けは写真にあるので重ねない。ひれの周りは切り抜く
   const scaly = !photo && !mam && (def.kind === 'fish' || def.kind === 'gardenEel');
   if (photo) {
-    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', FIN_SWAY_LAG: FIN_SWAY.lag.toFixed(3), FIN_SWAY_GAIN: FIN_SWAY.gain.toFixed(3), FIN_SWAY_MAX: FIN_SWAY.max.toFixed(3), ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}), ...(def.id === 'gardeneel' ? { PHOTO_ARCH: '', PHOTO_ARCH_Z0: ARCH.z0.toFixed(3), PHOTO_ARCH_TH: ARCH.th.toFixed(3) } : {}), ...(PHOTO_FOLD_FINS.has(def.id) ? { PHOTO_FOLD: '', PHOTO_FOLD_Y: FOLD_FIN.y.toFixed(3), PHOTO_FOLD_K: FOLD_FIN.k.toFixed(3), PHOTO_FOLD_X: FOLD_FIN.x.toFixed(3) } : {}) };
+    mat.defines = { ...(mat.defines ?? {}), PHOTO_GLB: '', FIN_SWAY_LAG: FIN_SWAY.lag.toFixed(3), FIN_SWAY_GAIN: FIN_SWAY.gain.toFixed(3), FIN_SWAY_MAX: FIN_SWAY.max.toFixed(3), ...(def.id === 'houbou' ? { PHOTO_FAN: '' } : {}), ...(PHOTO_GRAY[def.id] !== undefined ? { PHOTO_GRAY: PHOTO_GRAY[def.id][0].toFixed(3), PHOTO_GRAY_GAIN: PHOTO_GRAY[def.id][1].toFixed(3) } : {}), ...(def.id === 'gardeneel' ? { PHOTO_ARCH: '', PHOTO_ARCH_Z0: ARCH.z0.toFixed(3), PHOTO_ARCH_TH: ARCH.th.toFixed(3) } : {}), ...(PHOTO_FOLD_FINS.has(def.id) ? { PHOTO_FOLD: '', PHOTO_FOLD_Y: FOLD_FIN.y.toFixed(3), PHOTO_FOLD_K: FOLD_FIN.k.toFixed(3), PHOTO_FOLD_X: FOLD_FIN.x.toFixed(3) } : {}) };
     mat.alphaTest = 0.5;
     // テカり対策：写真にはもう光と影が焼き込まれているので、鏡面は弱く（粗く・非金属・環境反射を絞る）
     // 全種一律（調整値は photoModels.ts の PHOTO.matte。2026-12-12：0.8 / 0.35 → 0.95 / 0.12）
@@ -570,6 +570,9 @@ function makeMaterial(def: SpeciesDef, map: THREE.Texture, uvAspect = 0.3, lay?:
       #endif`,
     fragDiffuse: `
       diffuseColor.rgb *= vAO;
+      #ifdef PHOTO_GRAY
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ), PHOTO_GRAY ) * PHOTO_GRAY_GAIN;
+      #endif
       #ifdef FISH_SCALES
         // fins are thin membranes: lighter and a little desaturated where light passes through
         if ( vFin > 0.5 && vFin < 1.5 ) {
@@ -846,6 +849,8 @@ const FIN_SWAY = { gain: 4, lag: 0.9, max: 0.45 };
 /** チンアナゴの曲げ（写真風）：z0＝曲げ始め（体長 1 に対し頭が +0.5）、th＝頭までに曲がる角（rad）。2026-12-14 写真チェック「Γみたいな形で出るべき（直角じゃなくて緩やか）」 */
 const ARCH = { z0: -0.1, th: 1.0 };
 const FLAT_REST = new Set(['anko', 'magochi']);
+/** 写真風モデルの色を灰色へ寄せる量 [灰色への寄せ 0＝そのまま〜1＝完全な灰色, 明るさの倍率]。モデルの写真を作り直さずに、種ごとに色味を調える（2026-12-15 ユーザー指示：ラブカをもっと灰色っぽく） */
+const PHOTO_GRAY: Record<string, [number, number]> = { rabuka: [0.8, 2.1] };
 /** 写真風：胸びれ（羽根）を畳んで泳ぐ種（2026-12-14 写真チェック：トビウオ・ハマトビウオ「泳いでいるときは羽根は畳まれているはず」）。y＝背の高さ（これより上を押しつぶす。体長 1 に対する値。両種とも体の背は約 0.09）、k＝上の部分を残す割合、x＝その部分の横幅の残し方 */
 const PHOTO_FOLD_FINS = new Set(['tobiuo', 'offshoreflying']);
 const FOLD_FIN = { y: 0.1, k: 0.1, x: 0.6 };

@@ -308,8 +308,8 @@ export const MORE_SPECIES: SpeciesDef[] = [
     look: { c: ['#a8c8e8', '#c8e0f2', '#e8f2f8'], fin: '#b8d0e8', tail: '#f0e0a0' }, desc: '淡い水色の体。テッポウエビの巣穴を間借りして暮らす。' }),
   F({ id: 'yashahaze', name: 'ヤシャハゼ', sci: 'Stonogobiops yasha', zone: 'lagoon', d: [10, 40], size: 0.05, r: 2, body: sh('goby'), hab: 'burrow', n: 8, g: 6,
     look: { c: [WH, '#f6f6f2', '#fafaf8'], fin: '#2a2a2a', lines: { n: 4, color: '#e8602a', w: 3, ang: 30 } }, desc: '白地にオレンジの斜め線。共生するコトブキテッポウエビと一緒に巣穴の前にいる。' }),
-  F({ id: 'ootenjiku', name: 'オオテンジクザメ', sci: 'Nebrius ferrugineus', zone: 'lagoon', d: [3, 70], size: 2.6, r: 3, body: sh('nurse'), hab: 'perch', region: 'sandSpots', n: 1, g: 1, flee: 0, photoRange: 20,
-    look: { c: ['#9a7c4c', '#b09460', '#d8c8a0'], mid: 0.55, fin: '#9a7c4c', noise: 0.1 }, desc: '大きいがおとなしいサメ。昼間は砂地や岩棚の下でじっと眠っている。' }),
+  F({ id: 'ootenjiku', name: 'オオテンジクザメ', sci: 'Nebrius ferrugineus', zone: 'lagoon', d: [3, 70], size: 2.6, r: 3, body: sh('nurse'), hab: 'sandForage', region: 'sandSpots', n: 1, g: 1, speed: 0.6, flee: 0, photoRange: 20,
+    look: { c: ['#9a7c4c', '#b09460', '#d8c8a0'], mid: 0.55, fin: '#9a7c4c', noise: 0.1 }, desc: '大きいがおとなしいサメ。砂地の上をゆったりと泳ぎ、岩棚の下で休むこともある。' }),
   F({ id: 'ira', name: 'イラ', sci: 'Choerodon azurio', zone: 'rocky', d: [5, 30], size: 0.4, body: sh('bigwrasse', { ...BE_KEEP.bigwrasse, H: 0.3, peak: 0.55, nose: 0.8, ped: 0.22, hump: 0.1, belly: 0.15, parts: [{ k: 'lips', size: 0.08 }] }), hab: 'rockyRoam', n: 4, g: 2,
     look: { c: ['#b7a295', '#908184', '#5b6962'], fin: '#a07868', bars: [[0.12, 0.06, '#5a2a2a']], hl: [[0.25, 0.04, '#5a8ae0', 0.3, 0.5]] }, desc: '額が張り出した大型のベラ。体の中央に黒い斜めの帯がある。' }),
   // ============================== 岩礁

@@ -109,7 +109,8 @@ const NOT_FISH = /ペンギン/;
  *  - アオヤガラ・ヘラヤガラ・オキザヨリ：体はくねらせず、尾びれ（尾柄から後ろ）だけを振る（thunniform）。名前の判定（ヤガラ→ウナギ型）ではくねくねしていた
  *  - ヘコアユ：頭を下に向けて立つ細い体で、体はまったく曲げない（seahorse：ひれだけが小さく揺れる）
  */
-const FIXED_MODE: Record<string, SwimMode> = { aoyagara: 'thunniform', herayagara: 'thunniform', okizayori: 'thunniform', hekoayu: 'seahorse' };
+const FIXED_MODE: Record<string, SwimMode> = { aoyagara: 'thunniform', herayagara: 'thunniform', okizayori: 'thunniform', hekoayu: 'seahorse',
+  rabuka: 'subcarangiform' }; // ラブカ：名前（ANGUILLA）と体型（frilled の swimMode）でウナギ型になっていたのを、ほかの魚と同じ型に（2026-12-15 ユーザー指示）
 
 /**
  * 泳ぎ方の型。体型テンプレートに書いた `fish.swimMode` が優先、なければ kind・体型・名前から推定。
