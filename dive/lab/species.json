@@ -605,13 +605,13 @@
   "fam": "カミソリウオ科"
  },
  {
-  "id": "tatsunootoshigo",
-  "name": "タツノオトシゴ",
+  "id": "youjiuo",
+  "name": "ヨウジウオ",
   "grp": "-",
-  "size": 0.08,
+  "size": 0.25,
   "depth": [
    1,
-   30
+   20
   ],
   "fam": "ヨウジウオ科"
  },
