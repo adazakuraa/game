@@ -454,7 +454,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 
 
   // ---------------------------------------------------------------- S4: estuary species
-  const EST = ['akame', 'mahaze', 'tobihaze', 'teppouuo', 'gomafuedai', 'minamikurodai', 'shimaisaki', 'hiiragi', 'sappa', 'konoshiro', 'maanago', 'himetsubameuo', 'bora', 'kurohoshimanjuu', 'yamatoshijimi', 'magaki'];
+  const EST = ['akame', 'mahaze', 'tobihaze', 'teppouuo', 'gomafuedai', 'minamikurodai', 'shimaisaki', 'hiiragi', 'sappa', 'konoshiro', 'maanago', 'himetsubameuo', 'bora', 'kurohoshimanjuu'];
   const sp = await ev((ids) => {
     const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game;
     const isFish = (d) => d.kind === 'fish' || d.kind === 'ray' || d.kind === 'gardenEel';
@@ -563,7 +563,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 
 
   // ---------------------------------------------------------------- S5: river species
-  const RIV = ['koi', 'gengorobuna', 'nigoi', 'namazu', 'unagi', 'gigi', 'dojou', 'nipponbaratanago', 'medaka', 'ayu', 'oikawa', 'ugui', 'kawamutsu', 'kamatsuka', 'kawayoshinobori', 'yamame', 'iwana', 'aburahaya', 'kajika', 'dobugai', 'oosanshouuo'];
+  const RIV = ['koi', 'gengorobuna', 'nigoi', 'namazu', 'unagi', 'gigi', 'dojou', 'nipponbaratanago', 'medaka', 'ayu', 'oikawa', 'ugui', 'kawamutsu', 'kamatsuka', 'kawayoshinobori', 'yamame', 'iwana', 'aburahaya', 'kajika', 'oosanshouuo'];
   const rs = await ev((ids) => {
     const h = window.__THREE_GAME_TEST_HOOKS__, g = h.game;
     const isFish = (d) => d.kind === 'fish' || d.kind === 'ray' || d.kind === 'gardenEel';

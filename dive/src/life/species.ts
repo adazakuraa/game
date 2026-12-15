@@ -63,6 +63,8 @@ export type SpeciesDef = {
   rainbow?: boolean;
   /** only out on night dives */
   when?: 'night';
+  /** 撮影できない種（景色の生き物。撮影の対象・図鑑・依頼に入らない）。下の NO_PHOTO で足す */
+  noPhoto?: boolean;
   /** 修正バッチ2 F11 (32)：この天気の日だけ現れる（省略＝いつでも）。★2 以下・依頼や章の対象外。下の WEATHER_ONLY で足す */
   weather?: WeatherId[];
   /** 修正バッチ2 F9 (30)：最初のこの数の群れは、ふだんの region ではなく鯨骨（whalefall.ts）に住む */
@@ -645,8 +647,16 @@ function applyWeatherOnly() {
   }
 }
 applyWeatherOnly();
+/** 景色の生き物（2026-12-15 本人決定）：世界には居るが撮影できず、図鑑にも載せない。センジュナマコだけは生き物の枠で残す */
+export const NO_PHOTO = ['hoshidakara', 'gangaze', 'murasakiuni', 'kitamurasakiuni', 'rappauni', 'paipuuni', 'bafununi',
+  'kuronamako', 'nisekuronamako', 'baikanamako', 'manamako', 'ooikari', 'janome', 'torafu',
+  'aohitode', 'manjuhitode', 'onihitode', 'itomakihitode', 'yatsudehitode', 'mahitode', 'akahitode', 'kihitode', 'akaumi', 'togemomiji', 'kumohitode'];
+for (const d of SPECIES) if (NO_PHOTO.includes(d.id)) d.noPhoto = true;
 balanceZones();
 applyGroupSizes(SPECIES);
 
 export const SPECIES_BY_ID = new Map(SPECIES.map((s) => [s.id, s]));
+/** 図鑑・撮影の対象（noPhoto を除く） */
+export const DEX_SPECIES = SPECIES.filter((s) => !s.noPhoto);
+export const DEX_BY_ID = new Map(DEX_SPECIES.map((s) => [s.id, s]));
 export const ZONE_ORDER: ZoneId[] = ['lagoon', 'estuary', 'river', 'reef', 'rocky', 'dropoff', 'offshore', 'kelp', 'cold', 'ruins', 'bluehole', 'cave', 'deep'];

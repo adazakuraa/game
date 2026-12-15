@@ -2503,7 +2503,7 @@ export class Creatures {
     const cands: SpeciesDef[] = [];
     for (const rt of this.list) {
       const d = rt.def;
-      if (!rt.active || d.kind === 'none' || d.size < minSize || d.behavior === 'buried' || this.stage.has(d.id)) continue;
+      if (!rt.active || d.noPhoto || d.kind === 'none' || d.size < minSize || d.behavior === 'buried' || this.stage.has(d.id)) continue;
       if (rt.agents.some((a) => !rt.groups[a.g].absent && a.p.distanceTo(p) < radius)) cands.push(d);
     }
     return cands.length ? cands[Math.floor(Math.random() * cands.length)] : null;
@@ -2513,7 +2513,7 @@ export class Creatures {
   sonar(p: THREE.Vector3, radius: number, known: (id: string) => boolean): { x: number; z: number; rare: boolean }[] {
     const out: { x: number; z: number; rare: boolean }[] = [];
     for (const rt of this.list) {
-      if (!rt.active || known(rt.def.id) || rt.def.kind === 'none') continue;
+      if (!rt.active || known(rt.def.id) || rt.def.noPhoto || rt.def.kind === 'none') continue;
       let best: Agent | null = null, bd = radius;
       for (const a of rt.agents) {
         if (rt.groups[a.g].absent || a.taken) continue;
@@ -3033,7 +3033,7 @@ export class Creatures {
     type Cand = { rt: SpeciesRuntime; a: Agent; dist: number; angle: number; reason: PhotoTarget['reason']; frac: number; centred: number; side: number; clear: number; score: number };
     const cands: Cand[] = [];
     for (const rt of this.list) {
-      if (!rt.active || (!rt.mesh && rt.def.kind !== 'none') || rt.hidden) continue; // 描いていない種は撮れない
+      if (!rt.active || rt.def.noPhoto || (!rt.mesh && rt.def.kind !== 'none') || rt.hidden) continue; // 描いていない種・景色の種は撮れない
       const def = rt.def;
       for (const a of rt.agents) {
         if (rt.groups[a.g].absent || a.taken) continue;

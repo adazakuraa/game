@@ -66,14 +66,6 @@ export const INVERTS: SpeciesDef[] = [
     count: 70, groups: 14, behavior: 'buried', region: 'bommieSpots', speed: 0, flee: 1.6, spread: 0.6, swim: [1.2, 0.05, 2], photoRange: 2.2,
   },
   {
-    id: 'umishida', name: 'ニッポンウミシダ', sci: 'Anneissia japonica', zone: 'reef', depth: [2, 40], size: 0.28, rarity: 1,
-    desc: 'ヒトデやウニの仲間（棘皮動物）。羽のような腕を広げて流れてくるプランクトンをとらえる。', hint: 'サンゴの頂上や岩の上。流れに向かって腕を広げている。',
-    habLabel: '潮通しのよいサンゴの上で腕を広げる', hab: 'perch',
-    kind: 'inv', build: () => buildFeather({ arms: 20, len: 0.45, curl: 1.3, width: 0.03 }), tex: [128, 64], instColors: ['#ffffff', '#ffe0a0', '#ffb0b0', '#c0ffc0'],
-    paint: (p) => { p.fill('#e8c030'); for (let i = 0; i < 12; i++) { p.g.fillStyle = 'rgba(40,20,10,0.7)'; p.g.fillRect(i * (p.W / 12), 0, p.W / 40, p.H); } },
-    count: 16, groups: 16, behavior: 'static', region: 'coralTops', speed: 0, flee: 0, swim: [1.3, 0.04, 2], photoRange: 5,
-  },
-  {
     id: 'onihitode', name: 'オニヒトデ', sci: 'Acanthaster planci', zone: 'reef', depth: [1, 30], size: 0.4, rarity: 2,
     desc: '毒のある棘に覆われた大型のヒトデ。サンゴを食べるため、大発生するとサンゴ礁に大きな被害が出る。', hint: 'サンゴの上。食べられたサンゴは白くなっている。',
     habLabel: 'サンゴの上に覆いかぶさり、サンゴを食べる',
@@ -133,44 +125,12 @@ export const INVERTS: SpeciesDef[] = [
   },
   // ============================== 深海
   {
-    id: 'umiyuri', name: 'トリノアシ', sci: 'Metacrinus rotundus', zone: 'deep', depth: [150, 430], size: 0.6, rarity: 2,
-    desc: 'ウミユリの仲間。長い茎で海底に立ち、羽のような腕を花のように広げる「生きた化石」。', hint: '深海の海底。花畑のように群生している。',
-    habLabel: '海底に茎で立ち、腕を広げて餌をこしとる',
-    kind: 'inv', build: () => buildFeather({ arms: 10, len: 0.35, stalk: 0.65, curl: 1.8, width: 0.025 }), tex: [128, 64],
-    paint: (p) => { p.fill('#d8c8a0'); for (let i = 0; i < 20; i++) { p.g.fillStyle = 'rgba(120,90,50,0.5)'; p.g.fillRect(i * (p.W / 20), 0, 2, p.H); } },
-    count: 30, groups: 6, behavior: 'static', region: [-150, 150, 760, 1060], speed: 0, flee: 0, swim: [0.5, 0.03, 1], spread: 3, photoRange: 9,
-  },
-  {
     id: 'ooguchiboya', name: 'オオグチボヤ', sci: 'Megalodicopia hians', zone: 'deep', depth: [250, 430], size: 0.2, rarity: 3,
     desc: '大きな口をぱっくり開けて、流れてくる小さな生き物を捕らえる肉食性のホヤ。', hint: '深海の岩場。ピンクの大きな口。',
     habLabel: '流れに向かって口を開け、獲物を待つ',
     kind: 'inv', build: () => buildClam({ mantle: false }), tex: [64, 64],
     paint: (p) => { p.fill('#f0b0b8'); p.noise(0.2, false, false); },
     count: 6, groups: 6, behavior: 'static', region: [-150, 150, 820, 1060], speed: 0, flee: 0, mat: { translucent: 0.8, rough: 0.3 }, photoRange: 6,
-  },
-  {
-    id: 'shirouri', name: 'シロウリガイ', sci: 'Calyptogena soyoae', zone: 'deep', depth: [300, 430], size: 0.15, rarity: 2,
-    desc: '熱水や冷水がしみ出す場所に群生する白い二枚貝。エラの共生細菌が作る栄養で生きる。', hint: '熱水噴出孔のまわりの海底。',
-    habLabel: '熱水噴出孔のまわりの海底に群がる',
-    kind: 'inv', build: () => buildClam({ mantle: false }), tex: [64, 64],
-    paint: (p) => { p.fill('#ece8de'); p.noise(0.25, true, false); },
-    count: 40, groups: 8, behavior: 'static', region: 'vent', speed: 0, flee: 0, photoRange: 5,
-  },
-  {
-    id: 'yumenamako', name: 'ユメナマコ', sci: 'Enypniastes eximia', zone: 'deep', depth: [300, 430], size: 0.25, rarity: 3,
-    desc: '透きとおった赤い体のナマコ。ひれのような膜を使って海底から浮き上がり、泳ぐことができる。', hint: '深海の海底のすぐ上を漂う。',
-    habLabel: '海底近くを、ひれを波打たせて泳ぐ',
-    kind: 'inv', build: () => buildCucumber({ papillae: 0.05, skirt: true }), tex: [64, 64],
-    paint: (p) => { p.fill('#d04060'); p.noise(0.2, false, false); },
-    count: 6, groups: 6, behavior: 'bottom', region: [-150, 150, 820, 1060], speed: 0.05, flee: 0, flap: [1.0, 0.06, 4], mat: { translucent: 0.65, rough: 0.3 }, photoRange: 7,
-  },
-  {
-    id: 'tezurumozuru', name: 'テヅルモヅル', sci: 'Astrocladus coniferus', zone: 'deep', depth: [100, 430], size: 0.5, rarity: 2,
-    desc: '何度も枝分かれする腕をもつクモヒトデの仲間。夜になると腕を網のように広げて餌をとる。', hint: '深海の尾根の上。',
-    habLabel: '高い場所にとまり、枝分かれした腕を網のように広げる',
-    kind: 'inv', build: () => buildFeather({ arms: 5, len: 0.6, curl: 2.4, width: 0.03 }), tex: [128, 64],
-    paint: (p) => { p.fill('#c89a6a'); p.noise(0.3, true, false); },
-    count: 8, groups: 8, behavior: 'static', region: [-150, 150, 760, 1060], speed: 0, flee: 0, swim: [0.4, 0.05, 1], photoRange: 8,
   },
 ];
 

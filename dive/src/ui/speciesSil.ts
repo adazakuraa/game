@@ -64,7 +64,7 @@ const maskStyle = (s: Sil): string => `--m:url(${s.url});aspect-ratio:${s.ar.toF
 
 /** そのエリアにいる実際の生き物から、大きさのばらけた 3〜4 種を選ぶ（毎回同じ顔ぶれ） */
 function pickSpecies(zone: string): string[] {
-  const list = SPECIES.filter((d) => d.zone === zone && !d.weather).sort((a, b) => b.size - a.size);
+  const list = SPECIES.filter((d) => !d.noPhoto && d.zone === zone && !d.weather).sort((a, b) => b.size - a.size);
   if (!list.length) return [];
   const n = Math.min(4, list.length);
   const ids: string[] = [];

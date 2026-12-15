@@ -72,12 +72,6 @@ export const ESTUARY_RIVER_SPECIES: SpeciesDef[] = [
     { c: ['#bcc4c4', '#dce0e0', '#f4f6f6'], fin: '#e8c83a', tail: '#d8d8c0' },
     '銀色の円盤のような体で、背びれとしりびれの先が黄色い。汽水の入り江のマングローブの根のあいだに群れる。',
     { region: 'mangrove', g: 3, behavior: 'school', metal: 0.6 }),
-  nf('clam', 'yamatoshijimi', 'ヤマトシジミ', 'Corbicula japonica', 'estuary', [1, 4], 0.03, 1, { mantle: false }, ['#2a2218', '#7a6a4c', 24, null], 40, 8,
-    '黒褐色で光沢のある二枚貝。汽水の砂泥に半分もぐり、水をこして餌を食べる。みそ汁の「しじみ」。',
-    { region: 'estFlat' }),
-  nf('clam', 'magaki', 'マガキ', 'Magallana gigas', 'estuary', [0.5, 3], 0.1, 1, { mantle: false }, ['#9a9688', '#d0ccbc', 40, null], 30, 6,
-    'マングローブの根や流木にびっしりと付く、灰白色のごつごつした二枚貝。海水をこして育つ。',
-    { region: 'mangrove' }),
 
   // ================= S5: the river (PHASE9-DESIGN §4.3). Every river species names a `Homes` list (the river is too thin for a rectangle).
   // lower reach
@@ -162,9 +156,6 @@ export const ESTUARY_RIVER_SPECIES: SpeciesDef[] = [
     '頭が大きく、暗い褐色のまだら模様。上流の石の上にじっとして、近くを通る虫や小魚をぱくりと食べる。',
     { region: 'riverStones', g: 6 }), '上流の石の上', '大きな胸びれで石の上にじっとしている'),
   // invertebrates
-  river(nf('clam', 'dobugai', 'ドブガイ', 'Sinanodonta woodiana', 'river', [1, 3], 0.15, 1, { mantle: false }, ['#4a5a34', '#7a8a52', 20, null], 10, 4,
-    '緑褐色の大きな淡水の二枚貝。泥底に半分うまっている。タナゴの仲間は、この貝の中に卵を産みつける。',
-    { region: 'reed' }), '下流のヨシ原の泥底', '泥底に半分うまってじっとしている'),
   // the river's guardian
   river(nf('clam', 'oosanshouuo', 'オオサンショウウオ', 'Andrias japonicus', 'river', [3, 7], 1.0, 3, { mantle: false }, ['#3a2e22', '#7a6a50', 70, null], 1, 1,
     'この川のヌシ。滝つぼの大きな岩の下で、ほとんど動かずに暮らす。夜になると岩の下から出てきて、水底の魚やカニをさがす。特別天然記念物で、数がとても少ない。',

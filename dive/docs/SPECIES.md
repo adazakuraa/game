@@ -1,4 +1,4 @@
-# 登場する生き物の一覧（全541種）
+# 登場する生き物の一覧（全530種）
 
 分類ごとに分けた一覧。★はレア度（★1=普通、★2=やや珍しい、★3=珍しい、★4=伝説）、🌙は夜行性。
 
@@ -10,9 +10,9 @@
 | 海生哺乳類・鳥類 | 15 |
 | ウミガメ・爬虫類 | 5 |
 | イカ・タコ | 14 |
-| ウミウシ・貝類 | 10 |
+| ウミウシ・貝類 | 4 |
 | エビ・カニ類 | 2 |
-| ヒトデ・ウニ・ナマコ | 28 |
+| ヒトデ・ウニ・ナマコ | 23 |
 | クラゲ・サンゴ・イソギンチャク | 17 |
 | ゴカイ・ホヤ・その他の無脊椎 | 11 |
 | 古生物（伝説） | 6 |
@@ -589,19 +589,13 @@
 | ソデイカ | Thysanoteuthis rhombus | 沖の大海原 | 0–60m | ★★ |
 | ミミックオクトパス | Thaumoctopus mimicus | 浅瀬ラグーン | 1–20m | ★★★ |
 
-## ウミウシ・貝類（9種）
+## ウミウシ・貝類（3種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
 | センジュナマコ | Scotoplanes globosa | 深海 | 300–430m | ★★ |
-| シロウリガイ | Calyptogena soyoae | 深海 | 300–430m | ★★ |
 | トゲモミジガイ | Astropecten polyacanthus | 浅瀬ラグーン | 1–50m | ★ |
 | クリオネ | Clione limacina | 流氷の入り江 | 0–30m | ★★ |
-| ヒメシャコガイ | Tridacna crocea | サンゴ礁 | 0.5–10m | ★ |
-| クロアワビ | Haliotis discus | 岩礁 | 1–20m | ★★ |
-| ホラガイ | Charonia tritonis | サンゴ礁 | 1–30m | ★★ |
-| サザエ | Turbo sazae | 岩礁 | 0–20m | ★ |
-| ウミウサギガイ | Ovula ovum | サンゴ礁 | 1–20m | ★★ |
 
 ## エビ・カニ類（1種）
 
@@ -609,7 +603,7 @@
 |---|---|---|---|---|
 | アヤメエビス | Sargocentron rubrum | サンゴ礁 | 2–30m | ★ |
 
-## ヒトデ・ウニ・ナマコ（27種）
+## ヒトデ・ウニ・ナマコ（22種）
 
 | 名前 | 学名 | エリア | 水深 | レア度 |
 |---|---|---|---|---|
@@ -617,12 +611,10 @@
 | クロナマコ | Holothuria atra | 浅瀬ラグーン | 0.5–20m | ★ |
 | アオヒトデ | Linckia laevigata | サンゴ礁 | 0.5–20m | ★ |
 | マンジュウヒトデ | Culcita novaeguineae | 浅瀬ラグーン | 0.5–30m | ★ |
-| ニッポンウミシダ | Anneissia japonica | サンゴ礁 | 2–40m | ★ |
 | オニヒトデ | Acanthaster planci | サンゴ礁 | 1–30m | ★★ |
 | ガンガゼ | Diadema setosum | サンゴ礁 | 0.5–25m | ★ |
 | ムラサキウニ | Heliocidaris crassispina | 岩礁 | 0.5–15m | ★ |
 | イトマキヒトデ | Patiria pectinifera | 岩礁 | 0.5–30m | ★ |
-| ユメナマコ | Enypniastes eximia | 深海 | 300–430m | ★★★ |
 | ヤツデヒトデ | Coscinasterias acutispina | 岩礁 | 0.5–20m | ★ |
 | マヒトデ | Asterias amurensis | 岩礁 | 1–40m | ★ |
 | アカヒトデ | Certonardoa semiregularis | 岩礁 | 3–40m | ★★ |
@@ -633,7 +625,6 @@
 | オオイカリナマコ | Synapta maculata | 浅瀬ラグーン | 0.5–20m | ★★ |
 | キタムラサキウニ | Mesocentrotus nudus | 流氷の入り江 | 1–30m | ★ |
 | キヒトデ | Asterias amurensis | 流氷の入り江 | 1–40m | ★ |
-| ジュズベリヒトデ | Fromia monilis | サンゴ礁 | 1–30m | ★ |
 | ラッパウニ | Toxopneustes pileolus | サンゴ礁 | 1–30m | ★★ |
 | パイプウニ | Heterocentrotus mamillatus | サンゴ礁 | 1–20m | ★ |
 | バフンウニ | Hemicentrotus pulcherrimus | 岩礁 | 0–10m | ★ |
@@ -670,9 +661,7 @@
 | ハオリムシ | Lamellibrachia satsuma | 深海 | 300–430m | ★★ |
 | イバラカンザシ | Spirobranchus giganteus | サンゴ礁 | 1–30m | ★ |
 | ヒカリボヤ | Pyrosoma atlanticum | 沖の大海原 | 10–400m | ★★ |
-| トリノアシ | Metacrinus rotundus | 深海 | 150–430m | ★★ |
 | オオグチボヤ | Megalodicopia hians | 深海 | 250–430m | ★★★ |
-| テヅルモヅル | Astrocladus coniferus | 深海 | 100–430m | ★★ |
 | ホシダカラ | Cypraea tigris | サンゴ礁 | 1–30m | ★ |
 | ケヤリムシ | Sabellastarte japonica | 岩礁 | 0–20m | ★ |
 
