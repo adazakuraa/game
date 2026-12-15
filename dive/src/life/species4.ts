@@ -120,8 +120,8 @@ export const MORE_FISH: SpeciesDef[] = [
     look: { c: ['#c8c0a8', '#e0dccc', '#f4f2ec'], fin: '#e0dccc' }, desc: '砂浜の浅瀬にすむ上品な白身魚。砂に潜って身を隠すこともある。', metal: 0.4 }),
   F({ id: 'tsumaguro', name: 'ツマグロ', sci: 'Carcharhinus melanopterus', zone: 'lagoon', d: [0.5, 20], size: 1.4, r: 2, body: sh('shark', { H: 0.178, peak: 0.615, nose: 0.65, ped: 0.15, tailL: 0.21, tailH: 0.27 }), hab: 'reefRoam', region: [-180, 180, 0, 200], n: 2, g: 2, speed: 0.8, flee: 4, photoRange: 18,
     look: { c: ['#8a8070', '#a09888', '#ecece8'], mid: 0.55, fin: '#8a8070' }, desc: 'ヒレの先が黒いサンゴ礁のサメ。浅いラグーンを群れで回遊する。おとなしい。' }),
-  F({ id: 'torafuzame', name: 'トラフザメ', sci: 'Stegostoma tigrinum', zone: 'lagoon', d: [2, 60], size: 2.0, r: 3, body: sh('nurse', { tailL: 0.5, tailH: 0.14 }), hab: 'perch', region: 'sandSpots', n: 1, flee: 0, photoRange: 18,
-    look: { c: ['#b89460', '#cdb078', '#ece0c4'], fin: '#b89460', spots: [[230, 0.005, 0.011, '#3a2a1a']] }, desc: '「ゼブラシャーク」。成魚は茶色の斑点、とても長い尾をもつ。砂地で休む。' }),
+  F({ id: 'torafuzame', name: 'トラフザメ', sci: 'Stegostoma tigrinum', zone: 'lagoon', d: [2, 60], size: 2.0, r: 3, body: sh('nurse', { tailL: 0.5, tailH: 0.14 }), hab: 'sandForage', region: 'sandSpots', n: 1, speed: 0.6, flee: 0, photoRange: 18,
+    look: { c: ['#b89460', '#cdb078', '#ece0c4'], fin: '#b89460', spots: [[230, 0.005, 0.011, '#3a2a1a']] }, desc: '「ゼブラシャーク」。成魚は茶色の斑点、とても長い尾をもつ。砂地の上をゆっくり泳ぐ。' }),
   // ============================== 沖・ドロップオフ
   F({ id: 'giganmeaji', name: 'ギンガメアジ', sci: 'Caranx sexfasciatus', zone: 'dropoff', d: [3, 100], size: 0.7, r: 2, body: sh('jack'), hab: 'midwater', region: DROP, n: 60, g: 1, speed: 0.7, spread: 7,
     look: { c: ['#4a5a6a', '#a8b4bc', '#e8ecee'], mid: 0.4, fin: '#5a6a7a', tail: '#3a4a5a' }, desc: '大きな目をもつアジ。数百匹が渦を巻く「トルネード」はダイバーの憧れ。', metal: 0.6 }),
