@@ -6,12 +6,18 @@ Usage（dive/ で）:
       --new=<撮り直しの写真のフォルダ> [--new=...] [--old=docs/photo-audit/photos] [--redo-ids=<id,id,... のファイル>]
   --old   既存の写真（<id>-side.jpg）。--new にある id はそちらを使う（<id>-side.jpg）。
   --new に無い id が --old にも無ければ、その旨を表示して終了コード 1。
-出力: <out>/index.html（静的な HTML。JS は絞り込み・検索・拡大だけ）と <out>/photos/<id>.jpg。
+出力: <out>/index.html（静的な HTML。JS は絞り込み・検索・拡大だけ）と <out>/sheet<N>.jpg（20 枚ずつ詰めたシート）。
 """
 import argparse, html, json, os, shutil, sys, importlib.util
+from PIL import Image
+COLS, ROWS, CW, CH = 4, 5, 640, 480  # 1 枚のシートに 4×5=20 枚（元の大きさのまま）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAXDIR = os.path.join(HERE, '..', 'docs', 'photo-taxon')
+
+def bgstyle(r):
+    k, c, rw = r['pos']
+    return 'background-image:url(sheet%d.jpg);background-size:%d%% %d%%;background-position:%.4f%% %.4f%%' % (k, COLS * 100, ROWS * 100, c / (COLS - 1) * 100, rw / (ROWS - 1) * 100)
 
 def load_taxon():
     spec = importlib.util.spec_from_file_location('taxonomy', os.path.join(TAXDIR, 'taxonomy.py'))
@@ -32,7 +38,7 @@ def main():
     fam_pos = {}
     for oi, (grp, order, fams) in enumerate(T.TAXON):
         for fi, (fl, fj) in enumerate(fams): fam_pos[fl] = (oi, fi)
-    os.makedirs(os.path.join(a.out, 'photos'), exist_ok=True)
+    os.makedirs(a.out, exist_ok=True)
     new_files = {}
     for d in a.new:
         for f in os.listdir(d if not os.path.isdir(os.path.join(d, 'photos')) else os.path.join(d, 'photos')):
@@ -46,11 +52,20 @@ def main():
         if not src:
             src = os.path.join(a.old, s['id'] + '-side.jpg')
             if not os.path.exists(src): missing.append(s['id']); continue
-        shutil.copyfile(src, os.path.join(a.out, 'photos', s['id'] + '.jpg'))
-        rows.append(dict(s=s, oi=oi, fi=fi, fam=fl, fresh=fresh, proc=s['id'] in proc_ids))
+        rows.append(dict(s=s, oi=oi, fi=fi, fam=fl, fresh=fresh, proc=s['id'] in proc_ids, src=src))
     if missing: print('写真なし:', missing); 
     rows.sort(key=lambda r: (r['oi'], r['fi'], r['s']['sci'].split()[0], r['s']['sci'], r['s']['id']))
     esc = html.escape
+    # 表示順に 20 枚ずつシートへ詰める（近くの種が同じシートに入るので、読み込みが少なくて済む）
+    per = COLS * ROWS
+    for k in range(0, len(rows), per):
+        sheet = Image.new('RGB', (COLS * CW, ROWS * CH), (11, 20, 28))
+        for j, r in enumerate(rows[k:k + per]):
+            im = Image.open(r['src']).convert('RGB')
+            if im.size != (CW, CH): im = im.resize((CW, CH))
+            sheet.paste(im, ((j % COLS) * CW, (j // COLS) * CH))
+            r['pos'] = (k // per, j % COLS, j // COLS)
+        sheet.save(os.path.join(a.out, 'sheet%d.jpg' % (k // per)), quality=80)
     parts, nav = [], []
     cur_o, cur_f = None, None
     counts_o = {}
@@ -75,10 +90,10 @@ def main():
         if r['proc']: badges += '<b class="bd proc">手続き生成</b>'
         if r['fresh'] and not r['proc']: badges += '<b class="bd new">撮り直し</b>'
         parts.append(
-            '<figure class="c%s%s" data-q="%s" data-id="%s" data-n="%s"><div class="im"><img loading="lazy" decoding="async" width="640" height="480" src="photos/%s.jpg" alt="%s">%s</div>'
+            '<figure class="c%s%s" data-q="%s" data-id="%s" data-n="%s" data-bg="%s"><div class="im"><div class="ph" role="img" aria-label="%s" style="%s"></div>%s</div>'
             '<figcaption><span class="nm">%s</span><span class="sc">%s</span></figcaption></figure>' % (
                 ' fresh' if r['fresh'] else '', ' proc' if r['proc'] else '',
-                esc((s['name'] + ' ' + s['id'] + ' ' + s['sci']).lower()), esc(s['id']), esc(s['name']), esc(s['id']), esc(s['name']), badges, esc(s['name']), esc(s['sci'])))
+                esc((s['name'] + ' ' + s['id'] + ' ' + s['sci']).lower()), esc(s['id']), esc(s['name']), esc(bgstyle(r)), esc(s['name']), esc(bgstyle(r)), badges, esc(s['name']), esc(s['sci'])))
     if cur_f is not None: parts.append('</div></section>')
     if cur_o is not None: parts.append('</section>')
     n_fresh = sum(1 for r in rows if r['fresh'] and not r['proc']); n_proc = sum(1 for r in rows if r['proc'])
@@ -123,7 +138,7 @@ main{max-width:1200px;margin:0 auto;padding:6px 10px 70px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 .c{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;content-visibility:auto;contain-intrinsic-size:auto 200px}
 .c .im{position:relative}
-.c img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#0b141c}
+.ph{width:100%;aspect-ratio:4/3;background-color:#0b141c;background-repeat:no-repeat}
 figcaption{padding:4px 8px 6px;line-height:1.3}
 .nm{display:block;font-weight:700;font-size:14px}
 .sc{display:block;font-size:11px;color:var(--sub);font-style:italic;word-break:break-all}
@@ -132,7 +147,7 @@ figcaption{padding:4px 8px 6px;line-height:1.3}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 dialog{width:min(96vw,720px);background:#0b141c;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px}
 dialog::backdrop{background:#000c}
-dialog img{width:100%;display:block;border-radius:6px}
+dialog .ph{border-radius:6px}
 dialog .t{font-size:18px;font-weight:700;margin:2px 0 6px}
 dialog .t small{font-size:12px;color:var(--sub);font-weight:400;margin-left:8px}
 dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-top:8px;min-height:42px}
@@ -154,7 +169,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
 %%BODY%%
 <div class="empty hide" id="empty">該当する種はありません</div>
 </main>
-<dialog id="dlg"><div class="t" id="dt"></div><img id="di" alt=""><button id="dc" type="button">閉じる</button></dialog>
+<dialog id="dlg"><div class="t" id="dt"></div><div class="ph" id="di" role="img"></div><button id="dc" type="button">閉じる</button></dialog>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},f='all',q='';
@@ -175,7 +190,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
   var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){q=$('q').value.trim().toLowerCase();apply()},150)});
   $('main').addEventListener('click',function(e){var c=e.target.closest('.c');if(!c)return;
     $('dt').textContent=c.dataset.n;var s=document.createElement('small');s.textContent=c.dataset.id+'　'+c.querySelector('.sc').textContent;$('dt').appendChild(s);
-    $('di').src='photos/'+c.dataset.id+'.jpg';$('di').alt=c.dataset.n;$('dlg').showModal()});
+    $('di').style.cssText=c.dataset.bg;$('di').setAttribute('aria-label',c.dataset.n);$('dlg').showModal()});
   $('dc').addEventListener('click',function(){$('dlg').close()});
   $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
 })();
