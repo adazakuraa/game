@@ -198,7 +198,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined }, NO_SCALES.has(e.id) ? 0 : 0.4);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0 }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
   return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode };
 }

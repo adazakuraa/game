@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { underwater } from '../water/optics';
 
-export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap };
+export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -33,6 +33,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uAmp: { value: swim.amp },
     uGlint: { value: glint },
     uScaleCells: { value: new THREE.Vector2(110, 240) }, // 板の縦は 3 段（体・ひれ・胸びれ）なので縦を細かく
+    uBelly: { value: swim.belly ?? 0 }, // 平たい魚の腹を白く（板は背の 1 枚だけなので）
     uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
   };
   underwater(mat, {
@@ -44,6 +45,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       uniform float uL, uZHead, uLambda, uPivot, uAmp;
       uniform vec3 uEnv;
       uniform vec4 uFlap; // x 振れ, y 波の数, z 速さの比, w 翼の半分の幅（m）
+      uniform float uBelly;
+      varying float vBelly;
       varying float vKind;
       float envA(float s) { return uAmp * max(0.0, uEnv.x + uEnv.y * s + uEnv.z * s * s); }
       float bendAt(float s) {
@@ -82,6 +85,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
         vKind = aKind;
+        vBelly = uBelly * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
         if (aKind > 1.5 && aKind < 2.5) {
           // 胸びれ：付け根（ヒンジ）の縦の軸のまわりに羽ばたき、外側ほど遅れてしなる
@@ -133,6 +137,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     `,
     fragmentHead: /* glsl */ `
       varying float vKind;
+      varying float vBelly;
       uniform float uGlint;
       uniform vec2 uScaleCells;
       vec2 hash22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
@@ -158,6 +163,9 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
     sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        // エイの腹は白い（縁は背の色が少し回り込む）
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.81, 0.78) * (0.85 + 0.15 * dot(diffuseColor.rgb, vec3(0.33))), vBelly);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         // てかりは水面の近く（強い日差し）だけ。深いほど光が拡散して柔らかい（ユーザー確認：テカりすぎない）
         float shineDepth = smoothstep(1.5, 10.0, -vWPos.y);

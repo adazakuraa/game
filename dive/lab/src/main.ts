@@ -480,7 +480,7 @@ function update(dt: number) {
     if (showOld && !oldOnly) cam.position.x += L * 0.8;
     // 水面より上・海底より下に出ない（大きい魚を上から見る時など）
     cam.position.y = Math.min(-0.6, Math.max(reef.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
-    cam.lookAt(showOld ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
+    cam.lookAt(showOld && !oldOnly ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
     focusTarget = viewDist;
   }
   // 群れ
