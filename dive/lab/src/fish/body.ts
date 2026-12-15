@@ -237,24 +237,30 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const yn = Math.min(0.98, Math.abs(hy - yc) / hh);
       const n = hy >= yc ? form.nTop : form.nBot;
       const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
-      const hz = zOf(p.hx), hx = side * (surf + 0.004 * L);
+      // 付け根は体の表面の少し内側（隙間が見えないように、根元を体に埋める）
+      const hz = zOf(p.hx), hx = side * surf * 0.96;
       const splay = 0.42, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
+      // 付け根が体の下の方にある胸びれ（サメ・イワシ・コイ・サケなど）は、下へ垂らさず横へ開く。
+      // ひれの上の縁を付け根に残し、下の部分ほど外へ回す（真下に付いて見えないように。ユーザー確認）
+      const yrel = (hy - cH.b) / Math.max(1e-6, cH.t - cH.b);
+      const roll = Math.min(1, Math.max(0, (0.45 - yrel) / 0.35)) * 1.1;
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
         const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
         // 付け根からの距離に沿って外へ回す（ヒンジは縦の軸）
         const dz = zOf(x) - hz, dy = y - hy;
         const r = -dz; // 後ろへの長さ
         const zz = hz - r * Math.cos(splay);
-        const xx = hx + side * r * Math.sin(splay);
-        const yy = hy + dy - r * Math.sin(droop) * 0.5;
-        const U = (p.px[0] + (i / GX) * p.px[2]) / P.w;
+        const below = Math.max(0, p.y0 - y); // ひれの上の縁からの下への距離
+        const xx = hx + side * (r * Math.sin(splay) + below * Math.sin(roll));
+        const yy = hy + dy + below * (1 - Math.cos(roll)) - r * Math.sin(droop) * 0.5;
+        const U = ((i / GX) * p.px[2]) / P.w; // 胸びれの段は左端から置いてある（bake.ts）
         const V = 1 - (P.h * 2 + (j / GY) * p.px[3]) / T;
         vert(xx, yy, zz, U, V, sOf(p.hx) + (r / L) * 0.6, KIND.pect, Math.max(0, r / L), [hx, hy, hz, side]);
       }
       for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
         let any = false;
         for (let q = 0; q <= 2 && !any; q++) for (let rr = 0; rr <= 2 && !any; rr++) {
-          const U = (p.px[0] + ((i + q / 2) / GX) * p.px[2]) / P.w;
+          const U = (((i + q / 2) / GX) * p.px[2]) / P.w;
           const V = 1 - (P.h * 2 + ((j + rr / 2) / GY) * p.px[3]) / T;
           if (alphaAt(U, V) > 0.05) any = true;
         }

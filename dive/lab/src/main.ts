@@ -77,7 +77,9 @@ overlay.add(snow.points);
 pipe.overlay = overlay;
 
 // ---------------- 魚
-const entries = SPECIES as SpeciesEntry[];
+// ?only=id,id で読み込む種を絞る（確認を速くする）
+const ONLY = new URLSearchParams(location.search).get('only')?.split(',');
+const entries = (SPECIES as SpeciesEntry[]).filter((e) => !ONLY || ONLY.includes(e.id));
 const loaded = new Map<string, SpeciesRender>();
 const groups: FishGroup[] = [];
 let loadedCount = 0;
@@ -557,6 +559,7 @@ requestAnimationFrame(frame);
   ready: () => loadedCount >= entries.length,
   loaded: () => loadedCount,
   reef,
+  species: (id: string) => loaded.get(id),
   probe: (fx: number, fy: number) => {
     const rt = pipe.rtScene, b = new Uint16Array(4);
     renderer.readRenderTargetPixels(rt, Math.floor(rt.width * fx), Math.floor(rt.height * (1 - fy)), 1, 1, b);
