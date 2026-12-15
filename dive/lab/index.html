@@ -32,6 +32,8 @@
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: #04121c; z-index: 10; font-size: 14px; }
   #loading .bar2 { width: 220px; height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
   #loading .bar2 div { height: 100%; width: 0; background: #6fd3ee; }
+  #perf { position: fixed; left: 8px; top: 52px; font: 11px/1.45 ui-monospace, monospace; background: rgba(0,10,20,.6); padding: 6px 8px; border-radius: 6px; z-index: 6; display: none; white-space: pre; pointer-events: none; }
+  #perf.show { display: block; }
   #fps { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0)); font-size: 11px; opacity: .7; z-index: 4; }
 </style>
 </head>
@@ -43,17 +45,20 @@
   <button id="bView">観察</button>
   <button id="bList">魚の一覧</button>
   <button id="bSet">設定</button>
+  <button id="bPerf">計測</button>
 </div>
 <div id="list"></div>
 <div id="panel"></div>
 <div id="views">
   <button data-v="side">横</button><button data-v="front">前</button><button data-v="top">上</button><button data-v="below">下</button><button data-v="back">後ろ</button><button data-v="quarter">斜め</button>
+  <button id="bPrev">◀ 前の種</button><button id="bNext">次の種 ▶</button><button id="bTour">自動めぐり</button><button id="bSnap">写真を保存</button>
   <button id="bOld">旧モデルと並べる</button><button id="bSwim">泳ぎ：ゆっくり</button><button id="bTurn">曲がる</button>
 </div>
 <div id="stick"><div id="knob"></div></div>
 <div id="updown"><button id="bUp">上へ</button><button id="bDown">下へ</button></div>
 <div id="info"></div>
 <div id="fps"></div>
+<div id="perf"></div>
 <div id="loading"><div>海を準備しています…</div><div class="bar2"><div id="lbar"></div></div><div id="ltext" style="font-size:12px;opacity:.7"></div></div>
 <script type="module" src="./src/main.ts"></script>
 </body>

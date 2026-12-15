@@ -45,13 +45,27 @@ export class Reef {
   constructor(seed = 7) {
     const R = rng(seed);
     // 岩（根）：礁池から斜面の上にかけて点在。大きいものと小さいもの
-    for (let i = 0; i < 46; i++) {
-      const x = (R() - 0.5) * SIZE * 0.85, z = (R() - 0.5) * SIZE * 0.75 - 8;
+    for (let i = 0; i < 80; i++) {
+      const x = (R() - 0.5) * SIZE * 0.7, z = (R() - 0.5) * SIZE * 0.6 - 4;
       const big = R() < 0.35;
       const r = big ? 3 + R() * 4.5 : 0.8 + R() * 2.2;
       const h = r * (0.55 + R() * 0.6);
       if (this.rocks.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.9)) continue;
       this.rocks.push({ x, z, r, h, seed: i * 31 + 5, y: sandHeight(x, z) });
+    }
+    // 大きな根は 1 つの塊ではなく、群体がいくつも積み重なった形（実物の根の写真に合わせる）。
+    // 周りと上に小さなこぶを重ねて、遠くから見た輪郭をでこぼこにする
+    const base = this.rocks.slice();
+    for (const b of base) {
+      if (b.r < 2.2) continue;
+      const k = 3 + Math.floor(R() * 4);
+      for (let j = 0; j < k; j++) {
+        const a = R() * Math.PI * 2, d = b.r * (0.35 + R() * 0.6);
+        const r = b.r * (0.28 + R() * 0.3);
+        const x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
+        const lift = b.h * (0.25 + R() * 0.55) * (1 - d / (b.r * 1.1));
+        this.rocks.push({ x, z, r, h: r * (0.6 + R() * 0.5), seed: Math.floor(R() * 1e6), y: sandHeight(x, z) + Math.max(0, lift) });
+      }
     }
     this.hmap = new Float32Array(this.HN * this.HN);
     for (let j = 0; j < this.HN; j++) for (let i = 0; i < this.HN; i++) {
@@ -206,19 +220,22 @@ export class Reef {
         const fine = fbm3(v.x * 9, v.y * 9, v.z * 9, 2, sd + 9);
         let lob = 0;
         for (const l of lobes) lob += l.a * Math.exp(-l.w * (1 - v.dot(l.d)));
-        let r = 0.85 + lob + big * 0.3 + (ridge - 0.6) * 0.18 + fine * 0.06;
+        // 群体のこぶ：大きさは岩の大きさによらず 0.3〜0.6 m（実際の塊状サンゴの径）。岩が大きいほど細かく見える
+        const cf = Math.max(1.5, rk.r * 1.6);
+        const knob = 1 - Math.abs(fbm3(v.x * cf, v.y * cf, v.z * cf, 2, sd + 21));
+        let r = 0.85 + lob + big * 0.3 + (ridge - 0.6) * 0.14 + fine * 0.05 + (knob - 0.55) * Math.min(0.16, 0.45 / rk.r);
         // 下の方はえぐれる（根元が細く、上が張り出す）
         if (v.y < 0.15) r *= 0.82 + 0.18 * Math.max(0, (v.y + 1) / 1.15);
         let x = v.x * r * rk.r, y = v.y * r * rk.h, z = v.z * r * rk.r;
         // 上は少し平ら（サンゴが育つ台）、下は砂へ埋まる
-        if (y > rk.h * 0.7) y = rk.h * 0.7 + (y - rk.h * 0.7) * 0.7;
+        if (y > rk.h * 0.85) y = rk.h * 0.85 + (y - rk.h * 0.85) * 0.8;
         y = Math.max(y, -rk.h * 0.35);
         const wx = x + rk.x, wz = z + rk.z;
         const wy = y + rk.y + rk.h * 0.15;
         p.setXYZ(i, wx, wy, wz);
         // 焼き込み：上を向く度合い・くぼみ（細かい凹凸の谷）・高さ
         const up = v.y;
-        const cav = Math.max(0, -(ridge - 0.6) * 1.8 - fine * 0.6);
+        const cav = Math.max(0, -(ridge - 0.6) * 1.8 - fine * 0.6) + Math.max(0, 0.5 - knob) * 0.9; // こぶの間の谷も暗い
         cover[i * 3] = Math.max(0, up) * (0.6 + 0.4 * vnoise(wx * 0.7, wz * 0.7, sd)); // 芝状の藻
         cover[i * 3 + 1] = Math.max(0, 1 - Math.abs(up) * 1.4) * (0.5 + 0.5 * vnoise(wx * 1.3 + 5, wy * 1.3, sd)); // サンゴモ（側面）
         cover[i * 3 + 2] = Math.min(1, cav + Math.max(0, -up) * 0.6); // くぼみ・下面の暗さ

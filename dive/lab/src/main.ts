@@ -21,6 +21,7 @@ const $ = (id: string) => document.getElementById(id)!;
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
+renderer.info.autoReset = false; // 計測：1 フレーム（影・本体・後処理）を合計する
 renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // 色の仕上げは自前（pipeline の最後）
 $('view').appendChild(renderer.domElement);
@@ -48,7 +49,7 @@ sc.left = sc.bottom = -22; sc.right = sc.top = 22; sc.near = 1; sc.far = 120;
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
-const hemi = new THREE.HemisphereLight(0xa8dcff, 0x3a4a3c, 1.1);
+const hemi = new THREE.HemisphereLight(0xa8dcff, 0x4a5058, 1.1);
 scene.add(hemi);
 
 function resize() {
@@ -146,7 +147,8 @@ async function openView(id: string) {
   viewDist = Math.max(0.35, e.size * 2.6);
   pipe.focus = viewDist;
   setMode('view');
-  $('info').textContent = `${e.name}（${e.grp}・${Math.round(e.size * 100)} cm）`;
+  $('info').textContent = `${e.name}（${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
+  syncUrl();
   loadOld();
 }
 function loadOld() {
@@ -186,10 +188,90 @@ function setMode(m: Mode) {
   }
 }
 const VIEWS: Record<string, [number, number]> = { side: [Math.PI / 2, 0.02], front: [0, 0.02], top: [0, 1.45], below: [0, -1.3], back: [Math.PI, 0.05], quarter: [0.75, 0.35] };
-document.querySelectorAll('#views button[data-v]').forEach((b) => b.addEventListener('click', () => {
-  const v = VIEWS[(b as HTMLElement).dataset.v!];
-  viewYaw = v[0]; viewPitch = v[1];
-}));
+let viewName = 'side';
+function setViewName(n: string) {
+  const v = VIEWS[n]; if (!v) return;
+  viewName = n; viewYaw = v[0]; viewPitch = v[1];
+  syncUrl();
+}
+document.querySelectorAll('#views button[data-v]').forEach((b) => b.addEventListener('click', () => { stopTour(); setViewName((b as HTMLElement).dataset.v!); }));
+
+// ---------------- 実機での確認を助ける機能
+// URL：?fish=<id>&v=<向き> で直接開く。観察中は URL を今の種と向きに書き換える（そのまま共有すれば同じ画面が出る）
+function syncUrl() {
+  const u = new URL(location.href);
+  if (mode === 'view' && viewGroup) { u.searchParams.set('fish', viewGroup.sp.entry.id); u.searchParams.set('v', viewName); }
+  else { u.searchParams.delete('fish'); u.searchParams.delete('v'); }
+  history.replaceState(null, '', u);
+}
+function stepSpecies(d: number) {
+  const cur = viewGroup ? entries.findIndex((e) => e.id === viewGroup!.sp.entry.id) : -1;
+  const i = (cur + d + entries.length) % entries.length;
+  openView(entries[i].id);
+}
+$('bPrev').addEventListener('click', () => { stopTour(); stepSpecies(-1); });
+$('bNext').addEventListener('click', () => { stopTour(); stepSpecies(1); });
+// 自動めぐり：向きを 6 つ順に見せ、終わったら次の種へ（置いて眺めるだけで全種を確かめられる）
+const TOUR_VIEWS = ['side', 'quarter', 'front', 'top', 'below', 'back'];
+let tourT = -1, tourI = 0;
+function stopTour() { tourT = -1; $('bTour').classList.remove('on'); }
+$('bTour').addEventListener('click', () => {
+  if (tourT >= 0) { stopTour(); return; }
+  tourT = 0; tourI = 0; $('bTour').classList.add('on');
+  if (!viewGroup) stepSpecies(1);
+  setViewName(TOUR_VIEWS[0]);
+});
+function tourStep(dt: number) {
+  if (tourT < 0 || mode !== 'view') return;
+  tourT += dt;
+  if (tourT < 2.6) return;
+  tourT = 0; tourI++;
+  if (tourI >= TOUR_VIEWS.length) { tourI = 0; stepSpecies(1); }
+  setViewName(TOUR_VIEWS[tourI]);
+}
+// 写真：描いた直後の画面を PNG で保存（気になった所をそのまま送れる）
+let snapReq = false;
+$('bSnap').addEventListener('click', () => { snapReq = true; });
+function snapNow() {
+  snapReq = false;
+  const name = (viewGroup ? viewGroup.sp.entry.id + '-' + viewName : 'dive') + '.png';
+  renderer.domElement.toBlob((b) => {
+    if (!b) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = 'lab-' + name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+}
+// 計測：fps・1 フレームの時間（平均と最悪）・描画の回数・三角形の数・解像度・端末の GPU
+let perfOn = q.has('perf');
+const ftimes: number[] = [];
+let perfT = 0;
+const gpuName = (() => {
+  const gl = renderer.getContext();
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '（不明）';
+})();
+$('bPerf').addEventListener('click', () => { perfOn = !perfOn; $('bPerf').classList.toggle('on', perfOn); $('perf').classList.toggle('show', perfOn); });
+if (perfOn) { $('bPerf').classList.add('on'); $('perf').classList.add('show'); }
+function perfStep(dt: number) {
+  ftimes.push(dt * 1000); if (ftimes.length > 120) ftimes.shift();
+  perfT += dt;
+  if (!perfOn || perfT < 0.5) return;
+  perfT = 0;
+  const avg = ftimes.reduce((a, b) => a + b, 0) / ftimes.length;
+  const worst = Math.max(...ftimes);
+  const info = renderer.info;
+  const c = renderer.domElement;
+  $('perf').textContent = [
+    `fps ${(1000 / avg).toFixed(0)}  平均 ${avg.toFixed(1)} ms  最悪 ${worst.toFixed(0)} ms`,
+    `描画 ${info.render.calls} 回  三角形 ${(info.render.triangles / 1000).toFixed(0)} k`,
+    `画面 ${c.width}×${c.height}（倍率 ${renderer.getPixelRatio().toFixed(2)}・内部 ${pipe.scale}）`,
+    `魚 ${loadedCount} / ${entries.length} 種  群れ ${groups.length}`,
+    `水深 ${Math.max(0, -cam.position.y).toFixed(1)} m  位置 ${cam.position.x.toFixed(0)}, ${cam.position.z.toFixed(0)}`,
+    `GPU ${gpuName.slice(0, 48)}`,
+    mobile ? 'スマホ向けの設定' : 'PC 向けの設定',
+  ].join('\n');
+}
 $('bOld').addEventListener('click', () => { showOld = !showOld; $('bOld').classList.toggle('on', showOld); loadOld(); });
 $('bSwim').addEventListener('click', () => { viewSwim = (viewSwim + 1) % 3; $('bSwim').textContent = '泳ぎ：' + ['止まる', 'ゆっくり', '速く'][viewSwim]; });
 $('bTurn').addEventListener('click', () => { viewTurn = !viewTurn; $('bTurn').classList.toggle('on', viewTurn); });
@@ -198,7 +280,7 @@ $('bTurn').addEventListener('click', () => { viewTurn = !viewTurn; $('bTurn').cl
 const GROUP_NAME: Record<string, string> = {
   CH: 'チョウチョウウオ・ヤッコ', NZ: 'ニザダイ・アイゴ', BE: 'ベラ・ブダイ', KW: 'カワハギ・モンガラ', SZ: 'スズメダイ', HN: 'ハナダイ・ゴンベ', TA: 'タイ・フエダイ',
   ME: 'イットウダイ・テンジクダイ', HA: 'ハタ', AJ: 'アジ', HZ: 'ハゼ・ギンポ', KS: 'カサゴ・コチ', SN: 'ヒメジ', TM: 'カマス', DT: 'ダツ', SB: 'サバ・マグロ',
-  IW: 'イワシ', KO: 'ナマズ（ゴンズイ）', SK: 'サケ・マス', TR: 'タラ', SH: '深海魚', '-': '特別な形（フグ・サメ・ウツボ・ヤガラ…）',
+  IW: 'イワシ・ニシン', KO: 'コイ・ナマズ・淡水魚', SK: 'サケ・マス・アユ', TR: 'タラ・ゲンゲ', SH: '深海魚', '-': '特別な形（フグ・サメ・ウツボ・ヤガラ・アンコウ…）',
 };
 {
   const list = $('list');
@@ -208,7 +290,7 @@ const GROUP_NAME: Record<string, string> = {
     const h = document.createElement('div'); h.className = 'grp'; h.textContent = GROUP_NAME[g] ?? g; list.appendChild(h);
     for (const e of es) {
       const b = document.createElement('button');
-      b.textContent = `${e.name}`;
+      b.textContent = e.fam ? `${e.name}（${e.fam}）` : e.name;
       b.addEventListener('click', () => { list.classList.remove('show'); openView(e.id); });
       list.appendChild(b);
     }
@@ -365,7 +447,11 @@ function frame() {
     const lum = g[0] * 0.25 + g[1] * 0.6 + g[2] * 0.15;
     pipe.finalMat.uniforms.uWB.value.set(g[0] / lum, g[1] / lum, g[2] / lum);
   }
+  renderer.info.reset();
   pipe.render(scene, surfaceScene, cam);
+  if (snapReq) snapNow();
+  tourStep(dt);
+  perfStep(dt);
   frames++;
   fpsT += dt;
   if (fpsT > 1) { $('fps').textContent = `${Math.round(frames / fpsT)} fps`; frames = 0; fpsT = 0; }
@@ -375,9 +461,13 @@ function frame() {
 
 void WATER;
 setMode('dive');
-cam.position.set(-10, reef.floor(-10, -40) + 2.5, -40);
+cam.position.set(-6, reef.floor(-6, -30) + 2.5, -30);
 yaw = 0.3;
 loadAll();
+// URL で種と向きが指定されていたら、その画面から始める
+if (q.get('fish') && entries.some((e) => e.id === q.get('fish'))) {
+  openView(q.get('fish')!).then(() => setViewName(q.get('v') ?? 'side'));
+}
 requestAnimationFrame(frame);
 
 // 検査用（Playwright）

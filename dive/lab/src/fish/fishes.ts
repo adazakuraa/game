@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { buildFish, type FishBuild, type PlateData } from './body';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
-export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number] };
+export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
 type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number };
@@ -27,6 +27,10 @@ const GROUP_MODE: Record<string, string> = {
 const SPECIES_MODE: Record<string, string> = {
   boxfish: 'ost', harisenbon: 'ost', kokutenfugu: 'ost', moyoufugu: 'ost', hanabirautsubo: 'ang', tsumaguro: 'shk', ootenjiku: 'shk',
   herayagara: 'pip', aoyagara: 'pip', hekoayu: 'pip', nishikifuuraiuo: 'pip', kaeruanko: 'bot', chromis: 'sub', takasago: 'car', sardine: 'car',
+  ...Object.fromEntries(['hammerhead', 'whaleshark', 'oose', 'torafuzame', 'nekozame', 'dochizame', 'aozame', 'shirowani', 'nitari', 'ubazame', 'mitsukurizame', 'kagurazame', 'ondenzame', 'yoroizame'].map((k) => [k, 'shk'])),
+  ...Object.fromEntries(['maanago', 'unagi', 'hamo', 'nutaunagi', 'ookamiuo', 'noro', 'oarfish', 'sakegashira', 'akanamada', 'rabuka', 'itachiuo'].map((k) => [k, 'ang'])),
+  ...Object.fromEntries(['anko', 'meganeuo', 'namazu', 'pleco', 'kajika', 'dangouo', 'haokoze', 'ogurotoragisu', 'hebiginpo', 'giantkelpfish', 'dojou', 'gigi', 'shinkaikusauo', 'kooriuo', 'mebaru'].map((k) => [k, 'bot'])),
+  tatsunootoshigo: 'ost', ginzame: 'lab', akamanbou: 'lab', itoyo: 'lab',
   gonzui: 'ang', hatatatehaze: 'bot', yashahaze: 'bot', nisikiteguri: 'bot', magochi: 'bot', onidaruma: 'bot', houbou: 'bot', umitengu: 'bot',
 };
 /** 群れる種（数と群れの強さ） */

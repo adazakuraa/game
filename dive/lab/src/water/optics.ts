@@ -8,7 +8,7 @@ import { TILE } from './waves';
 
 /** 水の色ごとの消散係数（1/m）。赤が強く吸収され、青緑が遠くまで届く。サンゴ礁の澄んだ水（視界 25〜30 m） */
 export const WATER = {
-  sigma: new THREE.Vector3(0.26, 0.055, 0.04), // 吸収＋散乱
+  sigma: new THREE.Vector3(0.3, 0.06, 0.028), // 吸収＋散乱
   scatter: new THREE.Color(0.01, 0.13, 0.34), // 水そのものの色（散乱光）
   sunDir: new THREE.Vector3(0.35, 0.85, 0.25).normalize(), // 空の太陽（上向き）
 };
