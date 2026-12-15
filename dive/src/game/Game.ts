@@ -23,7 +23,7 @@ import { Creatures, APPROACH, CURIOUS, OCTO, type PhotoTarget, type SpeciesRunti
 import { BAIT, dietOf, eatsBait, type BaitId } from './bait';
 import { CHEST, CHEST_GEAR, CHESTS, Chests, type ChestGearId } from './chests';
 import { WEATHER, WEATHER_COLOR, weatherMult as weatherMultOf, weatherMorning, weatherOf, type WeatherId } from './weather';
-import { CARRY_SHARK, SPECIES, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
+import { CARRY_SHARK, SPECIES, DEX_SPECIES, DEX_BY_ID, SPECIES_BY_ID, ZONE_ORDER } from '../life/species';
 import { surfaceAt } from '../world/surface';
 import { OBUCHI, obuchiAt, BLUEHOLE, CAVE_MOUTHS, caveMouthFrame, caveClampRoofAt, caveRoofAt, DIVE_POINTS, flowAt, FLOW_MIN_DEPTH, GATE, gateWeight, chartHeightAt, heightAt, RUINS, riverDist, SHORE_BLOCK, VENT, WATERFALL, WORLD, WRECK, zoneAt, ZONE_NAMES, type DivePoint } from '../world/layout';
 import { Input } from '../core/input';
@@ -585,7 +585,7 @@ export class Game {
         if (!sv.p2) {
           if (sv.dives > 0) {
             const n = Object.keys(sv.found).length;
-            const old = SHOP.filter((g) => LEGACY_NEED_PCT[g.id] !== undefined && Math.ceil((LEGACY_NEED_PCT[g.id]! / 100) * SPECIES.length) <= n).map((g) => g.id);
+            const old = SHOP.filter((g) => LEGACY_NEED_PCT[g.id] !== undefined && Math.ceil((LEGACY_NEED_PCT[g.id]! / 100) * DEX_SPECIES.length) <= n).map((g) => g.id);
             sv.stocked = [...new Set([...(sv.stocked ?? []), ...old])];
           }
           sv.p2 = 1;
@@ -662,7 +662,7 @@ export class Game {
         } else if (sv.ui) sv.ui.base = UI_REBASE.ver;
         // 2026-12-12：種を削除した版（セイテンベラ・キンメモドキ・セダカスズメダイ・スズメダイ・ベニテンジクダイ・ハーフムーン・ホタルジャコ）。
         // 種定義に無い id が残っていると図鑑の数や非 null 参照が壊れるので、読み込み時に取り除く（写真の記録は失われる。ほかの項目は触らない）
-        for (const id of Object.keys(sv.found ?? {})) if (!SPECIES_BY_ID.has(id)) delete sv.found[id];
+        for (const id of Object.keys(sv.found ?? {})) if (!DEX_BY_ID.has(id)) delete sv.found[id];
         if (sv.cooler) sv.cooler = sv.cooler.filter((c) => SPECIES_BY_ID.has(c.id));
         if (sv.orders) sv.orders = sv.orders.filter((o) => !o.species || SPECIES_BY_ID.has(o.species));
         for (const k of ['board', 'quests'] as const) if (sv[k]) sv[k] = sv[k]!.filter((q) => !q.species || SPECIES_BY_ID.has(q.species));
@@ -1823,14 +1823,14 @@ export class Game {
   private renderDex(): void {
     const grid = $('dex-grid');
     const v = this.dexView;
-    const gotAll = SPECIES.filter((x) => this.dexGot(x.id)).length;
+    const gotAll = DEX_SPECIES.filter((x) => this.dexGot(x.id)).length;
     $('dex-count').textContent = '';
     $('dex-title').textContent = v.mode === 'area' ? ZONE_NAMES[v.zone as keyof typeof ZONE_NAMES] : '図鑑';
     const ring = (n: number, tot: number, size: number, label: string): string => {
       const r = size / 2 - 4, c = 2 * Math.PI * r, f = tot ? n / tot : 0;
       return `<span class="dx-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(214,247,241,.14)" stroke-width="4"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#5fe0cf" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><b>${label}</b></span>`;
     };
-    const card = (x: (typeof SPECIES)[number]): HTMLButtonElement => {
+    const card = (x: (typeof DEX_SPECIES)[number]): HTMLButtonElement => {
       const f = this.dexGot(x.id);
       const c = document.createElement('button');
       c.type = 'button';
@@ -1847,7 +1847,7 @@ export class Game {
     if (v.q.trim()) {
       // 名前で探す：見つけた種だけが対象（名前は見つけるまで出さない）
       const q = v.q.trim();
-      const hit = SPECIES.filter((x) => this.dexGot(x.id) && (x.name.includes(q) || x.sci.toLowerCase().includes(q.toLowerCase())));
+      const hit = DEX_SPECIES.filter((x) => this.dexGot(x.id) && (x.name.includes(q) || x.sci.toLowerCase().includes(q.toLowerCase())));
       const head = document.createElement('div');
       head.className = 'dx-sub';
       head.textContent = hit.length ? `「${q}」に合う種 ${hit.length}` : `「${q}」に合う、見つけた種はない`;
@@ -1860,11 +1860,11 @@ export class Game {
     if (v.mode === 'areas') {
       const top = document.createElement('div');
       top.className = 'dx-top';
-      top.innerHTML = `${ring(gotAll, SPECIES.length, 64, String(gotAll))}<div><div class="dx-k">見つけた生き物</div><div class="dx-n">${gotAll} / ${SPECIES.length} 種</div></div>`;
+      top.innerHTML = `${ring(gotAll, DEX_SPECIES.length, 64, String(gotAll))}<div><div class="dx-k">見つけた生き物</div><div class="dx-n">${gotAll} / ${DEX_SPECIES.length} 種</div></div>`;
       pin.appendChild(top);
       const rows = document.createElement('div'); rows.className = 'dx-areas';
       for (const z of ZONE_ORDER) {
-        const list = SPECIES.filter((x) => x.zone === z);
+        const list = DEX_SPECIES.filter((x) => x.zone === z);
         if (!list.length) continue;
         const got = list.filter((x) => this.dexGot(x.id)).length;
         // 解放済みのエリアだけ出す（そのエリアに行けるダイブポイントが発見済み、または撮った種がある）
@@ -1878,7 +1878,7 @@ export class Game {
       grid.appendChild(rows);
       return;
     }
-    const list = SPECIES.filter((x) => x.zone === v.zone);
+    const list = DEX_SPECIES.filter((x) => x.zone === v.zone);
     const found = list.filter((x) => this.dexGot(x.id));
     const back = document.createElement('button');
     back.type = 'button'; back.className = 'btn sec dx-back';
@@ -4925,8 +4925,8 @@ export class Game {
       elapsed: this.time,
       state: this.state,
       score: this.foundCount,
-      targetScore: SPECIES.length,
-      complete: this.foundCount >= SPECIES.length,
+      targetScore: DEX_SPECIES.length,
+      complete: this.foundCount >= DEX_SPECIES.length,
       air: this.air,
       depth: -this.camera.position.y,
       target: this.target ? { id: this.target.rt.def.id, inRange: this.target.inRange, dist: this.target.dist } : null,
@@ -5404,7 +5404,7 @@ export class Game {
       /** Fix batch 1 (P4-1): the diet the bait system infers for a species id */
       /** Phase 9 S4: what happens if this species is speared (protected / poison / category) */
       /** F3-1：図鑑の全種の id（図鑑の数のプローブ用） */
-      speciesIds: () => SPECIES.map((x) => x.id),
+      speciesIds: () => DEX_SPECIES.map((x) => x.id),
       edible: (id: string) => { const d = SPECIES_BY_ID.get(id); return d ? edibleInfo(d) : undefined; },
       dietOf: (id: string) => { const d = SPECIES_BY_ID.get(id); return d ? dietOf(d) : undefined; },
       placeOcto: (id: string) => {
