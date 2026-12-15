@@ -7,7 +7,7 @@
 // 座標：頭が +Z、上が +Y、左右が X。長さはメートル。各頂点に s（吻端 0 → 尾柄 1、尾びれは 1 より先）を持たせ、
 // シェーダの背骨（fishMaterial.ts）がこれで体を曲げる。
 import * as THREE from 'three';
-import { formK, formOf, type BodyForm } from './shapes';
+import { FIN_FRINGE, fringeAt, formK, formOf, type BodyForm } from './shapes';
 
 export type PlateData = {
   id: string;
@@ -125,6 +125,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   // ---- 体（ロフト）
   const NS = 56, NR = 32;
   const ring0 = A.s.length;
+  const fringe = FIN_FRINGE[d.id];
+  const finT = 0.0025 * L; // 体に混ざったひれの所の厚さ（半分）
   for (let i = 0; i <= NS; i++) {
     const q = i / NS;
     const s = q < 0.3 ? 0.3 * Math.pow(q / 0.3, 1.6) : q; // 頭の近くを細かく
@@ -137,7 +139,19 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const c = Math.cos(a), sn = Math.sin(a);
       const n = c >= 0 ? form.nTop : form.nBot;
       const y = yc + hh * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
-      const lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      let lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      if (fringe) {
+        // 体の芯（ひれを除いた高さ）で断面を作り直す。芯の外は膜の厚さ
+        const fd = fringeAt(fringe.d, s), fa = fringeAt(fringe.a, s);
+        if (fd > 0 || fa > 0) {
+          const ct = t - fd * (t - b), cb = b + fa * (t - b);
+          const ycC = (ct + cb) / 2, hhC = Math.max(1e-5, (ct - cb) / 2);
+          const yn = Math.min(1, Math.abs(y - ycC) / hhC);
+          const nn = y >= ycC ? form.nTop : form.nBot;
+          const m = Math.pow(Math.max(0, 1 - Math.pow(yn, nn)), 1 / nn);
+          lat = Math.sign(sn) * Math.max(Math.min(w, finT) * Math.pow(Math.abs(sn), 0.3), w * m);
+        }
+      }
       // 背と腹の縁ほど、板の少し内側の色を取る（縁の画素の伸びを防ぐ）
       const edge = Math.pow(Math.abs(c), 6);
       const yUV = yc + (y - yc) * (1 - 0.06 * edge);
