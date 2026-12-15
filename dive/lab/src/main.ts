@@ -1,0 +1,399 @@
+// BLUE DEPTHS LAB：新しい作り方（魚・水・岩・海草）の試作。サンゴ礁 1 エリアと、見本の魚 90 種だけ。
+// 「泳ぐ」＝自由に泳いで見る。「観察」＝1 種を前・上・横などから見る（旧モデルと並べられる）。
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Input } from '../../src/core/input';
+import { Caustics } from './water/caustics';
+import { OPTICS, bindCaustics, refractedSun, underwater, WATER } from './water/optics';
+import { Surface } from './water/surface';
+import { Pipeline } from './render/pipeline';
+import { Reef } from './world/reef';
+import { buildCorals, buildSeagrass } from './world/plants';
+import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
+import SPECIES from '../species.json';
+
+const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
+const q = new URLSearchParams(location.search);
+const mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || q.has('mobile');
+const $ = (id: string) => document.getElementById(id)!;
+
+// ---------------- 描画の準備
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // 色の仕上げは自前（pipeline の最後）
+$('view').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const surfaceScene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(62, 1, 0.05, 900);
+cam.position.set(0, -6, -30);
+const pipe = new Pipeline(renderer);
+pipe.scale = mobile ? 0.75 : 1;
+const surface = new Surface(pipe.rtCopy.texture, pipe.fogMat.uniforms.uRes.value);
+surfaceScene.add(surface.mesh);
+scene.add(surface.sky);
+
+const caustics = new Caustics();
+bindCaustics(caustics);
+
+// 光：太陽（屈折した向きから差す）と空の光
+const sunRefr = refractedSun();
+const sun = new THREE.DirectionalLight(0xfff3dc, 3.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+const sc = sun.shadow.camera as THREE.OrthographicCamera;
+sc.left = sc.bottom = -22; sc.right = sc.top = 22; sc.near = 1; sc.far = 120;
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xa8dcff, 0x3a4a3c, 1.1);
+scene.add(hemi);
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  const pr = renderer.getPixelRatio();
+  pipe.setSize(w * pr, h * pr);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------------- 世界
+const reef = new Reef();
+scene.add(reef.group);
+const grass = buildSeagrass(reef, 11, mobile);
+scene.add(grass);
+buildCorals(reef, FLORA, mobile).then((g) => scene.add(g));
+
+// ---------------- 魚
+const entries = SPECIES as SpeciesEntry[];
+const loaded = new Map<string, SpeciesRender>();
+const groups: FishGroup[] = [];
+let loadedCount = 0;
+async function loadAll() {
+  const queue = entries.slice();
+  const workers = Array.from({ length: 6 }, async () => {
+    while (queue.length) {
+      const e = queue.shift()!;
+      try {
+        const sp = await loadSpecies(PLATES, e);
+        loaded.set(e.id, sp);
+        spawn(sp);
+      } catch (err) {
+        console.warn('魚の読み込みに失敗', e.id, err);
+      }
+      loadedCount++;
+      ($('lbar') as HTMLElement).style.width = `${(loadedCount / entries.length) * 100}%`;
+      $('ltext').textContent = `魚 ${loadedCount} / ${entries.length}`;
+      if (loadedCount >= Math.min(12, entries.length)) $('loading').style.display = 'none';
+    }
+  });
+  await Promise.all(workers);
+}
+
+function spawn(sp: SpeciesRender) {
+  // 住みか：岩の近く（底の魚は岩の根元、群れは少し上）
+  const e = sp.entry;
+  const rk = reef.rocks[(hashStr(e.id) % reef.rocks.length)];
+  const big = e.size > 0.9;
+  const center = new THREE.Vector3(rk.x + (big ? 0 : rk.r * 1.2), 0, rk.z);
+  const fl = reef.floor(center.x, center.z);
+  center.y = Math.min(-1.5, fl + (big ? 3.5 : 1.2 + Math.random() * 1.5));
+  const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile ? 0.6 : 1)));
+  const g = new FishGroup(sp, n, { center, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => reef.floor(x, z), top: -1.2 });
+  groups.push(g);
+  scene.add(g.mesh);
+}
+
+function hashStr(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+// ---------------- 観察モード
+type Mode = 'dive' | 'view';
+let mode: Mode = 'dive';
+let viewGroup: FishGroup | null = null;
+let viewOld: THREE.Object3D | null = null;
+let showOld = false;
+let viewYaw = Math.PI / 2, viewPitch = 0.05, viewDist = 1;
+let viewSwim = 1; // 0 止まる 1 ゆっくり 2 速く
+let viewTurn = false;
+const VIEW_AT = new THREE.Vector3(0, 0, 0);
+function viewSpot() {
+  // 砂地の開けた場所（光が届く浅め）
+  const x = -20, z = -45;
+  VIEW_AT.set(x, reef.floor(x, z) + 2.2, z);
+}
+async function openView(id: string) {
+  const e = entries.find((s) => s.id === id)!;
+  let sp = loaded.get(id);
+  if (!sp) { sp = await loadSpecies(PLATES, e); loaded.set(id, sp); }
+  if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
+  viewSpot();
+  viewGroup = new FishGroup(sp, 1, { center: VIEW_AT.clone(), radius: 0.01, floor: () => -100, top: 0 });
+  viewGroup.hover = true;
+  const f = viewGroup.fish[0];
+  f.pos.copy(VIEW_AT);
+  f.yaw = 0;
+  f.hist.fill(0);
+  scene.add(viewGroup.mesh);
+  viewDist = Math.max(0.35, e.size * 2.6);
+  pipe.focus = viewDist;
+  setMode('view');
+  $('info').textContent = `${e.name}（${e.grp}・${Math.round(e.size * 100)} cm）`;
+  loadOld();
+}
+function loadOld() {
+  if (viewOld) { scene.remove(viewOld); viewOld = null; }
+  if (!showOld || !viewGroup) return;
+  const e = viewGroup.sp.entry;
+  new GLTFLoader().load(`${OLDFISH}${e.id}.glb`, (g) => {
+    const obj = g.scene;
+    obj.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        const old = m.material as THREE.MeshStandardMaterial;
+        m.material = underwater(new THREE.MeshStandardMaterial({ map: old.map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5 }), {}, 'old');
+      }
+    });
+    const bb = new THREE.Box3().setFromObject(obj);
+    const len = bb.max.x - bb.min.x;
+    const s = (e.size / len) * 1.0;
+    obj.scale.setScalar(s);
+    obj.rotation.y = -Math.PI / 2; // 頭 +X → +Z
+    obj.position.copy(VIEW_AT).add(new THREE.Vector3(e.size * 1.6, 0, 0));
+    viewOld = obj;
+    scene.add(obj);
+  });
+}
+
+function setMode(m: Mode) {
+  mode = m;
+  $('bDive').classList.toggle('on', m === 'dive');
+  $('bView').classList.toggle('on', m === 'view');
+  $('views').classList.toggle('show', m === 'view');
+  $('updown').style.display = m === 'dive' ? 'flex' : 'none';
+  if (m === 'dive') {
+    if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
+    if (viewOld) { scene.remove(viewOld); viewOld = null; }
+    $('info').textContent = '';
+  }
+}
+const VIEWS: Record<string, [number, number]> = { side: [Math.PI / 2, 0.02], front: [0, 0.02], top: [0, 1.45], below: [0, -1.3], back: [Math.PI, 0.05], quarter: [0.75, 0.35] };
+document.querySelectorAll('#views button[data-v]').forEach((b) => b.addEventListener('click', () => {
+  const v = VIEWS[(b as HTMLElement).dataset.v!];
+  viewYaw = v[0]; viewPitch = v[1];
+}));
+$('bOld').addEventListener('click', () => { showOld = !showOld; $('bOld').classList.toggle('on', showOld); loadOld(); });
+$('bSwim').addEventListener('click', () => { viewSwim = (viewSwim + 1) % 3; $('bSwim').textContent = '泳ぎ：' + ['止まる', 'ゆっくり', '速く'][viewSwim]; });
+$('bTurn').addEventListener('click', () => { viewTurn = !viewTurn; $('bTurn').classList.toggle('on', viewTurn); });
+
+// 一覧
+const GROUP_NAME: Record<string, string> = {
+  CH: 'チョウチョウウオ・ヤッコ', NZ: 'ニザダイ・アイゴ', BE: 'ベラ・ブダイ', KW: 'カワハギ・モンガラ', SZ: 'スズメダイ', HN: 'ハナダイ・ゴンベ', TA: 'タイ・フエダイ',
+  ME: 'イットウダイ・テンジクダイ', HA: 'ハタ', AJ: 'アジ', HZ: 'ハゼ・ギンポ', KS: 'カサゴ・コチ', SN: 'ヒメジ', TM: 'カマス', DT: 'ダツ', SB: 'サバ・マグロ',
+  IW: 'イワシ', KO: 'ナマズ（ゴンズイ）', SK: 'サケ・マス', TR: 'タラ', SH: '深海魚', '-': '特別な形（フグ・サメ・ウツボ・ヤガラ…）',
+};
+{
+  const list = $('list');
+  const byG = new Map<string, SpeciesEntry[]>();
+  for (const e of entries) { if (!byG.has(e.grp)) byG.set(e.grp, []); byG.get(e.grp)!.push(e); }
+  for (const [g, es] of byG) {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = GROUP_NAME[g] ?? g; list.appendChild(h);
+    for (const e of es) {
+      const b = document.createElement('button');
+      b.textContent = `${e.name}`;
+      b.addEventListener('click', () => { list.classList.remove('show'); openView(e.id); });
+      list.appendChild(b);
+    }
+  }
+}
+$('bList').addEventListener('click', () => { $('list').classList.toggle('show'); $('panel').classList.remove('show'); });
+$('bView').addEventListener('click', () => { if (!viewGroup) openView('adeyakko'); else setMode('view'); });
+$('bDive').addEventListener('click', () => setMode('dive'));
+
+// 設定
+const SET = { caustics: true, rays: true, dof: true, fog: true, shadows: true, grass: true, quality: mobile ? 0.75 : 1, waves: 1 };
+function panel() {
+  const p = $('panel');
+  p.innerHTML = '';
+  const tog = (key: keyof typeof SET, label: string) => {
+    const l = document.createElement('label');
+    l.innerHTML = `<span>${label}</span>`;
+    const b = document.createElement('button');
+    const upd = () => { b.textContent = SET[key] ? '入' : '切'; b.classList.toggle('on', !!SET[key]); };
+    b.addEventListener('click', () => { (SET as any)[key] = !SET[key]; upd(); apply(); });
+    upd();
+    l.appendChild(b);
+    p.appendChild(l);
+  };
+  tog('caustics', '集光模様（波から計算）');
+  tog('rays', '光の筋');
+  tog('dof', 'レンズのボケ');
+  tog('fog', '水の色と吸収');
+  tog('shadows', '影');
+  tog('grass', '海草');
+  const ql = document.createElement('label');
+  ql.innerHTML = '<span>画質</span>';
+  const qs = document.createElement('select');
+  for (const [v, t] of [[0.5, '低'], [0.75, '中'], [1, '高']] as const) { const o = document.createElement('option'); o.value = String(v); o.textContent = t; if (v === SET.quality) o.selected = true; qs.appendChild(o); }
+  qs.addEventListener('change', () => { SET.quality = +qs.value; apply(); });
+  ql.appendChild(qs);
+  p.appendChild(ql);
+  const wl = document.createElement('label');
+  wl.innerHTML = '<span>波の強さ</span>';
+  const ws = document.createElement('select');
+  for (const [v, t] of [[0.4, 'なぎ'], [1, 'ふつう'], [1.8, '荒れ']] as const) { const o = document.createElement('option'); o.value = String(v); o.textContent = t; if (v === SET.waves) o.selected = true; ws.appendChild(o); }
+  ws.addEventListener('change', () => { SET.waves = +ws.value; apply(); });
+  wl.appendChild(ws);
+  p.appendChild(wl);
+  const note = document.createElement('div');
+  note.style.cssText = 'font-size:11px;opacity:.7;margin-top:8px;line-height:1.5';
+  note.textContent = '試作版です。本編（dive/play.html）とは別のページで、セーブはありません。左下をドラッグで移動、右側をドラッグで向き、右下のボタンで上下。';
+  p.appendChild(note);
+}
+function apply() {
+  OPTICS.uCausticOn.value = SET.caustics ? 1 : 0;
+  pipe.fogMat.uniforms.uRaysOn.value = SET.rays ? 1 : 0;
+  pipe.fogMat.uniforms.uFogOn.value = SET.fog ? 1 : 0;
+  pipe.dofOn = SET.dof;
+  sun.castShadow = SET.shadows;
+  grass.visible = SET.grass;
+  surface.material.uniforms.uAmp.value = SET.waves;
+  caustics.amp = SET.waves;
+  if (pipe.scale !== SET.quality) { pipe.scale = SET.quality; resize(); }
+}
+panel();
+apply();
+$('bSet').addEventListener('click', () => { $('panel').classList.toggle('show'); $('list').classList.remove('show'); });
+
+// ---------------- 入力と更新
+const input = new Input(renderer.domElement, $('stick'), $('knob'));
+input.bindButton($('bUp'), 'up', true);
+input.bindButton($('bDown'), 'down', true);
+let yaw = 0, pitch = -0.1;
+let lastT = performance.now();
+let t = 0, frames = 0, fpsT = 0;
+let focusTarget = 4;
+const halfBuf = new Uint16Array(4);
+
+function update(dt: number) {
+  input.poll();
+  const [lx, ly] = input.takeLook();
+  if (mode === 'dive') {
+    yaw -= lx; pitch = Math.max(-1.45, Math.min(1.45, pitch - ly));
+    const fwd = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    const right = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw));
+    const sp = (input.boost ? 3.2 : 1.5) * dt;
+    cam.position.addScaledVector(fwd, input.moveY * sp).addScaledVector(right, input.moveX * sp);
+    if (input.up) cam.position.y += 1.2 * dt;
+    if (input.down) cam.position.y -= 1.2 * dt;
+    const fl = reef.floor(cam.position.x, cam.position.z) + 0.45;
+    if (cam.position.y < fl) cam.position.y = fl;
+    cam.position.y = Math.min(cam.position.y, 1.6);
+    const lim = 75;
+    cam.position.x = Math.max(-lim, Math.min(lim, cam.position.x));
+    cam.position.z = Math.max(-lim, Math.min(lim, cam.position.z));
+    cam.lookAt(cam.position.clone().add(fwd));
+  } else if (viewGroup) {
+    viewYaw -= lx * 1.2; viewPitch = Math.max(-1.5, Math.min(1.5, viewPitch + ly * 1.2));
+    const f = viewGroup.fish[0];
+    // 泳ぎ：止まる＝ほとんど振らない、速く＝速く大きく。曲がる＝左右へ大きく旋回を繰り返す
+    const L = viewGroup.sp.entry.size;
+    const target = [0.05, 0.6, 2.2][viewSwim] * L;
+    f.speed += (target - f.speed) * Math.min(1, dt * 2);
+    if (viewTurn) f.yaw = Math.sin(t * 0.9) * 0.9;
+    else f.yaw *= 1 - Math.min(1, dt * 2);
+    const c = VIEW_AT;
+    const dir = new THREE.Vector3(Math.sin(viewYaw) * Math.cos(viewPitch), Math.sin(viewPitch), Math.cos(viewYaw) * Math.cos(viewPitch));
+    cam.position.copy(c).addScaledVector(dir, viewDist);
+    if (showOld) cam.position.x += L * 0.8;
+    cam.lookAt(showOld ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
+    focusTarget = viewDist;
+  }
+  // 群れ
+  for (const g of groups) g.update(dt);
+  if (viewGroup) viewGroup.update(dt);
+  // 海草を押す物：ダイバーと、近い魚
+  reef.push[0].set(cam.position.x, cam.position.y - 0.3, cam.position.z, 0.7);
+  let k = 1;
+  for (const g of groups) {
+    if (k >= 8) break;
+    const f = g.fish[0];
+    if (f.pos.distanceToSquared(cam.position) < 400 && f.pos.y - reef.floor(f.pos.x, f.pos.z) < 1.2) {
+      reef.push[k++].set(f.pos.x, f.pos.y, f.pos.z, g.sp.entry.size * 1.2);
+    }
+  }
+  for (; k < 8; k++) reef.push[k].set(0, -999, 0, 0);
+  reef.uniforms.uFlow.value = t;
+}
+
+function frame() {
+  const now = performance.now(); const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  t += dt;
+  OPTICS.uTime.value = t;
+  caustics.update(t, mobile ? 2 : 1);
+  update(dt);
+  // 影の範囲はカメラの近くへ
+  const sd = sunRefr.clone().multiplyScalar(-1);
+  const center = cam.position.clone();
+  center.y = Math.min(center.y, -2);
+  sun.target.position.copy(center);
+  sun.position.copy(center).addScaledVector(sd, 60);
+  surface.follow(cam);
+  // ピント：観察は魚、泳ぐときは画面の中央の距離（数フレームに 1 回読む）
+  if (mode === 'dive' && frames % 6 === 0) {
+    const rt = pipe.rtScene;
+    renderer.readRenderTargetPixels(rt, Math.floor(rt.width / 2), Math.floor(rt.height / 2), 1, 1, halfBuf);
+    const d = THREE.DataUtils.fromHalfFloat(halfBuf[3]) * 1000;
+    focusTarget = Math.min(30, Math.max(0.3, d));
+  }
+  pipe.focus += (focusTarget - pipe.focus) * Math.min(1, dt * 6);
+  // 白の調整：深いほど赤が消えるのを、目とカメラが少し補う（完全には戻さない）
+  {
+    const dep = Math.max(0, -cam.position.y);
+    const sg = OPTICS.uSigma.value;
+    const w = [sg.x, sg.y, sg.z].map((k) => Math.exp(-k * dep * 0.7) * 0.9 + 0.1);
+    const m = Math.max(...w);
+    const g = w.map((v) => Math.min(4, Math.pow(m / v, 0.72)));
+    const lum = g[0] * 0.25 + g[1] * 0.6 + g[2] * 0.15;
+    pipe.finalMat.uniforms.uWB.value.set(g[0] / lum, g[1] / lum, g[2] / lum);
+  }
+  pipe.render(scene, surfaceScene, cam);
+  frames++;
+  fpsT += dt;
+  if (fpsT > 1) { $('fps').textContent = `${Math.round(frames / fpsT)} fps`; frames = 0; fpsT = 0; }
+  if (mode === 'dive') $('info').textContent = `水深 ${Math.max(0, -cam.position.y).toFixed(1)} m`;
+  requestAnimationFrame(frame);
+}
+
+void WATER;
+setMode('dive');
+cam.position.set(-10, reef.floor(-10, -40) + 2.5, -40);
+yaw = 0.3;
+loadAll();
+requestAnimationFrame(frame);
+
+// 検査用（Playwright）
+(window as any).__lab = {
+  openView, setMode, setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
+  setCam: (x: number, y: number, z: number, yw: number, pt: number) => { cam.position.set(x, y, z); yaw = yw; pitch = pt; },
+  setOld: (b: boolean) => { showOld = b; loadOld(); },
+  setSwim: (s: number, turn: boolean) => { viewSwim = s; viewTurn = turn; },
+  set: (k: string, v: any) => { (SET as any)[k] = v; apply(); },
+  ready: () => loadedCount >= entries.length,
+  loaded: () => loadedCount,
+  reef,
+  probe: (fx: number, fy: number) => {
+    const rt = pipe.rtScene, b = new Uint16Array(4);
+    renderer.readRenderTargetPixels(rt, Math.floor(rt.width * fx), Math.floor(rt.height * (1 - fy)), 1, 1, b);
+    return Array.from(b).map((v) => THREE.DataUtils.fromHalfFloat(v));
+  },
+  focus: () => pipe.focus,
+};

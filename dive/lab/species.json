@@ -1,0 +1,902 @@
+[
+{
+"id": "kasumiaji",
+"name": "カスミアジ",
+"grp": "AJ",
+"size": 0.8,
+"depth": [
+2,
+190
+]
+},
+{
+"id": "gt",
+"name": "ロウニンアジ",
+"grp": "AJ",
+"size": 1.4,
+"depth": [
+5,
+80
+]
+},
+{
+"id": "kobanaji",
+"name": "コバンアジ",
+"grp": "AJ",
+"size": 0.4,
+"depth": [
+0,
+20
+]
+},
+{
+"id": "itohikiaji-juv",
+"name": "イトヒキアジの幼魚",
+"grp": "AJ",
+"size": 0.25,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "parrotfish",
+"name": "ナンヨウブダイ",
+"grp": "BE",
+"size": 0.65,
+"depth": [
+2,
+30
+]
+},
+{
+"id": "honsomewake",
+"name": "ホンソメワケベラ",
+"grp": "BE",
+"size": 0.09,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "napoleon",
+"name": "メガネモチノウオ",
+"grp": "BE",
+"size": 1.6,
+"depth": [
+3,
+60
+]
+},
+{
+"id": "gitibera",
+"name": "ギチベラ",
+"grp": "BE",
+"size": 0.3,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "kamasubera",
+"name": "カマスベラ",
+"grp": "BE",
+"size": 0.4,
+"depth": [
+1,
+30
+]
+},
+{
+"id": "kanmuri",
+"name": "カンムリベラ",
+"grp": "BE",
+"size": 0.5,
+"depth": [
+2,
+30
+]
+},
+{
+"id": "yamabuki",
+"name": "ヤマブキベラ",
+"grp": "BE",
+"size": 0.22,
+"depth": [
+1,
+30
+]
+},
+{
+"id": "hibudai",
+"name": "ヒブダイ",
+"grp": "BE",
+"size": 0.6,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "moorishidol",
+"name": "ツノダシ",
+"grp": "CH",
+"size": 0.2,
+"depth": [
+3,
+60
+]
+},
+{
+"id": "fuurai",
+"name": "フウライチョウチョウウオ",
+"grp": "CH",
+"size": 0.17,
+"depth": [
+1,
+30
+]
+},
+{
+"id": "hatatatedai",
+"name": "ハタタテダイ",
+"grp": "CH",
+"size": 0.22,
+"depth": [
+2,
+75
+]
+},
+{
+"id": "tatejima",
+"name": "タテジマキンチャクダイ",
+"grp": "CH",
+"size": 0.32,
+"depth": [
+3,
+70
+]
+},
+{
+"id": "nishikiyakko",
+"name": "ニシキヤッコ",
+"grp": "CH",
+"size": 0.22,
+"depth": [
+3,
+50
+]
+},
+{
+"id": "fueyakko",
+"name": "フエヤッコダイ",
+"grp": "CH",
+"size": 0.18,
+"depth": [
+2,
+60
+]
+},
+{
+"id": "akakukuri",
+"name": "アカククリ",
+"grp": "CH",
+"size": 0.35,
+"depth": [
+1,
+35
+]
+},
+{
+"id": "adeyakko",
+"name": "アデヤッコ",
+"grp": "CH",
+"size": 0.35,
+"depth": [
+5,
+40
+]
+},
+{
+"id": "ruriyakko",
+"name": "ルリヤッコ",
+"grp": "CH",
+"size": 0.09,
+"depth": [
+5,
+45
+]
+},
+{
+"id": "sujiyakko",
+"name": "タテジマヤッコ",
+"grp": "CH",
+"size": 0.22,
+"depth": [
+10,
+60
+]
+},
+{
+"id": "renten2",
+"name": "ニシキヤッコ（幼魚）",
+"grp": "CH",
+"size": 0.06,
+"depth": [
+5,
+30
+]
+},
+{
+"id": "barahata",
+"name": "バラハタ",
+"grp": "HA",
+"size": 0.6,
+"depth": [
+3,
+150
+]
+},
+{
+"id": "yaitohata",
+"name": "ヤイトハタ",
+"grp": "HA",
+"size": 1.2,
+"depth": [
+2,
+60
+]
+},
+{
+"id": "nijihata",
+"name": "ニジハタ",
+"grp": "HA",
+"size": 0.25,
+"depth": [
+2,
+40
+]
+},
+{
+"id": "sarasahata",
+"name": "サラサハタ",
+"grp": "HA",
+"size": 0.7,
+"depth": [
+3,
+30
+]
+},
+{
+"id": "nunosarashi",
+"name": "ヌノサラシ",
+"grp": "HA",
+"size": 0.3,
+"depth": [
+3,
+30
+]
+},
+{
+"id": "kingyohanadai",
+"name": "キンギョハナダイ",
+"grp": "HN",
+"size": 0.1,
+"depth": [
+3,
+35
+]
+},
+{
+"id": "hanagoi",
+"name": "ハナゴイ",
+"grp": "HN",
+"size": 0.12,
+"depth": [
+5,
+60
+]
+},
+{
+"id": "megane-gonbe",
+"name": "メガネゴンベ",
+"grp": "HN",
+"size": 0.12,
+"depth": [
+1,
+30
+]
+},
+{
+"id": "hatatatehaze",
+"name": "ハタタテハゼ",
+"grp": "HZ",
+"size": 0.07,
+"depth": [
+6,
+60
+]
+},
+{
+"id": "nisikiteguri",
+"name": "ニシキテグリ",
+"grp": "HZ",
+"size": 0.06,
+"depth": [
+1,
+18
+]
+},
+{
+"id": "yashahaze",
+"name": "ヤシャハゼ",
+"grp": "HZ",
+"size": 0.05,
+"depth": [
+10,
+40
+]
+},
+{
+"id": "minamiakaeso",
+"name": "ミナミアカエソ",
+"grp": "HZ",
+"size": 0.25,
+"depth": [
+2,
+50
+]
+},
+{
+"id": "futairo",
+"name": "フタイロカエルウオ",
+"grp": "HZ",
+"size": 0.08,
+"depth": [
+1,
+25
+]
+},
+{
+"id": "ryuuguuberaginpo",
+"name": "リュウグウベラギンポ",
+"grp": "HZ",
+"size": 0.2,
+"depth": [
+3,
+25
+]
+},
+{
+"id": "umitengu",
+"name": "ウミテング",
+"grp": "HZ",
+"size": 0.08,
+"depth": [
+2,
+30
+]
+},
+{
+"id": "lionfish",
+"name": "ハナミノカサゴ",
+"grp": "KS",
+"size": 0.3,
+"depth": [
+2,
+50
+]
+},
+{
+"id": "onidaruma",
+"name": "オニダルマオコゼ",
+"grp": "KS",
+"size": 0.3,
+"depth": [
+0.5,
+30
+]
+},
+{
+"id": "houbou",
+"name": "ホウボウ",
+"grp": "KS",
+"size": 0.35,
+"depth": [
+5,
+100
+]
+},
+{
+"id": "magochi",
+"name": "マゴチ",
+"grp": "KS",
+"size": 0.45,
+"depth": [
+1,
+30
+]
+},
+{
+"id": "monngara",
+"name": "モンガラカワハギ",
+"grp": "KW",
+"size": 0.4,
+"depth": [
+1,
+75
+]
+},
+{
+"id": "gomamongara",
+"name": "ゴマモンガラ",
+"grp": "KW",
+"size": 0.6,
+"depth": [
+1,
+50
+]
+},
+{
+"id": "tengukawahagi",
+"name": "テングカワハギ",
+"grp": "KW",
+"size": 0.1,
+"depth": [
+0.5,
+30
+]
+},
+{
+"id": "higehagi",
+"name": "ヒゲハギ",
+"grp": "KW",
+"size": 0.25,
+"depth": [
+2,
+20
+]
+},
+{
+"id": "ittoudai",
+"name": "ウケグチイットウダイ",
+"grp": "ME",
+"size": 0.35,
+"depth": [
+3,
+120
+]
+},
+{
+"id": "kinsenishimochi",
+"name": "キンセンイシモチ",
+"grp": "ME",
+"size": 0.09,
+"depth": [
+1,
+20
+]
+},
+{
+"id": "hikarikinme",
+"name": "ヒカリキンメダイ",
+"grp": "ME",
+"size": 0.2,
+"depth": [
+2,
+40
+]
+},
+{
+"id": "bluetang",
+"name": "ナンヨウハギ",
+"grp": "NZ",
+"size": 0.25,
+"depth": [
+2,
+40
+]
+},
+{
+"id": "kiirohagi",
+"name": "キイロハギ",
+"grp": "NZ",
+"size": 0.18,
+"depth": [
+1,
+45
+]
+},
+{
+"id": "tenguhagi",
+"name": "テングハギ",
+"grp": "NZ",
+"size": 0.5,
+"depth": [
+1,
+80
+]
+},
+{
+"id": "hifukiaigo",
+"name": "ヒフキアイゴ",
+"grp": "NZ",
+"size": 0.2,
+"depth": [
+1,
+25
+]
+},
+{
+"id": "hirenaga",
+"name": "ヒレナガハギ",
+"grp": "NZ",
+"size": 0.3,
+"depth": [
+1,
+30
+]
+},
+{
+"id": "montsukihagi",
+"name": "モンツキハギ",
+"grp": "NZ",
+"size": 0.3,
+"depth": [
+2,
+45
+]
+},
+{
+"id": "boxfish",
+"name": "ミナミハコフグ",
+"grp": "-",
+"size": 0.2,
+"depth": [
+2,
+14
+]
+},
+{
+"id": "harisenbon",
+"name": "ハリセンボン",
+"grp": "-",
+"size": 0.3,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "kokutenfugu",
+"name": "コクテンフグ",
+"grp": "-",
+"size": 0.25,
+"depth": [
+2,
+25
+]
+},
+{
+"id": "herayagara",
+"name": "ヘラヤガラ",
+"grp": "-",
+"size": 0.6,
+"depth": [
+1,
+120
+]
+},
+{
+"id": "hanabirautsubo",
+"name": "ハナビラウツボ",
+"grp": "-",
+"size": 0.9,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "tsumaguro",
+"name": "ツマグロ",
+"grp": "-",
+"size": 1.4,
+"depth": [
+0.5,
+20
+]
+},
+{
+"id": "ootenjiku",
+"name": "オオテンジクザメ",
+"grp": "-",
+"size": 2.6,
+"depth": [
+3,
+70
+]
+},
+{
+"id": "kaeruanko",
+"name": "オオモンカエルアンコウ",
+"grp": "-",
+"size": 0.3,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "hekoayu",
+"name": "ヘコアユ",
+"grp": "-",
+"size": 0.14,
+"depth": [
+1,
+20
+]
+},
+{
+"id": "nishikifuuraiuo",
+"name": "ニシキフウライウオ",
+"grp": "-",
+"size": 0.12,
+"depth": [
+5,
+30
+]
+},
+{
+"id": "aoyagara",
+"name": "アオヤガラ",
+"grp": "-",
+"size": 1,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "moyoufugu",
+"name": "モヨウフグ",
+"grp": "-",
+"size": 0.6,
+"depth": [
+3,
+50
+]
+},
+{
+"id": "ojisan",
+"name": "オジサン",
+"grp": "SN",
+"size": 0.25,
+"depth": [
+1,
+40
+]
+},
+{
+"id": "akahimeji",
+"name": "アカヒメジ",
+"grp": "SN",
+"size": 0.3,
+"depth": [
+1,
+50
+]
+},
+{
+"id": "clownfish",
+"name": "カクレクマノミ",
+"grp": "SZ",
+"size": 0.1,
+"depth": [
+3,
+15
+]
+},
+{
+"id": "chromis",
+"name": "デバスズメダイ",
+"grp": "SZ",
+"size": 0.08,
+"depth": [
+1,
+12
+]
+},
+{
+"id": "sorasuzu",
+"name": "ソラスズメダイ",
+"grp": "SZ",
+"size": 0.07,
+"depth": [
+1,
+20
+]
+},
+{
+"id": "rokusen",
+"name": "ロクセンスズメダイ",
+"grp": "SZ",
+"size": 0.15,
+"depth": [
+1,
+15
+]
+},
+{
+"id": "hirenagasuzu",
+"name": "ヒレナガスズメダイ",
+"grp": "SZ",
+"size": 0.12,
+"depth": [
+2,
+25
+]
+},
+{
+"id": "yosujifuedai",
+"name": "ヨスジフエダイ",
+"grp": "TA",
+"size": 0.3,
+"depth": [
+3,
+150
+]
+},
+{
+"id": "chouchoukoshoudai",
+"name": "チョウチョウコショウダイ",
+"grp": "TA",
+"size": 0.7,
+"depth": [
+3,
+30
+]
+},
+{
+"id": "takasago",
+"name": "タカサゴ",
+"grp": "TA",
+"size": 0.25,
+"depth": [
+3,
+40
+]
+},
+{
+"id": "koroda",
+"name": "コロダイ",
+"grp": "TA",
+"size": 0.55,
+"depth": [
+2,
+30
+]
+},
+{
+"id": "hamafuefuki",
+"name": "ハマフエフキ",
+"grp": "TA",
+"size": 0.6,
+"depth": [
+5,
+75
+]
+},
+{
+"id": "chouchoukoshoudai-juv",
+"name": "チョウチョウコショウダイの幼魚",
+"grp": "TA",
+"size": 0.15,
+"depth": [
+1,
+15
+]
+},
+{
+"id": "onikamasu",
+"name": "オニカマス",
+"grp": "TM",
+"size": 1.3,
+"depth": [
+1,
+100
+]
+},
+{
+"id": "okizayori",
+"name": "オキザヨリ",
+"grp": "DT",
+"size": 1.1,
+"depth": [
+0.2,
+3
+]
+},
+{
+"id": "isomaguro",
+"name": "イソマグロ",
+"grp": "SB",
+"size": 1.2,
+"depth": [
+8,
+24
+]
+},
+{
+"id": "katsuo",
+"name": "カツオ",
+"grp": "SB",
+"size": 0.7,
+"depth": [
+1,
+100
+]
+},
+{
+"id": "sardine",
+"name": "マイワシ",
+"grp": "IW",
+"size": 0.2,
+"depth": [
+4,
+30
+]
+},
+{
+"id": "gonzui",
+"name": "ゴンズイ",
+"grp": "KO",
+"size": 0.15,
+"depth": [
+1,
+20
+]
+},
+{
+"id": "sakuramasu",
+"name": "サクラマス",
+"grp": "SK",
+"size": 0.5,
+"depth": [
+0,
+30
+]
+},
+{
+"id": "madara",
+"name": "マダラ",
+"grp": "TR",
+"size": 0.8,
+"depth": [
+10,
+80
+]
+},
+{
+"id": "houraieso",
+"name": "ホウライエソ",
+"grp": "SH",
+"size": 0.3,
+"depth": [
+200,
+430
+]
+},
+{
+"id": "onikinme",
+"name": "オニキンメ",
+"grp": "SH",
+"size": 0.16,
+"depth": [
+250,
+430
+]
+}
+]

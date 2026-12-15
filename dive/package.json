@@ -8,7 +8,8 @@
     "manifest": "node scripts/gen-photo-manifest.mjs && node scripts/gen-flora-manifest.mjs",
     "build": "npm run manifest && tsc && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "artifact": "npm run build && node scripts/make-artifact.mjs dist dist/artifact.html && node scripts/make-artifact.mjs dist dist/play.html --page"
+    "artifact": "npm run build && node scripts/make-artifact.mjs dist dist/artifact.html && node scripts/make-artifact.mjs dist dist/play.html --page",
+    "lab": "tsc -p lab && vite build --config lab/vite.config.ts && node scripts/make-artifact.mjs lab/dist lab/play.html --page"
   },
   "dependencies": {
     "three": "^0.184.0"
