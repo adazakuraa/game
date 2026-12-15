@@ -82,6 +82,8 @@ type Agent = {
   gx?: number; gh?: number; gz?: number; gy?: number;
   /** swim v2 (PHASE8-DESIGN §4.2): tail-beat phase, pectoral phase, amplitude factor, beat/glide timer and state,
    *  heading of the last write, smoothed turn rate, C-start timer, inside flight distance last frame */
+  /** te＝進みたい向きとの差（rad）、yr＝体の向きの角速度（rad/s） */
+  te?: number; yr?: number;
   swPh?: number; flPh?: number; ak?: number; gl?: number; gs?: number; pyaw?: number; tn?: number; cst?: number; fl?: boolean;
   /** level of detail chosen last time it was drawn (0 L0 / 1 L1 / 2 atlas card), for the hysteresis (§1.1) */
   lod?: 0 | 1 | 2;
@@ -728,6 +730,10 @@ export const FLOOR_EXACT = 45;
 /** 埋まった個体の寄せ直し：試す輪の半径（m）と、元の高さからの最大のずれ（m） */
 export const UNBURY = { rings: [0.4, 0.8, 1.2, 1.8, 2.5, 3.5], maxDy: 2.5 };
 export const SPREAD = { cell: 5, maxSpecies: 3, maxHead: 28, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
+/** 1 ダイブで会える種の数の上限（エリアごと。レア度 4・3・2 の種の数）と、絞った 1 種につき呼び戻すレア度 1 の群れの数（fill） */
+/** 魚の旋回：向きの変わる速さの上限（rad/s。大型 big〜小型 small、`size` が sizeK 倍で大型寄り）・逃げの倍率・横滑りを消す速さ */
+export const TURN = { big: 0.9, small: 2.6, sizeK: 1.5, burst: 2.4, minSpeed: 0.12, lateral: 3.2, lateralBurst: 0.8, acc: 6, accBurst: 18 };
+export const SPECIES_CAP = { 4: 1, 3: 3, 2: 12, fill: 2 } as const;
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
 /**
@@ -1935,7 +1941,22 @@ export class Creatures {
     return lv;
   }
 
-  private orient(rt: SpeciesRuntime, a: Agent, k: number) {
+  /** 速度の横成分（体の向きに直角な分）を減らし、向きの食い違いが大きいほど前進の速さも落とす（魚の旋回の弧） */
+  private alignVelocity(a: Agent, dt: number, burst: boolean): void {
+    const sp = a.v.length();
+    if (sp < TURN.minSpeed) return;
+    const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
+    const along = a.v.x * fx + a.v.z * fz;
+    const lx = a.v.x - fx * along, lz = a.v.z - fz * along;
+    const kk = Math.min(1, dt * (burst ? TURN.lateralBurst : TURN.lateral));
+    a.v.x -= lx * kk; a.v.z -= lz * kk;
+    if (along < 0) { const bk = Math.min(1, dt * 4); a.v.x -= fx * along * bk; a.v.z -= fz * along * bk; } // 魚は後ろへ泳がない：止まって向きを変えてから進む
+    // 向きの食い違い（0〜π）が大きいほど、その分の速さを落とす
+    const miss = Math.atan2(Math.hypot(lx, lz), along);
+    if (miss > 0.5 && !burst) { const slow = 1 - Math.min(0.6, (miss - 0.5) * 0.35) * Math.min(1, dt * 4); a.v.x *= slow; a.v.z *= slow; }
+  }
+
+  private orient(rt: SpeciesRuntime, a: Agent, k: number, dt = 0) {
     const def = rt.def;
     const sp = a.v.length();
     // Phase 9 S5 (PHASE9-DESIGN §3.3): a river fish holding station (slow) faces upstream; the faster it swims, the more its own heading wins
@@ -1956,7 +1977,18 @@ export class Creatures {
       let dy = yaw - a.yaw;
       while (dy > Math.PI) dy -= Math.PI * 2;
       while (dy < -Math.PI) dy += Math.PI * 2;
-      a.yaw += dy * k * (1 - wUp);
+      a.te = dy; // 進みたい向きとのずれ（泳ぎの更新が、頭を先に曲げる量に使う）
+      let step = dy * k * (1 - wUp);
+      // 魚は向きの変わる速さに上限があり、しかも急には回り出さない（角速度がなめらかに立ち上がる）。
+      // 大きい魚ほどゆっくり、逃げ始め（C スタート）・全力の逃げは速い
+      if (dt > 0 && def.kind === 'fish' && sp > TURN.minSpeed) {
+        const burst = (a.cst ?? 0) > 0 || (a.dashT ?? 0) > 0;
+        const w = (TURN.big + (TURN.small - TURN.big) / (1 + def.size * TURN.sizeK)) * (burst ? TURN.burst : 1);
+        const want = clamp(step / dt, -w, w);
+        a.yr = (a.yr ?? 0) + (want - (a.yr ?? 0)) * Math.min(1, dt * (burst ? TURN.accBurst : TURN.acc));
+        step = a.yr * dt;
+      } else a.yr = 0;
+      a.yaw += step;
     }
     if (a.watch && a.watch > 0) {
       // broadside to the diver: steer toward the nearer of the two tangent headings
@@ -2077,7 +2109,13 @@ export class Creatures {
       let dy = a.yaw - (a.pyaw ?? a.yaw);
       while (dy > Math.PI) dy -= Math.PI * 2;
       while (dy < -Math.PI) dy += Math.PI * 2;
-      tn += (clamp(dy / dt, -SWIM.turnMax, SWIM.turnMax) - tn) * Math.min(1, dt * 5);
+      // 頭が先に曲がる：曲げの量は「体の向きが進みたい向きからどれだけずれているか」で決める（向きが追いつくにつれて戻る）。
+      // 曲げが戻る間は尾をひと振り強くして、体をまっすぐに蹴り戻す
+      const lead = clamp((a.te ?? 0) * SWIM.leadK, -SWIM.leadMax, SWIM.leadMax);
+      const rate = clamp(dy / dt, -SWIM.turnMax, SWIM.turnMax) * 0.4;
+      const tnT = clamp(lead + rate, -SWIM.leadMax, SWIM.leadMax);
+      tn += (tnT - tn) * Math.min(1, dt * (Math.abs(tnT) > Math.abs(tn) ? SWIM.leadIn : SWIM.leadOut));
+      if (Math.abs(tn) > 0.5 && Math.abs(tnT) < Math.abs(tn)) ak = Math.min(1.3, ak + SWIM.kick * dt * 6);
     }
     a.swPh = ph; a.flPh = fph; a.ak = ak; a.gl = gl; a.gs = gs; a.tn = tn; a.cst = cst;
     a.pyaw = a.yaw;
@@ -2501,6 +2539,58 @@ export class Creatures {
         if (keep) keep.absent = false;
       }
     }
+    this.limitSpecies(player);
+  }
+
+  /**
+   * 1 回のダイブで会える種の数の上限（「この種に会えた」の特別感を保つ）。エリア（`def.zone`）ごとに、
+   * 抽選で出ることになった種のうちレア度の高いものを `SPECIES_CAP` 種までに絞る（どの種を残すかは抽選。光景の主役・デバッグで選んだ種は対象外）。
+   * 絞った分だけ、同じエリアのレア度 1 の種の「いなかった群れ」を `fill` 群ずつ呼び戻して、海がさみしくならないようにする。
+   */
+  private limitSpecies(player: THREE.Vector3): void {
+    this.roster.clear();
+    if (this.only) return;
+    const zones = new Map<string, SpeciesRuntime[]>();
+    for (const rt of this.list) {
+      if (rt.def.kind === 'none' || rt.def.noPhoto || this.stage.has(rt.def.id) || rt.def.aggro?.kind === 'light') continue;
+      if (rt.groups.some((g) => !g.absent)) { const z = String(rt.def.zone); (zones.get(z) ?? zones.set(z, []).get(z)!).push(rt); }
+    }
+    for (const [zone, present] of zones) {
+      let dropped = 0;
+      for (const rar of [4, 3, 2] as const) {
+        const cap = SPECIES_CAP[rar];
+        const ofRar = present.filter((rt) => rt.def.rarity === rar);
+        for (let i = ofRar.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [ofRar[i], ofRar[j]] = [ofRar[j], ofRar[i]]; }
+        for (const rt of ofRar.slice(cap)) { for (const g of rt.groups) g.absent = true; dropped++; }
+      }
+      if (!dropped) continue;
+      // 呼び戻す：同じエリアのレア度 1 の種の、いなかった群れ
+      const pool: { rt: SpeciesRuntime; gi: number }[] = [];
+      for (const rt of this.list) if (rt.def.rarity === 1 && String(rt.def.zone) === zone && rt.def.when !== 'night' && !rt.def.aggro) rt.groups.forEach((g, gi) => { if (g.absent && !this.gated(rt.def, g)) pool.push({ rt, gi }); });
+      for (let n = dropped * SPECIES_CAP.fill; n > 0 && pool.length; n--) {
+        const k = Math.floor(this.rnd() * pool.length);
+        const { rt, gi } = pool.splice(k, 1)[0];
+        const g = rt.groups[gi];
+        g.absent = false;
+        if (this.canRelocate(rt.def)) this.relocate(rt, gi, player, 4);
+      }
+    }
+    // このダイブの顔ぶれ：レア度 2 以上は、はじめに決まった種だけ（遠い群れの再抽選や夜の入れ替わりでも増やさない）
+    for (const rt of this.list) if (rt.def.rarity >= 2 && rt.groups.some((g) => !g.absent)) this.roster.add(rt.def.id);
+  }
+
+  /** このダイブの顔ぶれ（レア度 2 以上の種）。`limitSpecies` が決める */
+  private roster = new Set<string>();
+  /** 再抽選（遠い群れ・夜の入れ替わり）でこの種を出してよいか。レア度 1 は常に可。夜だけの種は、エリアごとの上限の空きがあれば顔ぶれに加える */
+  private rosterAllows(def: SpeciesDef): boolean {
+    if (this.only || def.rarity === 1 || this.roster.has(def.id)) return true;
+    if (def.when !== 'night' || !this.night || def.rarity < 2) return false;
+    const zone = String(def.zone);
+    let n = 0;
+    for (const rt of this.list) if (rt.def.rarity === def.rarity && String(rt.def.zone) === zone && this.roster.has(rt.def.id)) n++;
+    if (n >= SPECIES_CAP[def.rarity as 2 | 3 | 4]) return false;
+    this.roster.add(def.id);
+    return true;
   }
 
   /** A random species with an individual within `radius` (for photo requests). */
@@ -2612,7 +2702,7 @@ export class Creatures {
         if (rt.def.rarity >= 3 && this.rnd() > 0.15) continue;
         rt.groups.forEach((g, gi) => {
           if (Math.hypot(g.c.x - player.x, g.c.z - player.z) > 100) {
-            g.absent = this.rnd() > this.presence(rt.def) * this.nightGate(rt.def);
+            g.absent = !this.rosterAllows(rt.def) || this.rnd() > this.presence(rt.def) * this.nightGate(rt.def);
             if (!g.absent) this.relocate(rt, gi, player);
             if (!g.absent && this.gated(rt.def, g)) g.absent = true;
           }
@@ -2988,7 +3078,9 @@ export class Creatures {
         // near the diver, keep swimmers outside coral heads and rocks
         if (dPlayer < 25 && def.hab !== 'under') resolveSphere(a.p, a.s * 0.25, a.v);
         if (a.p.y > -0.3 && SOUTH_REGIONS.has(def.region as string)) a.p.y = -0.3; // a boulder's push-out must not lift a river fish out of the water
-        this.orient(rt, a, 1 - Math.exp(-dt * (def.size > 3 ? 1.2 : 5)));
+        // 進む向きは体の向きに引かれる（横滑りしない）：曲がるときは弧を描き、向きを変える間は少し速さが落ちる
+        if (def.kind === 'fish' && !a.fixed && !(a.dashT && a.dashT > 0)) this.alignVelocity(a, dt, (a.cst ?? 0) > 0);
+        this.orient(rt, a, 1 - Math.exp(-dt * (def.size > 3 ? 1.2 : 5)), dt);
         this.writeInstance(rt, a, i);
       }
       if (!rt.mesh) continue;
@@ -3240,7 +3332,7 @@ export class Creatures {
       }
       const movable = this.canRelocate(rt.def);
       rt.groups.forEach((g, gi) => {
-        g.absent = Math.random() > this.presence(rt.def);
+        g.absent = !this.rosterAllows(rt.def) || Math.random() > this.presence(rt.def);
         if (!g.absent && movable) this.relocate(rt, gi, player, 4);
       });
     }
