@@ -155,6 +155,10 @@ figcaption{padding:4px 8px 6px;line-height:1.3}
 .c[data-s=hold] .jb [data-v=hold]{background:#e0b04a;color:#201500;border-color:#e0b04a}
 .c[data-s=del] .jb [data-v=del]{background:#e5624f;color:#1d0501;border-color:#e5624f}
 #ex textarea{width:100%;min-height:50vh;font:inherit;font-size:14px;color:var(--tx);background:#10202e;border:1px solid var(--line);border-radius:8px;padding:8px}
+.ord>h2{cursor:pointer;-webkit-user-select:none;user-select:none}
+.ord>h2::before{content:'▼';font-size:12px;color:var(--sub);width:14px}
+.ord.closed>h2::before{content:'▶'}
+.ord.closed>:not(h2){display:none}
 .memo{margin:4px 0 8px}
 .memo summary{font-size:13px;color:var(--sub);cursor:pointer;padding:4px 0}
 .memo.has summary{color:var(--new);font-weight:700}
@@ -186,6 +190,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
     <button data-f="hold" aria-pressed="false">保留 <span></span></button>
     <button data-f="del" aria-pressed="false">削除 <span></span></button>
     <button id="bx" type="button">まとめてコピー</button>
+    <button id="oc" type="button">目を全部畳む</button>
   </div>
   <nav id="nav">%%NAV%%</nav>
 </header>
@@ -248,6 +253,10 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
     $('di').style.cssText=c.dataset.bg;$('di').setAttribute('aria-label',c.dataset.n);$('dlg').showModal()});
   $('dc').addEventListener('click',function(){$('dlg').close()});
   $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+  function setClosed(c){ords.forEach(function(o){o.classList.toggle('closed',c)});$('oc').textContent=c?'目を全部開く':'目を全部畳む';$('oc').dataset.c=c?'1':''}
+  $('oc').addEventListener('click',function(){setClosed(!$('oc').dataset.c)});
+  ords.forEach(function(o){o.querySelector('h2').addEventListener('click',function(){o.classList.toggle('closed')})});
+  document.querySelectorAll('#nav a').forEach(function(a){a.addEventListener('click',function(){var t=document.querySelector(a.getAttribute('href'));if(t)t.classList.remove('closed')})});
   apply();
 })();
 </script>
