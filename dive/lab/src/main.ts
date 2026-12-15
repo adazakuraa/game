@@ -147,17 +147,30 @@ let viewYaw = Math.PI / 2, viewPitch = 0.05, viewDist = 1;
 let viewSwim = 1; // 0 止まる 1 ゆっくり 2 速く
 let viewTurn = false;
 const VIEW_AT = new THREE.Vector3(0, 0, 0);
-function viewSpot() {
-  // 砂地の開けた場所（光が届く浅め）
-  const x = -20, z = -45;
-  VIEW_AT.set(x, reef.floor(x, z) + 2.2, z);
+function viewSpot(size: number) {
+  // 岩から離れた砂地。大きい魚ほど広く深い所（カメラが岩に埋まったり水面より上に出たりしない）
+  const need = Math.max(3, size * 1.8 + 2);
+  let best = { x: -20, z: -45, d: -1 };
+  for (let i = 0; i < 120; i++) {
+    const x = -60 + (i % 12) * 11, z = -60 + Math.floor(i / 12) * 13;
+    const fl = reef.floor(x, z);
+    const room = -fl - 1; // 水面までの高さ
+    if (room < size * 1.2 + 3) continue;
+    let d = 1e9;
+    for (const r of reef.rocks) d = Math.min(d, Math.hypot(r.x - x, r.z - z) - r.r);
+    // 浅い方を少し優先（明るい）
+    const score = Math.min(d, need * 1.5) - (-fl) * 0.05;
+    if (score > best.d) best = { x, z, d: score };
+  }
+  const fl = reef.floor(best.x, best.z);
+  VIEW_AT.set(best.x, Math.min(-size * 0.6 - 1.2, fl + Math.max(2.2, size * 0.7 + 0.8)), best.z);
 }
 async function openView(id: string) {
   const e = entries.find((s) => s.id === id)!;
   let sp = loaded.get(id);
   if (!sp) { sp = await loadSpecies(PLATES, e); loaded.set(id, sp); }
   if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
-  viewSpot();
+  viewSpot(e.size);
   viewGroup = new FishGroup(sp, 1, { center: VIEW_AT.clone(), radius: 0.01, floor: () => -100, top: 0 });
   viewGroup.hover = true;
   const f = viewGroup.fish[0];
@@ -165,7 +178,7 @@ async function openView(id: string) {
   f.yaw = 0;
   f.hist.fill(0);
   scene.add(viewGroup.mesh);
-  viewDist = Math.max(0.35, e.size * 2.6);
+  viewDist = Math.max(0.35, e.size * (e.size > 2 ? 1.7 : 2.6));
   pipe.focus = viewDist;
   setMode('view');
   $('info').textContent = `${e.name}（${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
@@ -452,6 +465,8 @@ function update(dt: number) {
     const dir = new THREE.Vector3(Math.sin(viewYaw) * Math.cos(viewPitch), Math.sin(viewPitch), Math.cos(viewYaw) * Math.cos(viewPitch));
     cam.position.copy(c).addScaledVector(dir, viewDist);
     if (showOld) cam.position.x += L * 0.8;
+    // 水面より上・海底より下に出ない（大きい魚を上から見る時など）
+    cam.position.y = Math.min(-0.6, Math.max(reef.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
     cam.lookAt(showOld ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
     focusTarget = viewDist;
   }
