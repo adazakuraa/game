@@ -7,6 +7,7 @@
 // 座標：頭が +Z、上が +Y、左右が X。長さはメートル。各頂点に s（吻端 0 → 尾柄 1、尾びれは 1 より先）を持たせ、
 // シェーダの背骨（fishMaterial.ts）がこれで体を曲げる。
 import * as THREE from 'three';
+import { OFF } from '../flags';
 import { FIN_FRINGE, FLAT_FORM, fringeAt, formK, formOf, type BodyForm } from './shapes';
 
 export type PlateData = {
@@ -38,7 +39,29 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; s: number[]; kind: n
 /**
  * alphaAt(u, v): 板のアルファ（0〜1。u,v はテクスチャ座標）。ひれの膜の透明な区画を除くのに使う
  */
-export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: number) => number, flat = false): FishBuild {
+/**
+ * 上から見た幅の包絡（最大の幅に対する比、s＝吻端 0〜尾柄 1）。実物の魚の背面の写真・図の輪郭を目安にした
+ * （タイ・スズキ型：最も太いのは 0.25〜0.4、尾柄で最大の約 2 割）。ウナギ型は後ろまで太さが続く。ハコフグ型は箱なので使わない
+ */
+const TOP_PROF: Record<string, [number, number][] | null> = {
+  def: [[0, 1], [0.45, 1], [0.6, 0.84], [0.75, 0.6], [0.85, 0.42], [0.93, 0.3], [1, 0.24]],
+  car: [[0, 1], [0.5, 1], [0.65, 0.8], [0.8, 0.52], [0.9, 0.32], [1, 0.2]], // アジ・マグロ：尾柄が細い
+  ang: [[0, 1], [0.65, 1], [0.85, 0.8], [1, 0.55]],
+  shk: [[0, 1], [0.45, 1], [0.65, 0.75], [0.8, 0.5], [0.92, 0.32], [1, 0.26]],
+  ost: null,
+  flat: null,
+};
+function profAt(p: [number, number][], s: number) {
+  if (s <= p[0][0]) return p[0][1];
+  for (let i = 0; i < p.length - 1; i++) if (s <= p[i + 1][0]) {
+    const f = (s - p[i][0]) / (p[i + 1][0] - p[i][0]);
+    const c = f * f * (3 - 2 * f);
+    return p[i][1] + (p[i + 1][1] - p[i][1]) * c;
+  }
+  return p[p.length - 1][1];
+}
+
+export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: number) => number, flat = false, swimKind = 'sub'): FishBuild {
   const P = d.plate;
   const T = P.h * 2 + P.ph; // 板の全体の高さ（px）
   // 平たい魚（エイ・アンコウ）：元の GLB は横のカメラから背中が見える向きなので、板は「上から見た形」。
@@ -85,7 +108,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     }
     if (after > minH * 1.12) sPed = minS;
   }
-  const baseWidth = (s: number) => {
+  const rawWidth = (s: number) => {
     const { t, b } = contour(s);
     let hh = Math.max(0, (t - b) / 2);
     if (form.core) hh = Math.min(hh, form.core * L);
@@ -93,9 +116,20 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     if (form.maxW) w = Math.min(w, form.maxW * L);
     return w;
   };
+  // 上から見た幅の包絡：実物の魚は体の前 1/3 で最も太く、そこから尾柄へ一様に細る。
+  // 板の体高（ひれや尾びれの付け根が混ざる）から幅を出すだけだと、尾柄の直前まで太いままで、最後に急に細る（ユーザー確認）
+  const prof = TOP_PROF[flat ? 'flat' : swimKind] ?? TOP_PROF.def;
+  let wMax = 0;
+  for (let k = 0; k <= 20; k++) wMax = Math.max(wMax, rawWidth(0.12 + (k / 20) * 0.4));
+  const baseWidth = (s: number) => {
+    const w = rawWidth(s);
+    if (!prof || OFF.has('taper')) return w;
+    return Math.min(w, wMax * profAt(prof, s));
+  };
   const wPed0 = baseWidth(Math.min(1, sPed));
   // 尾柄の後ろ 15% は、体の太さから尾びれの付け根の厚さへなめらかに細る（太い体からいきなり薄い膜にしない）
-  const finRoot = 0.006 * L;
+  // 尾柄の端（尾びれの付け根）の厚さ：最大の幅の 15%（実物の尾柄は付け根でも少し厚みがあり、尾びれの膜へ続けて細る）
+  const finRoot = OFF.has('taper') ? 0.006 * L : Math.max(0.006 * L, Math.min(0.016 * L, wMax * 0.15));
   const taper = (s: number, w: number) => {
     const s0 = Math.min(sPed, 1) - 0.15;
     if (s <= s0) return w;

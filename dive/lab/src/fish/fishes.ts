@@ -54,7 +54,10 @@ const SPECIES_MODE: Record<string, string> = {
 const SCHOOL: Record<string, number> = { chromis: 24, takasago: 30, sardine: 60, kasumiaji: 5, giganmeaji: 12, gonzui: 20, kingyohanadai: 18, hanagoi: 14, kinsenishimochi: 10, katsuo: 8, sorasuzu: 6, hatatatedai: 6, kiirohagi: 6, ojisan: 4 };
 
 export function modeOf(e: SpeciesEntry): Mode {
-  return MODE[SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'sub'];
+  return MODE[modeName(e)];
+}
+export function modeName(e: SpeciesEntry): string {
+  return SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'sub';
 }
 
 const NO_SCALES = new Set(['boxfish', 'harisenbon', 'kokutenfugu', 'moyoufugu', 'hanabirautsubo', 'tsumaguro', 'ootenjiku', 'kaeruanko', 'gonzui', 'herayagara', 'aoyagara', 'nishikifuuraiuo', 'onidaruma', 'futairo', 'umitengu']);
@@ -189,7 +192,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     const y = Math.min(ch - 1, Math.max(0, Math.floor((1 - v) * ch)));
     return px[(y * cw + x) * 4 + 3] / 255;
   };
-  const build = buildFish(data, e.grp, alphaAt, !!e.flat);
+  const build = buildFish(data, e.grp, alphaAt, !!e.flat, modeName(e));
   const tex = new THREE.CanvasTexture(canvas);
   tex.flipY = true;
   tex.colorSpace = THREE.SRGBColorSpace;
