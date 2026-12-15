@@ -80,10 +80,14 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tColor;
 uniform vec2 uRes;
-uniform float uFocus, uAperture, uDofOn, uExposure, uTime, uGrain, uUnder;
+uniform float uFocus, uAperture, uDofOn, uExposure, uTime, uGrain, uUnder, uFar;
 uniform vec3 uWB;
 // 錯乱円（画素）。薄いレンズ：c ∝ |1/焦点距離 − 1/距離|
-float coc(float d) { return clamp(uAperture * abs(1.0 / uFocus - 1.0 / max(d, 0.05)) * uRes.y * 0.02, 0.0, 14.0); }
+// 泳ぐ時（uFar=1）：手前はくっきり、遠いほど水の濁りでにじむ（空気遠近のような見え方。8 m からにじみ始め 30 m で最大）
+float coc(float d) {
+  if (uFar > 0.5) return smoothstep(8.0, 30.0, d) * 3.5 * uRes.y / 720.0;
+  return clamp(uAperture * abs(1.0 / uFocus - 1.0 / max(d, 0.05)) * uRes.y * 0.02, 0.0, 14.0);
+}
 vec3 aces(vec3 x) { const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14; return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0); }
 vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -96,7 +100,7 @@ void main() {
     vec3 acc = col; float wsum = 1.0;
     const int N = 28;
     float ga = 2.39996323;
-    float rMax = max(r0, 6.0);
+    float rMax = uFar > 0.5 ? max(r0, 1.0) : max(r0, 6.0);
     for (int i = 1; i < N; i++) {
       float fi = float(i);
       float rr = sqrt(fi / float(N)) * rMax;
@@ -140,6 +144,8 @@ export class Pipeline {
   scale = 1;
   focus = 3;
   dofOn = true;
+  /** 泳ぐ時の遠くだけのにじみ */
+  farBlur = false;
 
   constructor(private renderer: THREE.WebGLRenderer) {
     const opt = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
@@ -177,6 +183,7 @@ export class Pipeline {
         uRes: { value: new THREE.Vector2() },
         uFocus: { value: 3 },
         uAperture: { value: 0.35 },
+        uFar: { value: 0 },
         uDofOn: { value: 1 },
         uExposure: { value: 1.25 },
         uTime: OPTICS.uTime,
@@ -228,7 +235,8 @@ export class Pipeline {
     this.pass(this.fogMat, this.rtFog);
     const f = this.finalMat.uniforms;
     f.uFocus.value = this.focus;
-    f.uDofOn.value = this.dofOn ? 1 : 0;
+    f.uDofOn.value = this.dofOn || this.farBlur ? 1 : 0;
+    f.uFar.value = this.dofOn ? 0 : this.farBlur ? 1 : 0;
     f.uUnder.value = cam.position.y < 0 ? 1 : 0;
     this.pass(this.finalMat, null);
   }

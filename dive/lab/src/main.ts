@@ -482,6 +482,7 @@ function frame() {
     pipe.finalMat.uniforms.uWB.value.set(g[0] / lum, g[1] / lum, g[2] / lum);
   }
   pipe.dofOn = SET.dof && mode === 'view';
+  pipe.farBlur = SET.dof && mode === 'dive';
   renderer.info.reset();
   pipe.render(scene, surfaceScene, cam);
   if (snapReq) snapNow();
