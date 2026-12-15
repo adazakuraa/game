@@ -8,7 +8,13 @@
 import * as THREE from 'three';
 import { underwater } from '../water/optics';
 
-export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number };
+export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap };
+/**
+ * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
+ * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
+ * （Rosenberger 2001：エイの胸びれの泳ぎは波打ちから羽ばたきまで連続していて、波の数は種で 0.5 未満〜数本）
+ */
+export type Flap = { a: number; k: number; f: number; span: number };
 
 export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim: SwimParams, glint: number) {
   const mat = new THREE.MeshStandardMaterial({
@@ -26,7 +32,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uEnv: { value: new THREE.Vector3(...swim.env) },
     uAmp: { value: swim.amp },
     uGlint: { value: glint },
-    uScaleCells: { value: new THREE.Vector2(110, 240) } // 板の縦は 3 段（体・ひれ・胸びれ）なので縦を細かく,
+    uScaleCells: { value: new THREE.Vector2(110, 240) }, // 板の縦は 3 段（体・ひれ・胸びれ）なので縦を細かく
+    uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
   };
   underwater(mat, {
     uniforms,
@@ -36,6 +43,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
       uniform float uL, uZHead, uLambda, uPivot, uAmp;
       uniform vec3 uEnv;
+      uniform vec4 uFlap; // x 振れ, y 波の数, z 速さの比, w 翼の半分の幅（m）
       varying float vKind;
       float envA(float s) { return uAmp * max(0.0, uEnv.x + uEnv.y * s + uEnv.z * s * s); }
       float bendAt(float s) {
@@ -92,6 +100,16 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           return;
         }
         float s = aS;
+        if (uFlap.x > 0.0) {
+          // 翼：外側ほど大きく上下する。前から後ろへ進む波。付け根の近くは動かない
+          float ax = clamp(abs(r.x) / uFlap.w, 0.0, 1.0);
+          float w = pow(ax, 1.7);
+          float ph = iSwim.x * uFlap.z - s * uFlap.y;
+          r.y += uFlap.x * uL * w * sin(ph) * (0.35 + 0.65 * iSwim.y);
+          // 法線も傾ける（羽ばたきの面の傾き）
+          float dydx = uFlap.x * uL * 1.7 * pow(max(ax, 1e-3), 0.7) / uFlap.w * sin(ph) * sign(r.x) * (0.35 + 0.65 * iSwim.y);
+          nrm = normalize(nrm + vec3(-dydx * nrm.y, dydx * nrm.x, 0.0));
+        }
         if (aKind > 0.5 && aKind < 1.5) {
           // 正中のひれ：縁ほど大きく、後ろへ進む波で揺れる
           r.x += aFin * uL * 0.07 * sin(iSwim.w - s * 9.0) * (0.6 + 0.4 * iSwim.y);

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { buildFish, type FishBuild, type PlateData } from './body';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
-export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string };
+export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string; flat?: boolean };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
 type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number; glide: number };
@@ -26,6 +26,13 @@ const MODE: Record<string, Mode> = {
   shk: { env: [0.02, -0.06, 0.15], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.2 }, // サメ（亜アジ型。大きいほどゆっくり）
   pip: { env: [0.005, 0.0, 0.025], lambda: 1.6, amp: 1.0, cruise: 0.25, school: 0, fins: 0.8, glide: 0 }, // ヤガラ・ヨウジ・ヘコアユ
   bot: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.6, glide: 0 }, // 底でじっとする（カサゴ・ハゼ）
+  ray: { env: [0.0, 0.0, 0.012], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.45 }, // エイ：体は曲げず、翼で進む（尾は少しだけ）
+};
+/** エイの翼の羽ばたき（fishMaterial の Flap。span は組んだ体から決める） */
+const FLAP: Record<string, { a: number; k: number; f: number }> = {
+  gangiei: { a: 0.035, k: 7.0, f: 1.0 }, // 波打ち型：翼の縁に 1 本強の波
+  madaratobiei: { a: 0.16, k: 1.6, f: 0.5 }, // 羽ばたき型
+  manta: { a: 0.17, k: 1.3, f: 0.4 }, // 羽ばたき型（大きく、ゆっくり）
 };
 const GROUP_MODE: Record<string, string> = {
   CH: 'lab', NZ: 'lab', BE: 'lab', KW: 'bal', SZ: 'sub', HN: 'sub', TA: 'sub', ME: 'sub', HA: 'sub', AJ: 'car', SB: 'car', IW: 'car', TM: 'car',
@@ -39,6 +46,7 @@ const SPECIES_MODE: Record<string, string> = {
   ...Object.fromEntries(['anko', 'meganeuo', 'namazu', 'pleco', 'kajika', 'dangouo', 'haokoze', 'ogurotoragisu', 'hebiginpo', 'giantkelpfish', 'dojou', 'gigi', 'shinkaikusauo', 'kooriuo', 'mebaru'].map((k) => [k, 'bot'])),
   tatsunootoshigo: 'ost', ginzame: 'lab', akamanbou: 'lab', itoyo: 'lab',
   // 体をまっすぐ保ち、長い背びれ（またはしりびれ）の波で進む種（アミア型・ジムノトゥス型。ユーザー確認：普通の魚がウナギのようにくねらない）
+  gangiei: 'ray', madaratobiei: 'ray', manta: 'ray',
   amia: 'bal', blackghost: 'bal', oarfish: 'bal', sakegashira: 'bal', akanamada: 'bal',
   hatatatehaze: 'bot', yashahaze: 'bot', nisikiteguri: 'bot', magochi: 'bot', onidaruma: 'bot', houbou: 'bot', umitengu: 'bot',
 };
@@ -181,13 +189,13 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     const y = Math.min(ch - 1, Math.max(0, Math.floor((1 - v) * ch)));
     return px[(y * cw + x) * 4 + 3] / 255;
   };
-  const build = buildFish(data, e.grp, alphaAt);
+  const build = buildFish(data, e.grp, alphaAt, !!e.flat);
   const tex = new THREE.CanvasTexture(canvas);
   tex.flipY = true;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3 }, NO_SCALES.has(e.id) ? 0 : 0.4);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
   return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode };
 }

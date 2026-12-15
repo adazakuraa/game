@@ -1482,7 +1482,8 @@
    1,
    30
   ],
-  "fam": "アンコウ科"
+  "fam": "アンコウ科",
+  "flat": true
  },
  {
   "id": "kaeruanko",
@@ -1725,5 +1726,41 @@
    30
   ],
   "fam": "ヌタウナギ科"
+ },
+ {
+  "id": "gangiei",
+  "name": "ガンギエイ",
+  "grp": "-",
+  "size": 0.9,
+  "depth": [
+   10,
+   60
+  ],
+  "fam": "ガンギエイ科",
+  "flat": true
+ },
+ {
+  "id": "madaratobiei",
+  "name": "マダラトビエイ",
+  "grp": "-",
+  "size": 1.8,
+  "depth": [
+   2,
+   60
+  ],
+  "fam": "トビエイ科",
+  "flat": true
+ },
+ {
+  "id": "manta",
+  "name": "オニイトマキエイ",
+  "grp": "-",
+  "size": 2.2,
+  "depth": [
+   5,
+   40
+  ],
+  "fam": "イトマキエイ科",
+  "flat": true
  }
 ]

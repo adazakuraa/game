@@ -7,7 +7,7 @@
 // 座標：頭が +Z、上が +Y、左右が X。長さはメートル。各頂点に s（吻端 0 → 尾柄 1、尾びれは 1 より先）を持たせ、
 // シェーダの背骨（fishMaterial.ts）がこれで体を曲げる。
 import * as THREE from 'three';
-import { FIN_FRINGE, fringeAt, formK, formOf, type BodyForm } from './shapes';
+import { FIN_FRINGE, FLAT_FORM, fringeAt, formK, formOf, type BodyForm } from './shapes';
 
 export type PlateData = {
   id: string;
@@ -38,10 +38,12 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; s: number[]; kind: n
 /**
  * alphaAt(u, v): 板のアルファ（0〜1。u,v はテクスチャ座標）。ひれの膜の透明な区画を除くのに使う
  */
-export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: number) => number): FishBuild {
+export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: number) => number, flat = false): FishBuild {
   const P = d.plate;
   const T = P.h * 2 + P.ph; // 板の全体の高さ（px）
-  const form = formOf(d.id, grp);
+  // 平たい魚（エイ・アンコウ）：元の GLB は横のカメラから背中が見える向きなので、板は「上から見た形」。
+  // 同じやり方で組んでから、最後に体を 90° 倒す（板の上下＝左右の翼、幅＝背と腹の厚さ）
+  const form = flat ? (FLAT_FORM[d.id] ?? FLAT_FORM['-']) : formOf(d.id, grp);
   const st = d.stations;
   const xHead = st[0][0], xTail = st[st.length - 1][0];
   const L = xHead - xTail; // 体の長さ（GLB の座標）
@@ -223,7 +225,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   }
 
   // ---- 胸びれ：付け根をヒンジに、体から外へ開く（左右）
-  if (d.pect) {
+  if (d.pect && !flat) {
     const p = d.pect;
     const sH = sOf(p.hx);
     const cH = contour(sH);
@@ -272,7 +274,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   }
 
   // ---- 目：体の表面から出た球の一部（左右）
-  if (d.eye) {
+  if (d.eye && !flat) { // 平たい魚の目は背の模様（両目が上を向く）として板に描かれている
     const e = d.eye;
     const sE = sOf(e.x);
     const cE = contour(sE);
@@ -322,6 +324,14 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     for (const [a, b, side] of finSides) for (let i = a; i < b; i++) {
       if (nA.getX(i) * side < 0) nA.setXYZ(i, -nA.getX(i), -nA.getY(i), -nA.getZ(i));
     }
+  }
+  if (flat) {
+    // 体を倒す：板の上下（GLB の y）→ 左右、左右の厚さ → 上下。中心を体の芯にそろえる
+    let ym = 0;
+    for (const [, t, b] of st) ym += (t + b) / 2;
+    ym /= st.length;
+    g.translate(0, -ym, 0);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.PI / 2));
   }
   g.computeBoundingBox();
   return { geometry: g, length: L, zHead: zOf(xHead), form, halfWidth, bounds: g.boundingBox!.clone() };
