@@ -9,8 +9,10 @@ import { Surface } from './water/surface';
 import { Pipeline } from './render/pipeline';
 import { Reef } from './world/reef';
 import { buildCorals, buildSeagrass } from './world/plants';
+import { buildSnow } from './world/snow';
 import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
+import { SIZE } from './world/reef';
 
 const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
 const q = new URLSearchParams(location.search);
@@ -69,6 +71,10 @@ scene.add(reef.group);
 const grass = buildSeagrass(reef, 11, mobile);
 scene.add(grass);
 buildCorals(reef, FLORA, mobile).then((g) => scene.add(g));
+const snow = buildSnow(mobile);
+const overlay = new THREE.Scene();
+overlay.add(snow.points);
+pipe.overlay = overlay;
 
 // ---------------- 魚
 const entries = SPECIES as SpeciesEntry[];
@@ -99,17 +105,32 @@ async function loadAll() {
 function spawn(sp: SpeciesRender) {
   // 住みか：岩の近く（底の魚は岩の根元、群れは少し上）
   const e = sp.entry;
-  const rk = reef.rocks[(hashStr(e.id) % reef.rocks.length)];
   const big = e.size > 0.9;
-  const center = new THREE.Vector3(rk.x + (big ? 0 : rk.r * 1.2), 0, rk.z);
-  const fl = reef.floor(center.x, center.z);
-  center.y = Math.min(-1.5, fl + (big ? 3.5 : 1.2 + Math.random() * 1.5));
+  let center: THREE.Vector3;
+  if (isDeep(e)) {
+    // 深場の魚：沖の斜面の深い所（25〜30 m）。底近くから少し上
+    const h = hashStr(e.id);
+    const x = ((h % 1000) / 1000 - 0.5) * SIZE * 0.8, z = SIZE * 0.36 + ((h >> 10) % 100) / 100 * SIZE * 0.1;
+    const fl = reef.floor(x, z);
+    center = new THREE.Vector3(x, fl + (big ? 3 : 0.8 + ((h >> 4) % 10) * 0.25), z);
+  } else {
+    const rk = reef.rocks[(hashStr(e.id) % reef.rocks.length)];
+    center = new THREE.Vector3(rk.x + (big ? 0 : rk.r * 1.2), 0, rk.z);
+    const fl = reef.floor(center.x, center.z);
+    center.y = Math.min(-1.5, fl + (big ? 3.5 : 1.2 + Math.random() * 1.5));
+  }
   const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile ? 0.6 : 1)));
-  const g = new FishGroup(sp, n, { center, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => reef.floor(x, z), top: -1.2 });
+  const g = new FishGroup(sp, n, { center, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => reef.floor(x, z), top: isDeep(e) ? center.y + 5 : -1.2 });
   groups.push(g);
   scene.add(g.mesh);
 }
 
+// 深場の魚（本来は深海や深い所にすむ種）。この実験の海は浅いので、いちばん深い斜面に置く
+const DEEP = new Set(['houraieso', 'onikinme', 'demenigisu', 'hadakaiwashi', 'muneeso', 'yokoeso', 'mizuuo', 'mehikari', 'yokozunaiwashi',
+  'oarfish', 'sakegashira', 'akanamada', 'akamanbou', 'anko', 'angler', 'sodara', 'noro', 'itachiuo', 'kinmedai', 'hiuchidai', 'nodoguro',
+  'ubemehamata', 'ginmedai', 'medai', 'aburabouzu', 'shinkaikusauo', 'mitsukurizame', 'rabuka', 'kagurazame', 'ondenzame', 'yoroizame',
+  'ginzame', 'coelacanth', 'nutaunagi', 'madara', 'kooriuo', 'hikarikinme', 'akaei2']);
+function isDeep(e: SpeciesEntry) { return DEEP.has(e.id) || e.depth[0] >= 40; }
 function hashStr(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -311,7 +332,7 @@ $('bView').addEventListener('click', () => { if (!viewGroup) openView('adeyakko'
 $('bDive').addEventListener('click', () => setMode('dive'));
 
 // 設定
-const SET = { caustics: true, rays: true, dof: true, fog: true, shadows: true, grass: true, quality: 0, waves: 1 }; // quality 0＝自動（遅い時だけ内部の解像度を下げ、速くなったら戻す）
+const SET = { caustics: true, rays: true, dof: true, fog: true, shadows: true, grass: true, quality: 0, waves: 1, snow: true }; // quality 0＝自動（遅い時だけ内部の解像度を下げ、速くなったら戻す）
 function panel() {
   const p = $('panel');
   p.innerHTML = '';
@@ -331,6 +352,7 @@ function panel() {
   tog('fog', '水の色と吸収');
   tog('shadows', '影');
   tog('grass', '海草');
+  tog('snow', '浮遊物');
   const ql = document.createElement('label');
   ql.innerHTML = '<span>画質</span>';
   const qs = document.createElement('select');
@@ -480,7 +502,11 @@ function frame() {
     const g = w.map((v) => Math.min(2.5, Math.pow(m / v, 0.45))); // 補いすぎると深さを感じない（青さと暗さは残す）
     const lum = g[0] * 0.25 + g[1] * 0.6 + g[2] * 0.15;
     pipe.finalMat.uniforms.uWB.value.set(g[0] / lum, g[1] / lum, g[2] / lum);
+    // 目の慣れ：暗い所では少し明るく見える（深さの暗さを全部は打ち消さない）
+    pipe.finalMat.uniforms.uExposure.value = 1.25 * Math.min(1.6, 1 + dep * 0.03);
   }
+  snow.points.visible = SET.snow;
+  snow.update(t, cam, pipe.rtScene.height, pipe.rtScene.texture, pipe.rtScene.width, pipe.rtScene.height);
   pipe.dofOn = SET.dof && mode === 'view';
   pipe.farBlur = SET.dof && mode === 'dive';
   renderer.info.reset();

@@ -215,6 +215,9 @@ export class Pipeline {
     this.renderer.render(this.fsScene, this.fsCam);
   }
 
+  /** 霧の後に足す物（水中の浮遊物）。自分で霧と奥行きの判定をする */
+  overlay: THREE.Scene | null = null;
+
   render(scene: THREE.Scene, surface: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const r = this.renderer;
     r.setRenderTarget(this.rtScene);
@@ -233,6 +236,13 @@ export class Pipeline {
     u.uCamWorld.value.copy(cam.matrixWorld);
     u.uCamPos.value.copy(cam.position);
     this.pass(this.fogMat, this.rtFog);
+    if (this.overlay && cam.position.y < 0) {
+      const ac2 = r.autoClear;
+      r.autoClear = false;
+      r.setRenderTarget(this.rtFog);
+      r.render(this.overlay, cam);
+      r.autoClear = ac2;
+    }
     const f = this.finalMat.uniforms;
     f.uFocus.value = this.focus;
     f.uDofOn.value = this.dofOn || this.farBlur ? 1 : 0;

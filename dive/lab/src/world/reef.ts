@@ -49,7 +49,8 @@ export class Reef {
       const x = (R() - 0.5) * SIZE * 0.7, z = (R() - 0.5) * SIZE * 0.6 - 4;
       const big = R() < 0.35;
       const r = big ? 3 + R() * 4.5 : 0.8 + R() * 2.2;
-      const h = r * (0.55 + R() * 0.6);
+      // 根は平たい台ではなく、こんもりした丸い塊（実物の写真に合わせる）。頂は水面から 2.5 m 以上下に
+      const h = Math.min(r * (0.7 + R() * 0.55), Math.max(0.6, -sandHeight(x, z) - 2.5));
       if (this.rocks.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.9)) continue;
       this.rocks.push({ x, z, r, h, seed: i * 31 + 5, y: sandHeight(x, z) });
     }
@@ -228,8 +229,7 @@ export class Reef {
         if (v.y < 0.15) r *= 0.82 + 0.18 * Math.max(0, (v.y + 1) / 1.15);
         let x = v.x * r * rk.r, y = v.y * r * rk.h, z = v.z * r * rk.r;
         // 上は少し平ら（サンゴが育つ台）、下は砂へ埋まる
-        if (y > rk.h * 0.85) y = rk.h * 0.85 + (y - rk.h * 0.85) * 0.8;
-        y = Math.max(y, -rk.h * 0.35);
+                y = Math.max(y, -rk.h * 0.35);
         const wx = x + rk.x, wz = z + rk.z;
         const wy = y + rk.y + rk.h * 0.15;
         p.setXYZ(i, wx, wy, wz);
