@@ -224,7 +224,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const n = hy >= yc ? form.nTop : form.nBot;
       const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
       const hz = zOf(p.hx), hx = side * (surf + 0.004 * L);
-      const splay = 0.62, droop = 0.18; // 開き（rad）と下がり
+      const splay = 0.42, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
         const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
         // 付け根からの距離に沿って外へ回す（ヒンジは縦の軸）
