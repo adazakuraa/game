@@ -91,7 +91,7 @@ def main():
         if r['fresh'] and not r['proc']: badges += '<b class="bd new">撮り直し</b>'
         parts.append(
             '<figure class="c%s%s" data-q="%s" data-id="%s" data-n="%s" data-bg="%s"><div class="im"><div class="ph" role="img" aria-label="%s" style="%s"></div>%s</div>'
-            '<figcaption><span class="nm">%s</span><span class="sc">%s</span></figcaption></figure>' % (
+            '<figcaption><span class="nm">%s</span><span class="sc">%s</span><span class="jb"><button type="button" data-v="keep">残す</button><button type="button" data-v="hold">保留</button><button type="button" data-v="del">削除</button></span></figcaption></figure>' % (
                 ' fresh' if r['fresh'] else '', ' proc' if r['proc'] else '',
                 esc((s['name'] + ' ' + s['id'] + ' ' + s['sci']).lower()), esc(s['id']), esc(s['name']), esc(bgstyle(r)), esc(s['name']), esc(bgstyle(r)), badges, esc(s['name']), esc(s['sci'])))
     if cur_f is not None: parts.append('</div></section>')
@@ -110,7 +110,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLUE DEPTHS 魚の写真 分類順（真横）</title>
-<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができる。">
+<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができ、種ごとに「残す・保留・削除」を付けて絞り込み・書き出しができる。">
 <style>
 :root{--bg:#0e1a24;--card:#17283a;--line:#2a4058;--tx:#e8f1f8;--sub:#92a8bc;--acc:#4aa8e0;--new:#f2c879}
 *{box-sizing:border-box}
@@ -125,10 +125,11 @@ input[type=search]{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--tx
 .chips button[aria-pressed=true]{background:var(--acc);color:#04111c;border-color:var(--acc);font-weight:700}
 .chips{display:flex;gap:4px}
 nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+header{padding-bottom:4px}
 nav a{flex:none;color:var(--tx);text-decoration:none;font-size:13px;background:#162637;border:1px solid var(--line);border-radius:14px;padding:3px 10px;white-space:nowrap}
 nav a small{color:var(--sub);margin-left:4px}
 main{max-width:1200px;margin:0 auto;padding:6px 10px 70px}
-.ord{padding-top:10px;scroll-margin-top:118px}
+.ord{padding-top:10px;scroll-margin-top:200px}
 .ord>h2{font-size:21px;margin:14px 0 2px;padding:6px 0 4px;border-bottom:2px solid var(--acc);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .ord>h2 .grp{font-size:11px;color:#04111c;background:var(--sub);border-radius:8px;padding:0 7px;font-weight:600}
 .ord>h2 small,.fam>h3 small{font-size:12px;color:var(--sub);font-weight:400;margin-left:auto}
@@ -144,6 +145,13 @@ figcaption{padding:4px 8px 6px;line-height:1.3}
 .sc{display:block;font-size:11px;color:var(--sub);font-style:italic;word-break:break-all}
 .bd{position:absolute;left:4px;top:4px;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;color:#1d1300;background:var(--new)}
 .bd.proc{background:#e5a0f0;color:#210a28}
+.jb{display:flex;gap:4px;margin-top:5px}
+.jb button{flex:1;font:inherit;font-size:13px;font-weight:700;color:var(--tx);background:#1d3248;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0}
+.c[data-s=keep]{border-color:#3fb68b;box-shadow:0 0 0 1px #3fb68b inset}.c[data-s=hold]{border-color:#e0b04a;box-shadow:0 0 0 1px #e0b04a inset}.c[data-s=del]{border-color:#e5624f;box-shadow:0 0 0 1px #e5624f inset;opacity:.75}
+.c[data-s=keep] .jb [data-v=keep]{background:#3fb68b;color:#03150e;border-color:#3fb68b}
+.c[data-s=hold] .jb [data-v=hold]{background:#e0b04a;color:#201500;border-color:#e0b04a}
+.c[data-s=del] .jb [data-v=del]{background:#e5624f;color:#1d0501;border-color:#e5624f}
+#ex textarea{width:100%;min-height:50vh;font:inherit;font-size:14px;color:var(--tx);background:#10202e;border:1px solid var(--line);border-radius:8px;padding:8px}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 dialog{width:min(96vw,720px);background:#0b141c;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px}
 dialog::backdrop{background:#000c}
@@ -163,32 +171,54 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
     <button data-f="fresh" aria-pressed="false">撮り直し %%FRESH%%</button>
     <button data-f="proc" aria-pressed="false">手続き生成 %%PROC%%</button>
   </div>
+  <div class="row chips" id="flt2">
+    <button data-f="none" aria-pressed="false">未選択 <span></span></button>
+    <button data-f="keep" aria-pressed="false">残す <span></span></button>
+    <button data-f="hold" aria-pressed="false">保留 <span></span></button>
+    <button data-f="del" aria-pressed="false">削除 <span></span></button>
+    <button id="bx" type="button">書き出し</button>
+  </div>
   <nav id="nav">%%NAV%%</nav>
 </header>
 <main id="main">
 %%BODY%%
 <div class="empty hide" id="empty">該当する種はありません</div>
 </main>
+<dialog id="ex"><div class="t">残す・保留・削除の一覧</div><textarea id="et" readonly></textarea><button id="ec" type="button">コピー</button> <button id="ex2" type="button">閉じる</button></dialog>
 <dialog id="dlg"><div class="t" id="dt"></div><div class="ph" id="di" role="img"></div><button id="dc" type="button">閉じる</button></dialog>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)},f='all',q='';
+  var $=function(i){return document.getElementById(i)},f='all',q='',KEY='blue-depths-taxon-keep-v1',S={};
+  try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   var cards=[].slice.call(document.querySelectorAll('.c')),fams=[].slice.call(document.querySelectorAll('.fam')),ords=[].slice.call(document.querySelectorAll('.ord'));
   function apply(){
     var n=0;
     cards.forEach(function(c){
-      var ok=(f==='all'||(f==='fresh'&&c.classList.contains('fresh')&&!c.classList.contains('proc'))||(f==='proc'&&c.classList.contains('proc')))&&(!q||c.dataset.q.indexOf(q)>=0);
+      var st=S[c.dataset.id]||'';c.dataset.s=st;
+      var ok=(f==='all'||f===st||(f==='none'&&!st)||(f==='fresh'&&c.classList.contains('fresh')&&!c.classList.contains('proc'))||(f==='proc'&&c.classList.contains('proc')))&&(!q||c.dataset.q.indexOf(q)>=0);
       c.classList.toggle('hide',!ok);if(ok)n++;
     });
     fams.forEach(function(s){s.classList.toggle('hide',!s.querySelector('.c:not(.hide)'))});
     ords.forEach(function(s){s.classList.toggle('hide',!s.querySelector('.c:not(.hide)'))});
+    var cn={none:0,keep:0,hold:0,del:0};cards.forEach(function(c){cn[S[c.dataset.id]||'none']++});
+    [].forEach.call($('flt2').querySelectorAll('button[data-f]'),function(b){b.lastElementChild.textContent=cn[b.dataset.f]});
     $('cnt').textContent=n+' 種';$('empty').classList.toggle('hide',n>0);
     document.querySelectorAll('#nav a').forEach(function(a){var t=document.querySelector(a.getAttribute('href'));a.classList.toggle('hide',!t||t.classList.contains('hide'))});
   }
-  $('flt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;f=b.dataset.f;
-    [].forEach.call($('flt').children,function(x){x.setAttribute('aria-pressed',x===b)});apply();window.scrollTo(0,0)});
+  function pick(e){var b=e.target.closest('button[data-f]');if(!b)return;f=b.dataset.f;
+    [].forEach.call(document.querySelectorAll('#flt button,#flt2 button[data-f]'),function(x){x.setAttribute('aria-pressed',x===b)});apply();window.scrollTo(0,0)}
+  $('flt').addEventListener('click',pick);$('flt2').addEventListener('click',pick);
+  $('bx').addEventListener('click',function(){
+    var L={keep:[],hold:[],del:[]};cards.forEach(function(c){var v=S[c.dataset.id];if(v)L[v].push(c.dataset.n+' ('+c.dataset.id+')')});
+    $('et').value='【残す '+L.keep.length+'】\n'+L.keep.join('\n')+'\n\n【保留 '+L.hold.length+'】\n'+L.hold.join('\n')+'\n\n【削除 '+L.del.length+'】\n'+L.del.join('\n');$('ex').showModal()});
+  $('ec').addEventListener('click',function(){var t=$('et');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(e2){}}});
+  $('ex2').addEventListener('click',function(){$('ex').close()});
   var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){q=$('q').value.trim().toLowerCase();apply()},150)});
   $('main').addEventListener('click',function(e){var c=e.target.closest('.c');if(!c)return;
+    var jb=e.target.closest('.jb button');
+    if(jb){var id=c.dataset.id,v=jb.dataset.v;if(S[id]===v)delete S[id];else S[id]=v;sv();
+      if(f==='all'||f==='fresh'||f==='proc'){c.dataset.s=S[id]||'';var cn={none:0,keep:0,hold:0,del:0};cards.forEach(function(x){cn[S[x.dataset.id]||'none']++});[].forEach.call($('flt2').querySelectorAll('button[data-f]'),function(b){b.lastElementChild.textContent=cn[b.dataset.f]})}else apply();return}
     $('dt').textContent=c.dataset.n;var s=document.createElement('small');s.textContent=c.dataset.id+'　'+c.querySelector('.sc').textContent;$('dt').appendChild(s);
     $('di').style.cssText=c.dataset.bg;$('di').setAttribute('aria-label',c.dataset.n);$('dlg').showModal()});
   $('dc').addEventListener('click',function(){$('dlg').close()});
