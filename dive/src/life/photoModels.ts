@@ -73,10 +73,10 @@ export const PHOTO_STRAIGHT = new Set<string>(['erabuumihebi']);
 export const PHOTO_DENY = new Set<string>([]);
 /**
  * 目の部品を隠す種（2026-12-14 写真チェック「目が 4 つある」）。写真の目と、モデルの目の部品（部位 6）が別の位置に出て、片側に目が 2 つ見える。
- * 写真に目は描かれているので、部品を体の中心線へ引き込んで隠す（光の映り込みは無くなる）。本筋は工場側で目の位置を写真に合わせること
+&、部品を体の中心線へ引き込んで隠す（光の映り込みは無くなる）。本筋は工場側で目の位置を写真に合わせること
  * （docs/photo-audit/DEFECT-REPORT.md）。
  */
-export const PHOTO_NO_EYE = new Set<string>(['amimecho', 'chouchouuo', 'hakuren', 'butterfly', 'chouhan', 'kitamakura', 'kotohiki']);
+export const PHOTO_NO_EYE = new Set<string>(['amimecho', 'butterfly', 'chouhan', 'kitamakura', 'kotohiki']);
 /**
  * 胸びれが 2 対に見える種（2026-12-14 写真チェック。ユーザー決定：胸びれの部品は隠さず残す）。写真の胴に描かれた胸びれと、別の胸びれの部品が体の外へ張り出して二重に見える。
  * 部品の頂点を体の表面へ沿わせる（体の外へ張り出さない）。魚の胸びれは動かさない（`photoPectMoves`）ので、体に貼り付いた 1 枚の胸びれに見える。
