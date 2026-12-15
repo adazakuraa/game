@@ -19,6 +19,9 @@ def bgstyle(r):
     k, c, rw = r['pos']
     return 'background-image:url(sheet%d.jpg);background-size:%d%% %d%%;background-position:%.4f%% %.4f%%' % (k, COLS * 100, ROWS * 100, c / (COLS - 1) * 100, rw / (ROWS - 1) * 100)
 
+def memo(key, label):
+    return '<details class="memo" data-k="%s" data-l="%s"><summary>追加候補メモ</summary><textarea rows="2" placeholder="この分類に足したい魚（和名・理由など）"></textarea></details>' % (html.escape(key), html.escape(label))
+
 def load_taxon():
     spec = importlib.util.spec_from_file_location('taxonomy', os.path.join(TAXDIR, 'taxonomy.py'))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
@@ -78,13 +81,13 @@ def main():
             cur_o, cur_f = r['oi'], None
             oid = 'o%d' % r['oi']
             nav.append('<a href="#%s">%s<small>%d</small></a>' % (oid, esc(order), counts_o[r['oi']]))
-            parts.append('<section class="ord" id="%s"><h2><span class="grp">%s</span>%s<small>%d 種</small></h2>' % (oid, esc(grp), esc(order), counts_o[r['oi']]))
+            parts.append('<section class="ord" id="%s"><h2><span class="grp">%s</span>%s<small>%d 種</small></h2>%s' % (oid, esc(grp), esc(order), counts_o[r['oi']], memo(oid, order)))
         if r['fi'] != cur_f:
             if cur_f is not None: parts.append('</div></section>')
             cur_f = r['fi']
             fj = fams[r['fi']][1]
             nfam = sum(1 for x in rows if x['oi'] == r['oi'] and x['fi'] == r['fi'])
-            parts.append('<section class="fam"><h3>%s <i>%s</i><small>%d 種</small></h3><div class="grid">' % (esc(fj), esc(r['fam']), nfam))
+            parts.append('<section class="fam"><h3>%s <i>%s</i><small>%d 種</small></h3>%s<div class="grid">' % (esc(fj), esc(r['fam']), nfam, memo('f%d-%d' % (r['oi'], r['fi']), order + ' > ' + fj)))
         s = r['s']
         badges = ''
         if r['proc']: badges += '<b class="bd proc">手続き生成</b>'
@@ -110,7 +113,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLUE DEPTHS 魚の写真 分類順（真横）</title>
-<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができ、種ごとに「残す・保留・削除」を付けて絞り込み・書き出しができる。">
+<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができ、種ごとに「残す・保留・削除」を付けて絞り込み、分類ごとに追加候補のメモを書き、全体をテキストでコピーできる。">
 <style>
 :root{--bg:#0e1a24;--card:#17283a;--line:#2a4058;--tx:#e8f1f8;--sub:#92a8bc;--acc:#4aa8e0;--new:#f2c879}
 *{box-sizing:border-box}
@@ -152,6 +155,12 @@ figcaption{padding:4px 8px 6px;line-height:1.3}
 .c[data-s=hold] .jb [data-v=hold]{background:#e0b04a;color:#201500;border-color:#e0b04a}
 .c[data-s=del] .jb [data-v=del]{background:#e5624f;color:#1d0501;border-color:#e5624f}
 #ex textarea{width:100%;min-height:50vh;font:inherit;font-size:14px;color:var(--tx);background:#10202e;border:1px solid var(--line);border-radius:8px;padding:8px}
+.memo{margin:4px 0 8px}
+.memo summary{font-size:13px;color:var(--sub);cursor:pointer;padding:4px 0}
+.memo.has summary{color:var(--new);font-weight:700}
+.memo.has summary::after{content:' ✎'}
+.memo textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:#10202e;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+#ex textarea{min-height:40vh}#ex .bk{margin-top:10px;font-size:12px;color:var(--sub)}#ex .bk textarea{min-height:60px;font-size:12px}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 dialog{width:min(96vw,720px);background:#0b141c;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px}
 dialog::backdrop{background:#000c}
@@ -176,7 +185,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
     <button data-f="keep" aria-pressed="false">残す <span></span></button>
     <button data-f="hold" aria-pressed="false">保留 <span></span></button>
     <button data-f="del" aria-pressed="false">削除 <span></span></button>
-    <button id="bx" type="button">書き出し</button>
+    <button id="bx" type="button">まとめてコピー</button>
   </div>
   <nav id="nav">%%NAV%%</nav>
 </header>
@@ -184,7 +193,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
 %%BODY%%
 <div class="empty hide" id="empty">該当する種はありません</div>
 </main>
-<dialog id="ex"><div class="t">残す・保留・削除の一覧</div><textarea id="et" readonly></textarea><button id="ec" type="button">コピー</button> <button id="ex2" type="button">閉じる</button></dialog>
+<dialog id="ex"><div class="t">まとめ（Muse・Claude に渡す用）</div><textarea id="et" readonly></textarea><button id="ec" type="button">コピー</button> <button id="ex2" type="button">閉じる</button><div class="bk">バックアップ（端末を替えるとき用。貼り付けて「復元」）<textarea id="bt"></textarea><button id="br" type="button">復元</button></div></dialog>
 <dialog id="dlg"><div class="t" id="dt"></div><div class="ph" id="di" role="img"></div><button id="dc" type="button">閉じる</button></dialog>
 <script>
 (function(){
@@ -209,9 +218,25 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
   function pick(e){var b=e.target.closest('button[data-f]');if(!b)return;f=b.dataset.f;
     [].forEach.call(document.querySelectorAll('#flt button,#flt2 button[data-f]'),function(x){x.setAttribute('aria-pressed',x===b)});apply();window.scrollTo(0,0)}
   $('flt').addEventListener('click',pick);$('flt2').addEventListener('click',pick);
-  $('bx').addEventListener('click',function(){
+  var MK='blue-depths-taxon-memo-v1',M={};
+  try{M=JSON.parse(localStorage.getItem(MK))||{}}catch(e){M={}}
+  var memos=[].slice.call(document.querySelectorAll('details.memo'));
+  function smm(){try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}}
+  function pm(d){var v=M[d.dataset.k]||'';d.querySelector('textarea').value=v;d.classList.toggle('has',!!v.trim());if(v.trim())d.open=true}
+  memos.forEach(function(d){pm(d);d.querySelector('textarea').addEventListener('input',function(){var v=this.value;if(v.trim())M[d.dataset.k]=v;else delete M[d.dataset.k];d.classList.toggle('has',!!v.trim());smm()})});
+  function summary(){
     var L={keep:[],hold:[],del:[]};cards.forEach(function(c){var v=S[c.dataset.id];if(v)L[v].push(c.dataset.n+' ('+c.dataset.id+')')});
-    $('et').value='【残す '+L.keep.length+'】\n'+L.keep.join('\n')+'\n\n【保留 '+L.hold.length+'】\n'+L.hold.join('\n')+'\n\n【削除 '+L.del.length+'】\n'+L.del.join('\n');$('ex').showModal()});
+    var none=cards.length-L.keep.length-L.hold.length-L.del.length;
+    var t='【BLUE DEPTHS 魚の写真 分類順 チェック結果】\n全 '+cards.length+' 種：残す '+L.keep.length+'／保留 '+L.hold.length+'／削除 '+L.del.length+'／未選択 '+none+'\n';
+    t+='\n■ 削除 '+L.del.length+'\n'+(L.del.join('\n')||'（なし）');
+    t+='\n\n■ 保留 '+L.hold.length+'\n'+(L.hold.join('\n')||'（なし）');
+    t+='\n\n■ 残す '+L.keep.length+'\n'+(L.keep.join('\n')||'（なし）');
+    var mm=memos.filter(function(d){return (M[d.dataset.k]||'').trim()});
+    t+='\n\n■ 追加候補メモ（分類ごと） '+mm.length+' 件\n';
+    t+=mm.length?mm.map(function(d){return '- '+d.dataset.l+'：'+M[d.dataset.k].trim().replace(/\n+/g,' / ')}).join('\n'):'（なし）';
+    return t}
+  $('bx').addEventListener('click',function(){$('et').value=summary();$('bt').value=JSON.stringify({s:S,m:M});$('ex').showModal()});
+  $('br').addEventListener('click',function(){try{var o=JSON.parse($('bt').value);if(!o||typeof o.s!=='object'||typeof o.m!=='object')throw 0;S=o.s;M=o.m;sv();smm();memos.forEach(pm);apply();$('et').value=summary()}catch(e){$('bt').value='JSON の形式が正しくありません'}});
   $('ec').addEventListener('click',function(){var t=$('et');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(e2){}}});
   $('ex2').addEventListener('click',function(){$('ex').close()});
   var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){q=$('q').value.trim().toLowerCase();apply()},150)});
@@ -223,6 +248,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
     $('di').style.cssText=c.dataset.bg;$('di').setAttribute('aria-label',c.dataset.n);$('dlg').showModal()});
   $('dc').addEventListener('click',function(){$('dlg').close()});
   $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+  apply();
 })();
 </script>
 </body>
