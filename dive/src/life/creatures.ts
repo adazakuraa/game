@@ -82,6 +82,8 @@ type Agent = {
   gx?: number; gh?: number; gz?: number; gy?: number;
   /** swim v2 (PHASE8-DESIGN §4.2): tail-beat phase, pectoral phase, amplitude factor, beat/glide timer and state,
    *  heading of the last write, smoothed turn rate, C-start timer, inside flight distance last frame */
+  /** te＝進みたい向きとの差（rad）、yr＝体の向きの角速度（rad/s） */
+  te?: number; yr?: number;
   swPh?: number; flPh?: number; ak?: number; gl?: number; gs?: number; pyaw?: number; tn?: number; cst?: number; fl?: boolean;
   /** level of detail chosen last time it was drawn (0 L0 / 1 L1 / 2 atlas card), for the hysteresis (§1.1) */
   lod?: 0 | 1 | 2;
@@ -730,7 +732,7 @@ export const UNBURY = { rings: [0.4, 0.8, 1.2, 1.8, 2.5, 3.5], maxDy: 2.5 };
 export const SPREAD = { cell: 5, maxSpecies: 3, maxHead: 28, hideSpread: 0.7, linger: 0.15, residentFlee: 0.75, leash: 4, leashSize: 3 };
 /** 1 ダイブで会える種の数の上限（エリアごと。レア度 4・3・2 の種の数）と、絞った 1 種につき呼び戻すレア度 1 の群れの数（fill） */
 /** 魚の旋回：向きの変わる速さの上限（rad/s。大型 big〜小型 small、`size` が sizeK 倍で大型寄り）・逃げの倍率・横滑りを消す速さ */
-export const TURN = { big: 0.9, small: 2.6, sizeK: 1.5, burst: 2.4, minSpeed: 0.12, lateral: 3.2, lateralBurst: 0.8 };
+export const TURN = { big: 0.9, small: 2.6, sizeK: 1.5, burst: 2.4, minSpeed: 0.12, lateral: 3.2, lateralBurst: 0.8, acc: 6, accBurst: 18 };
 export const SPECIES_CAP = { 4: 1, 3: 3, 2: 12, fill: 2 } as const;
 /** Phase 4: curious species (dolphins, turtles, seals...) follow the diver for a while, then leave. */
 export const CURIOUS = { startR: 25, follow: 30, leaveR: 45, cooldown: 120, side: 5, away: 60 };
@@ -1975,13 +1977,17 @@ export class Creatures {
       let dy = yaw - a.yaw;
       while (dy > Math.PI) dy -= Math.PI * 2;
       while (dy < -Math.PI) dy += Math.PI * 2;
+      a.te = dy; // 進みたい向きとのずれ（泳ぎの更新が、頭を先に曲げる量に使う）
       let step = dy * k * (1 - wUp);
-      // 魚は体の向きの変わる速さに上限がある（その場でくるりと向きを変えない）。大きい魚ほどゆっくり、逃げ始め（C スタート）・全力の逃げは速く
+      // 魚は向きの変わる速さに上限があり、しかも急には回り出さない（角速度がなめらかに立ち上がる）。
+      // 大きい魚ほどゆっくり、逃げ始め（C スタート）・全力の逃げは速い
       if (dt > 0 && def.kind === 'fish' && sp > TURN.minSpeed) {
         const burst = (a.cst ?? 0) > 0 || (a.dashT ?? 0) > 0;
         const w = (TURN.big + (TURN.small - TURN.big) / (1 + def.size * TURN.sizeK)) * (burst ? TURN.burst : 1);
-        step = clamp(step, -w * dt, w * dt);
-      }
+        const want = clamp(step / dt, -w, w);
+        a.yr = (a.yr ?? 0) + (want - (a.yr ?? 0)) * Math.min(1, dt * (burst ? TURN.accBurst : TURN.acc));
+        step = a.yr * dt;
+      } else a.yr = 0;
       a.yaw += step;
     }
     if (a.watch && a.watch > 0) {
@@ -2103,7 +2109,13 @@ export class Creatures {
       let dy = a.yaw - (a.pyaw ?? a.yaw);
       while (dy > Math.PI) dy -= Math.PI * 2;
       while (dy < -Math.PI) dy += Math.PI * 2;
-      tn += (clamp(dy / dt, -SWIM.turnMax, SWIM.turnMax) - tn) * Math.min(1, dt * 5);
+      // 頭が先に曲がる：曲げの量は「体の向きが進みたい向きからどれだけずれているか」で決める（向きが追いつくにつれて戻る）。
+      // 曲げが戻る間は尾をひと振り強くして、体をまっすぐに蹴り戻す
+      const lead = clamp((a.te ?? 0) * SWIM.leadK, -SWIM.leadMax, SWIM.leadMax);
+      const rate = clamp(dy / dt, -SWIM.turnMax, SWIM.turnMax) * 0.4;
+      const tnT = clamp(lead + rate, -SWIM.leadMax, SWIM.leadMax);
+      tn += (tnT - tn) * Math.min(1, dt * (Math.abs(tnT) > Math.abs(tn) ? SWIM.leadIn : SWIM.leadOut));
+      if (Math.abs(tn) > 0.5 && Math.abs(tnT) < Math.abs(tn)) ak = Math.min(1.3, ak + SWIM.kick * dt * 6);
     }
     a.swPh = ph; a.flPh = fph; a.ak = ak; a.gl = gl; a.gs = gs; a.tn = tn; a.cst = cst;
     a.pyaw = a.yaw;
