@@ -776,8 +776,8 @@ function roundBodyNormals(position: Float32Array, normal: Float32Array, aFin: Fl
 
 /** 胸びれの部品を体の表面へ沿わせるときの、表面からの浮き（体長 1 に対する割合。めり込みで消えない程度） */
 const PECT_FLAT_GAP = 0.004;
-/** 胸びれを動かす種：サメ・海生哺乳類（クジラ・アザラシなど）。それ以外の魚の胸びれは動かさない（2026-12-14 ユーザー決定。部品は残す） */
-const photoPectMoves = (def: SpeciesDef): boolean => !!(def.fish && (def.fish.shark || def.fish.cet || def.fish.pin));
+/** 胸びれを動かす種：海生哺乳類（クジラ・アザラシなど）だけ。サメを含む魚の胸びれは動かさない（2026-12-14 ユーザー決定、2026-12-15 にサメも動かさない指示。部品は残す） */
+const photoPectMoves = (def: SpeciesDef): boolean => !!(def.fish && (def.fish.cet || def.fish.pin));
 const photoPect = (def: SpeciesDef): 'move' | 'still' | 'flat' => def.kind !== 'fish' || photoPectMoves(def) ? 'move' : PHOTO_PECT_FLAT.has(def.id) ? 'flat' : 'still';
 
 /** 読み込んだ写真風モデルから、今の泳ぎのシェーダが使う属性を持つ形を作る */
