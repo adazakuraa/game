@@ -21,7 +21,7 @@ export const DEBUG_SAVE_KEY = 'blue-depths-save-v1';
 type Host = { save: Save; write: () => void };
 
 /** 図鑑の並び（図鑑画面と同じ：エリア順 → 定義順） */
-const DEX_ORDER = [...ZONE_ORDER.flatMap((z) => SPECIES.filter((s) => s.zone === z)), ...SPECIES.filter((s) => !ZONE_ORDER.includes(s.zone))];
+const DEX_ORDER = [...ZONE_ORDER.flatMap((z) => SPECIES.filter((s) => !s.noPhoto && s.zone === z)), ...SPECIES.filter((s) => !s.noPhoto && !ZONE_ORDER.includes(s.zone))];
 
 /** 時間帯 → その日の経過秒（nightOf / timeLabel と同じ境目） */
 const CLOCK = { morning: 0, noon: 240, dusk: FISHING.duskAt, night: FISHING.duskAt + FISHING.duskLen };
