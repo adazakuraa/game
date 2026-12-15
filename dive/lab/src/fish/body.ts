@@ -249,6 +249,13 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const x = fx0 + (fx1 - fx0) * ((i + q / 2) / GX), y = fy0 + (fy1 - fy0) * ((j + r / 2) / GY);
         if (alphaAt(u(x), vFin(y)) > 0.05) any = true;
       }
+      // 吻端より前で、体の中心より下にあるひれの断片は工場の部位の付け違い（リュウグウベラギンポの腹びれが吻の前に出ていた）。
+      // 上にあるもの（チョウチンアンコウの誘引突起）は残す
+      if (any && !OFF.has('snoutcut')) {
+        const xc = fx0 + (fx1 - fx0) * ((i + 0.5) / GX), yc0 = fy0 + (fy1 - fy0) * ((j + 0.5) / GY);
+        const s0 = sOf(xc);
+        if (s0 < -0.02) { const c0 = contour(0); if (yc0 < (c0.t + c0.b) / 2) any = false; }
+      }
       keep.push(any);
     }
     for (const side of [1, -1]) {
