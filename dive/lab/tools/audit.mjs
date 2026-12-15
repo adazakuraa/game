@@ -20,10 +20,12 @@ const W = 960, H = 720, CW = 480, CH = 360; // 画面と、そこから切り出
 const views = ['side', 'front', 'top', 'quarter'];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: W, height: H } });
-const url = (process.env.LAB_URL || 'http://127.0.0.1:5300/lab/play.html') + '?only=' + ids.join(',');
+const url = (process.env.LAB_URL || 'http://127.0.0.1:5300/lab/play.html') + '?audit&only=' + ids.join(',');
 await page.goto(url);
 await page.waitForFunction(() => window.__lab && window.__lab.ready(), null, { timeout: 600000 });
 // 画面の文字や操作ボタンは隠す
+// 背景の海草は切る（魚の見た目の検査には要らず、ソフトウェア描画では重い）
+await page.evaluate(() => window.__lab.set('grass', false));
 await page.addStyleTag({ content: 'body > *:not(canvas){visibility:hidden !important} canvas{visibility:visible !important}' });
 
 const shots = [];
@@ -73,7 +75,7 @@ for (let k = 0; k < shots.length; k += PER) {
     return c.toDataURL('image/png');
   }, { data, CW, CH });
   const fs = await import('node:fs');
-  fs.writeFileSync(join(out, `sheet-${String(k / PER).padStart(2, '0')}.png`), Buffer.from(png.split(',')[1], 'base64'));
+  fs.writeFileSync(join(out, `${process.env.PREFIX || 'sheet'}-${String(k / PER).padStart(2, '0')}.png`), Buffer.from(png.split(',')[1], 'base64'));
 }
 console.log('\n' + Math.ceil(shots.length / PER) + ' sheets');
 await browser.close();

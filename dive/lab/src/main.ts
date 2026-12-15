@@ -81,6 +81,8 @@ pipe.overlay = overlay;
 const ONLY = new URLSearchParams(location.search).get('only')?.split(',');
 const entries = (SPECIES as SpeciesEntry[]).filter((e) => !ONLY || ONLY.includes(e.id));
 const loaded = new Map<string, SpeciesRender>();
+// ?audit：全種の検査用。海に魚を放さない（観察の 1 匹だけを描く。読み込みと撮影が速い）
+const AUDIT = new URLSearchParams(location.search).has('audit');
 const groups: FishGroup[] = [];
 let loadedCount = 0;
 async function loadAll() {
@@ -91,7 +93,7 @@ async function loadAll() {
       try {
         const sp = await loadSpecies(PLATES, e);
         loaded.set(e.id, sp);
-        spawn(sp);
+        if (!AUDIT) spawn(sp);
       } catch (err) {
         console.warn('魚の読み込みに失敗', e.id, err);
       }
