@@ -1,0 +1,150 @@
+// 魚の材質：背骨で体を曲げる泳ぎ（頂点シェーダ）と、うろこのきらめき・ひれの透け（フラグメント）。
+// 泳ぎ（WildTank の spine.js の考え方。式は自前）：
+// ・体の中心線を 0.05 体長の節に分け、各節の向き θ(s) を積み上げて位置を出す。曲げても体長が変わらない
+//   （横にずらすだけの sin 波は、曲げると体が伸び縮みし、頭まで振れる）。
+// ・θ(s) = 推進の波（振幅の包絡 A(s)×進む波）＋ 旋回の曲がり。旋回の曲がりは「その節が今いる場所を頭が通った時の向き」で、
+//   CPU が個体ごとに向きの履歴から s=0,1/3,2/3,1 の 4 点を渡す（iBend）。急に曲がると C 字になり、頭から真っ直ぐ戻る。
+// ・回転の中心は重心の近く（uPivot）。頭の振れは尾より小さい。
+import * as THREE from 'three';
+import { underwater } from '../water/optics';
+
+export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number };
+
+export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim: SwimParams, glint: number) {
+  const mat = new THREE.MeshStandardMaterial({
+    map,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.42,
+    metalness: 0.0,
+  });
+  const uniforms = {
+    uL: { value: L },
+    uZHead: { value: zHead },
+    uLambda: { value: swim.lambda },
+    uPivot: { value: swim.pivot },
+    uEnv: { value: new THREE.Vector3(...swim.env) },
+    uAmp: { value: swim.amp },
+    uGlint: { value: glint },
+    uScaleCells: { value: new THREE.Vector2(110, 240) } // 板の縦は 3 段（体・ひれ・胸びれ）なので縦を細かく,
+  };
+  underwater(mat, {
+    uniforms,
+    vertexHead: /* glsl */ `
+      attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge;
+      attribute vec4 iSwim; // x 尾の位相, y 振幅の倍率, z 胸びれの位相, w ひれの縁の波の位相
+      attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
+      uniform float uL, uZHead, uLambda, uPivot, uAmp;
+      uniform vec3 uEnv;
+      varying float vKind;
+      float envA(float s) { return uAmp * max(0.0, uEnv.x + uEnv.y * s + uEnv.z * s * s); }
+      float bendAt(float s) {
+        float q = clamp(s, 0.0, 1.0) * 3.0;
+        if (q < 1.0) return mix(iBend.x, iBend.y, q);
+        if (q < 2.0) return mix(iBend.y, iBend.z, q - 1.0);
+        return mix(iBend.z, iBend.w, q - 2.0);
+      }
+      float theta(float s) {
+        float sc = clamp(s, 0.0, 1.0);
+        float k = 6.2831853 / uLambda;
+        float ph = k * sc - iSwim.x;
+        float A = envA(sc) * iSwim.y;
+        float dA = uAmp * iSwim.y * (uEnv.y + 2.0 * uEnv.z * sc);
+        float th = atan(dA * sin(ph) + A * k * cos(ph));
+        // 尾びれは尾柄の先で、さらに少し遅れて振れる
+        if (s > 1.0) th += (s - 1.0) * 1.6 * A * k * cos(ph - 0.6);
+        return th + bendAt(s);
+      }
+      vec2 spineAt(float s) {
+        float a = uPivot;
+        float total = abs(s - a);
+        float dir = s > a ? 1.0 : -1.0;
+        float n = ceil(total / 0.05);
+        float ds = total / max(n, 1.0);
+        vec2 p = vec2(0.0);
+        for (int i = 0; i < 40; i++) {
+          if (float(i) >= n) break;
+          float sm = a + dir * (float(i) + 0.5) * ds;
+          float th = theta(sm);
+          p -= dir * vec2(sin(th), cos(th)) * ds * uL;
+        }
+        return p;
+      }
+      vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+      vec3 swimPos; vec3 swimNor;
+      void swimDeform(vec3 r, vec3 nrm) {
+        vKind = aKind;
+        float zp = uZHead - uPivot * uL;
+        if (aKind > 1.5 && aKind < 2.5) {
+          // 胸びれ：付け根（ヒンジ）の縦の軸のまわりに羽ばたき、外側ほど遅れてしなる
+          vec3 h = aHinge.xyz; float side = aHinge.w;
+          float sh = (uZHead - h.z) / uL;
+          vec3 o = r - h;
+          float ang = side * (0.32 * sin(iSwim.z) + 0.06);
+          o = rotY(o, ang);
+          o.x += side * aFin * uL * 0.12 * sin(iSwim.z - aFin * 7.0);
+          vec3 n2 = rotY(nrm, ang);
+          float th = theta(sh);
+          vec2 sp = spineAt(sh);
+          vec3 hb = vec3(sp.x, 0.0, sp.y + zp) + rotY(vec3(h.x, h.y, 0.0), th);
+          swimPos = hb + rotY(o, th);
+          swimNor = rotY(n2, th);
+          return;
+        }
+        float s = aS;
+        if (aKind > 0.5 && aKind < 1.5) {
+          // 正中のひれ：縁ほど大きく、後ろへ進む波で揺れる
+          r.x += aFin * uL * 0.07 * sin(iSwim.w - s * 9.0) * (0.6 + 0.4 * iSwim.y);
+        }
+        float th = theta(s);
+        vec2 sp = spineAt(s);
+        vec3 o = vec3(r.x, r.y, r.z - (uZHead - s * uL));
+        swimPos = vec3(sp.x, 0.0, sp.y + zp) + rotY(o, th);
+        swimNor = rotY(nrm, th);
+      }
+    `,
+    vertexNormal: /* glsl */ `
+      swimDeform(position, normal);
+      vec3 objectNormal = swimNor;
+      #ifdef USE_TANGENT
+        vec3 objectTangent = vec3(tangent.xyz);
+      #endif
+    `,
+    vertexBegin: /* glsl */ `
+      vec3 transformed = swimPos;
+    `,
+    fragmentHead: /* glsl */ `
+      varying float vKind;
+      uniform float uGlint;
+      uniform vec2 uScaleCells;
+      vec2 hash22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+    `,
+    fragmentNormal: /* glsl */ `
+      if (vKind < 0.5 && uGlint > 0.0) {
+        // うろこ：1 枚ずつ少し違う向きの面。体が曲がると、一枚ずつ光を拾ってきらめく
+        vec2 g = vMapUv * uScaleCells;
+        // 画素よりうろこが細かくなったら消す（升目のチラつき・ブロック状の模様を出さない）
+        float fade = 1.0 - smoothstep(0.35, 0.8, max(length(dFdx(g)), length(dFdy(g))));
+        g.x += 0.5 * mod(floor(g.y), 2.0);
+        vec2 cell = floor(g);
+        vec2 h = hash22(cell) - 0.5;
+        vec2 f = fract(g) - 0.5;
+        // うろこの丸い縁（後ろが重なる）を少し出す
+        float rim = smoothstep(0.25, 0.5, length(f * vec2(1.0, 1.3)));
+        normal = normalize(normal + (vec3(h, 0.0) * 0.28 + vec3(f.x, f.y, 0.0) * 0.2 * rim) * uGlint * fade);
+      }
+    `,
+  }, 'fish');
+  // 部位ごとの質感：目はつやつや、ひれは透けて柔らかい
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        if (vKind > 2.5) roughnessFactor = 0.06;
+        else if (vKind > 0.5) roughnessFactor = 0.7;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (vKind > 0.5 && vKind < 2.5) totalEmissiveRadiance += diffuseColor.rgb * 0.06;`);
+  };
+  return { material: mat, uniforms };
+}

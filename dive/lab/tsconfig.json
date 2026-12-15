@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true, "noEmit": true },
+  "include": ["src", "tools/bake.ts", "../src/core/input.ts"]
+}
