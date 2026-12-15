@@ -91,12 +91,22 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     if (form.maxW) w = Math.min(w, form.maxW * L);
     return w;
   };
-  const wPed = baseWidth(Math.min(1, sPed));
+  const wPed0 = baseWidth(Math.min(1, sPed));
+  // 尾柄の後ろ 15% は、体の太さから尾びれの付け根の厚さへなめらかに細る（太い体からいきなり薄い膜にしない）
+  const finRoot = 0.006 * L;
+  const taper = (s: number, w: number) => {
+    const s0 = Math.min(sPed, 1) - 0.15;
+    if (s <= s0) return w;
+    const f = Math.min(1, (s - s0) / 0.15);
+    const k = f * f * (3 - 2 * f);
+    return Math.max(Math.min(w, finRoot), w * (1 - k) + finRoot * k);
+  };
   const halfWidth = (s: number) => {
-    if (s <= sPed) return baseWidth(s);
+    if (s <= sPed) return taper(s, baseWidth(s));
     // 尾柄より後ろ：尾柄の幅から、膜の厚さ（0.4% L）まで細る
     const f = Math.min(1, (s - sPed) / Math.max(0.02, 1 - sPed));
     const fin = 0.004 * L;
+    const wPed = Math.min(wPed0, finRoot);
     return Math.min(baseWidth(s), fin + (wPed - fin) * Math.pow(1 - f, 1.6));
   };
 
@@ -184,7 +194,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         } else {
           dist = (s > 1 ? s - 1 : -s) + 0.02;
           // 尾びれは尾柄の太さから続ける
-          baseT = sPed < 1 ? halfWidth(1) : Math.min(wPed * 0.6, 0.012 * L);
+          baseT = halfWidth(1); // 体の終わりの厚さから続ける
         }
         const th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / (s >= 0 && s <= 1 ? 0.015 : 0.045));
         vert(side * th, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist);
