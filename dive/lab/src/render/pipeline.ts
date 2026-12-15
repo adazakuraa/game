@@ -25,7 +25,7 @@ uniform vec2 uRes;
 // 水の中の明るさ（散乱光）：見上げると明るく、見下ろすと暗い。深いほど暗く青い
 vec3 waterLight(vec3 dir, float depth) {
   float up = dir.y;
-  vec3 base = uScatter * exp(-uSigma * depth * 0.55) * exp(-uTurb * depth * 1.2);
+  vec3 base = uScatter * exp(-uSigma * depth * 0.55) * exp(-uTurb * depth);
   float lift = smoothstep(-0.6, 1.0, up);
   vec3 c = base * mix(0.3, 1.45, lift);
   // 太陽の方向（屈折した向きの逆）に寄せて少し明るく
@@ -45,7 +45,7 @@ void main() {
   if (uCamPos.y < 0.0 && uFogOn > 0.5) {
     float camDepth = -uCamPos.y;
     // 見通し：色の吸収＋粒子の散乱（見通し 25〜30 m 程度）
-    vec3 T = exp(-(uSigma + uTurb * 2.2) * dist);
+    vec3 T = exp(-(uSigma + uTurb * 5.0) * dist); // 見通しは前方への散乱も含むので、光の減り方より大きい
     // 道のりの途中の深さで水の色を決める（下を見ると深い水の色）
     float midDepth = max(0.0, -(uCamPos.y + dir.y * min(dist, 30.0) * 0.5));
     vec3 inscat = waterLight(dir, midDepth);

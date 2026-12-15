@@ -32,7 +32,7 @@ export const OPTICS = {
   uSunRefr: { value: refractedSun() },
   uSigma: { value: WATER.sigma.clone() },
   // 粒子による色によらない減衰（1/m）。澄んだサンゴ礁の拡散減衰係数 Kd ≒ 0.04〜0.07（光合成有効放射）。深いほど暗くなる手がかり
-  uTurb: { value: 0.05 },
+  uTurb: { value: 0.022 }, // 水の吸収（uSigma）と合わせて、緑〜青の光の減り方が Kd ≒ 0.05〜0.07 になる量
   uTime: { value: 0 },
 };
 
@@ -78,7 +78,7 @@ const FRAG_LIGHT = /* glsl */ `
   reflectedLight.directDiffuse *= sunT * caus;
   reflectedLight.directSpecular *= sunT * caus;
   // 散乱光（空の光）も深さで色づいて減る。真っ暗にはしない
-  vec3 ambT = (exp(-uSigma * depth * 0.75) * 0.92 + 0.08) * exp(-uTurb * depth * 1.2);
+  vec3 ambT = (exp(-uSigma * depth * 0.75) * 0.92 + 0.08) * exp(-uTurb * depth);
   reflectedLight.indirectDiffuse *= ambT;
   reflectedLight.indirectSpecular *= ambT;
 }

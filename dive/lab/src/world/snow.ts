@@ -88,7 +88,7 @@ export function buildSnow(mobile: boolean) {
         // 上から差す光を受けて白く光る。深いほど暗く青い
         vec3 c = vec3(0.75, 0.9, 1.0) * exp(-uSigma * vDepth * 0.8) * exp(-uTurb * vDepth) * 0.55;
         // 粒までの水で薄れる（霧の後に足すので自分で）
-        c *= exp(-(uSigma + uTurb * 2.2) * vDist);
+        c *= exp(-(uSigma + uTurb * 5.0) * vDist);
         gl_FragColor = vec4(c * a, 0.0);
       }
     `,
