@@ -7,7 +7,7 @@
 // 座標：頭が +Z、上が +Y、左右が X。長さはメートル。各頂点に s（吻端 0 → 尾柄 1、尾びれは 1 より先）を持たせ、
 // シェーダの背骨（fishMaterial.ts）がこれで体を曲げる。
 import * as THREE from 'three';
-import { formK, formOf, type BodyForm } from './shapes';
+import { FIN_FRINGE, fringeAt, formK, formOf, type BodyForm } from './shapes';
 
 export type PlateData = {
   id: string;
@@ -65,13 +65,49 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     return { t: cr(a.t, b.t, c.t, e.t), b: cr(a.b, b.b, c.b, e.b) };
   };
   // ひれが体に混ざった種は、体の芯の高さで幅を決める（form.core：半分の高さの上限 ÷ 体長）
-  const halfWidth = (s: number) => {
+  // 尾柄（尾の付け根のいちばん細い所）。元の GLB の「体」に尾びれの付け根が含まれる種は、そこから後ろで高さがまた増える。
+  // その部分は体ではなく尾びれなので、幅を尾柄から細らせて膜の厚さにする（バラハタ・クマノミなどで尾が太く見えた）
+  let sPed = 1;
+  {
+    let minH = Infinity, minS = 1;
+    for (let k = 0; k <= 60; k++) {
+      const ss = 0.55 + (k / 60) * 0.43;
+      const c = contour(ss), h = c.t - c.b;
+      if (h < minH) { minH = h; minS = ss; }
+    }
+    let after = 0;
+    for (let k = 1; k <= 20; k++) {
+      const ss = minS + (k / 20) * (1 - minS);
+      const c = contour(ss);
+      after = Math.max(after, c.t - c.b);
+    }
+    if (after > minH * 1.12) sPed = minS;
+  }
+  const baseWidth = (s: number) => {
     const { t, b } = contour(s);
     let hh = Math.max(0, (t - b) / 2);
     if (form.core) hh = Math.min(hh, form.core * L);
     let w = formK(form, s) * hh;
     if (form.maxW) w = Math.min(w, form.maxW * L);
     return w;
+  };
+  const wPed0 = baseWidth(Math.min(1, sPed));
+  // 尾柄の後ろ 15% は、体の太さから尾びれの付け根の厚さへなめらかに細る（太い体からいきなり薄い膜にしない）
+  const finRoot = 0.006 * L;
+  const taper = (s: number, w: number) => {
+    const s0 = Math.min(sPed, 1) - 0.15;
+    if (s <= s0) return w;
+    const f = Math.min(1, (s - s0) / 0.15);
+    const k = f * f * (3 - 2 * f);
+    return Math.max(Math.min(w, finRoot), w * (1 - k) + finRoot * k);
+  };
+  const halfWidth = (s: number) => {
+    if (s <= sPed) return taper(s, baseWidth(s));
+    // 尾柄より後ろ：尾柄の幅から、膜の厚さ（0.4% L）まで細る
+    const f = Math.min(1, (s - sPed) / Math.max(0.02, 1 - sPed));
+    const fin = 0.004 * L;
+    const wPed = Math.min(wPed0, finRoot);
+    return Math.min(baseWidth(s), fin + (wPed - fin) * Math.pow(1 - f, 1.6));
   };
 
   const A: Arrays = { pos: [], nor: [], uv: [], s: [], kind: [], fin: [], hinge: [], idx: [] };
@@ -89,6 +125,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   // ---- 体（ロフト）
   const NS = 56, NR = 32;
   const ring0 = A.s.length;
+  const fringe = FIN_FRINGE[d.id];
+  const finT = 0.0025 * L; // 体に混ざったひれの所の厚さ（半分）
   for (let i = 0; i <= NS; i++) {
     const q = i / NS;
     const s = q < 0.3 ? 0.3 * Math.pow(q / 0.3, 1.6) : q; // 頭の近くを細かく
@@ -101,7 +139,19 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const c = Math.cos(a), sn = Math.sin(a);
       const n = c >= 0 ? form.nTop : form.nBot;
       const y = yc + hh * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
-      const lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      let lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      if (fringe) {
+        // 体の芯（ひれを除いた高さ）で断面を作り直す。芯の外は膜の厚さ
+        const fd = fringeAt(fringe.d, s), fa = fringeAt(fringe.a, s);
+        if (fd > 0 || fa > 0) {
+          const ct = t - fd * (t - b), cb = b + fa * (t - b);
+          const ycC = (ct + cb) / 2, hhC = Math.max(1e-5, (ct - cb) / 2);
+          const yn = Math.min(1, Math.abs(y - ycC) / hhC);
+          const nn = y >= ycC ? form.nTop : form.nBot;
+          const m = Math.pow(Math.max(0, 1 - Math.pow(yn, nn)), 1 / nn);
+          lat = Math.sign(sn) * Math.max(Math.min(w, finT) * Math.pow(Math.abs(sn), 0.3), w * m);
+        }
+      }
       // 背と腹の縁ほど、板の少し内側の色を取る（縁の画素の伸びを防ぐ）
       const edge = Math.pow(Math.abs(c), 6);
       const yUV = yc + (y - yc) * (1 - 0.06 * edge);
@@ -125,23 +175,15 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     }
   }
 
-  // ---- 正中のひれ（背・しり・尾）：1 枚の膜
+  // ---- 正中のひれ（背・しり・尾）：厚みのある膜（左右 2 枚）
+  // 実物のひれは付け根が厚く（筋肉と鰭条の基部）、縁へ向かって薄くなる。尾びれは尾柄の太さから続けて細る。
+  // 厚さ（半分）＝ 縁の厚さ ＋（付け根の厚さ − 縁）× exp(−付け根からの距離 / 0.045L)
+  const finSides: [number, number, number][] = []; // [始まり, 終わり, 向き] 法線の向きを後でそろえる
   if (d.fins) {
     const fx0 = d.fins.x0, fx1 = d.fins.x1, fy0 = d.fins.y0, fy1 = d.fins.y1;
     const GX = 72, GY = 36;
-    const base = A.s.length;
-    const grid: number[] = [];
-    for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
-      const x = fx0 + (fx1 - fx0) * (i / GX), y = fy0 + (fy1 - fy0) * (j / GY);
-      const s = sOf(x);
-      // 体の輪郭からの距離（体長比）。ひれの縁ほど大きく揺れる
-      let dist: number;
-      if (s >= 0 && s <= 1) {
-        const c = contour(s);
-        dist = Math.max(0, y - c.t, c.b - y) / L;
-      } else dist = (s > 1 ? s - 1 : -s) + 0.02;
-      grid.push(vert(0, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist));
-    }
+    const edgeT = 0.0008 * L;
+    const keep: boolean[] = [];
     for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
       // 区画の中の板のアルファを数点で見て、すべて透明なら作らない
       let any = false;
@@ -149,11 +191,35 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const x = fx0 + (fx1 - fx0) * ((i + q / 2) / GX), y = fy0 + (fy1 - fy0) * ((j + r / 2) / GY);
         if (alphaAt(u(x), vFin(y)) > 0.05) any = true;
       }
-      if (!any) continue;
-      const a = base + j * (GX + 1) + i, b = a + 1, c = a + GX + 1, e = c + 1;
-      A.idx.push(a, b, c, b, e, c);
+      keep.push(any);
     }
-    void grid;
+    for (const side of [1, -1]) {
+      const base = A.s.length;
+      for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
+        const x = fx0 + (fx1 - fx0) * (i / GX), y = fy0 + (fy1 - fy0) * (j / GY);
+        const s = sOf(x);
+        // 体の輪郭からの距離（体長比）。ひれの縁ほど大きく揺れる
+        let dist: number, baseT: number;
+        if (s >= 0 && s <= 1) {
+          const c = contour(s);
+          dist = Math.max(0, y - c.t, c.b - y) / L;
+          // 背・しりびれは薄い膜。付け根だけわずかに厚い（ユーザー確認：厚さはほとんど要らない）
+          baseT = Math.min(halfWidth(s) * 0.12, 0.003 * L);
+        } else {
+          dist = (s > 1 ? s - 1 : -s) + 0.02;
+          // 尾びれは尾柄の太さから続ける
+          baseT = halfWidth(1); // 体の終わりの厚さから続ける
+        }
+        const th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / (s >= 0 && s <= 1 ? 0.015 : 0.045));
+        vert(side * th, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist);
+      }
+      for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+        if (!keep[j * GX + i]) continue;
+        const a = base + j * (GX + 1) + i, b = a + 1, c = a + GX + 1, e = c + 1;
+        side > 0 ? A.idx.push(a, b, c, b, e, c) : A.idx.push(a, c, b, b, c, e);
+      }
+      finSides.push([base, A.s.length, side]);
+    }
   }
 
   // ---- 胸びれ：付け根をヒンジに、体から外へ開く（左右）
@@ -172,7 +238,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const n = hy >= yc ? form.nTop : form.nBot;
       const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
       const hz = zOf(p.hx), hx = side * (surf + 0.004 * L);
-      const splay = 0.62, droop = 0.18; // 開き（rad）と下がり
+      const splay = 0.42, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
         const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
         // 付け根からの距離に沿って外へ回す（ヒンジは縦の軸）
@@ -244,7 +310,13 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   g.setAttribute('aHinge', new THREE.Float32BufferAttribute(A.hinge, 4));
   g.setIndex(A.idx);
   g.computeVertexNormals();
-  // 体の法線は左右で連続、ひれの膜は向きが両面なので、そのまま（シェーダで両面の光を扱う）
+  // ひれの 2 枚は外を向く法線にそろえる（膨らみの分だけ傾くので、付け根が丸く見える）
+  {
+    const nA = g.attributes.normal as THREE.BufferAttribute;
+    for (const [a, b, side] of finSides) for (let i = a; i < b; i++) {
+      if (nA.getX(i) * side < 0) nA.setXYZ(i, -nA.getX(i), -nA.getY(i), -nA.getZ(i));
+    }
+  }
   g.computeBoundingBox();
   return { geometry: g, length: L, zHead: zOf(xHead), form, halfWidth, bounds: g.boundingBox!.clone() };
 }

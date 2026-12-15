@@ -8,17 +8,24 @@ import { fishMaterial, type SwimParams } from './fishMaterial';
 export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
-type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number };
+type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number; glide: number };
+// 数値の出どころ（体長 L あたり。A は尾の振れ幅の半分）：
+// ・振れ幅の包絡線 A(x)/L = c0 + c1·x + c2·x²：シロイトダラ・サバ（アジ型）は 0.02 − 0.08x + 0.16x²
+//   （Videler & Hess 1984）。頭が少し振れ（反動）、0.25L 付近が最も小さく、尾で 0.1L。尾の振れ幅（全幅）≒ 0.2L は
+//   速さによらずほぼ一定（Bainbridge 1958）。
+// ・波長 λ/L：ウナギ 0.6〜0.7、マス 0.9〜1.0（亜アジ型）、アジ・サバ 1.0〜1.1、マグロ 1.2 以上（Webb 1975、Videler 1993）。
+// ・ベラ型：遅い時は体を曲げず胸びれで漕ぐ。速くなると尾も使う（Webb 1973、Drucker & Lauder 2000）。
+// ・ハコフグ型：体は箱のまま、尾びれと背・しりびれだけ（Hove ほか 2001）。
 const MODE: Record<string, Mode> = {
-  sub: { env: [0.03, -0.1, 0.2], lambda: 1.0, amp: 0.55, cruise: 0.7, school: 0, fins: 0.5 }, // 亜アジ型（多くの魚）
-  car: { env: [0.02, -0.08, 0.18], lambda: 1.1, amp: 0.5, cruise: 1.1, school: 0.6, fins: 0.3 }, // アジ型（アジ・マグロ・イワシ）
-  lab: { env: [0.01, -0.03, 0.07], lambda: 1.25, amp: 0.6, cruise: 0.45, school: 0, fins: 1.0 }, // ベラ型・チョウチョウウオ（胸びれで進む）
-  bal: { env: [0.0, -0.01, 0.05], lambda: 1.4, amp: 0.6, cruise: 0.35, school: 0, fins: 1.0 }, // モンガラ（背・しりびれで進む）
-  ost: { env: [0.0, 0.0, 0.035], lambda: 2.0, amp: 0.7, cruise: 0.3, school: 0, fins: 1.0 }, // ハコフグ・フグ（尾だけ）
-  ang: { env: [0.07, 0.0, 0.05], lambda: 0.6, amp: 0.7, cruise: 0.35, school: 0, fins: 0.1 }, // ウナギ型（全身が波打つ）
-  shk: { env: [0.02, -0.04, 0.13], lambda: 1.0, amp: 0.5, cruise: 0.45, school: 0, fins: 0.0 }, // サメ
-  pip: { env: [0.01, 0.0, 0.03], lambda: 1.6, amp: 0.6, cruise: 0.25, school: 0, fins: 0.8 }, // ヤガラ・ヨウジ・ヘコアユ
-  bot: { env: [0.03, -0.1, 0.2], lambda: 1.0, amp: 0.45, cruise: 0.0, school: 0, fins: 0.6 }, // 底でじっとする（カサゴ・ハゼ）
+  sub: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.7, school: 0, fins: 0.5, glide: 0.35 }, // 亜アジ型（多くの魚）
+  car: { env: [0.02, -0.08, 0.16], lambda: 1.05, amp: 1.0, cruise: 1.1, school: 0.6, fins: 0.3, glide: 0.25 }, // アジ型（アジ・サバ・イワシ）
+  lab: { env: [0.005, -0.02, 0.06], lambda: 1.2, amp: 1.0, cruise: 0.45, school: 0, fins: 1.0, glide: 0 }, // ベラ型・チョウチョウウオ（胸びれで進む）
+  bal: { env: [0.0, -0.01, 0.04], lambda: 1.4, amp: 1.0, cruise: 0.35, school: 0, fins: 1.0, glide: 0 }, // モンガラ（背・しりびれで進む）
+  ost: { env: [0.0, 0.0, 0.03], lambda: 2.0, amp: 1.0, cruise: 0.3, school: 0, fins: 1.0, glide: 0 }, // ハコフグ・フグ（尾だけ）
+  ang: { env: [0.045, 0.0, 0.055], lambda: 0.65, amp: 1.0, cruise: 0.35, school: 0, fins: 0.1, glide: 0 }, // ウナギ型（全身が波打つ。頭も振れる）
+  shk: { env: [0.02, -0.06, 0.15], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.2 }, // サメ（亜アジ型。大きいほどゆっくり）
+  pip: { env: [0.005, 0.0, 0.025], lambda: 1.6, amp: 1.0, cruise: 0.25, school: 0, fins: 0.8, glide: 0 }, // ヤガラ・ヨウジ・ヘコアユ
+  bot: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.6, glide: 0 }, // 底でじっとする（カサゴ・ハゼ）
 };
 const GROUP_MODE: Record<string, string> = {
   CH: 'lab', NZ: 'lab', BE: 'lab', KW: 'bal', SZ: 'sub', HN: 'sub', TA: 'sub', ME: 'sub', HA: 'sub', AJ: 'car', SB: 'car', IW: 'car', TM: 'car',
@@ -53,6 +60,101 @@ export type SpeciesRender = {
 
 const texLoader = new THREE.TextureLoader();
 
+// 胸びれが別の部品として無く、体に描かれているだけの種（ウナギ・ヤガラ・タツノオトシゴなど、もともと無い・目立たない種は除く）
+const SYNTH_PECT = new Set(['onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', 'kagokakidai', 'moorishidol', 'meganeagoamadai', 'magochi', 'harisenbon', 'hadakaiwashi', 'ookamiuo']);
+
+/**
+ * 板の画像を直す：
+ * ① 胸びれの付け根の下の体に描かれた胸びれ（写真の模様）をぼかして消す（立体の胸びれと二重に見えない）
+ * ② 胸びれの部品が無い種は、体に描かれた胸びれを扇形に切り抜いて、板の下に足す（立体の胸びれにする）
+ */
+function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanvasElement {
+  const P = d.plate;
+  const L = d.stations[0][0] - d.stations[d.stations.length - 1][0];
+  const toPx = (x: number) => ((P.left - x) / (P.left - P.right)) * P.w;
+  const toPy = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
+  let pect = d.pect;
+  let synth = false;
+  if (!pect && SYNTH_PECT.has(id)) {
+    // 位置：吻端から 0.27L、体の中心より少し下。長さ 0.16L、高さ 0.09L
+    const hx = d.stations[0][0] - 0.27 * L;
+    let best = d.stations[0];
+    for (const st of d.stations) if (Math.abs(st[0] - hx) < Math.abs(best[0] - hx)) best = st;
+    const yc = (best[1] + best[2]) / 2, hh = (best[1] - best[2]) / 2;
+    const hy = yc - hh * 0.25;
+    const len = 0.16 * L, ht = Math.min(0.09 * L, hh * 0.9);
+    pect = { x0: hx, x1: hx - len, y0: hy + ht * 0.45, y1: hy - ht * 0.55, hx, hy, px: [0, 0, 0, 0] };
+    synth = true;
+  }
+  const finH = synth && pect ? Math.max(8, Math.round(toPy(pect.y1) - toPy(pect.y0))) : 0;
+  const cv = document.createElement('canvas');
+  cv.width = img.width;
+  cv.height = img.height + finH;
+  const c = cv.getContext('2d')!;
+  c.drawImage(img, 0, 0);
+  if (!pect) return cv;
+  const fx0 = toPx(pect.x0), fx1 = toPx(pect.x1), fy0 = toPy(pect.y0), fy1 = toPy(pect.y1);
+  const fw = Math.max(4, fx1 - fx0), fh = Math.max(4, fy1 - fy0);
+  if (synth) {
+    // ② 体の絵から扇形に切り抜いて、板の下（胸びれの段）へ
+    const tmp = document.createElement('canvas');
+    tmp.width = Math.ceil(fw); tmp.height = finH;
+    const t = tmp.getContext('2d')!;
+    t.drawImage(img, fx0, fy0, fw, fh, 0, 0, fw, finH);
+    // 扇形：付け根（左）が細く、後ろへ広がって丸く終わる
+    t.globalCompositeOperation = 'destination-in';
+    t.beginPath();
+    t.moveTo(0, finH * 0.42);
+    t.quadraticCurveTo(fw * 0.55, -finH * 0.1, fw * 0.98, finH * 0.35);
+    t.quadraticCurveTo(fw * 1.05, finH * 0.75, fw * 0.6, finH * 1.0);
+    t.quadraticCurveTo(fw * 0.25, finH * 0.85, 0, finH * 0.62);
+    t.closePath();
+    t.fill();
+    // 鰭条の筋を少し（薄いひれに見せる）
+    t.globalCompositeOperation = 'source-atop';
+    t.strokeStyle = 'rgba(0,0,0,0.13)';
+    t.lineWidth = Math.max(1, finH / 28);
+    for (let k = 0; k < 9; k++) {
+      const a = -0.5 + (k / 8) * 1.0;
+      t.beginPath(); t.moveTo(0, finH * 0.52); t.lineTo(fw, finH * 0.52 + Math.tan(a) * fw * 0.6); t.stroke();
+    }
+    c.clearRect(0, img.height, cv.width, finH);
+    c.drawImage(tmp, Math.round(fx0), img.height);
+    P.ph = finH; // 板の全体の高さが変わる
+    // 元の胸びれの段が空（ph=0）だった種なので、段の始まり＝ 2h ＝ img.height
+    pect.px = [Math.round(fx0), Math.round(fy0), Math.ceil(fw), finH];
+    d.pect = pect;
+  }
+  // ① 体に描かれた胸びれを、周りの色でぼかして消す（縁はなだらかに）
+  {
+    const pad = 0.35;
+    const rx0 = Math.max(0, fx0 - fw * 0.1), ry0 = Math.max(0, fy0 - fh * pad), rw = fw * 1.15, rh = fh * (1 + pad * 2);
+    const small = document.createElement('canvas');
+    small.width = Math.max(2, Math.round(rw / 14)); small.height = Math.max(2, Math.round(rh / 14));
+    const sc = small.getContext('2d')!;
+    sc.drawImage(img, rx0, ry0, rw, rh, 0, 0, small.width, small.height);
+    const blur = document.createElement('canvas');
+    blur.width = Math.ceil(rw); blur.height = Math.ceil(rh);
+    const b = blur.getContext('2d')!;
+    b.imageSmoothingEnabled = true;
+    b.drawImage(small, 0, 0, blur.width, blur.height);
+    b.globalCompositeOperation = 'destination-in';
+    const g = b.createRadialGradient(blur.width * 0.45, blur.height * 0.5, 0, blur.width * 0.45, blur.height * 0.5, Math.max(blur.width, blur.height) * 0.5);
+    g.addColorStop(0, 'rgba(0,0,0,0.9)');
+    g.addColorStop(0.6, 'rgba(0,0,0,0.75)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = g;
+    b.fillRect(0, 0, blur.width, blur.height);
+    // 体の段の中だけ（体の外の透明な所には塗らない）
+    c.save();
+    c.globalCompositeOperation = 'source-atop';
+    c.beginPath(); c.rect(0, 0, cv.width, P.h); c.clip();
+    c.drawImage(blur, rx0, ry0);
+    c.restore();
+  }
+  return cv;
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
   const [data, img] = await Promise.all([
     fetch(`${base}${e.id}.json`).then((r) => r.json() as Promise<PlateData>),
@@ -63,12 +165,14 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
       im.src = `${base}${e.id}.webp`;
     }),
   ]);
+  // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
+  const canvas = fixPectoral(data, img, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
-  const cw = 256, ch = Math.round((256 * img.height) / img.width);
+  const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
   const cv = document.createElement('canvas');
   cv.width = cw; cv.height = ch;
   const cx = cv.getContext('2d', { willReadFrequently: true })!;
-  cx.drawImage(img, 0, 0, cw, ch);
+  cx.drawImage(canvas, 0, 0, cw, ch);
   const px = cx.getImageData(0, 0, cw, ch).data;
   const alphaAt = (u: number, v: number) => {
     const x = Math.min(cw - 1, Math.max(0, Math.floor(u * cw)));
@@ -76,11 +180,12 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     return px[(y * cw + x) * 4 + 3] / 255;
   };
   const build = buildFish(data, e.grp, alphaAt);
-  const tex = texLoader.load(`${base}${e.id}.webp`);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.flipY = true;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3 }, NO_SCALES.has(e.id) ? 0 : 0.55);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3 }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
   return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode };
 }
@@ -101,6 +206,8 @@ export type Fish = {
   head: number;
   amp: number;
   wait: number;
+  beats: number; // 続けて打つ尾の回数（打つ→滑る、の泳ぎ）
+  gliding: number; // 滑っている残りの秒
 };
 
 export type Habitat = { center: THREE.Vector3; radius: number; floor: (x: number, z: number) => number; top: number };
@@ -136,7 +243,7 @@ export class FishGroup {
       const yaw = rnd() * Math.PI * 2;
       const f: Fish = {
         pos: p, yaw, pitch: 0, speed: L * sp.mode.cruise, target: p.clone(), phase: rnd() * 6.28, pPhase: rnd() * 6.28, fPhase: rnd() * 6.28,
-        hist: new Float32Array(HIST).fill(yaw), histT: new Float32Array(HIST), head: 0, amp: 1, wait: rnd() * 3,
+        hist: new Float32Array(HIST).fill(yaw), histT: new Float32Array(HIST), head: 0, amp: 1, wait: rnd() * 3, beats: 2 + Math.floor(rnd() * 4), gliding: 0,
       };
       this.pickTarget(f, rnd);
       this.fish.push(f);
@@ -216,12 +323,29 @@ export class FishGroup {
         f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
         f.pos.y += Math.sin(f.pitch) * f.speed * dt;
       }
-      // 尾の振り：体長あたりの速さに比例（ストローハル数 ≒ 0.3 の目安）。曲がるときは強く打つ
+      // 尾の振り（Bainbridge 1958：U/L ≒ 0.75 f − 1 → f ≒ (U/L + 1) / 0.75）。大きい魚ほど筋肉の収縮が遅く、
+      // 同じ U/L でも打つ回数は少ない（Wardle 1975）。曲がる時は強く速く打つ
       const rel = f.speed / L;
       const turning = Math.abs(step) / Math.max(1e-4, dt);
-      const freq = 0.6 + 1.6 * rel + 0.8 * turning;
+      const sizeK = Math.max(0.45, Math.min(1.3, Math.pow(0.25 / L, 0.2)));
+      let freq = ((Math.min(rel, 4) + 1) / 0.75) * sizeK * 0.8 + 0.8 * turning;
+      // 振れ幅は速さによらずほぼ一定（尾で全幅 0.2L）。ほとんど止まっている時だけ小さい
+      let ampT = Math.min(1.3, 0.35 + 1.3 * Math.min(rel, 0.5) + 0.4 * turning);
+      // 打つ→滑る（Weihs 1974、Videler & Weihs 1982）：数回打ったら、体をまっすぐにして少し滑る（真っすぐ進む時だけ）
+      if (mode.glide > 0 && !this.hover && turning < 0.3 && rel > 0.2) {
+        if (f.gliding > 0) {
+          f.gliding -= dt;
+          ampT = 0.04; freq *= 0.3;
+          f.speed *= 1 - dt * 0.12; // 滑る間は少しずつ遅くなる
+        } else if (f.beats <= 0) {
+          f.gliding = (0.4 + Math.random() * 0.9) * mode.glide / 0.3;
+          f.beats = 2 + Math.floor(Math.random() * 4);
+        }
+      } else f.gliding = 0;
+      const ph0 = f.phase;
       f.phase += dt * freq * Math.PI * 2;
-      f.amp += (Math.min(1.6, 0.35 + 0.6 * rel + 0.5 * turning) - f.amp) * Math.min(1, dt * 3);
+      if (Math.floor(f.phase / (Math.PI * 2)) > Math.floor(ph0 / (Math.PI * 2)) && f.gliding <= 0) f.beats--;
+      f.amp += (ampT - f.amp) * Math.min(1, dt * 4);
       f.pPhase += dt * Math.PI * 2 * (0.8 + mode.fins * 1.6 * (rel < 0.4 ? 1 : 0.5));
       f.fPhase += dt * Math.PI * 2 * (1.0 + mode.fins * 1.2);
       // 向きの履歴

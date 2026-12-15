@@ -14,7 +14,7 @@ export function buildSeagrass(reef: Reef, seed = 11, mobile = false): THREE.Mesh
   const SEG = mobile ? 5 : 7;
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], root: number[] = [], info: number[] = [], idx: number[] = [];
   let blades = 0;
-  const target = mobile ? 7000 : 14000;
+  const target = mobile ? 9000 : 20000; // 葉の枚数（株は 1/3 ほど）
   // 群落：礁池側の砂地に、まだらに
   const patches: { x: number; z: number; r: number }[] = [];
   for (let i = 0; i < 26; i++) {
@@ -32,29 +32,37 @@ export function buildSeagrass(reef: Reef, seed = 11, mobile = false): THREE.Mesh
     if (R() > dens * (1 - Math.pow(d / pt.r, 3))) continue;
     if (reef.rocks.some((r) => Math.hypot(r.x - x, r.z - z) < r.r * 1.1)) continue;
     const y = reef.ground(x, z);
-    const H = 0.25 + R() * 0.45 * (1 - (d / pt.r) * 0.5);
-    const W = 0.006 + R() * 0.005;
-    const rot = R() * Math.PI * 2;
-    const lean = R() * 0.3;
-    const base = pos.length / 3;
-    for (let s = 0; s <= SEG; s++) {
-      const t = s / SEG;
-      const w = W * (1 - t * 0.7);
-      const tw = rot + t * (R() - 0.5) * 0.6;
-      const cx = Math.cos(tw) * w, cz = Math.sin(tw) * w;
-      for (const side of [-1, 1]) {
-        pos.push(cx * side, t * H, cz * side);
-        nor.push(-Math.sin(tw), 0.15, Math.cos(tw));
-        uv.push(side < 0 ? 0 : 1, t);
-        root.push(x, y, z);
-        info.push(t, H, lean, R());
+    // 1 株に 2〜4 枚の葉（アマモ・リュウキュウスガモの株）。葉は根元から先までほぼ同じ幅で、先だけ丸く細る
+    const nb = 2 + Math.floor(R() * 3);
+    const Hs = 0.22 + R() * 0.42 * (1 - (d / pt.r) * 0.5);
+    const rot0 = R() * Math.PI * 2;
+    for (let b = 0; b < nb; b++) {
+      const H = Hs * (0.65 + R() * 0.45);
+      const W = 0.004 + R() * 0.0035;
+      const rot = rot0 + (R() - 0.5) * 0.5;
+      const lean = 0.08 + R() * 0.3;
+      const sd = R();
+      const base = pos.length / 3;
+      for (let s = 0; s <= SEG; s++) {
+        const t = s / SEG;
+        const w = W * (1 - Math.pow(t, 6) * 0.85);
+        const tw = rot + t * (sd - 0.5) * 0.8;
+        const cx = Math.cos(tw) * w, cz = Math.sin(tw) * w;
+        for (const side of [-1, 1]) {
+          pos.push(cx * side, t * H, cz * side);
+          nor.push(-Math.sin(tw), 0.15, Math.cos(tw));
+          uv.push(side < 0 ? 0 : 1, t);
+          root.push(x, y, z);
+          // 株の中で倒れる向きをずらす（扇形に開く）
+          info.push(t, H, lean, (sd + b * 0.27) % 1);
+        }
       }
+      for (let s = 0; s < SEG; s++) {
+        const a0 = base + s * 2;
+        idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2);
+      }
+      blades++;
     }
-    for (let s = 0; s < SEG; s++) {
-      const a0 = base + s * 2;
-      idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2);
-    }
-    blades++;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

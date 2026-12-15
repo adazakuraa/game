@@ -31,6 +31,8 @@ export const OPTICS = {
   uCausticMean: { value: CAUSTIC_MEAN },
   uSunRefr: { value: refractedSun() },
   uSigma: { value: WATER.sigma.clone() },
+  // 粒子による色によらない減衰（1/m）。澄んだサンゴ礁の拡散減衰係数 Kd ≒ 0.04〜0.07（光合成有効放射）。深いほど暗くなる手がかり
+  uTurb: { value: 0.022 }, // 水の吸収（uSigma）と合わせて、緑〜青の光の減り方が Kd ≒ 0.05〜0.07 になる量
   uTime: { value: 0 },
 };
 
@@ -55,6 +57,7 @@ varying vec3 vWPos;
 uniform sampler2D uCaustic;
 uniform float uCausticOn, uCausticScale, uCausticMean;
 uniform vec3 uSunRefr, uSigma;
+uniform float uTurb;
 `;
 // 直射（directDiffuse / directSpecular）に集光模様と水の吸収を掛ける。環境光は深さで減らす。
 const FRAG_LIGHT = /* glsl */ `
@@ -62,7 +65,7 @@ const FRAG_LIGHT = /* glsl */ `
   float depth = max(0.0, -vWPos.y);
   // 太陽から届くまでの水中の道のり（屈折した向きに沿って）
   float path = depth / max(0.2, -uSunRefr.y);
-  vec3 sunT = exp(-uSigma * path);
+  vec3 sunT = exp(-uSigma * path) * exp(-uTurb * path);
   float caus = 1.0;
   if (vWPos.y < 0.0 && uCausticOn > 0.5) {
     vec2 sp = vWPos.xz - uSunRefr.xz * (vWPos.y / uSunRefr.y);
@@ -70,12 +73,12 @@ const FRAG_LIGHT = /* glsl */ `
     float blur = clamp(log2(1.0 + depth * 0.35), 0.0, 4.0);
     float c = textureLod(uCaustic, sp * uCausticScale, blur).r / uCausticMean;
     // 深くなると模様のコントラストが下がる
-    caus = mix(1.0, c, exp(-depth * 0.045));
+    caus = mix(1.0, c, exp(-depth * 0.045) * 0.7); // 強すぎないように（実機の確認で弱めた）
   }
   reflectedLight.directDiffuse *= sunT * caus;
   reflectedLight.directSpecular *= sunT * caus;
   // 散乱光（空の光）も深さで色づいて減る。真っ暗にはしない
-  vec3 ambT = exp(-uSigma * depth * 0.75) * 0.92 + 0.08;
+  vec3 ambT = (exp(-uSigma * depth * 0.75) * 0.92 + 0.08) * exp(-uTurb * depth);
   reflectedLight.indirectDiffuse *= ambT;
   reflectedLight.indirectSpecular *= ambT;
 }

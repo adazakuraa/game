@@ -141,8 +141,13 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     prev(sh, r);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        // てかりは水面の近く（強い日差し）だけ。深いほど光が拡散して柔らかい（ユーザー確認：テカりすぎない）
+        float shineDepth = smoothstep(1.5, 10.0, -vWPos.y);
         if (vKind > 2.5) roughnessFactor = 0.06;
-        else if (vKind > 0.5) roughnessFactor = 0.7;`)
+        else if (vKind > 0.5) roughnessFactor = 0.7;
+        else roughnessFactor = mix(0.45, 0.68, shineDepth);`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        if (vKind < 2.5) { reflectedLight.directSpecular *= mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= mix(0.8, 0.45, shineDepth); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         if (vKind > 0.5 && vKind < 2.5) totalEmissiveRadiance += diffuseColor.rgb * 0.06;`);
   };
