@@ -20,7 +20,7 @@ def bgstyle(r):
     return 'background-image:url(sheet%d.jpg);background-size:%d%% %d%%;background-position:%.4f%% %.4f%%' % (k, COLS * 100, ROWS * 100, c / (COLS - 1) * 100, rw / (ROWS - 1) * 100)
 
 def memo(key, label):
-    return '<details class="memo" data-k="%s" data-l="%s"><summary>追加候補メモ</summary><textarea rows="2" placeholder="この分類に足したい魚（和名・理由など）"></textarea></details>' % (html.escape(key), html.escape(label))
+    return '<details class="memo" data-k="%s" data-l="%s"><summary>メモ</summary><textarea rows="2" placeholder="この分類についてのメモ（追加したい魚・備考など）"></textarea></details>' % (html.escape(key), html.escape(label))
 
 def load_taxon():
     spec = importlib.util.spec_from_file_location('taxonomy', os.path.join(TAXDIR, 'taxonomy.py'))
@@ -113,7 +113,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLUE DEPTHS 魚の写真 分類順（真横）</title>
-<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができ、種ごとに「残す・保留・削除」を付けて絞り込み、分類ごとに追加候補のメモを書き、全体をテキストでコピーできる。">
+<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができ、種ごとに「残す・保留・削除」を付けて絞り込み、分類ごとにメモを書き、全体をテキストでコピーできる。">
 <style>
 :root{--bg:#0e1a24;--card:#17283a;--line:#2a4058;--tx:#e8f1f8;--sub:#92a8bc;--acc:#4aa8e0;--new:#f2c879}
 *{box-sizing:border-box}
@@ -241,7 +241,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
     t+='\n\n■ 保留 '+L.hold.length+'\n'+(L.hold.join('\n')||'（なし）');
     t+='\n\n■ 残す '+L.keep.length+'\n'+(L.keep.join('\n')||'（なし）');
     var mm=memos.filter(function(d){return (M[d.dataset.k]||'').trim()});
-    t+='\n\n■ 追加候補メモ（分類ごと） '+mm.length+' 件\n';
+    t+='\n\n■ メモ（分類ごと） '+mm.length+' 件\n';
     t+=mm.length?mm.map(function(d){return '- '+d.dataset.l+'：'+M[d.dataset.k].trim().replace(/\n+/g,' / ')}).join('\n'):'（なし）';
     return t}
   $('bx').addEventListener('click',function(){$('et').value=summary();$('bt').value=JSON.stringify({s:S,m:M});$('ex').showModal()});
