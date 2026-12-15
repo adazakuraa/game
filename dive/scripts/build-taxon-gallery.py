@@ -159,6 +159,10 @@ figcaption{padding:4px 8px 6px;line-height:1.3}
 .ord>h2::before{content:'▼';font-size:12px;color:var(--sub);width:14px}
 .ord.closed>h2::before{content:'▶'}
 .ord.closed>:not(h2){display:none}
+.fam.multi>h3{cursor:pointer;-webkit-user-select:none;user-select:none}
+.fam.multi>h3::before{content:'▼';font-size:11px;color:var(--sub);width:12px;flex:none}
+.fam.multi.closed>h3::before{content:'▶'}
+.fam.closed>:not(h3){display:none}
 .memo{margin:4px 0 8px}
 .memo summary{font-size:13px;color:var(--sub);cursor:pointer;padding:4px 0}
 .memo.has summary{color:var(--new);font-weight:700}
@@ -255,6 +259,7 @@ dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid v
   $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
   function setClosed(c){ords.forEach(function(o){o.classList.toggle('closed',c)});$('oc').textContent=c?'目を全部開く':'目を全部畳む';$('oc').dataset.c=c?'1':''}
   $('oc').addEventListener('click',function(){setClosed(!$('oc').dataset.c)});
+  ords.forEach(function(o){var fs=o.querySelectorAll('.fam');if(fs.length>1)[].forEach.call(fs,function(f){f.classList.add('multi');f.querySelector('h3').addEventListener('click',function(){f.classList.toggle('closed')})})});
   ords.forEach(function(o){o.querySelector('h2').addEventListener('click',function(){o.classList.toggle('closed')})});
   document.querySelectorAll('#nav a').forEach(function(a){a.addEventListener('click',function(){var t=document.querySelector(a.getAttribute('href'));if(t)t.classList.remove('closed')})});
   apply();
