@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""
+分類順の魚の写真一覧（真横のみ）のページを作る。docs/photo-taxon/README.md 参照。
+Usage（dive/ で）:
+  python3 scripts/build-taxon-gallery.py --species=<dump-species.mts の出力 JSON> --out=<出力先> \
+      --new=<撮り直しの写真のフォルダ> [--new=...] [--old=docs/photo-audit/photos] [--redo-ids=<id,id,... のファイル>]
+  --old   既存の写真（<id>-side.jpg）。--new にある id はそちらを使う（<id>-side.jpg）。
+  --new に無い id が --old にも無ければ、その旨を表示して終了コード 1。
+出力: <out>/index.html（静的な HTML。JS は絞り込み・検索・拡大だけ）と <out>/photos/<id>.jpg。
+"""
+import argparse, html, json, os, shutil, sys, importlib.util
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TAXDIR = os.path.join(HERE, '..', 'docs', 'photo-taxon')
+
+def load_taxon():
+    spec = importlib.util.spec_from_file_location('taxonomy', os.path.join(TAXDIR, 'taxonomy.py'))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--species', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--new', action='append', default=[]); ap.add_argument('--old', default=os.path.join(HERE, '..', 'docs', 'photo-audit', 'photos'))
+    ap.add_argument('--proc-ids', default='', help='写真風モデルを持たない種（手続き生成）の id をカンマ区切りで')
+    a = ap.parse_args()
+    T = load_taxon()
+    genfam = json.load(open(os.path.join(TAXDIR, 'genus-family.json')))
+    sp = json.load(open(a.species))
+    proc_ids = set(filter(None, a.proc_ids.split(',')))
+    fish = [s for s in sp if s['kind'] in ('fish', 'ray', 'gardenEel') and not (s['cet'] or s['pin'])]
+    fish = [s for s in fish if genfam[s['sci'].split()[0]][2] not in T.EXCLUDE_FAMILY]
+    fam_pos = {}
+    for oi, (grp, order, fams) in enumerate(T.TAXON):
+        for fi, (fl, fj) in enumerate(fams): fam_pos[fl] = (oi, fi)
+    os.makedirs(os.path.join(a.out, 'photos'), exist_ok=True)
+    new_files = {}
+    for d in a.new:
+        for f in os.listdir(d if not os.path.isdir(os.path.join(d, 'photos')) else os.path.join(d, 'photos')):
+            if f.endswith('-side.jpg'):
+                new_files[f[:-9]] = os.path.join(d if not os.path.isdir(os.path.join(d, 'photos')) else os.path.join(d, 'photos'), f)
+    rows, missing = [], []
+    for s in fish:
+        g = s['sci'].split()[0]; fl = genfam[g][2]
+        oi, fi = fam_pos[fl]
+        src = new_files.get(s['id']); fresh = bool(src)
+        if not src:
+            src = os.path.join(a.old, s['id'] + '-side.jpg')
+            if not os.path.exists(src): missing.append(s['id']); continue
+        shutil.copyfile(src, os.path.join(a.out, 'photos', s['id'] + '.jpg'))
+        rows.append(dict(s=s, oi=oi, fi=fi, fam=fl, fresh=fresh, proc=s['id'] in proc_ids))
+    if missing: print('写真なし:', missing); 
+    rows.sort(key=lambda r: (r['oi'], r['fi'], r['s']['sci'].split()[0], r['s']['sci'], r['s']['id']))
+    esc = html.escape
+    parts, nav = [], []
+    cur_o, cur_f = None, None
+    counts_o = {}
+    for r in rows: counts_o[r['oi']] = counts_o.get(r['oi'], 0) + 1
+    for r in rows:
+        grp, order, fams = T.TAXON[r['oi']]
+        if r['oi'] != cur_o:
+            if cur_f is not None: parts.append('</div></section>')
+            if cur_o is not None: parts.append('</section>')
+            cur_o, cur_f = r['oi'], None
+            oid = 'o%d' % r['oi']
+            nav.append('<a href="#%s">%s<small>%d</small></a>' % (oid, esc(order), counts_o[r['oi']]))
+            parts.append('<section class="ord" id="%s"><h2><span class="grp">%s</span>%s<small>%d 種</small></h2>' % (oid, esc(grp), esc(order), counts_o[r['oi']]))
+        if r['fi'] != cur_f:
+            if cur_f is not None: parts.append('</div></section>')
+            cur_f = r['fi']
+            fj = fams[r['fi']][1]
+            nfam = sum(1 for x in rows if x['oi'] == r['oi'] and x['fi'] == r['fi'])
+            parts.append('<section class="fam"><h3>%s <i>%s</i><small>%d 種</small></h3><div class="grid">' % (esc(fj), esc(r['fam']), nfam))
+        s = r['s']
+        badges = ''
+        if r['proc']: badges += '<b class="bd proc">手続き生成</b>'
+        if r['fresh'] and not r['proc']: badges += '<b class="bd new">撮り直し</b>'
+        parts.append(
+            '<figure class="c%s%s" data-q="%s" data-id="%s" data-n="%s"><div class="im"><img loading="lazy" decoding="async" width="640" height="480" src="photos/%s.jpg" alt="%s">%s</div>'
+            '<figcaption><span class="nm">%s</span><span class="sc">%s</span></figcaption></figure>' % (
+                ' fresh' if r['fresh'] else '', ' proc' if r['proc'] else '',
+                esc((s['name'] + ' ' + s['id'] + ' ' + s['sci']).lower()), esc(s['id']), esc(s['name']), esc(s['id']), esc(s['name']), badges, esc(s['name']), esc(s['sci'])))
+    if cur_f is not None: parts.append('</div></section>')
+    if cur_o is not None: parts.append('</section>')
+    n_fresh = sum(1 for r in rows if r['fresh'] and not r['proc']); n_proc = sum(1 for r in rows if r['proc'])
+    page = TEMPLATE.replace('%%NAV%%', ''.join(nav)).replace('%%BODY%%', '\n'.join(parts)) \
+        .replace('%%TOTAL%%', str(len(rows))).replace('%%FRESH%%', str(n_fresh)).replace('%%PROC%%', str(n_proc)) \
+        .replace('%%ORDERS%%', str(len(nav)))
+    open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(page)
+    print('魚 %d 種（撮り直し %d・手続き生成 %d）、目 %d' % (len(rows), n_fresh, n_proc, len(nav)))
+    sys.exit(1 if missing else 0)
+
+TEMPLATE = r'''<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLUE DEPTHS 魚の写真 分類順（真横）</title>
+<meta name="claude:search" content="ダイビングゲーム BLUE DEPTHS に実装されている魚 %%TOTAL%% 種の真横の写真を、目・科・属の分類順に並べた図鑑風の一覧。目ごとのジャンプ、名前・学名・id の検索、撮り直した写真だけの絞り込み、タップで拡大ができる。">
+<style>
+:root{--bg:#0e1a24;--card:#17283a;--line:#2a4058;--tx:#e8f1f8;--sub:#92a8bc;--acc:#4aa8e0;--new:#f2c879}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b141cf2;border-bottom:1px solid var(--line);padding:8px 12px 6px}
+h1{font-size:15px;margin:0;color:var(--sub);font-weight:600}
+h1 b{color:var(--tx)}
+.row{display:flex;gap:6px;margin-top:6px;align-items:center}
+input[type=search]{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--tx);background:#12212f;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.chips button{font:inherit;font-size:13px;color:var(--tx);background:#1d3248;border:1px solid var(--line);border-radius:18px;padding:5px 10px;min-height:34px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--acc);color:#04111c;border-color:var(--acc);font-weight:700}
+.chips{display:flex;gap:4px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+nav a{flex:none;color:var(--tx);text-decoration:none;font-size:13px;background:#162637;border:1px solid var(--line);border-radius:14px;padding:3px 10px;white-space:nowrap}
+nav a small{color:var(--sub);margin-left:4px}
+main{max-width:1200px;margin:0 auto;padding:6px 10px 70px}
+.ord{padding-top:10px;scroll-margin-top:118px}
+.ord>h2{font-size:21px;margin:14px 0 2px;padding:6px 0 4px;border-bottom:2px solid var(--acc);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ord>h2 .grp{font-size:11px;color:#04111c;background:var(--sub);border-radius:8px;padding:0 7px;font-weight:600}
+.ord>h2 small,.fam>h3 small{font-size:12px;color:var(--sub);font-weight:400;margin-left:auto}
+.fam>h3{font-size:16px;margin:12px 0 6px;color:#cfe3f3;display:flex;gap:8px;align-items:baseline;border-left:4px solid var(--line);padding-left:8px}
+.fam>h3 i{font-size:12px;color:var(--sub);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.c{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;content-visibility:auto;contain-intrinsic-size:auto 200px}
+.c .im{position:relative}
+.c img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#0b141c}
+figcaption{padding:4px 8px 6px;line-height:1.3}
+.nm{display:block;font-weight:700;font-size:14px}
+.sc{display:block;font-size:11px;color:var(--sub);font-style:italic;word-break:break-all}
+.bd{position:absolute;left:4px;top:4px;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;color:#1d1300;background:var(--new)}
+.bd.proc{background:#e5a0f0;color:#210a28}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+dialog{width:min(96vw,720px);background:#0b141c;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px}
+dialog::backdrop{background:#000c}
+dialog img{width:100%;display:block;border-radius:6px}
+dialog .t{font-size:18px;font-weight:700;margin:2px 0 6px}
+dialog .t small{font-size:12px;color:var(--sub);font-weight:400;margin-left:8px}
+dialog button{font:inherit;color:var(--tx);background:#1d3248;border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin-top:8px;min-height:42px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>魚の写真 分類順（真横）</b>　<span id="cnt">%%TOTAL%% 種</span></h1>
+  <div class="row"><input type="search" id="q" placeholder="和名・学名・id で検索" autocomplete="off"></div>
+  <div class="row chips" id="flt">
+    <button data-f="all" aria-pressed="true">すべて</button>
+    <button data-f="fresh" aria-pressed="false">撮り直し %%FRESH%%</button>
+    <button data-f="proc" aria-pressed="false">手続き生成 %%PROC%%</button>
+  </div>
+  <nav id="nav">%%NAV%%</nav>
+</header>
+<main id="main">
+%%BODY%%
+<div class="empty hide" id="empty">該当する種はありません</div>
+</main>
+<dialog id="dlg"><div class="t" id="dt"></div><img id="di" alt=""><button id="dc" type="button">閉じる</button></dialog>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},f='all',q='';
+  var cards=[].slice.call(document.querySelectorAll('.c')),fams=[].slice.call(document.querySelectorAll('.fam')),ords=[].slice.call(document.querySelectorAll('.ord'));
+  function apply(){
+    var n=0;
+    cards.forEach(function(c){
+      var ok=(f==='all'||(f==='fresh'&&c.classList.contains('fresh')&&!c.classList.contains('proc'))||(f==='proc'&&c.classList.contains('proc')))&&(!q||c.dataset.q.indexOf(q)>=0);
+      c.classList.toggle('hide',!ok);if(ok)n++;
+    });
+    fams.forEach(function(s){s.classList.toggle('hide',!s.querySelector('.c:not(.hide)'))});
+    ords.forEach(function(s){s.classList.toggle('hide',!s.querySelector('.c:not(.hide)'))});
+    $('cnt').textContent=n+' 種';$('empty').classList.toggle('hide',n>0);
+    document.querySelectorAll('#nav a').forEach(function(a){var t=document.querySelector(a.getAttribute('href'));a.classList.toggle('hide',!t||t.classList.contains('hide'))});
+  }
+  $('flt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;f=b.dataset.f;
+    [].forEach.call($('flt').children,function(x){x.setAttribute('aria-pressed',x===b)});apply();window.scrollTo(0,0)});
+  var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){q=$('q').value.trim().toLowerCase();apply()},150)});
+  $('main').addEventListener('click',function(e){var c=e.target.closest('.c');if(!c)return;
+    $('dt').textContent=c.dataset.n;var s=document.createElement('small');s.textContent=c.dataset.id+'　'+c.querySelector('.sc').textContent;$('dt').appendChild(s);
+    $('di').src='photos/'+c.dataset.id+'.jpg';$('di').alt=c.dataset.n;$('dlg').showModal()});
+  $('dc').addEventListener('click',function(){$('dlg').close()});
+  $('dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+})();
+</script>
+</body>
+</html>
+'''
+main()

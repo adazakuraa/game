@@ -21,6 +21,7 @@ const PLACES = ['reef', 'lagoon', 'rocky', 'wall', 'offshore', 'kelp', 'ruins', 
 const ALL_VIEWS = { side: [0, 0], oblique: [40, 14], top: [0, 90] }; // az：0＝個体の右側・90＝正面。斜め前＝右前 40°、少し上から。top＝真上から（el 90°）
 const VIEWS = Object.fromEntries(arg('views', 'side,oblique').split(',').map((v) => [v, ALL_VIEWS[v]])); // --views=top で真上だけ撮る（貝・ウニ・ナマコ・ヒトデの確認資料用）
 const FIT = process.argv.includes('--fit');
+const PROC = process.argv.includes('--proc'); // --proc：写真風モデルを持たない種（手続き生成の体）を、本体の読み込みを待たずに撮る（分類順の一覧 docs/photo-taxon 用）
 const FITK = parseFloat(arg("fitk", "0.55"));
 const FIRST = Object.keys(VIEWS)[0];
 const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' };
@@ -61,7 +62,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
   const manifest = {};
   for (const m of man.matchAll(/^\s*'([^']+)': \{ v: '[^']*', hi: \{ bytes: (\d+), tris: (\d+), tex: \[(\d+), (\d+)\] \}, lo: \{ bytes: (\d+), tris: (\d+), tex: \[(\d+), (\d+)\] \}/gm)) manifest[m[1]] = { hiTris: +m[3], hiTex: [+m[4], +m[5]], loTris: +m[7], loTex: [+m[8], +m[9]] };
   const all = await ev(() => window.__THREE_GAME_TEST_HOOKS__.game.creatures.list.map((rt) => ({ id: rt.def.id, name: rt.def.name, kind: rt.def.kind, size: rt.def.size, model: window.__THREE_GAME_TEST_HOOKS__.photoIdOf(rt.def.id) })));
-  const targets = all.filter((s) => s.model).sort((a, b) => (a.id < b.id ? -1 : 1)).filter((_, i) => i % SN === SI).filter((s) => !ONLY.length || ONLY.includes(s.id));
+  const targets = all.filter((s) => (PROC ? !s.model : s.model)).sort((a, b) => (a.id < b.id ? -1 : 1)).filter((_, i) => i % SN === SI).filter((s) => !ONLY.length || ONLY.includes(s.id));
   console.log(`対象 ${targets.length} 種（全種 ${all.length}、shard ${SI}/${SN}）`);
   let todo = targets.filter((s) => !rec[s.id]);
   for (const place of PLACES) {
@@ -108,6 +109,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.glb': 'model/gltf-binary' 
           await page.waitForTimeout(700);
           await view(FIRST, false);
           st = await state();
+          if (PROC && st.mesh) break;
           // 手続き生成の体が先にできていると、ゲームは「映っている間は差し替えない」規則で保留する（撮影の個体は常に画面内）。潜り始めの暗転と同じ条件（buildBudgetMs を上げる）で 1 回だけ差し替えを促し、印を残す
           if (st.mesh && st.assets && (!st.photo || (st.assets.hi && !st.photoHi))) { r.swapNudged = true; await ev(() => { const g = window.__THREE_GAME_TEST_HOOKS__.game; g.creatures.buildBudgetMs = 1e9; window.__step(2, 0.01); g.creatures.buildBudgetMs = 6; }); st = await state(); }
           if (st.mesh && st.photo && st.photoHi && st.assets && st.assets.hi) { await page.waitForTimeout(300); await view(FIRST, false); st = await state(); break; }
