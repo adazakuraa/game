@@ -8,17 +8,24 @@ import { fishMaterial, type SwimParams } from './fishMaterial';
 export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
-type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number };
+type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number; glide: number };
+// 数値の出どころ（体長 L あたり。A は尾の振れ幅の半分）：
+// ・振れ幅の包絡線 A(x)/L = c0 + c1·x + c2·x²：シロイトダラ・サバ（アジ型）は 0.02 − 0.08x + 0.16x²
+//   （Videler & Hess 1984）。頭が少し振れ（反動）、0.25L 付近が最も小さく、尾で 0.1L。尾の振れ幅（全幅）≒ 0.2L は
+//   速さによらずほぼ一定（Bainbridge 1958）。
+// ・波長 λ/L：ウナギ 0.6〜0.7、マス 0.9〜1.0（亜アジ型）、アジ・サバ 1.0〜1.1、マグロ 1.2 以上（Webb 1975、Videler 1993）。
+// ・ベラ型：遅い時は体を曲げず胸びれで漕ぐ。速くなると尾も使う（Webb 1973、Drucker & Lauder 2000）。
+// ・ハコフグ型：体は箱のまま、尾びれと背・しりびれだけ（Hove ほか 2001）。
 const MODE: Record<string, Mode> = {
-  sub: { env: [0.03, -0.1, 0.2], lambda: 1.0, amp: 0.55, cruise: 0.7, school: 0, fins: 0.5 }, // 亜アジ型（多くの魚）
-  car: { env: [0.02, -0.08, 0.18], lambda: 1.1, amp: 0.5, cruise: 1.1, school: 0.6, fins: 0.3 }, // アジ型（アジ・マグロ・イワシ）
-  lab: { env: [0.01, -0.03, 0.07], lambda: 1.25, amp: 0.6, cruise: 0.45, school: 0, fins: 1.0 }, // ベラ型・チョウチョウウオ（胸びれで進む）
-  bal: { env: [0.0, -0.01, 0.05], lambda: 1.4, amp: 0.6, cruise: 0.35, school: 0, fins: 1.0 }, // モンガラ（背・しりびれで進む）
-  ost: { env: [0.0, 0.0, 0.035], lambda: 2.0, amp: 0.7, cruise: 0.3, school: 0, fins: 1.0 }, // ハコフグ・フグ（尾だけ）
-  ang: { env: [0.07, 0.0, 0.05], lambda: 0.6, amp: 0.7, cruise: 0.35, school: 0, fins: 0.1 }, // ウナギ型（全身が波打つ）
-  shk: { env: [0.02, -0.04, 0.13], lambda: 1.0, amp: 0.5, cruise: 0.45, school: 0, fins: 0.0 }, // サメ
-  pip: { env: [0.01, 0.0, 0.03], lambda: 1.6, amp: 0.6, cruise: 0.25, school: 0, fins: 0.8 }, // ヤガラ・ヨウジ・ヘコアユ
-  bot: { env: [0.03, -0.1, 0.2], lambda: 1.0, amp: 0.45, cruise: 0.0, school: 0, fins: 0.6 }, // 底でじっとする（カサゴ・ハゼ）
+  sub: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.7, school: 0, fins: 0.5, glide: 0.35 }, // 亜アジ型（多くの魚）
+  car: { env: [0.02, -0.08, 0.16], lambda: 1.05, amp: 1.0, cruise: 1.1, school: 0.6, fins: 0.3, glide: 0.25 }, // アジ型（アジ・サバ・イワシ）
+  lab: { env: [0.005, -0.02, 0.06], lambda: 1.2, amp: 1.0, cruise: 0.45, school: 0, fins: 1.0, glide: 0 }, // ベラ型・チョウチョウウオ（胸びれで進む）
+  bal: { env: [0.0, -0.01, 0.04], lambda: 1.4, amp: 1.0, cruise: 0.35, school: 0, fins: 1.0, glide: 0 }, // モンガラ（背・しりびれで進む）
+  ost: { env: [0.0, 0.0, 0.03], lambda: 2.0, amp: 1.0, cruise: 0.3, school: 0, fins: 1.0, glide: 0 }, // ハコフグ・フグ（尾だけ）
+  ang: { env: [0.045, 0.0, 0.055], lambda: 0.65, amp: 1.0, cruise: 0.35, school: 0, fins: 0.1, glide: 0 }, // ウナギ型（全身が波打つ。頭も振れる）
+  shk: { env: [0.02, -0.06, 0.15], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.2 }, // サメ（亜アジ型。大きいほどゆっくり）
+  pip: { env: [0.005, 0.0, 0.025], lambda: 1.6, amp: 1.0, cruise: 0.25, school: 0, fins: 0.8, glide: 0 }, // ヤガラ・ヨウジ・ヘコアユ
+  bot: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.6, glide: 0 }, // 底でじっとする（カサゴ・ハゼ）
 };
 const GROUP_MODE: Record<string, string> = {
   CH: 'lab', NZ: 'lab', BE: 'lab', KW: 'bal', SZ: 'sub', HN: 'sub', TA: 'sub', ME: 'sub', HA: 'sub', AJ: 'car', SB: 'car', IW: 'car', TM: 'car',
@@ -101,6 +108,8 @@ export type Fish = {
   head: number;
   amp: number;
   wait: number;
+  beats: number; // 続けて打つ尾の回数（打つ→滑る、の泳ぎ）
+  gliding: number; // 滑っている残りの秒
 };
 
 export type Habitat = { center: THREE.Vector3; radius: number; floor: (x: number, z: number) => number; top: number };
@@ -136,7 +145,7 @@ export class FishGroup {
       const yaw = rnd() * Math.PI * 2;
       const f: Fish = {
         pos: p, yaw, pitch: 0, speed: L * sp.mode.cruise, target: p.clone(), phase: rnd() * 6.28, pPhase: rnd() * 6.28, fPhase: rnd() * 6.28,
-        hist: new Float32Array(HIST).fill(yaw), histT: new Float32Array(HIST), head: 0, amp: 1, wait: rnd() * 3,
+        hist: new Float32Array(HIST).fill(yaw), histT: new Float32Array(HIST), head: 0, amp: 1, wait: rnd() * 3, beats: 2 + Math.floor(rnd() * 4), gliding: 0,
       };
       this.pickTarget(f, rnd);
       this.fish.push(f);
@@ -216,12 +225,29 @@ export class FishGroup {
         f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
         f.pos.y += Math.sin(f.pitch) * f.speed * dt;
       }
-      // 尾の振り：体長あたりの速さに比例（ストローハル数 ≒ 0.3 の目安）。曲がるときは強く打つ
+      // 尾の振り（Bainbridge 1958：U/L ≒ 0.75 f − 1 → f ≒ (U/L + 1) / 0.75）。大きい魚ほど筋肉の収縮が遅く、
+      // 同じ U/L でも打つ回数は少ない（Wardle 1975）。曲がる時は強く速く打つ
       const rel = f.speed / L;
       const turning = Math.abs(step) / Math.max(1e-4, dt);
-      const freq = 0.6 + 1.6 * rel + 0.8 * turning;
+      const sizeK = Math.max(0.45, Math.min(1.3, Math.pow(0.25 / L, 0.2)));
+      let freq = ((Math.min(rel, 4) + 1) / 0.75) * sizeK * 0.8 + 0.8 * turning;
+      // 振れ幅は速さによらずほぼ一定（尾で全幅 0.2L）。ほとんど止まっている時だけ小さい
+      let ampT = Math.min(1.3, 0.35 + 1.3 * Math.min(rel, 0.5) + 0.4 * turning);
+      // 打つ→滑る（Weihs 1974、Videler & Weihs 1982）：数回打ったら、体をまっすぐにして少し滑る（真っすぐ進む時だけ）
+      if (mode.glide > 0 && !this.hover && turning < 0.3 && rel > 0.2) {
+        if (f.gliding > 0) {
+          f.gliding -= dt;
+          ampT = 0.04; freq *= 0.3;
+          f.speed *= 1 - dt * 0.12; // 滑る間は少しずつ遅くなる
+        } else if (f.beats <= 0) {
+          f.gliding = (0.4 + Math.random() * 0.9) * mode.glide / 0.3;
+          f.beats = 2 + Math.floor(Math.random() * 4);
+        }
+      } else f.gliding = 0;
+      const ph0 = f.phase;
       f.phase += dt * freq * Math.PI * 2;
-      f.amp += (Math.min(1.6, 0.35 + 0.6 * rel + 0.5 * turning) - f.amp) * Math.min(1, dt * 3);
+      if (Math.floor(f.phase / (Math.PI * 2)) > Math.floor(ph0 / (Math.PI * 2)) && f.gliding <= 0) f.beats--;
+      f.amp += (ampT - f.amp) * Math.min(1, dt * 4);
       f.pPhase += dt * Math.PI * 2 * (0.8 + mode.fins * 1.6 * (rel < 0.4 ? 1 : 0.5));
       f.fPhase += dt * Math.PI * 2 * (1.0 + mode.fins * 1.2);
       // 向きの履歴

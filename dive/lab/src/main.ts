@@ -19,7 +19,7 @@ const $ = (id: string) => document.getElementById(id)!;
 
 // ---------------- 描画の準備
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.info.autoReset = false; // 計測：1 フレーム（影・本体・後処理）を合計する
 renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
@@ -28,10 +28,10 @@ $('view').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const surfaceScene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(62, 1, 0.05, 900);
+const cam = new THREE.PerspectiveCamera(68, 1, 0.05, 900); // 画角は本編と同じ
 cam.position.set(0, -6, -30);
 const pipe = new Pipeline(renderer);
-pipe.scale = mobile ? 0.75 : 1;
+pipe.scale = 1; // 内部の解像度は画面と同じ（遅い時だけ自動で下げる）
 const surface = new Surface(pipe.rtCopy.texture, pipe.fogMat.uniforms.uRes.value);
 surfaceScene.add(surface.mesh);
 scene.add(surface.sky);
@@ -41,7 +41,7 @@ bindCaustics(caustics);
 
 // 光：太陽（屈折した向きから差す）と空の光
 const sunRefr = refractedSun();
-const sun = new THREE.DirectionalLight(0xfff3dc, 3.2);
+const sun = new THREE.DirectionalLight(0xfff3dc, 2.8);
 sun.castShadow = true;
 sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
 const sc = sun.shadow.camera as THREE.OrthographicCamera;
@@ -245,7 +245,7 @@ function snapNow() {
 // 計測：fps・1 フレームの時間（平均と最悪）・描画の回数・三角形の数・解像度・端末の GPU
 let perfOn = q.has('perf');
 const ftimes: number[] = [];
-let perfT = 0;
+let perfT = 0, adaptT = 0;
 const gpuName = (() => {
   const gl = renderer.getContext();
   const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -256,6 +256,16 @@ if (perfOn) { $('bPerf').classList.add('on'); $('perf').classList.add('show'); }
 function perfStep(dt: number) {
   ftimes.push(dt * 1000); if (ftimes.length > 120) ftimes.shift();
   perfT += dt;
+  adaptT += dt;
+  // 画質「自動」：2 秒ごとに平均の時間を見て、遅ければ内部の解像度を 0.1 ずつ下げる（0.6 まで）。速ければ戻す
+  if (SET.quality === 0 && adaptT > 2 && ftimes.length >= 60) {
+    adaptT = 0;
+    const avg = ftimes.reduce((a, b) => a + b, 0) / ftimes.length;
+    const before = pipe.scale;
+    if (avg > 24 && pipe.scale > 0.6) pipe.scale = Math.round((pipe.scale - 0.1) * 10) / 10;
+    else if (avg < 15 && pipe.scale < 1) pipe.scale = Math.round((pipe.scale + 0.1) * 10) / 10;
+    if (pipe.scale !== before) resize();
+  }
   if (!perfOn || perfT < 0.5) return;
   perfT = 0;
   const avg = ftimes.reduce((a, b) => a + b, 0) / ftimes.length;
@@ -301,7 +311,7 @@ $('bView').addEventListener('click', () => { if (!viewGroup) openView('adeyakko'
 $('bDive').addEventListener('click', () => setMode('dive'));
 
 // 設定
-const SET = { caustics: true, rays: true, dof: true, fog: true, shadows: true, grass: true, quality: mobile ? 0.75 : 1, waves: 1 };
+const SET = { caustics: true, rays: true, dof: true, fog: true, shadows: true, grass: true, quality: 0, waves: 1 }; // quality 0＝自動（遅い時だけ内部の解像度を下げ、速くなったら戻す）
 function panel() {
   const p = $('panel');
   p.innerHTML = '';
@@ -324,7 +334,7 @@ function panel() {
   const ql = document.createElement('label');
   ql.innerHTML = '<span>画質</span>';
   const qs = document.createElement('select');
-  for (const [v, t] of [[0.5, '低'], [0.75, '中'], [1, '高']] as const) { const o = document.createElement('option'); o.value = String(v); o.textContent = t; if (v === SET.quality) o.selected = true; qs.appendChild(o); }
+  for (const [v, t] of [[0, '自動'], [0.5, '低'], [0.75, '中'], [1, '高']] as const) { const o = document.createElement('option'); o.value = String(v); o.textContent = t; if (v === SET.quality) o.selected = true; qs.appendChild(o); }
   qs.addEventListener('change', () => { SET.quality = +qs.value; apply(); });
   ql.appendChild(qs);
   p.appendChild(ql);
@@ -344,12 +354,13 @@ function apply() {
   OPTICS.uCausticOn.value = SET.caustics ? 1 : 0;
   pipe.fogMat.uniforms.uRaysOn.value = SET.rays ? 1 : 0;
   pipe.fogMat.uniforms.uFogOn.value = SET.fog ? 1 : 0;
-  pipe.dofOn = SET.dof;
+  pipe.dofOn = SET.dof && mode === 'view'; // ボケは観察（写真）の時だけ。泳ぐ時は目で見るのと同じくくっきり
   sun.castShadow = SET.shadows;
   grass.visible = SET.grass;
   surface.material.uniforms.uAmp.value = SET.waves;
   caustics.amp = SET.waves;
-  if (pipe.scale !== SET.quality) { pipe.scale = SET.quality; resize(); }
+  if (SET.quality > 0 && pipe.scale !== SET.quality) { pipe.scale = SET.quality; resize(); }
+  if (SET.quality === 0 && pipe.scale < 0.6) { pipe.scale = 1; resize(); }
 }
 panel();
 apply();
@@ -360,6 +371,7 @@ const input = new Input(renderer.domElement, $('stick'), $('knob'));
 input.bindButton($('bUp'), 'up', true);
 input.bindButton($('bDown'), 'down', true);
 let yaw = 0, pitch = -0.1;
+const diverVel = new THREE.Vector3();
 let lastT = performance.now();
 let t = 0, frames = 0, fpsT = 0;
 let focusTarget = 4;
@@ -369,20 +381,42 @@ function update(dt: number) {
   input.poll();
   const [lx, ly] = input.takeLook();
   if (mode === 'dive') {
+    // 操作は本編（Game.ts の updateDiver）と同じ：速さ 2.4 m/s（フィン 1.3 倍）、慣性（1.6/秒でなじむ）、
+    // スティックの前後は水平に進み、真上・真下を見ている時だけ見ている向きへ縦にも進む。横は 0.7 倍。
+    // 上下ボタンは 0.75 倍。呼吸の上下、横移動で少し傾く、ゆっくりした揺れ。
     yaw -= lx; pitch = Math.max(-1.45, Math.min(1.45, pitch - ly));
     const fwd = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     const right = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw));
-    const sp = (input.boost ? 3.2 : 1.5) * dt;
-    cam.position.addScaledVector(fwd, input.moveY * sp).addScaledVector(right, input.moveX * sp);
-    if (input.up) cam.position.y += 1.2 * dt;
-    if (input.down) cam.position.y -= 1.2 * dt;
-    const fl = reef.floor(cam.position.x, cam.position.z) + 0.45;
-    if (cam.position.y < fl) cam.position.y = fl;
-    cam.position.y = Math.min(cam.position.y, 1.6);
+    const boosting = input.boost;
+    const speed = boosting ? 6 : 2.4 * 1.3;
+    const vk = THREE.MathUtils.smoothstep(Math.abs(pitch), (50 * Math.PI) / 180, (70 * Math.PI) / 180);
+    const dir = new THREE.Vector3(fwd.x, 0, fwd.z).normalize().multiplyScalar(1 - vk).addScaledVector(fwd, vk);
+    const want = new THREE.Vector3().addScaledVector(dir, input.moveY * speed).addScaledVector(right, input.moveX * speed * 0.7);
+    if (input.up) want.y += speed * 0.75;
+    if (input.down) want.y -= speed * 0.75;
+    want.y += Math.sin(t * (Math.PI * 2) / 5.2) * 0.06;
+    diverVel.lerp(want, 1 - Math.exp(-dt * (boosting ? 2.4 : 1.6)));
+    const px = cam.position.x, pz = cam.position.z;
+    cam.position.addScaledVector(diverVel, dt);
+    // 岩は固い：横から当たったら（足元が急に 0.5 m 以上高くなる所）そこで止まり、岩に沿って滑る（本編の resolveSphere の代わり）
+    {
+      const fNew = reef.floor(cam.position.x, cam.position.z) + 0.7;
+      if (cam.position.y < fNew - 0.5) {
+        const fx = reef.floor(cam.position.x, pz) + 0.7, fz = reef.floor(px, cam.position.z) + 0.7;
+        if (cam.position.y >= fx - 0.5) { cam.position.z = pz; diverVel.z = 0; }
+        else if (cam.position.y >= fz - 0.5) { cam.position.x = px; diverVel.x = 0; }
+        else { cam.position.x = px; cam.position.z = pz; diverVel.x = 0; diverVel.z = 0; }
+      }
+    }
+    const fl = reef.floor(cam.position.x, cam.position.z) + 0.7;
+    if (cam.position.y < fl) { cam.position.y = fl; diverVel.y = Math.max(0, diverVel.y); }
+    if (cam.position.y > -0.35) { cam.position.y = -0.35; diverVel.y = Math.min(0, diverVel.y); }
     const lim = 75;
     cam.position.x = Math.max(-lim, Math.min(lim, cam.position.x));
     cam.position.z = Math.max(-lim, Math.min(lim, cam.position.z));
-    cam.lookAt(cam.position.clone().add(fwd));
+    const roll = Math.sin(t * 0.7) * 0.012 + Math.max(-0.06, Math.min(0.06, -input.moveX * 0.06));
+    // 本編と同じ向きの付け方（YXZ）。lab の yaw は +Z 向きが 0 なので π を足す
+    cam.rotation.set(pitch + Math.sin(t * 0.5) * 0.006, yaw + Math.PI, roll, 'YXZ');
   } else if (viewGroup) {
     viewYaw -= lx * 1.2; viewPitch = Math.max(-1.5, Math.min(1.5, viewPitch + ly * 1.2));
     const f = viewGroup.fish[0];
@@ -443,10 +477,11 @@ function frame() {
     const sg = OPTICS.uSigma.value;
     const w = [sg.x, sg.y, sg.z].map((k) => Math.exp(-k * dep * 0.7) * 0.9 + 0.1);
     const m = Math.max(...w);
-    const g = w.map((v) => Math.min(4, Math.pow(m / v, 0.72)));
+    const g = w.map((v) => Math.min(2.5, Math.pow(m / v, 0.45))); // 補いすぎると深さを感じない（青さと暗さは残す）
     const lum = g[0] * 0.25 + g[1] * 0.6 + g[2] * 0.15;
     pipe.finalMat.uniforms.uWB.value.set(g[0] / lum, g[1] / lum, g[2] / lum);
   }
+  pipe.dofOn = SET.dof && mode === 'view';
   renderer.info.reset();
   pipe.render(scene, surfaceScene, cam);
   if (snapReq) snapNow();

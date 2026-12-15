@@ -18,13 +18,14 @@ uniform sampler2D tScene;
 uniform sampler2D uCaustic;
 uniform mat4 uInvProj, uCamWorld;
 uniform vec3 uCamPos, uSigma, uScatter, uSunRefr;
+uniform float uTurb;
 uniform float uTime, uRays, uRaysOn, uCausticScale, uFogOn;
 uniform vec2 uRes;
 
 // 水の中の明るさ（散乱光）：見上げると明るく、見下ろすと暗い。深いほど暗く青い
 vec3 waterLight(vec3 dir, float depth) {
   float up = dir.y;
-  vec3 base = uScatter * exp(-uSigma * depth * 0.55);
+  vec3 base = uScatter * exp(-uSigma * depth * 0.55) * exp(-uTurb * depth * 1.2);
   float lift = smoothstep(-0.6, 1.0, up);
   vec3 c = base * mix(0.3, 1.45, lift);
   // 太陽の方向（屈折した向きの逆）に寄せて少し明るく
@@ -43,7 +44,8 @@ void main() {
   vec3 col = s.rgb;
   if (uCamPos.y < 0.0 && uFogOn > 0.5) {
     float camDepth = -uCamPos.y;
-    vec3 T = exp(-uSigma * dist);
+    // 見通し：色の吸収＋粒子の散乱（見通し 25〜30 m 程度）
+    vec3 T = exp(-(uSigma + uTurb * 2.2) * dist);
     // 道のりの途中の深さで水の色を決める（下を見ると深い水の色）
     float midDepth = max(0.0, -(uCamPos.y + dir.y * min(dist, 30.0) * 0.5));
     vec3 inscat = waterLight(dir, midDepth);
@@ -155,10 +157,11 @@ export class Pipeline {
         uCamWorld: { value: new THREE.Matrix4() },
         uCamPos: { value: new THREE.Vector3() },
         uSigma: OPTICS.uSigma,
+        uTurb: OPTICS.uTurb,
         uScatter: { value: new THREE.Vector3(WATER.scatter.r, WATER.scatter.g, WATER.scatter.b) },
         uSunRefr: OPTICS.uSunRefr,
         uTime: OPTICS.uTime,
-        uRays: { value: 0.32 },
+        uRays: { value: 0.2 },
         uRaysOn: { value: 1 },
         uFogOn: { value: 1 },
         uRes: { value: new THREE.Vector2() },
@@ -173,7 +176,7 @@ export class Pipeline {
         tColor: { value: this.rtFog.texture },
         uRes: { value: new THREE.Vector2() },
         uFocus: { value: 3 },
-        uAperture: { value: 0.6 },
+        uAperture: { value: 0.35 },
         uDofOn: { value: 1 },
         uExposure: { value: 1.25 },
         uTime: OPTICS.uTime,
