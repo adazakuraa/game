@@ -44,6 +44,10 @@ svg { fill: currentColor; }
 #flash.go { animation: flash 0.45s ease-out; }
 #flash.hurt { background: #c0141e; }
 @keyframes flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+/* エア切れ：視界の端から暗くなる（--r は明るい円の半径 % 。100 で見えている、-40 で真っ暗） */
+#airout { position: absolute; inset: 0; pointer-events: none; opacity: 0; --r: 100; transition: opacity 0.7s;
+  background: radial-gradient(ellipse at 50% 50%, rgba(1,10,18,0) calc(var(--r) * 0.9%), rgba(1,10,18,0.55) calc(var(--r) * 0.9% + 14%), #010a12 calc(var(--r) * 0.9% + 34%)); }
+#airout.on { opacity: 1; pointer-events: auto; }
 #fade { position: absolute; inset: 0; background: #010a12; opacity: 0; pointer-events: none; transition: opacity 0.7s; }
 #fade.on { opacity: 1; pointer-events: auto; }
 

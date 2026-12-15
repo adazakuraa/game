@@ -47,7 +47,7 @@ export const PHOTO_SIZE_KINDS = new Set<string>(['fish']);
  * 描画の倍率・LOD の h・本体の取得判定は全部 `rt.sizeK` を使う。当たり・撮影の評価・出現・行動は `a.s`（図鑑値）のまま。
  * 手続き生成の体の長さは魚で 1.169 なので、差し替え前（手続き生成）は 1.1 を掛ければ写真風と同じ見た目になる（`PHOTO_PROC_K`）。
  */
-export const PHOTO_VISUAL = 1.1;
+export const PHOTO_VISUAL = 1.2;
 export const PHOTO_PROC_K = PHOTO_VISUAL;
 export function photoSizeK(speciesId: string, kind = 'fish'): number { return (PHOTO_SIZE_IDS.has(speciesId) || PHOTO_SIZE_KINDS.has(kind) ? PHOTO_SIZE_K : 1) * PHOTO_VISUAL; }
 
