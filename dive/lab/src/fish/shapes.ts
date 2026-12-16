@@ -214,7 +214,8 @@ export function fringeAt(pts: [number, number][] | undefined, s: number): number
  */
 // capRun：cap の線からつながったひれだけ消す（離れた糸状の鰭条は残す）。
 // clearBelow：[s0, s1] の範囲で、ひれの段の体の中心より下を消す（頭の下に浮いた部品の付け違い）。
-export type PlateFix = { ped?: [number, number]; cap?: [number, number][]; capRun?: boolean; clearBelow?: [number, number] };
+// web：[s0, s1] の範囲の、ばらばらのトゲ（ひれの段）の間に膜を張る。
+export type PlateFix = { ped?: [number, number]; cap?: [number, number][]; capRun?: boolean; clearBelow?: [number, number]; web?: [number, number] };
 export const PLATE_FIX: Record<string, PlateFix> = {
   // ニシキフウライウオ：尾柄がひれの段にあり、上から見て体と尾びれの間が途切れていた
   nishikifuuraiuo: { ped: [0.97, 1.1] },
@@ -222,5 +223,7 @@ export const PLATE_FIX: Record<string, PlateFix> = {
   ryuuguuberaginpo: { clearBelow: [-0.3, 0.17], cap: [[0.15, 0.125], [0.3, 0.142], [0.45, 0.174], [0.55, 0.169], [0.7, 0.172], [0.9, 0.154], [0.98, 0.163]], capRun: true },
   // ダンゴウオ：背の高いトサカを消して、頭から尾へ丸い背にする（実物は丸い玉で、ひれは小さい）
   dangouo: { cap: [[0.1, 0.302], [0.17, 0.34], [0.25, 0.35], [0.35, 0.472], [0.5, 0.556], [0.65, 0.476], [0.72, 0.405], [0.8, 0.325]] },
+  // ハオコゼ：背びれのトゲがばらばらだった。実物は目の上から始まる、膜の付いた高い背びれ
+  haokoze: { web: [0.03, 0.52] },
   basyou: { ped: [0.97, 1.1], cap: [[0.42, 0.42], [0.6, 0.34], [0.75, 0.23], [0.85, 0.16], [0.95, 0.1]] },
 };

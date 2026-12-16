@@ -307,6 +307,63 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       for (let py = Math.max(0, Math.floor(yc)); py < P.h; py++) img.data[A(px, py + P.h)] = 0;
     }
   }
+  // ④ ばらばらのトゲの間に膜を張る（ひれの段。体の輪郭の上で、隣り合うトゲの先を結んだ線から少し下がった所まで）
+  if (fx.web) {
+    const [s0, s1] = fx.web;
+    const pxOf = (ss: number) => Math.round(((P.left - (xH - ss * L)) / (P.left - P.right)) * P.w);
+    const a0 = Math.max(0, Math.min(pxOf(s0), pxOf(s1))), a1 = Math.min(P.w - 1, Math.max(pxOf(s0), pxOf(s1)));
+    const tAt = (x: number) => {
+      let i = 0;
+      while (i < st.length - 2 && st[i + 1][0] > x) i++;
+      const f = Math.min(1, Math.max(0, (x - st[i][0]) / (st[i + 1][0] - st[i][0] || 1)));
+      return pyOf(st[i][1] + (st[i + 1][1] - st[i][1]) * f);
+    };
+    // 列ごとの、体の上にあるトゲの最も高い行
+    const top: number[] = [];
+    for (let px = a0; px <= a1; px++) {
+      const tb = tAt(xOf(px));
+      let r = -1;
+      for (let py = 0; py < tb; py++) if (img.data[A(px, py + P.h)] > 128) { r = py; break; }
+      top.push(r);
+    }
+    // トゲの先（局所の最も高い所）
+    const peaks: [number, number][] = [];
+    for (let k = 0; k < top.length; k++) {
+      if (top[k] < 0) continue;
+      let best = true;
+      for (let j = Math.max(0, k - 12); j <= Math.min(top.length - 1, k + 12); j++) if (top[j] >= 0 && top[j] < top[k]) best = false;
+      if (best && (!peaks.length || k - peaks[peaks.length - 1][0] > 12)) peaks.push([k, top[k]]);
+    }
+    // 膜の色：トゲの画素の平均（同じ行の色を写すと、トゲの横縞が膜に伸びて筋になった）
+    const avg = [0, 0, 0];
+    let nAvg = 0;
+    for (let px = a0; px <= a1; px++) {
+      const tb = tAt(xOf(px));
+      for (let py = 0; py < tb; py++) {
+        const i = A(px, py + P.h);
+        if (img.data[i] > 128) { for (let ch = 0; ch < 3; ch++) avg[ch] += img.data[i - 3 + ch]; nAvg++; }
+      }
+    }
+    for (let ch = 0; ch < 3; ch++) avg[ch] /= Math.max(1, nAvg);
+    for (let q = 0; q < peaks.length - 1; q++) {
+      const [k0, r0] = peaks[q], [k1, r1] = peaks[q + 1];
+      for (let k = k0; k <= k1; k++) {
+        const px = a0 + k, f = (k - k0) / Math.max(1, k1 - k0);
+        const tb = tAt(xOf(px)) + 2;
+        const sag = 0.4 * Math.sin(Math.PI * f); // 膜はトゲの間で下がる（切れ込み）
+        const env = r0 + (r1 - r0) * f;
+        const e = env + (tb - env) * sag;
+        for (let py = Math.max(0, Math.floor(e)); py <= Math.min(P.h - 1, tb); py++) {
+          const i = A(px, py + P.h);
+          if (img.data[i] > 128) continue;
+          // 付け根ほど少し暗く（体の影）、縁ほど明るい
+          const g = 0.85 + 0.2 * Math.min(1, Math.max(0, (tb - py) / Math.max(1, tb - e)));
+          for (let ch = 0; ch < 3; ch++) img.data[i - 3 + ch] = Math.min(255, avg[ch] * g);
+          img.data[i] = Math.round(215 * Math.min(1, (py - e + 1) / 2));
+        }
+      }
+    }
+  }
   // ② 尾柄をひれの段から体の段へ移し、体の輪郭を延ばす
   if (fx.ped) {
     const [s0, s1] = fx.ped;
