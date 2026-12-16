@@ -3,7 +3,7 @@
 // シェーダへ渡す（iBend）。泳ぐ速さで尾を振る回数と振幅を変える（速いほど速く大きく。体長あたりの速さで決める）。
 import * as THREE from 'three';
 import { buildFish, type FishBuild, type PlateData } from './body';
-import { FIN_FRINGE, fringeAt } from './shapes';
+import { FIN_FRINGE, PLATE_FIX, fringeAt } from './shapes';
 import { OFF } from '../flags';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
@@ -76,21 +76,31 @@ export type SpeciesRender = {
 const texLoader = new THREE.TextureLoader();
 
 // 胸びれが別の部品として無く、体に描かれているだけの種（ウナギ・ヤガラ・タツノオトシゴなど、もともと無い・目立たない種は除く）
-const SYNTH_PECT = new Set(['onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', 'kagokakidai', 'moorishidol', 'meganeagoamadai', 'magochi', 'harisenbon', 'hadakaiwashi', 'ookamiuo']);
+// 胸びれの位置と大きさを種ごとに（無ければ下の既定）。s＝付け根の位置、len＝長さ（体長比）、
+// y / top / bot＝付け根・上の縁・下の縁の高さ（付け根の位置の体の輪郭で、腹 0〜背 1）
+// ハナミノカサゴ：体に描かれた大きな扇（付け根の後ろ、体高の大半を覆う）を切り抜いて、横へ開く立体の胸びれにする
+const SYNTH_PECT_AT: Record<string, { s: number; len: number; y: number; top: number; bot: number }> = {
+  lionfish: { s: 0.36, len: 0.3, y: 0.6, top: 0.82, bot: -0.08 },
+};
+const SYNTH_PECT = new Set(['lionfish', 'onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', 'kagokakidai', 'moorishidol', 'meganeagoamadai', 'magochi', 'harisenbon', 'hadakaiwashi', 'ookamiuo']);
 
 /**
  * 板の画像を直す：
  * ① 胸びれの付け根の下の体に描かれた胸びれ（写真の模様）をぼかして消す（立体の胸びれと二重に見えない）
  * ② 胸びれの部品が無い種は、体に描かれた胸びれを扇形に切り抜いて、板の下に足す（立体の胸びれにする）
  */
-function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanvasElement {
+function fixPectoral(d: PlateData, img: HTMLImageElement, id: string, flat = false): HTMLCanvasElement {
   const P = d.plate;
+  // 工場の目の位置が実際の目からずれている種（板の絵の瞳の中心を測った。目の膨らみが眉の上に乗り、目が二重に見えた）
+  if (EYE_FIX[id] && !OFF.has('eyefix')) d.eye = EYE_FIX[id];
   const L = d.stations[0][0] - d.stations[d.stations.length - 1][0];
   const toPx = (x: number) => ((P.left - x) / (P.left - P.right)) * P.w;
   const toPy = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
   let pect = d.pect;
   let synth = false;
-  if (!pect && SYNTH_PECT.has(id)) {
+  // ?off=pect-<id>：種ごとの胸びれを作る前の版（SYNTH_PECT_AT の種は胸びれを切り抜かない）
+  const at = OFF.has('pect-' + id) ? undefined : SYNTH_PECT_AT[id];
+  if (!pect && SYNTH_PECT.has(id) && !flat && !(SYNTH_PECT_AT[id] && !at)) { // 平たい魚（板が背中の図）は胸びれを体の絵から切り抜かない
     // 位置：吻端から 0.27L、体の中心より少し下。長さ 0.16L、高さ 0.09L
     const hx = d.stations[0][0] - 0.27 * L;
     let best = d.stations[0];
@@ -99,6 +109,13 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanva
     const hy = yc - hh * 0.25;
     const len = 0.16 * L, ht = Math.min(0.09 * L, hh * 0.9);
     pect = { x0: hx, x1: hx - len, y0: hy + ht * 0.45, y1: hy - ht * 0.55, hx, hy, px: [0, 0, 0, 0] };
+    if (at) {
+      const x = d.stations[0][0] - at.s * L;
+      let q = d.stations[0];
+      for (const st of d.stations) if (Math.abs(st[0] - x) < Math.abs(q[0] - x)) q = st;
+      const yAt = (f: number) => q[2] + f * (q[1] - q[2]);
+      pect = { x0: x, x1: x - at.len * L, y0: yAt(at.top), y1: yAt(at.bot), hx: x, hy: yAt(at.y), px: [0, 0, 0, 0] };
+    }
     synth = true;
   }
   const finH = synth && pect ? Math.max(8, Math.round(toPy(pect.y1) - toPy(pect.y0))) : 0;
@@ -142,14 +159,107 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanva
   }
   // ① 体に描かれた胸びれを消す：胸びれの形（段の不透明な所）の下の体の画素を、周りの体の色だけから埋める（押し引き法）。
   //   ぼかすだけだと白いひれの色が平均に混ざって残り、透ける胸びれの「裏の色」が白っぽくなった（レビュー）
-  if (pect.px[2] > 2 && pect.px[3] > 2) fillUnderFin(c, P, pect.px);
+  //   体の段に胸びれが描かれておらず、模様（縞・うろこの網目）が続いている種は埋めない（埋めると消し跡がぼやけた斑に見えた）
+  // SYNTH_PECT_AT の種も埋めない：胸びれの膜は裏の体の色を透かして見せるので、扇の模様を体に残す（埋めると無地の板になった）
+  if (pect.px[2] > 2 && pect.px[3] > 2 && !at && !(NOFILL.has(id) && !OFF.has('nofill'))) fillUnderFin(c, P, pect.px);
+  // ③ 胸びれの部品が体の皮（縞・斑点・うろこ）を切り抜いただけの種は、ひれの膜に描き直す（白い貼り紙に見えないように）
+  if (!synth && SKIN_PECT.has(id) && !OFF.has('skinpect') && pect.px[2] > 4 && pect.px[3] > 4) skinToFin(c, P, pect.px);
   return cv;
+}
+
+const EYE_FIX: Record<string, { x: number; y: number; r: number }> = {
+  ginmedai: { x: 0.12435, y: 0.0, r: 0.0062 }, // 元は x 0.11889, y 0.01074, r 0.00574（瞳より右上の眉の所）
+};
+
+// 体の段の胸びれの場所に胸びれが描かれていない種（板を見て確かめた。2026-12 pectoral2）
+const NOFILL = new Set(['fuurai', 'matsukasa', 'himetsubameuo']);
+
+// 胸びれの部品が体の皮の切り抜き（模様ごと）になっている種（板の胸びれの段を見て確かめた。2026-12 pectoral）
+const SKIN_PECT = new Set(['fuurai', 'futasujitamagashira', 'hiiragi', 'himetsubameuo', 'teppouuo', 'ojisan', 'matsukasa', 'barahata', 'chouchoukoshoudai', 'hamafuefuki']);
+
+/**
+ * 胸びれの段を「ひれの膜」に描き直す：体の模様は強くぼかして平均の色へ寄せ（斑点・縞を消す）、少し暗く透けた色にし、
+ * 付け根から放射状の鰭条を描き、形を付け根が細く後ろへ広がる扇形にする（多角形の切り抜きの角を消す）
+ */
+function skinToFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [number, number, number, number]) {
+  const fw = px[2], fh = px[3];
+  const y0 = P.h * 2;
+  const src = c.getImageData(0, y0, fw, fh);
+  // 平均の色（不透明な所だけ）
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < fw * fh; i++) if (src.data[i * 4 + 3] > 128) { r += src.data[i * 4]; g += src.data[i * 4 + 1]; b += src.data[i * 4 + 2]; n++; }
+  if (n < 16) return;
+  r /= n; g /= n; b /= n;
+  const t = document.createElement('canvas');
+  t.width = fw; t.height = fh;
+  const x = t.getContext('2d')!;
+  // ぼかした元の色（ひれの付け根と先の色の差だけ残す）。canvas の filter は環境によって効かず、
+  // 何も描かれないことがあった（ひれが丸ごと消えた）ので、不透明な画素だけの箱型ぼかしを自前で
+  const R = Math.max(3, Math.round(Math.min(fw, fh) / 5));
+  const bl = new ImageData(fw, fh);
+  const pass = (inp: Float32Array, out: Float32Array, dx: number, dy: number) => {
+    for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
+      let sr = 0, sg = 0, sb = 0, sw = 0;
+      for (let d = -R; d <= R; d++) {
+        const X = i + d * dx, Y = j + d * dy;
+        if (X < 0 || Y < 0 || X >= fw || Y >= fh) continue;
+        const o = (Y * fw + X) * 4;
+        sr += inp[o]; sg += inp[o + 1]; sb += inp[o + 2]; sw += inp[o + 3];
+      }
+      const o = (j * fw + i) * 4;
+      out[o] = sr; out[o + 1] = sg; out[o + 2] = sb; out[o + 3] = sw;
+    }
+  };
+  const f0 = new Float32Array(fw * fh * 4), f1 = new Float32Array(fw * fh * 4), f2 = new Float32Array(fw * fh * 4);
+  for (let i = 0; i < fw * fh; i++) {
+    const w = src.data[i * 4 + 3] > 128 ? 1 : 0;
+    f0[i * 4] = src.data[i * 4] * w; f0[i * 4 + 1] = src.data[i * 4 + 1] * w; f0[i * 4 + 2] = src.data[i * 4 + 2] * w; f0[i * 4 + 3] = w;
+  }
+  pass(f0, f1, 1, 0); pass(f1, f2, 0, 1);
+  for (let i = 0; i < fw * fh; i++) {
+    const w = Math.max(1e-6, f2[i * 4 + 3]);
+    bl.data[i * 4] = f2[i * 4] / w; bl.data[i * 4 + 1] = f2[i * 4 + 1] / w; bl.data[i * 4 + 2] = f2[i * 4 + 2] / w;
+    bl.data[i * 4 + 3] = src.data[i * 4 + 3];
+  }
+  x.putImageData(bl, 0, 0);
+  // 平均の色へ寄せ、少し暗く・少し青みのある膜の色に（白い皮のまま浮かない）
+  x.globalCompositeOperation = 'source-atop';
+  const k = 0.82;
+  x.fillStyle = `rgba(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k * 1.03)},0.7)`;
+  x.fillRect(0, 0, fw, fh);
+  // 鰭条：付け根（左の中ほど）から放射状に、明暗の細い筋
+  const ry = fh * 0.45, lw = Math.max(1, fh / 40);
+  for (let q = 0; q < 14; q++) {
+    const a = -0.75 + (q / 13) * 1.4;
+    x.strokeStyle = q % 2 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.08)';
+    x.lineWidth = lw * (q % 2 ? 1.2 : 0.8);
+    x.beginPath(); x.moveTo(0, ry); x.lineTo(fw * 1.05, ry + Math.tan(a) * fw * 0.75); x.stroke();
+  }
+  // 先ほど少し暗く（縁の膜が薄く、水の色が透ける）
+  const gr = x.createLinearGradient(0, 0, fw, 0);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(10,30,40,0.25)');
+  x.fillStyle = gr; x.fillRect(0, 0, fw, fh);
+  // 形：元の切り抜きの形と扇形の重なり（付け根は細く、後ろの縁は丸く）
+  x.globalCompositeOperation = 'destination-in';
+  x.fillStyle = '#000'; // 型は不透明で塗る（直前のグラデーションのままだと透明度が型に移り、ひれが丸ごと消えた）
+  x.beginPath();
+  x.moveTo(0, fh * 0.3);
+  x.quadraticCurveTo(fw * 0.55, -fh * 0.12, fw, fh * 0.22);
+  x.quadraticCurveTo(fw * 1.08, fh * 0.7, fw * 0.62, fh * 1.0);
+  x.quadraticCurveTo(fw * 0.25, fh * 0.92, 0, fh * 0.68);
+  x.closePath();
+  x.fill();
+  // 元の形も守る（体の外に出ていた部分だけを使う）
+  const m = x.getImageData(0, 0, fw, fh);
+  for (let i = 0; i < fw * fh; i++) m.data[i * 4 + 3] = Math.min(m.data[i * 4 + 3], src.data[i * 4 + 3]);
+  c.clearRect(0, y0, fw, fh);
+  c.putImageData(m, 0, y0);
 }
 
 /** 胸びれの段のアルファを型にして、体の段のその場所を周りの色で埋める */
 function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [number, number, number, number]) {
   const [fx, fy, fw, fh] = px;
-  const pad = 14, grow = 4;
+  const pad = 18, grow = OFF.has("fillsmooth") ? 4 : 7; // 体に描かれたひれは段の型より少し大きい（縁の線が残った）
   const x0 = Math.max(0, fx - pad), y0 = Math.max(0, fy - pad);
   const x1 = Math.min(P.w, fx + fw + pad), y1 = Math.min(P.h, fy + fh + pad);
   const W = x1 - x0, H = y1 - y0;
@@ -187,22 +297,103 @@ function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [n
     }
     lv.push(n);
   }
-  // 粗い段から細かい段へ：重みの足りない所を、1 つ粗い段の色で補う
+  // 粗い段から細かい段へ：重みの足りない所を、1 つ粗い段の色で補う。
+  // 粗い段の色は双線形で引き伸ばす（最近傍だと粗い段の升目がモザイク状の四角い斑に見えた。レビュー：boxfish）
+  const smooth = !OFF.has('fillsmooth');
   for (let l = lv.length - 2; l >= 0; l--) {
     const p = lv[l], q = lv[l + 1];
+    const qc = new Float32Array(q.w * q.h * 3);
+    for (let i = 0; i < q.w * q.h; i++) { const w = Math.max(1e-6, q.a[i]); for (let k = 0; k < 3; k++) qc[i * 3 + k] = q.c[i * 3 + k] / w; }
     for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
-      const i = y * p.w + x, o = (y >> 1) * q.w + (x >> 1);
-      const wq = Math.max(1e-6, q.a[o]);
+      const i = y * p.w + x;
       const need = Math.max(0, 1 - p.a[i]);
       if (need <= 0) continue;
-      for (let k = 0; k < 3; k++) p.c[i * 3 + k] += (q.c[o * 3 + k] / wq) * need;
+      if (smooth) {
+        const gx = Math.min(q.w - 1, Math.max(0, (x + 0.5) / 2 - 0.5)), gy = Math.min(q.h - 1, Math.max(0, (y + 0.5) / 2 - 0.5));
+        const ax = Math.floor(gx), ay = Math.floor(gy), bx = Math.min(q.w - 1, ax + 1), by = Math.min(q.h - 1, ay + 1);
+        const fx = gx - ax, fy = gy - ay;
+        for (let k = 0; k < 3; k++) {
+          const v = (qc[(ay * q.w + ax) * 3 + k] * (1 - fx) + qc[(ay * q.w + bx) * 3 + k] * fx) * (1 - fy)
+            + (qc[(by * q.w + ax) * 3 + k] * (1 - fx) + qc[(by * q.w + bx) * 3 + k] * fx) * fy;
+          p.c[i * 3 + k] += v * need;
+        }
+      } else {
+        const o = (y >> 1) * q.w + (x >> 1);
+        for (let k = 0; k < 3; k++) p.c[i * 3 + k] += qc[o * 3 + k] * need;
+      }
       p.a[i] += need;
     }
   }
+  // 埋めた色は平らで、ぼやけた斑に見える（消し跡）。ひれの外の近くの体から模様（うろこ・斑点の明暗）を移して質感を戻す。
+  // 元の場所は、ひれの周り（型のすぐ外の輪）の色が一番よく合うずらし方を選ぶ（縞の向きなどが続くように）。
+  // 移すのは細かい成分（その画素 − 周りの平均）だけ。大きな明るさの流れは埋めた色のまま
+  if (smooth) {
+    const all = c.getImageData(0, 0, P.w, P.h).data;
+    const inFin = (X: number, Y: number) => X >= x0 && Y >= y0 && X < x1 && Y < y1 && fin[(Y - y0) * W + (X - x0)] === 1;
+    const ok = (X: number, Y: number) => X >= 0 && Y >= 0 && X < P.w && Y < P.h && all[(Y * P.w + X) * 4 + 3] > 200 && !inFin(X, Y);
+    // 輪：型の外で、型から 1〜3 px の体の画素
+    const ring: number[] = [];
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+      if (fin[y * W + x] || body.data[(y * W + x) * 4 + 3] <= 200) continue;
+      let near = false;
+      for (let d = 1; d <= 3 && !near; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && fin[Y * W + X]) near = true; }
+      if (near) ring.push(x0 + x, y0 + y);
+    }
+    let best: [number, number] | null = null, bestE = Infinity;
+    const cand: [number, number][] = [];
+    for (let k = 0; k < 16; k++) {
+      const an = (k / 16) * Math.PI * 2;
+      for (const rr of [1.15, 1.6]) cand.push([Math.round(Math.cos(an) * (fw + 2 * grow) * rr * 0.6), Math.round(Math.sin(an) * (fh + 2 * grow) * rr)]);
+    }
+    for (const [ox, oy] of cand) {
+      // 穴がずらした先でほぼ体の中に収まること
+      let n = 0, tot = 0;
+      for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) {
+        if (!fin[y * W + x] || body.data[(y * W + x) * 4 + 3] <= 128) continue;
+        tot++;
+        if (ok(x0 + x + ox, y0 + y + oy)) n++;
+      }
+      if (n < tot * 0.9) continue;
+      let e = 0, m = 0;
+      for (let r = 0; r < ring.length; r += 2) {
+        const X = ring[r], Y = ring[r + 1];
+        if (!ok(X + ox, Y + oy)) continue;
+        const o1 = (Y * P.w + X) * 4, o2 = ((Y + oy) * P.w + X + ox) * 4;
+        for (let k = 0; k < 3; k++) e += Math.abs(all[o1 + k] - all[o2 + k]);
+        m++;
+      }
+      if (m < ring.length / 4) continue;
+      e /= m;
+      if (e < bestE) { bestE = e; best = [ox, oy]; }
+    }
+    if (best) {
+      const [ox, oy] = best;
+      const R = 6;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (!fin[i] || body.data[i * 4 + 3] <= 128) continue;
+        const X = x0 + x + ox, Y = y0 + y + oy;
+        if (!ok(X, Y)) continue;
+        const mean = [0, 0, 0];
+        let nm = 0;
+        for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) if (ok(X + dx, Y + dy)) { const o = ((Y + dy) * P.w + X + dx) * 4; mean[0] += all[o]; mean[1] += all[o + 1]; mean[2] += all[o + 2]; nm++; }
+        const a = Math.max(1e-6, L0.a[i]), o = (Y * P.w + X) * 4;
+        for (let k = 0; k < 3; k++) L0.c[i * 3 + k] += (all[o + k] - mean[k] / Math.max(1, nm)) * a;
+      }
+    }
+  }
+  // 埋めた所と元の体の境目はなめらかに混ぜる（型をぼかした重み。中は埋めた色、縁は元の色へ）
+  const m = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) m[i] = fin[i];
+  if (smooth) {
+    const R = 3, tmp = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let a = 0, n = 0; for (let d = -R; d <= R; d++) { const X = x + d; if (X >= 0 && X < W) { a += fin[y * W + X]; n++; } } tmp[y * W + x] = a / n; }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let a = 0, n = 0; for (let d = -R; d <= R; d++) { const Y = y + d; if (Y >= 0 && Y < H) { a += tmp[Y * W + x]; n++; } } m[y * W + x] = Math.min(1, (a / n) * 1.6); }
+  }
   for (let i = 0; i < W * H; i++) {
-    if (!fin[i] || body.data[i * 4 + 3] <= 128) continue;
+    if (m[i] <= 0 || body.data[i * 4 + 3] <= 128) continue;
     const a = Math.max(1e-6, L0.a[i]);
-    for (let k = 0; k < 3; k++) body.data[i * 4 + k] = L0.c[i * 3 + k] / a;
+    for (let k = 0; k < 3; k++) body.data[i * 4 + k] = body.data[i * 4 + k] * (1 - m[i]) + (L0.c[i * 3 + k] / a) * m[i];
   }
   c.putImageData(body, x0, y0);
 }
@@ -240,7 +431,165 @@ function cutFringe(d: PlateData, cv: HTMLCanvasElement, id: string) {
   c.putImageData(img, 0, 0);
 }
 
+/** 板そのものの直し（shapes.ts の PLATE_FIX。今はバショウカジキだけ）。d.stations と canvas を書き換える */
+function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const fx = PLATE_FIX[id];
+  if (!fx || OFF.has('platefix')) return;
+  const P = d.plate, st = d.stations;
+  const xH = st[0][0], L = xH - st[st.length - 1][0];
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const img = c.getImageData(0, 0, P.w, P.h * 2);
+  const A = (px: number, py: number) => (py * P.w + px) * 4 + 3;
+  const xOf = (px: number) => P.left + ((P.right - P.left) * (px + 0.5)) / P.w;
+  const yOf = (py: number) => P.top - ((py + 0.5) / P.h) * (P.top - P.bottom);
+  const pyOf = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
+  const sOf = (x: number) => (xH - x) / L;
+  const botAt = (x: number) => {
+    let i = 0;
+    while (i < st.length - 2 && st[i + 1][0] > x) i++;
+    const f = Math.min(1, Math.max(0, (x - st[i][0]) / (st[i + 1][0] - st[i][0] || 1)));
+    return st[i][2] + (st[i + 1][2] - st[i][2]) * f;
+  };
+  // ① 帆の高さを抑える（体の段とひれの段の両方）。境目は少しぼかす
+  let capY: ((s: number, x: number) => number) | null = null;
+  if (fx.cap) {
+    const cap = fx.cap;
+    capY = (s, x) => {
+      if (s < cap[0][0] || s > cap[cap.length - 1][0]) return Infinity;
+      let i = 0;
+      while (i < cap.length - 2 && cap[i + 1][0] < s) i++;
+      const f = (s - cap[i][0]) / (cap[i + 1][0] - cap[i][0]);
+      return botAt(x) + (cap[i][1] + (cap[i + 1][1] - cap[i][1]) * f) * L;
+    };
+    for (let px = 0; px < P.w; px++) {
+      const x = xOf(px), yc = capY(sOf(x), x);
+      if (!isFinite(yc)) continue;
+      const e = pyOf(yc);
+      if (fx.capRun) {
+        // ひれのつながった所だけ消す（離れて上にある糸状の鰭条は残す）
+        for (const band of [0, P.h]) {
+          for (let py = Math.min(P.h - 1, Math.floor(e + 3)); py >= 0; py--) {
+            const i = A(px, py + band);
+            if (py < e - 3 && img.data[i] < 20) break;
+            img.data[i] *= Math.max(0, Math.min(1, (py - e + 3) / 6));
+          }
+        }
+        continue;
+      }
+      for (let py = 0; py < P.h; py++) {
+        const k = Math.max(0, Math.min(1, (py - e + 3) / 6)); // 0＝上（消す）
+        if (k >= 1) continue;
+        img.data[A(px, py)] *= k;
+        img.data[A(px, py + P.h)] *= k;
+      }
+    }
+    for (const q of st) q[1] = Math.min(q[1], Math.max(q[2] + 0.01 * L, capY(sOf(q[0]), q[0])));
+  }
+  // ③ ひれの段の、体の中心より下の断片を消す（工場の部位の付け違いで、頭の下に浮いたひれ片・吻から垂れた糸）
+  if (fx.clearBelow) {
+    const [s0, s1] = fx.clearBelow;
+    for (let px = 0; px < P.w; px++) {
+      const x = xOf(px), s = sOf(x);
+      if (s < s0 || s > s1) continue;
+      let i = 0;
+      while (i < st.length - 2 && st[i + 1][0] > x) i++;
+      const q = st[Math.max(0, Math.min(st.length - 1, s < 0 ? 0 : i))];
+      const yc = pyOf((q[1] + q[2]) / 2) - 2;
+      for (let py = Math.max(0, Math.floor(yc)); py < P.h; py++) img.data[A(px, py + P.h)] = 0;
+    }
+  }
+  // ④ ばらばらのトゲの間に膜を張る（ひれの段。体の輪郭の上で、隣り合うトゲの先を結んだ線から少し下がった所まで）
+  if (fx.web) {
+    const [s0, s1] = fx.web;
+    const pxOf = (ss: number) => Math.round(((P.left - (xH - ss * L)) / (P.left - P.right)) * P.w);
+    const a0 = Math.max(0, Math.min(pxOf(s0), pxOf(s1))), a1 = Math.min(P.w - 1, Math.max(pxOf(s0), pxOf(s1)));
+    const tAt = (x: number) => {
+      let i = 0;
+      while (i < st.length - 2 && st[i + 1][0] > x) i++;
+      const f = Math.min(1, Math.max(0, (x - st[i][0]) / (st[i + 1][0] - st[i][0] || 1)));
+      return pyOf(st[i][1] + (st[i + 1][1] - st[i][1]) * f);
+    };
+    // 列ごとの、体の上にあるトゲの最も高い行
+    const top: number[] = [];
+    for (let px = a0; px <= a1; px++) {
+      const tb = tAt(xOf(px));
+      let r = -1;
+      for (let py = 0; py < tb; py++) if (img.data[A(px, py + P.h)] > 128) { r = py; break; }
+      top.push(r);
+    }
+    // トゲの先（局所の最も高い所）
+    const peaks: [number, number][] = [];
+    for (let k = 0; k < top.length; k++) {
+      if (top[k] < 0) continue;
+      let best = true;
+      for (let j = Math.max(0, k - 12); j <= Math.min(top.length - 1, k + 12); j++) if (top[j] >= 0 && top[j] < top[k]) best = false;
+      if (best && (!peaks.length || k - peaks[peaks.length - 1][0] > 12)) peaks.push([k, top[k]]);
+    }
+    // 膜の色：トゲの画素の平均（同じ行の色を写すと、トゲの横縞が膜に伸びて筋になった）
+    const avg = [0, 0, 0];
+    let nAvg = 0;
+    for (let px = a0; px <= a1; px++) {
+      const tb = tAt(xOf(px));
+      for (let py = 0; py < tb; py++) {
+        const i = A(px, py + P.h);
+        if (img.data[i] > 128) { for (let ch = 0; ch < 3; ch++) avg[ch] += img.data[i - 3 + ch]; nAvg++; }
+      }
+    }
+    for (let ch = 0; ch < 3; ch++) avg[ch] /= Math.max(1, nAvg);
+    for (let q = 0; q < peaks.length - 1; q++) {
+      const [k0, r0] = peaks[q], [k1, r1] = peaks[q + 1];
+      for (let k = k0; k <= k1; k++) {
+        const px = a0 + k, f = (k - k0) / Math.max(1, k1 - k0);
+        const tb = tAt(xOf(px)) + 2;
+        const sag = 0.4 * Math.sin(Math.PI * f); // 膜はトゲの間で下がる（切れ込み）
+        const env = r0 + (r1 - r0) * f;
+        const e = env + (tb - env) * sag;
+        for (let py = Math.max(0, Math.floor(e)); py <= Math.min(P.h - 1, tb); py++) {
+          const i = A(px, py + P.h);
+          if (img.data[i] > 128) continue;
+          // 付け根ほど少し暗く（体の影）、縁ほど明るい
+          const g = 0.85 + 0.2 * Math.min(1, Math.max(0, (tb - py) / Math.max(1, tb - e)));
+          for (let ch = 0; ch < 3; ch++) img.data[i - 3 + ch] = Math.min(255, avg[ch] * g);
+          img.data[i] = Math.round(215 * Math.min(1, (py - e + 1) / 2));
+        }
+      }
+    }
+  }
+  // ② 尾柄をひれの段から体の段へ移し、体の輪郭を延ばす
+  if (fx.ped) {
+    const [s0, s1] = fx.ped;
+    const px0 = Math.round(((P.left - (xH - s0 * L)) / (P.left - P.right)) * P.w);
+    const px1 = Math.round(((P.left - (xH - s1 * L)) / (P.left - P.right)) * P.w);
+    const last = st[st.length - 1];
+    let yMid = pyOf((st[st.length - 1][1] + last[2]) / 2);
+    const keep = st.filter((q) => q[0] > xOf(px0));
+    const add: [number, number, number][] = [];
+    for (let px = px0; px <= px1; px++) {
+      // 中心の行から上下へ、不透明な所をたどる（ひれの段と体の段のどちらか）
+      const op = (py: number) => py >= 0 && py < P.h && (img.data[A(px, py + P.h)] > 128 || img.data[A(px, py)] > 128);
+      let mid = Math.round(yMid);
+      if (!op(mid)) { let k = 1; while (k < 40 && !op(mid - k) && !op(mid + k)) k++; mid = op(mid - k) ? mid - k : mid + k; }
+      if (!op(mid)) continue;
+      let top = mid, bot = mid;
+      while (op(top - 1)) top--;
+      while (op(bot + 1)) bot++;
+      yMid = (top + bot) / 2;
+      // ひれの段の尾柄を体の段へ写し、ひれの段からは消す（膜と二重にしない）
+      for (let py = top; py <= bot; py++) {
+        const fi = (py * P.w + px) * 4, ff = ((py + P.h) * P.w + px) * 4;
+        if (img.data[ff + 3] > img.data[fi + 3]) for (let ch = 0; ch < 4; ch++) img.data[fi + ch] = img.data[ff + ch];
+        img.data[ff + 3] = 0;
+      }
+      if ((px - px0) % 6 === 0 || px === px1) add.push([xOf(px), yOf(top), yOf(bot + 1)]);
+    }
+    if (add.length > 1) d.stations = [...keep, ...add];
+  }
+  c.putImageData(img, 0, 0);
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
+  // 平たい魚として扱うようにした種の前の版（?off=flat-<id>。例：flat-magochi）
+  if (e.flat && OFF.has('flat-' + e.id)) e = { ...e, flat: false };
   const [data, img] = await Promise.all([
     fetch(`${base}${e.id}.json`).then((r) => r.json() as Promise<PlateData>),
     new Promise<HTMLImageElement>((res, rej) => {
@@ -251,7 +600,8 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     }),
   ]);
   // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
-  const canvas = fixPectoral(data, img, e.id);
+  const canvas = fixPectoral(data, img, e.id, !!e.flat);
+  fixPlate(data, canvas, e.id);
   cutFringe(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
