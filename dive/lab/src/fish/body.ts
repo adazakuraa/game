@@ -45,7 +45,9 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: nu
  */
 /** 胸びれの開き（splay：体から外へ、rad）と横への回し（roll）を種ごとに。トビウオは翼を少し開いて泳ぐ */
 // lift：胸びれ全体（付け根も）を上へずらす量（体長比）。板の胸びれが体の下に離れて付いている種（ウミテング）
-const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number }> = {
+// up：付け根が板の胸びれの下の縁（翼が上へ描かれた種）。dih：付け根から後ろへの長さあたりの上下（droop の打ち消し）
+// 翼・扇の胸びれの種（トビウオ・ホウボウ・ハナミノカサゴ・ウミテング・ハオコゼ）は ?off=wing で前の版
+const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number; up?: boolean; dih?: number; edge?: number }> = {
   tobiuo: { splay: 0.35, roll: 0.2 },
   // 胸びれが直角に突き出る・体から浮いて見えた種（レビュー）。実物は泳ぐ時に体に沿わせて斜め後ろへ寝かせている
   matsukasa: { splay: 0.14, roll: 0.1 },
@@ -58,6 +60,16 @@ const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number }
   onikinme: { splay: 0.14, roll: 0.1 },
   umitengu: { splay: 0.25, roll: 1.45, lift: 0.055 }, // ウミテング：翼のような胸びれを水平に広げる
   lionfish: { splay: 0.9, roll: 0.3 }, // ハナミノカサゴ：大きな扇を横へ開く
+};
+
+// 翼・扇の胸びれ（2026-12 wing3）。体の側面に付け根を食い込ませ、上・前から見ても広げた面が見えるように
+const WING_POSE: Record<string, { splay?: number; roll?: number; lift?: number; up?: boolean; dih?: number; edge?: number }> = {
+  // トビウオ：翼（板では体の上へ描かれた胸びれ）を、付け根（下の縁）を体高の上 1/3 に置いて、ほぼ水平に外へ広げる
+  tobiuo: { splay: 0.2, roll: 1.45, lift: 0.035, up: true, dih: 0.12 },
+  // ホウボウ：大きな胸びれを左右へ扇のように開く（体に沿って畳まない）
+  houbou: { splay: 0.75, roll: 1.3 },
+  // ハナミノカサゴ：扇の付け根を体に付け、横から下へ斜めに広げる（正面を向いた円盤にしない）
+  lionfish: { splay: 0.35, roll: 1.15, edge: 0.4 },
 };
 
 const TOP_PROF: Record<string, [number, number][] | null> = {
@@ -570,7 +582,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const n = hy >= yc ? form.nTop : form.nBot;
       const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
       // 付け根は体の表面の少し内側（隙間が見えないように、根元を体に埋める）
-      const pose = OFF.has('pect-' + d.id) ? undefined : PECT_POSE[d.id]; // ?off=pect-<id> で種ごとの姿勢を切った前の版
+      const pose = OFF.has('pect-' + d.id) ? undefined : (!OFF.has('wing') && WING_POSE[d.id]) || PECT_POSE[d.id]; // ?off=pect-<id> で種ごとの姿勢を切った前の版
       const lift = (pose?.lift ?? 0) * L;
       const hz = zOf(p.hx), hx = side * surf * 0.96;
       const splay = pose?.splay ?? 0.3, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
@@ -582,6 +594,9 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const shark = swimKind === 'shk' && !OFF.has('sharkfin');
       const roll = pose?.roll ?? (shark ? 1.22 : Math.min(1, Math.max(0, (0.45 - yrel) / 0.35)) * 0.8);
       const span = shark ? 1.8 : 1;
+      const up = !!pose?.up;
+      const edge = pose?.edge ?? 0; // 付け根の列の高さ（板の胸びれの上の縁 0 〜下の縁 1）。その上は体の側面に沿わせる
+      const dih = pose?.dih ?? 0; // 後ろへ行くほど上げる（+）・下げる（−）傾き（droop を打ち消して水平に保つ）
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
         const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
         // 付け根からの距離に沿って外へ回す（ヒンジは縦の軸）
@@ -606,9 +621,11 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           A.uvb[id * 2] = Ub; A.uvb[id * 2 + 1] = Vb;
           continue;
         }
-        const below = Math.max(0, p.y0 - y); // ひれの上の縁からの下への距離
+        // up（翼の種）：板の胸びれが付け根から上へ広がる種（トビウオ）。下の縁を付け根に残し、上の部分ほど外へ回す
+        const below = up ? Math.max(0, y - p.y1) : Math.max(0, p.y0 - edge * (p.y0 - p.y1) - y); // 付け根の縁からの距離
         let xx = hx + side * (r * Math.sin(splay) + below * span * Math.sin(roll));
-        const yy = hy + dy + below - below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5;
+        const yy = up ? p.y1 + below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5 + r * dih
+          : hy + dy + below - below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5 + r * dih;
         if (pectJoin) {
           // つなぎ目（?off=pectroot）：付け根の列は 1 点（ヒンジ）の横位置に縦に並ぶので、体の表面が細い所（腹側・頭側）では
           // 付け根が体から浮いて隙間が見え、太い所では体に埋まる。付け根の近くは、その高さ・前後の位置の体の表面に付ける。
