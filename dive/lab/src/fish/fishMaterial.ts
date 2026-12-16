@@ -16,8 +16,9 @@ const SH_FINTRANS = SHADE && !OFF.has('fintrans'); // ひれの薄い所ほど�
 const SH_FINAO = SHADE && !OFF.has('finao'); // ひれの付け根のわずかな陰
 const SH_EYE = SHADE && !OFF.has('eyespec'); // 目（角膜）に水面の明るい窓が映る
 const SH_PECT = SHADE && !OFF.has('pectcol'); // 胸びれはひれ自身の色を主に（透明に寄せるのは白っぽいひれだけ）
+const SH_PCLEAR = SH_PECT && !OFF.has('pectclear'); // 胸びれは色を残した半透明の膜：鰭条の間ほど透け、見る向きで透ける先（体／水）を変える
 
-export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number };
+export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; pectAmp?: number };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -46,13 +47,14 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uClearFin: { value: swim.clearFin ?? 1 },
     uTopBlur: { value: swim.flat ? 0 : OFF_ARC ? 3.2 : 1.6 }, // 背の割り当てを角度に寄せた（body.ts）ので、ぼかしは弱めでよい // 背と腹の面は板の縁の 1 行が引き伸ばされて縞になるので、ぼかした段（ミップ）を読む // 平たい魚の腹を白く（板は背の 1 枚だけなので）
     uDorsal: { value: swim.flat ? 0 : 0.5 }, // 真上を向いた面の色の倍率（1−この値）。平たい魚の背は板そのものなので 0
+    uPectAmp: { value: swim.pectAmp ?? 1 }, // 胸びれの羽ばたきの大きさ（fishes.ts の pectAmpOf）
     uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
   };
   underwater(mat, {
     uniforms,
     vertexHead: /* glsl */ `
       attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge; attribute vec2 aUvB;
-      varying vec2 vUvB; varying float vFin;
+      varying vec2 vUvB; varying float vFin; varying float vRay; uniform float uPectAmp;
       attribute vec4 iSwim; // x 尾の位相, y 振幅の倍率, z 胸びれの位相, w ひれの縁の波の位相
       attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
       uniform float uL, uZHead, uLambda, uPivot, uAmp;
@@ -97,7 +99,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
-        vKind = aKind; vUvB = aUvB; vFin = aFin; vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
+        vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
         vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) : 0.0;
         vBelly = uBelly * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
@@ -106,9 +108,10 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           vec3 h = aHinge.xyz; float side = aHinge.w;
           float sh = (uZHead - h.z) / uL;
           vec3 o = r - h;
-          float ang = side * (0.32 * sin(iSwim.z) + 0.06);
+          vRay = atan(o.y, max(1e-5, length(o.xz))); // 付け根から見た向き（鰭条の筋に使う）
+          float ang = side * (0.32 * sin(iSwim.z) + 0.06) * uPectAmp;
           o = rotY(o, ang);
-          o.x += side * aFin * uL * 0.12 * sin(iSwim.z - aFin * 7.0);
+          o.x += side * aFin * uL * 0.12 * sin(iSwim.z - aFin * 7.0) * uPectAmp;
           vec3 n2 = rotY(nrm, ang);
           float th = theta(sh);
           vec2 sp = spineAt(sh);
@@ -152,7 +155,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     fragmentHead: /* glsl */ `
       varying float vKind;
       varying float vBelly; varying float vNy; uniform float uDorsal;
-      varying vec2 vUvB; varying float vFin; varying float vUp; uniform float uClearFin;
+      varying vec2 vUvB; varying float vFin; varying float vUp; uniform float uClearFin; varying float vRay;
       uniform float uGlint;
       uniform vec2 uScaleCells;
       vec2 hash22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
@@ -177,7 +180,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-    const defs = [SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
+    const defs = [SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT', SH_PCLEAR && 'SH_PCLEAR'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
@@ -206,6 +209,28 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           #endif
           // 薄い膜は向こうの水が透ける：先ほど水の色（暗い青緑）に寄せる。白い貼り紙のように浮かない
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.3, 0.36) * (0.6 + 0.6 * lb), clear);
+          #ifdef SH_PCLEAR
+          {
+            // 実物の胸びれ（マダイ・メジナ・キンメダイ・チョウチョウウオ・ハタの写真）：膜は薄く、後ろが透ける。
+            // 色の付いたひれ（橙・赤・黄）は色が残り、透明なひれは向こうの体の色がほぼそのまま見える。鰭条がうっすら筋になる。
+            // 不透明な描画なので「向こう」を作る：横から見る（膜を正面から見る）時は裏の体の色、上・前から（斜めに）見る時は
+            // 水の色。体の縞は斜めから見た時には写さない（上から見て胸びれに体の縞が写った：テングダイ）
+            vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+            float face = abs(dot(fn, normalize(vViewPosition)));
+            vec3 behindB = texture2D(map, vUvB, 3.0).rgb; // ぼかした体の色
+            vec3 back = mix(vec3(0.13, 0.25, 0.3) * (0.55 + 0.5 * lb), mix(behindB, behind, 0.6), smoothstep(0.35, 0.8, face));
+            // 鰭条：付け根から放射状の細い筋。筋の上は膜より少し濃く、間は透ける
+            float ray = 0.5 + 0.5 * cos(vRay * 46.0);
+            ray = smoothstep(0.55, 1.0, ray) * smoothstep(0.0, 0.02, vFin);
+            vec3 own0 = texture2D(map, vMapUv).rgb;
+            float m0 = max(own0.r, max(own0.g, own0.b)), n0 = min(own0.r, min(own0.g, own0.b));
+            float sat0 = (m0 - n0) / max(m0, 1e-3);
+            // 色の付いたひれは色を多く残す（透けても色を失わない）。白っぽい・灰色のひれはよく透ける
+            float keep = mix(0.25, 0.72, smoothstep(0.3, 0.6, sat0)) * mix(1.0, 0.7, tip);
+            keep = mix(keep, min(1.0, keep + 0.3), ray);
+            diffuseColor.rgb = mix(back, diffuseColor.rgb, keep);
+          }
+          #endif
         }
         // エイの腹は白い（縁は背の色が少し回り込む）
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.81, 0.78) * (0.85 + 0.15 * dot(diffuseColor.rgb, vec3(0.33))), vBelly);

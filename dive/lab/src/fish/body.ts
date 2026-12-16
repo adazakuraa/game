@@ -561,14 +561,17 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const pose = OFF.has('pect-' + d.id) ? undefined : PECT_POSE[d.id]; // ?off=pect-<id> で種ごとの姿勢を切った前の版
       const lift = (pose?.lift ?? 0) * L;
       const hz = zOf(p.hx), hx = side * surf * 0.96;
-      const splay = pose?.splay ?? 0.3, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
+      // ?off=pectfold：既定の開きを前の版（0.3）に。実物は泳ぐ間、胸びれを体の側面にほぼ沿わせて後ろ上方へ寝かせる
+      // （前・上から見て耳・翼のように張り出した：レビュー）
+      const fold = !OFF.has('pectfold') && swimKind !== 'shk';
+      const splay = pose?.splay ?? (fold ? 0.13 : 0.3), droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
       // 付け根が体の下の方にある胸びれ（サメ・イワシ・コイ・サケなど）は、下へ垂らさず横へ開く。
       // ひれの上の縁を付け根に残し、下の部分ほど外へ回す（真下に付いて見えないように。ユーザー確認）
       const yrel = (hy - cH.b) / Math.max(1e-6, cH.t - cH.b);
       // サメ・エイ型の胸びれは水平に張り出した翼。横の画像には斜めの細い影しか写らないので、
       // ほぼ水平（約 20° 下）まで回し、横の長さを影の高さの 1.8 倍に戻す（実物の比率）
       const shark = swimKind === 'shk' && !OFF.has('sharkfin');
-      const roll = pose?.roll ?? (shark ? 1.22 : Math.min(1, Math.max(0, (0.45 - yrel) / 0.35)) * 0.8);
+      const roll = pose?.roll ?? (shark ? 1.22 : Math.min(1, Math.max(0, (0.45 - yrel) / 0.35)) * (fold ? 0.3 : 0.8));
       const span = shark ? 1.8 : 1;
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
         const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
@@ -579,14 +582,19 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         if (shark) {
           // サメの胸びれは上から見た形（後ろへ流れた三角形）を作る。横の画像の影は形の手がかりにならない。
           // 付け根の弦 cR、張り出し sp、先へ行くほど後ろへ流れ（後退角）、先の弦は付け根の 3 割。下へ約 20°
-          const cR = Math.min(0.15 * L, Math.max(0.1 * L, Math.abs(zOf(p.x1) - zOf(p.x0)) * 0.9));
-          const sp = Math.min(0.19 * L, Math.max(0.12 * L, Math.abs(p.y1 - p.y0) * 1.6));
+          // ?off=sharkpect2：前から見て細い棒が体幅の 2 倍以上に突き出た（レビュー）。張り出しを短く、付け根の弦を広く、
+          // 下へもう少し垂らし、膜に厚み（付け根ほど厚く、先へ薄くなる膨らみ）を付ける
+          const sp2 = !OFF.has('sharkpect2');
+          const cR = Math.min(0.15 * L, Math.max(0.1 * L, Math.abs(zOf(p.x1) - zOf(p.x0)) * 0.9)) * (sp2 ? 1.12 : 1);
+          const sp = Math.min(0.19 * L, Math.max(0.12 * L, Math.abs(p.y1 - p.y0) * 1.6)) * (sp2 ? 0.72 : 1);
           const uu = i / GX, vv = j / GY;
           // 前の縁は外へ行くほど後ろへ（曲がった後退）、後ろの縁は内側へくぼむ。先の弦は付け根の 2 割
           const lead = cR * 1.05 * Math.pow(vv, 1.4);
           const back = lead + uu * cR * (1 - 0.8 * vv) - uu * (1 - uu) * Math.sin(Math.PI * vv) * cR * 0.18;
           const lat = vv * sp;
-          const xs = hx + side * lat * 0.94, ys = hy - lat * 0.34 - uu * 0.01 * L, zs = hz - back;
+          // 厚み：前の縁から後ろの縁へ山なりの膨らみ（前寄りが厚い）。付け根で弦の約 1 割、先で 0
+          const thick = sp2 ? cR * 0.11 * Math.pow(1 - vv, 1.3) * Math.sin(Math.PI * Math.pow(uu, 0.7)) : 0;
+          const xs = hx + side * lat * (sp2 ? 0.9 : 0.94), ys = hy - lat * (sp2 ? 0.44 : 0.34) - uu * 0.01 * L + thick, zs = hz - back;
           // 色は付け根の上の体の色（背の色）。裏も同じ
           const xB = p.hx + (zOf(p.hx + 1e-3) > zOf(p.hx) ? -1 : 1) * back;
           const Ub = u(xB), Vb = vBody(cH.t - 0.1 * (cH.t - cH.b));
