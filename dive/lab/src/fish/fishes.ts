@@ -3,7 +3,7 @@
 // シェーダへ渡す（iBend）。泳ぐ速さで尾を振る回数と振幅を変える（速いほど速く大きく。体長あたりの速さで決める）。
 import * as THREE from 'three';
 import { buildFish, type FishBuild, type PlateData } from './body';
-import { FIN_FRINGE, fringeAt } from './shapes';
+import { FIN_FRINGE, PLATE_FIX, fringeAt } from './shapes';
 import { OFF } from '../flags';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
@@ -240,6 +240,81 @@ function cutFringe(d: PlateData, cv: HTMLCanvasElement, id: string) {
   c.putImageData(img, 0, 0);
 }
 
+/** 板そのものの直し（shapes.ts の PLATE_FIX。今はバショウカジキだけ）。d.stations と canvas を書き換える */
+function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const fx = PLATE_FIX[id];
+  if (!fx || OFF.has('platefix')) return;
+  const P = d.plate, st = d.stations;
+  const xH = st[0][0], L = xH - st[st.length - 1][0];
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const img = c.getImageData(0, 0, P.w, P.h * 2);
+  const A = (px: number, py: number) => (py * P.w + px) * 4 + 3;
+  const xOf = (px: number) => P.left + ((P.right - P.left) * (px + 0.5)) / P.w;
+  const yOf = (py: number) => P.top - ((py + 0.5) / P.h) * (P.top - P.bottom);
+  const pyOf = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
+  const sOf = (x: number) => (xH - x) / L;
+  const botAt = (x: number) => {
+    let i = 0;
+    while (i < st.length - 2 && st[i + 1][0] > x) i++;
+    const f = Math.min(1, Math.max(0, (x - st[i][0]) / (st[i + 1][0] - st[i][0] || 1)));
+    return st[i][2] + (st[i + 1][2] - st[i][2]) * f;
+  };
+  // ① 帆の高さを抑える（体の段とひれの段の両方）。境目は少しぼかす
+  let capY: ((s: number, x: number) => number) | null = null;
+  if (fx.cap) {
+    const cap = fx.cap;
+    capY = (s, x) => {
+      if (s < cap[0][0] || s > cap[cap.length - 1][0]) return Infinity;
+      let i = 0;
+      while (i < cap.length - 2 && cap[i + 1][0] < s) i++;
+      const f = (s - cap[i][0]) / (cap[i + 1][0] - cap[i][0]);
+      return botAt(x) + (cap[i][1] + (cap[i + 1][1] - cap[i][1]) * f) * L;
+    };
+    for (let px = 0; px < P.w; px++) {
+      const x = xOf(px), yc = capY(sOf(x), x);
+      if (!isFinite(yc)) continue;
+      const e = pyOf(yc);
+      for (let py = 0; py < P.h; py++) {
+        const k = Math.max(0, Math.min(1, (py - e + 3) / 6)); // 0＝上（消す）
+        if (k >= 1) continue;
+        img.data[A(px, py)] *= k;
+        img.data[A(px, py + P.h)] *= k;
+      }
+    }
+    for (const q of st) q[1] = Math.min(q[1], Math.max(q[2] + 0.01 * L, capY(sOf(q[0]), q[0])));
+  }
+  // ② 尾柄をひれの段から体の段へ移し、体の輪郭を延ばす
+  if (fx.ped) {
+    const [s0, s1] = fx.ped;
+    const px0 = Math.round(((P.left - (xH - s0 * L)) / (P.left - P.right)) * P.w);
+    const px1 = Math.round(((P.left - (xH - s1 * L)) / (P.left - P.right)) * P.w);
+    const last = st[st.length - 1];
+    let yMid = pyOf((st[st.length - 1][1] + last[2]) / 2);
+    const keep = st.filter((q) => q[0] > xOf(px0));
+    const add: [number, number, number][] = [];
+    for (let px = px0; px <= px1; px++) {
+      // 中心の行から上下へ、不透明な所をたどる（ひれの段と体の段のどちらか）
+      const op = (py: number) => py >= 0 && py < P.h && (img.data[A(px, py + P.h)] > 128 || img.data[A(px, py)] > 128);
+      let mid = Math.round(yMid);
+      if (!op(mid)) { let k = 1; while (k < 40 && !op(mid - k) && !op(mid + k)) k++; mid = op(mid - k) ? mid - k : mid + k; }
+      if (!op(mid)) continue;
+      let top = mid, bot = mid;
+      while (op(top - 1)) top--;
+      while (op(bot + 1)) bot++;
+      yMid = (top + bot) / 2;
+      // ひれの段の尾柄を体の段へ写し、ひれの段からは消す（膜と二重にしない）
+      for (let py = top; py <= bot; py++) {
+        const fi = (py * P.w + px) * 4, ff = ((py + P.h) * P.w + px) * 4;
+        if (img.data[ff + 3] > img.data[fi + 3]) for (let ch = 0; ch < 4; ch++) img.data[fi + ch] = img.data[ff + ch];
+        img.data[ff + 3] = 0;
+      }
+      if ((px - px0) % 6 === 0 || px === px1) add.push([xOf(px), yOf(top), yOf(bot + 1)]);
+    }
+    if (add.length > 1) d.stations = [...keep, ...add];
+  }
+  c.putImageData(img, 0, 0);
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
   const [data, img] = await Promise.all([
     fetch(`${base}${e.id}.json`).then((r) => r.json() as Promise<PlateData>),
@@ -252,6 +327,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   ]);
   // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
   const canvas = fixPectoral(data, img, e.id);
+  fixPlate(data, canvas, e.id);
   cutFringe(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
