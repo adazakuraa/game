@@ -76,7 +76,13 @@ export type SpeciesRender = {
 const texLoader = new THREE.TextureLoader();
 
 // 胸びれが別の部品として無く、体に描かれているだけの種（ウナギ・ヤガラ・タツノオトシゴなど、もともと無い・目立たない種は除く）
-const SYNTH_PECT = new Set(['onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', 'kagokakidai', 'moorishidol', 'meganeagoamadai', 'magochi', 'harisenbon', 'hadakaiwashi', 'ookamiuo']);
+// 胸びれの位置と大きさを種ごとに（無ければ下の既定）。s＝付け根の位置、len＝長さ（体長比）、
+// y / top / bot＝付け根・上の縁・下の縁の高さ（付け根の位置の体の輪郭で、腹 0〜背 1）
+// ハナミノカサゴ：体に描かれた大きな扇（付け根の後ろ、体高の大半を覆う）を切り抜いて、横へ開く立体の胸びれにする
+const SYNTH_PECT_AT: Record<string, { s: number; len: number; y: number; top: number; bot: number }> = {
+  lionfish: { s: 0.36, len: 0.3, y: 0.6, top: 0.82, bot: -0.08 },
+};
+const SYNTH_PECT = new Set(['lionfish', 'onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', 'kagokakidai', 'moorishidol', 'meganeagoamadai', 'magochi', 'harisenbon', 'hadakaiwashi', 'ookamiuo']);
 
 /**
  * 板の画像を直す：
@@ -90,7 +96,9 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string, flat = fal
   const toPy = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
   let pect = d.pect;
   let synth = false;
-  if (!pect && SYNTH_PECT.has(id) && !flat) { // 平たい魚（板が背中の図）は胸びれを体の絵から切り抜かない
+  // ?off=pect-<id>：種ごとの胸びれを作る前の版（SYNTH_PECT_AT の種は胸びれを切り抜かない）
+  const at = OFF.has('pect-' + id) ? undefined : SYNTH_PECT_AT[id];
+  if (!pect && SYNTH_PECT.has(id) && !flat && !(SYNTH_PECT_AT[id] && !at)) { // 平たい魚（板が背中の図）は胸びれを体の絵から切り抜かない
     // 位置：吻端から 0.27L、体の中心より少し下。長さ 0.16L、高さ 0.09L
     const hx = d.stations[0][0] - 0.27 * L;
     let best = d.stations[0];
@@ -99,6 +107,13 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string, flat = fal
     const hy = yc - hh * 0.25;
     const len = 0.16 * L, ht = Math.min(0.09 * L, hh * 0.9);
     pect = { x0: hx, x1: hx - len, y0: hy + ht * 0.45, y1: hy - ht * 0.55, hx, hy, px: [0, 0, 0, 0] };
+    if (at) {
+      const x = d.stations[0][0] - at.s * L;
+      let q = d.stations[0];
+      for (const st of d.stations) if (Math.abs(st[0] - x) < Math.abs(q[0] - x)) q = st;
+      const yAt = (f: number) => q[2] + f * (q[1] - q[2]);
+      pect = { x0: x, x1: x - at.len * L, y0: yAt(at.top), y1: yAt(at.bot), hx: x, hy: yAt(at.y), px: [0, 0, 0, 0] };
+    }
     synth = true;
   }
   const finH = synth && pect ? Math.max(8, Math.round(toPy(pect.y1) - toPy(pect.y0))) : 0;
@@ -142,7 +157,8 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string, flat = fal
   }
   // ① 体に描かれた胸びれを消す：胸びれの形（段の不透明な所）の下の体の画素を、周りの体の色だけから埋める（押し引き法）。
   //   ぼかすだけだと白いひれの色が平均に混ざって残り、透ける胸びれの「裏の色」が白っぽくなった（レビュー）
-  if (pect.px[2] > 2 && pect.px[3] > 2) fillUnderFin(c, P, pect.px);
+  // SYNTH_PECT_AT の種は埋めない：胸びれの膜は裏の体の色を透かして見せるので、扇の模様を体に残す（埋めると無地の板になった）
+  if (pect.px[2] > 2 && pect.px[3] > 2 && !at) fillUnderFin(c, P, pect.px);
   return cv;
 }
 

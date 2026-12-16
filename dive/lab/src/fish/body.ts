@@ -48,6 +48,7 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: nu
 const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number }> = {
   tobiuo: { splay: 0.35, roll: 0.2 },
   umitengu: { splay: 0.25, roll: 1.45, lift: 0.055 }, // ウミテング：翼のような胸びれを水平に広げる
+  lionfish: { splay: 0.9, roll: 0.3 }, // ハナミノカサゴ：大きな扇を横へ開く
 };
 
 const TOP_PROF: Record<string, [number, number][] | null> = {
