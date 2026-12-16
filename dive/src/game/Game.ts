@@ -132,6 +132,8 @@ const CHART_ONLY = new Set<string>([...GATE.areas, 'deep']);
 /** 修正バッチ2 (8): air warnings — each shows once per dive (half-tank, then the last stretch), no constant blinking */
 export const AIR_WARN = { halfFrac: 0.35, lastBar: 20, lastSec: 30 };
 /** 修正バッチ2 (34): nitrogen narcosis — seconds spent below ~55 m before the diver blacks out */
+/** エア切れの暗転：エア表示が 0 になってから視界の端が暗くなり、真っ暗になるまでの秒数 */
+export const AIR_OUT = { sec: 5 };
 export const NARCOSIS = { blackoutSec: 60, warnLeftSec: 20 };
 /** 修正バッチ2 (1): HUD size settings (device preference, kept across progress resets) */
 export const UI_SCALE = { min: 0.7, max: 1.3, step: 0.05, def: 1 };
@@ -758,6 +760,9 @@ export class Game {
   private morningDue = false;
   /** エア切れの暗転の最中（この間は endDive を待つ） */
   private blackingOut = false;
+  private blackT = 0;
+  /** エア切れで救助されたので、ボート画面に戻ったら女将さんが注意する（一度話したら false） */
+  private airOutTalk = false;
   /** F4-3 (87)：夜明けの演出（＋ talkDelay）が終わると解決する。演出中でなければ null */
   private dawnDone: Promise<void> | null = null;
   private boatTalks = 0;
@@ -1109,6 +1114,14 @@ export class Game {
   private nextTalk(): { id: string; lines: TalkLine[]; claim?: number; after?: () => void } | null {
     const talked = this.save.talked ??= [];
     const seen = (id: string) => talked.includes(id);
+    // ⓪ エア切れで救助されて戻ったとき：女将さんの注意（ほかの話より先）
+    if (this.airOutTalk) {
+      return { id: 'airOut', lines: [
+        { who: 'okami', text: 'おかえり。エアが切れて気を失ったって、船の人から聞いたよ。心臓が止まるかと思った。' },
+        { who: 'okami', text: 'エアの残りは、潜る前だけじゃなく潜っている間も気にするんだよ。写真に夢中になっても、残りが半分を切ったら引き返す。' },
+        { who: 'okami', text: '無理をして命を落としたら、図鑑も何もないんだからね。' },
+      ], after: () => { this.airOutTalk = false; } };
+    }
     // ① 章の報酬・褒め言葉
     const done = [...new Set([...(this.save.storyClaim ?? []), ...this.clearedIdx])].sort((a, b) => a - b);
     for (const k of done) {
@@ -3562,17 +3575,21 @@ export class Game {
       if (this.narcDeepT >= NARCOSIS.blackoutSec) { this.narcDeepT = 0; this.endDive('narcosis'); }
     } else this.narcDeepT = Math.max(0, this.narcDeepT - 2 * dt);
     if (this.air <= 0) {
-      // エア切れ：画面を少し暗転させてから、浮上（救助）の結果画面を出す
+      // エア切れ：表示が 0 になってから AIR_OUT.sec 秒かけて、視界の端から暗くなる。真っ暗になったら浮上（救助）の結果画面を出す
       if (!this.blackingOut) {
         this.blackingOut = true;
+        this.blackT = 0;
         this.input.reset();
-        const f = $('fade');
-        f.classList.add('on');
-        window.setTimeout(() => {
-          this.blackingOut = false;
-          if (this.state === 'diving' || this.state === 'paused') this.endDive('blackout');
-          window.setTimeout(() => f.classList.remove('on'), 150);
-        }, 1000);
+        $('airout').classList.add('on');
+      }
+      this.blackT += dt;
+      const u = clamp(this.blackT / AIR_OUT.sec, 0, 1);
+      $('airout').style.setProperty('--r', String(Math.round(100 - 140 * (u * u * (3 - 2 * u)))));
+      if (this.blackT >= AIR_OUT.sec && (this.state === 'diving' || this.state === 'paused')) {
+        this.airOutTalk = true; // 戻ったあとに女将さんが注意する
+        this.endDive('blackout');
+        this.blackingOut = false;
+        window.setTimeout(() => $('airout').classList.remove('on'), 150);
       }
     } else this.airWarnings(dt);
 
@@ -5404,6 +5421,11 @@ export class Game {
       /** Fix batch 1 (P4-1): the diet the bait system infers for a species id */
       /** Phase 9 S4: what happens if this species is speared (protected / poison / category) */
       /** F3-1：図鑑の全種の id（図鑑の数のプローブ用） */
+      /** 出現数の上限の確認用：いま（潜水開始時の抽選で）いることになっている種の id とレア度とエリア */
+      presentSpecies: () => this.creatures.list.filter((rt) => rt.groups.some((g) => !g.absent)).map((rt) => ({ id: rt.def.id, rarity: rt.def.rarity, zone: String(rt.def.zone) })),
+      /** エア切れの暗転の確認用 */
+      setAir: (n: number) => { this.air = n; },
+      airOutInfo: () => ({ blackingOut: this.blackingOut, t: this.blackT, r: $('airout').style.getPropertyValue('--r'), on: $('airout').classList.contains('on'), talk: this.airOutTalk, state: this.state }),
       speciesIds: () => DEX_SPECIES.map((x) => x.id),
       edible: (id: string) => { const d = SPECIES_BY_ID.get(id); return d ? edibleInfo(d) : undefined; },
       dietOf: (id: string) => { const d = SPECIES_BY_ID.get(id); return d ? dietOf(d) : undefined; },

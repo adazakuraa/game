@@ -56,6 +56,12 @@ export const SWIM = {
   /** 向きの変化率（rad/s）の頭打ちと、C 字の曲げの強さ κ（体長比 / (rad/s)） */
   turnMax: 2,
   kappa: 0.07,
+  /** 頭を先に曲げる：曲げ（tn）＝進みたい向きとのずれ × leadK（上限 leadMax）。立ち上がり leadIn・戻り leadOut（1/秒）。曲げが戻るとき尾を強く蹴る量 kick */
+  leadK: 2.2,
+  leadMax: 2.6,
+  leadIn: 12,
+  leadOut: 5,
+  kick: 0.25,
   /** 逃げ始めの C スタート：秒数と曲げ・振幅の強め */
   cStart: 0.2,
   cStartTurn: 2.5,
