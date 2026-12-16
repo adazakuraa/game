@@ -176,13 +176,15 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         if (vKind > 1.5 && vKind < 2.5) {
           // 胸びれは薄い膜：裏の体の色が透けて見える。付け根はひれの色、先ほど透ける。明るすぎる白も抑える
           vec3 behind = texture2D(map, vUvB).rgb;
-          float own = mix(0.5, 0.2, clamp(vFin * 6.0, 0.0, 1.0));
+          float own = mix(0.78, 0.6, clamp(vFin * 6.0, 0.0, 1.0)); // ひれ自身の色と模様が主（オニダルマの橙の斑・ホウボウの緑と青）
           vec3 fin = diffuseColor.rgb;
           float lf = dot(fin, vec3(0.3, 0.59, 0.11)), lb = dot(behind, vec3(0.3, 0.59, 0.11));
-          fin *= min(1.0, (lb * 1.0 + 0.03) / max(lf, 1e-3)); // 体より明るいひれは体の明るさまで（白い貼り紙に見えないように）
-          diffuseColor.rgb = mix(behind * 0.8, fin, own) * 0.85; // 上を向いた膜は日差しを多く受けるので、その分を抑える
+          fin *= min(1.0, (lb * 1.15 + 0.03) / max(lf, 1e-3)); // 体より極端に明るいひれは抑える
+          diffuseColor.rgb = mix(behind * 0.9, fin, own) * 0.92; // 上を向いた膜は日差しを多く受けるので、少し抑える
           // 薄い膜は向こうの水が透ける：先ほど水の色（暗い青緑）に寄せる。白い貼り紙のように浮かない
-          float clear = mix(0.25, 0.55, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin; // サメの胸びれは厚く透けない
+          float sat = max(fin.r, max(fin.g, fin.b)) - min(fin.r, min(fin.g, fin.b));
+          // 水が透けるのは、淡く色の薄い（透明な）膜だけ。色のあるひれは自分の色のまま（白く濁らせない）
+          float clear = mix(0.2, 0.45, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin * (1.0 - smoothstep(0.06, 0.2, sat)) * smoothstep(0.3, 0.65, lf); // サメの胸びれは厚く透けない
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.3, 0.36) * (0.6 + 0.6 * lb), clear);
         }
         // エイの腹は白い（縁は背の色が少し回り込む）
