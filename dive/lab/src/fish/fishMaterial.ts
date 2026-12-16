@@ -196,8 +196,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           float pale = (1.0 - smoothstep(0.12, 0.32, sat)) * smoothstep(0.38, 0.62, lf);
           float own = mix(0.85, mix(0.6, 0.25, tip), pale);
           fin *= mix(1.0, min(1.0, (lb + 0.03) / max(lf, 1e-3)), pale);
-          diffuseColor.rgb = mix(behind * 0.8, fin, own) * mix(0.92, 0.85, pale);
-          float clear = mix(0.25, 0.55, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin * pale;
+          diffuseColor.rgb = mix(behind * 0.8, fin, own) * mix(0.92, 0.75, pale);
+          float clear = mix(0.35, 0.7, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin * pale;
           #else
           float own = mix(0.5, 0.2, tip);
           fin *= min(1.0, (lb * 1.0 + 0.03) / max(lf, 1e-3)); // 体より明るいひれは体の明るさまで（白い貼り紙に見えないように）
