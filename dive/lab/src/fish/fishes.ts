@@ -63,6 +63,21 @@ export function modeName(e: SpeciesEntry): string {
   return SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'sub';
 }
 
+/**
+ * 胸びれの動き（?off=pectstill で前の版：全種が同じ大きさで羽ばたく）。多くの魚は胸びれでは泳がず、泳ぐ間は体に寄せ、
+ * ゆっくり小さく揺らして姿勢を整える程度（ユーザー指摘）。胸びれで進む種（ベラ型 labriform：ベラ・ブダイ・ニザダイ・
+ * チョウチョウウオ・スズメダイ・クマノミ、ハコフグ・フグ）だけ今の動き。翼・扇の種（別担当）も今のまま
+ */
+const PECT_SWIM = new Set(['clownfish', 'chromis', 'tobiuo', 'lionfish', 'houbou', 'umitengu', 'haokoze']);
+const PECT_STILL = new Set(['kurohoshimanjuu', 'tsubameuo', 'himetsubameuo', 'hiiragi', 'ginkagami']); // lab の群だが尾で泳ぐ種
+function pectAmpOf(e: SpeciesEntry): number {
+  if (OFF.has('pectstill')) return 1;
+  if (PECT_SWIM.has(e.id)) return 1;
+  const m = modeName(e);
+  if ((m === 'lab' || m === 'ost') && !PECT_STILL.has(e.id)) return 1;
+  return 0.22;
+}
+
 const NO_SCALES = new Set(['boxfish', 'harisenbon', 'kokutenfugu', 'moyoufugu', 'hanabirautsubo', 'tsumaguro', 'ootenjiku', 'kaeruanko', 'gonzui', 'herayagara', 'aoyagara', 'nishikifuuraiuo', 'onidaruma', 'futairo', 'umitengu']);
 
 export type SpeciesRender = {
@@ -72,6 +87,7 @@ export type SpeciesRender = {
   geometry: THREE.BufferGeometry;
   scale: number; // 実物の体長 / 板の体長
   mode: Mode;
+  pectAmp: number; // 胸びれの動きの大きさ（1＝胸びれで泳ぐ種）
 };
 
 const texLoader = new THREE.TextureLoader();
@@ -909,9 +925,9 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1 }, NO_SCALES.has(e.id) ? 0 : 0.4);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e) }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
-  return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode };
+  return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode, pectAmp: pectAmpOf(e) };
 }
 
 // ---------------- 個体の動き
@@ -1070,7 +1086,8 @@ export class FishGroup {
       f.phase += dt * freq * Math.PI * 2;
       if (Math.floor(f.phase / (Math.PI * 2)) > Math.floor(ph0 / (Math.PI * 2)) && f.gliding <= 0) f.beats--;
       f.amp += (ampT - f.amp) * Math.min(1, dt * 4);
-      f.pPhase += dt * Math.PI * 2 * (0.8 + mode.fins * 1.6 * (rel < 0.4 ? 1 : 0.5));
+      // 胸びれで泳がない種は、ゆっくり揺らす程度（pectstill）
+      f.pPhase += dt * Math.PI * 2 * (0.8 + mode.fins * 1.6 * (rel < 0.4 ? 1 : 0.5)) * (this.sp.pectAmp < 1 ? 0.45 : 1);
       f.fPhase += dt * Math.PI * 2 * (1.0 + mode.fins * 1.2);
       // 向きの履歴
       f.head = (f.head + 1) % HIST;
