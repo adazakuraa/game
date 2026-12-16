@@ -83,14 +83,14 @@ const SYNTH_PECT = new Set(['onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', '
  * ① 胸びれの付け根の下の体に描かれた胸びれ（写真の模様）をぼかして消す（立体の胸びれと二重に見えない）
  * ② 胸びれの部品が無い種は、体に描かれた胸びれを扇形に切り抜いて、板の下に足す（立体の胸びれにする）
  */
-function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanvasElement {
+function fixPectoral(d: PlateData, img: HTMLImageElement, id: string, flat = false): HTMLCanvasElement {
   const P = d.plate;
   const L = d.stations[0][0] - d.stations[d.stations.length - 1][0];
   const toPx = (x: number) => ((P.left - x) / (P.left - P.right)) * P.w;
   const toPy = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
   let pect = d.pect;
   let synth = false;
-  if (!pect && SYNTH_PECT.has(id)) {
+  if (!pect && SYNTH_PECT.has(id) && !flat) { // 平たい魚（板が背中の図）は胸びれを体の絵から切り抜かない
     // 位置：吻端から 0.27L、体の中心より少し下。長さ 0.16L、高さ 0.09L
     const hx = d.stations[0][0] - 0.27 * L;
     let best = d.stations[0];
@@ -316,6 +316,8 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
 }
 
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
+  // 平たい魚として扱うようにした種の前の版（?off=flat-<id>。例：flat-magochi）
+  if (e.flat && OFF.has('flat-' + e.id)) e = { ...e, flat: false };
   const [data, img] = await Promise.all([
     fetch(`${base}${e.id}.json`).then((r) => r.json() as Promise<PlateData>),
     new Promise<HTMLImageElement>((res, rej) => {
@@ -326,7 +328,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     }),
   ]);
   // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
-  const canvas = fixPectoral(data, img, e.id);
+  const canvas = fixPectoral(data, img, e.id, !!e.flat);
   fixPlate(data, canvas, e.id);
   cutFringe(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
