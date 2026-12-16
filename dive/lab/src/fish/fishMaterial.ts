@@ -230,6 +230,10 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         else roughnessFactor = mix(0.45, 0.68, shineDepth);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         if (vKind < 2.5) { reflectedLight.directSpecular *= mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= mix(0.8, 0.45, shineDepth); }
+        #ifdef SH_PECT
+        // 横に張った胸びれは真上の日差しを正面から受け、体側（日差しをななめに受ける）より明るく浮く。その差を少し詰める
+        if (vKind > 1.5 && vKind < 2.5) reflectedLight.directDiffuse *= 0.78;
+        #endif
         #ifdef SH_DORSAL
         if (vKind < 0.5) {
           // 背の濃い皮膚は銀色の層（グアニン）が薄く、ほとんど光らない。上から見た時に日差しの照り返しで背が白く飛ばないように
