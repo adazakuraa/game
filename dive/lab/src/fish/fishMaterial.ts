@@ -16,6 +16,8 @@ const SH_FINTRANS = SHADE && !OFF.has('fintrans'); // ひれの薄い所ほど�
 const SH_FINAO = SHADE && !OFF.has('finao'); // ひれの付け根のわずかな陰
 const SH_EYE = SHADE && !OFF.has('eyespec'); // 目（角膜）に水面の明るい窓が映る
 const SH_PECT = SHADE && !OFF.has('pectcol'); // 胸びれはひれ自身の色を主に（透明に寄せるのは白っぽいひれだけ）
+// 目の照り返しを控えめに（?off=eyeglare で前の版）：暗い体の魚（メバル）や上から見た目（コイ）が白く光る点・線に見えた
+const EYE_GLARE = !OFF.has('eyeglare');
 
 export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number };
 /**
@@ -177,7 +179,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-    const defs = [SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
+    const defs = [EYE_GLARE && 'EYE_GLARE', SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
@@ -227,11 +229,19 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         // てかりは水面の近く（強い日差し）だけ。深いほど光が拡散して柔らかい（ユーザー確認：テカりすぎない）
         float shineDepth = smoothstep(1.5, 10.0, -vWPos.y);
+        #ifdef EYE_GLARE
+        // 角膜はつやがあるが、鏡のようにすると日差しが白い点・線に飛ぶ。少し粗くして照り返しを小さく・弱く
+        if (vKind > 2.5) roughnessFactor = 0.22;
+        #else
         if (vKind > 2.5) roughnessFactor = 0.06;
+        #endif
         else if (vKind > 0.5) roughnessFactor = 0.7;
         else roughnessFactor = mix(0.45, 0.68, shineDepth);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         if (vKind < 2.5) { reflectedLight.directSpecular *= mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= mix(0.8, 0.45, shineDepth); }
+        #ifdef EYE_GLARE
+        else { reflectedLight.directSpecular *= mix(0.6, 0.3, shineDepth); reflectedLight.indirectSpecular *= mix(0.6, 0.35, shineDepth); }
+        #endif
         #ifdef SH_PECT
         // 横に張った胸びれは真上の日差しを正面から受け、体側（日差しをななめに受ける）より明るく浮く。その差を少し詰める
         if (vKind > 1.5 && vKind < 2.5) reflectedLight.directDiffuse *= 0.65;
@@ -268,7 +278,12 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           vec3 rv = reflect(-geometryViewDir, geometryNormal);
           vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
           float win = smoothstep(0.6, 0.74, dot(rv, upV));
+          #ifdef EYE_GLARE
+          // 窓の映り込みは目の明るさに比べて控えめに（暗い目でも白く光らない）。上から見ると目全体が窓を映すので弱く
+          reflectedLight.indirectSpecular += vec3(0.55, 0.8, 0.95) * win * 0.1;
+          #else
           reflectedLight.indirectSpecular += vec3(0.55, 0.8, 0.95) * win * 0.32;
+          #endif
         }
         #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

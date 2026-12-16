@@ -23,6 +23,10 @@ export type PlateData = {
   swim: { freq?: number; amp?: number; lambda?: number };
 };
 
+/** 前の面の色を取る列（s）を種ごとに決める（既定は吻の輪郭が 45° より立つ所まで。前の面の色の直し、?off=frontuv） */
+const FRONT_S: Record<string, number> = { gigi: 0.05, kokutenfugu: 0.05 };
+/** 上の面（背の正中）の色を、板の背の縁からどれだけ内側（体高の割合）で取るか（?off=topin） */
+const TOP_IN: Record<string, number> = { katsuo: 0.12, kaeruanko: 0.15, coelacanth: 0.12 };
 export const KIND = { body: 0, fin: 1, pect: 2, eye: 3 } as const;
 
 export type FishBuild = {
@@ -303,6 +307,24 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     return lat;
   };
 
+  // ---- 前の面の色（?off=frontuv で前の版）
+  // 吻端の近く（前を向いた面）は、板の先端の数列（唇・口の暗い色、ひげ・縁の伸びた画素）が顔いっぱいに広がり、
+  // 前から見ると顔が黒褐色や灰白色のかたまりになった（ヤシャハゼ・ギギ・コクテンフグ）。
+  // 横からはほぼ真横向きに見えない（輪郭が 45° より立っている）区間 s＜sF は、少し後ろの列 sF の色（高さはその列の輪郭に割り戻す）を取る
+  let sF = 0;
+  if (!flat && !form.head && !OFF.has('frontuv')) {
+    const rad = (q: number) => { const c = contour(q); return ((c.t - c.b) / 2 + halfWidth(q)) / 2; };
+    const ds = 0.0025;
+    for (let q = 0; q < 0.08; q += ds) {
+      sF = q;
+      if ((rad(q + ds) - rad(q)) / (ds * L) < 0.8) break;
+    }
+    sF = Math.min(0.05, Math.max(0.012, FRONT_S[d.id] ?? sF));
+    if (d.eye && FRONT_S[d.id] === undefined) sF = Math.min(sF, Math.max(0, sOf(d.eye.x) - 0.04));
+  }
+  const topIn = OFF.has('topin') ? 0 : TOP_IN[d.id] ?? 0;
+  const frontS = (s: number) => (s < sF ? sF * 0.8 + 0.2 * s : s);
+
   const A: Arrays = { pos: [], nor: [], uv: [], uvb: [], s: [], kind: [], fin: [], hinge: [], idx: [] };
   const vert = (x: number, y: number, z: number, U: number, V: number, s: number, kind: number, fin = 0, h: number[] = [0, 0, 0, 0]) => {
     A.pos.push(x, y, z);
@@ -385,7 +407,10 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         // 上下を向いた面は、横の画像の投影だと数画素が背中いっぱいに伸びて縞になる（ハコフグ・ジンベエザメ）。
         // 背と腹の近くだけ、断面の角度に比例した割り当て（画像の上側の帯を背中まで回り込ませる）に寄せる
         const th = Math.min(a, 2 * Math.PI - a) / Math.PI; // 0＝背、1＝腹
-        const yArc = t - th * (t - b);
+        // 上の面の色を板の縁から少し内側で取る種（TOP_IN。?off=topin で前の版）：板の背の縁の数画素が明るい・縞の種で、
+        // 上から見ると背の正中に白い線や明るい継ぎ目、規則的な横縞が出た（カツオ・カエルアンコウ・オオセ・シーラカンス）
+        const ti = topIn * (1 - Math.min(1, th / 0.25));
+        const yArc = t - (th + ti) * (t - b);
         const k = Math.abs(c), m = Math.min(1, Math.max(0, (k - 0.75) / 0.23));
         yUV += (yArc - yUV) * m * m * (3 - 2 * m) * 0.7;
       }
@@ -396,6 +421,11 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         if (s < (form.mouth ?? 0) * (1 - 0.5 * Math.abs(sn) ** 8) && dyN > MOUTH[0] && dyN < MOUTH[1]) { vert(lat, y, zOf(x), mouthU, mouthV, s, KIND.body); continue; }
       } else if (form.mouth && d.eye && s < form.mouth && c < 0.25) { vert(lat, y, zOf(x), u(d.eye.x), vBody(d.eye.y), s, KIND.body); continue; }
       if (uvc) yUV = (uvc.t + uvc.b) / 2 + ((yUV - yc) / hh) * ((uvc.t - uvc.b) / 2) * 0.94;
+      if (s < sF && !uvc) {
+        const sU = frontS(s), cU = contourB(sU);
+        vert(lat, y, zOf(x), u(xHead - sU * L), vBody(cU.b + ((yUV - b) / Math.max(1e-6, t - b)) * (cU.t - cU.b)), s, KIND.body);
+        continue;
+      }
       vert(lat, y, zOf(x), u(x), uvc ? (ring.fin ? vFin(yUV) : vBody(yUV)) : vBody(toPlate(yUV)), s, KIND.body);
     }
   }
@@ -416,7 +446,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const dark = end === 0 && form.mouth && d.eye && !face; // 口のある吻端は中心も口の色
     const uvc = end > 0 && uvRun && rings[end].fin ? uvRun(s) : null;
     // 平らな吻端（form.head）：ふさぎは少し奥に（前の面は下で横縞の格子で作る）
-    const tip = vert(0, yc, zOf(x) + (end === 0 ? (face ? -0.003 : 0.004) * L : 0), dark ? u(d.eye!.x) : u(x), dark ? vBody(d.eye!.y) : uvc ? vFin((uvc.t + uvc.b) / 2) : vBody((t0 + b0) / 2), s, KIND.body);
+    const sU = end === 0 && !dark ? frontS(s) : s, cU = contourB(sU);
+    const tip = vert(0, yc, zOf(x) + (end === 0 ? (face ? -0.003 : 0.004) * L : 0), dark ? u(d.eye!.x) : sU !== s ? u(xHead - sU * L) : u(x), dark ? vBody(d.eye!.y) : uvc ? vFin((uvc.t + uvc.b) / 2) : sU !== s ? vBody((cU.t + cU.b) / 2) : vBody((t0 + b0) / 2), s, KIND.body);
     for (let j = 0; j < NR; j++) {
       const a = ring0 + end * NR + j, b2 = ring0 + end * NR + ((j + 1) % NR);
       end === 0 ? A.idx.push(tip, a, b2) : A.idx.push(tip, b2, a);
