@@ -274,6 +274,17 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       const x = xOf(px), yc = capY(sOf(x), x);
       if (!isFinite(yc)) continue;
       const e = pyOf(yc);
+      if (fx.capRun) {
+        // ひれのつながった所だけ消す（離れて上にある糸状の鰭条は残す）
+        for (const band of [0, P.h]) {
+          for (let py = Math.min(P.h - 1, Math.floor(e + 3)); py >= 0; py--) {
+            const i = A(px, py + band);
+            if (py < e - 3 && img.data[i] < 20) break;
+            img.data[i] *= Math.max(0, Math.min(1, (py - e + 3) / 6));
+          }
+        }
+        continue;
+      }
       for (let py = 0; py < P.h; py++) {
         const k = Math.max(0, Math.min(1, (py - e + 3) / 6)); // 0＝上（消す）
         if (k >= 1) continue;
@@ -282,6 +293,19 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       }
     }
     for (const q of st) q[1] = Math.min(q[1], Math.max(q[2] + 0.01 * L, capY(sOf(q[0]), q[0])));
+  }
+  // ③ ひれの段の、体の中心より下の断片を消す（工場の部位の付け違いで、頭の下に浮いたひれ片・吻から垂れた糸）
+  if (fx.clearBelow) {
+    const [s0, s1] = fx.clearBelow;
+    for (let px = 0; px < P.w; px++) {
+      const x = xOf(px), s = sOf(x);
+      if (s < s0 || s > s1) continue;
+      let i = 0;
+      while (i < st.length - 2 && st[i + 1][0] > x) i++;
+      const q = st[Math.max(0, Math.min(st.length - 1, s < 0 ? 0 : i))];
+      const yc = pyOf((q[1] + q[2]) / 2) - 2;
+      for (let py = Math.max(0, Math.floor(yc)); py < P.h; py++) img.data[A(px, py + P.h)] = 0;
+    }
   }
   // ② 尾柄をひれの段から体の段へ移し、体の輪郭を延ばす
   if (fx.ped) {

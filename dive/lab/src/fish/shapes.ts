@@ -212,9 +212,13 @@ export function fringeAt(pts: [number, number][] | undefined, s: number): number
  * cap：[s, 腹の輪郭からの高さ]。それより上のひれ（体の段・ひれの段とも）を透明にする。バショウカジキの帆は
  *   実物では前が高く後ろへ下がるが、工場の帆は後ろが最も高く、前の部品と合わせて四角く見えた。
  */
-export type PlateFix = { ped?: [number, number]; cap?: [number, number][] };
+// capRun：cap の線からつながったひれだけ消す（離れた糸状の鰭条は残す）。
+// clearBelow：[s0, s1] の範囲で、ひれの段の体の中心より下を消す（頭の下に浮いた部品の付け違い）。
+export type PlateFix = { ped?: [number, number]; cap?: [number, number][]; capRun?: boolean; clearBelow?: [number, number] };
 export const PLATE_FIX: Record<string, PlateFix> = {
   // ニシキフウライウオ：尾柄がひれの段にあり、上から見て体と尾びれの間が途切れていた
   nishikifuuraiuo: { ped: [0.97, 1.1] },
+  // リュウグウベラギンポ：頭の下のひれ片と吻の糸を消し、背びれ（体の高さほどの灰色の帯）を体の上に低く抑える
+  ryuuguuberaginpo: { clearBelow: [-0.3, 0.17], cap: [[0.15, 0.125], [0.3, 0.142], [0.45, 0.174], [0.55, 0.169], [0.7, 0.172], [0.9, 0.154], [0.98, 0.163]], capRun: true },
   basyou: { ped: [0.97, 1.1], cap: [[0.42, 0.42], [0.6, 0.34], [0.75, 0.23], [0.85, 0.16], [0.95, 0.1]] },
 };
