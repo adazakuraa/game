@@ -523,10 +523,13 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           const sV = (zHead0 - zz) / L;
           const surfV = latAt(sV, yy);
           const wR = Math.pow(1 - Math.min(1, r / Math.max(1e-6, 0.3 * pectLen)), 2);
-          let ax = Math.abs(xx) + (surfV * 0.97 - surf * 0.96) * wR;
-          const lift = 0.004 * L * Math.min(1, r / Math.max(1e-6, 0.25 * pectLen));
-          ax = Math.max(ax, surfV * 0.97 + lift);
-          xx = side * ax;
+          // 体の輪郭の外（腹や背の縁より外）の点は、表面が無い（0）ので動かさない（中心へ引き込まない）
+          if (surfV > 0) {
+            let ax = Math.abs(xx) + (surfV * 0.97 - surf * 0.96) * wR;
+            const lift = 0.004 * L * Math.min(1, r / Math.max(1e-6, 0.25 * pectLen));
+            ax = Math.max(ax, surfV * 0.97 + lift);
+            xx = side * ax;
+          }
         }
         const U = ((i / GX) * p.px[2]) / P.w; // 胸びれの段は左端から置いてある（bake.ts）
         const V = 1 - (P.h * 2 + (j / GY) * p.px[3]) / T;
@@ -576,7 +579,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           if (eyeJoin) {
             const local = latAt(sOf(x), y);
             const f = b / NB;
-            o = out + (local - surf) * f * f * (3 - 2 * f);
+            // 縁が体の輪郭の外に出る所（表面が 0）は合わせない（縁が中心へ落ち込まないように）
+            if (local > 0) o = out + (local - surf) * f * f * (3 - 2 * f);
           }
           vert(side * o, y, zOf(x), u(x), vBody(y), sOf(x), KIND.eye);
         }
