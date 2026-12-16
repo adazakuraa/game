@@ -886,6 +886,171 @@ function wingFix(d: PlateData, cv: HTMLCanvasElement, id: string) {
   }
 }
 
+// ---------------- 色の補正（?off=tint で全部、?off=tint-<id> で種ごとに前の版）
+// 板（旧モデルから焼いた写真の色）が実物と違う種、水中の色かぶりで実物の色から遠く見える種を、種で絞って直す。
+// 板の画像ファイルは書き換えず、読み込んだ後の canvas（体の段・ひれの段。胸びれの段は触らない）に掛ける。
+// 1 つの種に複数の操作を順に掛ける：
+//   y：体の輪郭の中の高さ（腹 0〜背 1）で範囲を絞る（縁は 0.08 でぼかす。ひれの段は体の外なので背びれ＞1・腹びれ＜0）
+//   band：'body'（体の段）/'fin'（ひれの段）/ 省略で両方
+//   sel：色相（度）の範囲 h と最低の彩度 s・明るさ v で画素を選ぶ
+//   hue（度ずらす）/ sat・val（倍率）/ to＋mix（明るさを保って指定の色に寄せる）
+//   despot：周りより暗い斑点を周りの色に寄せる（amt＝寄せる割合、k＝どれだけ暗い所から効かせるか）
+//   dots：小さな点を散らす（n 個、半径 r＝体高の割合、色 col、不透明度 a、y の範囲）
+type TintOp = {
+  band?: 'body' | 'fin';
+  y?: [number, number];
+  x?: [number, number]; // 吻端 0〜尾 1（s）で範囲を絞る
+  sel?: { h: [number, number]; s?: number; v?: number };
+  hue?: number; sat?: number; val?: number;
+  to?: [number, number, number]; mix?: number;
+  despot?: { amt: number; k?: number };
+  dots?: { n: number; r: number; col: [number, number, number]; a: number; y: [number, number]; x?: [number, number] };
+  eyeArc?: { cols: [number, number, number][]; r: number; w: number }; // 目の後ろの U 字の帯（メガネゴンベ）
+};
+export const TINT: Record<string, TintOp[]> = {
+};
+
+function rgb2hsv(r: number, g: number, b: number): [number, number, number] {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d > 1e-6) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, mx > 0 ? d / mx : 0, mx];
+}
+function hsv2rgb(h: number, s: number, v: number): [number, number, number] {
+  h = ((h % 360) + 360) % 360 / 60;
+  const i = Math.floor(h), f = h - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  return ([[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]] as [number, number, number][])[i % 6];
+}
+const ramp = (x: number, lo: number, hi: number, fe = 0.08) => Math.min(1, Math.max(0, (x - lo) / fe + 0.5), Math.max(0, (hi - x) / fe + 0.5));
+function hueIn(h: number, [a, b]: [number, number]) {
+  // 範囲の縁は 12° でぼかす（a＞b なら 0° をまたぐ）
+  const d = (x: number) => ((x % 360) + 360) % 360;
+  const w = d(b - a), o = d(h - a);
+  if (o <= w) return Math.min(1, o / 12 + 0.3, (w - o) / 12 + 0.3);
+  return Math.max(0, 1 - Math.min(o - w, 360 - o) / 12);
+}
+function applyTint(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const ops = TINT[id];
+  if (!ops || OFF.has('tint') || OFF.has('tint-' + id)) return;
+  const P = d.plate;
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const H2 = Math.min(cv.height, P.h * 2), W = P.w;
+  const img = c.getImageData(0, 0, W, H2);
+  const px = img.data;
+  const st = d.stations, xHead = st[0][0], L = xHead - st[st.length - 1][0];
+  const xOfPx = (i: number) => P.left - (i / W) * (P.left - P.right);
+  const yOfPx = (j: number) => P.top - (j / P.h) * (P.top - P.bottom);
+  // 列ごとの体の輪郭（背 t・腹 b。GLB の座標）
+  const colT = new Float32Array(W), colB = new Float32Array(W), colS = new Float32Array(W);
+  for (let i = 0; i < W; i++) {
+    const x = xOfPx(i);
+    let k = 0;
+    while (k < st.length - 2 && st[k + 1][0] > x) k++;
+    const a = st[k], b = st[k + 1], f = Math.min(1, Math.max(0, (a[0] - x) / Math.max(1e-9, a[0] - b[0])));
+    colT[i] = a[1] + (b[1] - a[1]) * f; colB[i] = a[2] + (b[2] - a[2]) * f; colS[i] = (xHead - x) / L;
+  }
+  const yFrac = (i: number, j: number) => {
+    const y = yOfPx(j >= P.h ? j - P.h : j);
+    return (y - colB[i]) / Math.max(1e-9, colT[i] - colB[i]);
+  };
+  // 周りの色（despot 用）：縮めて広げたぼかし
+  let blur: Uint8ClampedArray | null = null;
+  const getBlur = () => {
+    if (blur) return blur;
+    const sw = Math.max(4, Math.round(W / 24)), sh = Math.max(4, Math.round(H2 / 24));
+    const a = document.createElement('canvas'); a.width = sw; a.height = sh;
+    const ax = a.getContext('2d')!; ax.imageSmoothingEnabled = true; ax.imageSmoothingQuality = 'high';
+    ax.drawImage(cv, 0, 0, W, H2, 0, 0, sw, sh);
+    const bb = document.createElement('canvas'); bb.width = W; bb.height = H2;
+    const bx = bb.getContext('2d', { willReadFrequently: true })!; bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
+    bx.drawImage(a, 0, 0, sw, sh, 0, 0, W, H2);
+    blur = bx.getImageData(0, 0, W, H2).data;
+    return blur;
+  };
+  for (const op of ops) {
+    if (op.dots || op.eyeArc) continue;
+    const bl = op.despot ? getBlur() : null;
+    for (let j = 0; j < H2; j++) {
+      const fin = j >= P.h;
+      if (op.band === 'body' && fin) continue;
+      if (op.band === 'fin' && !fin) continue;
+      for (let i = 0; i < W; i++) {
+        const o = (j * W + i) * 4;
+        if (px[o + 3] < 8) continue;
+        let w = 1;
+        if (op.y) w *= ramp(yFrac(i, j), op.y[0], op.y[1]);
+        if (op.x) w *= ramp(colS[i], op.x[0], op.x[1], 0.04);
+        if (w <= 0) continue;
+        let r = px[o] / 255, g = px[o + 1] / 255, b = px[o + 2] / 255;
+        let [h, sa, v] = rgb2hsv(r, g, b);
+        if (op.sel) {
+          w *= hueIn(h, op.sel.h);
+          if (op.sel.s !== undefined) w *= Math.min(1, Math.max(0, (sa - op.sel.s) / 0.08 + 0.5));
+          if (op.sel.v !== undefined) w *= Math.min(1, Math.max(0, (v - op.sel.v) / 0.08 + 0.5));
+          if (w <= 0) continue;
+        }
+        let nr = r, ng = g, nb = b;
+        if (bl) {
+          const br = bl[o] / 255, bg = bl[o + 1] / 255, bb = bl[o + 2] / 255;
+          const lc = 0.3 * r + 0.59 * g + 0.11 * b, lb = 0.3 * br + 0.59 * bg + 0.11 * bb;
+          const k = op.despot!.k ?? 0.9;
+          const m = Math.min(1, Math.max(0, (lb * k - lc) / Math.max(0.02, lb * 0.25))) * op.despot!.amt;
+          nr += (br - nr) * m; ng += (bg - ng) * m; nb += (bb - nb) * m;
+        }
+        if (op.hue !== undefined || op.sat !== undefined || op.val !== undefined) {
+          [h, sa, v] = rgb2hsv(nr, ng, nb);
+          [nr, ng, nb] = hsv2rgb(h + (op.hue ?? 0), Math.min(1, sa * (op.sat ?? 1)), Math.min(1, v * (op.val ?? 1)));
+        }
+        if (op.to) {
+          const lum = 0.3 * nr + 0.59 * ng + 0.11 * nb, lt = 0.3 * op.to[0] + 0.59 * op.to[1] + 0.11 * op.to[2];
+          const f = lum / Math.max(1e-3, lt), m = op.mix ?? 0.5;
+          nr += (Math.min(1, op.to[0] * f) - nr) * m; ng += (Math.min(1, op.to[1] * f) - ng) * m; nb += (Math.min(1, op.to[2] * f) - nb) * m;
+        }
+        px[o] = (r + (nr - r) * w) * 255; px[o + 1] = (g + (ng - g) * w) * 255; px[o + 2] = (b + (nb - b) * w) * 255;
+      }
+    }
+  }
+  c.putImageData(img, 0, 0);
+  // 点・模様を描く（体の段の中だけ：source-atop で透明な所には描かない）
+  c.save();
+  c.beginPath(); c.rect(0, 0, W, P.h); c.clip();
+  c.globalCompositeOperation = 'source-atop';
+  let seed = 1;
+  for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (const op of ops) {
+    if (op.dots) {
+      const D = op.dots;
+      c.fillStyle = `rgba(${D.col.map((v) => Math.round(v * 255)).join(',')},${D.a})`;
+      for (let n = 0; n < D.n; n++) {
+        const sx = (D.x ?? [0.12, 0.85])[0] + rnd() * ((D.x ?? [0.12, 0.85])[1] - (D.x ?? [0.12, 0.85])[0]);
+        const i = Math.round(((P.left - (xHead - sx * L)) / (P.left - P.right)) * W);
+        if (i < 0 || i >= W) continue;
+        const fy = D.y[0] + rnd() * (D.y[1] - D.y[0]);
+        const y = colB[i] + fy * (colT[i] - colB[i]);
+        const j = ((P.top - y) / (P.top - P.bottom)) * P.h;
+        const rr = D.r * ((colT[i] - colB[i]) / (P.top - P.bottom)) * P.h * (0.7 + 0.6 * rnd());
+        c.beginPath(); c.ellipse(i, j, rr * 1.15, rr, 0, 0, Math.PI * 2); c.fill();
+      }
+    }
+    if (op.eyeArc && d.eye) {
+      // 目の後ろに、目を囲む U 字（後ろへ開かず、前が開いた弧）を色の帯で重ねる
+      const E = op.eyeArc;
+      const ex = ((P.left - d.eye.x) / (P.left - P.right)) * W, ey = ((P.top - d.eye.y) / (P.top - P.bottom)) * P.h;
+      const er = (d.eye.r / (P.top - P.bottom)) * P.h;
+      E.cols.forEach((col, k) => {
+        c.strokeStyle = `rgba(${col.map((v) => Math.round(v * 255)).join(',')},0.9)`;
+        c.lineWidth = er * E.w;
+        c.beginPath();
+        // 画像の右が尾。弧は目の上から後ろを回って目の下へ（-100°〜100°、0°＝後ろ）
+        c.ellipse(ex + er * 0.2, ey, er * (E.r + k * E.w), er * (E.r * 0.85 + k * E.w), 0, -1.75, 1.75);
+        c.stroke();
+      });
+    }
+  }
+  c.restore();
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
   // 平たい魚として扱うようにした種の前の版（?off=flat-<id>。例：flat-magochi）
   if (e.flat && OFF.has('flat-' + e.id)) e = { ...e, flat: false };
@@ -907,6 +1072,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   if (e.id === 'angler' && !OFF.has('anglerlure')) drawLure(data, canvas);
   cutFringe(data, canvas, e.id);
   wingFix(data, canvas, e.id);
+  applyTint(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
   const cv = document.createElement('canvas');
