@@ -77,15 +77,16 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   const L = xHead - xTail; // 体の長さ（GLB の座標）
   // GLB の x（頭が +x）→ ここの z（頭が +z）。原点は体の中央
   const zOf = (x: number) => x - (xHead + xTail) / 2;
+  const zHead0 = zOf(xHead); // s=0 の z
   const sOf = (x: number) => (xHead - x) / L;
   const u = (x: number) => (P.left - x) / (P.left - P.right);
   const vBody = (y: number) => 1 - ((P.top - y) / (P.top - P.bottom) * P.h) / T;
   const vFin = (y: number) => 1 - (P.h + (P.top - y) / (P.top - P.bottom) * P.h) / T;
 
   // 輪郭を s で補間（Catmull-Rom）
-  const sts = st.map(([x, t, b]) => ({ s: sOf(x), t, b }));
-  const contour = (s: number) => {
-    const x = Math.min(1, Math.max(0, s));
+  type Sta = { s: number; t: number; b: number };
+  const interp = (sts: Sta[], s: number, sEnd: number) => {
+    const x = Math.min(sEnd, Math.max(0, s));
     let i = 0;
     while (i < sts.length - 2 && sts[i + 1].s < x) i++;
     const a = sts[Math.max(0, i - 1)], b = sts[i], c = sts[i + 1], e = sts[Math.min(sts.length - 1, i + 2)];
@@ -94,11 +95,90 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       0.5 * (2 * p1 + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f * f * f);
     return { t: cr(a.t, b.t, c.t, e.t), b: cr(a.b, b.b, c.b, e.b) };
   };
+  const sts0: Sta[] = st.map(([x, t, b]) => ({ s: sOf(x), t, b }));
+  let sts = sts0;
+  let sMax = 1; // 体（ロフト）の終わり。尾柄をひれの段から延ばした時は 1 より先
+  const contour = (s: number) => interp(sts, s, sMax);
+  const contourB = (s: number) => interp(sts0, s, 1); // 体の段の輪郭（色を取る所）
   // ひれが体に混ざった種は、体の芯の高さで幅を決める（form.core：半分の高さの上限 ÷ 体長）
   // 尾柄（尾の付け根のいちばん細い所）。元の GLB の「体」に尾びれの付け根が含まれる種は、そこから後ろで高さがまた増える。
   // その部分は体ではなく尾びれなので、幅を尾柄から細らせて膜の厚さにする（バラハタ・クマノミなどで尾が太く見えた）
+  // ---- つなぎ目：尾柄の延長（?off=joins または ?off=pedext で前の版）
+  // 工場の部位分けでは、尾柄（尾の付け根の、鱗のある太い所）が「尾びれ」の部品に入っている種が多い（マダイなど）。
+  // そのままだと体の板は尾柄の手前で丸く細って終わり、その先の尾柄は薄い膜になる（体が尖って終わり、尾柄が紙のように薄い）。
+  // ひれの段で体の中心を通る不透明な帯（尾柄）を測り、尾びれが広がり始める所まで体のロフトを延ばす。
+  // 色はその区間だけひれの段から取る（段の切り替えは同じ s に輪を 2 つ置いて、段の間を補間しない）
+  const joins = !OFF.has('joins') && !flat;
+  let sSwitch = Infinity; // ここから先の輪はひれの段の色
+  let uvRun: ((s: number) => { t: number; b: number }) | null = null;
+  if (joins && !OFF.has('pedext') && d.fins) {
+    const fy0 = d.fins.y0, fy1 = d.fins.y1;
+    const bodyH = (s: number) => { const c = contour(s); return c.t - c.b; };
+    let hBody = 0;
+    for (let k = 0; k <= 10; k++) hBody = Math.max(hBody, bodyH(0.2 + k * 0.05));
+    // x 列で、高さ yc を通る不透明な帯（ひれの段）
+    const run = (s: number, yc: number) => {
+      const x = xHead - s * L;
+      if (x > d.fins!.x0 || x < d.fins!.x1 || yc > fy0 || yc < fy1) return null;
+      const a = (y: number) => alphaAt(u(x), vFin(y)) >= 0.5;
+      if (!a(yc)) return null;
+      const dy = (fy0 - fy1) / 400;
+      let t = yc, b = yc;
+      while (t + dy < fy0 && a(t + dy)) t += dy;
+      while (b - dy > fy1 && a(b - dy)) b -= dy;
+      return { t, b };
+    };
+    const STEP = 0.005;
+    const samp: { s: number; t: number; b: number; fin: boolean; rt: number; rb: number }[] = [];
+    let yc = 0, hMin = Infinity, started = false, sEnd = 1;
+    for (let k = 0; k <= 80; k++) {
+      const inBody = k <= 30; // s ≤ 1
+      const ss = inBody ? 0.85 + k * STEP : 1 + (k - 30) * STEP;
+      const cb = contour(Math.min(1, ss));
+      if (inBody) yc = (cb.t + cb.b) / 2;
+      const r = run(ss, yc);
+      const okRun = !!r && r.t - r.b < hBody * 0.6 && r.t - r.b > 0.02 * L;
+      if (inBody) {
+        // 体の段がある所：体とひれの段の帯の大きい方（和）
+        const fin = okRun && r!.t - r!.b >= cb.t - cb.b;
+        if (fin) { started = true; hMin = Math.min(hMin, r!.t - r!.b); }
+        if (started && !okRun) { started = false; break; }
+        samp.push(okRun ? { s: ss, t: Math.max(cb.t, r!.t), b: Math.min(cb.b, r!.b), fin: started, rt: r!.t, rb: r!.b } : { s: ss, t: cb.t, b: cb.b, fin: false, rt: 0, rb: 0 });
+      } else {
+        if (!started || !okRun) break;
+        const h = r!.t - r!.b;
+        // 尾びれが広がり始めたら（最も細い所から 2 割増し）終わり
+        if (h > hMin * 1.2) break;
+        hMin = Math.min(hMin, h);
+        yc = (r!.t + r!.b) / 2;
+        samp.push({ s: ss, t: r!.t, b: r!.b, fin: true, rt: r!.t, rb: r!.b });
+        sEnd = ss;
+      }
+    }
+    if (started && sEnd > 1.012) {
+      // 和の輪郭をならす（帯の始まりの段差を消す）
+      const sm = samp.map((p, i) => {
+        let t = 0, b = 0, n = 0;
+        for (let j = Math.max(0, i - 3); j <= Math.min(samp.length - 1, i + 3); j++) { t += samp[j].t; b += samp[j].b; n++; }
+        return { s: p.s, t: t / n, b: b / n };
+      });
+      // 色を取る帯（ひれの段の実際の帯）
+      const runs = samp.filter((p) => p.fin);
+      sSwitch = runs[0].s;
+      uvRun = (s: number) => {
+        let i = 0;
+        while (i < runs.length - 2 && runs[i + 1].s < s) i++;
+        const a = runs[i], c = runs[Math.min(runs.length - 1, i + 1)];
+        const f = Math.min(1, Math.max(0, (s - a.s) / Math.max(1e-6, c.s - a.s)));
+        return { t: a.rt + (c.rt - a.rt) * f, b: a.rb + (c.rb - a.rb) * f };
+      };
+      sts = sts.filter((p) => p.s < 0.85).concat(sm);
+      sMax = sEnd;
+    }
+  }
   let sPed = 1;
-  {
+  if (sMax > 1) sPed = sMax;
+  else {
     let minH = Infinity, minS = 1;
     for (let k = 0; k <= 60; k++) {
       const ss = 0.55 + (k / 60) * 0.43;
@@ -131,12 +211,12 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     if (!prof || OFF.has('taper')) return w;
     return Math.min(w, wMax * profAt(prof, s));
   };
-  const wPed0 = baseWidth(Math.min(1, sPed));
+  const wPed0 = baseWidth(Math.min(sMax, sPed));
   // 尾柄の後ろ 15% は、体の太さから尾びれの付け根の厚さへなめらかに細る（太い体からいきなり薄い膜にしない）
   // 尾柄の端（尾びれの付け根）の厚さ：最大の幅の 15%（実物の尾柄は付け根でも少し厚みがあり、尾びれの膜へ続けて細る）
   const finRoot = OFF.has('taper') ? 0.006 * L : Math.max(0.006 * L, Math.min(0.016 * L, wMax * 0.15));
   const taper = (s: number, w: number) => {
-    const s0 = Math.min(sPed, 1) - 0.15;
+    const s0 = Math.min(sPed, sMax) - 0.15;
     if (s <= s0) return w;
     const f = Math.min(1, (s - s0) / 0.15);
     const k = f * f * (3 - 2 * f);
@@ -159,6 +239,31 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     return Math.min(baseWidth(s), fin + (wPed - fin) * Math.pow(1 - f, 1.6));
   };
 
+  // 体の表面の横の位置（s と高さ y で。ロフトの断面と同じ式）。輪郭の外は 0
+  const fringeD = OFF.has('fringe') ? undefined : FIN_FRINGE[d.id];
+  const latAt = (s: number, y: number) => {
+    const { t, b } = contour(s);
+    const yc = (t + b) / 2, hh = Math.max(1e-5, (t - b) / 2);
+    if (Math.abs(y - yc) >= hh) return 0;
+    const w = Math.max(1e-5, halfWidth(s));
+    const yn = Math.abs(y - yc) / hh, n = y >= yc ? form.nTop : form.nBot;
+    let lat = w * Math.pow(Math.max(0, 1 - Math.pow(yn, n)), 1 / n);
+    if (fringeD) {
+      const fd = fringeAt(fringeD.d, s), fa = fringeAt(fringeD.a, s);
+      if (fd > 0 || fa > 0) {
+        const ct = t - fd * (t - b), cb = b + fa * (t - b);
+        const ycC = (ct + cb) / 2, hhC = Math.max(1e-5, (ct - cb) / 2);
+        const ynC = Math.min(1, Math.abs(y - ycC) / hhC);
+        const nn = y >= ycC ? form.nTop : form.nBot;
+        const m = Math.pow(Math.max(0, 1 - Math.pow(ynC, nn)), 1 / nn);
+        // 断面の角 a での sin（|c| = yn^(n/2)）
+        const sn = Math.sqrt(Math.max(0, 1 - Math.pow(yn, n)));
+        lat = Math.max(Math.min(w, 0.0025 * L) * Math.pow(sn, 0.3), w * m);
+      }
+    }
+    return lat;
+  };
+
   const A: Arrays = { pos: [], nor: [], uv: [], uvb: [], s: [], kind: [], fin: [], hinge: [], idx: [] };
   const vert = (x: number, y: number, z: number, U: number, V: number, s: number, kind: number, fin = 0, h: number[] = [0, 0, 0, 0]) => {
     A.pos.push(x, y, z);
@@ -177,13 +282,33 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   const ring0 = A.s.length;
   const fringe = OFF.has('fringe') ? undefined : FIN_FRINGE[d.id];
   const finT = 0.0025 * L; // 体に混ざったひれの所の厚さ（半分）
-  for (let i = 0; i <= NS; i++) {
-    const q = i / NS;
-    const s = q < 0.3 ? 0.3 * Math.pow(q / 0.3, 1.6) : q; // 頭の近くを細かく
+  // 輪の並び。尾柄を延ばした時は 1 より先にも置き、色の段を切り替える s には輪を 2 つ（体の段・ひれの段）置く
+  const rings: { s: number; fin: boolean }[] = [];
+  {
+    const ss: number[] = [];
+    for (let i = 0; i <= NS; i++) {
+      const q = i / NS;
+      ss.push(q < 0.3 ? 0.3 * Math.pow(q / 0.3, 1.6) : q); // 頭の近くを細かく
+    }
+    if (sMax > 1) {
+      const n = Math.max(2, Math.ceil((sMax - 1) * NS * 1.5));
+      for (let k = 1; k <= n; k++) ss.push(1 + ((sMax - 1) * k) / n);
+    }
+    for (const v of ss) {
+      if (Math.abs(v - sSwitch) < 1e-4) continue;
+      if (v > sSwitch && !rings.some((r) => r.fin)) rings.push({ s: sSwitch, fin: false }, { s: sSwitch, fin: true });
+      rings.push({ s: v, fin: v > sSwitch });
+    }
+  }
+  const dupRing = rings.findIndex((r) => r.fin); // ひれの段の最初の輪（前の輪と同じ位置）
+  for (const ring of rings) {
+    const s = ring.s;
     const x = xHead - s * L;
     const { t, b } = contour(s);
     const yc = (t + b) / 2, hh = Math.max(1e-5, (t - b) / 2);
     const w = Math.max(1e-5, halfWidth(s));
+    // 色を取る輪郭：延ばした尾柄の近くでは、体の段（またはひれの段の帯）の実際の高さに正規化して取る（板の外の透明な画素を取らない）
+    const uvc = uvRun && s >= 0.85 ? (ring.fin ? uvRun(s) : contourB(s)) : null;
     for (let j = 0; j < NR; j++) {
       const a = (j / NR) * Math.PI * 2; // 0＝背、π＝腹
       const c = Math.cos(a), sn = Math.sin(a);
@@ -213,20 +338,25 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const k = Math.abs(c), m = Math.min(1, Math.max(0, (k - 0.75) / 0.23));
         yUV += (yArc - yUV) * m * m * (3 - 2 * m) * 0.7;
       }
-      vert(lat, y, zOf(x), u(x), vBody(yUV), s, KIND.body);
+      if (uvc) yUV = (uvc.t + uvc.b) / 2 + ((yUV - yc) / hh) * ((uvc.t - uvc.b) / 2) * 0.94;
+      vert(lat, y, zOf(x), u(x), ring.fin ? vFin(yUV) : vBody(yUV), s, KIND.body);
     }
   }
-  for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) {
-    const a = ring0 + i * NR + j, b = ring0 + i * NR + ((j + 1) % NR), c = a + NR, e = b + NR;
-    A.idx.push(a, c, b, b, c, e);
+  for (let i = 0; i < rings.length - 1; i++) {
+    if (i + 1 === dupRing) continue; // 色の段の切り替え（同じ位置の輪どうし）はつながない
+    for (let j = 0; j < NR; j++) {
+      const a = ring0 + i * NR + j, b = ring0 + i * NR + ((j + 1) % NR), c = a + NR, e = b + NR;
+      A.idx.push(a, c, b, b, c, e);
+    }
   }
   // 吻端と尾柄の端をふさぐ
-  for (const end of [0, NS]) {
-    const s = end === 0 ? 0 : 1;
+  for (const end of [0, rings.length - 1]) {
+    const s = rings[end].s;
     const x = xHead - s * L;
     const { t, b } = contour(s);
     const yc = (t + b) / 2;
-    const tip = vert(0, yc, zOf(x) + (end === 0 ? 0.004 * L : 0), u(x), vBody(yc), s, KIND.body);
+    const uvc = end > 0 && uvRun && rings[end].fin ? uvRun(s) : null;
+    const tip = vert(0, yc, zOf(x) + (end === 0 ? 0.004 * L : 0), u(x), uvc ? vFin((uvc.t + uvc.b) / 2) : vBody(yc), s, KIND.body);
     for (let j = 0; j < NR; j++) {
       const a = ring0 + end * NR + j, b2 = ring0 + end * NR + ((j + 1) % NR);
       end === 0 ? A.idx.push(tip, a, b2) : A.idx.push(tip, b2, a);
@@ -256,6 +386,18 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const s0 = sOf(xc);
         if (s0 < -0.02) { const c0 = contour(0); if (yc0 < (c0.t + c0.b) / 2) any = false; }
       }
+      // 延ばした尾柄の中にすっぽり入る膜の区画は作らない（体の面と重なってちらつかない）
+      if (any && sMax > 1) {
+        const xa = fx0 + (fx1 - fx0) * (i / GX), xb = fx0 + (fx1 - fx0) * ((i + 1) / GX);
+        const ya = fy0 + (fy1 - fy0) * (j / GY), yb = fy0 + (fy1 - fy0) * ((j + 1) / GY);
+        const sa = sOf(xa), sb = sOf(xb);
+        if (Math.min(sa, sb) >= sSwitch && Math.max(sa, sb) <= sMax) {
+          const ca = contour(sa), cb2 = contour(sb);
+          const m = 0.15;
+          const top = Math.min(ca.t - m * (ca.t - ca.b), cb2.t - m * (cb2.t - cb2.b)), bot = Math.max(ca.b + m * (ca.t - ca.b), cb2.b + m * (cb2.t - cb2.b));
+          if (Math.max(ya, yb) < top && Math.min(ya, yb) > bot) any = false;
+        }
+      }
       keep.push(any);
     }
     for (const side of [1, -1]) {
@@ -265,17 +407,38 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const s = sOf(x);
         // 体の輪郭からの距離（体長比）。ひれの縁ほど大きく揺れる
         let dist: number, baseT: number;
-        if (s >= 0 && s <= 1) {
-          const c = contour(s);
-          dist = Math.max(0, y - c.t, c.b - y) / L;
-          // 背・しりびれは薄い膜。付け根だけわずかに厚い（ユーザー確認：厚さはほとんど要らない）
-          baseT = Math.min(halfWidth(s) * 0.12, 0.003 * L);
+        let th: number;
+        if (!joins || OFF.has('tailjoin')) {
+          if (s >= 0 && s <= 1) {
+            const c = contour(s);
+            dist = Math.max(0, y - c.t, c.b - y) / L;
+            // 背・しりびれは薄い膜。付け根だけわずかに厚い（ユーザー確認：厚さはほとんど要らない）
+            baseT = Math.min(halfWidth(s) * 0.12, 0.003 * L);
+          } else {
+            dist = (s > 1 ? s - 1 : -s) + 0.02;
+            // 尾びれは尾柄の太さから続ける
+            baseT = halfWidth(1); // 体の終わりの厚さから続ける
+          }
+          th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / (s >= 0 && s <= 1 ? 0.015 : 0.045));
         } else {
-          dist = (s > 1 ? s - 1 : -s) + 0.02;
-          // 尾びれは尾柄の太さから続ける
-          baseT = halfWidth(1); // 体の終わりの厚さから続ける
+          // つなぎ目：尾柄の端（体の終わり sMax）で、体の太さと尾びれの膜の厚さが段にならないようにする。
+          // ・尾びれの厚さは体の終わりの太さそのものから始める（前は 0.02 先の値から始まり、付け根で 4 割薄く段になった）
+          // ・付け根からの距離は上下も数える（尾柄の高さより上下の葉は、尾柄の太さのまま厚くならない）
+          // ・付け根の断面は体の終わりの断面と同じ形（上下の端ほど薄い）。そこから後ろへ細る
+          if (s >= 0 && s <= sMax) {
+            const c = contour(s);
+            dist = Math.max(0, y - c.t, c.b - y) / L;
+            baseT = Math.min(halfWidth(s) * 0.12, 0.003 * L);
+            th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / 0.015);
+          } else if (s > sMax) {
+            const rootT = Math.max(Math.min(halfWidth(sMax) * 0.12, 0.003 * L), latAt(sMax, y));
+            th = edgeT + Math.max(0, rootT - edgeT) * Math.exp(-(s - sMax) / 0.045);
+            dist = s - sMax + 0.02; // 揺れの量（前と同じ。尾柄の端から数える）
+          } else {
+            dist = -s + 0.02;
+            th = edgeT + Math.max(0, halfWidth(0) - edgeT) * Math.exp(-dist / 0.045);
+          }
         }
-        const th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / (s >= 0 && s <= 1 ? 0.015 : 0.045));
         vert(side * th, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist);
       }
       for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
@@ -296,6 +459,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const cH = contour(sH);
     const hy = Math.min(cH.t, Math.max(cH.b, p.hy));
     const GX = 14, GY = 10;
+    const pectJoin = joins && !OFF.has('pectroot') && swimKind !== 'shk';
+    const pectLen = Math.abs(zOf(p.x1) - zOf(p.x0));
     for (const side of [1, -1]) {
       const base = A.s.length;
       const wH = halfWidth(sH);
@@ -341,8 +506,20 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           continue;
         }
         const below = Math.max(0, p.y0 - y); // ひれの上の縁からの下への距離
-        const xx = hx + side * (r * Math.sin(splay) + below * span * Math.sin(roll));
+        let xx = hx + side * (r * Math.sin(splay) + below * span * Math.sin(roll));
         const yy = hy + dy + below - below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5;
+        if (pectJoin) {
+          // つなぎ目（?off=pectroot）：付け根の列は 1 点（ヒンジ）の横位置に縦に並ぶので、体の表面が細い所（腹側・頭側）では
+          // 付け根が体から浮いて隙間が見え、太い所では体に埋まる。付け根の近くは、その高さ・前後の位置の体の表面に付ける。
+          // また、ひれの面が体の中に食い込まないよう、付け根より後ろは体の表面より外に置く
+          const sV = (zHead0 - zz) / L;
+          const surfV = latAt(sV, yy);
+          const wR = Math.pow(1 - Math.min(1, r / Math.max(1e-6, 0.3 * pectLen)), 2);
+          let ax = Math.abs(xx) + (surfV * 0.97 - surf * 0.96) * wR;
+          const lift = 0.004 * L * Math.min(1, r / Math.max(1e-6, 0.25 * pectLen));
+          ax = Math.max(ax, surfV * 0.97 + lift);
+          xx = side * ax;
+        }
         const U = ((i / GX) * p.px[2]) / P.w; // 胸びれの段は左端から置いてある（bake.ts）
         const V = 1 - (P.h * 2 + (j / GY) * p.px[3]) / T;
         const id = vert(xx, yy, zz, U, V, sOf(p.hx) + (r / L) * 0.6, KIND.pect, Math.max(0, r / L), [hx, hy, hz, side]);
@@ -373,6 +550,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const n = e.y >= yc ? form.nTop : form.nBot;
     const surf = halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
     const R = e.r * 1.08, bulge = e.r * 0.42;
+    const eyeJoin = joins && !OFF.has('eyerim');
     const NA = 16, NB = 6;
     for (const side of [1, -1]) {
       const base = A.s.length;
@@ -384,7 +562,15 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         for (let a = 0; a < NA; a++) {
           const th = (a / NA) * Math.PI * 2;
           const x = e.x + Math.cos(th) * rr, y = e.y + Math.sin(th) * rr;
-          vert(side * out, y, zOf(x), u(x), vBody(y), sOf(x), KIND.eye);
+          // つなぎ目（?off=eyerim）：目の縁は、その場所の体の表面に合わせる（吻の方へ細る頭では、中心の高さの幅のままだと
+          // 縁の前側が体から浮いて段になり、後ろ側は埋まる）。中ほどの輪は、中心の膨らみから縁へなめらかに移る
+          let o = out;
+          if (eyeJoin) {
+            const local = latAt(sOf(x), y);
+            const f = b / NB;
+            o = out + (local - surf) * f * f * (3 - 2 * f);
+          }
+          vert(side * o, y, zOf(x), u(x), vBody(y), sOf(x), KIND.eye);
         }
       }
       for (let a = 0; a < NA; a++) {
@@ -409,6 +595,16 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   g.setAttribute('aUvB', new THREE.Float32BufferAttribute(A.uvb, 2));
   g.setIndex(A.idx);
   g.computeVertexNormals();
+  if (dupRing > 0) {
+    // 色の段を切り替える輪の対（同じ位置）は法線を平均する（境目に陰の線を出さない）
+    const nA = g.attributes.normal as THREE.BufferAttribute;
+    const v = new THREE.Vector3(), w2 = new THREE.Vector3();
+    for (let j = 0; j < NR; j++) {
+      const p = ring0 + (dupRing - 1) * NR + j, q = p + NR;
+      v.fromBufferAttribute(nA, p).add(w2.fromBufferAttribute(nA, q)).normalize();
+      nA.setXYZ(p, v.x, v.y, v.z); nA.setXYZ(q, v.x, v.y, v.z);
+    }
+  }
   // ひれの 2 枚は外を向く法線にそろえる（膨らみの分だけ傾くので、付け根が丸く見える）
   {
     const nA = g.attributes.normal as THREE.BufferAttribute;
