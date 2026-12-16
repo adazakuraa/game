@@ -156,6 +156,14 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       }
     }
     if (started && sEnd > 1.012) {
+      // 体の段の丸く細った終わりと、ひれの段の帯の始まりの間がくびれないよう、0.85 の輪郭と帯の始まりを結ぶ線より内へ入れない
+      const i0 = samp.findIndex((p) => p.fin);
+      const p0 = samp[0], p1 = samp[i0];
+      for (let i = 1; i < i0; i++) {
+        const f = (samp[i].s - p0.s) / Math.max(1e-6, p1.s - p0.s);
+        samp[i].t = Math.max(samp[i].t, p0.t + (p1.t - p0.t) * f);
+        samp[i].b = Math.min(samp[i].b, p0.b + (p1.b - p0.b) * f);
+      }
       // 和の輪郭をならす（帯の始まりの段差を消す）
       const sm = samp.map((p, i) => {
         let t = 0, b = 0, n = 0;
