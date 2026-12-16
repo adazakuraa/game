@@ -232,7 +232,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         if (vKind < 2.5) { reflectedLight.directSpecular *= mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= mix(0.8, 0.45, shineDepth); }
         #ifdef SH_PECT
         // 横に張った胸びれは真上の日差しを正面から受け、体側（日差しをななめに受ける）より明るく浮く。その差を少し詰める
-        if (vKind > 1.5 && vKind < 2.5) reflectedLight.directDiffuse *= 0.78;
+        if (vKind > 1.5 && vKind < 2.5) reflectedLight.directDiffuse *= 0.65;
         #endif
         #ifdef SH_DORSAL
         if (vKind < 0.5) {
