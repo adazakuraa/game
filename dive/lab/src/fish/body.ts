@@ -188,8 +188,16 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const a = (j / NR) * Math.PI * 2; // 0＝背、π＝腹
       const c = Math.cos(a), sn = Math.sin(a);
       const n = c >= 0 ? form.nTop : form.nBot;
-      const y = yc + hh * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+      let y = yc + hh * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
       let lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      if (flat && form.trunk && !OFF.has('flatsec')) {
+        // 平たい魚の断面：中央の胴（幅 trunk）は厚く、翼は薄い（wing）。背（nTop）は丸く盛り上がり、腹は under の割合で低い。
+        // 左右の翼は同じ形（前の版は板の上下＝左右の翼で nTop と nBot が入れ替わり、左右で厚さが違っていた）
+        y = yc + hh * c;
+        const gT = Math.exp(-(((hh * Math.abs(c)) / (form.trunk * L)) ** 2));
+        const wing = form.wing ?? 0.25;
+        lat = w * Math.sign(sn) * (wing + (1 - wing) * gT) * Math.pow(Math.abs(sn), 2 / (sn >= 0 ? form.nTop : form.nBot)) * (sn < 0 ? form.under ?? 1 : 1);
+      }
       if (fringe) {
         // 体の芯（ひれを除いた高さ）で断面を作り直す。芯の外は膜の厚さ
         const fd = fringeAt(fringe.d, s), fa = fringeAt(fringe.a, s);
@@ -213,6 +221,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const k = Math.abs(c), m = Math.min(1, Math.max(0, (k - 0.75) / 0.23));
         yUV += (yArc - yUV) * m * m * (3 - 2 * m) * 0.7;
       }
+      // 口（ジンベエザメ）：吻端の前面の腹側を、板の瞳の暗い色に（前から見て頭の幅いっぱいの暗い横線）
+      if (form.mouth && d.eye && s < form.mouth && c < 0.25) { vert(lat, y, zOf(x), u(d.eye.x), vBody(d.eye.y), s, KIND.body); continue; }
       vert(lat, y, zOf(x), u(x), vBody(yUV), s, KIND.body);
     }
   }
@@ -226,7 +236,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const x = xHead - s * L;
     const { t, b } = contour(s);
     const yc = (t + b) / 2;
-    const tip = vert(0, yc, zOf(x) + (end === 0 ? 0.004 * L : 0), u(x), vBody(yc), s, KIND.body);
+    const dark = end === 0 && form.mouth && d.eye; // 口のある吻端は中心も口の色
+    const tip = vert(0, yc, zOf(x) + (end === 0 ? 0.004 * L : 0), dark ? u(d.eye!.x) : u(x), dark ? vBody(d.eye!.y) : vBody(yc), s, KIND.body);
     for (let j = 0; j < NR; j++) {
       const a = ring0 + end * NR + j, b2 = ring0 + end * NR + ((j + 1) % NR);
       end === 0 ? A.idx.push(tip, a, b2) : A.idx.push(tip, b2, a);
@@ -414,6 +425,21 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const nA = g.attributes.normal as THREE.BufferAttribute;
     for (const [a, b, side] of finSides) for (let i = a; i < b; i++) {
       if (nA.getX(i) * side < 0) nA.setXYZ(i, -nA.getX(i), -nA.getY(i), -nA.getZ(i));
+    }
+  }
+  if (flat && form.vtail && !OFF.has('vtail')) {
+    // 尾びれを縦に（アンコウ：板は横向きの絵なので、倒すと尾びれが水平になり、横から見て線になる）。
+    // 尾柄より後ろのひれを、尾の中心線のまわりに −90° 回しておく（下で体ごと +90° 倒すと縦になる）。付け根の近くはなめらかに
+    const pA = g.attributes.position as THREE.BufferAttribute, nA = g.attributes.normal as THREE.BufferAttribute;
+    const cT = contour(1), yT = (cT.t + cT.b) / 2;
+    for (let i = 0; i < pA.count; i++) {
+      if (A.kind[i] !== KIND.fin || A.s[i] <= 1) continue;
+      const f = Math.min(1, (A.s[i] - 1) / 0.05), th = -(Math.PI / 2) * f * f * (3 - 2 * f);
+      const co = Math.cos(th), si = Math.sin(th);
+      const x = pA.getX(i), yy = pA.getY(i) - yT;
+      pA.setXY(i, x * co - yy * si, yT + x * si + yy * co);
+      const nx = nA.getX(i), ny = nA.getY(i);
+      nA.setXY(i, nx * co - ny * si, nx * si + ny * co);
     }
   }
   if (flat) {
