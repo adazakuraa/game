@@ -213,9 +213,11 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         if (vKind < 0.5) {
           // 実物の魚の背は、上からの強い光を打ち消すように濃い（カウンターシェーディング）。
           // 横から見える範囲（板に描かれた濃淡）は触らず、真上を向いた面（板の縁の色が引き伸ばされる所）だけ暗く・少しくすませる
-          float up = smoothstep(0.45, 0.95, vNy) * uDorsal;
+          // 板の背がもともと濃い種（縁の色が暗い）は二重に暗くしない：明るい色ほど強く効かせる
           float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(lum), diffuseColor.rgb, 0.6), up) * (1.0 - 0.7 * up);
+          // （色は線形空間。明るい水色の lum が 0.3 前後）
+          float up = smoothstep(0.35, 0.92, vNy) * min(1.0, uDorsal * 2.0) * smoothstep(0.04, 0.3, lum);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(lum), diffuseColor.rgb, 0.5), up) * (1.0 - 0.72 * up);
         }
         #endif
         #ifdef SH_FINAO
