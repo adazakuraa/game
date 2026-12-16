@@ -6,18 +6,22 @@
 import * as THREE from 'three';
 import { OPTICS, WATER } from './optics';
 import { wavesGLSL } from './waves';
+import { OFF } from '../flags';
 
 export const SKY_GLSL = /* glsl */ `
 uniform vec3 uSunDir;
-vec3 skyColor(vec3 d) {
+// 空の色。kDisc／kHalo：太陽の円盤と周りの光の輪の強さ（水中から見上げる時は弱める）
+vec3 skyColorK(vec3 d, float kDisc, float kHalo) {
   float h = max(0.0, d.y);
   vec3 zenith = vec3(0.16, 0.36, 0.78), horizon = vec3(0.62, 0.78, 0.92);
   vec3 c = mix(horizon, zenith, pow(h, 0.45));
   float s = max(0.0, dot(d, uSunDir));
-  c += vec3(1.0, 0.92, 0.75) * (pow(s, 900.0) * 40.0 + pow(s, 12.0) * 0.35);
+  c += vec3(1.0, 0.92, 0.75) * (pow(s, 900.0) * 40.0 * kDisc + pow(s, 12.0) * 0.35 * kHalo);
   if (d.y < 0.0) c = mix(horizon, vec3(0.08, 0.2, 0.3), min(1.0, -d.y * 3.0));
   return c * 1.25;
 }
+vec3 skyColor(vec3 d) { return skyColorK(d, 1.0, 1.0); }
+
 `;
 
 const VERT = /* glsl */ `
@@ -34,7 +38,7 @@ precision highp float;
 varying vec3 vW;
 uniform sampler2D tScene;
 uniform vec2 uRes;
-uniform float uTime, uAmp;
+uniform float uTime, uAmp, uGlare;
 uniform vec3 uSigma, uScatter;
 ${SKY_GLSL}
 ${wavesGLSL()}
@@ -70,15 +74,18 @@ void main() {
     float k = 1.0 - 1.33 * 1.33 * (1.0 - cosi * cosi);
     float win = smoothstep(-0.02, 0.12, k);
     float F = 0.02 + 0.98 * pow(1.0 - clamp(cosi, 0.0, 1.0), 5.0);
-    vec3 sky = skyColor(normalize(T + vec3(0.0, 1e-3, 0.0)));
-    vec3 inside = sky * (1.0 - F) * 0.9;
+    // 水中から見上げた空（スネルの窓）。明るすぎて画面が白く飛んでいた（ユーザー確認：光が眩しすぎる）。
+    // 窓の明るさを 0.9→0.6、太陽の円盤を 4 割、周りの光の輪を 3 割に（?off=glare で前の版）
+    bool g0 = uGlare > 0.5;
+    vec3 sky = g0 ? skyColorK(normalize(T + vec3(0.0, 1e-3, 0.0)), 0.4, 0.3) : skyColor(normalize(T + vec3(0.0, 1e-3, 0.0)));
+    vec3 inside = sky * (1.0 - F) * (g0 ? 0.6 : 0.9);
     // 全反射：水の中（下向き）を映す
     vec3 R = reflect(I, Nd);
     vec3 outside = waterLight(R, 8.0) * 0.8;
     col = mix(outside, inside, win);
     // 波の頂のきらめき
     float glint = pow(max(0.0, dot(T, uSunDir)), 60.0) * win;
-    col += vec3(1.0, 0.95, 0.8) * glint * 2.0;
+    col += vec3(1.0, 0.95, 0.8) * glint * (g0 ? 0.8 : 2.0);
   } else {
     // 上から見下ろす
     float cosv = clamp(dot(V, N), 0.0, 1.0);
@@ -124,6 +131,7 @@ export class Surface {
         uSigma: OPTICS.uSigma,
         uScatter: { value: new THREE.Vector3(WATER.scatter.r, WATER.scatter.g, WATER.scatter.b) },
         uSunDir: { value: WATER.sunDir },
+        uGlare: { value: OFF.has('glare') ? 0 : 1 },
       },
     });
     const g = new THREE.PlaneGeometry(1400, 1400, 1, 1);

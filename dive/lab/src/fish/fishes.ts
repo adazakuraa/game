@@ -3,9 +3,11 @@
 // シェーダへ渡す（iBend）。泳ぐ速さで尾を振る回数と振幅を変える（速いほど速く大きく。体長あたりの速さで決める）。
 import * as THREE from 'three';
 import { buildFish, type FishBuild, type PlateData } from './body';
+import { FIN_FRINGE, fringeAt } from './shapes';
+import { OFF } from '../flags';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
-export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string };
+export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string; flat?: boolean };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
 type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number; glide: number };
@@ -26,25 +28,38 @@ const MODE: Record<string, Mode> = {
   shk: { env: [0.02, -0.06, 0.15], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.2 }, // サメ（亜アジ型。大きいほどゆっくり）
   pip: { env: [0.005, 0.0, 0.025], lambda: 1.6, amp: 1.0, cruise: 0.25, school: 0, fins: 0.8, glide: 0 }, // ヤガラ・ヨウジ・ヘコアユ
   bot: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.6, glide: 0 }, // 底でじっとする（カサゴ・ハゼ）
+  ray: { env: [0.0, 0.0, 0.012], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.45 }, // エイ：体は曲げず、翼で進む（尾は少しだけ）
+};
+/** エイの翼の羽ばたき（fishMaterial の Flap。span は組んだ体から決める） */
+const FLAP: Record<string, { a: number; k: number; f: number }> = {
+  gangiei: { a: 0.035, k: 7.0, f: 1.0 }, // 波打ち型：翼の縁に 1 本強の波
+  madaratobiei: { a: 0.16, k: 1.6, f: 0.5 }, // 羽ばたき型
+  manta: { a: 0.17, k: 1.3, f: 0.4 }, // 羽ばたき型（大きく、ゆっくり）
 };
 const GROUP_MODE: Record<string, string> = {
   CH: 'lab', NZ: 'lab', BE: 'lab', KW: 'bal', SZ: 'sub', HN: 'sub', TA: 'sub', ME: 'sub', HA: 'sub', AJ: 'car', SB: 'car', IW: 'car', TM: 'car',
-  DT: 'car', HZ: 'bot', KS: 'bot', SN: 'sub', KO: 'ang', SK: 'car', TR: 'sub', SH: 'sub',
+  DT: 'car', HZ: 'bot', KS: 'bot', SN: 'sub', KO: 'sub', SK: 'car', TR: 'sub', SH: 'sub',
 };
 const SPECIES_MODE: Record<string, string> = {
   boxfish: 'ost', harisenbon: 'ost', kokutenfugu: 'ost', moyoufugu: 'ost', hanabirautsubo: 'ang', tsumaguro: 'shk', ootenjiku: 'shk',
   herayagara: 'pip', aoyagara: 'pip', hekoayu: 'pip', nishikifuuraiuo: 'pip', kaeruanko: 'bot', chromis: 'sub', takasago: 'car', sardine: 'car',
   ...Object.fromEntries(['hammerhead', 'whaleshark', 'oose', 'torafuzame', 'nekozame', 'dochizame', 'aozame', 'shirowani', 'nitari', 'ubazame', 'mitsukurizame', 'kagurazame', 'ondenzame', 'yoroizame'].map((k) => [k, 'shk'])),
-  ...Object.fromEntries(['maanago', 'unagi', 'hamo', 'nutaunagi', 'ookamiuo', 'noro', 'oarfish', 'sakegashira', 'akanamada', 'rabuka', 'itachiuo'].map((k) => [k, 'ang'])),
+  ...Object.fromEntries(['maanago', 'unagi', 'hamo', 'nutaunagi', 'ookamiuo', 'noro', 'rabuka', 'itachiuo'].map((k) => [k, 'ang'])),
   ...Object.fromEntries(['anko', 'meganeuo', 'namazu', 'pleco', 'kajika', 'dangouo', 'haokoze', 'ogurotoragisu', 'hebiginpo', 'giantkelpfish', 'dojou', 'gigi', 'shinkaikusauo', 'kooriuo', 'mebaru'].map((k) => [k, 'bot'])),
-  tatsunootoshigo: 'ost', ginzame: 'lab', akamanbou: 'lab', itoyo: 'lab',
-  gonzui: 'ang', hatatatehaze: 'bot', yashahaze: 'bot', nisikiteguri: 'bot', magochi: 'bot', onidaruma: 'bot', houbou: 'bot', umitengu: 'bot',
+  youjiuo: 'pip', ginzame: 'lab', akamanbou: 'lab', itoyo: 'lab',
+  // 体をまっすぐ保ち、長い背びれ（またはしりびれ）の波で進む種（アミア型・ジムノトゥス型。ユーザー確認：普通の魚がウナギのようにくねらない）
+  gangiei: 'ray', madaratobiei: 'ray', manta: 'ray',
+  amia: 'bal', blackghost: 'bal', oarfish: 'bal', sakegashira: 'bal', akanamada: 'bal',
+  hatatatehaze: 'bot', yashahaze: 'bot', nisikiteguri: 'bot', magochi: 'bot', onidaruma: 'bot', houbou: 'bot', umitengu: 'bot',
 };
 /** 群れる種（数と群れの強さ） */
 const SCHOOL: Record<string, number> = { chromis: 24, takasago: 30, sardine: 60, kasumiaji: 5, giganmeaji: 12, gonzui: 20, kingyohanadai: 18, hanagoi: 14, kinsenishimochi: 10, katsuo: 8, sorasuzu: 6, hatatatedai: 6, kiirohagi: 6, ojisan: 4 };
 
 export function modeOf(e: SpeciesEntry): Mode {
-  return MODE[SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'sub'];
+  return MODE[modeName(e)];
+}
+export function modeName(e: SpeciesEntry): string {
+  return SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'sub';
 }
 
 const NO_SCALES = new Set(['boxfish', 'harisenbon', 'kokutenfugu', 'moyoufugu', 'hanabirautsubo', 'tsumaguro', 'ootenjiku', 'kaeruanko', 'gonzui', 'herayagara', 'aoyagara', 'nishikifuuraiuo', 'onidaruma', 'futairo', 'umitengu']);
@@ -119,40 +134,110 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanva
       t.beginPath(); t.moveTo(0, finH * 0.52); t.lineTo(fw, finH * 0.52 + Math.tan(a) * fw * 0.6); t.stroke();
     }
     c.clearRect(0, img.height, cv.width, finH);
-    c.drawImage(tmp, Math.round(fx0), img.height);
+    c.drawImage(tmp, 0, img.height); // 焼いた板と同じく段の左端に置く
     P.ph = finH; // 板の全体の高さが変わる
     // 元の胸びれの段が空（ph=0）だった種なので、段の始まり＝ 2h ＝ img.height
     pect.px = [Math.round(fx0), Math.round(fy0), Math.ceil(fw), finH];
     d.pect = pect;
   }
-  // ① 体に描かれた胸びれを、周りの色でぼかして消す（縁はなだらかに）
-  {
-    const pad = 0.35;
-    const rx0 = Math.max(0, fx0 - fw * 0.1), ry0 = Math.max(0, fy0 - fh * pad), rw = fw * 1.15, rh = fh * (1 + pad * 2);
-    const small = document.createElement('canvas');
-    small.width = Math.max(2, Math.round(rw / 14)); small.height = Math.max(2, Math.round(rh / 14));
-    const sc = small.getContext('2d')!;
-    sc.drawImage(img, rx0, ry0, rw, rh, 0, 0, small.width, small.height);
-    const blur = document.createElement('canvas');
-    blur.width = Math.ceil(rw); blur.height = Math.ceil(rh);
-    const b = blur.getContext('2d')!;
-    b.imageSmoothingEnabled = true;
-    b.drawImage(small, 0, 0, blur.width, blur.height);
-    b.globalCompositeOperation = 'destination-in';
-    const g = b.createRadialGradient(blur.width * 0.45, blur.height * 0.5, 0, blur.width * 0.45, blur.height * 0.5, Math.max(blur.width, blur.height) * 0.5);
-    g.addColorStop(0, 'rgba(0,0,0,0.9)');
-    g.addColorStop(0.6, 'rgba(0,0,0,0.75)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    b.fillStyle = g;
-    b.fillRect(0, 0, blur.width, blur.height);
-    // 体の段の中だけ（体の外の透明な所には塗らない）
-    c.save();
-    c.globalCompositeOperation = 'source-atop';
-    c.beginPath(); c.rect(0, 0, cv.width, P.h); c.clip();
-    c.drawImage(blur, rx0, ry0);
-    c.restore();
-  }
+  // ① 体に描かれた胸びれを消す：胸びれの形（段の不透明な所）の下の体の画素を、周りの体の色だけから埋める（押し引き法）。
+  //   ぼかすだけだと白いひれの色が平均に混ざって残り、透ける胸びれの「裏の色」が白っぽくなった（レビュー）
+  if (pect.px[2] > 2 && pect.px[3] > 2) fillUnderFin(c, P, pect.px);
   return cv;
+}
+
+/** 胸びれの段のアルファを型にして、体の段のその場所を周りの色で埋める */
+function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [number, number, number, number]) {
+  const [fx, fy, fw, fh] = px;
+  const pad = 14, grow = 4;
+  const x0 = Math.max(0, fx - pad), y0 = Math.max(0, fy - pad);
+  const x1 = Math.min(P.w, fx + fw + pad), y1 = Math.min(P.h, fy + fh + pad);
+  const W = x1 - x0, H = y1 - y0;
+  if (W < 4 || H < 4) return;
+  const body = c.getImageData(x0, y0, W, H);
+  const band = c.getImageData(0, P.h * 2, fw, fh); // 胸びれの段（左端から）
+  // ひれの型（少し太らせる）
+  const fin = new Uint8Array(W * H);
+  for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
+    if (band.data[(j * fw + i) * 4 + 3] < 40) continue;
+    const bx = fx + i - x0, by = fy + j - y0;
+    for (let dy = -grow; dy <= grow; dy++) for (let dx = -grow; dx <= grow; dx++) {
+      const X = bx + dx, Y = by + dy;
+      if (X >= 0 && Y >= 0 && X < W && Y < H) fin[Y * W + X] = 1;
+    }
+  }
+  // 押し引き法：知っている画素（体の画素で、ひれの外）だけの重み付き平均を縮めて、穴を粗い段から埋める
+  type Lv = { w: number; h: number; c: Float32Array; a: Float32Array };
+  const lv: Lv[] = [];
+  const L0: Lv = { w: W, h: H, c: new Float32Array(W * H * 3), a: new Float32Array(W * H) };
+  for (let i = 0; i < W * H; i++) {
+    const known = !fin[i] && body.data[i * 4 + 3] > 128 ? 1 : 0;
+    L0.a[i] = known;
+    for (let k = 0; k < 3; k++) L0.c[i * 3 + k] = body.data[i * 4 + k] * known;
+  }
+  lv.push(L0);
+  while (lv[lv.length - 1].w > 1 || lv[lv.length - 1].h > 1) {
+    const p = lv[lv.length - 1];
+    const w = Math.max(1, Math.ceil(p.w / 2)), h = Math.max(1, Math.ceil(p.h / 2));
+    const n: Lv = { w, h, c: new Float32Array(w * h * 3), a: new Float32Array(w * h) };
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+      const i = y * p.w + x, o = (y >> 1) * w + (x >> 1);
+      n.a[o] += p.a[i];
+      for (let k = 0; k < 3; k++) n.c[o * 3 + k] += p.c[i * 3 + k];
+    }
+    lv.push(n);
+  }
+  // 粗い段から細かい段へ：重みの足りない所を、1 つ粗い段の色で補う
+  for (let l = lv.length - 2; l >= 0; l--) {
+    const p = lv[l], q = lv[l + 1];
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+      const i = y * p.w + x, o = (y >> 1) * q.w + (x >> 1);
+      const wq = Math.max(1e-6, q.a[o]);
+      const need = Math.max(0, 1 - p.a[i]);
+      if (need <= 0) continue;
+      for (let k = 0; k < 3; k++) p.c[i * 3 + k] += (q.c[o * 3 + k] / wq) * need;
+      p.a[i] += need;
+    }
+  }
+  for (let i = 0; i < W * H; i++) {
+    if (!fin[i] || body.data[i * 4 + 3] <= 128) continue;
+    const a = Math.max(1e-6, L0.a[i]);
+    for (let k = 0; k < 3; k++) body.data[i * 4 + k] = L0.c[i * 3 + k] / a;
+  }
+  c.putImageData(body, x0, y0);
+}
+
+/** 体に混ざった翼のうち、立体の胸びれと二重になる範囲を透明にする（FIN_FRINGE の cut） */
+function cutFringe(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const fr = FIN_FRINGE[id];
+  if (!fr?.cut || OFF.has('fringe')) return;
+  const P = d.plate, st = d.stations;
+  const xH = st[0][0], L = xH - st[st.length - 1][0];
+  const c = cv.getContext('2d')!;
+  const img = c.getImageData(0, 0, P.w, P.h);
+  const toPy = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
+  for (let px = 0; px < P.w; px++) {
+    const x = P.left + ((P.right - P.left) * (px + 0.5)) / P.w;
+    const s = (xH - x) / L;
+    if (s <= 0 || s >= 1) continue;
+    let i = 0;
+    while (i < st.length - 2 && st[i + 1][0] > x) i++;
+    const f = (x - st[i][0]) / (st[i + 1][0] - st[i][0] || 1);
+    const t = st[i][1] + (st[i + 1][1] - st[i][1]) * f, b = st[i][2] + (st[i + 1][2] - st[i][2]) * f;
+    for (const side of fr.cut) {
+      const k = fringeAt(side === 'd' ? fr.d : fr.a, s);
+      if (k <= 0) continue;
+      // 境目は少しぼかす（切り口が直線に見えないように）
+      const edge = side === 'd' ? toPy(t - k * (t - b)) : toPy(b + k * (t - b));
+      for (let py = 0; py < P.h; py++) {
+        const dist = side === 'd' ? edge - py : py - edge; // 正＝ひれの側
+        if (dist <= -3) continue;
+        const a = Math.max(0, Math.min(1, (3 - dist) / 6));
+        img.data[(py * P.w + px) * 4 + 3] *= a;
+      }
+    }
+  }
+  c.putImageData(img, 0, 0);
 }
 
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
@@ -167,6 +252,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   ]);
   // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
   const canvas = fixPectoral(data, img, e.id);
+  cutFringe(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
   const cv = document.createElement('canvas');
@@ -179,13 +265,13 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     const y = Math.min(ch - 1, Math.max(0, Math.floor((1 - v) * ch)));
     return px[(y * cw + x) * 4 + 3] / 255;
   };
-  const build = buildFish(data, e.grp, alphaAt);
+  const build = buildFish(data, e.grp, alphaAt, !!e.flat, modeName(e));
   const tex = new THREE.CanvasTexture(canvas);
   tex.flipY = true;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3 }, NO_SCALES.has(e.id) ? 0 : 0.4);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1 }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
   return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode };
 }

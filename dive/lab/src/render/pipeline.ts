@@ -5,6 +5,8 @@
 //  4. レンズのボケ（被写界深度。ピントの距離と絞り）、色の仕上げ（トーンマップ・周辺減光・粒子）。
 import * as THREE from 'three';
 import { OPTICS, WATER } from '../water/optics';
+import { OFF } from '../flags';
+const GLARE = !OFF.has('glare'); // 見上げた時の眩しさを抑える（ユーザー確認：光が眩しすぎる）
 
 const FS_VERT = /* glsl */ `
 varying vec2 vUv;
@@ -30,7 +32,7 @@ vec3 waterLight(vec3 dir, float depth) {
   vec3 c = base * mix(0.3, 1.45, lift);
   // 太陽の方向（屈折した向きの逆）に寄せて少し明るく
   float sunA = max(0.0, dot(dir, -uSunRefr));
-  c += base * pow(sunA, 6.0) * 1.2;
+  c += base * pow(sunA, 6.0) * ${GLARE ? '0.55' : '1.2'}; // 見上げた時の太陽の周りの光の輪（強すぎて眩しかった。?off=glare で前の版）
   return c;
 }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -57,7 +59,7 @@ void main() {
       float dt = tMax / float(STEPS);
       float j = ign(gl_FragCoord.xy + fract(uTime) * 61.0);
       float acc = 0.0;
-      float phase = 0.35 + 1.4 * pow(max(0.0, dot(dir, -uSunRefr)), 5.0);
+      float phase = 0.35 + ${GLARE ? '0.6' : '1.4'} * pow(max(0.0, dot(dir, -uSunRefr)), 5.0);
       for (int i = 0; i < STEPS; i++) {
         float t = (float(i) + j) * dt;
         vec3 p = uCamPos + dir * t;

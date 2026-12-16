@@ -77,8 +77,12 @@ overlay.add(snow.points);
 pipe.overlay = overlay;
 
 // ---------------- 魚
-const entries = SPECIES as SpeciesEntry[];
+// ?only=id,id で読み込む種を絞る（確認を速くする）
+const ONLY = new URLSearchParams(location.search).get('only')?.split(',');
+const entries = (SPECIES as SpeciesEntry[]).filter((e) => !ONLY || ONLY.includes(e.id));
 const loaded = new Map<string, SpeciesRender>();
+// ?audit：全種の検査用。海に魚を放さない（観察の 1 匹だけを描く。読み込みと撮影が速い）
+const AUDIT = new URLSearchParams(location.search).has('audit');
 const groups: FishGroup[] = [];
 let loadedCount = 0;
 async function loadAll() {
@@ -89,7 +93,7 @@ async function loadAll() {
       try {
         const sp = await loadSpecies(PLATES, e);
         loaded.set(e.id, sp);
-        spawn(sp);
+        if (!AUDIT) spawn(sp);
       } catch (err) {
         console.warn('魚の読み込みに失敗', e.id, err);
       }
@@ -143,6 +147,7 @@ let mode: Mode = 'dive';
 let viewGroup: FishGroup | null = null;
 let viewOld: THREE.Object3D | null = null;
 let showOld = false;
+let oldOnly = false; // 検査用：旧モデルだけを新しい魚の位置に出す
 let viewYaw = Math.PI / 2, viewPitch = 0.05, viewDist = 1;
 let viewSwim = 1; // 0 止まる 1 ゆっくり 2 速く
 let viewTurn = false;
@@ -170,7 +175,9 @@ async function openView(id: string) {
   let sp = loaded.get(id);
   if (!sp) { sp = await loadSpecies(PLATES, e); loaded.set(id, sp); }
   if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
-  viewSpot(e.size);
+  // 見る大きさ：体長か、平たい魚は翼の幅（広い方）
+  const ext = e.size * Math.max(1, (2 * Math.max(sp.build.bounds.max.x, -sp.build.bounds.min.x)) / sp.build.length);
+  viewSpot(ext);
   viewGroup = new FishGroup(sp, 1, { center: VIEW_AT.clone(), radius: 0.01, floor: () => -100, top: 0 });
   viewGroup.hover = true;
   const f = viewGroup.fish[0];
@@ -178,7 +185,7 @@ async function openView(id: string) {
   f.yaw = 0;
   f.hist.fill(0);
   scene.add(viewGroup.mesh);
-  viewDist = Math.max(0.35, e.size > 2 ? e.size * 0.85 + 1 : e.size * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
+  viewDist = Math.max(0.16, ext > 2 ? ext * 0.85 + 1 : ext * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
   pipe.focus = viewDist;
   setMode('view');
   $('info').textContent = `${e.name}（${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
@@ -187,6 +194,7 @@ async function openView(id: string) {
 }
 function loadOld() {
   if (viewOld) { scene.remove(viewOld); viewOld = null; }
+  if (viewGroup) viewGroup.mesh.visible = true;
   if (!showOld || !viewGroup) return;
   const e = viewGroup.sp.entry;
   new GLTFLoader().load(`${OLDFISH}${e.id}.glb`, (g) => {
@@ -203,7 +211,12 @@ function loadOld() {
     const s = (e.size / len) * 1.0;
     obj.scale.setScalar(s);
     obj.rotation.y = -Math.PI / 2; // 頭 +X → +Z
-    obj.position.copy(VIEW_AT).add(new THREE.Vector3(e.size * 1.6, 0, 0));
+    // 外接箱の中心を置き場所に合わせる（GLB の原点は魚の中心とは限らない）
+    obj.position.set(0, 0, 0);
+    obj.updateMatrixWorld(true);
+    const c0 = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
+    obj.position.copy(VIEW_AT).sub(c0).add(new THREE.Vector3(oldOnly ? 0 : e.size * 1.6, 0, 0));
+    if (viewGroup) viewGroup.mesh.visible = !oldOnly;
     viewOld = obj;
     scene.add(obj);
   });
@@ -464,10 +477,10 @@ function update(dt: number) {
     const c = VIEW_AT;
     const dir = new THREE.Vector3(Math.sin(viewYaw) * Math.cos(viewPitch), Math.sin(viewPitch), Math.cos(viewYaw) * Math.cos(viewPitch));
     cam.position.copy(c).addScaledVector(dir, viewDist);
-    if (showOld) cam.position.x += L * 0.8;
+    if (showOld && !oldOnly) cam.position.x += L * 0.8;
     // 水面より上・海底より下に出ない（大きい魚を上から見る時など）
     cam.position.y = Math.min(-0.6, Math.max(reef.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
-    cam.lookAt(showOld ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
+    cam.lookAt(showOld && !oldOnly ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
     focusTarget = viewDist;
   }
   // 群れ
@@ -552,11 +565,14 @@ requestAnimationFrame(frame);
   openView, setMode, setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
   setCam: (x: number, y: number, z: number, yw: number, pt: number) => { cam.position.set(x, y, z); yaw = yw; pitch = pt; },
   setOld: (b: boolean) => { showOld = b; loadOld(); },
+  setOldOnly: (b: boolean) => { oldOnly = b; showOld = b; loadOld(); },
+  oldReady: () => !showOld || !!viewOld,
   setSwim: (s: number, turn: boolean) => { viewSwim = s; viewTurn = turn; },
   set: (k: string, v: any) => { (SET as any)[k] = v; apply(); },
   ready: () => loadedCount >= entries.length,
   loaded: () => loadedCount,
   reef,
+  species: (id: string) => loaded.get(id),
   probe: (fx: number, fy: number) => {
     const rt = pipe.rtScene, b = new Uint16Array(4);
     renderer.readRenderTargetPixels(rt, Math.floor(rt.width * fx), Math.floor(rt.height * (1 - fy)), 1, 1, b);
