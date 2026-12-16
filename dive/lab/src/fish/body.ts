@@ -212,6 +212,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       after = Math.max(after, c.t - c.b);
     }
     if (after > minH * 1.12) sPed = minS;
+    if (form.ped && !OFF.has('pedfix')) sPed = form.ped; // 尾柄の端の決め打ち（ピラルクー）
   }
   // ジンベエザメの頭（form.head）：板の吻は尖って高さが無いので、頭を上下に平たい板にし、吻端は切り落とした平らな面にする。
   // 腹の線は吻端から板の腹へまっすぐ下り、背は頭の後ろ（sHead〜sBack）で板の高さへ急に上がる。
@@ -396,7 +397,18 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         if (s < (form.mouth ?? 0) * (1 - 0.5 * Math.abs(sn) ** 8) && dyN > MOUTH[0] && dyN < MOUTH[1]) { vert(lat, y, zOf(x), mouthU, mouthV, s, KIND.body); continue; }
       } else if (form.mouth && d.eye && s < form.mouth && c < 0.25) { vert(lat, y, zOf(x), u(d.eye.x), vBody(d.eye.y), s, KIND.body); continue; }
       if (uvc) yUV = (uvc.t + uvc.b) / 2 + ((yUV - yc) / hh) * ((uvc.t - uvc.b) / 2) * 0.94;
-      vert(lat, y, zOf(x), u(x), uvc ? (ring.fin ? vFin(yUV) : vBody(yUV)) : vBody(toPlate(yUV)), s, KIND.body);
+      // 箱形の体（ハコフグ）：上の面は板の縁の内側の色を取り（縁の画素の伸びた横縞を出さない）、
+      // 前の面は横の位置で列をずらす（同じ列を取ると前から見て横縞の帯になった）。?off=boxuv で前の版
+      let xU = x;
+      if (form.boxUV && !OFF.has('boxuv')) {
+        const [inset, sF] = form.boxUV;
+        yUV = yc + (yUV - yc) * (1 - inset * Math.pow(Math.abs(c), 1.5));
+        if (s < sF) {
+          const fw = 1 - s / sF, lw = Math.min(1, Math.abs(lat) / w);
+          xU = xHead - (s * (1 - fw) + fw * (sF * 0.9 + 0.12 * (1 - lw))) * L;
+        }
+      }
+      vert(lat, y, zOf(x), u(xU), uvc ? (ring.fin ? vFin(yUV) : vBody(yUV)) : vBody(toPlate(yUV)), s, KIND.body);
     }
   }
   for (let i = 0; i < rings.length - 1; i++) {
@@ -729,6 +741,19 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     for (const [, t, b] of st) ym += (t + b) / 2;
     ym /= st.length;
     g.translate(0, -ym, 0);
+    if (form.span && !OFF.has('mantaspan')) {
+      // 翼を横へ広げる（?off=mantaspan で前の版）。中心の胴（±a）はそのまま、その外を f 倍。法線は逆の比で傾ける
+      const a = form.span[0] * L, f = form.span[1];
+      const pA = g.attributes.position as THREE.BufferAttribute, nA = g.attributes.normal as THREE.BufferAttribute;
+      const n = new THREE.Vector3();
+      for (let i = 0; i < pA.count; i++) {
+        const y = pA.getY(i);
+        if (Math.abs(y) <= a) continue;
+        pA.setY(i, Math.sign(y) * (a + (Math.abs(y) - a) * f));
+        n.fromBufferAttribute(nA, i); n.y /= f; n.normalize();
+        nA.setXYZ(i, n.x, n.y, n.z);
+      }
+    }
     g.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.PI / 2));
   }
   g.computeBoundingBox();
