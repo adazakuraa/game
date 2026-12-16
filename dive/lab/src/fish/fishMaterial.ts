@@ -9,12 +9,13 @@ import * as THREE from 'three';
 import { underwater } from '../water/optics';
 import { OFF } from '../flags';
 const OFF_ARC = OFF.has('arcuv');
-// 陰影の改良（?off=shade で全部、個別は ?off=dorsal / fintrans / finao / eyespec で切れる）
+// 陰影の改良（?off=shade で全部、個別は ?off=dorsal / fintrans / finao / eyespec / pectcol で切れる）
 const SHADE = !OFF.has('shade');
 const SH_DORSAL = SHADE && !OFF.has('dorsal'); // 背（上を向いた面）を暗く：カウンターシェーディング
 const SH_FINTRANS = SHADE && !OFF.has('fintrans'); // ひれの薄い所ほど光が透ける（深さで減る光として）
 const SH_FINAO = SHADE && !OFF.has('finao'); // ひれの付け根のわずかな陰
 const SH_EYE = SHADE && !OFF.has('eyespec'); // 目（角膜）に水面の明るい窓が映る
+const SH_PECT = SHADE && !OFF.has('pectcol'); // 胸びれはひれ自身の色を主に（透明に寄せるのは白っぽいひれだけ）
 
 export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number };
 /**
@@ -96,7 +97,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
-        vKind = aKind; vUvB = aUvB; vFin = aFin; vNy = nrm.y; // 曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
+        vKind = aKind; vUvB = aUvB; vFin = aFin; vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
         vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) : 0.0;
         vBelly = uBelly * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
@@ -176,7 +177,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-    const defs = [SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
+    const defs = [SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
@@ -184,13 +185,26 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         if (vKind > 1.5 && vKind < 2.5) {
           // 胸びれは薄い膜：裏の体の色が透けて見える。付け根はひれの色、先ほど透ける。明るすぎる白も抑える
           vec3 behind = texture2D(map, vUvB).rgb;
-          float own = mix(0.5, 0.2, clamp(vFin * 6.0, 0.0, 1.0));
           vec3 fin = diffuseColor.rgb;
           float lf = dot(fin, vec3(0.3, 0.59, 0.11)), lb = dot(behind, vec3(0.3, 0.59, 0.11));
+          float tip = clamp(vFin * 6.0, 0.0, 1.0);
+          #ifdef SH_PECT
+          // ひれ自身の色と模様（板の胸びれの段）を主にする。橙の斑・青い縁・黒いひれは、その色のまま。
+          // 透明な膜として扱う（体の明るさまで抑え、向こうの水の色に寄せる）のは、白っぽく彩度の低いひれだけ
+          float mx = max(fin.r, max(fin.g, fin.b)), mn = min(fin.r, min(fin.g, fin.b));
+          float sat = (mx - mn) / max(mx, 1e-3);
+          float pale = (1.0 - smoothstep(0.12, 0.32, sat)) * smoothstep(0.38, 0.62, lf);
+          float own = mix(0.85, mix(0.6, 0.25, tip), pale);
+          fin *= mix(1.0, min(1.0, (lb + 0.03) / max(lf, 1e-3)), pale);
+          diffuseColor.rgb = mix(behind * 0.8, fin, own) * mix(0.92, 0.85, pale);
+          float clear = mix(0.25, 0.55, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin * pale;
+          #else
+          float own = mix(0.5, 0.2, tip);
           fin *= min(1.0, (lb * 1.0 + 0.03) / max(lf, 1e-3)); // 体より明るいひれは体の明るさまで（白い貼り紙に見えないように）
           diffuseColor.rgb = mix(behind * 0.8, fin, own) * 0.85; // 上を向いた膜は日差しを多く受けるので、その分を抑える
-          // 薄い膜は向こうの水が透ける：先ほど水の色（暗い青緑）に寄せる。白い貼り紙のように浮かない
           float clear = mix(0.25, 0.55, clamp(vFin * 5.0, 0.0, 1.0)) * uClearFin; // サメの胸びれは厚く透けない
+          #endif
+          // 薄い膜は向こうの水が透ける：先ほど水の色（暗い青緑）に寄せる。白い貼り紙のように浮かない
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.3, 0.36) * (0.6 + 0.6 * lb), clear);
         }
         // エイの腹は白い（縁は背の色が少し回り込む）
@@ -199,7 +213,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         if (vKind < 0.5) {
           // 実物の魚の背は、上からの強い光を打ち消すように濃い（カウンターシェーディング）。
           // 横から見える範囲（板に描かれた濃淡）は触らず、真上を向いた面（板の縁の色が引き伸ばされる所）だけ暗く・少しくすませる
-          float up = smoothstep(0.3, 0.9, vNy) * uDorsal;
+          float up = smoothstep(0.45, 0.95, vNy) * uDorsal;
           float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(lum), diffuseColor.rgb, 0.6), up) * (1.0 - 0.7 * up);
         }
@@ -215,7 +229,15 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         else if (vKind > 0.5) roughnessFactor = 0.7;
         else roughnessFactor = mix(0.45, 0.68, shineDepth);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        if (vKind < 2.5) { reflectedLight.directSpecular *= mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= mix(0.8, 0.45, shineDepth); }`)
+        if (vKind < 2.5) { reflectedLight.directSpecular *= mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= mix(0.8, 0.45, shineDepth); }
+        #ifdef SH_DORSAL
+        if (vKind < 0.5) {
+          // 背の濃い皮膚は銀色の層（グアニン）が薄く、ほとんど光らない。上から見た時に日差しの照り返しで背が白く飛ばないように
+          float upS = smoothstep(0.35, 0.9, vNy) * min(1.0, uDorsal * 2.0);
+          reflectedLight.directSpecular *= 1.0 - 0.85 * upS;
+          reflectedLight.indirectSpecular *= 1.0 - 0.7 * upS;
+        }
+        #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         #ifdef SH_FINTRANS
         if (vKind > 0.5 && vKind < 2.5) {
