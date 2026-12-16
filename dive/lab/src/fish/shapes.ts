@@ -6,6 +6,8 @@ import { OFF } from '../flags';
 //   （超楕円の指数。2＝楕円、1.4〜1.7＝背が尖ったレンズ形、3 以上＝角ばった箱形・平らな腹）。
 //   maxW: 体長に対する最大の半幅の上限（ひれが体に混ざった種で太りすぎない安全弁）。
 export type BodyForm = { k: number[]; nTop: number; nBot: number; maxW?: number; core?: number; hammer?: [number, number]; mouth?: number;
+  // head：平たい頭（ジンベエザメ）＝[吻端の半分の高さ, 頭の半分の高さ（÷体長）, 頭の終わりの s, 背が板の高さに戻る s]。eyeAt：目の位置 [x, y, 半径]（GLB の座標）
+  head?: [number, number, number, number]; eyeAt?: [number, number, number];
   // 平たい魚（FLAT_FORM）だけ：trunk＝中央の胴の半幅 ÷ 体長、wing＝翼の厚さ（胴に対する比）、under＝腹側の厚さ（背に対する比）、vtail＝尾びれを縦に
   trunk?: number; wing?: number; under?: number; vtail?: boolean };
 // mouth：吻端から s＝mouth までの腹側の前面を口の暗い色に（ジンベエザメ：前から見ると頭の幅いっぱいの口）
@@ -72,7 +74,7 @@ export const SPECIES_FORM: Record<string, BodyForm> = {
   // 写真（斜め前・斜め前下）を見て決めた。?off=wshead で前の版
   whaleshark: OFF.has('wshead')
     ? F([1.9, 1.65, 1.35, 1.1, 0.9, 0.85, 1.0], 2.6, 3.2, { maxW: 0.15 })
-    : F([1.9, 1.6, 1.25, 1.1, 0.9, 0.85, 1.0], 2.0, 3.4, { maxW: 0.12, hammer: [0.3, 0.11], mouth: 0.014 }),
+    : F([1.9, 1.6, 1.25, 1.1, 0.9, 0.85, 1.0], 2.2, 3.4, { maxW: 0.12, hammer: [0.3, 0.115], mouth: 0.03, head: [0.042, 0.052, 0.12, 0.26], eyeAt: [3.83, 0.11, 0.06] }),
   oose: F([2.6, 2.3, 1.8, 1.3, 0.95, 0.8, 0.8], 2.4, 4.5, { maxW: 0.14 }), // オオセ：平たい
   torafuzame: F([1.1, 1.2, 1.15, 1.0, 0.8, 0.6, 0.5], 2.4, 2.8, { maxW: 0.09 }),
   nekozame: F([1.1, 1.15, 1.1, 0.95, 0.8, 0.7, 0.75], 2.2, 3.0, { maxW: 0.1 }),
