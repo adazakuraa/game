@@ -53,7 +53,7 @@ const PECT_POSE: Record<string, { splay?: number; roll?: number }> = {
   nodoguro: { splay: 0.12, roll: 0.08 },
   ittoudai: { splay: 0.12, roll: 0.08 },
   barahata: { splay: 0.16, roll: 0.1 },
-  onidaruma: { splay: 0.2, roll: 0.15 },
+  onidaruma: { splay: 0.2, roll: 0.55 }, // 付け根が低く大きい：真下へ垂れると腹の下に円盤が浮いて見えるので、下半分を横へ寝かせる
   onikinme: { splay: 0.14, roll: 0.1 },
 };
 
