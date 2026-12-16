@@ -44,8 +44,10 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: nu
  * （タイ・スズキ型：最も太いのは 0.25〜0.4、尾柄で最大の約 2 割）。ウナギ型は後ろまで太さが続く。ハコフグ型は箱なので使わない
  */
 /** 胸びれの開き（splay：体から外へ、rad）と横への回し（roll）を種ごとに。トビウオは翼を少し開いて泳ぐ */
-const PECT_POSE: Record<string, { splay?: number; roll?: number }> = {
+// lift：胸びれ全体（付け根も）を上へずらす量（体長比）。板の胸びれが体の下に離れて付いている種（ウミテング）
+const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number }> = {
   tobiuo: { splay: 0.35, roll: 0.2 },
+  umitengu: { splay: 0.25, roll: 1.45, lift: 0.055 }, // ウミテング：翼のような胸びれを水平に広げる
 };
 
 const TOP_PROF: Record<string, [number, number][] | null> = {
@@ -305,8 +307,9 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const n = hy >= yc ? form.nTop : form.nBot;
       const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
       // 付け根は体の表面の少し内側（隙間が見えないように、根元を体に埋める）
+      const pose = OFF.has('pect-' + d.id) ? undefined : PECT_POSE[d.id]; // ?off=pect-<id> で種ごとの姿勢を切った前の版
+      const lift = (pose?.lift ?? 0) * L;
       const hz = zOf(p.hx), hx = side * surf * 0.96;
-      const pose = PECT_POSE[d.id];
       const splay = pose?.splay ?? 0.3, droop = 0.18; // 泳いでいる時の胸びれは体に沿って斜め後ろ（開きすぎない） // 開き（rad）と下がり
       // 付け根が体の下の方にある胸びれ（サメ・イワシ・コイ・サケなど）は、下へ垂らさず横へ開く。
       // ひれの上の縁を付け根に残し、下の部分ほど外へ回す（真下に付いて見えないように。ユーザー確認）
@@ -345,7 +348,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const yy = hy + dy + below - below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5;
         const U = ((i / GX) * p.px[2]) / P.w; // 胸びれの段は左端から置いてある（bake.ts）
         const V = 1 - (P.h * 2 + (j / GY) * p.px[3]) / T;
-        const id = vert(xx, yy, zz, U, V, sOf(p.hx) + (r / L) * 0.6, KIND.pect, Math.max(0, r / L), [hx, hy, hz, side]);
+        const id = vert(xx, yy + lift, zz, U, V, sOf(p.hx) + (r / L) * 0.6, KIND.pect, Math.max(0, r / L), [hx, hy + lift, hz, side]);
         // 透ける胸びれ：ひれの裏にある体の色（板の体の段の同じ場所）。シェーダで混ぜる
         A.uvb[id * 2] = u(x); A.uvb[id * 2 + 1] = vBody(y);
       }
