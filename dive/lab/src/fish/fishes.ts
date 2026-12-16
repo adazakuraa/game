@@ -555,6 +555,99 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       }
     }
   }
+  // ⑤ ひれの段の切れ端を消す（drop：範囲に入るかたまり、specks：小さなかたまり）。?off=finfix で前の版
+  if ((fx.drop || fx.specks) && !OFF.has('finfix')) {
+    const W = P.w, Hh = P.h, lab = new Int32Array(W * Hh).fill(-1);
+    const op = (i: number) => img.data[(i + W * Hh) * 4 + 3] > 40;
+    const stack: number[] = [];
+    for (let i0 = 0; i0 < W * Hh; i0++) {
+      if (lab[i0] >= 0 || !op(i0)) continue;
+      const pix: number[] = [];
+      lab[i0] = i0; stack.push(i0);
+      let xMin = W, xMax = 0, ySum = 0;
+      while (stack.length) {
+        const i = stack.pop()!;
+        pix.push(i);
+        const x = i % W, y = (i / W) | 0;
+        xMin = Math.min(xMin, x); xMax = Math.max(xMax, x); ySum += y;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const X = x + dx, Y = y + dy;
+          if (X < 0 || Y < 0 || X >= W || Y >= Hh) continue;
+          const j = Y * W + X;
+          if (lab[j] < 0 && op(j)) { lab[j] = i0; stack.push(j); }
+        }
+      }
+      let kill = !!fx.specks && pix.length < fx.specks;
+      if (!kill && fx.drop) {
+        const sA = sOf(xOf(xMin)), sB = sOf(xOf(xMax));
+        const s0 = Math.min(sA, sB), s1 = Math.max(sA, sB);
+        const xm = xOf((xMin + xMax) / 2);
+        let i = 0;
+        while (i < st.length - 2 && st[i + 1][0] > xm) i++;
+        const q = st[Math.min(st.length - 1, i)];
+        const above = yOf(ySum / pix.length) > (q[1] + q[2]) / 2;
+        for (const [d0, d1, side] of fx.drop) if (s0 >= d0 && s1 <= d1 && (!side || (side === 'd') === above)) kill = true;
+      }
+      if (kill) for (const i of pix) img.data[(i + W * Hh) * 4 + 3] = 0;
+    }
+  }
+  // ⑥ 糸状の鰭条を太らせる（?off=finfix で前の版）
+  if (fx.thread && !OFF.has('finfix')) {
+    const [s0, s1, r] = fx.thread;
+    const src = new Uint8ClampedArray(img.data);
+    for (let py = 0; py < P.h; py++) for (let px = 0; px < P.w; px++) {
+      const s = sOf(xOf(px));
+      if (s < s0 || s > s1) continue;
+      const o = ((py + P.h) * P.w + px) * 4;
+      if (src[o + 3] > 128) continue;
+      let best = -1, bd = Infinity;
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const X = px + dx, Y = py + dy, dd = dx * dx + dy * dy;
+        if (X < 0 || Y < 0 || X >= P.w || Y >= P.h || dd > r * r || dd >= bd) continue;
+        const q = ((Y + P.h) * P.w + X) * 4;
+        if (src[q + 3] > 128) { best = q; bd = dd; }
+      }
+      if (best >= 0) for (let ch = 0; ch < 4; ch++) img.data[o + ch] = src[best + ch];
+    }
+  }
+  // ⑦ ひれの段の輪郭をならす：アルファをぼかして閾値で切り直す。新しく不透明になる画素の色は周りの不透明な画素の平均（?off=finfix）
+  if (fx.smooth && !OFF.has('finfix')) {
+    for (const [s0, s1, r] of fx.smooth) {
+      const pxA = Math.max(0, Math.floor(Math.min(...[s0, s1].map((q) => ((P.left - (xH - q * L)) / (P.left - P.right)) * P.w))) - r);
+      const pxB = Math.min(P.w - 1, Math.ceil(Math.max(...[s0, s1].map((q) => ((P.left - (xH - q * L)) / (P.left - P.right)) * P.w))) + r);
+      const W2 = pxB - pxA + 1, H2 = P.h;
+      const a = new Float32Array(W2 * H2), cr = new Float32Array(W2 * H2 * 3);
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+        const o = ((y + P.h) * P.w + x + pxA) * 4, v = img.data[o + 3] / 255;
+        a[y * W2 + x] = v;
+        for (let ch = 0; ch < 3; ch++) cr[(y * W2 + x) * 3 + ch] = img.data[o + ch] * v;
+      }
+      // 箱型ぼかし（横・縦）
+      const blur = (inp: Float32Array, n: number) => {
+        const t = new Float32Array(inp.length), out = new Float32Array(inp.length);
+        for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) for (let ch = 0; ch < n; ch++) {
+          let sum = 0, c = 0;
+          for (let d = -r; d <= r; d++) { const X = x + d; if (X < 0 || X >= W2) continue; sum += inp[(y * W2 + X) * n + ch]; c++; }
+          t[(y * W2 + x) * n + ch] = sum / c;
+        }
+        for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) for (let ch = 0; ch < n; ch++) {
+          let sum = 0, c = 0;
+          for (let d = -r; d <= r; d++) { const Y = y + d; if (Y < 0 || Y >= H2) continue; sum += t[(Y * W2 + x) * n + ch]; c++; }
+          out[(y * W2 + x) * n + ch] = sum / c;
+        }
+        return out;
+      };
+      const ab = blur(a, 1), cb = blur(cr, 3);
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+        const s = sOf(xOf(x + pxA));
+        if (s < s0 || s > s1) continue;
+        const k = y * W2 + x, o = ((y + P.h) * P.w + x + pxA) * 4;
+        const na = Math.max(0, Math.min(1, (ab[k] - 0.5) * 4 + 0.5));
+        if (na > 0.02 && a[k] < 0.5) for (let ch = 0; ch < 3; ch++) img.data[o + ch] = cb[k * 3 + ch] / Math.max(1e-4, ab[k]);
+        img.data[o + 3] = Math.round(na * 255);
+      }
+    }
+  }
   // ② 尾柄をひれの段から体の段へ移し、体の輪郭を延ばす
   if (fx.ped) {
     const [s0, s1] = fx.ped;
