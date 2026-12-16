@@ -587,6 +587,29 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
   c.putImageData(img, 0, 0);
 }
 
+/**
+ * 翼・扇の胸びれの種の色（2026-12 wing3）。ハナミノカサゴの扇を鰭条と透ける膜に描き直す案は、白い斑の扇に見えたので入れていない
+ * ・ホウボウ（?off=wingcol）：体の赤み。板の赤い背が水の色でくすんで灰緑に見えた（実物は赤っぽい）。赤みのある画素だけ強める
+ */
+function wingFix(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const P = d.plate;
+  if (id === 'houbou' && !OFF.has('wingcol')) {
+    const im = c.getImageData(0, 0, cv.width, P.h);
+    const a = im.data;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i + 3] < 8) continue;
+      const r = a[i], g = a[i + 1], b = a[i + 2];
+      const w = Math.min(1, Math.max(0, (r - Math.max(g, b)) / 40)); // 赤みのある所だけ（白い腹・緑のひれは変えない）
+      if (w <= 0) continue;
+      a[i] = Math.min(255, r * (1 + 0.18 * w) + 12 * w);
+      a[i + 1] = g * (1 - 0.16 * w);
+      a[i + 2] = b * (1 - 0.12 * w);
+    }
+    c.putImageData(im, 0, 0);
+  }
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
   // 平たい魚として扱うようにした種の前の版（?off=flat-<id>。例：flat-magochi）
   if (e.flat && OFF.has('flat-' + e.id)) e = { ...e, flat: false };
@@ -603,6 +626,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   const canvas = fixPectoral(data, img, e.id, !!e.flat);
   fixPlate(data, canvas, e.id);
   cutFringe(data, canvas, e.id);
+  wingFix(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
   const cv = document.createElement('canvas');
