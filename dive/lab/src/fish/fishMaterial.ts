@@ -16,12 +16,9 @@ const SH_FINTRANS = SHADE && !OFF.has('fintrans'); // ひれの薄い所ほど�
 const SH_FINAO = SHADE && !OFF.has('finao'); // ひれの付け根のわずかな陰
 const SH_EYE = SHADE && !OFF.has('eyespec'); // 目（角膜）に水面の明るい窓が映る
 const SH_PECT = SHADE && !OFF.has('pectcol'); // 胸びれはひれ自身の色を主に（透明に寄せるのは白っぽいひれだけ）
-<<<<<<< HEAD
 const SH_PCLEAR = SH_PECT && !OFF.has('pectclear'); // 胸びれは色を残した半透明の膜：鰭条の間ほど透け、見る向きで透ける先（体／水）を変える
-=======
 // 目の照り返しを控えめに（?off=eyeglare で前の版）：暗い体の魚（メバル）や上から見た目（コイ）が白く光る点・線に見えた
 const EYE_GLARE = !OFF.has('eyeglare');
->>>>>>> worktree-agent-a73d40a6b526029f1
 
 export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; pectAmp?: number };
 /**
@@ -185,11 +182,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-<<<<<<< HEAD
-    const defs = [SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT', SH_PCLEAR && 'SH_PCLEAR'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
-=======
-    const defs = [EYE_GLARE && 'EYE_GLARE', SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
->>>>>>> worktree-agent-a73d40a6b526029f1
+    const defs = [EYE_GLARE && 'EYE_GLARE', SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT', SH_PCLEAR && 'SH_PCLEAR'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);

@@ -76,6 +76,14 @@ const WING_POSE: Record<string, { splay?: number; roll?: number; lift?: number; 
   lionfish: { splay: 0.35, roll: 1.15, edge: 0.4 },
 };
 
+// 腹びれ（対のひれ）の範囲 [s0, s1] と開きの角（rad）。板では腹の下の 1 枚の膜なので、前から見て 1 本の棒・浮いた破片に見えた
+// くさび形のひれ（下の finwedge）を使う種（全種に広げる前に、問題のない種との比較が要る）
+const FIN_WEDGE = new Set(['kingyohanadai', 'akaei2']);
+const PELVIC: Record<string, [number, number, number]> = {
+  kingyohanadai: [0.25, 0.45, 0.45],
+  akaei2: [0.33, 0.55, 0.45],
+};
+
 const TOP_PROF: Record<string, [number, number][] | null> = {
   def: [[0, 1], [0.45, 1], [0.6, 0.84], [0.75, 0.6], [0.85, 0.42], [0.93, 0.3], [1, 0.24]],
   car: [[0, 1], [0.5, 1], [0.65, 0.8], [0.8, 0.52], [0.9, 0.32], [1, 0.2]], // アジ・マグロ：尾柄が細い
@@ -233,9 +241,38 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   // ジンベエザメの頭（form.head）：板の吻は尖って高さが無いので、頭を上下に平たい板にし、吻端は切り落とした平らな面にする。
   // 腹の線は吻端から板の腹へまっすぐ下り、背は頭の後ろ（sHead〜sBack）で板の高さへ急に上がる。
   // 色（UV）は板の元の輪郭へ割り戻して取る（形だけ変え、模様は板のまま）
+  // 輪郭のくぼみを包絡で埋める（form.hullTop / hullBot。?off=hull で前の版）。上側の凸包を s で引く
+  const hullOf = (range: [number, number] | undefined, top: boolean) => {
+    if (!range || OFF.has('hull')) return null;
+    const [h0, h1] = range, N = 60;
+    const pts: [number, number][] = [];
+    for (let k = 0; k <= N; k++) { const s = h0 + ((h1 - h0) * k) / N, c = contour(s); pts.push([s, top ? c.t : -c.b]); }
+    // 上側の凸包（単調鎖）
+    const H: [number, number][] = [];
+    for (const p of pts) {
+      while (H.length >= 2) {
+        const [a, b] = [H[H.length - 2], H[H.length - 1]];
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0) H.pop(); else break;
+      }
+      H.push(p);
+    }
+    return (s: number) => {
+      if (s <= h0 || s >= h1) return null;
+      let i = 0;
+      while (i < H.length - 2 && H[i + 1][0] < s) i++;
+      const f = (s - H[i][0]) / Math.max(1e-6, H[i + 1][0] - H[i][0]);
+      const v = H[i][1] + (H[i + 1][1] - H[i][1]) * f;
+      return top ? v : -v;
+    };
+  };
+  const hullT = hullOf(form.hullTop, true), hullB = hullOf(form.hullBot, false);
   const headAt = (s: number) => {
     const c = contour(s);
     const hd = form.head;
+    if ((hullT || hullB) && !hd) {
+      const t = hullT?.(s), b = hullB?.(s);
+      return { t: t != null ? Math.max(c.t, t) : c.t, b: b != null ? Math.min(c.b, b) : c.b, t0: c.t, b0: c.b };
+    }
     if (!hd || OFF.has('wshead') || s >= hd[3]) return { t: c.t, b: c.b, t0: c.t, b0: c.b };
     const [hF, hH, sH, sB] = hd;
     const sm = (x: number) => { const f = Math.min(1, Math.max(0, x)); return f * f * (3 - 2 * f); };
@@ -255,6 +292,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     if (form.core) hh = Math.min(hh, form.core * L);
     let w = formK(form, s) * hh;
     if (form.maxW) w = Math.min(w, form.maxW * L);
+    if (form.nose && s < form.nose && !OFF.has('nose')) { const f = Math.max(0, s / form.nose); w *= 1 - (1 - f) * (1 - f); }
     return w;
   };
   // 上から見た幅の包絡：実物の魚は体の前 1/3 で最も太く、そこから尾柄へ一様に細る。
@@ -434,7 +472,11 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         if (s < (form.mouth ?? 0) * (1 - 0.5 * Math.abs(sn) ** 8) && dyN > MOUTH[0] && dyN < MOUTH[1]) { vert(lat, y, zOf(x), mouthU, mouthV, s, KIND.body); continue; }
       } else if (form.mouth && d.eye && s < form.mouth && c < 0.25) { vert(lat, y, zOf(x), u(d.eye.x), vBody(d.eye.y), s, KIND.body); continue; }
       if (uvc) yUV = (uvc.t + uvc.b) / 2 + ((yUV - yc) / hh) * ((uvc.t - uvc.b) / 2) * 0.94;
-<<<<<<< HEAD
+      if (s < sF && !uvc) {
+        const sU = frontS(s), cU = contourB(sU);
+        vert(lat, y, zOf(x), u(xHead - sU * L), vBody(cU.b + ((yUV - b) / Math.max(1e-6, t - b)) * (cU.t - cU.b)), s, KIND.body);
+        continue;
+      }
       // 箱形の体（ハコフグ）：上の面は板の縁の内側の色を取り（縁の画素の伸びた横縞を出さない）、
       // 前の面は横の位置で列をずらす（同じ列を取ると前から見て横縞の帯になった）。?off=boxuv で前の版
       let xU = x;
@@ -447,14 +489,6 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         }
       }
       vert(lat, y, zOf(x), u(xU), uvc ? (ring.fin ? vFin(yUV) : vBody(yUV)) : vBody(toPlate(yUV)), s, KIND.body);
-=======
-      if (s < sF && !uvc) {
-        const sU = frontS(s), cU = contourB(sU);
-        vert(lat, y, zOf(x), u(xHead - sU * L), vBody(cU.b + ((yUV - b) / Math.max(1e-6, t - b)) * (cU.t - cU.b)), s, KIND.body);
-        continue;
-      }
-      vert(lat, y, zOf(x), u(x), uvc ? (ring.fin ? vFin(yUV) : vBody(yUV)) : vBody(toPlate(yUV)), s, KIND.body);
->>>>>>> worktree-agent-a73d40a6b526029f1
     }
   }
   for (let i = 0; i < rings.length - 1; i++) {
@@ -518,6 +552,26 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const fx0 = d.fins.x0, fx1 = d.fins.x1, fy0 = d.fins.y0, fy1 = d.fins.y1;
     const GX = 72, GY = 36;
     const edgeT = 0.0008 * L;
+    // 背・しり・腹びれの厚さを付け根から縁まで一様に細らせる（くさび形。?off=finwedge で前の版）。
+    // 前の版は付け根のすぐ上（0.015L）で膜の厚さになり、真正面・真上から見ると膜が線にもならず消えて、
+    // 揺れで横へずれたひれの先だけが体から離れた点・破片に見えた（ハタンポの背びれ、キンギョハナダイの腹びれ）
+    const wedge = joins && !OFF.has('finwedge') && FIN_WEDGE.has(d.id);
+    // 列ごとの、体の輪郭から外のひれの縁までの距離（上と下）
+    const colExt = (x: number, s: number) => {
+      const c = contour(Math.min(sMax, Math.max(0, s)));
+      let up = 0, dn = 0;
+      const N = 120;
+      for (let k = 1; k <= N; k++) {
+        const yU = c.t + ((fy0 - c.t) * k) / N, yD = c.b - ((c.b - fy1) * k) / N;
+        if (yU <= fy0 && alphaAt(u(x), vFin(yU)) > 0.3) up = yU - c.t;
+        if (yD >= fy1 && alphaAt(u(x), vFin(yD)) > 0.3) dn = c.b - yD;
+      }
+      return { up, dn };
+    };
+    const extCols: { up: number; dn: number }[] = [];
+    if (wedge) for (let i = 0; i <= GX; i++) { const x = fx0 + (fx1 - fx0) * (i / GX); extCols.push(colExt(x, sOf(x))); }
+    // 腹びれ（対）：[s0, s1] の範囲の体より下のひれを、左右の 2 枚に分けて外へ開く（?off=pelvic で前の版）
+    const pel = OFF.has('pelvic') ? undefined : PELVIC[d.id];
     const keep: boolean[] = [];
     for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
       // 区画の中の板のアルファを数点で見て、すべて透明なら作らない
@@ -577,6 +631,14 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
             dist = Math.max(0, y - c.t, c.b - y) / L;
             baseT = Math.min(halfWidth(s) * 0.12, 0.003 * L);
             th = edgeT + Math.max(0, baseT - edgeT) * Math.exp(-dist / 0.015);
+            if (wedge && dist > 0) {
+              const e = extCols[i], H = y > c.t ? e.up : e.dn;
+              if (H > 0) {
+                const f = Math.min(1, (dist * L) / H);
+                const root = Math.min(halfWidth(s) * 0.22, 0.0045 * L);
+                th = Math.max(th, edgeT + Math.max(0, root - edgeT) * Math.pow(1 - f, 1.3));
+              }
+            }
           } else if (s > sMax) {
             const rootT = Math.max(Math.min(halfWidth(sMax) * 0.12, 0.003 * L), latAt(sMax, y));
             th = edgeT + Math.max(0, rootT - edgeT) * Math.exp(-(s - sMax) / 0.045);
@@ -586,7 +648,15 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
             th = edgeT + Math.max(0, halfWidth(0) - edgeT) * Math.exp(-dist / 0.045);
           }
         }
-        vert(side * th, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist);
+        let xo = side * th;
+        if (pel && s > pel[0] - 0.03 && s < pel[1] + 0.03) {
+          const c = contour(Math.min(1, Math.max(0, s)));
+          if (y < c.b) {
+            const f = Math.min(1, (s - (pel[0] - 0.03)) / 0.03, ((pel[1] + 0.03) - s) / 0.03);
+            xo += side * (c.b - y) * Math.tan(pel[2]) * f * f * (3 - 2 * f);
+          }
+        }
+        vert(xo, y, zOf(x), u(x), vFin(y), s, KIND.fin, dist);
       }
       for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
         if (!keep[j * GX + i]) continue;

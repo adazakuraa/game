@@ -15,7 +15,13 @@ export type BodyForm = { k: number[]; nTop: number; nBot: number; maxW?: number;
   // boxUV：[上下の面で板の内側へ寄せる割合, 前の面として扱う s の範囲]（ハコフグ）
   boxUV?: [number, number];
   // span：[a, f] 翼を横へ広げる（中心から a×体長より外を f 倍）。マンタの盤が体長に比べて狭く、頭と胴が翼の前へ突き出て見えた
-  span?: [number, number] };
+  span?: [number, number];
+  // hullTop / hullBot：[s0, s1] の範囲で、背（腹）の輪郭のくぼみを外側の包絡（凸包）で埋める。板の輪郭の段・くびれ
+  //   （頭と胴の境、ひれの付け根の切れ目）をならす。色は元の輪郭へ割り戻して取る（?off=hull で前の版）
+  hullTop?: [number, number]; hullBot?: [number, number];
+  // nose：上から見た吻の丸み。吻端から s＝nose まで幅を 1−(1−s/nose)² に絞る（頭の前面が平らな円盤になり、
+  //   板の目が前面いっぱいに投影された種）。?off=nose で前の版
+  nose?: number };
 // mouth：吻端から s＝mouth までの腹側の前面を口の暗い色に（ジンベエザメ：前から見ると頭の幅いっぱいの口）
 
 export const FORM_S = [0, 0.1, 0.25, 0.45, 0.65, 0.85, 1];
@@ -76,6 +82,9 @@ export const SPECIES_FORM: Record<string, BodyForm> = {
     : F([1.0, 1.0, 0.95, 0.8, 0.68, 0.6, 0.65], 2.2, 2.6, { maxW: 0.085 }),
   nisikiteguri: F([1.0, 1.0, 0.9, 0.8, 0.7, 0.65, 0.7], 2.1, 2.8, { maxW: 0.12 }),
   gt: F([0.8, 0.55, 0.42, 0.38, 0.4, 0.8, 1.3], 1.8, 1.8, { maxW: 0.1 }),
+  // ギンメダイ：吻が短く目が吻端の近くにあるため、頭の前面が平らだと板の目が顔いっぱいに写った（ゴーグル）。
+  // 頭の前を細く丸くし（nose）、頭と胴の境の背のくびれを包絡で埋める。値は TA の既定から
+  ginmedai: F([0.55, 0.5, 0.45, 0.4, 0.38, 0.5, 0.75], 1.9, 2.0, { maxW: 0.1, nose: 0.14, hullTop: [0.02, 0.5] }),
   napoleon: F([0.9, 0.75, 0.62, 0.55, 0.5, 0.55, 0.75], 2.0, 2.1, { maxW: 0.12 }),
   // ---- 科ごとのサンプル（2026-12-15 追加）
   // サメ：吻は縦扁、体は丸く、腹はやや平ら。底のサメは頭が広く平たい
@@ -262,9 +271,15 @@ export function fringeAt(pts: [number, number][] | undefined, s: number): number
 // capRun：cap の線からつながったひれだけ消す（離れた糸状の鰭条は残す）。
 // clearBelow：[s0, s1] の範囲で、ひれの段の体の中心より下を消す（頭の下に浮いた部品の付け違い）。
 // web：[s0, s1] の範囲の、ばらばらのトゲ（ひれの段）の間に膜を張る。
-// pedMax：ped で体へ移す帯の半分の高さの上限（体の段の終わりの半分の高さに対する比）。尾柄に脂びれ・しりびれが接する種（ギギ）。
-// snout：[s1] 吻端〜s1 の輪郭を、s1 の高さから丸い吻へ作り直し、外の体の段を透明にする（吻の前に縦の板のような部品が付いた種）。
-export type PlateFix = { pedMax?: number; snout?: number; ped?: [number, number]; cap?: [number, number][]; capRun?: boolean; clearBelow?: [number, number]; web?: [number, number] };
+// pedMax・snout は ped の補助（下の型）
+// drop：ひれの段の、[s0, s1] の範囲にすっぽり入るひとかたまり（連結成分）を消す。'd'＝体の中心より上、'a'＝下だけ。
+//   工場のひれの部品の切れ端（背びれの後縁の裂けた破片・頭の上の小片）が、体から浮いた破片やぎざぎざに見えた（?off=finfix で前の版）
+// specks：ひれの段の、面積がこれ（画素）より小さいかたまりを消す（体から離れて浮く小さな点）
+export type PlateFix = { pedMax?: number; snout?: number; ped?: [number, number]; cap?: [number, number][]; capRun?: boolean; clearBelow?: [number, number]; web?: [number, number];
+  drop?: [number, number, ('d' | 'a')?][]; specks?: number;
+  // thread：[s0, s1, 太さ(px)]。その範囲の体より上のひれの段を太らせる（細すぎて縮めた板や mip で消えた糸状の鰭条。ツノダシ）
+  // smooth：[s0, s1, 半径(px)][]。ひれの段の輪郭をならす（ぎざぎざの縁・裂け目・ぼろ布のような縁を、ぼかして閾値で切り直す）
+  thread?: [number, number, number]; smooth?: [number, number, number][] };
 export const PLATE_FIX: Record<string, PlateFix> = {
   // ニシキフウライウオ：尾柄がひれの段にあり、上から見て体と尾びれの間が途切れていた
   nishikifuuraiuo: { ped: [0.97, 1.1] },
@@ -279,5 +294,9 @@ export const PLATE_FIX: Record<string, PlateFix> = {
   // リュウグウノツカイ：頭から体の前半に立つ大きな帆（体高の 2 倍。ひれの段の破片も）を、低く長い背びれの高さで消す。
   // 頭の長い鰭条（冠）は fishes.ts の drawOarCrest で描き足す。?off=oarcrest で前の版
   ...(OFF.has('oarcrest') ? {} : { oarfish: { cap: [[0.03, 0.07], [0.07, 0.13], [0.12, 0.155], [0.2, 0.168], [0.3, 0.157], [0.4, 0.151], [0.45, 0.145], [0.48, 0.152]] } }),
+  // ホウセキキントキ：背びれ・しりびれの後縁の裂けた切れ端（体の段に後縁があるので不要）
+  akaei2: { drop: [[0.86, 0.98, 'd'], [0.9, 0.995, 'a']] },
+  // ヒカリキンメダイ：第 2 背びれの上に立つトゲの切れ端と、尾柄の上の小片
+  hikarikinme: { drop: [[0.72, 0.83, 'd'], [0.9, 0.97, 'd']] },
   basyou: { ped: [0.97, 1.1], cap: [[0.42, 0.42], [0.6, 0.34], [0.75, 0.23], [0.85, 0.16], [0.95, 0.1]] },
 };
