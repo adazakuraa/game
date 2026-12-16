@@ -46,6 +46,15 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: nu
 /** 胸びれの開き（splay：体から外へ、rad）と横への回し（roll）を種ごとに。トビウオは翼を少し開いて泳ぐ */
 const PECT_POSE: Record<string, { splay?: number; roll?: number }> = {
   tobiuo: { splay: 0.35, roll: 0.2 },
+  // 胸びれが直角に突き出る・体から浮いて見えた種（レビュー）。実物は泳ぐ時に体に沿わせて斜め後ろへ寝かせている
+  matsukasa: { splay: 0.14, roll: 0.1 },
+  takanohadai: { splay: 0.14, roll: 0.1 },
+  umitanago: { splay: 0.14, roll: 0.1 },
+  nodoguro: { splay: 0.12, roll: 0.08 },
+  ittoudai: { splay: 0.12, roll: 0.08 },
+  barahata: { splay: 0.16, roll: 0.1 },
+  onidaruma: { splay: 0.2, roll: 0.15 },
+  onikinme: { splay: 0.14, roll: 0.1 },
 };
 
 const TOP_PROF: Record<string, [number, number][] | null> = {

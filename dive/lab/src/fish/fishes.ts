@@ -85,6 +85,8 @@ const SYNTH_PECT = new Set(['onikamasu', 'gonzui', 'yashahaze', 'kokutenfugu', '
  */
 function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanvasElement {
   const P = d.plate;
+  // 工場の目の位置が実際の目からずれている種（板の絵の瞳の中心を測った。目の膨らみが眉の上に乗り、目が二重に見えた）
+  if (EYE_FIX[id] && !OFF.has('eyefix')) d.eye = EYE_FIX[id];
   const L = d.stations[0][0] - d.stations[d.stations.length - 1][0];
   const toPx = (x: number) => ((P.left - x) / (P.left - P.right)) * P.w;
   const toPy = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
@@ -148,6 +150,10 @@ function fixPectoral(d: PlateData, img: HTMLImageElement, id: string): HTMLCanva
   if (!synth && SKIN_PECT.has(id) && !OFF.has('skinpect') && pect.px[2] > 4 && pect.px[3] > 4) skinToFin(c, P, pect.px);
   return cv;
 }
+
+const EYE_FIX: Record<string, { x: number; y: number; r: number }> = {
+  ginmedai: { x: 0.12435, y: 0.0, r: 0.0062 }, // 元は x 0.11889, y 0.01074, r 0.00574（瞳より右上の眉の所）
+};
 
 // 体の段の胸びれの場所に胸びれが描かれていない種（板を見て確かめた。2026-12 pectoral2）
 const NOFILL = new Set(['fuurai', 'matsukasa', 'himetsubameuo']);
