@@ -34,7 +34,8 @@ const MODE: Record<string, Mode> = {
 const FLAP: Record<string, { a: number; k: number; f: number }> = {
   gangiei: { a: 0.035, k: 7.0, f: 1.0 }, // 波打ち型：翼の縁に 1 本強の波
   madaratobiei: { a: 0.16, k: 1.6, f: 0.5 }, // 羽ばたき型
-  manta: { a: 0.17, k: 1.3, f: 0.4 }, // 羽ばたき型（大きく、ゆっくり）
+  // 羽ばたき型（大きく、ゆっくり）。波の数を減らして翼全体が上下するように（前は翼の後ろだけが帆のように立って見えた。?off=mantaflap で前の版）
+  manta: OFF.has('mantaflap') ? { a: 0.17, k: 1.3, f: 0.4 } : { a: 0.12, k: 0.7, f: 0.4 },
 };
 const GROUP_MODE: Record<string, string> = {
   CH: 'lab', NZ: 'lab', BE: 'lab', KW: 'bal', SZ: 'sub', HN: 'sub', TA: 'sub', ME: 'sub', HA: 'sub', AJ: 'car', SB: 'car', IW: 'car', TM: 'car',
@@ -62,6 +63,21 @@ export function modeName(e: SpeciesEntry): string {
   return SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'sub';
 }
 
+/**
+ * 胸びれの動き（?off=pectstill で前の版：全種が同じ大きさで羽ばたく）。多くの魚は胸びれでは泳がず、泳ぐ間は体に寄せ、
+ * ゆっくり小さく揺らして姿勢を整える程度（ユーザー指摘）。胸びれで進む種（ベラ型 labriform：ベラ・ブダイ・ニザダイ・
+ * チョウチョウウオ・スズメダイ・クマノミ、ハコフグ・フグ）だけ今の動き。翼・扇の種（別担当）も今のまま
+ */
+const PECT_SWIM = new Set(['clownfish', 'chromis', 'tobiuo', 'lionfish', 'houbou', 'umitengu', 'haokoze']);
+const PECT_STILL = new Set(['kurohoshimanjuu', 'tsubameuo', 'himetsubameuo', 'hiiragi', 'ginkagami']); // lab の群だが尾で泳ぐ種
+function pectAmpOf(e: SpeciesEntry): number {
+  if (OFF.has('pectstill')) return 1;
+  if (PECT_SWIM.has(e.id)) return 1;
+  const m = modeName(e);
+  if ((m === 'lab' || m === 'ost') && !PECT_STILL.has(e.id)) return 1;
+  return 0.22;
+}
+
 const NO_SCALES = new Set(['boxfish', 'harisenbon', 'kokutenfugu', 'moyoufugu', 'hanabirautsubo', 'tsumaguro', 'ootenjiku', 'kaeruanko', 'gonzui', 'herayagara', 'aoyagara', 'nishikifuuraiuo', 'onidaruma', 'futairo', 'umitengu']);
 
 export type SpeciesRender = {
@@ -71,6 +87,7 @@ export type SpeciesRender = {
   geometry: THREE.BufferGeometry;
   scale: number; // 実物の体長 / 板の体長
   mode: Mode;
+  pectAmp: number; // 胸びれの動きの大きさ（1＝胸びれで泳ぐ種）
 };
 
 const texLoader = new THREE.TextureLoader();
@@ -89,7 +106,7 @@ const SYNTH_PECT = new Set(['lionfish', 'onikamasu', 'gonzui', 'yashahaze', 'kok
  * ① 胸びれの付け根の下の体に描かれた胸びれ（写真の模様）をぼかして消す（立体の胸びれと二重に見えない）
  * ② 胸びれの部品が無い種は、体に描かれた胸びれを扇形に切り抜いて、板の下に足す（立体の胸びれにする）
  */
-function fixPectoral(d: PlateData, img: HTMLImageElement, id: string, flat = false): HTMLCanvasElement {
+function fixPectoral(d: PlateData, img: HTMLImageElement | HTMLCanvasElement, id: string, flat = false): HTMLCanvasElement {
   const P = d.plate;
   // 工場の目の位置が実際の目からずれている種（板の絵の瞳の中心を測った。目の膨らみが眉の上に乗り、目が二重に見えた）
   if (EYE_FIX[id] && !OFF.has('eyefix')) d.eye = EYE_FIX[id];
@@ -431,6 +448,243 @@ function cutFringe(d: PlateData, cv: HTMLCanvasElement, id: string) {
   c.putImageData(img, 0, 0);
 }
 
+/**
+ * メガネアゴアマダイ（アゴアマダイ科）の板を組み直す。工場の板は巣穴から頭を出した写真の頭だけで（上を向いて斜め）、
+ * 胴・尾柄・尾びれ・長い背びれが無く、大きな目の丸い塊が後ろへ尖るだけに見えた（レビュー）。
+ * 実物：頭が大きく（体長の 1/3 ほど）、胴は細長くやや側扁し、背びれは頭の後ろから尾柄まで低く長く続き、
+ * しりびれは体の後ろ半分、尾びれは丸い。頭の写真を水平に回して前に置き、胴は頭の写真の体側の模様（斑）で塗り、
+ * ひれは手で描く。体の段・ひれの段・目・輪郭（stations）を作り直す
+ */
+function rebuildJawfish(d: PlateData, img: HTMLImageElement): HTMLCanvasElement {
+  const P0 = d.plate;
+  const W = 1024, H = 300; // 新しい段の大きさ（体の段・ひれの段とも）
+  const pxW = (P0.left - P0.right) / P0.w; // 1 画素の大きさ（GLB の単位。縦横同じ）
+  // 元の写真の頭：重心 (468, 366)、体の軸は右下へ約 22°。水平に回し、縮めて左に置く
+  const th = (-22 * Math.PI) / 180, sc = 0.31, C0 = [468, 366], C1 = [166, 154];
+  const T = (x: number, y: number): [number, number] => {
+    const dx = x - C0[0], dy = y - C0[1];
+    return [C1[0] + sc * (dx * Math.cos(th) - dy * Math.sin(th)), C1[1] + sc * (dx * Math.sin(th) + dy * Math.cos(th))];
+  };
+  const mk = (h = H) => { const c = document.createElement('canvas'); c.width = W; c.height = h; return c; };
+  // 頭
+  const head = mk(), hc = head.getContext('2d', { willReadFrequently: true })!;
+  hc.translate(C1[0], C1[1]); hc.rotate(th); hc.scale(sc, sc); hc.translate(-C0[0], -C0[1]);
+  hc.drawImage(img, 0, 0, P0.w, P0.h, 0, 0, P0.w, P0.h);
+  hc.setTransform(1, 0, 0, 1, 0, 0);
+  const ha = hc.getImageData(0, 0, W, H).data;
+  const colExt = (data: Uint8ClampedArray, x: number): [number, number] | null => {
+    let t = -1, b = -1;
+    for (let y = 0; y < H; y++) if (data[(y * W + x) * 4 + 3] > 128) { if (t < 0) t = y; b = y; }
+    return t < 0 ? null : [t, b];
+  };
+  // 頭の後ろの端（写真の切れ目）の少し前で、胴へつなぐ
+  // 頭の高さは鰓蓋の上（x=225 あたり）で測る（写真の後ろの切れ目は細い）
+  const xJ = 225, xF = 330; // 胴の始まり・頭の写真が消えきる所
+  const eJ = colExt(ha, xJ) ?? [80, 230];
+  const xP = 858; // 尾柄の端（尾びれの付け根）
+  const cJ = (eJ[0] + eJ[1]) / 2, hJ = (eJ[1] - eJ[0]) / 2;
+  const cP = (eJ[0] + eJ[1]) / 2 - 4, hP = Math.max(28, ((eJ[1] - eJ[0]) / 2) * 0.42);
+  const sm = (f: number) => { const k = Math.min(1, Math.max(0, f)); return k * k * (3 - 2 * k); };
+  const ctr = (x: number) => cJ + (cP - cJ) * sm((x - xJ) / (xP - xJ));
+  // 胴は前半でほぼ同じ高さ、後ろ 4 割で尾柄へ細る
+  const hh = (x: number) => { const f = (x - xJ) / (xP - xJ); return hJ * 0.94 + (hP - hJ * 0.94) * (0.35 * f + 0.65 * sm((f - 0.3) / 0.7)); };
+  // ---- 体の段
+  const body = mk(), bc = body.getContext('2d', { willReadFrequently: true })!;
+  bc.save();
+  bc.beginPath();
+  bc.moveTo(xJ - 40, ctr(xJ) - hh(xJ));
+  for (let x = xJ; x <= xP; x += 6) bc.lineTo(x, ctr(x) - hh(x));
+  for (let x = xP; x >= xJ; x -= 6) bc.lineTo(x, ctr(x) + hh(x));
+  bc.lineTo(xJ - 40, ctr(xJ) + hh(xJ));
+  bc.closePath();
+  bc.clip();
+  bc.fillStyle = 'rgb(150,115,75)';
+  bc.fillRect(0, 0, W, H);
+  // 模様：写真の頬〜体側の斑の区画を、左右に鏡写しにしながら並べる（継ぎ目が目立たないように）
+  const pw = 430, ph2 = 250, sx = 330, sy = 300; // 元の写真の区画（透明な所を含まない）
+  const tileH = hJ * 2.3, tileW = (pw * tileH) / ph2;
+  let k = 0;
+  for (let x = xJ - 60; x < xP + 20; x += tileW, k++) {
+    bc.save();
+    const cy = ctr(Math.min(xP, x + tileW / 2));
+    bc.translate(x + (k % 2 ? tileW : 0), cy - tileH / 2);
+    bc.scale(k % 2 ? -1 : 1, 1);
+    bc.drawImage(img, sx, sy, pw, ph2, 0, 0, tileW, tileH);
+    bc.restore();
+  }
+  // 背は暗く、腹は明るく
+  for (let x = xJ - 40; x <= xP; x += 2) {
+    const c = ctr(x), h = hh(x);
+    const g = bc.createLinearGradient(0, c - h, 0, c + h);
+    g.addColorStop(0, 'rgba(55,38,22,0.55)');
+    g.addColorStop(0.35, 'rgba(70,50,30,0.12)');
+    g.addColorStop(0.65, 'rgba(240,225,200,0.0)');
+    g.addColorStop(1, 'rgba(240,228,205,0.45)');
+    bc.fillStyle = g;
+    bc.fillRect(x, c - h - 1, 2, 2 * h + 2);
+  }
+  bc.restore();
+  // 頭を重ねる（後ろの端は胴へぼかす）
+  hc.globalCompositeOperation = 'destination-in';
+  const fade = hc.createLinearGradient(xJ - 10, 0, xF, 0);
+  fade.addColorStop(0, 'rgba(0,0,0,1)');
+  fade.addColorStop(1, 'rgba(0,0,0,0)');
+  hc.fillStyle = fade;
+  hc.fillRect(0, 0, W, H);
+  bc.drawImage(head, 0, 0);
+  // ---- ひれの段
+  const fin = mk(), fc = fin.getContext('2d')!;
+  // ひれの色：胴の平均の色を少し明るく
+  const bd = bc.getImageData(xJ, 0, xP - xJ, H).data;
+  const avg = [0, 0, 0];
+  let n = 0;
+  for (let i = 0; i < bd.length; i += 4) if (bd[i + 3] > 200) { avg[0] += bd[i]; avg[1] += bd[i + 1]; avg[2] += bd[i + 2]; n++; }
+  const col = avg.map((v) => Math.round(Math.min(255, (v / Math.max(1, n)) * 1.05)));
+  const finFill = `rgba(${col[0]},${col[1]},${col[2]},0.82)`;
+  const ray = 'rgba(60,40,25,0.35)';
+  // 背びれ：頭の後ろ（鰓蓋の上）から尾柄まで、低く長い
+  const xD0 = 268, xD1 = xP - 4, dH = Math.max(30, hJ * 0.55);
+  const dTop = (x: number) => ctr(x) - hh(x) + 4;
+  const dEdge = (x: number) => dTop(x) - dH * Math.min(1, (x - xD0) / 45) * (x > xD1 - 30 ? Math.max(0.35, (xD1 - x) / 30) : 1) * (1 + 0.06 * Math.sin(x / 9));
+  fc.fillStyle = finFill;
+  fc.beginPath();
+  fc.moveTo(xD0, dTop(xD0));
+  for (let x = xD0; x <= xD1; x += 3) fc.lineTo(x, dEdge(x));
+  for (let x = xD1; x >= xD0; x -= 6) fc.lineTo(x, dTop(x));
+  fc.closePath(); fc.fill();
+  // しりびれ：体の後ろ半分の腹側
+  const xA0 = 540, xA1 = xP - 4, aH = Math.max(26, hJ * 0.45);
+  const aBot = (x: number) => ctr(x) + hh(x) - 4;
+  const aEdge = (x: number) => aBot(x) + aH * Math.min(1, (x - xA0) / 35) * (x > xA1 - 30 ? Math.max(0.35, (xA1 - x) / 30) : 1) * (1 + 0.06 * Math.sin(x / 8));
+  fc.beginPath();
+  fc.moveTo(xA0, aBot(xA0));
+  for (let x = xA0; x <= xA1; x += 3) fc.lineTo(x, aEdge(x));
+  for (let x = xA1; x >= xA0; x -= 6) fc.lineTo(x, aBot(x));
+  fc.closePath(); fc.fill();
+  // 尾びれ：丸い（付け根は尾柄の高さ、後ろで少し広がって丸く終わる）
+  const xT0 = xP - 10, xT1 = 1008, tH = Math.max(60, hP * 1.9);
+  fc.beginPath();
+  fc.moveTo(xT0, cP - hP);
+  fc.bezierCurveTo(xT0 + 50, cP - tH, xT1 - 30, cP - tH, xT1, cP);
+  fc.bezierCurveTo(xT1 - 30, cP + tH, xT0 + 50, cP + tH, xT0, cP + hP);
+  fc.closePath(); fc.fill();
+  // 鰭条
+  fc.strokeStyle = ray; fc.lineWidth = 1.4;
+  for (let x = xD0 + 14; x < xD1; x += 13) { fc.beginPath(); fc.moveTo(x, dTop(x)); fc.lineTo(x + 6, dEdge(x + 6) + 2); fc.stroke(); }
+  for (let x = xA0 + 12; x < xA1; x += 12) { fc.beginPath(); fc.moveTo(x, aBot(x)); fc.lineTo(x + 6, aEdge(x + 6) - 2); fc.stroke(); }
+  for (let q = 0; q <= 10; q++) {
+    const a = -0.75 + (q / 10) * 1.5;
+    fc.beginPath(); fc.moveTo(xT0 + 2, cP + a * hP * 0.8);
+    fc.lineTo(xT0 + 2 + Math.cos(a * 0.9) * (xT1 - xT0 - 14), cP + Math.sin(a * 0.9) * tH * 1.05); fc.stroke();
+  }
+  // 背びれの暗い斑（実物は背びれの前に目立つ黒い斑がある種が多い。控えめに）
+  fc.globalCompositeOperation = 'source-atop';
+  fc.fillStyle = 'rgba(40,28,18,0.35)';
+  for (const x of [330, 470, 610, 750]) { fc.beginPath(); fc.ellipse(x, dTop(x) - dH * 0.45, 14, 9, 0, 0, Math.PI * 2); fc.fill(); }
+  fc.globalCompositeOperation = 'source-over';
+  // ---- まとめる
+  const out = mk(H * 2), oc = out.getContext('2d', { willReadFrequently: true })!;
+  oc.drawImage(body, 0, 0);
+  oc.drawImage(fin, 0, H);
+  const left = P0.left, top = (H / 2) * pxW;
+  const xOf = (px: number) => left - (px + 0.5) * pxW, yOf = (py: number) => top - (py + 0.5) * pxW;
+  // 輪郭（体の段の不透明な範囲）
+  const ba = oc.getImageData(0, 0, W, H).data;
+  let x0 = 0, x1 = W - 1;
+  while (x0 < W && !colExt(ba, x0)) x0++;
+  while (x1 > 0 && !colExt(ba, x1)) x1--;
+  const st: [number, number, number][] = [];
+  for (let q = 0; q <= 40; q++) {
+    const px = Math.round(x0 + ((x1 - x0) * q) / 40), e = colExt(ba, px);
+    if (e) st.push([xOf(px), yOf(e[0]) + pxW / 2, yOf(e[1]) - pxW / 2]);
+  }
+  d.stations = st;
+  // ひれの段の範囲
+  const fa = oc.getImageData(0, H, W, H).data;
+  let fx0 = W, fx1 = 0, fy0 = H, fy1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (fa[(y * W + x) * 4 + 3] > 10) { fx0 = Math.min(fx0, x); fx1 = Math.max(fx1, x); fy0 = Math.min(fy0, y); fy1 = Math.max(fy1, y); }
+  d.fins = { x0: xOf(fx0), x1: xOf(fx1), y0: yOf(fy0), y1: yOf(fy1) };
+  // 目（元の写真の目の位置を同じ変換で）
+  if (d.eye) {
+    const ex = ((P0.left - d.eye.x) / (P0.left - P0.right)) * P0.w, ey = ((P0.top - d.eye.y) / (P0.top - P0.bottom)) * P0.h;
+    const [nx, ny] = T(ex, ey);
+    d.eye = { x: xOf(nx), y: yOf(ny), r: d.eye.r * sc };
+  }
+  d.plate = { w: W, h: H, left, right: left - W * pxW, top, bottom: top - H * pxW, ph: 0 };
+  d.pect = null;
+  return out;
+}
+
+/**
+ * リュウグウノツカイの頭の冠：背びれの前の数本が長く伸びた赤い鰭条（先に小さな旗のような膜）。
+ * 工場の板では大きな帆になっていたので PLATE_FIX.cap で消し、ここでひれの段に描き足す
+ */
+function drawOarCrest(d: PlateData, cv: HTMLCanvasElement) {
+  const P = d.plate, st = d.stations;
+  const xH = st[0][0], L = xH - st[st.length - 1][0];
+  const c = cv.getContext('2d')!;
+  const pxOf = (x: number) => ((P.left - x) / (P.left - P.right)) * P.w;
+  const pyOf = (y: number) => ((P.top - y) / (P.top - P.bottom)) * P.h;
+  const topAt = (s: number) => {
+    const x = xH - s * L;
+    let i = 0;
+    while (i < st.length - 2 && st[i + 1][0] > x) i++;
+    const f = Math.min(1, Math.max(0, (x - st[i][0]) / (st[i + 1][0] - st[i][0] || 1)));
+    const t = st[i][1] + (st[i + 1][1] - st[i][1]) * f, b = st[i][2] + (st[i + 1][2] - st[i][2]) * f;
+    return { x, y: t - 0.3 * (t - b) }; // 背びれの付け根（白い体の背）のあたり
+  };
+  const depth = (() => { const q = topAt(0.3); return (pyOf(st[0][2]) - pyOf(q.y)) || 60; })();
+  let minPx = Infinity, minPy = Infinity;
+  for (let i = 0; i < 6; i++) {
+    const b = topAt(0.065 + i * 0.012);
+    const bx = pxOf(b.x), by = pyOf(b.y) + P.h;
+    const ang = ((12 + i * 7) * Math.PI) / 180; // 鉛直から後ろへの傾き
+    const len = Math.max(60, P.h * 0.28) * (1 - i * 0.12) * Math.max(0.8, Math.min(1.4, depth / 70));
+    const tx = bx + Math.sin(ang) * len, ty = by - Math.cos(ang) * len;
+    c.strokeStyle = 'rgba(214,48,58,0.95)';
+    c.lineWidth = 6;
+    c.lineCap = 'round';
+    c.beginPath(); c.moveTo(bx, by + 6); c.quadraticCurveTo(bx + Math.sin(ang) * len * 0.4, by - Math.cos(ang) * len * 0.55, tx, ty); c.stroke();
+    // 先の旗（小さな膜）
+    c.fillStyle = 'rgba(226,60,66,0.95)';
+    c.beginPath(); c.ellipse(tx + 4, ty + 6, 6, 12, ang + 0.3, 0, Math.PI * 2); c.fill();
+    minPx = Math.min(minPx, bx - 8); minPy = Math.min(minPy, ty - 12 - P.h);
+  }
+  // 付け根の低い膜（鰭条の間）
+  const b0 = topAt(0.06), b1 = topAt(0.14);
+  c.fillStyle = 'rgba(210,60,70,0.85)';
+  c.beginPath();
+  c.moveTo(pxOf(b0.x), pyOf(b0.y) + P.h + 6);
+  c.lineTo(pxOf(b0.x) + 10, pyOf(b0.y) + P.h - 22);
+  c.lineTo(pxOf(b1.x), pyOf(b1.y) + P.h - 14);
+  c.lineTo(pxOf(b1.x), pyOf(b1.y) + P.h + 6);
+  c.closePath(); c.fill();
+  // ひれの段の範囲を冠まで広げる（範囲の外はひれの膜を作らない）
+  if (d.fins) {
+    const xOf = (px: number) => P.left - (px / P.w) * (P.left - P.right), yOf = (py: number) => P.top - (py / P.h) * (P.top - P.bottom);
+    d.fins = { ...d.fins, x0: Math.max(d.fins.x0, xOf(minPx)), y0: Math.max(d.fins.y0, yOf(minPy)) };
+  }
+}
+
+/**
+ * チョウチンアンコウの誘引突起の先（エスカ）：工場の板では黒い玉だった。実物は発光する明るい玉なので、
+ * ひれの段のその場所に明るい球を描く（?off=anglerlure で前の版）。位置は板で測った GLB の座標
+ */
+function drawLure(d: PlateData, cv: HTMLCanvasElement) {
+  const P = d.plate;
+  const at = { x: 0.0924, y: 0.0988, r: 0.0078 };
+  const px = ((P.left - at.x) / (P.left - P.right)) * P.w, py = ((P.top - at.y) / (P.top - P.bottom)) * P.h + P.h;
+  const r = (at.r / (P.left - P.right)) * P.w;
+  const c = cv.getContext('2d')!;
+  const g = c.createRadialGradient(px - r * 0.25, py - r * 0.25, r * 0.1, px, py, r);
+  g.addColorStop(0, 'rgba(255,255,240,1)');
+  g.addColorStop(0.45, 'rgba(235,250,235,1)');
+  g.addColorStop(0.85, 'rgba(150,210,200,1)');
+  g.addColorStop(1, 'rgba(90,120,110,1)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); c.fill();
+}
+
 /** 板そのものの直し（shapes.ts の PLATE_FIX。今はバショウカジキだけ）。d.stations と canvas を書き換える */
 function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
   const fx = PLATE_FIX[id];
@@ -484,6 +738,27 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       }
     }
     for (const q of st) q[1] = Math.min(q[1], Math.max(q[2] + 0.01 * L, capY(sOf(q[0]), q[0])));
+  }
+  // ⑤ 吻を作り直す（吻端〜snout の輪郭を丸い吻にし、その外の体の段を透明にする）
+  if (fx.snout) {
+    const s1 = fx.snout;
+    const q1 = st.reduce((a, q) => (Math.abs(sOf(q[0]) - s1) < Math.abs(sOf(a[0]) - s1) ? q : a), st[0]);
+    const yc = (q1[1] + q1[2]) / 2, h1 = (q1[1] - q1[2]) / 2;
+    const hAt = (s: number) => h1 * Math.sqrt(Math.max(0.12, Math.min(1, s / s1)));
+    for (const q of st) {
+      const s = sOf(q[0]);
+      if (s >= s1) continue;
+      q[1] = yc + hAt(s); q[2] = yc - hAt(s);
+    }
+    for (let px = 0; px < P.w; px++) {
+      const s = sOf(xOf(px));
+      if (s >= s1) continue;
+      const t = pyOf(yc + hAt(Math.max(0, s))), b = pyOf(yc - hAt(Math.max(0, s)));
+      for (let py = 0; py < P.h; py++) {
+        const dd = Math.max(t - py, py - b, s < 0 ? 99 : 0);
+        if (dd > 0) img.data[A(px, py)] *= Math.max(0, 1 - dd / 2);
+      }
+    }
   }
   // ③ ひれの段の、体の中心より下の断片を消す（工場の部位の付け違いで、頭の下に浮いたひれ片・吻から垂れた糸）
   if (fx.clearBelow) {
@@ -555,6 +830,99 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       }
     }
   }
+  // ⑤ ひれの段の切れ端を消す（drop：範囲に入るかたまり、specks：小さなかたまり）。?off=finfix で前の版
+  if ((fx.drop || fx.specks) && !OFF.has('finfix')) {
+    const W = P.w, Hh = P.h, lab = new Int32Array(W * Hh).fill(-1);
+    const op = (i: number) => img.data[(i + W * Hh) * 4 + 3] > 40;
+    const stack: number[] = [];
+    for (let i0 = 0; i0 < W * Hh; i0++) {
+      if (lab[i0] >= 0 || !op(i0)) continue;
+      const pix: number[] = [];
+      lab[i0] = i0; stack.push(i0);
+      let xMin = W, xMax = 0, ySum = 0;
+      while (stack.length) {
+        const i = stack.pop()!;
+        pix.push(i);
+        const x = i % W, y = (i / W) | 0;
+        xMin = Math.min(xMin, x); xMax = Math.max(xMax, x); ySum += y;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const X = x + dx, Y = y + dy;
+          if (X < 0 || Y < 0 || X >= W || Y >= Hh) continue;
+          const j = Y * W + X;
+          if (lab[j] < 0 && op(j)) { lab[j] = i0; stack.push(j); }
+        }
+      }
+      let kill = !!fx.specks && pix.length < fx.specks;
+      if (!kill && fx.drop) {
+        const sA = sOf(xOf(xMin)), sB = sOf(xOf(xMax));
+        const s0 = Math.min(sA, sB), s1 = Math.max(sA, sB);
+        const xm = xOf((xMin + xMax) / 2);
+        let i = 0;
+        while (i < st.length - 2 && st[i + 1][0] > xm) i++;
+        const q = st[Math.min(st.length - 1, i)];
+        const above = yOf(ySum / pix.length) > (q[1] + q[2]) / 2;
+        for (const [d0, d1, side] of fx.drop) if (s0 >= d0 && s1 <= d1 && (!side || (side === 'd') === above)) kill = true;
+      }
+      if (kill) for (const i of pix) img.data[(i + W * Hh) * 4 + 3] = 0;
+    }
+  }
+  // ⑥ 糸状の鰭条を太らせる（?off=finfix で前の版）
+  if (fx.thread && !OFF.has('finfix')) {
+    const [s0, s1, r] = fx.thread;
+    const src = new Uint8ClampedArray(img.data);
+    for (let py = 0; py < P.h; py++) for (let px = 0; px < P.w; px++) {
+      const s = sOf(xOf(px));
+      if (s < s0 || s > s1) continue;
+      const o = ((py + P.h) * P.w + px) * 4;
+      if (src[o + 3] > 128) continue;
+      let best = -1, bd = Infinity;
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const X = px + dx, Y = py + dy, dd = dx * dx + dy * dy;
+        if (X < 0 || Y < 0 || X >= P.w || Y >= P.h || dd > r * r || dd >= bd) continue;
+        const q = ((Y + P.h) * P.w + X) * 4;
+        if (src[q + 3] > 128) { best = q; bd = dd; }
+      }
+      if (best >= 0) for (let ch = 0; ch < 4; ch++) img.data[o + ch] = src[best + ch];
+    }
+  }
+  // ⑦ ひれの段の輪郭をならす：アルファをぼかして閾値で切り直す。新しく不透明になる画素の色は周りの不透明な画素の平均（?off=finfix）
+  if (fx.smooth && !OFF.has('finfix')) {
+    for (const [s0, s1, r] of fx.smooth) {
+      const pxA = Math.max(0, Math.floor(Math.min(...[s0, s1].map((q) => ((P.left - (xH - q * L)) / (P.left - P.right)) * P.w))) - r);
+      const pxB = Math.min(P.w - 1, Math.ceil(Math.max(...[s0, s1].map((q) => ((P.left - (xH - q * L)) / (P.left - P.right)) * P.w))) + r);
+      const W2 = pxB - pxA + 1, H2 = P.h;
+      const a = new Float32Array(W2 * H2), cr = new Float32Array(W2 * H2 * 3);
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+        const o = ((y + P.h) * P.w + x + pxA) * 4, v = img.data[o + 3] / 255;
+        a[y * W2 + x] = v;
+        for (let ch = 0; ch < 3; ch++) cr[(y * W2 + x) * 3 + ch] = img.data[o + ch] * v;
+      }
+      // 箱型ぼかし（横・縦）
+      const blur = (inp: Float32Array, n: number) => {
+        const t = new Float32Array(inp.length), out = new Float32Array(inp.length);
+        for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) for (let ch = 0; ch < n; ch++) {
+          let sum = 0, c = 0;
+          for (let d = -r; d <= r; d++) { const X = x + d; if (X < 0 || X >= W2) continue; sum += inp[(y * W2 + X) * n + ch]; c++; }
+          t[(y * W2 + x) * n + ch] = sum / c;
+        }
+        for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) for (let ch = 0; ch < n; ch++) {
+          let sum = 0, c = 0;
+          for (let d = -r; d <= r; d++) { const Y = y + d; if (Y < 0 || Y >= H2) continue; sum += t[(Y * W2 + x) * n + ch]; c++; }
+          out[(y * W2 + x) * n + ch] = sum / c;
+        }
+        return out;
+      };
+      const ab = blur(a, 1), cb = blur(cr, 3);
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+        const s = sOf(xOf(x + pxA));
+        if (s < s0 || s > s1) continue;
+        const k = y * W2 + x, o = ((y + P.h) * P.w + x + pxA) * 4;
+        const na = Math.max(0, Math.min(1, (ab[k] - 0.5) * 4 + 0.5));
+        if (na > 0.02 && a[k] < 0.5) for (let ch = 0; ch < 3; ch++) img.data[o + ch] = cb[k * 3 + ch] / Math.max(1e-4, ab[k]);
+        img.data[o + 3] = Math.round(na * 255);
+      }
+    }
+  }
   // ② 尾柄をひれの段から体の段へ移し、体の輪郭を延ばす
   if (fx.ped) {
     const [s0, s1] = fx.ped;
@@ -571,8 +939,9 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
       if (!op(mid)) { let k = 1; while (k < 40 && !op(mid - k) && !op(mid + k)) k++; mid = op(mid - k) ? mid - k : mid + k; }
       if (!op(mid)) continue;
       let top = mid, bot = mid;
-      while (op(top - 1)) top--;
-      while (op(bot + 1)) bot++;
+      const lim = fx.pedMax ? fx.pedMax * ((pyOf(last[2]) - pyOf(last[1])) / 2) : Infinity;
+      while (op(top - 1) && mid - (top - 1) <= lim) top--;
+      while (op(bot + 1) && bot + 1 - mid <= lim) bot++;
       yMid = (top + bot) / 2;
       // ひれの段の尾柄を体の段へ写し、ひれの段からは消す（膜と二重にしない）
       for (let py = top; py <= bot; py++) {
@@ -587,6 +956,194 @@ function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
   c.putImageData(img, 0, 0);
 }
 
+/**
+ * 翼・扇の胸びれの種の色（2026-12 wing3）。ハナミノカサゴの扇を鰭条と透ける膜に描き直す案は、白い斑の扇に見えたので入れていない
+ * ・ホウボウ（?off=wingcol）：体の赤み。板の赤い背が水の色でくすんで灰緑に見えた（実物は赤っぽい）。赤みのある画素だけ強める
+ */
+function wingFix(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const P = d.plate;
+  if (id === 'houbou' && !OFF.has('wingcol')) {
+    const im = c.getImageData(0, 0, cv.width, P.h);
+    const a = im.data;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i + 3] < 8) continue;
+      const r = a[i], g = a[i + 1], b = a[i + 2];
+      const w = Math.min(1, Math.max(0, (r - Math.max(g, b)) / 40)); // 赤みのある所だけ（白い腹・緑のひれは変えない）
+      if (w <= 0) continue;
+      a[i] = Math.min(255, r * (1 + 0.18 * w) + 12 * w);
+      a[i + 1] = g * (1 - 0.16 * w);
+      a[i + 2] = b * (1 - 0.12 * w);
+    }
+    c.putImageData(im, 0, 0);
+  }
+}
+
+// ---------------- 色の補正（?off=tint で全部、?off=tint-<id> で種ごとに前の版）
+// 板（旧モデルから焼いた写真の色）が実物と違う種、水中の色かぶりで実物の色から遠く見える種を、種で絞って直す。
+// 板の画像ファイルは書き換えず、読み込んだ後の canvas（体の段・ひれの段。胸びれの段は触らない）に掛ける。
+// 1 つの種に複数の操作を順に掛ける：
+//   y：体の輪郭の中の高さ（腹 0〜背 1）で範囲を絞る（縁は 0.08 でぼかす。ひれの段は体の外なので背びれ＞1・腹びれ＜0）
+//   band：'body'（体の段）/'fin'（ひれの段）/ 省略で両方
+//   sel：色相（度）の範囲 h と最低の彩度 s・明るさ v で画素を選ぶ
+//   hue（度ずらす）/ sat・val（倍率）/ to＋mix（明るさを保って指定の色に寄せる）
+//   despot：周りより暗い斑点を周りの色に寄せる（amt＝寄せる割合、k＝どれだけ暗い所から効かせるか）
+//   dots：小さな点を散らす（n 個、半径 r＝体高の割合、色 col、不透明度 a、y の範囲）
+type TintOp = {
+  band?: 'body' | 'fin';
+  y?: [number, number];
+  x?: [number, number]; // 吻端 0〜尾 1（s）で範囲を絞る
+  sel?: { h: [number, number]; s?: number; v?: number };
+  hue?: number; sat?: number; val?: number;
+  to?: [number, number, number]; mix?: number;
+  despot?: { amt: number; k?: number };
+  dots?: { n: number; r: number; col: [number, number, number]; a: number; y: [number, number]; x?: [number, number] };
+  eyeArc?: { cols: [number, number, number][]; r: number; w: number }; // 目の後ろの U 字の帯（メガネゴンベ）
+};
+export const TINT: Record<string, TintOp[]> = {
+};
+
+function rgb2hsv(r: number, g: number, b: number): [number, number, number] {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d > 1e-6) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, mx > 0 ? d / mx : 0, mx];
+}
+function hsv2rgb(h: number, s: number, v: number): [number, number, number] {
+  h = ((h % 360) + 360) % 360 / 60;
+  const i = Math.floor(h), f = h - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  return ([[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]] as [number, number, number][])[i % 6];
+}
+const ramp = (x: number, lo: number, hi: number, fe = 0.08) => Math.min(1, Math.max(0, (x - lo) / fe + 0.5), Math.max(0, (hi - x) / fe + 0.5));
+function hueIn(h: number, [a, b]: [number, number]) {
+  // 範囲の縁は 12° でぼかす（a＞b なら 0° をまたぐ）
+  const d = (x: number) => ((x % 360) + 360) % 360;
+  const w = d(b - a), o = d(h - a);
+  if (o <= w) return Math.min(1, o / 12 + 0.3, (w - o) / 12 + 0.3);
+  return Math.max(0, 1 - Math.min(o - w, 360 - o) / 12);
+}
+function applyTint(d: PlateData, cv: HTMLCanvasElement, id: string) {
+  const ops = TINT[id];
+  if (!ops || OFF.has('tint') || OFF.has('tint-' + id)) return;
+  const P = d.plate;
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const H2 = Math.min(cv.height, P.h * 2), W = P.w;
+  const img = c.getImageData(0, 0, W, H2);
+  const px = img.data;
+  const st = d.stations, xHead = st[0][0], L = xHead - st[st.length - 1][0];
+  const xOfPx = (i: number) => P.left - (i / W) * (P.left - P.right);
+  const yOfPx = (j: number) => P.top - (j / P.h) * (P.top - P.bottom);
+  // 列ごとの体の輪郭（背 t・腹 b。GLB の座標）
+  const colT = new Float32Array(W), colB = new Float32Array(W), colS = new Float32Array(W);
+  for (let i = 0; i < W; i++) {
+    const x = xOfPx(i);
+    let k = 0;
+    while (k < st.length - 2 && st[k + 1][0] > x) k++;
+    const a = st[k], b = st[k + 1], f = Math.min(1, Math.max(0, (a[0] - x) / Math.max(1e-9, a[0] - b[0])));
+    colT[i] = a[1] + (b[1] - a[1]) * f; colB[i] = a[2] + (b[2] - a[2]) * f; colS[i] = (xHead - x) / L;
+  }
+  const yFrac = (i: number, j: number) => {
+    const y = yOfPx(j >= P.h ? j - P.h : j);
+    return (y - colB[i]) / Math.max(1e-9, colT[i] - colB[i]);
+  };
+  // 周りの色（despot 用）：縮めて広げたぼかし
+  let blur: Uint8ClampedArray | null = null;
+  const getBlur = () => {
+    if (blur) return blur;
+    const sw = Math.max(4, Math.round(W / 24)), sh = Math.max(4, Math.round(H2 / 24));
+    const a = document.createElement('canvas'); a.width = sw; a.height = sh;
+    const ax = a.getContext('2d')!; ax.imageSmoothingEnabled = true; ax.imageSmoothingQuality = 'high';
+    ax.drawImage(cv, 0, 0, W, H2, 0, 0, sw, sh);
+    const bb = document.createElement('canvas'); bb.width = W; bb.height = H2;
+    const bx = bb.getContext('2d', { willReadFrequently: true })!; bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
+    bx.drawImage(a, 0, 0, sw, sh, 0, 0, W, H2);
+    blur = bx.getImageData(0, 0, W, H2).data;
+    return blur;
+  };
+  for (const op of ops) {
+    if (op.dots || op.eyeArc) continue;
+    const bl = op.despot ? getBlur() : null;
+    for (let j = 0; j < H2; j++) {
+      const fin = j >= P.h;
+      if (op.band === 'body' && fin) continue;
+      if (op.band === 'fin' && !fin) continue;
+      for (let i = 0; i < W; i++) {
+        const o = (j * W + i) * 4;
+        if (px[o + 3] < 8) continue;
+        let w = 1;
+        if (op.y) w *= ramp(yFrac(i, j), op.y[0], op.y[1]);
+        if (op.x) w *= ramp(colS[i], op.x[0], op.x[1], 0.04);
+        if (w <= 0) continue;
+        let r = px[o] / 255, g = px[o + 1] / 255, b = px[o + 2] / 255;
+        let [h, sa, v] = rgb2hsv(r, g, b);
+        if (op.sel) {
+          w *= hueIn(h, op.sel.h);
+          if (op.sel.s !== undefined) w *= Math.min(1, Math.max(0, (sa - op.sel.s) / 0.08 + 0.5));
+          if (op.sel.v !== undefined) w *= Math.min(1, Math.max(0, (v - op.sel.v) / 0.08 + 0.5));
+          if (w <= 0) continue;
+        }
+        let nr = r, ng = g, nb = b;
+        if (bl) {
+          const br = bl[o] / 255, bg = bl[o + 1] / 255, bb = bl[o + 2] / 255;
+          const lc = 0.3 * r + 0.59 * g + 0.11 * b, lb = 0.3 * br + 0.59 * bg + 0.11 * bb;
+          const k = op.despot!.k ?? 0.9;
+          const m = Math.min(1, Math.max(0, (lb * k - lc) / Math.max(0.02, lb * 0.25))) * op.despot!.amt;
+          nr += (br - nr) * m; ng += (bg - ng) * m; nb += (bb - nb) * m;
+        }
+        if (op.hue !== undefined || op.sat !== undefined || op.val !== undefined) {
+          [h, sa, v] = rgb2hsv(nr, ng, nb);
+          [nr, ng, nb] = hsv2rgb(h + (op.hue ?? 0), Math.min(1, sa * (op.sat ?? 1)), Math.min(1, v * (op.val ?? 1)));
+        }
+        if (op.to) {
+          const lum = 0.3 * nr + 0.59 * ng + 0.11 * nb, lt = 0.3 * op.to[0] + 0.59 * op.to[1] + 0.11 * op.to[2];
+          const f = lum / Math.max(1e-3, lt), m = op.mix ?? 0.5;
+          nr += (Math.min(1, op.to[0] * f) - nr) * m; ng += (Math.min(1, op.to[1] * f) - ng) * m; nb += (Math.min(1, op.to[2] * f) - nb) * m;
+        }
+        px[o] = (r + (nr - r) * w) * 255; px[o + 1] = (g + (ng - g) * w) * 255; px[o + 2] = (b + (nb - b) * w) * 255;
+      }
+    }
+  }
+  c.putImageData(img, 0, 0);
+  // 点・模様を描く（体の段の中だけ：source-atop で透明な所には描かない）
+  c.save();
+  c.beginPath(); c.rect(0, 0, W, P.h); c.clip();
+  c.globalCompositeOperation = 'source-atop';
+  let seed = 1;
+  for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (const op of ops) {
+    if (op.dots) {
+      const D = op.dots;
+      c.fillStyle = `rgba(${D.col.map((v) => Math.round(v * 255)).join(',')},${D.a})`;
+      for (let n = 0; n < D.n; n++) {
+        const sx = (D.x ?? [0.12, 0.85])[0] + rnd() * ((D.x ?? [0.12, 0.85])[1] - (D.x ?? [0.12, 0.85])[0]);
+        const i = Math.round(((P.left - (xHead - sx * L)) / (P.left - P.right)) * W);
+        if (i < 0 || i >= W) continue;
+        const fy = D.y[0] + rnd() * (D.y[1] - D.y[0]);
+        const y = colB[i] + fy * (colT[i] - colB[i]);
+        const j = ((P.top - y) / (P.top - P.bottom)) * P.h;
+        const rr = D.r * ((colT[i] - colB[i]) / (P.top - P.bottom)) * P.h * (0.7 + 0.6 * rnd());
+        c.beginPath(); c.ellipse(i, j, rr * 1.15, rr, 0, 0, Math.PI * 2); c.fill();
+      }
+    }
+    if (op.eyeArc && d.eye) {
+      // 目の後ろに、目を囲む U 字（後ろへ開かず、前が開いた弧）を色の帯で重ねる
+      const E = op.eyeArc;
+      const ex = ((P.left - d.eye.x) / (P.left - P.right)) * W, ey = ((P.top - d.eye.y) / (P.top - P.bottom)) * P.h;
+      const er = (d.eye.r / (P.top - P.bottom)) * P.h;
+      E.cols.forEach((col, k) => {
+        c.strokeStyle = `rgba(${col.map((v) => Math.round(v * 255)).join(',')},0.9)`;
+        c.lineWidth = er * E.w;
+        c.beginPath();
+        // 画像の右が尾。弧は目の上から後ろを回って目の下へ（-100°〜100°、0°＝後ろ）
+        c.ellipse(ex + er * 0.2, ey, er * (E.r + k * E.w), er * (E.r * 0.85 + k * E.w), 0, -1.75, 1.75);
+        c.stroke();
+      });
+    }
+  }
+  c.restore();
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
   // 平たい魚として扱うようにした種の前の版（?off=flat-<id>。例：flat-magochi）
   if (e.flat && OFF.has('flat-' + e.id)) e = { ...e, flat: false };
@@ -599,10 +1156,16 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
       im.src = `${base}${e.id}.webp`;
     }),
   ]);
+  // メガネアゴアマダイ：板が頭の写真だけなので、胴・尾・ひれを足した板に組み直す（?off=jawbody で前の版）
+  const src = e.id === 'meganeagoamadai' && !OFF.has('jawbody') ? rebuildJawfish(data, img) : img;
   // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
-  const canvas = fixPectoral(data, img, e.id, !!e.flat);
+  const canvas = fixPectoral(data, src, e.id, !!e.flat);
   fixPlate(data, canvas, e.id);
+  if (e.id === 'oarfish' && !OFF.has('oarcrest')) drawOarCrest(data, canvas);
+  if (e.id === 'angler' && !OFF.has('anglerlure')) drawLure(data, canvas);
   cutFringe(data, canvas, e.id);
+  wingFix(data, canvas, e.id);
+  applyTint(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
   const cv = document.createElement('canvas');
@@ -621,9 +1184,9 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1 }, NO_SCALES.has(e.id) ? 0 : 0.4);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e) }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
-  return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode };
+  return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode, pectAmp: pectAmpOf(e) };
 }
 
 // ---------------- 個体の動き
@@ -782,7 +1345,8 @@ export class FishGroup {
       f.phase += dt * freq * Math.PI * 2;
       if (Math.floor(f.phase / (Math.PI * 2)) > Math.floor(ph0 / (Math.PI * 2)) && f.gliding <= 0) f.beats--;
       f.amp += (ampT - f.amp) * Math.min(1, dt * 4);
-      f.pPhase += dt * Math.PI * 2 * (0.8 + mode.fins * 1.6 * (rel < 0.4 ? 1 : 0.5));
+      // 胸びれで泳がない種は、ゆっくり揺らす程度（pectstill）
+      f.pPhase += dt * Math.PI * 2 * (0.8 + mode.fins * 1.6 * (rel < 0.4 ? 1 : 0.5)) * (this.sp.pectAmp < 1 ? 0.45 : 1);
       f.fPhase += dt * Math.PI * 2 * (1.0 + mode.fins * 1.2);
       // 向きの履歴
       f.head = (f.head + 1) % HIST;
