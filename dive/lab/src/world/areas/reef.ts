@@ -24,6 +24,8 @@ function baseGround(x: number, z: number): number {
 
 type Blob = { x: number; z: number; rx: number; rz: number; cs: number; sn: number; h: number; seed: number };
 
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
 export function buildReefArea(ctx: AreaCtx): Area {
   const R = rng(1203);
   const group = new THREE.Group();
@@ -102,11 +104,22 @@ export function buildReefArea(ctx: AreaCtx): Area {
     if (Math.abs(x) > 74 || Math.abs(z) > 74) continue;
     const m = massHeight(x, z);
     if (m < 0.12 || R() > Math.min(1, m / 0.5) * 0.9) continue;
+    // 群落のまとまり：被覆の濃い所と、ほぼ何もない所（死んだ岩・藻）にメリハリ
+    if (R() > 0.2 + 0.8 * smooth(-0.15, 0.05, fbm(x * 0.06 + 40, z * 0.06, 3, 31))) continue;
     const e = 0.25, gy = ground(x, z);
     const n = new THREE.Vector3(ground(x - e, z) - ground(x + e, z), 2 * e, ground(x, z - e) - ground(x, z + e)).normalize();
     spots.push({ p: new THREE.Vector3(x, gy, z), n, s: b.rx });
   }
 
+  // 優占種：場所ごとに 4 つの種の「強さ」を比べ、勝った種がその群落を占める（枝・テーブル・ハナヤサイ・塊状）
+  const dom = (x: number, z: number): number => {
+    const m = massHeight(x, z);
+    const f = (sd: number) => fbm(x * 0.07 + sd, z * 0.07 - sd, 3, sd);
+    const v = [f(5) + 0.1 * Math.min(1, m / 0.6), f(17) + 0.18 * Math.max(0, m - 0.8), f(29) + 0.12 * (1 - Math.min(1, m / 0.6)), f(41) - 0.05];
+    let bi = 0; for (let i = 1; i < 4; i++) if (v[i] > v[bi]) bi = i;
+    return bi;
+  };
+  const zone = (idx: number) => (s: Spot) => (dom(s.p.x, s.p.z) === idx ? 1 : 0.07);
   const density = (x: number, z: number) => {
     let d = 0;
     for (const c of clusters) d += Math.exp(-Math.pow(Math.hypot(x - c.x, z - c.z) / (c.r * 1.15), 2));
@@ -150,14 +163,14 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const kinds: CoralKind[] = [
-    { names: [], branching: 5, cauli: true, h: [0.25, 0.5], wide: 1.0, count: 1500, onRock: 0.97, clump: 5 },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 1300, onRock: 0.97, clump: 7, zone: zone(2) },
     { names: [], branching: 3, fan: true, h: [0.5, 1.1], wide: 1.0, count: 120, onRock: 0.3 },
-    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 200, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
-    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1300, onRock: 0.9, clump: 8 },
-    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 400, onRock: 0.85, clump: 8, tint: [0.97, 0.95, 1.03] },
+    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 260, onRock: 0.7, zone: zone(1), tint: [1.05, 0.95, 0.85] },
+    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1300, onRock: 0.9, clump: 8, zone: zone(0) },
+    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 400, onRock: 0.85, clump: 8, zone: zone(0), tint: [0.97, 0.95, 1.03] },
     { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 6, onRock: 0.75 },
-    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 30, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 60, onRock: 0.95 },
+    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 22, onRock: 0.85, zone: zone(3) },
+    { names: ['carpet-plate', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 80, onRock: 0.95, zone: zone(3) },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.85 },
   ];
   const ready = buildCoralStock({
