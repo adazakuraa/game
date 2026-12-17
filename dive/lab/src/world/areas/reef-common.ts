@@ -65,9 +65,9 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}): THREE
     let occ = 1;
     for (const r of bodies) {
       const d = Math.hypot(x - r.x, z - r.z);
-      if (d > r.r * 2.4) continue;
-      const t = Math.max(0, d - r.r * 0.85) / (r.r * 0.9);
-      occ *= 1 - 0.5 * Math.exp(-t * 2.2) * Math.min(1, r.h / 1.5);
+      if (d > r.r * 3.2) continue;
+      const t = Math.max(0, d - r.r * 0.85) / (r.r * 1.3);
+      occ *= 1 - 0.6 * Math.exp(-t * 1.8) * Math.min(1, r.h / 1.2);
     }
     ao[i] = occ;
   }
@@ -171,7 +171,9 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     const p = g.attributes.position as THREE.BufferAttribute;
     const cover = new Float32Array(p.count * 3);
     const tint = new Float32Array(p.count * 3);
-    const kind = rk.seed % 3; // 0 脳サンゴ（青緑の迷路）1 ハナヤサイ（ピンク）2 塊状（黄金褐色）
+    const u = ((Math.imul(rk.seed + 11, 2654435761) >>> 0) % 1000) / 1000;
+    // 0 脳サンゴ（1 割以下）1 淡い群体 2 塊状（黄土〜オリーブ）3 被覆状（灰紫〜茶）4 死んだ群体の岩（灰に藻）
+    const kind = u < 0.07 ? 0 : u < 0.11 ? 1 : u < 0.5 ? 2 : u < 0.78 ? 3 : 4;
     const kinds = new Float32Array(p.count).fill(kind);
     const v = new THREE.Vector3();
     const sd = rk.seed;
@@ -213,6 +215,21 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
     g.setAttribute('aKind', new THREE.BufferAttribute(kinds, 1));
     g.computeVertexNormals();
+    // 面から無作為に取った置き場（群体を面で覆うため、頂点より多く取る）
+    {
+      const ix = g.index!, nn = g.attributes.normal as THREE.BufferAttribute;
+      const nf = ix.count / 3, N = Math.max(25, Math.floor(70 * rk.r * rk.r));
+      for (let t = 0; t < N; t++) {
+        const f = Math.floor(rr() * nf) * 3;
+        let u1 = rr(), u2 = rr(); if (u1 + u2 > 1) { u1 = 1 - u1; u2 = 1 - u2; }
+        const a = ix.getX(f), b = ix.getX(f + 1), c2 = ix.getX(f + 2), w0 = 1 - u1 - u2;
+        const pt = new THREE.Vector3(
+          p.getX(a) * w0 + p.getX(b) * u1 + p.getX(c2) * u2, p.getY(a) * w0 + p.getY(b) * u1 + p.getY(c2) * u2, p.getZ(a) * w0 + p.getZ(b) * u1 + p.getZ(c2) * u2);
+        const nv = new THREE.Vector3(
+          nn.getX(a) * w0 + nn.getX(b) * u1 + nn.getX(c2) * u2, nn.getY(a) * w0 + nn.getY(b) * u1 + nn.getY(c2) * u2, nn.getZ(a) * w0 + nn.getZ(b) * u1 + nn.getZ(c2) * u2).normalize();
+        if (nv.y > 0.15) spots.push({ p: pt, n: nv, s: rk.r });
+      }
+    }
     parts.push(g);
   }
   const merged = mergeGeoms(parts);
@@ -254,18 +271,25 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
         float cc = coralH(vWPos * 0.37 + 11.0, vKind);
         vec3 c;
         if (vKind < 0.5) {
-          c = mix(vec3(0.34, 0.64, 0.42), vec3(0.62, 0.7, 0.3), cc) * (0.5 + 0.9 * lum);
-          c = mix(vec3(0.05, 0.13, 0.1), c, 0.25 + 0.75 * ch);
+          c = mix(vec3(0.36, 0.46, 0.3), vec3(0.5, 0.52, 0.28), cc) * (0.5 + 0.9 * lum);
+          c = mix(vec3(0.06, 0.12, 0.09), c, 0.25 + 0.75 * ch);
         } else if (vKind < 1.5) {
-          c = mix(vec3(0.8, 0.22, 0.34), vec3(0.95, 0.5, 0.58), cc) * (0.55 + 0.8 * lum);
-          c = mix(c * 0.45, c * 1.15, ch);
+          c = mix(vec3(0.62, 0.5, 0.52), vec3(0.72, 0.62, 0.6), cc) * (0.55 + 0.8 * lum);
+          c = mix(c * 0.5, c * 1.1, ch);
+        } else if (vKind < 2.5) {
+          c = mix(vec3(0.52, 0.42, 0.24), vec3(0.42, 0.4, 0.26), cc) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.55, c, 0.4 + 0.6 * ch);
+        } else if (vKind < 3.5) {
+          c = mix(vec3(0.4, 0.34, 0.38), vec3(0.5, 0.45, 0.4), cc) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.6, c, 0.4 + 0.6 * ch);
         } else {
-          c = mix(vec3(0.72, 0.5, 0.22), vec3(0.62, 0.45, 0.4), cc * 0.7) * (0.5 + 1.0 * lum);
-          c = mix(c * 0.5, c, 0.4 + 0.6 * ch);
+          c = mix(vec3(0.5, 0.5, 0.44), vec3(0.32, 0.4, 0.27), smoothstep(0.35, 0.7, cc)) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.6, c, 0.4 + 0.6 * ch);
         }
         c *= 0.8 + 0.4 * vTint.r;
         c = mix(c, c * vec3(0.7, 0.8, 0.55), smoothstep(0.55, 0.9, vCover.z) * 0.6);
         c *= 1.0 - vCover.z * 0.5;
+        c = mix(vec3(dot(c, vec3(0.33, 0.45, 0.22))), c, 0.8);
         diffuseColor.rgb *= c * 1.35;
       `)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
@@ -307,6 +331,8 @@ export type CoralKind = {
   wide?: number;
   /** 個数（遠景の分を含む） */
   count: number;
+  /** 岩の上では、近くの点にまとめて置く株数（茂みを面にする） */
+  clump?: number;
   /** 根の上に置く割合（残りは地面の密度場から） */
   onRock: number;
   /** 色の基調の倍率（インスタンス色） */
@@ -314,7 +340,7 @@ export type CoralKind = {
 };
 
 const PALETTE: [number, number, number][] = [
-  [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 0.95, 0.85], [0.9, 0.85, 1.1], [1.1, 0.9, 0.9], [1.15, 1.1, 0.8], [0.85, 1.0, 0.9],
+  [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.92, 1.04], [1.04, 0.96, 0.92], [1.04, 1.04, 0.9], [0.92, 1.0, 0.95],
 ];
 
 export type CoralOpts = {
@@ -371,27 +397,38 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
       sh.lo.computeBoundingBox();
       const bb = sh.lo.boundingBox!;
       const hgt = Math.max(1e-3, bb.max.y - bb.min.y);
-      let p: THREE.Vector3, up = up0.clone();
+      const group1: { p: THREE.Vector3; up: THREE.Vector3 }[] = [];
       if (R() < k.onRock && spots.length) {
         const s = spots.splice(Math.floor(R() * spots.length), 1)[0];
-        p = s.p.clone();
-        up = s.n.clone().lerp(up0, 0.55).normalize();
+        group1.push({ p: s.p.clone(), up: s.n.clone().lerp(up0, 0.55).normalize() });
+        if (k.clump) {
+          for (let j = spots.length - 1; j >= 0 && group1.length < k.clump; j--) {
+            if (spots[j].p.distanceTo(s.p) < 0.8) { const n2 = spots.splice(j, 1)[0]; group1.push({ p: n2.p.clone(), up: n2.n.clone().lerp(up0, 0.55).normalize() }); }
+          }
+        }
       } else {
         const q = o.groundPick(R);
         if (!q) continue;
-        p = new THREE.Vector3(q.x, o.floor(q.x, q.z), q.z);
+        const cl = k.clump ?? 1;
+        for (let j = 0; j < cl; j++) {
+          const x = q.x + (j ? (R() - 0.5) * 1.4 : 0), z = q.z + (j ? (R() - 0.5) * 1.4 : 0);
+          group1.push({ p: new THREE.Vector3(x, o.floor(x, z), z), up: up0.clone() });
+        }
       }
-      const h = k.h[0] + R() * (k.h[1] - k.h[0]);
-      const sc = h / hgt;
-      Q.setFromUnitVectors(up0, up).multiply(new THREE.Quaternion().setFromAxisAngle(up0, R() * 6.28));
-      const w = (k.wide ?? 1) * (0.85 + R() * 0.3);
-      S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
-      P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
-      M.compose(P, Q, S);
-      const pal = PALETTE[Math.floor(R() * PALETTE.length)];
-      const kt = k.tint ?? [1, 1, 1];
-      const lum = k.branching ? 0.85 + R() * 0.4 : 1.0 + R() * 0.5;
-      per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
+      i += group1.length - 1;
+      for (const { p, up } of group1) {
+        const h = k.h[0] + R() * (k.h[1] - k.h[0]);
+        const sc = h / hgt;
+        Q.setFromUnitVectors(up0, up).multiply(new THREE.Quaternion().setFromAxisAngle(up0, R() * 6.28));
+        const w = (k.wide ?? 1) * (0.85 + R() * 0.3);
+        S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
+        P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
+        M.compose(P, Q, S);
+        const pal = PALETTE[Math.floor(R() * PALETTE.length)];
+        const kt = k.tint ?? [1, 1, 1];
+        const lum = k.branching ? 0.8 + R() * 0.35 : 0.95 + R() * 0.4;
+        per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
+      }
     }
     ok.forEach((sh, si) => {
       for (const near of [true, false]) {
@@ -601,13 +638,13 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
     const r1 = rad * 0.72;
     seg(p, end, rad, r1, t, t + 0.18);
     if (depth <= 0) return;
-    const n = R() < 0.5 ? 3 : 2;
+    const n = R() < 0.2 ? 3 : 2;
     for (let i = 0; i < n; i++) {
       const nd = dir.clone().add(new THREE.Vector3((R() - 0.5) * 1.1, 0.25 + R() * 0.2, (R() - 0.5) * 1.1)).normalize();
       grow(end, nd, len * (0.72 + R() * 0.12), r1, depth - 1, t + 0.2);
     }
   };
-  const stems = 5 + Math.floor(R() * 3);
+  const stems = 4 + Math.floor(R() * 2);
   for (let i = 0; i < stems; i++) {
     const a = (i / stems) * Math.PI * 2 + R();
     const dir = new THREE.Vector3(Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45).normalize();

@@ -42,15 +42,15 @@ export function buildReefArea(ctx: AreaCtx): Area {
     const y = ground(x, z);
     // 礁池では水面から 1.6 m 以上下に頂が来るように
     const h = Math.min(r * (0.75 + R() * 0.5), Math.max(0.5, (-y - 1.6) / 1.15));
-    if (bodies.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.8)) return;
+    if (bodies.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.45)) return;
     bodies.push({ x, z, r, h, seed: bodies.length * 31 + 5, y, tint: tints[Math.floor(R() * tints.length)] });
   };
   for (const c of clusters) {
-    addBody(c.x, c.z, 2 + R() * 2.5);
+    addBody(c.x, c.z, 1.6 + R() * 1.8);
     const n = 14 + Math.floor(R() * 10);
     for (let j = 0; j < n; j++) {
       const a = R() * 6.283, d = Math.sqrt(R()) * c.r;
-      addBody(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, 0.7 + R() * R() * 1.9);
+      addBody(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, 0.5 + R() * R() * R() * 2.4);
     }
   }
   // 群れから離れた小さな根（白砂にぽつんと）
@@ -63,7 +63,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     return Math.min(1, d + spur * sm(16, 30, z));
   };
 
-  const sand = buildSand(field, bodies, { bright: 1.0, rubble: 0.45, ripple: 0.8, film: 0.18 });
+  const sand = buildSand(field, bodies, { bright: 1.0, rubble: 1.1, ripple: 0.8, film: 0.12 });
   group.add(sand);
   const { mesh: rocksMesh, spots } = buildBodies(field, bodies, ctx.mobile ? 3 : 4);
   group.add(rocksMesh);
@@ -107,13 +107,13 @@ export function buildReefArea(ctx: AreaCtx): Area {
 
   const kinds: CoralKind[] = [
     { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 320, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
-    { names: [], branching: 4, h: [0.6, 1.3], wide: 1.7, count: 1300, onRock: 0.7 },
-    { names: [], branching: 3, h: [0.5, 1.0], wide: 1.5, count: 650, onRock: 0.6, tint: [0.95, 0.9, 1.05] },
-    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 70, onRock: 0.75 },
-    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 90, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 150, onRock: 0.95 },
+    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 3000, onRock: 0.9, clump: 8 },
+    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 1000, onRock: 0.85, clump: 8, tint: [0.97, 0.95, 1.03] },
+    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 40, onRock: 0.75 },
+    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 50, onRock: 0.85 },
+    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 80, onRock: 0.95 },
     { names: ['yagi', 'yagi_v2'], h: [0.5, 1.2], count: 26, onRock: 0.8 },
-    { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.7 },
+    { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.85 },
   ];
   const ready = buildCoralStock({
     base: ctx.floraBase, mobile: ctx.mobile, kinds, rockSpots: spots,
