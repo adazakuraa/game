@@ -163,7 +163,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const kinds: CoralKind[] = [
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 1800, onRock: 0.97, clump: 7, zone: zone(2) },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 1300, onRock: 0.97, clump: 7, zone: zone(2) },
     { names: [], branching: 3, fan: true, h: [0.5, 1.1], wide: 1.0, count: 120, onRock: 0.3 },
     { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 260, onRock: 0.7, zone: zone(1), tint: [1.05, 0.95, 0.85] },
     { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1300, onRock: 0.9, clump: 8, zone: zone(0) },
