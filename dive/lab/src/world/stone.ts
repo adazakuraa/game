@@ -68,7 +68,7 @@ export function stoneMaterial(o: StoneOpts) {
         vec3 rock = mix(tri(map, vWPos, nw, uScale), tri(map, vWPos, nw, uScale * 0.29), 0.4);
         float mott = 0.72 + 0.5 * vn3(vWPos * 0.16);
         float strata = 0.88 + 0.12 * sin(vWPos.y * 2.6 + vn(vWPos.xz * 0.25) * 4.0);
-        rock *= mott * strata * uRockTint;
+        rock *= mott * strata * uRockTint * (0.8 + 0.4 * vn3(vWPos * 38.0)) * (0.9 + 0.2 * vn3(vWPos * 9.0));
         // 付着物：上を向く面に藻、側面にサンゴモ、点々とフジツボ
         float up = nw.y;
         float n1 = vn3(vWPos * 1.3), n2 = vn3(vWPos * 3.7 + 9.0), n3 = vn3(vWPos * 0.5 + 31.0);
@@ -86,7 +86,7 @@ export function stoneMaterial(o: StoneOpts) {
         float sw = sandW(nw);
         if (sw > 0.0) {
           vec3 s1 = texture2D(tSand, vWPos.xz / 2.7).rgb, s2 = texture2D(tSand, vWPos.xz / 7.9 + 0.37).rgb;
-          vec3 sd = mix(s1, s2, 0.45) * uSandTint * (0.84 + 0.34 * vn(vWPos.xz * 0.05));
+          vec3 sd = mix(s1, s2, 0.45) * uSandTint * (0.84 + 0.34 * vn(vWPos.xz * 0.05)) * (0.85 + 0.3 * vn(vWPos.xz * 32.0));
           // 藻の薄い膜
           sd = mix(sd, sd * vec3(0.8, 0.88, 0.7), smoothstep(0.6, 0.85, vn(vWPos.xz * 0.13 + 13.0)) * 0.5);
           col = mix(rock, sd, sw);

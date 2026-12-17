@@ -80,7 +80,7 @@ export function boulderGeo(b: Boulder, grid: HeightGrid | null, spots: SpotList 
     let r = round + (rp - round) * b.angular;
     const ridge = 1 - Math.abs(fbm3(v.x * 3.3, v.y * 3.3, v.z * 3.3, 3, sd + 5)); // 割れ目の筋
     const fine = fbm3(v.x * 11, v.y * 11, v.z * 11, 2, sd + 9);
-    r *= 1 + (ridge - 0.65) * 0.1 + (fine - 0.5) * 0.045;
+    r *= 1 + (ridge - 0.65) * 0.22 + (fine - 0.5) * 0.09 + (fbm3(v.x * 2.2 + 5, v.y * 2.2, v.z * 2.2, 3, sd + 13) - 0.5) * 0.35 * (0.4 + 0.6 * (1 - b.angular * 0.5));
     if (v.y < -0.1) r *= 0.9; // 底は少し引っ込む（暗い隙間）
     // ローカル → 世界（傾き x・向き yaw）
     let lx = v.x * r * b.rx, ly = v.y * r * b.ry, lz = v.z * r * b.rz;
@@ -175,6 +175,12 @@ export function rockMaterial(mode: RockMode): THREE.MeshStandardMaterial {
           c = mix(c, turfC, turf * 0.85);
           float bar = dots(vWPos, nw, 0.035, 0.4, 3.0) * smoothstep(0.15, 0.5, vCover.y + (1.0 - vCover.x) * 0.3) * step(0.2, vn3(vWPos * 0.7));
           c = mix(c, vec3(0.62, 0.58, 0.5), bar * 0.7);
+          // 付着生物のモザイク（写真：橙・白・ピンク・クリームの海綿とサンゴモが岩を覆う）。側面・くぼみほど多い
+          float mz = fb(vWPos.xy * 2.6 + vWPos.zy * 1.9 + 3.0) + (vn3(vWPos * 7.0) - 0.5) * 0.35;
+          float cov = smoothstep(0.2, 0.6, vCover.y * 0.9 + (1.0 - vCover.x) * 0.45 + cav * 0.3);
+          vec3 enc = mix(vec3(0.85, 0.42, 0.12), vec3(0.8, 0.75, 0.62), smoothstep(0.45, 0.6, vn(vWPos.xz * 1.5 + vWPos.y)));
+          enc = mix(enc, vec3(0.8, 0.25, 0.45), smoothstep(0.55, 0.7, vn(vWPos.yz * 1.7 + 9.0)));
+          c = mix(c, enc * (0.55 + 0.7 * lum), smoothstep(0.46, 0.58, mz) * cov * 1.0);
         } else {
           // 礁の石灰岩：上面は褐色の藻の膜と珊瑚礫、壁（急な面）はサンゴモ・海綿（橙・赤・黄）・ホヤの付着
           float steep = smoothstep(0.12, 0.5, vCover.y);
@@ -208,7 +214,7 @@ export function rockMaterial(mode: RockMode): THREE.MeshStandardMaterial {
         sd = mix(sd, gv * 0.9, smoothstep(0.55, 0.85, fb(wp * 0.22 + 7.0)) * 0.55);
         sd *= (uMode < 0.5) ? vec3(1.08, 1.0, 0.86) : vec3(1.0, 0.98, 0.92);
         float sm = smoothstep(0.35, 0.65, vSand + (fb(wp * 0.9) - 0.5) * 0.25);
-        diffuseColor.rgb *= mix(c, sd, sm) * 1.35;
+        diffuseColor.rgb *= mix(c, sd, sm) * (uMode < 0.5 ? 1.35 : 1.9);
       `)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
         {
@@ -236,12 +242,12 @@ export function urchinGeo(): THREE.BufferGeometry {
   const body = new THREE.IcosahedronGeometry(0.5, 2); body.scale(1, 0.7, 1); body.translate(0, 0.35, 0);
   parts.push(body.toNonIndexed());
   const R = rng(5);
-  for (let i = 0; i < 70; i++) {
-    const th = R() * Math.PI * 2, y = R() * 0.95 + 0.05; // 上半球に多く
+  for (let i = 0; i < 90; i++) {
+    const th = R() * Math.PI * 2, y = R() * 0.97 + 0.03; // 上半球に多く
     const rr = Math.sqrt(1 - y * y);
     const d = new THREE.Vector3(Math.cos(th) * rr, y * 0.8, Math.sin(th) * rr).normalize();
-    const len = 0.5 + R() * 0.3;
-    const s = new THREE.ConeGeometry(0.025, len, 4, 1); s.translate(0, len / 2, 0);
+    const len = 0.9 + R() * 0.55;
+    const s = new THREE.ConeGeometry(0.02, len, 4, 1); s.translate(0, len / 2, 0);
     s.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d));
     s.translate(d.x * 0.42, 0.35 + d.y * 0.3, d.z * 0.42);
     parts.push(s.toNonIndexed());
@@ -264,23 +270,28 @@ export function starGeo(): THREE.BufferGeometry {
 }
 
 // ---------------------------------------------------------------- 藻の房
-/** 帯状の葉が根元から広がる房（高さ約 1）。頂点色＝根元が暗く先が明るい */
+/** 帯状の葉が根元から広がる房（高さ約 1）。葉は先が尖り、中ほどが広く、縁が波打つ。頂点色＝根元が暗く先が明るい。
+ *  width は最大幅、blades は枚数。kelp=true で幅広の褐藻（コンブ・アラメ）、false で細い紅藻の房 */
 export function tuftGeo(blades: number, width: number, seed: number, curl = 0.35): THREE.BufferGeometry {
   const R = rng(seed);
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const segs = 6;
+  const segs = 9;
   for (let b = 0; b < blades; b++) {
-    const th = R() * Math.PI * 2, lean = 0.1 + R() * 0.5, h = 0.55 + R() * 0.55, w = width * (0.6 + R() * 0.8);
+    const th = R() * Math.PI * 2, lean = 0.15 + R() * 0.7, h = 0.5 + R() * 0.6, w = width * (0.5 + R() * 0.9);
     const ox = Math.cos(th), oz = Math.sin(th);
     const tx = -oz, tz = ox;
+    const ph = R() * 6.28, wav = 0.02 + R() * 0.05;
     const base = pos.length / 3;
     for (let s = 0; s <= segs; s++) {
       const t = s / segs;
-      const out = lean * t * t * h + curl * t * t * t * h * 0.5;
-      const cx = ox * out + ox * 0.03, cz = oz * out + oz * 0.03, cy = t * h * (1 - 0.25 * lean * t);
-      const ww = w * (1 - t * 0.55) * 0.5;
-      pos.push(cx - tx * ww, cy, cz - tz * ww, cx + tx * ww, cy, cz + tz * ww);
-      const k = 0.35 + 0.65 * t;
+      const out = lean * t * t * h + curl * t * t * t * h * 0.6;
+      const cx = ox * out + ox * 0.03 + tx * Math.sin(t * 5 + ph) * wav, cz = oz * out + oz * 0.03 + tz * Math.sin(t * 5 + ph) * wav;
+      const cy = t * h * (1 - 0.35 * lean * t);
+      const prof = Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + t * 0.95)), 0.7); // 中ほどが広く先が尖る
+      const ww = w * prof * 0.5;
+      const twist = Math.sin(t * 4 + ph) * 0.4 * ww;
+      pos.push(cx - tx * ww, cy + twist, cz - tz * ww, cx + tx * ww, cy - twist, cz + tz * ww);
+      const k = 0.4 + 0.6 * t;
       col.push(k, k, k, k, k, k);
     }
     for (let s = 0; s < segs; s++) {
@@ -353,7 +364,7 @@ export function fanTexture(): THREE.CanvasTexture {
 
 export function fanMaterial(): THREE.MeshStandardMaterial {
   const t = fanTexture();
-  const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8 });
+  const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, emissive: 0x0a1a38 });
   underwater(m, {}, 'fan');
   return m;
 }

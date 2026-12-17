@@ -29,12 +29,14 @@ export function buildReefArea(ctx: AreaCtx): Area {
 
   // 群落（パッチ）の中心：根が集まる所
   const clusters: { x: number; z: number; r: number }[] = [];
-  for (let i = 0; i < 70 && clusters.length < 26; i++) {
-    const x = (R() - 0.5) * 124, z = -60 + R() * 112;
-    if (clusters.some((c) => Math.hypot(c.x - x, c.z - z) < (c.r + 8) * 1.1)) continue;
-    clusters.push({ x, z, r: 6 + R() * 8 });
+  // 礁池に 18、礁の縁から沖の斜面に 18（斜面は尾根の上に並べる）
+  for (let i = 0; i < 200 && clusters.length < 36; i++) {
+    const slope = clusters.length >= 18;
+    const x = (R() - 0.5) * 124, z = slope ? 8 + R() * 50 : -60 + R() * 66;
+    if (clusters.some((c) => Math.hypot(c.x - x, c.z - z) < (c.r + 6) * 1.05)) continue;
+    clusters.push({ x, z, r: 5 + R() * 7 });
   }
-  const tints: [number, number, number][] = [[0.8, 0.46, 0.2], [0.72, 0.55, 0.3], [0.52, 0.38, 0.52], [0.88, 0.78, 0.58], [0.6, 0.38, 0.22], [0.75, 0.58, 0.28]];
+  const tints: [number, number, number][] = [[0.85, 0.42, 0.2], [0.8, 0.5, 0.32], [0.62, 0.36, 0.55], [0.9, 0.74, 0.6], [0.75, 0.36, 0.3], [0.85, 0.55, 0.3], [0.7, 0.45, 0.5]];
   const bodies: Body[] = [];
   const addBody = (x: number, z: number, r: number) => {
     const y = ground(x, z);
@@ -48,7 +50,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     const n = 14 + Math.floor(R() * 10);
     for (let j = 0; j < n; j++) {
       const a = R() * 6.283, d = Math.sqrt(R()) * c.r;
-      addBody(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, 0.8 + R() * R() * 2.6);
+      addBody(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, 0.7 + R() * R() * 1.9);
     }
   }
   // 群れから離れた小さな根（白砂にぽつんと）
@@ -57,7 +59,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
   const density = (x: number, z: number) => {
     let d = 0;
     for (const c of clusters) d += Math.exp(-Math.pow(Math.hypot(x - c.x, z - c.z) / (c.r * 1.15), 2));
-    const spur = z > 16 ? 0.35 * (0.5 + 0.5 * Math.sin((x + fbm(x * 0.02, z * 0.02, 2, 5) * 6) * 0.42)) : 0;
+    const spur = z > 16 ? 0.75 * (0.5 + 0.5 * Math.sin((x + fbm(x * 0.02, z * 0.02, 2, 5) * 6) * 0.42)) : 0;
     return Math.min(1, d + spur * sm(16, 30, z));
   };
 
@@ -104,13 +106,12 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const kinds: CoralKind[] = [
-    { names: ['table', 'table_v2', 'table_v3'], h: [0.3, 0.7], wide: 1.2, count: 120, onRock: 0.6 },
-    { names: ['branch-1', 'branch-1_v2'], h: [0.5, 1.2], count: 200, onRock: 0.85 },
-    { names: ['branch-2', 'branch-2_v2'], h: [0.4, 1.0], count: 650, onRock: 0.95 },
-    { names: ['branch-3', 'branch-3_v2', 'carpet-stag', 'carpet-stag_v2'], h: [0.3, 0.8], count: 220, onRock: 0.8 },
-    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 190, onRock: 0.75 },
-    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 160, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 650, onRock: 0.95 },
+    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 320, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
+    { names: [], branching: 4, h: [0.6, 1.3], wide: 1.7, count: 1300, onRock: 0.7 },
+    { names: [], branching: 3, h: [0.5, 1.0], wide: 1.5, count: 650, onRock: 0.6, tint: [0.95, 0.9, 1.05] },
+    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 70, onRock: 0.75 },
+    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 90, onRock: 0.85 },
+    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 150, onRock: 0.95 },
     { names: ['yagi', 'yagi_v2'], h: [0.5, 1.2], count: 26, onRock: 0.8 },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.7 },
   ];
@@ -120,7 +121,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     groundPick: (r) => {
       for (let t = 0; t < 40; t++) {
         const x = (r() - 0.5) * SIZE * 0.92, z = (r() - 0.5) * SIZE * 0.92;
-        if (r() < density(x, z) * 0.9) return { x, z };
+        if (r() < Math.min(1, density(x, z) * 1.6)) return { x, z };
       }
       return null;
     },

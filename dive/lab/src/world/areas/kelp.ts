@@ -57,14 +57,14 @@ export function buildKelpArea(ctx: AreaCtx): Area {
     const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
     const rb = reefBand(x, z);
     if (rb < -0.12 && R() < 0.9) continue; // 砂地には少なく
-    const r = 0.5 + Math.pow(R(), 2.4) * 3.0;
+    const r = 0.5 + Math.pow(R(), 2.4) * 2.3;
     if (boulders.some((b) => Math.hypot(b.x - x, b.z - z) < (b.r + r) * 0.65)) continue;
     boulders.push({ x, z, r, h: r * (0.55 + R() * 0.5), seed: Math.floor(R() * 1e6), y: baseH(x, z) });
   }
   const bed = new Seabed({
     height: baseH, boulders,
     sandTint: [0.95, 0.88, 0.7], rockTint: [0.85, 0.72, 0.6],
-    algaeUp: [0.5, 0.3, 0.14], algaeSide: [0.7, 0.34, 0.46],
+    algaeUp: [0.55, 0.38, 0.2], algaeSide: [0.85, 0.35, 0.55],
     algaeAmount: 0.8, cobble: 0.2, ripple: 0.7, knobScale: 1.2,
   });
   group.add(bed.group);
@@ -73,7 +73,7 @@ export function buildKelpArea(ctx: AreaCtx): Area {
 
   // ---- ジャイアントケルプ：根（固着器）ごとに茎の束。岩の上と、岩礁の部分に生える
   const plants: KelpPlant[] = [];
-  const nClump = ctx.mobile ? 70 : 130;
+  const nClump = ctx.mobile ? 40 : 100;
   for (let i = 0, g = 0; i < nClump && g++ < 4000;) {
     const x = (R() - 0.5) * 146, z = (R() - 0.5) * 146;
     if (fbm(x * 0.045 + 9, z * 0.045 + 2, 3, 21) < -0.18) continue; // 林の切れ間
@@ -81,14 +81,14 @@ export function buildKelpArea(ctx: AreaCtx): Area {
     const y = bed.floor(x, z);
     const dep = -y;
     if (dep < 6) continue;
-    plants.push({ x, y: y - 0.05, z, H: dep * 1.1 + 1.2, stipes: ctx.mobile ? 7 : 11, spread: 0.8 });
+    plants.push({ x, y: y - 0.05, z, H: dep * 1.1 + 1.2, stipes: ctx.mobile ? 5 : 7, spread: 0.7 });
     i++;
   }
   const giant = buildKelp(plants, {
-    stipeW: 0.02, leafGap: 0.55, leafLen: [0.45, 0.85], leafW: [0.08, 0.15], leafFrom: 1.2, leafUp: [0.15, 0.55],
-    canopy: 2.0, canopyGap: 0.1,
-    leafLo: [0.6, 0.38, 0.07], leafHi: [1.0, 0.72, 0.18], stipeCol: [0.5, 0.34, 0.1],
-    glow: 1.0, sway: 0.1, lean: 0.07, clampSurface: true, seg: 4,
+    stipeW: 0.025, leafGap: 0.3, leafLen: [0.7, 1.3], leafW: [0.1, 0.19], leafFrom: 1.0, leafUp: [0.2, 0.6],
+    canopy: 2.2, canopyGap: 0.11,
+    leafLo: [0.5, 0.33, 0.05], leafHi: [1.0, 0.76, 0.14], stipeCol: [0.45, 0.36, 0.1],
+    glow: 0.8, sway: 0.1, lean: 0.07, clampSurface: true, seg: 6,
   }, 5, push);
 
   // ---- 下草：短い褐藻（カジメ・アラメの仲間）と紅藻
@@ -168,8 +168,8 @@ export function buildKelpArea(ctx: AreaCtx): Area {
       { name: '林を外から見る', x: nearPlant.x + 10, y: -5, z: nearPlant.z - 10, yaw: -0.8, pitch: 0.15 },
     ],
     env: {
-      sigma: [0.32, 0.075, 0.07], scatter: [0.03, 0.15, 0.15], turb: 0.018,
-      sun: 1.2, hemi: 1.3, hemiColors: [0xe6e8cc, 0x5a5238], particles: 1.2,
+      sigma: [0.3, 0.05, 0.055], scatter: [0.02, 0.2, 0.22], turb: 0.014,
+      sun: 1.3, hemi: 1.6, hemiColors: [0xd8f4ee, 0x5e6a50], particles: 1.2,
     },
     grass,
     push,

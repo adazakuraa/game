@@ -54,11 +54,12 @@ export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, pus
       const px = dx * ce * L * t, pz = dz * ce * L * t;
       const py = (up * t + lift * ce) * L;
       const wd = W * (0.3 + 0.7 * Math.sin(Math.PI * Math.min(1, Math.pow(t, 0.6) * 1.08))) * (kind === 3 ? 1 : 1);
-      const ruf = Math.sin(t * 16 + sd) * 0.1 * W;
+      const ruf = Math.sin(t * 11 + sd) * 0.35 * W * (kind === 3 ? 0.3 : 1);
+      const mea = Math.sin(t * 4.5 + sd * 1.7) * 0.1 * L * t;
       // 幅の向き：出る向きに直交する水平方向
       const sx = -dz, sz = dx;
       for (const side of [-1, 1]) {
-        pos.push(px + sx * wd * side, py + ruf * side, pz + sz * wd * side);
+        pos.push(px + sx * (wd * side + mea), py + ruf * side, pz + sz * (wd * side + mea));
         nor.push(0, 1, 0);
         root.push(rx, ry, rz);
         push4([s, H, ph, kind], [t, L, sd, 0]);

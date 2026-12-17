@@ -247,11 +247,11 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
     }
   }
 
-  // 鍾乳石：壁から垂れ下がる円錐（石灰岩）
+  // 鍾乳石：棚（張り出しの下）にだけ、数本ずつ房になって垂れ下がる。根元は壁の中へ埋める
   {
     const cone = new THREE.ConeGeometry(0.45, 1, 9, 8, false);
     cone.rotateX(Math.PI);
-    cone.translate(0, -0.5, 0); // 上の端が原点、下へ伸びる
+    cone.translate(0, -0.5, 0);
     const cp = cone.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < cp.count; i++) {
       const w = fbm3(cp.getX(i) * 4, cp.getY(i) * 3, cp.getZ(i) * 4, 2, 4);
@@ -259,18 +259,33 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
     }
     cone.computeVertexNormals();
     cone.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(cp.count).fill(0.9), 1));
-    const n = ctx.mobile ? 120 : 260;
+    const n = ctx.mobile ? 200 : 420;
     const inst = new THREE.InstancedMesh(cone, wallMat, n);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
     let made = 0;
-    for (const st of stal) {
-      if (made >= n) break;
-      const L = 1 + Rn() * 3.5;
-      P.set(st.x + Math.cos(st.a) * 0.6, st.y + L * 0.7, st.z + Math.sin(st.a) * 0.6);
-      Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Rn() * 6.28);
-      S.set(0.5 + Rn() * 0.7, L, 0.5 + Rn() * 0.7);
-      M.compose(P, Q, S);
-      inst.setMatrixAt(made++, M);
+    for (let tries = 0; made < n - 8 && tries < 4000; tries++) {
+      const a = Rn() * Math.PI * 2, r0 = rho(a) - LIP_IN;
+      const yTop = shelfHeight(HC.x + Math.cos(a) * r0, HC.z + Math.sin(a) * r0);
+      // 棚の下端（段の周期の位相 0.8 付近）を探す
+      const ca = Math.cos(a), sa = Math.sin(a);
+      let ys: number | null = null;
+      for (let y = yTop - 8; y > BOTTOM + 6; y -= 0.25) {
+        const ph = -y / 8.5 + fbm3(ca * 2, sa * 2, 3.3, 2, 50) * 1.2;
+        const f = ph - Math.floor(ph);
+        if (f > 0.77 && f < 0.85 && Rn() < 0.1) { ys = y; break; }
+      }
+      if (ys === null) continue;
+      const k = 3 + Math.floor(Rn() * 4);
+      for (let j = 0; j < k && made < n; j++) {
+        const aa = a + (Rn() - 0.5) * 0.05;
+        const r = wallR(aa, ys, yTop);
+        const L = 0.6 + Rn() * 3.2;
+        P.set(HC.x + Math.cos(aa) * (r + 0.5), ys + L * 0.75, HC.z + Math.sin(aa) * (r + 0.5));
+        Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Rn() * 6.28);
+        S.set(0.35 + Rn() * 0.6, L, 0.35 + Rn() * 0.6);
+        M.compose(P, Q, S);
+        inst.setMatrixAt(made++, M);
+      }
     }
     inst.count = made;
     group.add(inst);
@@ -279,8 +294,8 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
   // サンゴ（既存の GLB）：リーフの塊の上と周り
   const Rc = rng(31);
   const kinds: { name: string; h: [number, number]; n: number }[] = [
-    { name: 'table', h: [0.6, 1.4], n: 26 }, { name: 'branch-1', h: [0.5, 1.1], n: 60 }, { name: 'branch-2', h: [0.4, 0.9], n: 50 },
-    { name: 'branch-3', h: [0.3, 0.7], n: 50 }, { name: 'brain', h: [0.3, 0.8], n: 44 }, { name: 'bush', h: [0.3, 0.7], n: 50 },
+    { name: 'table', h: [0.9, 2.0], n: 40 }, { name: 'branch-1', h: [0.8, 1.7], n: 90 }, { name: 'branch-2', h: [0.7, 1.4], n: 80 },
+    { name: 'branch-3', h: [0.5, 1.1], n: 80 }, { name: 'brain', h: [0.5, 1.2], n: 70 }, { name: 'bush', h: [0.5, 1.1], n: 80 },
     { name: 'yagi', h: [0.7, 1.4], n: 22 }, { name: 'carpet-plate', h: [0.15, 0.3], n: 70 },
   ];
   const Y = new THREE.Vector3(0, 1, 0);

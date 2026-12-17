@@ -160,6 +160,17 @@ function hashStr(s: string) {
   return h >>> 0;
 }
 
+// ---------------- パネルを閉じる（✕ 閉じる、または画面の何もない所をタップ）
+function closePanels() { for (const id of ['panel', 'list', 'areas']) $(id).classList.remove('show'); }
+function addClose(box: HTMLElement) {
+  const b = document.createElement('button');
+  b.textContent = '✕ 閉じる';
+  b.style.cssText = 'position:sticky;top:0;display:block;width:100%;margin:0 0 6px;z-index:2;background:rgba(40,100,130,.95)';
+  b.addEventListener('click', closePanels);
+  box.insertBefore(b, box.firstChild);
+}
+renderer.domElement.addEventListener('pointerdown', closePanels);
+
 // ---------------- エリア
 let spotIdx = -1;
 let spotTimer = 0;
@@ -206,6 +217,8 @@ function stepArea(d: number) {
 }
 {
   const box = $('areas');
+  addClose(box);
+  addClose($('list'));
   for (const d of AREAS) {
     const b = document.createElement('button');
     b.dataset.a = d.id;
@@ -440,6 +453,7 @@ const SET = { caustics: true, rays: true, dof: true, fog: true, shadows: true, g
 function panel() {
   const p = $('panel');
   p.innerHTML = '';
+  addClose(p);
   const tog = (key: keyof typeof SET, label: string) => {
     const l = document.createElement('label');
     l.innerHTML = `<span>${label}</span>`;
