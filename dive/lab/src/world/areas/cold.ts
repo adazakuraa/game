@@ -110,7 +110,8 @@ export function buildColdArea(ctx: AreaCtx): Area {
         float streak = 0.5 + 0.5 * sin(vWPos.x * 3.0 + vn(vWPos.xz * 0.7) * 9.0);
         float thin = 1.0 - clamp(vT, 0.0, 1.0);
         float scal = ice1(vWPos.xz);
-        vec3 glowC = mix(vec3(0.22, 0.52, 0.66), vec3(0.62, 0.9, 1.0), thin * 0.8 + n * 0.3);
+        vec3 glowC = mix(vec3(0.1, 0.4, 0.72), vec3(0.45, 0.88, 1.0), thin * 0.8 + n * 0.3);
+        glowC *= 0.85 + 0.3 * thin * sin((vWPos.x + vWPos.z) * 11.0 + vn(vWPos.xz * 2.0) * 6.0); // 縁の壁の縦すじ
         totalEmissiveRadiance += glowC * (0.35 + 0.35 * n + 0.15 * streak + 0.6 * scal) * (0.75 + 0.5 * thin);
         diffuseColor.rgb *= 0.8 + 0.3 * n;
       }
@@ -286,7 +287,7 @@ export function buildColdArea(ctx: AreaCtx): Area {
       { name: '氷の下を泳ぐ', x: -30, y: -4.5, z: -10, yaw: 1.4, pitch: 0.1 },
     ],
     env: {
-      sigma: [0.34, 0.06, 0.04], scatter: [0.008, 0.085, 0.12], turb: 0.008,
+      sigma: [0.4, 0.07, 0.04], scatter: [0.005, 0.06, 0.12], turb: 0.008,
       sun: 1.2, hemi: 1.7, hemiColors: [0xbfe6f4, 0x33505a], noSurface: true, particles: 1.5,
     },
     grass,
