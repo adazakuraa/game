@@ -176,19 +176,28 @@ export function rockMaterial(mode: RockMode): THREE.MeshStandardMaterial {
           float bar = dots(vWPos, nw, 0.035, 0.4, 3.0) * smoothstep(0.15, 0.5, vCover.y + (1.0 - vCover.x) * 0.3) * step(0.2, vn3(vWPos * 0.7));
           c = mix(c, vec3(0.62, 0.58, 0.5), bar * 0.7);
         } else {
-          // 壁：薄い藻の膜・サンゴモ・海綿（橙・黄・赤）・ホヤ（白〜青白）の付着
+          // 礁の石灰岩：上面は褐色の藻の膜と珊瑚礫、壁（急な面）はサンゴモ・海綿（橙・赤・黄）・ホヤの付着
+          float steep = smoothstep(0.12, 0.5, vCover.y);
+          vec3 lime = vec3(0.55, 0.47, 0.36) * (0.55 + 0.9 * lum);
+          vec3 gr = tri(tGrav, vWPos, nw, 0.5);
+          lime = mix(lime, gr * vec3(0.95, 0.82, 0.6), 0.55);
+          c = mix(lime, c * 1.2, steep * 0.7);
+          float turfA = smoothstep(0.4, 0.8, vCover.x) * (1.0 - steep);
+          c = mix(c, vec3(0.34, 0.27, 0.12) * (0.7 + 0.6 * lum), turfA * (0.35 + 0.4 * fb(vWPos.xz * 1.7)));
           float cor = smoothstep(0.25, 0.65, vCover.y + (vn3(vWPos * 1.2) - 0.5) * 0.7);
-          c = mix(c, vec3(0.55, 0.3, 0.42) * (0.7 + 0.5 * lum), cor * 0.55);
-          float pch1 = smoothstep(0.52, 0.64, vn(vWPos.xy * 0.55 + vWPos.zy * 0.35 + 11.0));
-          float pch2 = smoothstep(0.55, 0.68, vn(vWPos.xz * 0.5 + vWPos.zy * 0.45 + 31.0));
-          vec3 spg = mix(vec3(0.85, 0.34, 0.05), vec3(0.8, 0.62, 0.08), step(0.5, vn(vWPos.xy * 0.2 + 3.0)));
-          spg = mix(spg, vec3(0.7, 0.07, 0.12), step(0.7, vn(vWPos.yz * 0.17 + 8.0)));
-          c = mix(c, spg * (0.7 + 0.8 * lum), pch1 * 0.85 * (1.0 - cav * 0.6));
-          c = mix(c, vec3(0.78, 0.8, 0.88), pch2 * 0.7);
-          float asc = dots(vWPos, nw, 0.16, 0.38, 6.0);
-          c = mix(c, vec3(0.88, 0.9, 0.97), asc * 0.75);
-          float asc2 = dots(vWPos, nw, 0.25, 0.28, 17.0);
-          c = mix(c, vec3(0.85, 0.3, 0.45), asc2 * 0.7);
+          c = mix(c, vec3(0.55, 0.3, 0.42) * (0.7 + 0.5 * lum), cor * 0.45 * steep);
+          float fr = fb(vWPos.xy * 1.1 + vWPos.zy * 0.8 + 11.0) + (vn3(vWPos * 4.0) - 0.5) * 0.3;
+          float pch1 = smoothstep(0.6, 0.7, fr) * steep;
+          float fr2 = fb(vWPos.xz * 0.9 + vWPos.zy * 1.2 + 31.0) + (vn3(vWPos * 5.0) - 0.5) * 0.3;
+          float pch2 = smoothstep(0.62, 0.72, fr2) * steep;
+          vec3 spg = mix(vec3(0.8, 0.3, 0.05), vec3(0.65, 0.5, 0.06), step(0.75, vn(vWPos.xy * 0.3 + 3.0)));
+          spg = mix(spg, vec3(0.65, 0.06, 0.1), step(0.55, vn(vWPos.yz * 0.25 + 8.0)));
+          c = mix(c, spg * (0.6 + 0.6 * lum), pch1 * 0.8 * (1.0 - cav * 0.6));
+          c = mix(c, vec3(0.6, 0.62, 0.72), pch2 * 0.5);
+          float asc = dots(vWPos, nw, 0.08, 0.3, 6.0) * steep;
+          c = mix(c, vec3(0.62, 0.64, 0.74), asc * 0.6);
+          float asc2 = dots(vWPos, nw, 0.12, 0.2, 17.0) * steep;
+          c = mix(c, vec3(0.7, 0.22, 0.36), asc2 * 0.6);
         }
         c *= 1.0 - cav * 0.62;
         // 砂：白っぽい石灰質（岩礁は黄褐色）に細かい貝殻と小石
