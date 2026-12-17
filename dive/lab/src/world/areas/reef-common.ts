@@ -52,26 +52,37 @@ export type SandOpts = {
   film?: number;
 };
 
-export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}): THREE.Mesh {
+export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt?: (x: number, z: number) => number): THREE.Mesh {
   const size = field.size;
-  const seg = 256;
+  const seg = massAt ? 390 : 256;
   const g = new THREE.PlaneGeometry(size, size, seg, seg);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position as THREE.BufferAttribute;
   const ao = new Float32Array(p.count);
+  const mass = new Float32Array(p.count);
+  const near = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     p.setY(i, field.groundAt(x, z));
+    if (massAt) {
+      mass[i] = massAt(x, z);
+      // 近くの塊の多さ（砂が岩に近い色になる度合い）。半径 3.5 m の 8 点の平均
+      let nm = 0;
+      for (let k = 0; k < 8; k++) nm += massAt(x + Math.cos(k * 0.785) * 3.5, z + Math.sin(k * 0.785) * 3.5);
+      near[i] = Math.min(1, nm / 8 * 2.2);
+    }
     let occ = 1;
     for (const r of bodies) {
       const d = Math.hypot(x - r.x, z - r.z);
-      if (d > r.r * 2.4) continue;
-      const t = Math.max(0, d - r.r * 0.85) / (r.r * 0.9);
-      occ *= 1 - 0.5 * Math.exp(-t * 2.2) * Math.min(1, r.h / 1.5);
+      if (d > r.r * 3.2) continue;
+      const t = Math.max(0, d - r.r * 0.85) / (r.r * 1.3);
+      occ *= 1 - 0.6 * Math.exp(-t * 1.8) * Math.min(1, r.h / 1.2);
     }
     ao[i] = occ;
   }
   g.setAttribute('aAO', new THREE.BufferAttribute(ao, 1));
+  g.setAttribute('aMass', new THREE.BufferAttribute(mass, 1));
+  g.setAttribute('aNear', new THREE.BufferAttribute(near, 1));
   g.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ map: tex('coast_sand_01', true), normalMap: tex('coast_sand_01_r', false), roughness: 0.95 });
   const rub = tex('coral_gravel', true), rubN = tex('coral_gravel_r', false);
@@ -80,10 +91,18 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}): THREE
       tRubble: { value: rub }, tRubbleN: { value: rubN }, uCur: { value: CURRENT },
       uSand: { value: new THREE.Vector4(o.bright ?? 1, o.rubble ?? 0.6, o.ripple ?? 0.7, o.film ?? 0.3) },
     },
-    vertexHead: `attribute float aAO; varying float vAO; varying vec3 vNW;`,
-    vertexBegin: `#include <begin_vertex>\n vAO = aAO; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    vertexHead: `attribute float aAO; attribute float aMass; attribute float aNear; varying float vMass; varying float vNear; varying float vAO; varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vMass = aMass; vNear = aNear; vAO = aAO; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
     fragmentHead: /* glsl */ `
-      uniform sampler2D tRubble, tRubbleN; uniform vec2 uCur; uniform vec4 uSand; varying float vAO; varying vec3 vNW;
+      uniform sampler2D tRubble, tRubbleN; uniform vec2 uCur; uniform vec4 uSand; varying float vNear; varying float vMass; varying float vAO; varying vec3 vNW;
+      float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+      float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x), f.y),
+                   mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x), mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x), f.y), f.z); }
+      float coralH(vec3 p, float kind) {
+        if (kind < 0.5) { float m = n3(p * 7.0) * 0.65 + n3(p * 15.0) * 0.35; return smoothstep(0.0, 0.1, abs(m - 0.5)); }
+        return n3(p * 19.0) * 0.55 + n3(p * 6.0) * 0.45;
+      }
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
@@ -126,10 +145,36 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}): THREE
         float rw = (smoothstep(0.55, 0.85, macro2) * 0.8 + (1.0 - vAO) * 1.2) * uSand.y;
         float hS = texture2D(normalMap, wp / 2.7).b, hR = texture2D(tRubbleN, wp / 2.1).b;
         float rubble = clamp((rw - 0.5 + (hR - hS) * 0.6) * 5.0 + 0.5, 0.0, 1.0) * step(0.02, rw);
+        // 砂の色：浅い所・岩が多い所ほど、茶〜灰褐色で暗い（岩・サンゴの死骸が混ざる）。深く岩から遠い所は白
+        float shallow = smoothstep(-6.5, -3.0, vWPos.y);
+        float brn = 0.4 * shallow + 1.1 * vNear + 0.8 * smoothstep(0.3, 0.55, fb(wp * 0.045 + 21.0));
+        brn = clamp(brn, 0.0, 0.95);
+        sand = mix(sand, vec3(0.42, 0.31, 0.2) * (0.55 + 0.7 * grain), brn);
         vec3 base = mix(sand, rb * 0.95, rubble);
         // 藻の膜：緑がかった茶色のむら（岩の近く・くぼみ。量は uSand.w）
         float alg = smoothstep(0.55, 0.85, fb(wp * 0.11 + 13.0)) * uSand.w;
         base = mix(base, base * vec3(0.66, 0.74, 0.52), alg);
+        // 礁の塊：砂と同じ面。塊の度合い（vMass）で、砂⇄瓦礫の裾野⇄群体の被覆へ
+        float cov = smoothstep(0.03, 0.22, vMass);
+        if (vMass > 0.01) {
+          // 群体の種類は大きなまだら（滑らかに混ぜる：境目の円形を出さない）
+          float rk = fb(wp * 0.17 + 3.0);
+          float t1 = smoothstep(-0.5, -0.38, rk), t2 = smoothstep(0.44, 0.52, rk), t3 = smoothstep(0.58, 0.66, rk);
+          float ch = mix(coralH(vWPos, 0.0), coralH(vWPos, 2.0), t1);
+          float cc2 = coralH(vWPos * 0.37 + 11.0, 2.0);
+          float lm = 0.55 + 0.9 * (0.5 * cc2 + 0.5 * ch);
+          vec3 cBr = mix(vec3(0.24, 0.3, 0.24), mix(vec3(0.4, 0.5, 0.32), vec3(0.52, 0.54, 0.3), cc2) * lm, 0.25 + 0.75 * ch);
+          vec3 cMa = mix(vec3(0.6, 0.46, 0.26), vec3(0.5, 0.45, 0.28), cc2) * lm; cMa = mix(cMa * 0.55, cMa, 0.4 + 0.6 * ch);
+          vec3 cEn = mix(vec3(0.5, 0.4, 0.42), vec3(0.58, 0.5, 0.42), cc2) * lm; cEn = mix(cEn * 0.6, cEn, 0.4 + 0.6 * ch);
+          vec3 cDe = mix(vec3(0.58, 0.55, 0.46), vec3(0.36, 0.44, 0.28), smoothstep(0.35, 0.7, cc2)) * lm; cDe = mix(cDe * 0.6, cDe, 0.4 + 0.6 * ch);
+          vec3 cl = mix(mix(mix(cBr, cMa, t1), cEn, t2), cDe, t3);
+          // 塊の裾は死んだ群体と藻（暗く緑がかる）、縁のすぐ外は砕けたサンゴの瓦礫
+          cl = mix(cl, cl * vec3(0.7, 0.8, 0.55), (1.0 - smoothstep(0.12, 0.5, vMass)) * 0.6);
+          cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.82);
+          float apron = smoothstep(0.0, 0.1, vMass) * (1.0 - cov);
+          base = mix(base, rb * 0.85 + 0.05, apron * 0.9);
+          base = mix(base, cl * 0.8, cov);
+        }
         diffuseColor.rgb *= base * uSand.x * 1.5;
         diffuseColor.rgb *= vAO;
       `)
@@ -140,7 +185,14 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}): THREE
           vec2 tr = texture2D(tRubbleN, wp / 2.1).xy * 2.0 - 1.0;
           tn = mix(tn, tr * 1.4, rubble);
           vec2 rg = ripples(wp, pix);
-          vec3 nW = normalize(vNW + vec3(tn.x, 0.0, -tn.y) * 0.5 + vec3(-rg.x, 0.0, -rg.y) * 0.5);
+          vec3 nW = normalize(vNW + vec3(tn.x, 0.0, -tn.y) * 0.5 + vec3(-rg.x, 0.0, -rg.y) * 0.5 * (1.0 - cov));
+          if (cov > 0.01) {
+            float kd = 2.0;
+            vec3 P = vWPos; float e = 0.012; float h0 = coralH(P, kd);
+            vec3 gr = vec3(coralH(P + vec3(e, 0.0, 0.0), kd) - h0, coralH(P + vec3(0.0, e, 0.0), kd) - h0, coralH(P + vec3(0.0, 0.0, e), kd) - h0) / e;
+            float fadeD = 1.0 - smoothstep(6.0, 22.0, length(vWPos - cameraPosition));
+            nW = normalize(nW - (gr - dot(gr, nW) * nW) * 0.1 * fadeD * cov);
+          }
           normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
         }
       `);
@@ -171,7 +223,9 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     const p = g.attributes.position as THREE.BufferAttribute;
     const cover = new Float32Array(p.count * 3);
     const tint = new Float32Array(p.count * 3);
-    const kind = rk.seed % 3; // 0 脳サンゴ（青緑の迷路）1 ハナヤサイ（ピンク）2 塊状（黄金褐色）
+    const u = ((Math.imul(rk.seed + 11, 2654435761) >>> 0) % 1000) / 1000;
+    // 0 脳サンゴ（1 割以下）1 淡い群体 2 塊状（黄土〜オリーブ）3 被覆状（灰紫〜茶）4 死んだ群体の岩（灰に藻）
+    const kind = u < 0.07 ? 0 : u < 0.11 ? 1 : u < 0.5 ? 2 : u < 0.78 ? 3 : 4;
     const kinds = new Float32Array(p.count).fill(kind);
     const v = new THREE.Vector3();
     const sd = rk.seed;
@@ -213,6 +267,21 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
     g.setAttribute('aKind', new THREE.BufferAttribute(kinds, 1));
     g.computeVertexNormals();
+    // 面から無作為に取った置き場（群体を面で覆うため、頂点より多く取る）
+    {
+      const ix = g.index!, nn = g.attributes.normal as THREE.BufferAttribute;
+      const nf = ix.count / 3, N = Math.max(25, Math.floor(70 * rk.r * rk.r));
+      for (let t = 0; t < N; t++) {
+        const f = Math.floor(rr() * nf) * 3;
+        let u1 = rr(), u2 = rr(); if (u1 + u2 > 1) { u1 = 1 - u1; u2 = 1 - u2; }
+        const a = ix.getX(f), b = ix.getX(f + 1), c2 = ix.getX(f + 2), w0 = 1 - u1 - u2;
+        const pt = new THREE.Vector3(
+          p.getX(a) * w0 + p.getX(b) * u1 + p.getX(c2) * u2, p.getY(a) * w0 + p.getY(b) * u1 + p.getY(c2) * u2, p.getZ(a) * w0 + p.getZ(b) * u1 + p.getZ(c2) * u2);
+        const nv = new THREE.Vector3(
+          nn.getX(a) * w0 + nn.getX(b) * u1 + nn.getX(c2) * u2, nn.getY(a) * w0 + nn.getY(b) * u1 + nn.getY(c2) * u2, nn.getZ(a) * w0 + nn.getZ(b) * u1 + nn.getZ(c2) * u2).normalize();
+        if (nv.y > 0.15) spots.push({ p: pt, n: nv, s: rk.r });
+      }
+    }
     parts.push(g);
   }
   const merged = mergeGeoms(parts);
@@ -254,18 +323,25 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
         float cc = coralH(vWPos * 0.37 + 11.0, vKind);
         vec3 c;
         if (vKind < 0.5) {
-          c = mix(vec3(0.34, 0.64, 0.42), vec3(0.62, 0.7, 0.3), cc) * (0.5 + 0.9 * lum);
-          c = mix(vec3(0.05, 0.13, 0.1), c, 0.25 + 0.75 * ch);
+          c = mix(vec3(0.36, 0.46, 0.3), vec3(0.5, 0.52, 0.28), cc) * (0.5 + 0.9 * lum);
+          c = mix(vec3(0.06, 0.12, 0.09), c, 0.25 + 0.75 * ch);
         } else if (vKind < 1.5) {
-          c = mix(vec3(0.8, 0.22, 0.34), vec3(0.95, 0.5, 0.58), cc) * (0.55 + 0.8 * lum);
-          c = mix(c * 0.45, c * 1.15, ch);
+          c = mix(vec3(0.62, 0.5, 0.52), vec3(0.72, 0.62, 0.6), cc) * (0.55 + 0.8 * lum);
+          c = mix(c * 0.5, c * 1.1, ch);
+        } else if (vKind < 2.5) {
+          c = mix(vec3(0.52, 0.42, 0.24), vec3(0.42, 0.4, 0.26), cc) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.55, c, 0.4 + 0.6 * ch);
+        } else if (vKind < 3.5) {
+          c = mix(vec3(0.4, 0.34, 0.38), vec3(0.5, 0.45, 0.4), cc) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.6, c, 0.4 + 0.6 * ch);
         } else {
-          c = mix(vec3(0.72, 0.5, 0.22), vec3(0.62, 0.45, 0.4), cc * 0.7) * (0.5 + 1.0 * lum);
-          c = mix(c * 0.5, c, 0.4 + 0.6 * ch);
+          c = mix(vec3(0.5, 0.5, 0.44), vec3(0.32, 0.4, 0.27), smoothstep(0.35, 0.7, cc)) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.6, c, 0.4 + 0.6 * ch);
         }
         c *= 0.8 + 0.4 * vTint.r;
         c = mix(c, c * vec3(0.7, 0.8, 0.55), smoothstep(0.55, 0.9, vCover.z) * 0.6);
         c *= 1.0 - vCover.z * 0.5;
+        c = mix(vec3(dot(c, vec3(0.33, 0.45, 0.22))), c, 0.8);
         diffuseColor.rgb *= c * 1.35;
       `)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
@@ -301,12 +377,19 @@ export type CoralKind = {
   branching?: number;
   /** branching と一緒に：テーブルサンゴ（平らな円盤）にする */
   table?: boolean;
+  /** branching と一緒に：小さな丸い群体（塊状・被覆状）の低ポリ */
+  dome?: boolean;
+  /** branching と一緒に：ハナヤサイ（短い太い枝が半球に密）／ウミウチワ・ヤギ（平面の分岐） */
+  cauli?: boolean;
+  fan?: boolean;
   /** 高さの範囲（m） */
   h: [number, number];
   /** 幅の倍率（テーブルは横に広がる） */
   wide?: number;
   /** 個数（遠景の分を含む） */
   count: number;
+  /** 岩の上では、近くの点にまとめて置く株数（茂みを面にする） */
+  clump?: number;
   /** 根の上に置く割合（残りは地面の密度場から） */
   onRock: number;
   /** 色の基調の倍率（インスタンス色） */
@@ -314,7 +397,7 @@ export type CoralKind = {
 };
 
 const PALETTE: [number, number, number][] = [
-  [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 0.95, 0.85], [0.9, 0.85, 1.1], [1.1, 0.9, 0.9], [1.15, 1.1, 0.8], [0.85, 1.0, 0.9],
+  [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.92, 1.04], [1.04, 0.96, 0.92], [1.04, 1.04, 0.9], [0.92, 1.0, 0.95],
 ];
 
 export type CoralOpts = {
@@ -341,7 +424,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
     // 形違いごとに読む（標準と遠景）
     const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
     if (k.branching) {
-      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.table ? buildTableGeo(300 + v * 53) : buildBranchGeo(900 + v * 37 + k.count), map: null });
+      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53) : buildBranchGeo(900 + v * 37 + k.count), map: null });
       return shapes;
     }
     await Promise.all(k.names.map(async (nm, idx) => {
@@ -371,27 +454,38 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
       sh.lo.computeBoundingBox();
       const bb = sh.lo.boundingBox!;
       const hgt = Math.max(1e-3, bb.max.y - bb.min.y);
-      let p: THREE.Vector3, up = up0.clone();
+      const group1: { p: THREE.Vector3; up: THREE.Vector3 }[] = [];
       if (R() < k.onRock && spots.length) {
         const s = spots.splice(Math.floor(R() * spots.length), 1)[0];
-        p = s.p.clone();
-        up = s.n.clone().lerp(up0, 0.55).normalize();
+        group1.push({ p: s.p.clone(), up: s.n.clone().lerp(up0, 0.55).normalize() });
+        if (k.clump) {
+          for (let j = spots.length - 1; j >= 0 && group1.length < k.clump; j--) {
+            if (spots[j].p.distanceTo(s.p) < 0.8) { const n2 = spots.splice(j, 1)[0]; group1.push({ p: n2.p.clone(), up: n2.n.clone().lerp(up0, 0.55).normalize() }); }
+          }
+        }
       } else {
         const q = o.groundPick(R);
         if (!q) continue;
-        p = new THREE.Vector3(q.x, o.floor(q.x, q.z), q.z);
+        const cl = k.clump ?? 1;
+        for (let j = 0; j < cl; j++) {
+          const x = q.x + (j ? (R() - 0.5) * 1.4 : 0), z = q.z + (j ? (R() - 0.5) * 1.4 : 0);
+          group1.push({ p: new THREE.Vector3(x, o.floor(x, z), z), up: up0.clone() });
+        }
       }
-      const h = k.h[0] + R() * (k.h[1] - k.h[0]);
-      const sc = h / hgt;
-      Q.setFromUnitVectors(up0, up).multiply(new THREE.Quaternion().setFromAxisAngle(up0, R() * 6.28));
-      const w = (k.wide ?? 1) * (0.85 + R() * 0.3);
-      S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
-      P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
-      M.compose(P, Q, S);
-      const pal = PALETTE[Math.floor(R() * PALETTE.length)];
-      const kt = k.tint ?? [1, 1, 1];
-      const lum = k.branching ? 0.85 + R() * 0.4 : 1.0 + R() * 0.5;
-      per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
+      i += group1.length - 1;
+      for (const { p, up } of group1) {
+        const h = k.h[0] + R() * (k.h[1] - k.h[0]);
+        const sc = h / hgt;
+        Q.setFromUnitVectors(up0, up).multiply(new THREE.Quaternion().setFromAxisAngle(up0, R() * 6.28));
+        const w = (k.wide ?? 1) * (0.85 + R() * 0.3);
+        S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
+        P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
+        M.compose(P, Q, S);
+        const pal = PALETTE[Math.floor(R() * PALETTE.length)];
+        const kt = k.tint ?? [1, 1, 1];
+        const lum = k.table ? 0.5 + R() * 0.25 : k.branching ? 0.8 + R() * 0.35 : 0.95 + R() * 0.4;
+        per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
+      }
     }
     ok.forEach((sh, si) => {
       for (const near of [true, false]) {
@@ -601,13 +695,13 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
     const r1 = rad * 0.72;
     seg(p, end, rad, r1, t, t + 0.18);
     if (depth <= 0) return;
-    const n = R() < 0.5 ? 3 : 2;
+    const n = R() < 0.2 ? 3 : 2;
     for (let i = 0; i < n; i++) {
       const nd = dir.clone().add(new THREE.Vector3((R() - 0.5) * 1.1, 0.25 + R() * 0.2, (R() - 0.5) * 1.1)).normalize();
       grow(end, nd, len * (0.72 + R() * 0.12), r1, depth - 1, t + 0.2);
     }
   };
-  const stems = 5 + Math.floor(R() * 3);
+  const stems = 4 + Math.floor(R() * 2);
   for (let i = 0; i < stems; i++) {
     const a = (i / stems) * Math.PI * 2 + R();
     const dir = new THREE.Vector3(Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45).normalize();
@@ -660,4 +754,106 @@ export function buildTableGeo(seed: number): THREE.BufferGeometry {
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+/** 小さな丸い群体（塊状サンゴの頭・被覆状の盛り上がり）：低ポリの凸凹ドーム。くすんだ黄土・オリーブ・灰紫のまだら */
+export function buildDomeGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const g = mergeVertices(new THREE.IcosahedronGeometry(0.5, 1).deleteAttribute('normal').deleteAttribute('uv'));
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const cols: number[] = [];
+  const pals: [number, number, number][] = [[0.55, 0.43, 0.24], [0.45, 0.42, 0.27], [0.5, 0.4, 0.42], [0.55, 0.5, 0.42], [0.4, 0.46, 0.3]];
+  const pal = pals[Math.floor(R() * pals.length)];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const nz = fbm3(v.x * 6, v.y * 6, v.z * 6, 2, seed);
+    const r = 1 + 0.18 * nz + 0.1 * Math.sin(v.x * 30 + seed) * Math.sin(v.z * 30);
+    const y = Math.max(v.y, -0.1) * 0.75;
+    p.setXYZ(i, v.x * r, y * r + 0.1, v.z * r);
+    const m = 0.75 + 0.5 * (nz + 0.5);
+    cols.push(pal[0] * m, pal[1] * m, pal[2] * m);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** 管を足す共通の道具（3 角の管） */
+function tubeBuilder() {
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const c = new THREE.Color();
+  const seg = (a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, ca: THREE.Color, cb: THREE.Color) => {
+    const d = b.clone().sub(a).normalize();
+    const u = Math.abs(d.y) < 0.9 ? new THREE.Vector3(0, 1, 0).cross(d).normalize() : new THREE.Vector3(1, 0, 0).cross(d).normalize();
+    const w = d.clone().cross(u);
+    const i0 = pos.length / 3;
+    for (const [p, r, cc] of [[a, ra, ca], [b, rb, cb]] as [THREE.Vector3, number, THREE.Color][]) {
+      c.copy(cc);
+      for (let k = 0; k < 3; k++) {
+        const ang = (k / 3) * Math.PI * 2;
+        pos.push(p.x + (u.x * Math.cos(ang) + w.x * Math.sin(ang)) * r, p.y + (u.y * Math.cos(ang) + w.y * Math.sin(ang)) * r, p.z + (u.z * Math.cos(ang) + w.z * Math.sin(ang)) * r);
+        col.push(c.r, c.g, c.b);
+      }
+    }
+    for (let k = 0; k < 3; k++) { const k2 = (k + 1) % 3; idx.push(i0 + k, i0 + 3 + k, i0 + k2, i0 + k2, i0 + 3 + k, i0 + 3 + k2); }
+  };
+  const done = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  return { seg, done };
+}
+
+/** ハナヤサイサンゴ（ミドリイシ類の小さな分岐が半球に密）：太く短い枝が放射状。先端が淡い（縁の白）。高さ ≒ 0.5 */
+export function buildCauliGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const T = tubeBuilder();
+  const pals: [THREE.Color, THREE.Color][] = [
+    [new THREE.Color(0.5, 0.36, 0.3), new THREE.Color(0.85, 0.7, 0.62)], // 淡い褐色ピンク
+    [new THREE.Color(0.42, 0.36, 0.22), new THREE.Color(0.78, 0.74, 0.55)], // 黄土
+    [new THREE.Color(0.4, 0.34, 0.44), new THREE.Color(0.75, 0.68, 0.8)], // 灰紫
+  ];
+  const [cb, ct] = pals[Math.floor(R() * pals.length)];
+  const o = new THREE.Vector3(0, 0.04, 0);
+  const n = 18;
+  for (let i = 0; i < n; i++) {
+    const phi = Math.acos(1 - R() * 0.95), th = R() * 6.283;
+    const d = new THREE.Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
+    const e = o.clone().addScaledVector(d, 0.2 + R() * 0.08);
+    T.seg(o, e, 0.05, 0.045, cb, cb);
+    for (let k = 0; k < 2; k++) {
+      const d2 = d.clone().add(new THREE.Vector3((R() - 0.5) * 0.9, (R() - 0.3) * 0.5, (R() - 0.5) * 0.9)).normalize();
+      T.seg(e, e.clone().addScaledVector(d2, 0.1 + R() * 0.05), 0.04, 0.03, cb, ct);
+    }
+  }
+  return T.done();
+}
+
+/** ウミウチワ・ヤギ：平面の中で分岐する細い枝の網（扇）。高さ 1、幅 ≒ 1。紫〜橙のくすんだ色 */
+export function buildFanGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const T = tubeBuilder();
+  const pals: [THREE.Color, THREE.Color][] = [
+    [new THREE.Color(0.38, 0.22, 0.32), new THREE.Color(0.62, 0.4, 0.5)],
+    [new THREE.Color(0.5, 0.28, 0.16), new THREE.Color(0.8, 0.55, 0.3)],
+    [new THREE.Color(0.35, 0.3, 0.3), new THREE.Color(0.6, 0.55, 0.5)],
+  ];
+  const [cb, ct] = pals[Math.floor(R() * pals.length)];
+  const grow = (p: THREE.Vector3, ang: number, len: number, rad: number, depth: number) => {
+    const e = new THREE.Vector3(p.x + Math.sin(ang) * len, p.y + Math.cos(ang) * len, p.z + (R() - 0.5) * 0.02);
+    T.seg(p, e, rad, rad * 0.8, depth > 2 ? cb : ct, depth > 2 ? cb : ct);
+    if (depth <= 0) return;
+    const n = R() < 0.25 ? 3 : 2;
+    for (let i = 0; i < n; i++) grow(e, ang + (i - (n - 1) / 2) * (0.5 + R() * 0.3) + (R() - 0.5) * 0.2, len * 0.78, rad * 0.8, depth - 1);
+  };
+  const base = new THREE.Vector3(0, 0, 0);
+  const stem = new THREE.Vector3(0, 0.12, 0);
+  T.seg(base, stem, 0.03, 0.025, cb, cb);
+  grow(stem, 0, 0.26, 0.022, 4);
+  return T.done();
 }
