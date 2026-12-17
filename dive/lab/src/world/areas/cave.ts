@@ -59,7 +59,7 @@ export function buildCaveArea(_ctx: AreaCtx): Area {
     let pile = 0;
     for (const h of HOLES) {
       const dd = Math.hypot(x - h.x, z - h.z);
-      if (dd < 18) pile = Math.max(pile, (h.r > 5 ? 11 : 4) * Math.exp(-Math.pow(dd / (h.r * 0.95), 2)) * (0.55 + 0.9 * (1 - Math.abs(fbm(x * 0.28, z * 0.28, 3, 9)) * 2)));
+      if (dd < 18) pile = Math.max(pile, (h.r > 5 ? 5.5 : 3) * Math.exp(-Math.pow(dd / (h.r * 1.1), 2)) * (0.55 + 0.9 * (1 - Math.abs(fbm(x * 0.28, z * 0.28, 3, 9)) * 2)));
     }
     let f: number, r: number;
     if (e >= 1) { f = mid; r = mid; }
@@ -134,7 +134,7 @@ export function buildCaveArea(_ctx: AreaCtx): Area {
     // 石柱（上と下がつながる）：ごくまれ
     if (R() < 0.04 && roof - floor < 8 && s.w > 4) {
       const hh = roof - floor + 0.4;
-      const g = new THREE.CylinderGeometry(0.35, 0.45, hh, 10, 6, true);
+      const g = new THREE.CylinderGeometry(0.6, 0.75, hh, 12, 6, true);
       g.deleteAttribute('uv');
       const pp = g.attributes.position as THREE.BufferAttribute;
       for (let q = 0; q < pp.count; q++) {
