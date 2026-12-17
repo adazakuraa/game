@@ -171,7 +171,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
           // 塊の裾は死んだ群体と藻（暗く緑がかる）、縁のすぐ外は砕けたサンゴの瓦礫
           cl = mix(cl, cl * vec3(0.7, 0.8, 0.55), (1.0 - smoothstep(0.12, 0.5, vMass)) * 0.6);
           cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.82);
-          cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.7) * vec3(1.25, 1.0, 0.78) * 0.78;
+          cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.7) * vec3(1.25, 1.0, 0.78) * 0.52;
           float apron = smoothstep(0.0, 0.1, vMass) * (1.0 - cov);
           base = mix(base, rb * 0.85 + 0.05, apron * 0.9);
           base = mix(base, cl * 0.8, cov);
@@ -488,7 +488,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         M.compose(P, Q, S);
         const pal = PALETTE[Math.floor(R() * PALETTE.length)];
         const kt = k.tint ?? [1, 1, 1];
-        const lum = k.table ? 0.5 + R() * 0.25 : k.branching ? 0.8 + R() * 0.35 : 0.95 + R() * 0.4;
+        const lum = 0.78 * (k.table ? 0.6 + R() * 0.25 : k.branching ? 0.8 + R() * 0.35 : 0.95 + R() * 0.4);
         per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
       }
     }
