@@ -152,15 +152,24 @@ export function buildRockyArea(ctx: AreaCtx): Area {
     return out;
   };
 
-  // ウニ：暗い紫・黒、一部赤。隙間（くぼみ）に群れる
+  // ウニ：黒に近い紫で長い棘。写真のとおり 5〜14 個の塊になり、岩の根元・隙間・岩の上に並ぶ
   {
     const geo = urchinGeo();
     const m = new THREE.MeshStandardMaterial({ roughness: 0.6 });
     underwater(m, {}, 'urchin');
-    const pl = place(420, (s) => s.cav > 0.25 || s.n.y > 0.5, 0.18, 0.34, 0.45);
-    const col = pl.map(() => new THREE.Color().setHSL(R() < 0.2 ? 0.0 : 0.76, 0.35 + R() * 0.3, R() < 0.2 ? 0.28 : 0.1 + R() * 0.08));
-    const inst = instanceAt(geo, m, pl.map((l, i) => ({ ...l, col: col[i] })), 1, 0, 0.02);
-    group.add(inst);
+    const list: { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number; col: THREE.Color }[] = [];
+    for (let c = 0; c < 60; c++) {
+      const bb = big[Math.floor(R() * big.length)];
+      const a0 = R() * 6.28, d0 = Math.max(bb.rx, bb.rz) * (0.7 + R() * 0.7);
+      const cx = bb.x + Math.cos(a0) * d0, cz = bb.z + Math.sin(a0) * d0;
+      const n = 5 + Math.floor(R() * 10);
+      for (let k = 0; k < n; k++) {
+        const x = cx + (R() - 0.5) * 1.6, z = cz + (R() - 0.5) * 1.6;
+        const red = R() < 0.12;
+        list.push({ p: new THREE.Vector3(x, grid.at(x, z), z), up: Y.clone(), h: 0.07 + R() * 0.07, yaw: R() * 6.28, col: new THREE.Color().setHSL(red ? 0.0 : 0.75, 0.3 + R() * 0.3, red ? 0.25 : 0.05 + R() * 0.05) });
+      }
+    }
+    group.add(instanceAt(geo, m, list, 1, 0, 0.01));
   }
   // ヒトデ
   {
@@ -171,18 +180,17 @@ export function buildRockyArea(ctx: AreaCtx): Area {
     const inst = instanceAt(geo, m, pl.map((l) => ({ ...l, col: new THREE.Color().setHSL(R() < 0.6 ? 0.04 : 0.0 + R() * 0.03, 0.8, 0.45) })), 1, 0, 0.0);
     group.add(inst);
   }
-  // 褐藻（オリーブ褐色の大きな帯）と紅藻（赤・ピンクの細かい房）
+  // 藻：褐藻の幅広い葉（コンブ・アラメ）、鮮やかなピンクの石灰藻の房、赤い紅藻
   {
-    const mats: [THREE.BufferGeometry, number, THREE.Color[], number, number, number][] = [
-      [tuftGeo(7, 0.35, 1, 0.5), 260, [new THREE.Color(0.55, 0.5, 0.18), new THREE.Color(0.42, 0.38, 0.12), new THREE.Color(0.35, 0.42, 0.13)], 0.7, 1.5, 0.12],
-      [tuftGeo(14, 0.09, 2, 0.3), 340, [new THREE.Color(0.7, 0.14, 0.18), new THREE.Color(0.75, 0.3, 0.38), new THREE.Color(0.5, 0.1, 0.16)], 0.25, 0.55, 0.06],
-      [tuftGeo(10, 0.16, 3, 0.2), 200, [new THREE.Color(0.2, 0.45, 0.2), new THREE.Color(0.3, 0.5, 0.25)], 0.2, 0.5, 0.05],
+    const defs: [THREE.BufferGeometry, number, THREE.Color[], number, number, number, number][] = [
+      [tuftGeo(5, 0.42, 1, 0.6), 170, [new THREE.Color(0.5, 0.4, 0.12), new THREE.Color(0.42, 0.34, 0.1), new THREE.Color(0.38, 0.38, 0.12)], 0.8, 1.7, 0.14, 0.2],
+      [tuftGeo(24, 0.045, 2, 0.3), 330, [new THREE.Color(0.95, 0.28, 0.55), new THREE.Color(0.85, 0.2, 0.4), new THREE.Color(0.9, 0.5, 0.6)], 0.14, 0.34, 0.05, 0.1],
+      [tuftGeo(16, 0.09, 3, 0.3), 220, [new THREE.Color(0.6, 0.1, 0.14), new THREE.Color(0.5, 0.12, 0.12), new THREE.Color(0.7, 0.2, 0.2)], 0.3, 0.7, 0.08, 0.15],
     ];
-    mats.forEach(([geo, n, cols, h0, h1, amp], k) => {
-      const m = swayMaterial('rk-alg' + k, amp * 2);
-      const pl = place(n, (s) => s.n.y > 0.3 && s.cav < 0.75, h0, h1, 0.12);
-      const inst = instanceAt(geo, m, pl.map((l) => ({ ...l, col: cols[Math.floor(R() * cols.length)].clone().multiplyScalar(0.8 + R() * 0.4), sx: 0.8 + R() * 0.5 })), 1, 0, 0.03, false);
-      group.add(inst);
+    defs.forEach(([geo, n, cols, h0, h1, amp], k) => {
+      const m = swayMaterial('rk-alg2-' + k, amp * 2);
+      const pl = place(n, (s) => s.n.y > 0.3 && s.cav < 0.8, h0, h1, 0.15);
+      group.add(instanceAt(geo, m, pl.map((l) => ({ ...l, col: cols[Math.floor(R() * cols.length)].clone().multiplyScalar(2.2 + R() * 0.6), sx: 0.8 + R() * 0.5 })), 1, 0, 0.03, false));
     });
   }
   // イソギンチャク・サンゴ（既存の GLB）
