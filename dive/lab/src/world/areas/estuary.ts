@@ -97,7 +97,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       float pix = length(fwidth(wp));
       float m1 = fb(wp * 0.8), m2 = fb(wp * 3.0 + 4.0);
       // 泥（黒褐色）→ 砂まじり（水路・沖）
-      vec3 mudC = vec3(0.17, 0.14, 0.105) * (0.65 + 0.7 * m1);
+      vec3 mudC = vec3(0.22, 0.19, 0.15) * (0.65 + 0.7 * m1);
       vec3 sandC = vec3(0.46, 0.40, 0.30) * (0.75 + 0.5 * m2);
       float sandW = clamp(cr * 0.9 + sea * 0.85, 0.0, 1.0) * (0.55 + 0.6 * smoothstep(0.35, 0.7, fb(wp * 0.12 + 9.0)));
       vec3 base = mix(mudC, sandC, clamp(sandW, 0.0, 1.0));
@@ -108,7 +108,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       vec2 q = wp / 0.16; vec2 qi = floor(q); vec2 qf = fract(q) - 0.5;
       float ang = h21(qi) * 6.283; vec2 ra = vec2(cos(ang), sin(ang));
       float lx = dot(qf, ra), ly = dot(qf, vec2(-ra.y, ra.x));
-      float leaf = step(abs(lx), 0.38) * step(abs(ly), 0.13) * step(h21(qi + 4.0), fo * 0.75 + 0.03);
+      float leaf = step(lx * lx / 0.144 + ly * ly / 0.02, 1.0) * step(h21(qi + 4.0), fo * 0.75 + 0.03);
       float lodL = 1.0 - smoothstep(0.03, 0.09, pix);
       vec3 leafC = mix(vec3(0.22, 0.14, 0.07), vec3(0.1, 0.07, 0.04), h21(qi + 8.0)) * (0.8 + 0.4 * h21(qi + 2.0));
       base = mix(base, leafC, leaf * lodL * 0.9);
@@ -122,7 +122,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       // 細かい起伏（泥の凹凸）と巣穴の縁
       float e = 0.03;
       float f0 = fb(wp * 6.0);
-      bump = vec2(fb(wp * 6.0 + vec2(e, 0.0)) - f0, fb(wp * 6.0 + vec2(0.0, e)) - f0) / e * 0.12 * (1.0 - 0.7 * smoothstep(0.02, 0.08, pix));
+      bump = vec2(fb(wp * 6.0 + vec2(e, 0.0)) - f0, fb(wp * 6.0 + vec2(0.0, e)) - f0) / e * 0.2 * (1.0 - 0.7 * smoothstep(0.02, 0.08, pix));
       bump += vec2(fb(wp * 1.2 + vec2(0.05, 0.0)) - fb(wp * 1.2), fb(wp * 1.2 + vec2(0.0, 0.05)) - fb(wp * 1.2)) / 0.05 * 0.09;
     `,
   });
@@ -156,7 +156,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
     void h;
     if (tr.kind === 0) {
       // ヤエヤマヒルギ：弓なりの支柱根
-      const n = 7 + Math.floor(R() * 6);
+      const n = 12 + Math.floor(R() * 8);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.283 + R() * 0.6, rad = 0.9 + R() * 1.5;
         const yh = y0 + R() * 0.5 - 0.1;
@@ -166,16 +166,16 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
         const p1 = V(tr.x + Math.cos(a + 0.2) * rad * 0.5, yh + 0.15 + R() * 0.3, tr.z + Math.sin(a + 0.2) * rad * 0.5);
         const p2 = V(gx, gy, gz);
         const pts = bez(p0, p1, p2, 9);
-        const r0 = 0.032 + R() * 0.03;
+        const r0 = 0.02 + R() * 0.025;
         addTube(T, pts, pts.map((_, j) => r0 * (1 - j / 9 * 0.35)), mudY, 0, 5);
         // 枝分かれ（途中から細い根がもう一本）
-        if (R() < 0.45) {
+        for (let sb = 0; sb < 2; sb++) if (R() < 0.8) {
           const s = pts[3 + Math.floor(R() * 3)];
           const a2 = a + (R() - 0.5) * 1.3, r2 = rad * (0.9 + R() * 0.5);
           const e2x = tr.x + Math.cos(a2) * r2, e2z = tr.z + Math.sin(a2) * r2;
           const p2b = V(e2x, ground(e2x, e2z) - 0.1, e2z);
           const pb = bez(s, V((s.x + e2x) / 2, s.y + 0.1, (s.z + e2z) / 2), p2b, 6);
-          addTube(T, pb, pb.map((_, j) => 0.022 * (1 - j / 6 * 0.3)), mudY, 0, 4);
+          addTube(T, pb, pb.map((_, j) => 0.014 * (1 - j / 6 * 0.3)), mudY, 0, 4);
         }
       }
       // 枝から垂れる細い気根
@@ -206,9 +206,9 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       for (let i = 0; i < n; i++) {
         const a = R() * 6.283, d = Math.sqrt(R()) * 3.0 + 0.25;
         const x = tr.x + Math.cos(a) * d, z = tr.z + Math.sin(a) * d, gy = ground(x, z);
-        const H = 0.1 + R() * 0.32;
+        const H = 0.12 + R() * 0.3;
         const l = (R() - 0.5) * 0.06;
-        addTube(T, [V(x, gy - 0.05, z), V(x + l, gy + H * 0.55, z), V(x + l * 1.6, gy + H, z)], [0.011, 0.009, 0.004], mudY, 2, 4);
+        addTube(T, [V(x, gy - 0.05, z), V(x + l, gy + H * 0.55, z), V(x + l * 1.6, gy + H, z)], [0.024, 0.02, 0.011], mudY, 2, 5);
       }
     }
   }
@@ -233,10 +233,10 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       vec3 c;
       if (vK < 0.5) c = mix(vec3(0.26, 0.11, 0.07), vec3(0.42, 0.2, 0.12), stri);        // ヤエヤマヒルギの根：赤茶
       else if (vK < 1.5) c = mix(vec3(0.17, 0.11, 0.08), vec3(0.3, 0.2, 0.14), stri);   // オヒルギの膝根：暗い茶
-      else if (vK < 2.5) c = mix(vec3(0.24, 0.22, 0.14), vec3(0.4, 0.36, 0.24), stri);  // 呼吸根：灰オリーブ
+      else if (vK < 2.5) c = mix(vec3(0.15, 0.13, 0.1), vec3(0.28, 0.25, 0.19), stri);  // 呼吸根：灰オリーブ
       else c = mix(vec3(0.15, 0.13, 0.11), vec3(0.32, 0.28, 0.23), stri);               // 幹：灰褐色
       // 根元：泥と藻、フジツボ。0.3 m ほどまで灰色にくすむ
-      float low = 1.0 - smoothstep(0.05, 0.55 + 0.25 * fb(vWPos.xz * 2.0), vH);
+      float low = 1.0 - smoothstep(0.05, (vK > 1.5 && vK < 2.5 ? 0.9 : 0.55) + 0.25 * fb(vWPos.xz * 2.0), vH);
       float speck = step(0.78, vn(vWPos.xz * 60.0 + vWPos.y * 40.0));
       vec3 silt = mix(vec3(0.2, 0.19, 0.14), vec3(0.24, 0.26, 0.12), fb(vWPos.xz * 3.0));
       c = mix(c, silt, low * 0.8);
@@ -291,8 +291,8 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
     views,
     env: {
       // 汽水の濁り：赤と青をよく吸い、緑〜黄が残る茶緑。見通しは数 m
-      sigma: [0.30, 0.20, 0.26],
-      scatter: [0.16, 0.14, 0.075],
+      sigma: [0.28, 0.20, 0.34],
+      scatter: [0.21, 0.165, 0.055],
       turb: 0.17,
       sun: 1.6,
       hemi: 1.3,
@@ -305,8 +305,9 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
 
 function buildLeaves(R: () => number): THREE.InstancedMesh {
   const N = 1400;
-  const g = new THREE.PlaneGeometry(0.1, 0.045, 1, 1);
+  const g = new THREE.CircleGeometry(0.055, 8);
   g.rotateX(-Math.PI / 2);
+  g.scale(1, 1, 0.45);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
   underwater(mat, {}, 'estuary-leaf');
   const im = new THREE.InstancedMesh(g, mat, N);

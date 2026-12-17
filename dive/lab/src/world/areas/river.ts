@@ -132,8 +132,9 @@ export function buildRiverArea(ctx: AreaCtx): Area {
       float pix = length(fwidth(wp));
       vec2 bump = vec2(0.0);
       // 玉石（セル 0.5 m）と砂利（セル 0.15 m）
-      Stn A = stones(wp / 0.3);
-      Stn B = stones(wp / 0.09 + 20.0);
+      vec2 wq = wp + (vec2(fb(wp * 2.3), fb(wp * 2.3 + 7.0)) - 0.5) * 0.16; // 石の輪郭を崩す
+      Stn A = stones(wq / 0.3);
+      Stn B = stones(wq / 0.09 + 20.0);
       float lodA = 1.0 - smoothstep(0.03, 0.1, pix);
       float lodB = 1.0 - smoothstep(0.01, 0.03, pix);
       float HA = sqrt(max(0.0, 1.0 - A.f1 * A.f1 * 0.7));
@@ -161,11 +162,11 @@ export function buildRiverArea(ctx: AreaCtx): Area {
       vec3 moss = vec3(0.11, 0.2, 0.06) * (0.6 + 0.8 * fb(wp * 6.0));
       soil = mix(soil, moss, smoothstep(-0.2, 0.7, vWPos.y));
       base = mix(base, soil, smoothstep(0.2, 0.9, bnk) * 0.9);
-      diffuseColor.rgb *= base * 1.25;
+      diffuseColor.rgb *= base * vec3(1.05, 0.98, 0.9);
       // 凹凸の傾き：玉石の丸み・砂利の丸み・砂紋
       vec2 gA = -A.d / (max(HA, 0.35) * A.rr * A.rr) * 0.30 / 0.3;
       vec2 gB = -B.d / (max(HB, 0.35) * B.rr * B.rr) * 0.30 / 0.09;
-      bump = gA * cobW * lodA * 0.22 + gB * gravelW * lodB * 0.045;
+      bump = gA * cobW * lodA * 0.5 + gB * gravelW * lodB * 0.09;
     `,
   });
   group.add(ground);
@@ -210,8 +211,8 @@ export function buildRiverArea(ctx: AreaCtx): Area {
     ],
     env: {
       // 清流：赤は水そのものが吸収、緑〜青はよく通り、わずかに茶（腐植）。見通しは 15〜20 m
-      sigma: [0.22, 0.075, 0.10],
-      scatter: [0.02, 0.15, 0.16],
+      sigma: [0.22, 0.07, 0.12],
+      scatter: [0.03, 0.2, 0.13],
       turb: 0.02,
       sun: 1.7,
       hemi: 1.0,
@@ -228,10 +229,11 @@ export function buildRiverArea(ctx: AreaCtx): Area {
 
 // ---------------------------------------------------------------- バイカモ
 const weedU = { uT: { value: 0 } };
+const flowerSpots: [number, number][] = [];
 function buildWeed(grid: HGrid, R: () => number, mobile: boolean): THREE.Mesh {
   const SEG = 9;
   const pos: number[] = [], nor: number[] = [], root: number[] = [], info: number[] = [], dir: number[] = [], idx: number[] = [];
-  const clumps = mobile ? 130 : 260;
+  const clumps = mobile ? 220 : 480;
   let n = 0;
   for (let guard = 0; n < clumps && guard < 20000; guard++) {
     const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
@@ -243,16 +245,17 @@ function buildWeed(grid: HGrid, R: () => number, mobile: boolean): THREE.Mesh {
     const riff = 1 - sm(1.4, 3.4, r.D);
     // 群落：瀬のまだら。バイカモは流れのある浅い所
     const patch = sm(0.45, 0.7, fbm(x * 0.09, z * 0.09, 2, 31) * 0.5 + 0.5);
-    if (R() > patch * (0.25 + riff) ) continue;
+    if (R() > 0.12 + patch * (0.5 + riff)) continue;
     n++;
-    const kind = R() < 0.72 ? 0 : 1; // 0 バイカモ 1 付着藻・カワモズク風
-    const ns = kind === 0 ? 16 + Math.floor(R() * 14) : 14 + Math.floor(R() * 10);
+    const kind = R() < 0.72 ? 0 : 1;
+    if (kind === 0 && depth < 2.2) for (let q = 0; q < 6; q++) flowerSpots.push([x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2]); // 0 バイカモ 1 付着藻・カワモズク風
+    const ns = kind === 0 ? 30 + Math.floor(R() * 24) : 14 + Math.floor(R() * 10);
     for (let s = 0; s < ns; s++) {
       const a = R() * 6.283, sp = R() * 0.22;
       const rx = x + Math.cos(a) * sp, rz = z + Math.sin(a) * sp;
       const ry = grid.at(rx, rz);
       const L = kind === 0 ? Math.min(Math.max(0.45, depth * (0.5 + R() * 0.55)), 2.6) : 0.25 + R() * 0.35;
-      const W = kind === 0 ? 0.011 + R() * 0.012 : 0.008 + R() * 0.006;
+      const W = kind === 0 ? 0.005 + R() * 0.006 : 0.006 + R() * 0.005;
       const wa = R() * 3.14, ph = R() * 6.28;
       const base = pos.length / 3;
       for (let k = 0; k <= SEG; k++) {
@@ -313,14 +316,24 @@ function buildWeed(grid: HGrid, R: () => number, mobile: boolean): THREE.Mesh {
   };
   const m = new THREE.Mesh(g, mat);
   m.frustumCulled = false;
+  // 水面に咲く白い小花（バイカモの特徴。水面の直下に並べ、下から白い点々に見える）
+  const fg = new THREE.CircleGeometry(0.03, 6);
+  fg.rotateX(Math.PI / 2);
+  const fm = new THREE.MeshBasicMaterial({ color: 0xf4f2e4, side: THREE.DoubleSide });
+  const fi = new THREE.InstancedMesh(fg, fm, Math.max(1, flowerSpots.length));
+  const m4 = new THREE.Matrix4();
+  flowerSpots.forEach(([x, z], i) => { m4.makeTranslation(x, -0.05 - R() * 0.02, z); fi.setMatrixAt(i, m4); });
+  fi.frustumCulled = false;
+  m.add(fi);
   return m;
 }
 
 // ---------------------------------------------------------------- 落ち葉
 function buildLeaves(grid: HGrid, R: () => number): THREE.InstancedMesh {
   const N = 700;
-  const g = new THREE.PlaneGeometry(0.13, 0.07, 1, 1);
+  const g = new THREE.CircleGeometry(0.07, 8);
   g.rotateX(-Math.PI / 2);
+  g.scale(1, 1, 0.5);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
   underwater(mat, {}, 'river-leaf');
   const im = new THREE.InstancedMesh(g, mat, N);
