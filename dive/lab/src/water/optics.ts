@@ -27,6 +27,7 @@ export function refractedSun(): THREE.Vector3 {
 export const OPTICS = {
   uCaustic: { value: null as THREE.Texture | null },
   uCausticOn: { value: 1 },
+  uCausticAmt: { value: 0.5 }, // 床の光の模様の強さ（1＝前の版）
   uCausticScale: { value: 1 / TILE },
   uCausticMean: { value: CAUSTIC_MEAN },
   uSunRefr: { value: refractedSun() },
@@ -55,7 +56,7 @@ const VERT_BODY = /* glsl */ `
 const FRAG_HEAD = /* glsl */ `
 varying vec3 vWPos;
 uniform sampler2D uCaustic;
-uniform float uCausticOn, uCausticScale, uCausticMean;
+uniform float uCausticOn, uCausticScale, uCausticMean, uCausticAmt;
 uniform vec3 uSunRefr, uSigma;
 uniform float uTurb;
 `;
@@ -73,7 +74,7 @@ const FRAG_LIGHT = /* glsl */ `
     float blur = clamp(log2(1.0 + depth * 0.35), 0.0, 4.0);
     float c = textureLod(uCaustic, sp * uCausticScale, blur).r / uCausticMean;
     // 深くなると模様のコントラストが下がる
-    caus = mix(1.0, c, exp(-depth * 0.045) * 0.7); // 強すぎないように（実機の確認で弱めた）
+    caus = mix(1.0, c, exp(-depth * 0.045) * 0.7 * uCausticAmt); // 強すぎないように（実機の確認で弱めた）
   }
   reflectedLight.directDiffuse *= sunT * caus;
   reflectedLight.directSpecular *= sunT * caus;
