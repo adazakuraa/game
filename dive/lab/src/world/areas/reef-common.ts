@@ -171,6 +171,8 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     const p = g.attributes.position as THREE.BufferAttribute;
     const cover = new Float32Array(p.count * 3);
     const tint = new Float32Array(p.count * 3);
+    const kind = rk.seed % 3; // 0 脳サンゴ（青緑の迷路）1 ハナヤサイ（ピンク）2 塊状（黄金褐色）
+    const kinds = new Float32Array(p.count).fill(kind);
     const v = new THREE.Vector3();
     const sd = rk.seed;
     const rr = rng(sd * 97 + 3);
@@ -187,9 +189,9 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
       const fine = fbm3(v.x * 9, v.y * 9, v.z * 9, 2, sd + 9);
       let lob = 0;
       for (const l of lobes) lob += l.a * Math.exp(-l.w * (1 - v.dot(l.d)));
-      const cf = Math.max(1.5, rk.r * 1.6);
+      const cf = Math.max(2.5, rk.r * 2.6);
       const knob = 1 - Math.abs(fbm3(v.x * cf, v.y * cf, v.z * cf, 2, sd + 21));
-      let r = 0.85 + lob + big * 0.3 + (ridge - 0.6) * 0.14 + fine * 0.05 + (knob - 0.55) * Math.min(0.16, 0.45 / rk.r);
+      let r = 0.85 + lob + big * 0.3 + (ridge - 0.6) * 0.14 + fine * 0.05 + (knob - 0.55) * Math.min(0.3, 1.1 / rk.r);
       if (v.y < 0.15) r *= 0.82 + 0.18 * Math.max(0, (v.y + 1) / 1.15);
       const x = v.x * r * rk.r, z = v.z * r * rk.r;
       let y = v.y * r * rk.h;
@@ -205,20 +207,31 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
       const vv = 0.85 + 0.3 * vnoise(wx * 0.9, wz * 0.9 + wy * 0.5, sd + 3);
       tint[i * 3] = rk.tint[0] * vv; tint[i * 3 + 1] = rk.tint[1] * vv; tint[i * 3 + 2] = rk.tint[2] * vv;
       field.stamp(wx, wz, wy);
-      if (up > 0.45 && i % 2 === 0) spots.push({ p: new THREE.Vector3(wx, wy, wz), n: new THREE.Vector3(v.x, v.y, v.z), s: rk.r });
+      if (up > 0.4) spots.push({ p: new THREE.Vector3(wx, wy, wz), n: new THREE.Vector3(v.x, v.y, v.z), s: rk.r });
     }
     g.setAttribute('aCover', new THREE.BufferAttribute(cover, 3));
     g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+    g.setAttribute('aKind', new THREE.BufferAttribute(kinds, 1));
     g.computeVertexNormals();
     parts.push(g);
   }
   const merged = mergeGeoms(parts);
   const mat = new THREE.MeshStandardMaterial({ map: tex('coral_ground_02', true), normalMap: tex('rock_boulder_cracked_r', false), roughness: 0.9 });
   underwater(mat, {
-    vertexHead: `attribute vec3 aCover; attribute vec3 aTint; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;`,
-    vertexBegin: `#include <begin_vertex>\n vCover = aCover; vTint = aTint; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    vertexHead: `attribute vec3 aCover; attribute vec3 aTint; attribute float aKind; varying float vKind; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vCover = aCover; vTint = aTint; vKind = aKind; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
     fragmentHead: /* glsl */ `
-      varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;
+      varying float vKind; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;
+      float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+      float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x), f.y),
+                   mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x), mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x), f.y), f.z); }
+      // 群体の表面の高さ（0..1）：脳サンゴは迷路の溝、ハナヤサイは丸い粒、塊状は細かい穴
+      float coralH(vec3 p, float kind) {
+        if (kind < 0.5) { float m = n3(p * 7.0) * 0.65 + n3(p * 15.0) * 0.35; return smoothstep(0.0, 0.1, abs(m - 0.5)); }
+        if (kind < 1.5) { float a = n3(p * 11.0); return pow(a, 1.4) * 0.75 + n3(p * 27.0) * 0.25; }
+        return n3(p * 19.0) * 0.55 + n3(p * 6.0) * 0.45;
+      }
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
@@ -236,19 +249,24 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
         vec3 nw = normalize(vNW);
         vec3 t1 = mix(tri(map, vWPos, nw, 0.9), tri(map, vWPos, nw, 0.27), 0.45);
         float lum = dot(t1, vec3(0.33, 0.45, 0.22));
-        // 塊状サンゴ：黄褐色・褐色の地に、細かい群体の凹凸（質感の濃淡）。上面は明るく、下とくぼみは暗い
-        vec3 c = pow(vTint, vec3(1.7)) * (0.35 + 1.3 * lum) * vec3(1.75, 0.95, 0.78); // 赤を強める：水が赤を吸って緑に見えるので、岩の地色は暖色寄りに作る
-        // 死んだ部分や付着藻：上面に緑茶色の膜（少し）
-        float turf = smoothstep(0.45, 0.85, vCover.x + (vn(vWPos.xz * 2.3) - 0.5) * 0.6);
-        c = mix(c, c * vec3(0.92, 0.9, 0.82), turf * 0.15);
-        // サンゴモ（側面）：ピンク紫の帯
-        float cor = smoothstep(0.5, 0.85, vCover.y + (vn(vWPos.xy * 3.1 + vWPos.z) - 0.5) * 0.6);
-        c = mix(c, vec3(0.72, 0.48, 0.6) * (0.6 + 0.5 * lum), cor * 0.35);
-        // 白い群体の頂（白化）
-        float pale = smoothstep(0.55, 0.8, vn(vWPos.xz * 0.9 + vWPos.y * 0.4)) * 0.25;
-        c = mix(c, vec3(0.9, 0.85, 0.72) * (0.4 + 0.6 * lum), pale);
-        c *= 1.0 - vCover.z * 0.6;
-        diffuseColor.rgb *= c * 1.05;
+        // 群体の種類ごとの色と模様。写真：脳サンゴは青緑〜黄緑の迷路、ハナヤサイは赤ピンクの粒、塊状は黄金褐色
+        float ch = coralH(vWPos, vKind);
+        float cc = coralH(vWPos * 0.37 + 11.0, vKind);
+        vec3 c;
+        if (vKind < 0.5) {
+          c = mix(vec3(0.34, 0.64, 0.42), vec3(0.62, 0.7, 0.3), cc) * (0.5 + 0.9 * lum);
+          c = mix(vec3(0.05, 0.13, 0.1), c, 0.25 + 0.75 * ch);
+        } else if (vKind < 1.5) {
+          c = mix(vec3(0.8, 0.22, 0.34), vec3(0.95, 0.5, 0.58), cc) * (0.55 + 0.8 * lum);
+          c = mix(c * 0.45, c * 1.15, ch);
+        } else {
+          c = mix(vec3(0.72, 0.5, 0.22), vec3(0.62, 0.45, 0.4), cc * 0.7) * (0.5 + 1.0 * lum);
+          c = mix(c * 0.5, c, 0.4 + 0.6 * ch);
+        }
+        c *= 0.8 + 0.4 * vTint.r;
+        c = mix(c, c * vec3(0.7, 0.8, 0.55), smoothstep(0.55, 0.9, vCover.z) * 0.6);
+        c *= 1.0 - vCover.z * 0.5;
+        diffuseColor.rgb *= c * 1.35;
       `)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
         {
@@ -258,7 +276,13 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
           vec2 ty = texture2D(normalMap, vWPos.xz * 0.9).xy * 2.0 - 1.0;
           vec2 tz = texture2D(normalMap, vWPos.xy * 0.9).xy * 2.0 - 1.0;
           vec3 pert = vec3(0.0, tx.y, tx.x) * w.x + vec3(ty.x, 0.0, ty.y) * w.y + vec3(tz.x, tz.y, 0.0) * w.z;
-          nw2 = normalize(nw2 + pert * 0.9);
+          nw2 = normalize(nw2 + pert * 0.5);
+          // 群体の凹凸（高さの勾配で法線を傾ける。遠くでは弱める）
+          vec3 P = vWPos; float e = 0.012;
+          float h0 = coralH(P, vKind);
+          vec3 gr = vec3(coralH(P + vec3(e, 0.0, 0.0), vKind) - h0, coralH(P + vec3(0.0, e, 0.0), vKind) - h0, coralH(P + vec3(0.0, 0.0, e), vKind) - h0) / e;
+          float fadeD = 1.0 - smoothstep(6.0, 22.0, length(vWPos - cameraPosition));
+          nw2 = normalize(nw2 - (gr - dot(gr, nw2) * nw2) * 0.09 * fadeD);
           normal = normalize((viewMatrix * vec4(nw2, 0.0)).xyz);
         }
       `);
@@ -273,6 +297,10 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
 export type CoralKind = {
   /** GLB の名前の候補（形違い。_v2 など。あるものだけ読む） */
   names: string[];
+  /** 手続き生成の枝状サンゴ（names は空でよい）。形違いの数 */
+  branching?: number;
+  /** branching と一緒に：テーブルサンゴ（平らな円盤）にする */
+  table?: boolean;
   /** 高さの範囲（m） */
   h: [number, number];
   /** 幅の倍率（テーブルは横に広がる） */
@@ -312,6 +340,10 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
   const loadedKinds = await Promise.all(o.kinds.map(async (k) => {
     // 形違いごとに読む（標準と遠景）
     const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
+    if (k.branching) {
+      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.table ? buildTableGeo(300 + v * 53) : buildBranchGeo(900 + v * 37 + k.count), map: null });
+      return shapes;
+    }
     await Promise.all(k.names.map(async (nm, idx) => {
       const load = async (u: string) => { try { return await loader.loadAsync(u); } catch { return null; } };
       const getMesh = (gl: Awaited<ReturnType<typeof load>>) => { let m: THREE.Mesh | null = null; gl?.scene.traverse((q) => { if ((q as THREE.Mesh).isMesh && !m) m = q as THREE.Mesh; }); return m as THREE.Mesh | null; };
@@ -358,7 +390,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
       M.compose(P, Q, S);
       const pal = PALETTE[Math.floor(R() * PALETTE.length)];
       const kt = k.tint ?? [1, 1, 1];
-      const lum = 1.0 + R() * 0.5;
+      const lum = k.branching ? 0.85 + R() * 0.4 : 1.0 + R() * 0.5;
       per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
     }
     ok.forEach((sh, si) => {
@@ -538,4 +570,90 @@ export function buildMeadow(o: MeadowOpts): THREE.Mesh {
   mesh.frustumCulled = false;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+// ---------------------------------------------------------------- 枝状サンゴ（ミドリイシの茂み）の形を手続き生成
+/** 高さ 1 の茂み。根元から数本の主枝が出て、先で分岐する。根元は暗く先端は明るい（頂点色） */
+export function buildBranchGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const SIDES = 3;
+  const base = new THREE.Color(0.42, 0.27, 0.13), tip = new THREE.Color(0.95, 0.72, 0.38);
+  const tmp = new THREE.Color();
+  const seg = (a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, ta: number, tb: number) => {
+    const d = b.clone().sub(a).normalize();
+    const u = Math.abs(d.y) < 0.9 ? new THREE.Vector3(0, 1, 0).cross(d).normalize() : new THREE.Vector3(1, 0, 0).cross(d).normalize();
+    const w = d.clone().cross(u);
+    const i0 = pos.length / 3;
+    for (const [p, r, t] of [[a, ra, ta], [b, rb, tb]] as [THREE.Vector3, number, number][]) {
+      tmp.copy(base).lerp(tip, Math.min(1, t));
+      for (let k = 0; k < SIDES; k++) {
+        const ang = (k / SIDES) * Math.PI * 2;
+        pos.push(p.x + (u.x * Math.cos(ang) + w.x * Math.sin(ang)) * r, p.y + (u.y * Math.cos(ang) + w.y * Math.sin(ang)) * r, p.z + (u.z * Math.cos(ang) + w.z * Math.sin(ang)) * r);
+        col.push(tmp.r, tmp.g, tmp.b);
+      }
+    }
+    for (let k = 0; k < SIDES; k++) { const k2 = (k + 1) % SIDES; idx.push(i0 + k, i0 + SIDES + k, i0 + k2, i0 + k2, i0 + SIDES + k, i0 + SIDES + k2); }
+  };
+  const grow = (p: THREE.Vector3, dir: THREE.Vector3, len: number, rad: number, depth: number, t: number) => {
+    const end = p.clone().addScaledVector(dir, len);
+    const r1 = rad * 0.72;
+    seg(p, end, rad, r1, t, t + 0.18);
+    if (depth <= 0) return;
+    const n = R() < 0.5 ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const nd = dir.clone().add(new THREE.Vector3((R() - 0.5) * 1.1, 0.25 + R() * 0.2, (R() - 0.5) * 1.1)).normalize();
+      grow(end, nd, len * (0.72 + R() * 0.12), r1, depth - 1, t + 0.2);
+    }
+  };
+  const stems = 5 + Math.floor(R() * 3);
+  for (let i = 0; i < stems; i++) {
+    const a = (i / stems) * Math.PI * 2 + R();
+    const dir = new THREE.Vector3(Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45).normalize();
+    grow(new THREE.Vector3(Math.cos(a) * 0.04, 0, Math.sin(a) * 0.04), dir, 0.3, 0.038, 2, 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** テーブルサンゴ：細い柄の上に、うねる円盤が広がる。縁が白っぽい（頂点色）。幅 ≒ 2×高さ程度に正規化はしない（高さで拡大される） */
+export function buildTableGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const rad = 3.0, seg = 20, rings = 5;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const top = new THREE.Color(0.5, 0.34, 0.16), rim = new THREE.Color(0.8, 0.62, 0.45), c = new THREE.Color();
+  const ph = R() * 6, f = 2 + Math.floor(R() * 3);
+  // 柄
+  const st = new THREE.CylinderGeometry(0.28, 0.4, 1.0, 6, 1, true); st.translate(0, 0.5, 0);
+  const sp = st.attributes.position;
+  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.4, 0.28, 0.16); }
+  for (const x of st.index!.array) idx.push(x);
+  // 円盤（上面）：外へ少し反り上がり、縁が薄く白い
+  const base = pos.length / 3;
+  pos.push(0, 1.05, 0); col.push(top.r, top.g, top.b);
+  for (let r = 1; r <= rings; r++) {
+    const t = r / rings;
+    for (let k = 0; k < seg; k++) {
+      const a = (k / seg) * Math.PI * 2;
+      const rr = rad * t * (1 + 0.12 * Math.sin(a * f + ph));
+      pos.push(Math.cos(a) * rr, 1.05 + 0.12 * Math.sin(t * 9 + a * 3 + ph) * t + t * t * 0.25, Math.sin(a) * rr);
+      c.copy(top).lerp(rim, Math.pow(t, 3)); col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
+  for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
+    const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
+    idx.push(a0, a1, b0, a1, b1, b0);
+  }
+  // 裏面（暗い）は両面描画に任せる
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }

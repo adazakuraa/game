@@ -57,7 +57,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
   const density = (x: number, z: number) => {
     let d = 0;
     for (const c of clusters) d += Math.exp(-Math.pow(Math.hypot(x - c.x, z - c.z) / (c.r * 1.15), 2));
-    const spur = z > 16 ? 0.35 * (0.5 + 0.5 * Math.sin((x + fbm(x * 0.02, z * 0.02, 2, 5) * 6) * 0.42)) : 0;
+    const spur = z > 16 ? 0.75 * (0.5 + 0.5 * Math.sin((x + fbm(x * 0.02, z * 0.02, 2, 5) * 6) * 0.42)) : 0;
     return Math.min(1, d + spur * sm(16, 30, z));
   };
 
@@ -104,13 +104,12 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const kinds: CoralKind[] = [
-    { names: ['table', 'table_v2', 'table_v3'], h: [0.3, 0.7], wide: 1.2, count: 120, onRock: 0.6 },
-    { names: ['branch-1', 'branch-1_v2'], h: [0.5, 1.2], count: 200, onRock: 0.85 },
-    { names: ['branch-2', 'branch-2_v2'], h: [0.4, 1.0], count: 650, onRock: 0.95 },
-    { names: ['branch-3', 'branch-3_v2', 'carpet-stag', 'carpet-stag_v2'], h: [0.3, 0.8], count: 220, onRock: 0.8 },
-    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 190, onRock: 0.75 },
-    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 160, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 650, onRock: 0.95 },
+    { names: [], branching: 3, table: true, h: [0.25, 0.6], wide: 0.9, count: 200, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
+    { names: [], branching: 4, h: [0.4, 1.0], wide: 1.3, count: 2000, onRock: 0.7, tint: [1.05, 0.95, 0.8] },
+    { names: [], branching: 3, h: [0.3, 0.7], wide: 1.2, count: 1100, onRock: 0.6, tint: [0.9, 0.82, 1.1] },
+    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 110, onRock: 0.75 },
+    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 90, onRock: 0.85 },
+    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 300, onRock: 0.95 },
     { names: ['yagi', 'yagi_v2'], h: [0.5, 1.2], count: 26, onRock: 0.8 },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.7 },
   ];
@@ -120,7 +119,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     groundPick: (r) => {
       for (let t = 0; t < 40; t++) {
         const x = (r() - 0.5) * SIZE * 0.92, z = (r() - 0.5) * SIZE * 0.92;
-        if (r() < density(x, z) * 0.9) return { x, z };
+        if (r() < Math.min(1, density(x, z) * 1.6)) return { x, z };
       }
       return null;
     },
