@@ -75,7 +75,7 @@ pipe.overlay = overlay;
 
 // ---------------- 光と水の調整（スライダー）と、エリアの切り替え
 // LIGHT は見る人が動かす倍率。エリアごとの水の見え方（AreaEnv）はその上に掛かる
-const LIGHT = { sun: 1, sky: 1, exposure: 1, clarity: 1 };
+const LIGHT = { sun: 1, sky: 1, exposure: 1, clarity: 1, rays: 0.4, water: 1 }; // rays：光の筋（上から差し込む光）。既定は前の版の 0.4 倍（強すぎた）。water：海の水そのものの明るさ（遠くの青）
 const ENV_DEFAULT = { sigma: [WATER.sigma.x, WATER.sigma.y, WATER.sigma.z], scatter: [WATER.scatter.r, WATER.scatter.g, WATER.scatter.b], turb: 0.022 };
 function applyLight() {
   const env = area?.env ?? {};
@@ -84,8 +84,9 @@ function applyLight() {
   const k = 1 / Math.max(0.2, LIGHT.clarity);
   OPTICS.uSigma.value.set(sg[0] * k, sg[1] * k, sg[2] * k);
   OPTICS.uTurb.value = (env.turb ?? ENV_DEFAULT.turb) * k;
-  pipe.fogMat.uniforms.uScatter.value.set(sc2[0], sc2[1], sc2[2]);
-  (surface.material.uniforms.uScatter.value as THREE.Vector3).set(sc2[0], sc2[1], sc2[2]);
+  pipe.fogMat.uniforms.uScatter.value.set(sc2[0] * LIGHT.water, sc2[1] * LIGHT.water, sc2[2] * LIGHT.water);
+  (surface.material.uniforms.uScatter.value as THREE.Vector3).set(sc2[0] * LIGHT.water, sc2[1] * LIGHT.water, sc2[2] * LIGHT.water);
+  pipe.fogMat.uniforms.uRays.value = 0.2 * LIGHT.rays;
   sun.intensity = 2.8 * LIGHT.sun * (env.sun ?? 1);
   hemi.intensity = 1.1 * LIGHT.sky * (env.hemi ?? 1);
   hemi.color.setHex(env.hemiColors?.[0] ?? 0xa8dcff);
@@ -485,9 +486,11 @@ function panel() {
   slider('太陽の光', 'sun', 0, 2.5);
   slider('空の光（全体の明るさ）', 'sky', 0, 3);
   slider('露出（画面の明るさ）', 'exposure', 0.4, 2.5);
+  slider('海の明るさ（水の色の明るさ）', 'water', 0.2, 3);
+  slider('光の筋（上から差す光）', 'rays', 0, 2);
   slider('水の透明度', 'clarity', 0.3, 3);
   const rb = document.createElement('button'); rb.textContent = '光を標準に戻す';
-  rb.addEventListener('click', () => { LIGHT.sun = LIGHT.sky = LIGHT.exposure = LIGHT.clarity = 1; applyLight(); panel(); });
+  rb.addEventListener('click', () => { LIGHT.sun = LIGHT.sky = LIGHT.exposure = LIGHT.clarity = LIGHT.water = 1; LIGHT.rays = 0.4; applyLight(); panel(); });
   p.appendChild(rb);
   const ql = document.createElement('label');
   ql.innerHTML = '<span>画質</span>';
