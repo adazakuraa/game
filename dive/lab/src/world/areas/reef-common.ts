@@ -159,7 +159,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
         if (vMass > 0.01) {
           // 群体の種類は大きなまだら（滑らかに混ぜる：境目の円形を出さない）
           float rk = fb(wp * 0.17 + 3.0);
-          float t1 = smoothstep(-0.22, -0.12, rk), t2 = smoothstep(0.44, 0.52, rk), t3 = smoothstep(0.58, 0.66, rk);
+          float t1 = smoothstep(-0.5, -0.38, rk), t2 = smoothstep(0.44, 0.52, rk), t3 = smoothstep(0.58, 0.66, rk);
           float ch = mix(coralH(vWPos, 0.0), coralH(vWPos, 2.0), t1);
           float cc2 = coralH(vWPos * 0.37 + 11.0, 2.0);
           float lm = 0.55 + 0.9 * (0.5 * cc2 + 0.5 * ch);
@@ -187,7 +187,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
           vec2 rg = ripples(wp, pix);
           vec3 nW = normalize(vNW + vec3(tn.x, 0.0, -tn.y) * 0.5 + vec3(-rg.x, 0.0, -rg.y) * 0.5 * (1.0 - cov));
           if (cov > 0.01) {
-            float kd = fb(wp * 0.17 + 3.0) < 0.22 ? 0.0 : 2.0;
+            float kd = 2.0;
             vec3 P = vWPos; float e = 0.012; float h0 = coralH(P, kd);
             vec3 gr = vec3(coralH(P + vec3(e, 0.0, 0.0), kd) - h0, coralH(P + vec3(0.0, e, 0.0), kd) - h0, coralH(P + vec3(0.0, 0.0, e), kd) - h0) / e;
             float fadeD = 1.0 - smoothstep(6.0, 22.0, length(vWPos - cameraPosition));

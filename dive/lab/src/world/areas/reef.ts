@@ -155,9 +155,9 @@ export function buildReefArea(ctx: AreaCtx): Area {
     { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 200, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
     { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1300, onRock: 0.9, clump: 8 },
     { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 400, onRock: 0.85, clump: 8, tint: [0.97, 0.95, 1.03] },
-    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 25, onRock: 0.75 },
+    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 6, onRock: 0.75 },
     { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 30, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 60, onRock: 0.95 },
+    { names: ['carpet-plate', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 60, onRock: 0.95 },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.85 },
   ];
   const ready = buildCoralStock({
