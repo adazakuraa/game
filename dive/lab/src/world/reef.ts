@@ -17,7 +17,7 @@ type Rock = { x: number; z: number; r: number; h: number; seed: number; y: numbe
 const tl = new THREE.TextureLoader();
 // Poly Haven CC0（lab/tex/CREDITS.md）。play.html と同じ階層の tex/ から読む。
 // <名前>.webp＝色、<名前>_r.webp＝起伏（R,G＝法線の xy、B＝高さ）
-function tex(name: string, srgb: boolean) {
+export function tex(name: string, srgb: boolean) {
   const t = tl.load(`tex/${name}.webp`);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;

@@ -7,12 +7,11 @@ import { Caustics } from './water/caustics';
 import { OPTICS, bindCaustics, refractedSun, underwater, WATER } from './water/optics';
 import { Surface } from './water/surface';
 import { Pipeline } from './render/pipeline';
-import { Reef } from './world/reef';
-import { buildCorals, buildSeagrass } from './world/plants';
+import { AREAS } from './world/areas';
+import type { Area } from './world/area';
 import { buildSnow } from './world/snow';
 import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
-import { SIZE } from './world/reef';
 
 const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
 const q = new URLSearchParams(location.search);
@@ -66,15 +65,34 @@ window.addEventListener('resize', resize);
 resize();
 
 // ---------------- 世界
-const reef = new Reef();
-scene.add(reef.group);
-const grass = buildSeagrass(reef, 11, mobile);
-scene.add(grass);
-buildCorals(reef, FLORA, mobile).then((g) => scene.add(g));
+let area!: Area;
+const areaHolder = new THREE.Group();
+scene.add(areaHolder);
 const snow = buildSnow(mobile);
 const overlay = new THREE.Scene();
 overlay.add(snow.points);
 pipe.overlay = overlay;
+
+// ---------------- 光と水の調整（スライダー）と、エリアの切り替え
+// LIGHT は見る人が動かす倍率。エリアごとの水の見え方（AreaEnv）はその上に掛かる
+const LIGHT = { sun: 1, sky: 1, exposure: 1, clarity: 1 };
+const ENV_DEFAULT = { sigma: [WATER.sigma.x, WATER.sigma.y, WATER.sigma.z], scatter: [WATER.scatter.r, WATER.scatter.g, WATER.scatter.b], turb: 0.022 };
+function applyLight() {
+  const env = area?.env ?? {};
+  const sg = env.sigma ?? ENV_DEFAULT.sigma, sc2 = env.scatter ?? ENV_DEFAULT.scatter;
+  // 透明度：1＝そのエリアの既定。小さいほど濁る（吸収と濁りの両方を増やす）
+  const k = 1 / Math.max(0.2, LIGHT.clarity);
+  OPTICS.uSigma.value.set(sg[0] * k, sg[1] * k, sg[2] * k);
+  OPTICS.uTurb.value = (env.turb ?? ENV_DEFAULT.turb) * k;
+  pipe.fogMat.uniforms.uScatter.value.set(sc2[0], sc2[1], sc2[2]);
+  (surface.material.uniforms.uScatter.value as THREE.Vector3).set(sc2[0], sc2[1], sc2[2]);
+  sun.intensity = 2.8 * LIGHT.sun * (env.sun ?? 1);
+  hemi.intensity = 1.1 * LIGHT.sky * (env.hemi ?? 1);
+  hemi.color.setHex(env.hemiColors?.[0] ?? 0xa8dcff);
+  hemi.groundColor.setHex(env.hemiColors?.[1] ?? 0x4a5058);
+  surface.mesh.visible = !env.noSurface;
+  surface.sky.visible = !env.noSurface;
+}
 
 // ---------------- 魚
 // ?only=id,id で読み込む種を絞る（確認を速くする）
@@ -114,17 +132,18 @@ function spawn(sp: SpeciesRender) {
   if (isDeep(e)) {
     // 深場の魚：沖の斜面の深い所（25〜30 m）。底近くから少し上
     const h = hashStr(e.id);
-    const x = ((h % 1000) / 1000 - 0.5) * SIZE * 0.8, z = SIZE * 0.36 + ((h >> 10) % 100) / 100 * SIZE * 0.1;
-    const fl = reef.floor(x, z);
+    const SZ = area.half * 2;
+    const x = ((h % 1000) / 1000 - 0.5) * SZ * 0.8, z = SZ * 0.36 + ((h >> 10) % 100) / 100 * SZ * 0.1;
+    const fl = area.floor(x, z);
     center = new THREE.Vector3(x, fl + (big ? 3 : 0.8 + ((h >> 4) % 10) * 0.25), z);
   } else {
-    const rk = reef.rocks[(hashStr(e.id) % reef.rocks.length)];
+    const rk = area.rocks.length ? area.rocks[(hashStr(e.id) % area.rocks.length)] : { x: ((hashStr(e.id) % 1000) / 1000 - 0.5) * area.half, z: ((hashStr(e.id) >> 10) % 1000) / 1000 * area.half - area.half * 0.5, r: 2 };
     center = new THREE.Vector3(rk.x + (big ? 0 : rk.r * 1.2), 0, rk.z);
-    const fl = reef.floor(center.x, center.z);
+    const fl = area.floor(center.x, center.z);
     center.y = Math.min(-1.5, fl + (big ? 3.5 : 1.2 + Math.random() * 1.5));
   }
   const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile ? 0.6 : 1)));
-  const g = new FishGroup(sp, n, { center, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => reef.floor(x, z), top: isDeep(e) ? center.y + 5 : -1.2 });
+  const g = new FishGroup(sp, n, { center, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => area.floor(x, z), top: isDeep(e) ? center.y + 5 : -1.2 });
   groups.push(g);
   scene.add(g.mesh);
 }
@@ -140,6 +159,65 @@ function hashStr(s: string) {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 }
+
+// ---------------- エリア
+let spotIdx = -1;
+let spotTimer = 0;
+function respawnFish() {
+  for (const g of groups) scene.remove(g.mesh);
+  groups.length = 0;
+  if (AUDIT) return;
+  for (const sp of loaded.values()) spawn(sp);
+}
+function setArea(id: string, first = false) {
+  const def = AREAS.find((d) => d.id === id) ?? AREAS[0];
+  if (area) { areaHolder.remove(area.group); area.dispose?.(); }
+  const t0 = performance.now();
+  area = def.build({ mobile, floraBase: FLORA });
+  areaHolder.add(area.group);
+  console.log(`エリア ${def.id} を作った ${(performance.now() - t0).toFixed(0)} ms`);
+  applyLight();
+  apply();
+  if (!first) { if (mode === 'view') setMode('dive'); respawnFish(); }
+  cam.position.set(area.start.x, area.floor(area.start.x, area.start.z) + 2.5, area.start.z);
+  diverVel.set(0, 0, 0);
+  yaw = area.start.yaw; pitch = -0.1;
+  spotIdx = -1;
+  $('bArea').textContent = area.name;
+  document.querySelectorAll('#areas button[data-a]').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.a === def.id));
+  const u = new URL(location.href); u.searchParams.set('area', def.id); u.searchParams.delete('spot'); history.replaceState(null, '', u);
+}
+function gotoSpot(i: number) {
+  if (!area.views.length) return;
+  spotIdx = ((i % area.views.length) + area.views.length) % area.views.length;
+  const v = area.views[spotIdx];
+  if (mode === 'view') setMode('dive');
+  cam.position.set(v.x, Math.max(v.y, area.floor(v.x, v.z) + 0.9), v.z);
+  diverVel.set(0, 0, 0);
+  yaw = v.yaw; pitch = v.pitch;
+  const el = $('spotname');
+  el.textContent = `${area.name}　${spotIdx + 1} / ${area.views.length}　${v.name}`;
+  el.classList.add('show'); spotTimer = 3;
+  const u = new URL(location.href); u.searchParams.set('spot', String(spotIdx)); history.replaceState(null, '', u);
+}
+function stepArea(d: number) {
+  const i = AREAS.findIndex((a) => a.id === area.id);
+  setArea(AREAS[(i + d + AREAS.length) % AREAS.length].id);
+}
+{
+  const box = $('areas');
+  for (const d of AREAS) {
+    const b = document.createElement('button');
+    b.dataset.a = d.id;
+    b.innerHTML = `${d.name}<small>${d.sub}</small>`;
+    b.addEventListener('click', () => { box.classList.remove('show'); setArea(d.id); });
+    box.appendChild(b);
+  }
+}
+$('bArea').addEventListener('click', () => { $('areas').classList.toggle('show'); $('list').classList.remove('show'); $('panel').classList.remove('show'); });
+$('bAPrev').addEventListener('click', () => stepArea(-1));
+$('bANext').addEventListener('click', () => stepArea(1));
+$('bSpot').addEventListener('click', () => gotoSpot(spotIdx + 1));
 
 // ---------------- 観察モード
 type Mode = 'dive' | 'view';
@@ -158,16 +236,16 @@ function viewSpot(size: number) {
   let best = { x: -20, z: -45, d: -1 };
   for (let i = 0; i < 120; i++) {
     const x = -60 + (i % 12) * 11, z = -60 + Math.floor(i / 12) * 13;
-    const fl = reef.floor(x, z);
+    const fl = area.floor(x, z);
     const room = -fl - 1; // 水面までの高さ
     if (room < size * 1.2 + 3) continue;
     let d = 1e9;
-    for (const r of reef.rocks) d = Math.min(d, Math.hypot(r.x - x, r.z - z) - r.r);
+    for (const r of area.rocks) d = Math.min(d, Math.hypot(r.x - x, r.z - z) - r.r);
     // 浅い方を少し優先（明るい）
     const score = Math.min(d, need * 1.5) - (-fl) * 0.05;
     if (score > best.d) best = { x, z, d: score };
   }
-  const fl = reef.floor(best.x, best.z);
+  const fl = area.floor(best.x, best.z);
   VIEW_AT.set(best.x, Math.min(-size * 0.6 - 1.2, fl + Math.max(2.2, size * 0.7 + 0.8)), best.z);
 }
 async function openView(id: string) {
@@ -379,6 +457,24 @@ function panel() {
   tog('shadows', '影');
   tog('grass', '海草');
   tog('snow', '浮遊物');
+  const slider = (label: string, key: keyof typeof LIGHT, min: number, max: number) => {
+    const l = document.createElement('label');
+    l.innerHTML = `<span>${label}</span>`;
+    const r = document.createElement('input');
+    r.type = 'range'; r.min = String(min); r.max = String(max); r.step = '0.05'; r.value = String(LIGHT[key]);
+    const v = document.createElement('small'); v.textContent = LIGHT[key].toFixed(2);
+    r.addEventListener('input', () => { LIGHT[key] = +r.value; v.textContent = (+r.value).toFixed(2); applyLight(); });
+    l.append(r, v);
+    p.appendChild(l);
+  };
+  const head = document.createElement('div'); head.style.cssText = 'font-size:11px;opacity:.7;margin:8px 0 2px'; head.textContent = '光の明るさ（1＝標準）'; p.appendChild(head);
+  slider('太陽の光', 'sun', 0, 2.5);
+  slider('空の光（全体の明るさ）', 'sky', 0, 3);
+  slider('露出（画面の明るさ）', 'exposure', 0.4, 2.5);
+  slider('水の透明度', 'clarity', 0.3, 3);
+  const rb = document.createElement('button'); rb.textContent = '光を標準に戻す';
+  rb.addEventListener('click', () => { LIGHT.sun = LIGHT.sky = LIGHT.exposure = LIGHT.clarity = 1; applyLight(); panel(); });
+  p.appendChild(rb);
   const ql = document.createElement('label');
   ql.innerHTML = '<span>画質</span>';
   const qs = document.createElement('select');
@@ -404,7 +500,7 @@ function apply() {
   pipe.fogMat.uniforms.uFogOn.value = SET.fog ? 1 : 0;
   pipe.dofOn = SET.dof && mode === 'view'; // ボケは観察（写真）の時だけ。泳ぐ時は目で見るのと同じくくっきり
   sun.castShadow = SET.shadows;
-  grass.visible = SET.grass;
+  if (area?.grass) area.grass.visible = SET.grass;
   surface.material.uniforms.uAmp.value = SET.waves;
   caustics.amp = SET.waves;
   if (SET.quality > 0 && pipe.scale !== SET.quality) { pipe.scale = SET.quality; resize(); }
@@ -412,7 +508,7 @@ function apply() {
 }
 panel();
 apply();
-$('bSet').addEventListener('click', () => { $('panel').classList.toggle('show'); $('list').classList.remove('show'); });
+$('bSet').addEventListener('click', () => { $('panel').classList.toggle('show'); $('list').classList.remove('show'); $('areas').classList.remove('show'); });
 
 // ---------------- 入力と更新
 const input = new Input(renderer.domElement, $('stick'), $('knob'));
@@ -448,18 +544,19 @@ function update(dt: number) {
     cam.position.addScaledVector(diverVel, dt);
     // 岩は固い：横から当たったら（足元が急に 0.5 m 以上高くなる所）そこで止まり、岩に沿って滑る（本編の resolveSphere の代わり）
     {
-      const fNew = reef.floor(cam.position.x, cam.position.z) + 0.7;
+      const fNew = area.floor(cam.position.x, cam.position.z) + 0.7;
       if (cam.position.y < fNew - 0.5) {
-        const fx = reef.floor(cam.position.x, pz) + 0.7, fz = reef.floor(px, cam.position.z) + 0.7;
+        const fx = area.floor(cam.position.x, pz) + 0.7, fz = area.floor(px, cam.position.z) + 0.7;
         if (cam.position.y >= fx - 0.5) { cam.position.z = pz; diverVel.z = 0; }
         else if (cam.position.y >= fz - 0.5) { cam.position.x = px; diverVel.x = 0; }
         else { cam.position.x = px; cam.position.z = pz; diverVel.x = 0; diverVel.z = 0; }
       }
     }
-    const fl = reef.floor(cam.position.x, cam.position.z) + 0.7;
+    const fl = area.floor(cam.position.x, cam.position.z) + 0.7;
     if (cam.position.y < fl) { cam.position.y = fl; diverVel.y = Math.max(0, diverVel.y); }
-    if (cam.position.y > -0.35) { cam.position.y = -0.35; diverVel.y = Math.min(0, diverVel.y); }
-    const lim = 75;
+    const top = (area.ceiling ? area.ceiling(cam.position.x, cam.position.z) : 0) - 0.35;
+    if (cam.position.y > top) { cam.position.y = top; diverVel.y = Math.min(0, diverVel.y); }
+    const lim = area.half;
     cam.position.x = Math.max(-lim, Math.min(lim, cam.position.x));
     cam.position.z = Math.max(-lim, Math.min(lim, cam.position.z));
     const roll = Math.sin(t * 0.7) * 0.012 + Math.max(-0.06, Math.min(0.06, -input.moveX * 0.06));
@@ -479,7 +576,7 @@ function update(dt: number) {
     cam.position.copy(c).addScaledVector(dir, viewDist);
     if (showOld && !oldOnly) cam.position.x += L * 0.8;
     // 水面より上・海底より下に出ない（大きい魚を上から見る時など）
-    cam.position.y = Math.min(-0.6, Math.max(reef.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
+    cam.position.y = Math.min(-0.6, Math.max(area.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
     cam.lookAt(showOld && !oldOnly ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
     focusTarget = viewDist;
   }
@@ -487,20 +584,24 @@ function update(dt: number) {
   for (const g of groups) g.update(dt);
   if (viewGroup) viewGroup.update(dt);
   // 海草を押す物：ダイバーと、近い魚
-  reef.push[0].set(cam.position.x, cam.position.y - 0.3, cam.position.z, 0.7);
-  let k = 1;
-  for (const g of groups) {
-    if (k >= 8) break;
-    const f = g.fish[0];
-    if (f.pos.distanceToSquared(cam.position) < 400 && f.pos.y - reef.floor(f.pos.x, f.pos.z) < 1.2) {
-      reef.push[k++].set(f.pos.x, f.pos.y, f.pos.z, g.sp.entry.size * 1.2);
+  const push = area.push;
+  if (push) {
+    push[0].set(cam.position.x, cam.position.y - 0.3, cam.position.z, 0.7);
+    let k = 1;
+    for (const g of groups) {
+      if (k >= 8) break;
+      const f = g.fish[0];
+      if (f.pos.distanceToSquared(cam.position) < 400 && f.pos.y - area.floor(f.pos.x, f.pos.z) < 1.2) {
+        push[k++].set(f.pos.x, f.pos.y, f.pos.z, g.sp.entry.size * 1.2);
+      }
     }
+    for (; k < 8; k++) push[k].set(0, -999, 0, 0);
   }
-  for (; k < 8; k++) reef.push[k].set(0, -999, 0, 0);
-  reef.uniforms.uFlow.value = t;
+  area.update?.(t, dt, cam);
 }
 
 function frame() {
+  if (spotTimer > 0) { spotTimer -= 1 / 60; if (spotTimer <= 0) $('spotname').classList.remove('show'); }
   const now = performance.now(); const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   t += dt;
   OPTICS.uTime.value = t;
@@ -531,7 +632,7 @@ function frame() {
     const lum = g[0] * 0.25 + g[1] * 0.6 + g[2] * 0.15;
     pipe.finalMat.uniforms.uWB.value.set(g[0] / lum, g[1] / lum, g[2] / lum);
     // 目の慣れ：暗い所では少し明るく見える（深さの暗さを全部は打ち消さない）
-    pipe.finalMat.uniforms.uExposure.value = 1.25 * Math.min(1.6, 1 + dep * 0.03);
+    pipe.finalMat.uniforms.uExposure.value = 1.25 * LIGHT.exposure * Math.min(1.6, 1 + dep * 0.03);
   }
   snow.points.visible = SET.snow;
   snow.update(t, cam, pipe.rtScene.height, pipe.rtScene.texture, pipe.rtScene.width, pipe.rtScene.height);
@@ -551,8 +652,7 @@ function frame() {
 
 void WATER;
 setMode('dive');
-cam.position.set(-6, reef.floor(-6, -30) + 2.5, -30);
-yaw = 0.3;
+setArea(q.get('area') && AREAS.some((d) => d.id === q.get('area')) ? q.get('area')! : 'reef', true);
 loadAll();
 // URL で種と向きが指定されていたら、その画面から始める
 if (q.get('fish') && entries.some((e) => e.id === q.get('fish'))) {
@@ -571,7 +671,7 @@ requestAnimationFrame(frame);
   set: (k: string, v: any) => { (SET as any)[k] = v; apply(); },
   ready: () => loadedCount >= entries.length,
   loaded: () => loadedCount,
-  reef,
+  area: () => area, setArea, gotoSpot, light: LIGHT, applyLight,
   species: (id: string) => loaded.get(id),
   probe: (fx: number, fy: number) => {
     const rt = pipe.rtScene, b = new Uint16Array(4);

@@ -19,6 +19,14 @@
   #panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0; }
   #list { position: fixed; top: 52px; left: 8px; width: min(320px, 90vw); max-height: 72vh; overflow: auto; background: rgba(4, 22, 32, .9); border: 1px solid rgba(160,220,240,.3); border-radius: 10px; padding: 6px; display: none; z-index: 6; }
   #list.show { display: block; }
+  #areas { position: fixed; top: 52px; left: 8px; width: min(340px, 92vw); max-height: 72vh; overflow: auto; background: rgba(4, 22, 32, .92); border: 1px solid rgba(160,220,240,.3); border-radius: 10px; padding: 8px; z-index: 6; display: none; }
+  #areas.show { display: block; }
+  #areas button { display: block; width: 100%; text-align: left; margin: 3px 0; }
+  #areas button small { display: block; opacity: .65; font-size: 11px; margin-top: 2px; }
+  #areas .vh { font-size: 11px; opacity: .7; margin: 10px 4px 2px; }
+  #spotname { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.45); padding: 5px 12px; border-radius: 14px; font-size: 13px; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  #spotname.show { opacity: 1; }
+  input[type=range] { width: 130px; }
   #list .grp { font-size: 11px; opacity: .7; margin: 8px 4px 2px; }
   #list button { display: block; width: 100%; text-align: left; margin: 2px 0; }
   #info { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0)); font-size: 12px; background: rgba(0,0,0,.4); padding: 6px 8px; border-radius: 8px; z-index: 4; max-width: 60vw; }
@@ -43,11 +51,13 @@
   <span id="title">BLUE DEPTHS LAB</span>
   <button id="bDive" class="on">泳ぐ</button>
   <button id="bView">観察</button>
+  <button id="bAPrev">◀</button><button id="bArea">エリア</button><button id="bANext">▶</button><button id="bSpot">見どころ ▶</button>
   <button id="bList">魚の一覧</button>
   <button id="bSet">設定</button>
   <button id="bPerf">計測</button>
 </div>
 <div id="list"></div>
+<div id="areas"></div>
 <div id="panel"></div>
 <div id="views">
   <button data-v="side">横</button><button data-v="front">前</button><button data-v="top">上</button><button data-v="below">下</button><button data-v="back">後ろ</button><button data-v="quarter">斜め</button>
@@ -57,6 +67,7 @@
 <div id="stick"><div id="knob"></div></div>
 <div id="updown"><button id="bUp">上へ</button><button id="bDown">下へ</button></div>
 <div id="info"></div>
+<div id="spotname"></div>
 <div id="fps"></div>
 <div id="perf"></div>
 <div id="loading"><div>海を準備しています…</div><div class="bar2"><div id="lbar"></div></div><div id="ltext" style="font-size:12px;opacity:.7"></div></div>
