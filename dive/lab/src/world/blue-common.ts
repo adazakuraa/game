@@ -242,9 +242,9 @@ export async function scatterGLB(url: string, farUrl: string | null, placements:
 }
 
 /** ダイバーのライト（深海）：カメラの向きへ向けたスポットと、手元の小さな点光源 */
-export function diverLight(group: THREE.Group, opts: { spot?: number; point?: number; color?: number; reach?: number } = {}) {
+export function diverLight(group: THREE.Group, opts: { spot?: number; point?: number; color?: number; reach?: number; angle?: number; penumbra?: number } = {}) {
   const color = opts.color ?? 0xe8f2ff;
-  const spot = new THREE.SpotLight(color, opts.spot ?? 260, opts.reach ?? 70, 0.62, 0.65, 2);
+  const spot = new THREE.SpotLight(color, opts.spot ?? 260, opts.reach ?? 70, opts.angle ?? 0.62, opts.penumbra ?? 0.65, 2);
   const point = new THREE.PointLight(color, opts.point ?? 18, 14, 2);
   group.add(spot, spot.target, point);
   const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
