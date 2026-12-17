@@ -59,7 +59,7 @@ export function buildCaveArea(_ctx: AreaCtx): Area {
     let pile = 0;
     for (const h of HOLES) {
       const dd = Math.hypot(x - h.x, z - h.z);
-      if (dd < 18) pile = Math.max(pile, (h.r > 5 ? 5.5 : 3) * Math.exp(-Math.pow(dd / (h.r * 1.1), 2)) * (0.55 + 0.9 * (1 - Math.abs(fbm(x * 0.28, z * 0.28, 3, 9)) * 2)));
+      if (dd < 18) pile = Math.max(pile, (h.r > 5 ? 5.5 : 3) * Math.exp(-Math.pow(dd / (h.r * 1.1), 2)) * (0.75 + 0.5 * fbm(x * 0.2, z * 0.2, 3, 9)));
     }
     let f: number, r: number;
     if (e >= 1) { f = mid; r = mid; }
@@ -182,12 +182,12 @@ export function buildCaveArea(_ctx: AreaCtx): Area {
         void main(){
           vec3 v = normalize(cameraPosition - vW);
           float f = abs(dot(normalize(vN), v));
-          float edge = pow(f, 1.4);
+          float edge = smoothstep(0.0, 0.45, f);
           float depth = -vY;
           float ang = atan(vN.z, vN.x);
           float streak = 0.55 + 0.6 * vn(vec2(ang * 7.0 + uT * 0.05, depth * 0.06 - uT * 0.02)) + 0.3 * vn(vec2(ang * 19.0, depth * 0.15 + uT * 0.04));
           float prof = exp(-depth * 0.045) * smoothstep(0.0, 2.5, depth) * (1.0 - smoothstep(uDepth - 5.0, uDepth, depth));
-          vec3 col = vec3(0.35, 0.8, 1.0) * edge * streak * prof * uI * 0.42;
+          vec3 col = vec3(0.35, 0.8, 1.0) * edge * streak * prof * uI * 0.75;
           gl_FragColor = vec4(col, 0.0);
         }`,
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -253,7 +253,7 @@ export function buildCaveArea(_ctx: AreaCtx): Area {
     rocks,
     start: { x: -8, z: -40, yaw: 2.4 },
     views,
-    env: { sigma: [0.2, 0.05, 0.04], scatter: [0.006, 0.06, 0.1], turb: 0.012, sun: 1.0, hemi: 1.0, hemiColors: [0x7fc8d8, 0x7a9aa0], noSurface: true, particles: 1.4 },
+    env: { sigma: [0.2, 0.05, 0.04], scatter: [0.006, 0.06, 0.1], turb: 0.012, sun: 1.0, hemi: 1.5, hemiColors: [0x7fc8d8, 0x7a9aa0], noSurface: true, particles: 1.4 },
     update(t) {
       for (const m of beamMats) m.uniforms.uT.value = t;
       for (const m of haloMats) m.uniforms.uT.value = t;

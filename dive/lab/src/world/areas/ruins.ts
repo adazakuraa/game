@@ -66,13 +66,13 @@ export function buildRuinsArea(_ctx: AreaCtx): Area {
   const blocks: THREE.BufferGeometry[] = [];
 
   // ---- 地形メッシュ
-  const terrainMat = stoneMaterial({ key: 'ruins-terrain', tint: [0.62, 0.72, 0.72], sandTint: [1.15, 1.12, 1.0], terrain: true, algae: 0.55, algaeColor: [0.3, 0.45, 0.22], coral: 0.2, barnacle: 0.3, dust: 0.12 });
+  const terrainMat = stoneMaterial({ key: 'ruins-terrain', tint: [0.7, 0.68, 0.7], sandTint: [0.85, 0.9, 0.92], terrain: true, algae: 0.4, algaeColor: [0.45, 0.5, 0.2], coral: 0.9, barnacle: 0.5, dust: 0.1 });
   const tg = heightMesh(SIZE, 380, ground, rockMask);
   const tm = new THREE.Mesh(tg, terrainMat);
   tm.receiveShadow = true;
   group.add(tm);
 
-  const stoneMat = stoneMaterial({ key: 'ruins-stone', tint: [0.68, 0.76, 0.76], algae: 0.6, algaeColor: [0.3, 0.42, 0.2], coral: 0.45, barnacle: 0.8, dust: 0.5, scale: 0.5 });
+  const stoneMat = stoneMaterial({ key: 'ruins-stone', tint: [0.7, 0.68, 0.68], algae: 0.45, algaeColor: [0.45, 0.5, 0.2], coral: 0.9, barnacle: 0.9, dust: 0.5, scale: 0.5 });
 
   // 石材を置く：中心の x,z、地面から埋める深さ embed、上面は格子に反映する
   const yOf = (x: number, z: number) => grid.get(x, z);
@@ -247,7 +247,7 @@ export function buildRuinsArea(_ctx: AreaCtx): Area {
     rocks,
     start: { x: -48, z: -30, yaw: 0.8 },
     views,
-    env: { sigma: [0.27, 0.046, 0.024], scatter: [0.012, 0.15, 0.3], turb: 0.016, sun: 1.1, hemi: 1.5 },
+    env: { sigma: [0.28, 0.05, 0.02], scatter: [0.008, 0.11, 0.34], turb: 0.013, sun: 1.1, hemi: 1.5 },
   };
   return area;
 }
@@ -342,7 +342,7 @@ function buildGrowthOnTerrain(R: () => number, h: (x: number, z: number) => numb
 // ============ 沈船 ============
 function hullMaterial(kind: 'wood' | 'iron') {
   const mat = stoneMaterial(kind === 'wood'
-    ? { key: 'hull-wood', tint: [0.85, 0.68, 0.52], algae: 0.7, algaeColor: [0.3, 0.38, 0.18], coral: 0.35, barnacle: 0.9, dust: 0.6, scale: 0.8, roughness: 0.95 }
+    ? { key: 'hull-wood', tint: [0.55, 0.42, 0.32], algae: 0.4, algaeColor: [0.3, 0.38, 0.18], coral: 0.35, barnacle: 0.9, dust: 0.6, scale: 0.8, roughness: 0.95 }
     : { key: 'hull-iron', tint: [0.75, 0.42, 0.26], algae: 0.6, algaeColor: [0.3, 0.36, 0.18], coral: 0.7, barnacle: 1.0, dust: 0.4, scale: 0.7, roughness: 0.85 });
   const iron = kind === 'iron' ? 1 : 0;
   const prev = mat.onBeforeCompile;
@@ -364,7 +364,7 @@ function hullMaterial(kind: 'wood' | 'iron') {
           float hh2 = fract(sin(dot(cell + 7.0, vec2(39.3, 11.1))) * 24634.6345);
           float hi = smoothstep(0.25, 1.0, abs(ang));
           float lost = smoothstep(0.1, 0.0, vHull.x - 0.0) + smoothstep(0.78, 1.0, vHull.x) * 0.3;
-          float keep = ${iron ? '0.92' : '0.97'} - hi * ${iron ? '0.45' : '0.5'} - lost * 0.6 + (hh2 - 0.5) * 0.2;
+          float keep = ${iron ? '0.92' : '0.985'} - hi * ${iron ? '0.45' : '0.3'} - lost * 0.6 + (hh2 - 0.5) * 0.2;
           if (hh > keep) discard;
           float gv = fract((ang + 1.0) * ${iron ? '5.0' : '13.0'}), gu = fract(along / (pl * ${iron ? '4.0' : '5.0'}));
           groove = 0.55 + 0.45 * smoothstep(0.0, 0.1, min(gv, 1.0 - gv)) * ${iron ? 'smoothstep(0.0, 0.05, min(gu, 1.0 - gu))' : '1.0'};
@@ -427,6 +427,7 @@ function buildWreck(kind: 'wood' | 'iron', L: number, B: number, D: number, seed
         v.z *= 0.985; v.y += 0.03;
         pts.push(v);
       }
+      if (lim > 1.3) { const t = pts[pts.length - 1].clone(); t.y += 0.5 + R() * 0.5; pts.push(t); }
       addTube(pts, kind === 'wood' ? 0.16 : 0.09);
     }
   }
