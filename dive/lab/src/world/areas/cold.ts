@@ -233,8 +233,8 @@ export function buildColdArea(ctx: AreaCtx): Area {
   }
   const kombuK = buildKelp(kombu, {
     stipeW: 0.012, leafGap: 0.45, leafLen: [1.2, 3.2], leafW: [0.14, 0.26], leafFrom: 0.05, leafUp: [0.82, 0.97],
-    canopy: 0, canopyGap: 0, leafLo: [0.16, 0.13, 0.04], leafHi: [0.42, 0.34, 0.09], stipeCol: [0.2, 0.16, 0.06],
-    glow: 0.25, sway: 0.1, lean: 0.05, clampSurface: false, seg: 7,
+    canopy: 0, canopyGap: 0, leafLo: [0.14, 0.09, 0.03], leafHi: [0.3, 0.2, 0.05], stipeCol: [0.2, 0.16, 0.06],
+    glow: 0.08, sway: 0.1, lean: 0.05, clampSurface: false, seg: 7,
   }, 31, push);
   const redK = buildKelp(red, {
     stipeW: 0.006, leafGap: 0.07, leafLen: [0.18, 0.45], leafW: [0.015, 0.04], leafFrom: 0.02, leafUp: [0.3, 0.85],

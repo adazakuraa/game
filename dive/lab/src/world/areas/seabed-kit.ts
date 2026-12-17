@@ -126,7 +126,7 @@ export class Seabed {
           float rkw = smoothstep(0.65, 0.95, cw + (fb(wp * 0.6) - 0.5) * 0.5) * step(0.5, uCobble + 0.35);
           vec3 base = mix(sand, gv, grav);
           base = mix(base, rk * 1.1, rkw * 0.8);
-          base = mix(base, base * vec3(0.7, 0.8, 0.55), smoothstep(0.55, 0.85, fb(wp * 0.11 + 13.0)) * 0.45);
+          base = mix(base, base * vec3(0.82, 0.88, 0.7), smoothstep(0.55, 0.85, fb(wp * 0.11 + 13.0)) * 0.3);
           diffuseColor.rgb *= base * 1.25 * vAO;
         `)
         .replace('#include <normal_fragment_maps>', /* glsl */ `
@@ -164,7 +164,7 @@ export class Seabed {
       const rr = rng(sd * 97 + 3);
       // 角ばった転石：大きなゆがみ＋面（平らな割れ面）＋割れ目
       const nf = 9 + Math.floor(rr() * 6);
-      const asp = 0.75 + rr() * 0.7, rot = rr() * 6.28; // 横に細長い
+      const asp = 0.82 + rr() * 0.4, rot = rr() * 6.28; // 横に細長い
       const facets: THREE.Vector3[] = [];
       for (let k = 0; k < nf; k++) facets.push(new THREE.Vector3(rr() - 0.5, (rr() - 0.4) * 0.8, rr() - 0.5).normalize());
       const ks = o.knobScale ?? 1;
