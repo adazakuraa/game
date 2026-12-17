@@ -54,7 +54,7 @@ export type SandOpts = {
 
 export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt?: (x: number, z: number) => number): THREE.Mesh {
   const size = field.size;
-  const seg = massAt ? 456 : 256;
+  const seg = massAt ? 390 : 256;
   const g = new THREE.PlaneGeometry(size, size, seg, seg);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position as THREE.BufferAttribute;
@@ -146,9 +146,10 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
         float hS = texture2D(normalMap, wp / 2.7).b, hR = texture2D(tRubbleN, wp / 2.1).b;
         float rubble = clamp((rw - 0.5 + (hR - hS) * 0.6) * 5.0 + 0.5, 0.0, 1.0) * step(0.02, rw);
         // 砂の色：浅い所・岩が多い所ほど、茶〜灰褐色で暗い（岩・サンゴの死骸が混ざる）。深く岩から遠い所は白
-        float brn = 0.4 * smoothstep(-6.0, -2.7, vWPos.y) + 0.75 * vNear + 0.3 * (fb(wp * 0.07 + 21.0) - 0.4);
-        brn = clamp(brn * 1.3, 0.0, 0.9);
-        sand = mix(sand, vec3(0.62, 0.52, 0.38) * (0.55 + 0.6 * grain), clamp(brn, 0.0, 0.85));
+        float shallow = smoothstep(-6.5, -3.0, vWPos.y);
+        float brn = 0.4 * shallow + 1.1 * vNear + 0.8 * smoothstep(0.3, 0.55, fb(wp * 0.045 + 21.0));
+        brn = clamp(brn, 0.0, 0.95);
+        sand = mix(sand, vec3(0.42, 0.31, 0.2) * (0.55 + 0.7 * grain), brn);
         vec3 base = mix(sand, rb * 0.95, rubble);
         // 藻の膜：緑がかった茶色のむら（岩の近く・くぼみ。量は uSand.w）
         float alg = smoothstep(0.55, 0.85, fb(wp * 0.11 + 13.0)) * uSand.w;
@@ -156,16 +157,17 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
         // 礁の塊：砂と同じ面。塊の度合い（vMass）で、砂⇄瓦礫の裾野⇄群体の被覆へ
         float cov = smoothstep(0.03, 0.22, vMass);
         if (vMass > 0.01) {
-          float rk = vn(wp * 0.17 + 3.0);
-          float kind = rk < 0.08 ? 0.0 : (rk < 0.5 ? 2.0 : (rk < 0.8 ? 3.0 : 4.0));
-          float ch = coralH(vWPos, kind < 0.5 ? 0.0 : 2.0);
+          // 群体の種類は大きなまだら（滑らかに混ぜる：境目の円形を出さない）
+          float rk = fb(wp * 0.17 + 3.0);
+          float t1 = smoothstep(-0.22, -0.12, rk), t2 = smoothstep(0.44, 0.52, rk), t3 = smoothstep(0.58, 0.66, rk);
+          float ch = mix(coralH(vWPos, 0.0), coralH(vWPos, 2.0), t1);
           float cc2 = coralH(vWPos * 0.37 + 11.0, 2.0);
           float lm = 0.55 + 0.9 * (0.5 * cc2 + 0.5 * ch);
-          vec3 cl;
-          if (kind < 0.5) { cl = mix(vec3(0.4, 0.5, 0.32), vec3(0.52, 0.54, 0.3), cc2) * lm; cl = mix(vec3(0.07, 0.13, 0.1), cl, 0.25 + 0.75 * ch); }
-          else if (kind < 2.5) { cl = mix(vec3(0.6, 0.46, 0.26), vec3(0.5, 0.45, 0.28), cc2) * lm; cl = mix(cl * 0.55, cl, 0.4 + 0.6 * ch); }
-          else if (kind < 3.5) { cl = mix(vec3(0.5, 0.4, 0.42), vec3(0.58, 0.5, 0.42), cc2) * lm; cl = mix(cl * 0.6, cl, 0.4 + 0.6 * ch); }
-          else { cl = mix(vec3(0.58, 0.55, 0.46), vec3(0.36, 0.44, 0.28), smoothstep(0.35, 0.7, cc2)) * lm; cl = mix(cl * 0.6, cl, 0.4 + 0.6 * ch); }
+          vec3 cBr = mix(vec3(0.24, 0.3, 0.24), mix(vec3(0.4, 0.5, 0.32), vec3(0.52, 0.54, 0.3), cc2) * lm, 0.25 + 0.75 * ch);
+          vec3 cMa = mix(vec3(0.6, 0.46, 0.26), vec3(0.5, 0.45, 0.28), cc2) * lm; cMa = mix(cMa * 0.55, cMa, 0.4 + 0.6 * ch);
+          vec3 cEn = mix(vec3(0.5, 0.4, 0.42), vec3(0.58, 0.5, 0.42), cc2) * lm; cEn = mix(cEn * 0.6, cEn, 0.4 + 0.6 * ch);
+          vec3 cDe = mix(vec3(0.58, 0.55, 0.46), vec3(0.36, 0.44, 0.28), smoothstep(0.35, 0.7, cc2)) * lm; cDe = mix(cDe * 0.6, cDe, 0.4 + 0.6 * ch);
+          vec3 cl = mix(mix(mix(cBr, cMa, t1), cEn, t2), cDe, t3);
           // 塊の裾は死んだ群体と藻（暗く緑がかる）、縁のすぐ外は砕けたサンゴの瓦礫
           cl = mix(cl, cl * vec3(0.7, 0.8, 0.55), (1.0 - smoothstep(0.12, 0.5, vMass)) * 0.6);
           cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.82);
@@ -185,7 +187,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
           vec2 rg = ripples(wp, pix);
           vec3 nW = normalize(vNW + vec3(tn.x, 0.0, -tn.y) * 0.5 + vec3(-rg.x, 0.0, -rg.y) * 0.5 * (1.0 - cov));
           if (cov > 0.01) {
-            float kd = vn(wp * 0.17 + 3.0) < 0.08 ? 0.0 : 2.0;
+            float kd = fb(wp * 0.17 + 3.0) < 0.22 ? 0.0 : 2.0;
             vec3 P = vWPos; float e = 0.012; float h0 = coralH(P, kd);
             vec3 gr = vec3(coralH(P + vec3(e, 0.0, 0.0), kd) - h0, coralH(P + vec3(0.0, e, 0.0), kd) - h0, coralH(P + vec3(0.0, 0.0, e), kd) - h0) / e;
             float fadeD = 1.0 - smoothstep(6.0, 22.0, length(vWPos - cameraPosition));
@@ -377,6 +379,9 @@ export type CoralKind = {
   table?: boolean;
   /** branching と一緒に：小さな丸い群体（塊状・被覆状）の低ポリ */
   dome?: boolean;
+  /** branching と一緒に：ハナヤサイ（短い太い枝が半球に密）／ウミウチワ・ヤギ（平面の分岐） */
+  cauli?: boolean;
+  fan?: boolean;
   /** 高さの範囲（m） */
   h: [number, number];
   /** 幅の倍率（テーブルは横に広がる） */
@@ -419,7 +424,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
     // 形違いごとに読む（標準と遠景）
     const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
     if (k.branching) {
-      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53) : buildBranchGeo(900 + v * 37 + k.count), map: null });
+      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53) : buildBranchGeo(900 + v * 37 + k.count), map: null });
       return shapes;
     }
     await Promise.all(k.names.map(async (nm, idx) => {
@@ -772,4 +777,83 @@ export function buildDomeGeo(seed: number): THREE.BufferGeometry {
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   g.computeVertexNormals();
   return g;
+}
+
+/** 管を足す共通の道具（3 角の管） */
+function tubeBuilder() {
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const c = new THREE.Color();
+  const seg = (a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, ca: THREE.Color, cb: THREE.Color) => {
+    const d = b.clone().sub(a).normalize();
+    const u = Math.abs(d.y) < 0.9 ? new THREE.Vector3(0, 1, 0).cross(d).normalize() : new THREE.Vector3(1, 0, 0).cross(d).normalize();
+    const w = d.clone().cross(u);
+    const i0 = pos.length / 3;
+    for (const [p, r, cc] of [[a, ra, ca], [b, rb, cb]] as [THREE.Vector3, number, THREE.Color][]) {
+      c.copy(cc);
+      for (let k = 0; k < 3; k++) {
+        const ang = (k / 3) * Math.PI * 2;
+        pos.push(p.x + (u.x * Math.cos(ang) + w.x * Math.sin(ang)) * r, p.y + (u.y * Math.cos(ang) + w.y * Math.sin(ang)) * r, p.z + (u.z * Math.cos(ang) + w.z * Math.sin(ang)) * r);
+        col.push(c.r, c.g, c.b);
+      }
+    }
+    for (let k = 0; k < 3; k++) { const k2 = (k + 1) % 3; idx.push(i0 + k, i0 + 3 + k, i0 + k2, i0 + k2, i0 + 3 + k, i0 + 3 + k2); }
+  };
+  const done = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  return { seg, done };
+}
+
+/** ハナヤサイサンゴ（ミドリイシ類の小さな分岐が半球に密）：太く短い枝が放射状。先端が淡い（縁の白）。高さ ≒ 0.5 */
+export function buildCauliGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const T = tubeBuilder();
+  const pals: [THREE.Color, THREE.Color][] = [
+    [new THREE.Color(0.5, 0.36, 0.3), new THREE.Color(0.85, 0.7, 0.62)], // 淡い褐色ピンク
+    [new THREE.Color(0.42, 0.36, 0.22), new THREE.Color(0.78, 0.74, 0.55)], // 黄土
+    [new THREE.Color(0.4, 0.34, 0.44), new THREE.Color(0.75, 0.68, 0.8)], // 灰紫
+  ];
+  const [cb, ct] = pals[Math.floor(R() * pals.length)];
+  const o = new THREE.Vector3(0, 0.04, 0);
+  const n = 18;
+  for (let i = 0; i < n; i++) {
+    const phi = Math.acos(1 - R() * 0.95), th = R() * 6.283;
+    const d = new THREE.Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
+    const e = o.clone().addScaledVector(d, 0.2 + R() * 0.08);
+    T.seg(o, e, 0.05, 0.045, cb, cb);
+    for (let k = 0; k < 2; k++) {
+      const d2 = d.clone().add(new THREE.Vector3((R() - 0.5) * 0.9, (R() - 0.3) * 0.5, (R() - 0.5) * 0.9)).normalize();
+      T.seg(e, e.clone().addScaledVector(d2, 0.1 + R() * 0.05), 0.04, 0.03, cb, ct);
+    }
+  }
+  return T.done();
+}
+
+/** ウミウチワ・ヤギ：平面の中で分岐する細い枝の網（扇）。高さ 1、幅 ≒ 1。紫〜橙のくすんだ色 */
+export function buildFanGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const T = tubeBuilder();
+  const pals: [THREE.Color, THREE.Color][] = [
+    [new THREE.Color(0.38, 0.22, 0.32), new THREE.Color(0.62, 0.4, 0.5)],
+    [new THREE.Color(0.5, 0.28, 0.16), new THREE.Color(0.8, 0.55, 0.3)],
+    [new THREE.Color(0.35, 0.3, 0.3), new THREE.Color(0.6, 0.55, 0.5)],
+  ];
+  const [cb, ct] = pals[Math.floor(R() * pals.length)];
+  const grow = (p: THREE.Vector3, ang: number, len: number, rad: number, depth: number) => {
+    const e = new THREE.Vector3(p.x + Math.sin(ang) * len, p.y + Math.cos(ang) * len, p.z + (R() - 0.5) * 0.02);
+    T.seg(p, e, rad, rad * 0.8, depth > 2 ? cb : ct, depth > 2 ? cb : ct);
+    if (depth <= 0) return;
+    const n = R() < 0.25 ? 3 : 2;
+    for (let i = 0; i < n; i++) grow(e, ang + (i - (n - 1) / 2) * (0.5 + R() * 0.3) + (R() - 0.5) * 0.2, len * 0.78, rad * 0.8, depth - 1);
+  };
+  const base = new THREE.Vector3(0, 0, 0);
+  const stem = new THREE.Vector3(0, 0.12, 0);
+  T.seg(base, stem, 0.03, 0.025, cb, cb);
+  grow(stem, 0, 0.26, 0.022, 4);
+  return T.done();
 }

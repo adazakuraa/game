@@ -150,13 +150,14 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const kinds: CoralKind[] = [
+    { names: [], branching: 5, cauli: true, h: [0.25, 0.5], wide: 1.0, count: 1500, onRock: 0.97, clump: 5 },
+    { names: [], branching: 3, fan: true, h: [0.5, 1.1], wide: 1.0, count: 120, onRock: 0.3 },
     { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 200, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
-    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 3000, onRock: 0.9, clump: 8 },
-    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 1000, onRock: 0.85, clump: 8, tint: [0.97, 0.95, 1.03] },
-    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 40, onRock: 0.75 },
-    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 50, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 80, onRock: 0.95 },
-    { names: ['yagi', 'yagi_v2'], h: [0.5, 1.2], count: 26, onRock: 0.8 },
+    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1300, onRock: 0.9, clump: 8 },
+    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 400, onRock: 0.85, clump: 8, tint: [0.97, 0.95, 1.03] },
+    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 25, onRock: 0.75 },
+    { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 30, onRock: 0.85 },
+    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 60, onRock: 0.95 },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.85 },
   ];
   const ready = buildCoralStock({
