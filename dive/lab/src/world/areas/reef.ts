@@ -29,10 +29,12 @@ export function buildReefArea(ctx: AreaCtx): Area {
 
   // 群落（パッチ）の中心：根が集まる所
   const clusters: { x: number; z: number; r: number }[] = [];
-  for (let i = 0; i < 70 && clusters.length < 26; i++) {
-    const x = (R() - 0.5) * 124, z = -60 + R() * 112;
-    if (clusters.some((c) => Math.hypot(c.x - x, c.z - z) < (c.r + 8) * 1.1)) continue;
-    clusters.push({ x, z, r: 6 + R() * 8 });
+  // 礁池に 18、礁の縁から沖の斜面に 18（斜面は尾根の上に並べる）
+  for (let i = 0; i < 200 && clusters.length < 36; i++) {
+    const slope = clusters.length >= 18;
+    const x = (R() - 0.5) * 124, z = slope ? 8 + R() * 50 : -60 + R() * 66;
+    if (clusters.some((c) => Math.hypot(c.x - x, c.z - z) < (c.r + 6) * 1.05)) continue;
+    clusters.push({ x, z, r: 5 + R() * 7 });
   }
   const tints: [number, number, number][] = [[0.85, 0.42, 0.2], [0.8, 0.5, 0.32], [0.62, 0.36, 0.55], [0.9, 0.74, 0.6], [0.75, 0.36, 0.3], [0.85, 0.55, 0.3], [0.7, 0.45, 0.5]];
   const bodies: Body[] = [];
@@ -48,7 +50,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     const n = 14 + Math.floor(R() * 10);
     for (let j = 0; j < n; j++) {
       const a = R() * 6.283, d = Math.sqrt(R()) * c.r;
-      addBody(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, 0.8 + R() * R() * 2.6);
+      addBody(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, 0.7 + R() * R() * 1.9);
     }
   }
   // 群れから離れた小さな根（白砂にぽつんと）
@@ -104,12 +106,12 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const kinds: CoralKind[] = [
-    { names: [], branching: 3, table: true, h: [0.25, 0.6], wide: 0.9, count: 200, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
-    { names: [], branching: 4, h: [0.4, 1.0], wide: 1.3, count: 2000, onRock: 0.7, tint: [1.05, 0.95, 0.8] },
-    { names: [], branching: 3, h: [0.3, 0.7], wide: 1.2, count: 1100, onRock: 0.6, tint: [0.9, 0.82, 1.1] },
-    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 110, onRock: 0.75 },
+    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 320, onRock: 0.5, tint: [1.05, 0.95, 0.85] },
+    { names: [], branching: 4, h: [0.6, 1.3], wide: 1.7, count: 1300, onRock: 0.7 },
+    { names: [], branching: 3, h: [0.5, 1.0], wide: 1.5, count: 650, onRock: 0.6, tint: [0.95, 0.9, 1.05] },
+    { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 70, onRock: 0.75 },
     { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 90, onRock: 0.85 },
-    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 300, onRock: 0.95 },
+    { names: ['carpet-plate', 'carpet-brain', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 150, onRock: 0.95 },
     { names: ['yagi', 'yagi_v2'], h: [0.5, 1.2], count: 26, onRock: 0.8 },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.7 },
   ];

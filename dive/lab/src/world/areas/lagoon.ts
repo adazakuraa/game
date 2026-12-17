@@ -48,7 +48,7 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
   const push = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0));
   const flow = { value: 0 };
   const grass = buildMeadow({
-    size: SIZE, mobile: ctx.mobile, seed: 21, blades: 130000, tuft: [4, 9],
+    size: SIZE, mobile: ctx.mobile, seed: 21, blades: 150000, tuft: [4, 9],
     density: meadow, ground: (x, z) => field.groundAt(x, z),
     length: [0.25, 0.55], halfWidth: [0.007, 0.012],
     uniforms: { uPush: { value: push }, uFlow: flow },
@@ -79,9 +79,9 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
   };
   // ナマコ：長い丸い棒（黒〜褐色）。巻貝：円錐を巻いた形
   const cuke = new THREE.CapsuleGeometry(0.5, 2.2, 3, 8); cuke.rotateZ(Math.PI / 2); cuke.scale(1, 0.7, 1);
-  group.add(mk(70, cuke, 0x4a3a2a, 0.09, 0.15, true));
+  group.add(mk(70, cuke, 0x4a3a2a, 0.16, 0.26, true));
   const shell = new THREE.ConeGeometry(0.5, 1.3, 9, 1); shell.translate(0, 0.45, 0); shell.rotateZ(Math.PI / 2.4);
-  group.add(mk(160, shell, 0xd9c7a0, 0.04, 0.09, false));
+  group.add(mk(160, shell, 0xd9c7a0, 0.08, 0.15, false));
 
   // 根の上と周りのサンゴ（少なめ）
   const kinds: CoralKind[] = [
