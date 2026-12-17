@@ -576,9 +576,10 @@ export function buildMeadow(o: MeadowOpts): THREE.Mesh {
 /** 高さ 1 の茂み。根元から数本の主枝が出て、先で分岐する。根元は暗く先端は明るい（頂点色） */
 export function buildBranchGeo(seed: number): THREE.BufferGeometry {
   const R = rng(seed);
+  const green = seed % 2 === 1; // 青緑（先端が白青）か、黄金褐色
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
   const SIDES = 3;
-  const base = new THREE.Color(0.42, 0.27, 0.13), tip = new THREE.Color(0.95, 0.72, 0.38);
+  const base = green ? new THREE.Color(0.2, 0.34, 0.22) : new THREE.Color(0.42, 0.27, 0.13), tip = green ? new THREE.Color(0.8, 0.95, 0.88) : new THREE.Color(0.95, 0.72, 0.38);
   const tmp = new THREE.Color();
   const seg = (a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, ta: number, tb: number) => {
     const d = b.clone().sub(a).normalize();
@@ -610,7 +611,7 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
   for (let i = 0; i < stems; i++) {
     const a = (i / stems) * Math.PI * 2 + R();
     const dir = new THREE.Vector3(Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45).normalize();
-    grow(new THREE.Vector3(Math.cos(a) * 0.04, 0, Math.sin(a) * 0.04), dir, 0.3, 0.038, 2, 0);
+    grow(new THREE.Vector3(Math.cos(a) * 0.04, 0, Math.sin(a) * 0.04), dir, 0.34, 0.028, 2, 0);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -620,36 +621,39 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
   return g;
 }
 
-/** テーブルサンゴ：細い柄の上に、うねる円盤が広がる。縁が白っぽい（頂点色）。幅 ≒ 2×高さ程度に正規化はしない（高さで拡大される） */
+/** テーブルサンゴ：写真は、うねる円盤が何枚も重なって棚になる。縁は白っぽく、表面は粒の斑（頂点色の濃淡） */
 export function buildTableGeo(seed: number): THREE.BufferGeometry {
   const R = rng(seed);
-  const rad = 3.0, seg = 20, rings = 5;
+  const seg = 18, rings = 4;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const top = new THREE.Color(0.5, 0.34, 0.16), rim = new THREE.Color(0.8, 0.62, 0.45), c = new THREE.Color();
-  const ph = R() * 6, f = 2 + Math.floor(R() * 3);
+  const top = new THREE.Color(0.55, 0.37, 0.2), rim = new THREE.Color(0.9, 0.78, 0.65), c = new THREE.Color();
   // 柄
-  const st = new THREE.CylinderGeometry(0.28, 0.4, 1.0, 6, 1, true); st.translate(0, 0.5, 0);
+  const st = new THREE.CylinderGeometry(0.28, 0.45, 1.0, 5, 1, true); st.translate(0, 0.5, 0);
   const sp = st.attributes.position;
-  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.4, 0.28, 0.16); }
+  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.35, 0.25, 0.15); }
   for (const x of st.index!.array) idx.push(x);
-  // 円盤（上面）：外へ少し反り上がり、縁が薄く白い
-  const base = pos.length / 3;
-  pos.push(0, 1.05, 0); col.push(top.r, top.g, top.b);
-  for (let r = 1; r <= rings; r++) {
-    const t = r / rings;
-    for (let k = 0; k < seg; k++) {
-      const a = (k / seg) * Math.PI * 2;
-      const rr = rad * t * (1 + 0.12 * Math.sin(a * f + ph));
-      pos.push(Math.cos(a) * rr, 1.05 + 0.12 * Math.sin(t * 9 + a * 3 + ph) * t + t * t * 0.25, Math.sin(a) * rr);
-      c.copy(top).lerp(rim, Math.pow(t, 3)); col.push(c.r, c.g, c.b);
+  const tiers = 2 + Math.floor(R() * 2);
+  for (let tr = 0; tr < tiers; tr++) {
+    const rad = 3.0 * (1 - tr * 0.28), cx = (R() - 0.5) * 1.2 * tr, cz = (R() - 0.5) * 1.2 * tr, y0 = 1.05 + tr * 0.5;
+    const ph = R() * 6, f = 2 + Math.floor(R() * 3), tone = 0.8 + R() * 0.4;
+    const base = pos.length / 3;
+    pos.push(cx, y0, cz); col.push(top.r * tone, top.g * tone, top.b * tone);
+    for (let r = 1; r <= rings; r++) {
+      const t = r / rings;
+      for (let k = 0; k < seg; k++) {
+        const a = (k / seg) * Math.PI * 2;
+        const rr = rad * t * (1 + 0.15 * Math.sin(a * f + ph) + 0.06 * Math.sin(a * 7 + ph * 2));
+        pos.push(cx + Math.cos(a) * rr, y0 + 0.1 * Math.sin(t * 9 + a * 3 + ph) * t + t * t * 0.28, cz + Math.sin(a) * rr);
+        const sp2 = 0.85 + 0.3 * R(); // 粒の斑
+        c.copy(top).lerp(rim, Math.pow(t, 3.5)).multiplyScalar(tone * sp2); col.push(c.r, c.g, c.b);
+      }
+    }
+    for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
+    for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
+      const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
+      idx.push(a0, a1, b0, a1, b1, b0);
     }
   }
-  for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
-  for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
-    const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
-    idx.push(a0, a1, b0, a1, b1, b0);
-  }
-  // 裏面（暗い）は両面描画に任せる
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
