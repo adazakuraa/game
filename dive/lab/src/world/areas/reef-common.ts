@@ -171,6 +171,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
           // 塊の裾は死んだ群体と藻（暗く緑がかる）、縁のすぐ外は砕けたサンゴの瓦礫
           cl = mix(cl, cl * vec3(0.7, 0.8, 0.55), (1.0 - smoothstep(0.12, 0.5, vMass)) * 0.6);
           cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.82);
+          cl = mix(vec3(dot(cl, vec3(0.33, 0.45, 0.22))), cl, 0.7) * vec3(1.25, 1.0, 0.78) * 0.78;
           float apron = smoothstep(0.0, 0.1, vMass) * (1.0 - cov);
           base = mix(base, rb * 0.85 + 0.05, apron * 0.9);
           base = mix(base, cl * 0.8, cov);
@@ -392,6 +393,8 @@ export type CoralKind = {
   clump?: number;
   /** 根の上に置く割合（残りは地面の密度場から） */
   onRock: number;
+  /** 置く場所の好み：スポットごとの 0..1（群落ごとに優占種を決める） */
+  zone?: (s: Spot) => number;
   /** 色の基調の倍率（インスタンス色） */
   tint?: [number, number, number];
 };
@@ -456,7 +459,9 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
       const hgt = Math.max(1e-3, bb.max.y - bb.min.y);
       const group1: { p: THREE.Vector3; up: THREE.Vector3 }[] = [];
       if (R() < k.onRock && spots.length) {
-        const s = spots.splice(Math.floor(R() * spots.length), 1)[0];
+        let si2 = Math.floor(R() * spots.length);
+        if (k.zone) for (let t = 0; t < 40; t++) { const c = Math.floor(R() * spots.length); si2 = c; if (R() < k.zone(spots[c])) break; }
+        const s = spots.splice(si2, 1)[0];
         group1.push({ p: s.p.clone(), up: s.n.clone().lerp(up0, 0.55).normalize() });
         if (k.clump) {
           for (let j = spots.length - 1; j >= 0 && group1.length < k.clump; j--) {
@@ -816,7 +821,7 @@ export function buildCauliGeo(seed: number): THREE.BufferGeometry {
   const pals: [THREE.Color, THREE.Color][] = [
     [new THREE.Color(0.5, 0.36, 0.3), new THREE.Color(0.85, 0.7, 0.62)], // 淡い褐色ピンク
     [new THREE.Color(0.42, 0.36, 0.22), new THREE.Color(0.78, 0.74, 0.55)], // 黄土
-    [new THREE.Color(0.4, 0.34, 0.44), new THREE.Color(0.75, 0.68, 0.8)], // 灰紫
+    [new THREE.Color(0.36, 0.33, 0.3), new THREE.Color(0.7, 0.64, 0.58)], // 灰褐色
   ];
   const [cb, ct] = pals[Math.floor(R() * pals.length)];
   const o = new THREE.Vector3(0, 0.04, 0);
