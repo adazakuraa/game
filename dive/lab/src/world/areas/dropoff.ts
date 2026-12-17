@@ -145,7 +145,7 @@ export function buildDropoffArea(ctx: AreaCtx): Area {
   {
     const mat2 = fanMaterial();
     const geo = new THREE.PlaneGeometry(1, 1, 1, 1); geo.translate(0, 0.5, 0);
-    const N = 150;
+    const N = 110;
     const inst = new THREE.InstancedMesh(geo, mat2, N);
     const M = new THREE.Matrix4(), cols = [0xd02a3a, 0xe0562a, 0xc0407a, 0xe8b030, 0xe8e0d8, 0x8a3aa0, 0xd8402a];
     const C = new THREE.Color();
@@ -158,11 +158,11 @@ export function buildDropoffArea(ctx: AreaCtx): Area {
       const yAx = out.clone().multiplyScalar(0.7).add(new THREE.Vector3(0, 0.55, 0)).normalize();
       const zAx = tang.clone();
       const xAx = new THREE.Vector3().crossVectors(yAx, zAx).normalize();
-      const sc = 0.5 + R() * 1.1;
+      const sc = 0.9 + R() * 1.4;
       M.makeBasis(xAx.multiplyScalar(sc * 1.15), yAx.multiplyScalar(sc), zAx);
       M.setPosition(w.p.x + out.x * 0.0, w.p.y - 0.05, w.p.z);
       inst.setMatrixAt(i, M);
-      inst.setColorAt(i, C.setHex(cols[Math.floor(R() * cols.length)]).multiplyScalar(0.75 + R() * 0.4));
+      inst.setColorAt(i, C.setHex(cols[Math.floor(R() * cols.length)]).multiplyScalar(1.1 + R() * 0.5));
     }
     inst.receiveShadow = true;
     group.add(inst);
@@ -171,7 +171,7 @@ export function buildDropoffArea(ctx: AreaCtx): Area {
   const spgCols = [0x8a4a30, 0x6a3a60, 0xc86a28, 0xa08038, 0x704028];
   const tubeCols = [0xe0c030, 0xb080c8, 0xd04048, 0xe8884a, 0xd8d0b8];
   for (const [kind, cnt, h0, h1, cols] of [['barrel', 45, 0.4, 1.1, spgCols], ['tube', 110, 0.25, 0.8, tubeCols]] as const) {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.85, emissive: 0x0a1630 });
     underwater(m, {}, 'spg-' + kind);
     const geo = spongeGeo(kind);
     const list: Placement[] = [];
@@ -179,7 +179,7 @@ export function buildDropoffArea(ctx: AreaCtx): Area {
       const w = wallPoint(0.2, 17);
       const up = w.n.clone().lerp(Y, 0.35).normalize();
       const h = h0 + R() * (h1 - h0);
-      list.push({ p: w.p, up, h, yaw: R() * 6.28, sx: kind === 'barrel' ? 0.9 + R() * 0.5 : 0.35 + R() * 0.2, col: new THREE.Color(cols[Math.floor(R() * cols.length)]).multiplyScalar(0.8 + R() * 0.35) });
+      list.push({ p: w.p, up, h, yaw: R() * 6.28, sx: kind === 'barrel' ? 0.9 + R() * 0.5 : 0.35 + R() * 0.2, col: new THREE.Color(cols[Math.floor(R() * cols.length)]).multiplyScalar(1.8 + R() * 0.6) });
     }
     group.add(instanceAt(geo, m, list, 1, 0, 0.08));
     if (kind === 'tube') { // 管状海綿は群れる：もう 2 本ずつ寄せる
@@ -200,7 +200,7 @@ export function buildDropoffArea(ctx: AreaCtx): Area {
       { name: 'branch-2', n: 60, h: [0.4, 0.9], shelf: 0.9, wall: 0.1 },
       { name: 'brain', n: 55, h: [0.3, 0.9], shelf: 0.9, wall: 0.1 },
       { name: 'bush', n: 60, h: [0.3, 0.8], shelf: 0.9, wall: 0.1 },
-      { name: 'carpet-plate', n: 80, h: [0.15, 0.4], shelf: 0.6, wall: 0.4 },
+      { name: 'carpet-plate', n: 120, h: [0.2, 0.6], shelf: 0.5, wall: 0.5 },
       { name: 'anemone', n: 14, h: [0.25, 0.4], shelf: 1, wall: 0 },
     ];
     await Promise.all(kinds.map(async (k) => {
