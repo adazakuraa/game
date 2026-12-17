@@ -1,0 +1,541 @@
+// サンゴ礁と浅瀬ラグーンの共通の部品（このファイルは ar-reef の担当。既存の world/reef.ts は書き換えず、考え方と式だけ借りた）。
+// 実物の礁の写真に寄せる要点：
+// ・底は白〜クリーム色の石灰質の砂が遠くまで広がり、明るい（浅いので光が届く）。砂紋と、サンゴのかけらの帯。
+// ・砂の上に、塊状サンゴ（ハマサンゴの根）が島のように点在し、その上と周りにテーブル・枝・脳・カリフラワー状のサンゴがびっしり。
+// ・サンゴの群落（パッチ）の間は何もない白砂。群落の中は被度が高い。
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { underwater } from '../../water/optics';
+import { fbm3, rng, vnoise } from '../noise';
+import { CURRENT, mergeGeoms, tex } from '../reef';
+
+/** 高さの格子（0.5 m）。地面と根（サンゴの塊）を含む。魚とカメラの床 */
+export class Field {
+  readonly N: number;
+  private hm: Float32Array;
+  constructor(readonly size: number, private ground: (x: number, z: number) => number, step = 0.5) {
+    this.N = Math.round(size / step) + 1;
+    this.hm = new Float32Array(this.N * this.N);
+    for (let j = 0; j < this.N; j++) for (let i = 0; i < this.N; i++) {
+      this.hm[j * this.N + i] = ground((i / (this.N - 1) - 0.5) * size, (j / (this.N - 1) - 0.5) * size);
+    }
+  }
+  groundAt(x: number, z: number) { return this.ground(x, z); }
+  floor(x: number, z: number): number {
+    const N = this.N, S = this.size;
+    const fi = (x / S + 0.5) * (N - 1), fj = (z / S + 0.5) * (N - 1);
+    const i = Math.max(0, Math.min(N - 2, Math.floor(fi))), j = Math.max(0, Math.min(N - 2, Math.floor(fj)));
+    const u = Math.min(1, Math.max(0, fi - i)), v = Math.min(1, Math.max(0, fj - j));
+    const a = this.hm[j * N + i], b = this.hm[j * N + i + 1], c = this.hm[(j + 1) * N + i], d = this.hm[(j + 1) * N + i + 1];
+    return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+  }
+  stamp(wx: number, wz: number, wy: number) {
+    const N = this.N, S = this.size;
+    const gi = Math.round((wx / S + 0.5) * (N - 1)), gj = Math.round((wz / S + 0.5) * (N - 1));
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const ii = gi + di, jj = gj + dj;
+      if (ii >= 0 && jj >= 0 && ii < N && jj < N) this.hm[jj * N + ii] = Math.max(this.hm[jj * N + ii], wy);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 砂の地面
+export type SandOpts = {
+  /** 砂の明るさ（1＝既定の白っぽさ）*/
+  bright?: number;
+  /** サンゴのかけら（瓦礫）の量 0..1 */
+  rubble?: number;
+  /** 砂紋の強さ 0..1 */
+  ripple?: number;
+  /** 草地の下の暗い砂（藻の膜）の量 */
+  film?: number;
+};
+
+export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}): THREE.Mesh {
+  const size = field.size;
+  const seg = 256;
+  const g = new THREE.PlaneGeometry(size, size, seg, seg);
+  g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const ao = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    p.setY(i, field.groundAt(x, z));
+    let occ = 1;
+    for (const r of bodies) {
+      const d = Math.hypot(x - r.x, z - r.z);
+      if (d > r.r * 2.4) continue;
+      const t = Math.max(0, d - r.r * 0.85) / (r.r * 0.9);
+      occ *= 1 - 0.5 * Math.exp(-t * 2.2) * Math.min(1, r.h / 1.5);
+    }
+    ao[i] = occ;
+  }
+  g.setAttribute('aAO', new THREE.BufferAttribute(ao, 1));
+  g.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ map: tex('coast_sand_01', true), normalMap: tex('coast_sand_01_r', false), roughness: 0.95 });
+  const rub = tex('coral_gravel', true), rubN = tex('coral_gravel_r', false);
+  underwater(mat, {
+    uniforms: {
+      tRubble: { value: rub }, tRubbleN: { value: rubN }, uCur: { value: CURRENT },
+      uSand: { value: new THREE.Vector4(o.bright ?? 1, o.rubble ?? 0.6, o.ripple ?? 0.7, o.film ?? 0.3) },
+    },
+    vertexHead: `attribute float aAO; varying float vAO; varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vAO = aAO; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    fragmentHead: /* glsl */ `
+      uniform sampler2D tRubble, tRubbleN; uniform vec2 uCur; uniform vec4 uSand; varying float vAO; varying vec3 vNW;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+      float fb(vec2 p){ return vn(p)*0.5 + vn(p*2.03)*0.25 + vn(p*4.1)*0.125; }
+      // 砂紋：流れに直交する波。少し曲がり、途切れる。高さの勾配を返す
+      vec2 ripples(vec2 p, float pix) {
+        vec2 dir = uCur; vec2 perp = vec2(-dir.y, dir.x);
+        float warp = fb(p * 0.35) * 2.5;
+        float ph = dot(p, dir) * 6.2831 / 0.55 + warp * 3.0;
+        float amp = smoothstep(0.3, 0.65, fb(p * 0.08 + 3.0)) * 0.7 + 0.3;
+        float lod = 1.0 - smoothstep(0.08, 0.22, pix);
+        float g1 = cos(ph) * amp * lod;
+        float ph2 = dot(p, normalize(dir + perp * 0.4)) * 6.2831 / 0.13 + warp * 6.0;
+        float lod2 = 1.0 - smoothstep(0.02, 0.06, pix);
+        float g2 = cos(ph2) * 0.35 * lod2 * fb(p * 0.9);
+        return (dir * g1 * 0.5 + normalize(dir + perp * 0.4) * g2 * 0.25) * uSand.z;
+      }
+    `,
+  }, 'sand');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', /* glsl */ `
+        vec2 wp = vWPos.xz;
+        vec3 s1 = texture2D(map, wp / 2.7).rgb;
+        vec3 s2 = texture2D(map, wp / 7.9 + 0.37).rgb;
+        vec3 sand0 = mix(s1, s2, 0.45);
+        float macro = fb(wp * 0.045);
+        float macro2 = fb(wp * 0.21 + 7.0);
+        // 元の砂は黄土色なので、明るさ（輝度）だけを取り出して、白〜クリーム色（サンゴ砂）に塗り直す。粒の濃淡は残す
+        float lum = dot(sand0, vec3(0.33, 0.45, 0.22));
+        float grain = clamp(lum * 1.6, 0.0, 1.2);
+        vec3 cream = vec3(0.96, 0.92, 0.82), white = vec3(0.99, 0.98, 0.94);
+        vec3 sand = mix(cream, white, smoothstep(0.35, 0.75, macro)) * (0.62 + 0.45 * grain);
+        sand *= 0.9 + 0.2 * macro2;
+        // サンゴのかけら（瓦礫）：岩の近くと、まだらの所。白〜灰ベージュ
+        vec3 rb = texture2D(tRubble, wp / 2.1).rgb;
+        rb = vec3(dot(rb, vec3(0.33, 0.45, 0.22))) * vec3(1.35, 1.25, 1.1);
+        float rw = (smoothstep(0.55, 0.85, macro2) * 0.8 + (1.0 - vAO) * 1.2) * uSand.y;
+        float hS = texture2D(normalMap, wp / 2.7).b, hR = texture2D(tRubbleN, wp / 2.1).b;
+        float rubble = clamp((rw - 0.5 + (hR - hS) * 0.6) * 5.0 + 0.5, 0.0, 1.0) * step(0.02, rw);
+        vec3 base = mix(sand, rb * 0.95, rubble);
+        // 藻の膜：緑がかった茶色のむら（岩の近く・くぼみ。量は uSand.w）
+        float alg = smoothstep(0.55, 0.85, fb(wp * 0.11 + 13.0)) * uSand.w;
+        base = mix(base, base * vec3(0.66, 0.74, 0.52), alg);
+        diffuseColor.rgb *= base * uSand.x * 1.5;
+        diffuseColor.rgb *= vAO;
+      `)
+      .replace('#include <normal_fragment_maps>', /* glsl */ `
+        {
+          float pix = length(fwidth(vWPos.xz));
+          vec2 tn = texture2D(normalMap, wp / 2.7).xy * 2.0 - 1.0;
+          vec2 tr = texture2D(tRubbleN, wp / 2.1).xy * 2.0 - 1.0;
+          tn = mix(tn, tr * 1.4, rubble);
+          vec2 rg = ripples(wp, pix);
+          vec3 nW = normalize(vNW + vec3(tn.x, 0.0, -tn.y) * 0.5 + vec3(-rg.x, 0.0, -rg.y) * 0.5);
+          normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+        }
+      `);
+  };
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+// ---------------------------------------------------------------- 塊状サンゴの根（ハマサンゴなど）
+export type Body = {
+  x: number; z: number; r: number; h: number; seed: number;
+  /** 底の高さ（この点の砂の高さ。かさ上げ込み） */
+  y: number;
+  /** 色の基調（0..1 の RGB。ハマサンゴの黄褐色・白化した白・紫がかった灰など） */
+  tint: [number, number, number];
+};
+
+export type Spot = { p: THREE.Vector3; n: THREE.Vector3; s: number };
+
+/** 根のこぶ形の生成。戻り：描く塊、サンゴを置ける面の点 */
+export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: THREE.Mesh; spots: Spot[] } {
+  const parts: THREE.BufferGeometry[] = [];
+  const spots: Spot[] = [];
+  for (const rk of bodies) {
+    const det = rk.r > 3 ? detail : Math.max(2, detail - 1);
+    const g = mergeVertices(new THREE.IcosahedronGeometry(1, det).deleteAttribute('normal').deleteAttribute('uv'));
+    const p = g.attributes.position as THREE.BufferAttribute;
+    const cover = new Float32Array(p.count * 3);
+    const tint = new Float32Array(p.count * 3);
+    const v = new THREE.Vector3();
+    const sd = rk.seed;
+    const rr = rng(sd * 97 + 3);
+    const lobes: { d: THREE.Vector3; a: number; w: number }[] = [];
+    const nl = 6 + Math.floor(rr() * 6);
+    for (let k = 0; k < nl; k++) {
+      const th = rr() * Math.PI * 2, ph = 0.15 + rr() * 0.9;
+      lobes.push({ d: new THREE.Vector3(Math.cos(th) * Math.cos(ph), Math.sin(ph), Math.sin(th) * Math.cos(ph)), a: 0.15 + rr() * 0.3, w: 7 + rr() * 9 });
+    }
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).normalize();
+      const big = fbm3(v.x * 1.3, v.y * 1.3, v.z * 1.3, 3, sd);
+      const ridge = 1 - Math.abs(fbm3(v.x * 3.1, v.y * 3.1, v.z * 3.1, 3, sd + 5));
+      const fine = fbm3(v.x * 9, v.y * 9, v.z * 9, 2, sd + 9);
+      let lob = 0;
+      for (const l of lobes) lob += l.a * Math.exp(-l.w * (1 - v.dot(l.d)));
+      const cf = Math.max(1.5, rk.r * 1.6);
+      const knob = 1 - Math.abs(fbm3(v.x * cf, v.y * cf, v.z * cf, 2, sd + 21));
+      let r = 0.85 + lob + big * 0.3 + (ridge - 0.6) * 0.14 + fine * 0.05 + (knob - 0.55) * Math.min(0.16, 0.45 / rk.r);
+      if (v.y < 0.15) r *= 0.82 + 0.18 * Math.max(0, (v.y + 1) / 1.15);
+      const x = v.x * r * rk.r, z = v.z * r * rk.r;
+      let y = v.y * r * rk.h;
+      y = Math.max(y, -rk.h * 0.35);
+      const wx = x + rk.x, wz = z + rk.z, wy = y + rk.y + rk.h * 0.15;
+      p.setXYZ(i, wx, wy, wz);
+      const up = v.y;
+      const cav = Math.max(0, -(ridge - 0.6) * 1.8 - fine * 0.6) + Math.max(0, 0.5 - knob) * 0.9;
+      cover[i * 3] = Math.max(0, up) * (0.6 + 0.4 * vnoise(wx * 0.7, wz * 0.7, sd));
+      cover[i * 3 + 1] = Math.max(0, 1 - Math.abs(up) * 1.4) * (0.5 + 0.5 * vnoise(wx * 1.3 + 5, wy * 1.3, sd));
+      cover[i * 3 + 2] = Math.min(1, cav + Math.max(0, -up) * 0.6);
+      // 色の基調：根ごとの色に、まだらの揺らぎ
+      const vv = 0.85 + 0.3 * vnoise(wx * 0.9, wz * 0.9 + wy * 0.5, sd + 3);
+      tint[i * 3] = rk.tint[0] * vv; tint[i * 3 + 1] = rk.tint[1] * vv; tint[i * 3 + 2] = rk.tint[2] * vv;
+      field.stamp(wx, wz, wy);
+      if (up > 0.45 && i % 2 === 0) spots.push({ p: new THREE.Vector3(wx, wy, wz), n: new THREE.Vector3(v.x, v.y, v.z), s: rk.r });
+    }
+    g.setAttribute('aCover', new THREE.BufferAttribute(cover, 3));
+    g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+    g.computeVertexNormals();
+    parts.push(g);
+  }
+  const merged = mergeGeoms(parts);
+  const mat = new THREE.MeshStandardMaterial({ map: tex('coral_ground_02', true), normalMap: tex('rock_boulder_cracked_r', false), roughness: 0.9 });
+  underwater(mat, {
+    vertexHead: `attribute vec3 aCover; attribute vec3 aTint; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vCover = aCover; vTint = aTint; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    fragmentHead: /* glsl */ `
+      varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+      vec3 tri(sampler2D t, vec3 p, vec3 n, float sc) {
+        vec3 w = pow(abs(n), vec3(4.0)); w /= dot(w, vec3(1.0));
+        return texture2D(t, p.zy * sc).rgb * w.x + texture2D(t, p.xz * sc).rgb * w.y + texture2D(t, p.xy * sc).rgb * w.z;
+      }
+    `,
+  }, 'rock');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', /* glsl */ `
+        vec3 nw = normalize(vNW);
+        vec3 t1 = mix(tri(map, vWPos, nw, 0.9), tri(map, vWPos, nw, 0.27), 0.45);
+        float lum = dot(t1, vec3(0.33, 0.45, 0.22));
+        // 塊状サンゴ：黄褐色・褐色の地に、細かい群体の凹凸（質感の濃淡）。上面は明るく、下とくぼみは暗い
+        vec3 c = pow(vTint, vec3(1.7)) * (0.35 + 1.3 * lum) * vec3(1.25, 1.0, 0.8);
+        // 死んだ部分や付着藻：上面に緑茶色の膜（少し）
+        float turf = smoothstep(0.45, 0.85, vCover.x + (vn(vWPos.xz * 2.3) - 0.5) * 0.6);
+        c = mix(c, c * vec3(0.78, 0.84, 0.6), turf * 0.2);
+        // サンゴモ（側面）：ピンク紫の帯
+        float cor = smoothstep(0.5, 0.85, vCover.y + (vn(vWPos.xy * 3.1 + vWPos.z) - 0.5) * 0.6);
+        c = mix(c, vec3(0.72, 0.48, 0.6) * (0.6 + 0.5 * lum), cor * 0.35);
+        // 白い群体の頂（白化）
+        float pale = smoothstep(0.55, 0.8, vn(vWPos.xz * 0.9 + vWPos.y * 0.4)) * 0.25;
+        c = mix(c, vec3(0.9, 0.85, 0.72) * (0.4 + 0.6 * lum), pale);
+        c *= 1.0 - vCover.z * 0.6;
+        diffuseColor.rgb *= c * 1.05;
+      `)
+      .replace('#include <normal_fragment_maps>', /* glsl */ `
+        {
+          vec3 nw2 = normalize(vNW);
+          vec3 w = pow(abs(nw2), vec3(4.0)); w /= dot(w, vec3(1.0));
+          vec2 tx = texture2D(normalMap, vWPos.zy * 0.9).xy * 2.0 - 1.0;
+          vec2 ty = texture2D(normalMap, vWPos.xz * 0.9).xy * 2.0 - 1.0;
+          vec2 tz = texture2D(normalMap, vWPos.xy * 0.9).xy * 2.0 - 1.0;
+          vec3 pert = vec3(0.0, tx.y, tx.x) * w.x + vec3(ty.x, 0.0, ty.y) * w.y + vec3(tz.x, tz.y, 0.0) * w.z;
+          nw2 = normalize(nw2 + pert * 0.9);
+          normal = normalize((viewMatrix * vec4(nw2, 0.0)).xyz);
+        }
+      `);
+  };
+  const mesh = new THREE.Mesh(merged, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return { mesh, spots };
+}
+
+// ---------------------------------------------------------------- GLB のサンゴ（インスタンス）
+export type CoralKind = {
+  /** GLB の名前の候補（形違い。_v2 など。あるものだけ読む） */
+  names: string[];
+  /** 高さの範囲（m） */
+  h: [number, number];
+  /** 幅の倍率（テーブルは横に広がる） */
+  wide?: number;
+  /** 個数（遠景の分を含む） */
+  count: number;
+  /** 根の上に置く割合（残りは地面の密度場から） */
+  onRock: number;
+  /** 色の基調の倍率（インスタンス色） */
+  tint?: [number, number, number];
+};
+
+const PALETTE: [number, number, number][] = [
+  [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 0.95, 0.85], [0.9, 0.85, 1.1], [1.1, 0.9, 0.9], [1.15, 1.1, 0.8], [0.85, 1.0, 0.9],
+];
+
+export type CoralOpts = {
+  base: string; mobile: boolean;
+  kinds: CoralKind[];
+  rockSpots: Spot[];
+  /** 地面の置き場（密度場で選ぶ）。null を返したら見送り */
+  groundPick: (R: () => number) => { x: number; z: number } | null;
+  floor: (x: number, z: number) => number;
+  /** この点の近く（m 以内）は精細な形、遠くは軽い形 */
+  near: { x: number; z: number }[];
+  nearR: number;
+  seed?: number;
+};
+
+export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
+  const group = new THREE.Group();
+  const loader = new GLTFLoader();
+  const R = rng(o.seed ?? 91);
+  const spots = o.rockSpots.slice();
+  const up0 = new THREE.Vector3(0, 1, 0);
+  const isNear = (x: number, z: number) => o.near.some((q) => Math.hypot(q.x - x, q.z - z) < o.nearR);
+  const loadedKinds = await Promise.all(o.kinds.map(async (k) => {
+    // 形違いごとに読む（標準と遠景）
+    const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
+    await Promise.all(k.names.map(async (nm, idx) => {
+      const load = async (u: string) => { try { return await loader.loadAsync(u); } catch { return null; } };
+      const getMesh = (gl: Awaited<ReturnType<typeof load>>) => { let m: THREE.Mesh | null = null; gl?.scene.traverse((q) => { if ((q as THREE.Mesh).isMesh && !m) m = q as THREE.Mesh; }); return m as THREE.Mesh | null; };
+      const [fg, sg] = await Promise.all([load(`${o.base}${nm}_far.glb`), load(`${o.base}${nm}.glb`)]);
+      const far = getMesh(fg);
+      const std = o.mobile ? null : getMesh(sg);
+      const m = std ?? far ?? getMesh(sg);
+      if (!m) return;
+      const lo = (far ?? m).geometry.clone();
+      shapes[idx] = { hi: std ? std.geometry.clone() : null, lo, map: (m.material as THREE.MeshStandardMaterial).map ?? null };
+    }));
+    const ok = shapes.filter(Boolean);
+    return ok;
+  }));
+  for (let ki = 0; ki < o.kinds.length; ki++) {
+    const k = o.kinds[ki], ok = loadedKinds[ki];
+    if (!ok.length) continue;
+    // 形ごとに、近い方・遠い方の置き場を集める
+    type Inst = { M: THREE.Matrix4; col: THREE.Color; near: boolean };
+    const per: Inst[][] = ok.map(() => []);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
+    for (let i = 0; i < k.count; i++) {
+      const si = Math.floor(R() * ok.length);
+      const sh = ok[si];
+      sh.lo.computeBoundingBox();
+      const bb = sh.lo.boundingBox!;
+      const hgt = Math.max(1e-3, bb.max.y - bb.min.y);
+      let p: THREE.Vector3, up = up0.clone();
+      if (R() < k.onRock && spots.length) {
+        const s = spots.splice(Math.floor(R() * spots.length), 1)[0];
+        p = s.p.clone();
+        up = s.n.clone().lerp(up0, 0.55).normalize();
+      } else {
+        const q = o.groundPick(R);
+        if (!q) continue;
+        p = new THREE.Vector3(q.x, o.floor(q.x, q.z), q.z);
+      }
+      const h = k.h[0] + R() * (k.h[1] - k.h[0]);
+      const sc = h / hgt;
+      Q.setFromUnitVectors(up0, up).multiply(new THREE.Quaternion().setFromAxisAngle(up0, R() * 6.28));
+      const w = (k.wide ?? 1) * (0.85 + R() * 0.3);
+      S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
+      P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
+      M.compose(P, Q, S);
+      const pal = PALETTE[Math.floor(R() * PALETTE.length)];
+      const kt = k.tint ?? [1, 1, 1];
+      const lum = 1.0 + R() * 0.5;
+      per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
+    }
+    ok.forEach((sh, si) => {
+      for (const near of [true, false]) {
+        const list = per[si].filter((q) => q.near === near);
+        const geo = near && sh.hi ? sh.hi : sh.lo;
+        if (!list.length) continue;
+        const mat = new THREE.MeshStandardMaterial({ map: sh.map, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
+        if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace;
+        underwater(mat, {}, 'coral');
+        const inst = new THREE.InstancedMesh(geo, mat, list.length);
+        list.forEach((q, i) => { inst.setMatrixAt(i, q.M); inst.setColorAt(i, q.col); });
+        inst.castShadow = near;
+        inst.receiveShadow = true;
+        inst.frustumCulled = false;
+        group.add(inst);
+      }
+    });
+  }
+  return group;
+}
+
+// ---------------------------------------------------------------- ウニ（黒い棘の球）
+export function buildUrchins(pts: { x: number; y: number; z: number; s: number }[], seed = 5): THREE.Object3D {
+  const R = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  const body = new THREE.IcosahedronGeometry(0.5, 1).toNonIndexed();
+  parts.push(body);
+  const dirs: THREE.Vector3[] = [];
+  const ico = new THREE.IcosahedronGeometry(1, 2).toNonIndexed();
+  const pa = ico.attributes.position;
+  const seen = new Set<string>();
+  for (let i = 0; i < pa.count; i++) {
+    const k = `${pa.getX(i).toFixed(2)},${pa.getY(i).toFixed(2)},${pa.getZ(i).toFixed(2)}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    dirs.push(new THREE.Vector3(pa.getX(i), pa.getY(i), pa.getZ(i)).normalize());
+  }
+  for (const d of dirs) {
+    if (d.y < -0.35) continue;
+    const c = new THREE.ConeGeometry(0.035, 1.25, 4, 1, true).toNonIndexed();
+    c.translate(0, 0.625, 0);
+    c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d));
+    parts.push(c);
+  }
+  const ng = parts.map((g) => { const x = g.clone(); x.deleteAttribute('uv'); return x; });
+  const geo = mergeGeoms(ng.map((g) => { if (!g.index) { const idx = []; for (let i = 0; i < g.attributes.position.count; i++) idx.push(i); g.setIndex(idx); } return g; }));
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1b1822, roughness: 0.6 });
+  underwater(mat, {}, 'urchin');
+  const inst = new THREE.InstancedMesh(geo, mat, pts.length);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), c = new THREE.Color();
+  pts.forEach((p, i) => {
+    Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6.28);
+    S.setScalar(p.s);
+    P.set(p.x, p.y + p.s * 0.45, p.z);
+    M.compose(P, Q, S);
+    inst.setMatrixAt(i, M);
+    c.setRGB(1, 1, 1).multiplyScalar(0.8 + R() * 0.5);
+    if (R() < 0.2) c.setRGB(1.6, 0.9, 0.9); // 赤みの種
+    inst.setColorAt(i, c);
+  });
+  inst.receiveShadow = true;
+  inst.castShadow = true;
+  return inst;
+}
+
+// ---------------------------------------------------------------- 海草の草地（リボン。密度場で広く置く）
+export type MeadowOpts = {
+  size: number;
+  /** 0..1 の密度（x,z）。0 で置かない */
+  density: (x: number, z: number) => number;
+  ground: (x: number, z: number) => number;
+  /** 葉の長さの基準（m）と幅の基準（m の半幅） */
+  length: [number, number];
+  halfWidth: [number, number];
+  blades: number;
+  /** 1 株の葉の枚数の範囲 */
+  tuft?: [number, number];
+  mobile: boolean;
+  uniforms: Record<string, THREE.IUniform>;
+  seed?: number;
+  /** 葉の色（根元・先）。0..1 */
+  colors?: [[number, number, number], [number, number, number]];
+};
+
+export function buildMeadow(o: MeadowOpts): THREE.Mesh {
+  const R = rng(o.seed ?? 11);
+  const SEG = o.mobile ? 3 : 4;
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], root: number[] = [], info: number[] = [], idx: number[] = [];
+  let blades = 0, guard = 0;
+  const target = o.mobile ? Math.round(o.blades * 0.4) : o.blades;
+  while (blades < target && guard++ < target * 12) {
+    const x = (R() - 0.5) * o.size * 0.96, z = (R() - 0.5) * o.size * 0.96;
+    if (R() > o.density(x, z)) continue;
+    const y = o.ground(x, z);
+    const nb = (o.tuft?.[0] ?? 2) + Math.floor(R() * ((o.tuft?.[1] ?? 5) - (o.tuft?.[0] ?? 2)));
+    const Hs = o.length[0] + R() * (o.length[1] - o.length[0]);
+    const rot0 = R() * Math.PI * 2;
+    for (let b = 0; b < nb; b++) {
+      const H = Hs * (0.6 + R() * 0.5);
+      const W = o.halfWidth[0] + R() * (o.halfWidth[1] - o.halfWidth[0]);
+      const rot = rot0 + (R() - 0.5) * 0.6;
+      const lean = 0.08 + R() * 0.3;
+      const sd = R();
+      const base = pos.length / 3;
+      for (let s = 0; s <= SEG; s++) {
+        const t = s / SEG;
+        const w = W * (1 - Math.pow(t, 5) * 0.8);
+        const tw = rot + t * (sd - 0.5) * 0.8;
+        const cx = Math.cos(tw) * w, cz = Math.sin(tw) * w;
+        for (const side of [-1, 1]) {
+          pos.push(cx * side, t * H, cz * side);
+          nor.push(-Math.sin(tw), 0.15, Math.cos(tw));
+          uv.push(side < 0 ? 0 : 1, t);
+          root.push(x, y, z);
+          info.push(t, H, lean, (sd + b * 0.27) % 1);
+        }
+      }
+      for (let s = 0; s < SEG; s++) { const a0 = base + s * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
+      blades++;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aRoot', new THREE.Float32BufferAttribute(root, 3));
+  g.setAttribute('aInfo', new THREE.Float32BufferAttribute(info, 4));
+  g.setIndex(idx);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -5, 0), o.size);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x5f8a3a, roughness: 0.7, side: THREE.DoubleSide });
+  const cb = o.colors?.[0] ?? [0.14, 0.24, 0.08], ct = o.colors?.[1] ?? [0.42, 0.55, 0.2];
+  underwater(mat, {
+    uniforms: { ...o.uniforms, uCur: { value: CURRENT }, uGA: { value: new THREE.Vector3(...cb) }, uGB: { value: new THREE.Vector3(...ct) } },
+    vertexHead: /* glsl */ `
+      attribute vec3 aRoot; attribute vec4 aInfo;
+      uniform vec4 uPush[8]; uniform float uFlow; uniform vec2 uCur;
+      varying float vT; varying float vVar;
+      vec3 bladeOffset(float t, float H) {
+        vec3 o = vec3(0.0);
+        float wgt = t * t;
+        float ph = uFlow * 1.3 + dot(aRoot.xz, vec2(0.37, 0.53));
+        vec2 sway = uCur * (0.25 + 0.12 * sin(ph)) + vec2(sin(ph * 1.7 + aInfo.w * 6.0), cos(ph * 1.3)) * 0.06;
+        o.xz += sway * wgt * H * 1.4;
+        o.xz += vec2(cos(aInfo.w * 6.28), sin(aInfo.w * 6.28)) * aInfo.z * wgt * H;
+        for (int i = 0; i < 8; i++) {
+          vec4 p = uPush[i];
+          vec3 d = (aRoot + vec3(0.0, t * H, 0.0)) - p.xyz;
+          float r = p.w;
+          float k = r > 0.0 ? smoothstep(r * 1.6, 0.0, length(d)) : 0.0;
+          o.xz += normalize(d.xz + 1e-4) * k * wgt * H * 1.2;
+          o.y -= k * wgt * H * 0.35;
+        }
+        float lat = length(o.xz);
+        o.y -= lat * lat / max(0.05, H) * 0.5;
+        return o;
+      }
+    `,
+    vertexBegin: /* glsl */ `
+      vec3 transformed = position + aRoot + bladeOffset(aInfo.x, aInfo.y);
+      vT = aInfo.x; vVar = aInfo.w;
+    `,
+    fragmentHead: `varying float vT; varying float vVar; uniform vec3 uGA, uGB;`,
+  }, 'grass');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+      vec3 c = mix(uGA, uGB, vT);
+      c = mix(c, vec3(0.5, 0.45, 0.25), smoothstep(0.7, 1.0, vT) * step(0.65, vVar));
+      c *= 0.8 + 0.4 * vVar;
+      diffuseColor.rgb = c;
+      totalEmissiveRadiance += c * 0.05 * vT;
+    `);
+  };
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  return mesh;
+}
