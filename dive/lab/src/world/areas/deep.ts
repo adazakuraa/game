@@ -49,7 +49,9 @@ function chimneyGeometry(cx: number, cy: number, cz: number, H: number, seed: nu
       const flare = 1 + 1.4 * Math.pow(1 - sstep(0, 0.22, t), 2);
       const nz = fbm3(Math.cos(ang) * 2.2 + s * 5, Math.sin(ang) * 2.2, ly * 1.3, 3, seed + s);
       const nz2 = fbm3(Math.cos(ang) * 7, Math.sin(ang) * 7, ly * 3.5, 2, seed + s + 9);
-      r *= flare * (1 + nz * 0.55 + nz2 * 0.18);
+      const flange = 0.3 * Math.pow(Math.max(0, Math.sin(ly * 3.3 + nz * 6)), 3) * sstep(0.1, 0.4, t);
+      const chan = 1 - 0.25 * Math.pow(Math.abs(Math.sin(ang * 5 + nz * 4)), 0.6);
+      r *= flare * (1 + nz * 0.6 + nz2 * 0.35 + flange) * chan;
       // 頂は欠ける（上ほど凸凹）
       const broken = t > 0.9 ? (fbm3(lx * 6, ly * 2, lz * 6, 2, seed) * 0.5) * h * 0.08 * (t - 0.9) * 10 : 0;
       const sway = Math.sin(t * 3 + ph) * H * 0.012 + lean * t * t * h;
@@ -98,18 +100,20 @@ function crinoidGeometry(): THREE.BufferGeometry {
   return mergeGeoms(parts);
 }
 function spongeVaseGeometry(): THREE.BufferGeometry {
-  const pts: THREE.Vector2[] = [];
-  const prof: [number, number][] = [[0.015, 0], [0.04, 0.08], [0.1, 0.25], [0.14, 0.5], [0.13, 0.75], [0.11, 1.0], [0.095, 0.98], [0.1, 0.74], [0.1, 0.5], [0.07, 0.25], [0.02, 0.08]];
-  for (const [r, y] of prof) pts.push(new THREE.Vector2(r, y));
-  const g = new THREE.LatheGeometry(pts, 14);
+  // 深海のガラス海綿：細い柄から広がる杯（上が大きく開く）。内側が見える
+  const prof: [number, number][] = [[0.02, 0], [0.035, 0.2], [0.08, 0.45], [0.15, 0.72], [0.19, 0.95], [0.2, 1.0], [0.17, 0.99], [0.13, 0.78], [0.07, 0.5], [0.03, 0.3], [0.012, 0.1]];
+  const pts = prof.map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.LatheGeometry(pts, 16);
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
-    const n = fbm3(p.getX(i) * 12, p.getY(i) * 6, p.getZ(i) * 12, 2, 5);
-    p.setXYZ(i, p.getX(i) * (1 + n * 0.25), p.getY(i), p.getZ(i) * (1 + n * 0.25));
+    const n = fbm3(p.getX(i) * 14, p.getY(i) * 7, p.getZ(i) * 14, 2, 5);
+    const ang = Math.atan2(p.getZ(i), p.getX(i));
+    const lip = 1 + 0.12 * Math.sin(ang * 5 + p.getY(i) * 3);
+    p.setXYZ(i, p.getX(i) * (1 + n * 0.3) * lip, p.getY(i), p.getZ(i) * (1 + n * 0.3) * lip);
   }
   g.deleteAttribute('uv');
   const c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) { const k = 0.8 + p.getY(i) * 0.2; c[i * 3] = 0.95 * k; c[i * 3 + 1] = 0.93 * k; c[i * 3 + 2] = 0.85 * k; }
+  for (let i = 0; i < p.count; i++) { const k = 0.7 + p.getY(i) * 0.3; c[i * 3] = 0.95 * k; c[i * 3 + 1] = 0.92 * k; c[i * 3 + 2] = 0.8 * k; }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   g.computeVertexNormals();
   return g;
@@ -199,13 +203,13 @@ function lightedPoints(n: number, kind: 'snow' | 'smoke', box: number) {
         vec3 wp = uSrc + vec3((position.x - 0.5) * spread, age * 22.0, (position.z - 0.5) * spread);
         wp.x += sin(uTime * 0.3 + aSeed * 12.0) * age * 1.2;
         vec3 p = wp - uCam;
-        float size = 0.12 + age * 1.1;
+        float size = 0.5 + age * 2.2;
         float soft = 1.0;`}
         float d = length(p);
         vDist = d;
         float cone = smoothstep(0.7, 0.96, dot(p / max(d, 0.01), uDir)) * exp(-d * 0.07);
         vLit = (0.05 + cone * 1.2 + exp(-d * 0.8) * 0.45) * uGain;
-        ${kind === 'smoke' ? 'vLit *= (1.0 - age) * 0.5 + 0.05;' : ''}
+        ${kind === 'smoke' ? 'vLit = vLit * 0.6 + (1.0 - age) * 0.5 * exp(-d * 0.05);' : ''}
         vSoft = soft;
         vec4 mv = viewMatrix * vec4(wp, 1.0);
         gl_Position = projectionMatrix * mv;
@@ -218,7 +222,7 @@ function lightedPoints(n: number, kind: 'snow' | 'smoke', box: number) {
         float r = length(q) * 2.0;
         if (r > 1.0) discard;
         float a = mix(1.0 - r * r, (1.0 - r) * (1.0 - r), vSoft);
-        vec3 col = ${kind === 'snow' ? 'vec3(0.7, 0.8, 0.9)' : 'vec3(0.62, 0.58, 0.52)'} * vLit * a;
+        vec3 col = ${kind === 'snow' ? 'vec3(0.7, 0.8, 0.9)' : 'vec3(0.75, 0.62, 0.5)'} * vLit * a;
         gl_FragColor = vec4(col, 0.0);
       }`,
     depthWrite: false, depthTest: true, transparent: true, ...ADD_BLEND,
