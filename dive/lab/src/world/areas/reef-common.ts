@@ -237,10 +237,10 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
         vec3 t1 = mix(tri(map, vWPos, nw, 0.9), tri(map, vWPos, nw, 0.27), 0.45);
         float lum = dot(t1, vec3(0.33, 0.45, 0.22));
         // 塊状サンゴ：黄褐色・褐色の地に、細かい群体の凹凸（質感の濃淡）。上面は明るく、下とくぼみは暗い
-        vec3 c = pow(vTint, vec3(1.7)) * (0.35 + 1.3 * lum) * vec3(1.25, 1.0, 0.8);
+        vec3 c = pow(vTint, vec3(1.7)) * (0.35 + 1.3 * lum) * vec3(1.75, 0.95, 0.78); // 赤を強める：水が赤を吸って緑に見えるので、岩の地色は暖色寄りに作る
         // 死んだ部分や付着藻：上面に緑茶色の膜（少し）
         float turf = smoothstep(0.45, 0.85, vCover.x + (vn(vWPos.xz * 2.3) - 0.5) * 0.6);
-        c = mix(c, c * vec3(0.78, 0.84, 0.6), turf * 0.2);
+        c = mix(c, c * vec3(0.92, 0.9, 0.82), turf * 0.15);
         // サンゴモ（側面）：ピンク紫の帯
         float cor = smoothstep(0.5, 0.85, vCover.y + (vn(vWPos.xy * 3.1 + vWPos.z) - 0.5) * 0.6);
         c = mix(c, vec3(0.72, 0.48, 0.6) * (0.6 + 0.5 * lum), cor * 0.35);

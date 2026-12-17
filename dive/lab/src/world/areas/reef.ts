@@ -34,7 +34,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     if (clusters.some((c) => Math.hypot(c.x - x, c.z - z) < (c.r + 8) * 1.1)) continue;
     clusters.push({ x, z, r: 6 + R() * 8 });
   }
-  const tints: [number, number, number][] = [[0.8, 0.46, 0.2], [0.72, 0.55, 0.3], [0.52, 0.38, 0.52], [0.88, 0.78, 0.58], [0.6, 0.38, 0.22], [0.75, 0.58, 0.28]];
+  const tints: [number, number, number][] = [[0.85, 0.42, 0.2], [0.8, 0.5, 0.32], [0.62, 0.36, 0.55], [0.9, 0.74, 0.6], [0.75, 0.36, 0.3], [0.85, 0.55, 0.3], [0.7, 0.45, 0.5]];
   const bodies: Body[] = [];
   const addBody = (x: number, z: number, r: number) => {
     const y = ground(x, z);
