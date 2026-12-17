@@ -171,6 +171,8 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     const p = g.attributes.position as THREE.BufferAttribute;
     const cover = new Float32Array(p.count * 3);
     const tint = new Float32Array(p.count * 3);
+    const kind = rk.seed % 3; // 0 脳サンゴ（青緑の迷路）1 ハナヤサイ（ピンク）2 塊状（黄金褐色）
+    const kinds = new Float32Array(p.count).fill(kind);
     const v = new THREE.Vector3();
     const sd = rk.seed;
     const rr = rng(sd * 97 + 3);
@@ -209,16 +211,17 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
     }
     g.setAttribute('aCover', new THREE.BufferAttribute(cover, 3));
     g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+    g.setAttribute('aKind', new THREE.BufferAttribute(kinds, 1));
     g.computeVertexNormals();
     parts.push(g);
   }
   const merged = mergeGeoms(parts);
   const mat = new THREE.MeshStandardMaterial({ map: tex('coral_ground_02', true), normalMap: tex('rock_boulder_cracked_r', false), roughness: 0.9 });
   underwater(mat, {
-    vertexHead: `attribute vec3 aCover; attribute vec3 aTint; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;`,
-    vertexBegin: `#include <begin_vertex>\n vCover = aCover; vTint = aTint; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    vertexHead: `attribute vec3 aCover; attribute vec3 aTint; attribute float aKind; varying float vKind; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vCover = aCover; vTint = aTint; vKind = aKind; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
     fragmentHead: /* glsl */ `
-      varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;
+      varying float vKind; varying vec3 vCover; varying vec3 vTint; varying vec3 vNW;
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
@@ -237,18 +240,26 @@ export function buildBodies(field: Field, bodies: Body[], detail = 4): { mesh: T
         vec3 t1 = mix(tri(map, vWPos, nw, 0.9), tri(map, vWPos, nw, 0.27), 0.45);
         float lum = dot(t1, vec3(0.33, 0.45, 0.22));
         // 塊状サンゴ：黄褐色・褐色の地に、細かい群体の凹凸（質感の濃淡）。上面は明るく、下とくぼみは暗い
-        vec3 c = pow(vTint, vec3(1.7)) * (0.35 + 1.3 * lum) * vec3(1.25, 1.0, 0.8);
-        // 死んだ部分や付着藻：上面に緑茶色の膜（少し）
-        float turf = smoothstep(0.45, 0.85, vCover.x + (vn(vWPos.xz * 2.3) - 0.5) * 0.6);
-        c = mix(c, c * vec3(0.78, 0.84, 0.6), turf * 0.2);
-        // サンゴモ（側面）：ピンク紫の帯
-        float cor = smoothstep(0.5, 0.85, vCover.y + (vn(vWPos.xy * 3.1 + vWPos.z) - 0.5) * 0.6);
-        c = mix(c, vec3(0.72, 0.48, 0.6) * (0.6 + 0.5 * lum), cor * 0.35);
-        // 白い群体の頂（白化）
-        float pale = smoothstep(0.55, 0.8, vn(vWPos.xz * 0.9 + vWPos.y * 0.4)) * 0.25;
-        c = mix(c, vec3(0.9, 0.85, 0.72) * (0.4 + 0.6 * lum), pale);
-        c *= 1.0 - vCover.z * 0.6;
-        diffuseColor.rgb *= c * 1.05;
+        // 群体の種類ごとの色と模様。実物の写真：脳サンゴは青緑〜黄緑の迷路、ハナヤサイは赤ピンクの粒、塊状は黄金褐色
+        vec3 q = vWPos * 1.6;
+        float m1 = vn(q.xz + q.y * 0.7), m2 = vn(q.xz * 2.1 + q.y * 1.3 + 7.0);
+        float maze = 1.0 - smoothstep(0.0, 0.09, abs(m1 * 0.65 + m2 * 0.35 - 0.5)); // 細い溝
+        float polyp = vn(vWPos.xz * 9.0 + vWPos.y * 9.0);
+        vec3 c;
+        if (vKind < 0.5) {
+          c = vec3(0.30, 0.62, 0.45) * (0.55 + 0.9 * lum);
+          c = mix(c, vec3(0.08, 0.2, 0.15), maze * 0.85);
+        } else if (vKind < 1.5) {
+          c = vec3(0.85, 0.3, 0.4) * (0.6 + 0.8 * lum);
+          c = mix(c, vec3(1.0, 0.6, 0.65), smoothstep(0.55, 0.9, polyp) * 0.7);
+        } else {
+          c = vec3(0.78, 0.55, 0.25) * (0.5 + 1.0 * lum);
+          c = mix(c, vec3(0.35, 0.22, 0.12), smoothstep(0.5, 0.9, polyp) * 0.5);
+        }
+        c *= 0.8 + 0.4 * vTint.r;
+        c = mix(c, c * vec3(0.7, 0.8, 0.55), smoothstep(0.55, 0.9, vCover.z) * 0.6);
+        c *= 1.0 - vCover.z * 0.5;
+        diffuseColor.rgb *= c * 1.35;
       `)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
         {
