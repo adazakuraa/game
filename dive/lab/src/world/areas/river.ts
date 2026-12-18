@@ -1,430 +1,643 @@
-// 川：日本の清流（山の川）の水中。瀬と淵が交互に続き、上流（+z）の端に滝壺がある。水深 0.5〜5 m。
-// 実物の特徴（清流の水中写真の見どころ）：
-// ・瀬は浅く（0.5〜1.5 m）、川底は丸い石（径 10〜50 cm）の敷き詰め。色は灰・茶・白・緑みの灰が混ざり、石の上面には茶〜オリーブの付着藻。石の間は暗い。
-// ・淵は深く（3〜5 m）、底は細かい砂と落ち葉。水は青緑に深まる。岸に大きな岩・倒木。
-// ・水面直下の浅い所では、水面のゆらぎが作る明るい網目（集光模様）が川底で踊る。瀬の水面は波立って白い泡の層になる。
-// ・バイカモ（梅花藻）が流れに長くなびく。滝壺は泡の柱が立つ。
+// 川：日本の清流の水中。上流（+z、浅く石が大きく澄む）→ 中流（玉石と砂礫・淵と瀬）→ 下流（砂泥・水草・やや濁る）。
+// 作り直し（2026-12-18）。写真の根拠は ref-river/NOTES.md（Tara River の Commons 写真と iNaturalist の水中写真）。
+// ・川底は高さ場の地形：深い所（淵）と浅い所（瀬）、曲がりの内側の砂礫の州、流れに沿った筋、外側の岸のえぐれ。
+//   写真の川底は「大小の石が半分埋まり、間を砂利と砂が埋める」（Tara、i1-0000/0006/0021/0073）ので、石は実際の 3D（距離で形を切り替える）で
+//   川底へめり込み、周りに砂礫が溜まる。細かい砂利（径 3〜13 cm）はシェーダの細かい凹凸（i1-0346, i1-0045）。大きな丸いタイル状の模様は使わない。
+// ・水草：バイカモ（流れに寝る糸状の群落 i1-0182〜0186）、セキショウモ（帯状の葉の株 i1-0090/0091/0095/0098/0420）、エビモ（i1-0105/0125）、クロモ（i1-0094）。
+// ・倒木（i1-0047：シルトをかぶった沈んだ幹）、岸のえぐれ（i2-0119：張り出した庇と垂れる根）、落ち葉（i2-0121 のように数枚〜十数枚）。
 import * as THREE from 'three';
 import { underwater } from '../../water/optics';
-import { OPTICS } from '../../water/optics';
 import { fbm, rng } from '../noise';
-import { HGrid, GLSL_NOISE, additiveMaterial, groundMesh, stoneField, type Stone } from '../shallow';
+import { HGrid, GLSL_NOISE, additiveMaterial, groundMesh } from '../shallow';
 import { mergeGeoms, tex } from '../reef';
+import { MURK_GLSL, buildPlants, buildRiverStones, clamp, lowerW, sm, upperW, type Plant, type RStone } from '../river-kit';
 import type { Area, AreaCtx } from '../area';
 
 const SIZE = 160;
+const N = 513; // 格子 0.3125 m
 type PP = [number, number, number, number]; // x, z, 半幅, 水深（下流 → 上流）
 const PATH: PP[] = [
-  [-12, -82, 12, 2.0], [-8, -58, 11, 1.1], [6, -38, 12, 3.8], [14, -14, 10, 1.3],
-  [2, 8, 11, 4.6], [-12, 30, 10, 1.2], [-2, 50, 11, 3.2], [2, 63, 10, 5.0],
+  [-8, -84, 17, 7.0], [-12, -62, 16, 6.4], [-2, -42, 14, 5.4], [10, -24, 12, 4.0], [6, -4, 12, 3.8],
+  [-8, 16, 10, 2.8], [-6, 36, 9, 2.4], [0, 52, 8, 2.6], [2, 62, 8, 4.0],
 ];
-const FALL = { x: 2, z: 66.5, h: 6.5 };
-
+const FALL = { x: 2, z: 66.5, h: 5 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-type RD = { d: number; w: number; D: number; tx: number; tz: number; t: number };
-const rdTmp: RD = { d: 0, w: 0, D: 0, tx: 0, tz: -1, t: 0 };
+
+// ---- 中心線をなめらかに（Catmull-Rom）。幅と深さは線形
+type DP = { x: number; z: number; w: number; D: number; s: number; tx: number; tz: number };
+const DENSE: DP[] = [];
+{
+  const P = PATH;
+  const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+  let s = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    for (let k = 0; k < 14; k++) {
+      const t = k / 14;
+      const x = cr(p0[0], p1[0], p2[0], p3[0], t), z = cr(p0[1], p1[1], p2[1], p3[1], t);
+      const prev = DENSE[DENSE.length - 1];
+      if (prev) s += Math.hypot(x - prev.x, z - prev.z);
+      DENSE.push({ x, z, w: lerp(p1[2], p2[2], t), D: lerp(p1[3], p2[3], t), s, tx: 0, tz: 0 });
+    }
+  }
+  const l = P[P.length - 1];
+  const prev = DENSE[DENSE.length - 1];
+  DENSE.push({ x: l[0], z: l[1], w: l[2], D: l[3], s: s + Math.hypot(l[0] - prev.x, l[1] - prev.z), tx: 0, tz: 0 });
+  for (let i = 0; i < DENSE.length; i++) {
+    const a = DENSE[Math.max(0, i - 1)], b = DENSE[Math.min(DENSE.length - 1, i + 1)];
+    const dx = a.x - b.x, dz = a.z - b.z, L = Math.hypot(dx, dz); // 下流向き
+    DENSE[i].tx = dx / L; DENSE[i].tz = dz / L;
+  }
+}
+type RD = { d: number; lat: number; w: number; D: number; s: number; tx: number; tz: number };
+const rdTmp: RD = { d: 0, lat: 0, w: 10, D: 3, s: 0, tx: 0, tz: -1 };
 function riverDist(x: number, z: number, out: RD = rdTmp): RD {
   let best = 1e9;
-  for (let i = 0; i < PATH.length - 1; i++) {
-    const [ax, az, aw, aD] = PATH[i], [bx, bz, bw, bD] = PATH[i + 1];
-    const dx = bx - ax, dz = bz - az;
-    const u = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
-    const d = Math.hypot(x - (ax + dx * u), z - (az + dz * u));
+  for (let i = 0; i < DENSE.length - 1; i++) {
+    const A = DENSE[i], B = DENSE[i + 1];
+    const dx = B.x - A.x, dz = B.z - A.z;
+    const u = clamp(((x - A.x) * dx + (z - A.z) * dz) / (dx * dx + dz * dz), 0, 1);
+    const px = A.x + dx * u, pz = A.z + dz * u;
+    const d = Math.hypot(x - px, z - pz);
     if (d < best) {
-      best = d; out.d = d; out.w = lerp(aw, bw, u); out.D = lerp(aD, bD, u); out.t = (i + u) / (PATH.length - 1);
-      const L = Math.hypot(dx, dz); out.tx = -dx / L; out.tz = -dz / L; // 下流向き
+      best = d;
+      const tx = lerp(A.tx, B.tx, u), tz = lerp(A.tz, B.tz, u), L = Math.hypot(tx, tz) || 1;
+      out.d = d; out.w = lerp(A.w, B.w, u); out.D = lerp(A.D, B.D, u); out.s = lerp(A.s, B.s, u);
+      out.tx = tx / L; out.tz = tz / L;
+      out.lat = (x - px) * (-out.tz) + (z - pz) * out.tx; // 下流向きに対して左が +
     }
   }
   return out;
 }
-const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function pathAtS(s: number) {
+  let i = 0;
+  while (i < DENSE.length - 2 && DENSE[i + 1].s < s) i++;
+  const A = DENSE[i], B = DENSE[i + 1];
+  const u = clamp((s - A.s) / Math.max(1e-6, B.s - A.s), 0, 1);
+  const tx = lerp(A.tx, B.tx, u), tz = lerp(A.tz, B.tz, u), L = Math.hypot(tx, tz);
+  return { x: lerp(A.x, B.x, u), z: lerp(A.z, B.z, u), w: lerp(A.w, B.w, u), tx: tx / L, tz: tz / L };
+}
+function pathAtZ(z: number) {
+  let best = 0, bd = 1e9;
+  for (let i = 0; i < DENSE.length; i++) { const d = Math.abs(DENSE[i].z - z); if (d < bd) { bd = d; best = i; } }
+  return pathAtS(DENSE[best].s);
+}
+
+// ---- 川の場（z で決まる区間・淵と瀬・曲がり）
+const THW = 0.42; // 最深部の横ずれ（半幅の割合）
+const thalweg = (s: number, w: number) => THW * w * Math.sin(s * 0.105 + 0.7);
+/** 淵（1）と瀬（0） */
+const poolF = (z: number) => clamp(0.5 + 0.5 * Math.sin(z * 0.17 + 0.4) + 0.28 * fbm(z * 0.04, 3.3, 2, 5), 0, 1);
+/** 河床の粗さ（0 泥・砂 … 1 玉石・巨石）：上流ほど粗い。まだら。淵の底は細かい */
+function coarse(x: number, z: number, f: number, edge: number): number {
+  const lw = lowerW(z), uw = upperW(z), mid = Math.max(0, 1 - lw - uw);
+  const patchy = sm(0.32, 0.7, fbm(x * 0.06 + 9, z * 0.06, 2, 17) * 0.5 + 0.5);
+  let c = 0.07 + 0.62 * uw + 0.27 * mid * (0.45 + 0.8 * (1 - f)) + 0.04 * lw;
+  c *= 0.5 + 0.95 * patchy;
+  c += 0.2 * edge * (1 - lw);
+  c *= 1 - 0.55 * f * (1 - uw);
+  return clamp(c, 0, 1);
+}
+/** 泥・シルト（0..1）：下流と淵の底に溜まる */
+function siltAt(z: number, f: number): number {
+  const lw = lowerW(z), uw = upperW(z);
+  return clamp(lw * (0.55 + 0.4 * f) + (1 - lw) * (1 - uw) * f * 0.32, 0, 1);
+}
+
+// 岸のえぐれ（外側の岸に庇）の位置
+const BANK_CUTS = [68, 38.2].map((s) => {
+  const p = pathAtS(s), th = thalweg(s, p.w), sg = Math.sign(th);
+  const nx = -p.tz, nz = p.tx;
+  return { s, sg, x: p.x + nx * sg * p.w, z: p.z + nz * sg * p.w, nx: nx * sg, nz: nz * sg, tx: p.tx, tz: p.tz, w: p.w };
+});
 
 /** 川底の高さ（石を除く） */
 function bed(x: number, z: number): number {
   const r = riverDist(x, z);
+  const lw = lowerW(z), uw = upperW(z);
+  const f = poolF(z);
+  const Deff = r.D * lerp(1, lerp(0.62, 1.25, f), 1 - 0.7 * lw);
+  const th = thalweg(r.s, r.w);
+  const u = r.lat - th;
+  const side = u > 0 ? r.w - th : r.w + th;
+  const q = u / side, aq = Math.abs(q);
+  const outer = Math.sign(u) === Math.sign(th);
   let h: number;
-  if (r.d < r.w) h = -r.D * Math.pow(1 - (r.d / r.w) ** 2, 0.7);
-  else h = lerp(0, 2.4, sm(r.w, r.w + 3, r.d)) + Math.max(0, r.d - r.w - 3) * 0.32;
-  // 川底のうねり（瀬は石で細かく、淵はなだらか）
-  const riff = 1 - sm(1.4, 3.4, r.D);
-  h += fbm(x * 0.25, z * 0.25, 3, 4) * (0.12 + 0.18 * riff) * (r.d < r.w ? 1 : 0.6);
-  h += fbm(x * 0.9, z * 0.9, 2, 8) * 0.07 * riff;
+  if (aq < 1) {
+    h = -Deff * Math.pow(1 - aq * aq, 0.55);
+    // 曲がりの内側の砂礫の州
+    const b = Math.max(0, q * -Math.sign(th));
+    h += Deff * 0.38 * Math.pow(b, 1.6) * (Math.abs(th) / (THW * r.w)) * (0.55 + 0.45 * fbm(x * 0.08, z * 0.08, 2, 12));
+    // 岸のえぐれの下は掘れて深い
+    for (const c of BANK_CUTS) {
+      const ds = r.s - c.s;
+      if (Math.sign(r.lat) === c.sg && Math.abs(ds) < 9) h -= 0.9 * Math.exp(-(ds * ds) / 30) * sm(0.45, 0.95, aq);
+    }
+  } else {
+    const m = (aq - 1) * side;
+    const rise = outer ? 1.2 : 3.2;
+    h = 1.5 * sm(0, rise, m) + 0.2 * Math.max(0, m - rise) + fbm(x * 0.12, z * 0.12, 2, 8) * 0.5 * sm(1, 4, m);
+    h = Math.min(h, 4);
+  }
+  const c = coarse(x, z, f, 0);
+  const inCh = aq < 1 ? 1 : 0.45;
+  h += fbm(x * 0.21, z * 0.21, 3, 4) * (0.1 + 0.22 * c) * inCh;
+  h += fbm(x * 0.8, z * 0.8, 2, 8) * 0.06 * c * inCh;
+  h += fbm(r.lat * 1.2, r.s * 0.22, 2, 21) * 0.07 * inCh; // 流れに沿った筋
+  h += fbm(x * 0.07, z * 0.07, 3, 33) * 0.55 * inCh * (0.4 + 0.6 * f); // 淵のゆるい起伏
+  void uw;
   // 滝の崖
   const cliff = FALL.h * clamp((z - 62) / 5, 0, 1);
   if (cliff <= 0) return h;
   return Math.max(h, cliff - 0.2 - fbm(x * 0.4, z * 0.4, 2, 2) * 0.4);
 }
+const riffAt = (x: number, z: number) => upperW(z) * (1 - poolF(z));
 
 export function buildRiverArea(ctx: AreaCtx): Area {
   const group = new THREE.Group();
   const R = rng(5326);
-  const grid = new HGrid(SIZE, 481, bed);
+  const grid = new HGrid(SIZE, N, bed);
+  const base = new HGrid(SIZE, N, () => 0);
+  base.a.set(grid.a); // 石を載せる前の川底
 
-  // ---- 石（丸い大きな岩・玉石）。位置は川の筋から決め、床の格子へ天辺を書き込む
-  const stones: Stone[] = [];
+  // ---------------------------------------------------------------- 石（実際の 3D。川底へめり込み、周りに砂礫が溜まる）
+  const boulders: RStone[] = [], cobbles: RStone[] = [];
   const rocks: Area['rocks'] = [];
-  const tintFor = (): [number, number, number] => {
-    const k = R();
-    const b = 0.5 + R() * 0.4;
-    if (k < 0.4) return [b, b, b * 0.97]; // 灰
-    if (k < 0.65) return [b * 1.1, b * 0.92, b * 0.75]; // 茶
-    if (k < 0.8) return [b * 0.85, b * 0.95, b * 0.8]; // 緑みの灰
-    if (k < 0.92) return [b * 1.15, b * 1.12, b * 1.05]; // 白い石英
-    return [b * 0.65, b * 0.58, b * 0.55]; // 暗い玄武岩
+  const HC = 0.6, hash = new Map<number, { x: number; z: number; r: number }[]>();
+  const hk = (i: number, j: number) => i * 4096 + j;
+  const crowded = (x: number, z: number, r: number, k: number) => {
+    const ci = Math.floor(x / HC), cj = Math.floor(z / HC), rr = Math.ceil((r + 1.6) / HC);
+    for (let i = ci - rr; i <= ci + rr; i++) for (let j = cj - rr; j <= cj + rr; j++) {
+      const l = hash.get(hk(i, j)); if (!l) continue;
+      for (const o of l) if (Math.hypot(o.x - x, o.z - z) < (o.r + r) * k) return true;
+    }
+    return false;
   };
-  const put = (x: number, z: number, rad: number, flat: number, big: boolean) => {
-    const g = grid.at(x, z);
-    if (g > 1.5) return;
+  const reg = (x: number, z: number, r: number) => { const key = hk(Math.floor(x / HC), Math.floor(z / HC)); (hash.get(key) ?? hash.set(key, []).get(key)!).push({ x, z, r }); };
+  const palette = (): [number, number, number] => {
+    const k = R(), b = 0.5 + R() * 0.65;
+    if (k < 0.36) return [b * 0.9, b * 0.9, b * 0.87]; // 灰
+    if (k < 0.58) return [b * 1.0, b * 0.72, b * 0.55]; // 赤茶（i1-0000, 0006）
+    if (k < 0.74) return [b * 0.55, b * 0.55, b * 0.58]; // 暗い灰黒
+    if (k < 0.88) return [b * 0.85, b * 0.88, b * 0.6]; // オリーブ
+    return [b * 1.15, b * 1.12, b * 1.02]; // 白っぽい
+  };
+  const tilt = (x: number, z: number): [number, number] => {
+    const gx = (base.at(x + 0.4, z) - base.at(x - 0.4, z)) / 0.8, gz = (base.at(x, z + 0.4) - base.at(x, z - 0.4)) / 0.8;
+    return [-Math.atan(gz) * 0.8 + (R() - 0.5) * 0.18, Math.atan(gx) * 0.8 + (R() - 0.5) * 0.18];
+  };
+  const put = (list: RStone[], x: number, z: number, rad: number, flat: number, elong: number, embed: number) => {
+    const g = base.at(x, z);
+    if (g > 0.3) return false;
+    const sl = Math.hypot(base.at(x + 0.4, z) - base.at(x - 0.4, z), base.at(x, z + 0.4) - base.at(x, z - 0.4)) / 0.8;
+    if (sl > (rad > 0.5 ? 0.9 : 0.5)) return false; // 急な岸の壁には載せない（浮いて見える）
     const sy = rad * flat;
-    const s: Stone = { x, y: g + sy * 0.28, z, sx: rad * (0.9 + R() * 0.3), sy, sz: rad * (0.9 + R() * 0.3), rot: R() * 6.28, tint: tintFor(), seed: Math.floor(R() * 1e4) };
-    stones.push(s);
-    grid.dome(s.x, s.y, s.z, s.sx * 0.95, s.sy * 1.02, s.sz * 0.95);
-    if (big && rad > 1.0) rocks.push({ x, z, r: rad * 1.6 });
+    const sx = rad * elong, sz = rad / Math.sqrt(elong);
+    const [tx, tz] = tilt(x, z);
+    const lw = lowerW(z);
+    const s: RStone = { x, y: g + sy * embed, z, sx, sy, sz, rot: R() * 6.28, tx, tz, tint: palette(), seed: Math.floor(R() * 1e4), film: (0.55 + 0.45 * R()) * (1 - 0.35 * lw) };
+    list.push(s);
+    reg(x, z, Math.max(sx, sz));
+    // 周りに砂礫が溜まる：根元を盛り上げ、天辺を書き込む（床の高さと石が一致する）
+    const rr = Math.max(sx, sz);
+    
+    grid.dome(x, s.y, z, sx * 0.92, sy * 1.0, sz * 0.92);
+    return true;
   };
-  // 大きな岩：岸に沿って多く、瀬の頭と淵の縁にも
-  for (let i = 0, n = 0; i < 4000 && n < 105; i++) {
+  // 巨石：上流に多く、中流に少し、下流にごくわずか。岸ぎわと瀬に多い
+  const nBig = ctx.mobile ? 48 : 70;
+  for (let i = 0, n = 0; i < 9000 && n < nBig; i++) {
     const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
     const r = riverDist(x, z);
-    const edge = Math.abs(r.d - r.w);
-    const near = Math.exp(-(edge * edge) / 40);
-    const riff = 1 - sm(1.4, 3.4, r.D);
-    if (R() > near * (0.35 + 0.65 * riff) + 0.02) continue;
-    if (r.d < r.w * 0.45 && R() < 0.8) continue; // 流心は少なく
-    const rad = 0.6 + Math.pow(R(), 2.2) * 1.9;
-    put(x, z, rad, 0.62 + R() * 0.25, true);
-    n++;
+    if (r.d > r.w + 3) continue;
+    const f = poolF(z);
+    const p = 0.02 + upperW(z) * 0.95 + Math.max(0, 1 - lowerW(z) - upperW(z)) * 0.28 + lowerW(z) * 0.03;
+    const edge = Math.exp(-Math.pow((r.d - r.w) / 5, 2));
+    if (R() > p * (0.35 + 0.65 * (1 - f)) * (0.4 + 0.6 * edge)) continue;
+    const rad = 0.5 + Math.pow(R(), 2.0) * 1.15;
+    if (crowded(x, z, rad, 0.8)) continue;
+    if (put(boulders, x, z, rad, 0.5 + R() * 0.3, 1 + R() * 0.45, -0.1)) { n++; if (rad > 0.8) rocks.push({ x, z, r: rad * 1.8 }); }
   }
-  // 滝壺の崖の下の岩
-  for (let i = 0; i < 22; i++) put(FALL.x + (R() - 0.5) * 20, 59 + R() * 4, 0.9 + R() * 1.6, 0.8, true);
-  // 玉石（瀬を中心に）
-  for (let i = 0, n = 0; i < 12000 && n < (ctx.mobile ? 700 : 1500); i++) {
+  // 玉石・礫：粗さの場（上流と瀬で高い）。写真（Tara）のように、石の被覆が高い所は一層に並び、間に砂利
+  const nCob = ctx.mobile ? 1800 : 3800;
+  for (let i = 0, n = 0; i < 160000 && n < nCob; i++) {
     const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
     const r = riverDist(x, z);
-    if (r.d > r.w + 5) continue;
-    const riff = 1 - sm(1.4, 3.6, r.D);
-    if (R() > riff * 0.9 + 0.03) continue;
-    put(x, z, 0.16 + Math.pow(R(), 2) * 0.35, 0.55 + R() * 0.2, false);
-    n++;
+    if (r.d > r.w + 1.5) continue;
+    const c = coarse(x, z, poolF(z), Math.exp(-Math.pow((r.d - r.w) / 3, 2)));
+    if (R() > Math.min(1, c * 1.25)) continue;
+    const rad = 0.1 + Math.pow(R(), 1.6) * 0.3 * (0.6 + 0.6 * c);
+    if (crowded(x, z, rad, 0.78)) continue;
+    if (put(cobbles, x, z, rad, 0.42 + R() * 0.25, 1 + R() * 0.5, -0.3)) n++;
   }
+  const rough = tex('rock_boulder_cracked', true), nrm = tex('rock_boulder_cracked_r', false);
+  const bigS = buildRiverStones(boulders, { big: true, rough, normal: nrm, key: 'river-boulder', chunk: 40 });
+  const cobS = buildRiverStones(cobbles, { big: false, rough, normal: nrm, key: 'river-cobble', chunk: 28 });
+  group.add(bigS.group, cobS.group);
 
-  // ---- 川底の地形
-  const riffOf = (x: number, z: number) => { const r = riverDist(x, z); return 1 - sm(1.3, 3.4, r.D); };
+  // ---------------------------------------------------------------- 川底の地形
+  const attrCache = (x: number, z: number): [number, number, number, number] => {
+    const r = riverDist(x, z);
+    const f = poolF(z);
+    const th = thalweg(r.s, r.w), u = r.lat - th, side = u > 0 ? r.w - th : r.w + th;
+    const aq = Math.abs(u / side);
+    const c = coarse(x, z, f, Math.exp(-Math.pow((r.d - r.w) / 3, 2)));
+    return [c, sm(0.97, 1.3, aq), siltAt(z, f), 0];
+  };
   const ground = groundMesh({
-    size: SIZE, seg: 480,
-    height: (x, z) => bed(x, z),
-    attr: (x, z, y) => [riffOf(x, z), 0, sm(-0.7, 0.5, y), clamp(riverDist(x, z).d / 40, 0, 1)],
-    key: 'river-ground',
-    uniforms: { uT: { value: 0 } },
+    size: SIZE, seg: N - 1,
+    height: (x, z) => grid.at(x, z),
+    attr: (x, z) => attrCache(x, z),
+    key: 'river-ground2',
     head: /* glsl */ `
-      vec3 stoneCol(vec2 id, float k) {
+      ${MURK_GLSL}
+      vec3 pebCol(vec2 id) {
         float h = h21(id + 3.1);
-        vec3 c = mix(vec3(0.42, 0.42, 0.40), vec3(0.58, 0.42, 0.28), smoothstep(0.2, 0.45, h));
-        c = mix(c, vec3(0.36, 0.40, 0.33), smoothstep(0.5, 0.65, h));
-        c = mix(c, vec3(0.68, 0.67, 0.62), smoothstep(0.74, 0.8, h));
-        c = mix(c, vec3(0.20, 0.19, 0.19), smoothstep(0.9, 0.94, h));
-        return c * (0.45 + 0.9 * h21(id + 9.9)) * k;
+        vec3 c = mix(vec3(0.40, 0.39, 0.36), vec3(0.52, 0.35, 0.26), smoothstep(0.25, 0.4, h));
+        c = mix(c, vec3(0.64, 0.62, 0.55), smoothstep(0.55, 0.65, h));
+        c = mix(c, vec3(0.17, 0.17, 0.18), smoothstep(0.75, 0.82, h));
+        c = mix(c, vec3(0.36, 0.36, 0.2), smoothstep(0.9, 0.95, h));
+        return c * (0.6 + 0.8 * h21(id + 9.9));
       }
     `,
     color: /* glsl */ `
       vec2 wp = vWPos.xz;
-      float riff = vW.x, bnk = vW.z;
+      float C = vW.x, bnk = vW.y, silt = vW.z;
+      float lw = 1.0 - smoothstep(-50.0, -28.0, wp.y);
       float pix = length(fwidth(wp));
-      vec2 bump = vec2(0.0);
-      // 玉石（セル 0.5 m）と砂利（セル 0.15 m）
-      vec2 wq = wp + (vec2(fb(wp * 2.3), fb(wp * 2.3 + 7.0)) - 0.5) * 0.16; // 石の輪郭を崩す
-      Stn A = stones(wq / 0.3);
-      Stn B = stones(wq / 0.09 + 20.0);
-      float lodA = 1.0 - smoothstep(0.03, 0.1, pix);
-      float lodB = 1.0 - smoothstep(0.01, 0.03, pix);
-      float HA = sqrt(max(0.0, 1.0 - A.f1 * A.f1 * 0.7));
-      float HB = sqrt(max(0.0, 1.0 - B.f1 * B.f1 * 0.7));
-      // 付着藻：石の色に茶〜オリーブをまだらに
+      float slope = 1.0 - clamp(vNW.y, 0.0, 1.0);
+      // 細かい砂利（径約 3 cm）は近くだけ。遠くは粒の平均。大きな石は 3D の石で置く（タイル状の模様は使わない）
+      vec2 wq = wp + (vec2(fb(wp * 6.1), fb(wp * 6.1 + 7.0)) - 0.5) * 0.03;
+      Stn P1 = stones(wq / 0.032 + 31.0);
+      float lod1 = 1.0 - smoothstep(0.003, 0.010, pix);
+      float H1 = sqrt(max(0.0, 1.0 - P1.f1 * P1.f1 * 0.7));
       float film = smoothstep(0.35, 0.75, fb(wp * 0.7 + 3.0));
-      vec3 cA = stoneCol(A.id, 1.0);
-      cA = mix(cA, cA * vec3(0.82, 0.8, 0.55), film * 0.45);
-      cA *= (0.4 + 0.6 * mix(0.6, 1.0, HA)) * mix(0.15, 1.0, smoothstep(0.0, 0.35, A.edge)); // 石の間は暗い
-      cA *= 0.85 + 0.3 * fb(wp * 9.0);
-      vec3 cB = stoneCol(B.id, 1.0);
-      cB = mix(cB, cB * vec3(0.8, 0.84, 0.55), film * 0.5);
-      cB *= (0.5 + 0.5 * HB) * mix(0.4, 1.0, smoothstep(0.0, 0.4, B.edge));
-      // 砂（淵）：灰褐色の細かい砂。流れの向きに筋
-      vec3 sandC = vec3(0.50, 0.46, 0.37) * (0.8 + 0.4 * fb(wp * 1.3)) * (0.94 + 0.06 * sin(wp.x * 23.0 + fb(wp * 0.8) * 9.0));
-      float silt = smoothstep(2.8, 5.0, -vWPos.y); // 淵の底は泥が積もって暗い緑褐色
-      sandC = mix(sandC, vec3(0.22, 0.20, 0.13), silt * 0.7);
-      // 砂利は淵にもまばらに
-      float gravelW = smoothstep(0.5, 0.75, fb(wp * 0.35 + 11.0)) * (1.0 - riff) * 0.8 + riff * 0.55;
-      vec3 base = mix(sandC, cB * lodB + vec3(0.33) * (1.0 - lodB) * cB, gravelW * smoothstep(0.1, 0.35, B.edge + 0.15));
-      float cobW = riff * smoothstep(0.1, 0.4, riff + (fb(wp * 0.5 + 40.0) - 0.4));
-      base = mix(base, cA * lodA + (1.0 - lodA) * cA * 0.8, cobW * step(0.02, A.edge + 0.0 * lodA) * 0.97 + 0.0);
-      // 岸：湿った土と苔
-      vec3 soil = vec3(0.17, 0.13, 0.08) * (0.7 + 0.6 * fb(wp * 3.0));
+      float grain = 0.8 + 0.4 * fb(wp * 30.0) + 0.25 * (h21(floor(wp * 220.0)) - 0.5);
+      vec3 sandC = mix(vec3(0.30, 0.27, 0.21), vec3(0.24, 0.22, 0.17), lw) * grain * (0.85 + 0.3 * fb(wp * 1.3));
+      vec3 siltC = vec3(0.15, 0.13, 0.09) * (0.8 + 0.4 * fb(wp * 0.9 + 4.0)) * (0.9 + 0.2 * fb(wp * 12.0));
+      vec3 gAvg = vec3(0.34, 0.31, 0.26) * (0.8 + 0.4 * fb(wp * 14.0));
+      vec3 pc = pebCol(P1.id) * (0.6 + 0.4 * H1) * mix(0.5, 1.0, smoothstep(0.0, 0.5, P1.edge));
+      vec3 gravel = mix(gAvg, pc * 0.8, lod1);
+      float gam = mix(0.45, 1.0, C) * (1.0 - silt * 0.9);
+      vec3 base = mix(sandC, gravel, gam);
+      // 大きな色のむら（鉄さびの茶・灰）と石ころの暗いまだら
+      base *= mix(vec3(1.0), vec3(1.15, 0.92, 0.72), smoothstep(0.45, 0.75, fb(wp * 0.33 + 5.0)) * 0.7);
+      base *= 0.82 + 0.3 * fb(wp * 5.0);
+      base = mix(base, siltC, silt * 0.85);
+      base = mix(base, base * vec3(0.85, 0.86, 0.55), film * 0.3 * (1.0 - silt * 0.5));
+      // 岸と急な斜面：湿った土（斜面は縦に伸ばした雑音）
+      vec3 soil = vec3(0.17, 0.13, 0.08) * (0.6 + 0.8 * fb(vec2(dot(wp, vec2(0.7, 0.7)) * 3.0, vWPos.y * 5.0)));
       vec3 moss = vec3(0.11, 0.2, 0.06) * (0.6 + 0.8 * fb(wp * 6.0));
       soil = mix(soil, moss, smoothstep(-0.2, 0.7, vWPos.y));
-      base = mix(base, soil, smoothstep(0.2, 0.9, bnk) * 0.9);
-      diffuseColor.rgb *= base * vec3(1.05, 0.98, 0.9);
-      // 凹凸の傾き：玉石の丸み・砂利の丸み・砂紋
-      vec2 gA = -A.d / (max(HA, 0.35) * A.rr * A.rr) * 0.30 / 0.3;
-      vec2 gB = -B.d / (max(HB, 0.35) * B.rr * B.rr) * 0.30 / 0.09;
-      bump = gA * cobW * lodA * 0.5 + gB * gravelW * lodB * 0.09;
+      float soilW = max(smoothstep(0.1, 0.8, bnk) * 0.9, smoothstep(0.3, 0.55, slope));
+      base = mix(base, soil, soilW);
+      diffuseColor.rgb *= riverMurk(base);
+      vec2 bump = -P1.d / (max(H1, 0.35) * P1.rr * P1.rr) * 0.3 * gam * lod1 * 0.35 * (1.0 - soilW);
     `,
   });
   group.add(ground);
 
-  // ---- 石の群れ
-  const stoneGrp = stoneField(stones, { det: 3, key: 'river-stone', algae: 0.8, rough: tex('rock_boulder_cracked', true), normal: tex('rock_boulder_cracked_r', false), scale: 0.35 });
-  group.add(stoneGrp);
+  // ---------------------------------------------------------------- 水草
+  const plants: Plant[] = [];
+  const flowers: [number, number][] = [];
+  const dens = ctx.mobile ? 0.5 : 1;
+  const flowAt = (x: number, z: number) => { const r = riverDist(x, z); return [r.tx, r.tz, r.w, r.lat] as const; };
+  const patchOK = (x: number, z: number, dmin: number, dmax: number, wLow: number, wMid: number, wUp: number, cmin: number, cmax: number) => {
+    const r = riverDist(x, z);
+    if (Math.abs(r.lat) > r.w * 0.88) return false;
+    const dep = -base.at(x, z);
+    if (dep < dmin || dep > dmax) return false;
+    const w = wLow * lowerW(z) + wUp * upperW(z) + wMid * Math.max(0, 1 - lowerW(z) - upperW(z));
+    if (R() > w) return false;
+    const c = coarse(x, z, poolF(z), 0);
+    return c >= cmin && c <= cmax;
+  };
+  const addPatch = (kind: number, cx: number, cz: number, La: number, Wa: number, per: number, lenR: [number, number], width: number, lean: number, tuft = 1) => {
+    const [fx, fz] = flowAt(cx, cz);
+    const n = Math.floor(La * Wa * per * dens);
+    for (let i = 0; i < n; i++) {
+      // 楕円（流れの向きに長い）。上流（-flow）側ほど根が多い
+      const a = R() * 6.283, rr = Math.sqrt(R());
+      const ll = Math.cos(a) * rr * La * 0.5, ww = Math.sin(a) * rr * Wa * 0.5;
+      const x = cx - fx * ll + fz * ww * 1, z = cz - fz * ll - fx * ww * 1;
+      if (R() > 1.15 - rr * 0.8) continue;
+      for (let t = 0; t < tuft; t++) {
+        const px = x + (R() - 0.5) * 0.06 * (tuft > 1 ? 1 : 0), pz = z + (R() - 0.5) * 0.06 * (tuft > 1 ? 1 : 0);
+        if (Math.abs(riverDist(px, pz).lat) > riverDist(px, pz).w * 0.95) continue;
+        const y = grid.at(px, pz);
+        if (y > -0.5) continue;
+        const spread = kind === 0 ? 0.12 : 0.5 + (kind === 1 ? 0.35 * R() : 0);
+        const ang = Math.atan2(fz, fx) + (R() - 0.5) * spread * (kind === 0 ? 1 : 2.4);
+        plants.push({ x: px, y: y - 0.02, z: pz, len: lerp(lenR[0], lenR[1], R()), width: width * (0.8 + 0.4 * R()), ph: R() * 6.28, kind, fx: Math.cos(ang), fz: Math.sin(ang), lean: clamp(lean + (R() - 0.5) * 0.2, 0.05, 0.97), bend: (R() - 0.5) * 0.5 });
+      }
+    }
+  };
+  // バイカモ：流れのある浅めの砂礫に、帯状（流れの向きに長い）の群落。群落の間は砂利が見える（i1-0183, 0184）
+  for (let i = 0, n = 0; i < 6000 && n < 26; i++) {
+    const x = (R() - 0.5) * 140, z = -34 + R() * 92;
+    if (!patchOK(x, z, 1.3, 3.8, 0.0, 0.5, 1.0, 0.3, 1)) continue;
+    const La = 3 + R() * 5, Wa = 1 + R() * 1.4;
+    addPatch(0, x, z, La, Wa, 70, [0.7, 1.5], 0.013, 0.93);
+    if (-base.at(x, z) < 3.2) for (let k = 0; k < 6; k++) flowers.push([x + (R() - 0.5) * Wa, z + (R() - 0.5) * La]);
+    n++;
+  }
+  // セキショウモ：砂・砂礫の所の株（1 株に 5〜8 枚）。下流に広い群落、中流にまばらに、上流の岸ぎわに少し（i1-0090, 0091, 0095, 0098）
+  for (let i = 0, n = 0; i < 20000 && n < 40; i++) {
+    const x = (R() - 0.5) * 140, z = -80 + R() * 130;
+    if (!patchOK(x, z, 1.0, 7.5, 1.0, 0.65, 0.22, 0.0, 0.65)) continue;
+    const rad = 1 + R() * 2.6;
+    const lw = lowerW(z);
+    addPatch(1, x, z, rad * 2, rad * 2, 5 + lw * 5, [0.25 + lw * 0.15, 0.55 + lw * 0.35], 0.017, lerp(0.3, 0.8, upperW(z)), 6);
+    n++;
+  }
+  // エビモ：中流〜下流のまばらな株（i1-0105, 0125）
+  for (let i = 0, n = 0; i < 8000 && n < 9; i++) {
+    const x = (R() - 0.5) * 140, z = -75 + R() * 85;
+    if (!patchOK(x, z, 1.5, 5.5, 0.8, 0.9, 0.0, 0.0, 0.6)) continue;
+    addPatch(2, x, z, 3, 3, 8, [0.4, 0.85], 0.1, 0.5);
+    n++;
+  }
+  // クロモ・フサモ：セキショウモの群落に混ざる房（i1-0094）
+  for (let i = 0, n = 0; i < 8000 && n < 10; i++) {
+    const x = (R() - 0.5) * 140, z = -80 + R() * 80;
+    if (!patchOK(x, z, 1.5, 5.5, 1.0, 0.5, 0.0, 0.0, 0.6)) continue;
+    addPatch(3, x, z, 2.5, 2.5, 14, [0.35, 0.75], 0.06, 0.4);
+    n++;
+  }
+  const weedU = { value: 0 };
+  const weed = buildPlants(plants, weedU);
+  // 水面に咲くバイカモの白い花（i1-0182 ほか）
+  {
+    const fg = new THREE.CircleGeometry(0.025, 6);
+    fg.rotateX(Math.PI / 2);
+    const fm = new THREE.MeshBasicMaterial({ color: 0xf4f2e4, side: THREE.DoubleSide });
+    const fi = new THREE.InstancedMesh(fg, fm, Math.max(1, flowers.length));
+    const m4 = new THREE.Matrix4();
+    flowers.forEach(([x, z], i) => { m4.makeTranslation(x, -0.04, z); fi.setMatrixAt(i, m4); });
+    fi.frustumCulled = false;
+    weed.add(fi);
+  }
+  group.add(weed);
 
-  // ---- 水草：バイカモ（長くなびく緑）と付着藻のふさ
-  const grass = buildWeed(grid, R, ctx.mobile);
-  group.add(grass);
-
-  // ---- 落ち葉（淵の底）
+  // ---------------------------------------------------------------- 落ち葉（淵の縁と岩の陰に、数枚〜十数枚ずつ。i2-0121）
   group.add(buildLeaves(grid, R));
 
-  // ---- 倒木
-  const log = buildLog(grid);
+  // ---------------------------------------------------------------- 倒木（シルトをかぶる。i1-0047）と細い枝
+  const log = buildLog(grid, R);
   group.add(log.mesh);
   rocks.push(...log.rocks);
 
-  // ---- 瀬の白波（水面の下の泡の層）・滝壺の泡
+  // ---------------------------------------------------------------- 岸のえぐれ（張り出した庇と垂れる根。i2-0119）
+  for (const c of BANK_CUTS) group.add(buildCutBank(c, grid, R));
+
+  // ---------------------------------------------------------------- 瀬の白波・滝壺の泡
   const foam = buildFoam();
   group.add(foam.mesh);
   const plunge = buildPlunge();
   group.add(plunge.obj);
 
-  // 魚の住みかを追加：淵の岸
-  rocks.push({ x: 6, z: -38, r: 4 }, { x: 2, z: 8, r: 5 });
+  rocks.push({ x: pathAtZ(7).x, z: 7, r: 5 }, { x: pathAtZ(-30).x, z: -30, r: 5 });
+  for (const c of BANK_CUTS) rocks.push({ x: c.x - c.nx * 1.2, z: c.z - c.nz * 1.2, r: 3.5 });
 
-  const start = { x: 12, z: -26, yaw: 0.05 };
+  // ---------------------------------------------------------------- 見どころ（カメラは川底から 0.8〜1.4 m の高さ）
+  const view = (name: string, z: number, lat: number, dy: number, aim: 'up' | 'down' | 'across', pitch: number, absY?: number): Area['views'][number] => {
+    const p = pathAtZ(z);
+    const x = p.x - p.tz * lat, zz = p.z + p.tx * lat;
+    const y = absY ?? Math.max(grid.at(x, zz) + dy, -(riverDist(x, zz).D * 0.9));
+    const yaw = aim === 'up' ? Math.atan2(-p.tx, -p.tz) : aim === 'down' ? Math.atan2(p.tx, p.tz) : Math.atan2(p.tz, -p.tx);
+    return { name, x, y: Math.min(y, -0.5), z: zz, yaw, pitch };
+  };
+  const cut = BANK_CUTS[0];
+  const cutCam = { x: cut.x - cut.nx * 4.5 - cut.tx * 5.5, z: cut.z - cut.nz * 4.5 - cut.tz * 5.5 };
+  const start = { x: pathAtZ(24).x + 2, z: 24, yaw: Math.atan2(-pathAtZ(24).tx, -pathAtZ(24).tz) };
+  const views: Area['views'] = [
+    view('上流の瀬（玉石と砂利・バイカモ）', 24, 1, 1.0, 'up', -0.2),
+    view('上流の巨石の間', 40, -2, 0.9, 'up', -0.1),
+    view('中流の淵（深い）', 8, 0, 0, 'up', -0.06, -2.6),
+    { name: '岸のえぐれ', x: cutCam.x, y: Math.max(grid.at(cutCam.x, cutCam.z) + 1.3, -3.4), z: cutCam.z, yaw: Math.atan2(cut.nx, cut.nz), pitch: -0.1 },
+    view('倒木（下流寄り）', -36, 0, 1.1, 'across', -0.12),
+    view('下流の水草帯（砂泥）', -58, 3, 1.3, 'up', -0.12),
+    view('遠景（中流から上流を望む）', -20, 0, 0, 'up', -0.02, -2.3),
+  ];
+
   return {
-    id: 'river', name: '川', sub: '瀬と淵。流れに逆らって上流の滝へ', group, half: 75,
+    id: 'river', name: '川', sub: '上流の瀬から下流の水草帯まで。流れに逆らって滝へ', group, half: 75,
     floor: (x, z) => grid.at(x, z),
     rocks,
     start,
-    views: [
-      { name: '瀬の川底（浅い・玉石）', x: 14, y: -0.65, z: -26, yaw: 0.05, pitch: -0.28 },
-      { name: '淵（深い青緑）', x: 8, y: -2.4, z: -12, yaw: -0.4, pitch: -0.12 },
-      { name: '倒木と岸の岩', x: 2, y: -2.0, z: -52, yaw: 0.55, pitch: -0.15 },
-      { name: 'バイカモの流れ', x: -10, y: -0.7, z: 22, yaw: 0.1, pitch: -0.12 },
-      { name: '滝壺', x: 2, y: -2.5, z: 48, yaw: 0.0, pitch: 0.12 },
-    ],
+    views,
     env: {
-      // 清流：赤は水そのものが吸収、緑〜青はよく通り、わずかに茶（腐植）。見通しは 15〜20 m
-      sigma: [0.22, 0.07, 0.12],
-      scatter: [0.03, 0.2, 0.13],
-      turb: 0.02,
-      sun: 1.7,
+      // 清流：赤は水そのものが吸収、緑〜青はよく通る。見通しは上流で 15 m 以上（Tara・i1-0257 の青緑）。下流の濁りは各材質の色で足す
+      sigma: [0.24, 0.06, 0.075],
+      scatter: [0.02, 0.19, 0.18],
+      turb: 0.022,
+      sun: 1.4,
       hemi: 1.0,
       hemiColors: [0xd4e8e0, 0x5a5440],
-      particles: 1.3,
+      particles: 0.7,
     },
-    grass,
+    grass: weed,
     push: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)),
-    update: (t) => {
-      foam.u.uT.value = t; plunge.u.uT.value = t; weedU.uT.value = t;
+    update: (t, _dt, cam) => {
+      foam.u.uT.value = t; plunge.u.uT.value = t; weedU.value = t;
+      bigS.update(cam); cobS.update(cam);
     },
   };
 }
 
-// ---------------------------------------------------------------- バイカモ
-const weedU = { uT: { value: 0 } };
-const flowerSpots: [number, number][] = [];
-function buildWeed(grid: HGrid, R: () => number, mobile: boolean): THREE.Mesh {
-  const SEG = 9;
-  const pos: number[] = [], nor: number[] = [], root: number[] = [], info: number[] = [], dir: number[] = [], idx: number[] = [];
-  const clumps = mobile ? 220 : 480;
-  let n = 0;
-  for (let guard = 0; n < clumps && guard < 20000; guard++) {
-    const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
-    const r = riverDist(x, z);
-    if (r.d > r.w * 0.9) continue;
-    const y = grid.at(x, z);
-    const depth = -y;
-    if (depth < 0.45 || depth > 3.2) continue;
-    const riff = 1 - sm(1.4, 3.4, r.D);
-    // 群落：瀬のまだら。バイカモは流れのある浅い所
-    const patch = sm(0.45, 0.7, fbm(x * 0.09, z * 0.09, 2, 31) * 0.5 + 0.5);
-    if (R() > 0.12 + patch * (0.5 + riff)) continue;
-    n++;
-    const kind = R() < 0.72 ? 0 : 1;
-    if (kind === 0 && depth < 2.2) for (let q = 0; q < 6; q++) flowerSpots.push([x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2]); // 0 バイカモ 1 付着藻・カワモズク風
-    const ns = kind === 0 ? 30 + Math.floor(R() * 24) : 14 + Math.floor(R() * 10);
-    for (let s = 0; s < ns; s++) {
-      const a = R() * 6.283, sp = R() * 0.22;
-      const rx = x + Math.cos(a) * sp, rz = z + Math.sin(a) * sp;
-      const ry = grid.at(rx, rz);
-      const L = kind === 0 ? Math.min(Math.max(0.45, depth * (0.5 + R() * 0.55)), 2.6) : 0.25 + R() * 0.35;
-      const W = kind === 0 ? 0.005 + R() * 0.006 : 0.006 + R() * 0.005;
-      const wa = R() * 3.14, ph = R() * 6.28;
-      const base = pos.length / 3;
-      for (let k = 0; k <= SEG; k++) {
-        const t = k / SEG;
-        const w = W * (kind === 0 ? (0.6 + Math.sin(t * 3.14) * 0.6) * (1 - t * 0.5) : 1 - t * 0.7);
-        for (const side of [-1, 1]) {
-          pos.push(Math.cos(wa) * w * side, 0, Math.sin(wa) * w * side);
-          nor.push(-Math.sin(wa), 0.3, Math.cos(wa));
-          root.push(rx, ry, rz);
-          info.push(t, L, ph, kind);
-          dir.push(r.tx, r.tz);
-        }
-      }
-      for (let k = 0; k < SEG; k++) { const a0 = base + k * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
-    }
+/** 石の根元に砂礫が溜まる：半径 r0〜r1 のなめらかな盛り上がり */
+function mound(g: HGrid, cx: number, cz: number, r0: number, r1: number, h: number) {
+  const S = g.size, n = g.N;
+  const i0 = Math.floor(((cx - r1) / S + 0.5) * (n - 1)), i1 = Math.ceil(((cx + r1) / S + 0.5) * (n - 1));
+  const j0 = Math.floor(((cz - r1) / S + 0.5) * (n - 1)), j1 = Math.ceil(((cz + r1) / S + 0.5) * (n - 1));
+  for (let j = Math.max(0, j0); j <= Math.min(n - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(n - 1, i1); i++) {
+    const x = (i / (n - 1) - 0.5) * S, z = (j / (n - 1) - 0.5) * S;
+    const d = Math.hypot(x - cx, z - cz);
+    if (d >= r1) continue;
+    g.a[j * n + i] += h * (1 - sm(r0, r1, d)) * 0.8;
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('aRoot', new THREE.Float32BufferAttribute(root, 3));
-  g.setAttribute('aInfo', new THREE.Float32BufferAttribute(info, 4));
-  g.setAttribute('aDir', new THREE.Float32BufferAttribute(dir, 2));
-  g.setIndex(idx);
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -2, 0), 120);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, side: THREE.DoubleSide });
-  underwater(mat, {
-    uniforms: weedU,
-    vertexHead: /* glsl */ `
-      attribute vec3 aRoot; attribute vec4 aInfo; attribute vec2 aDir; uniform float uT;
-      varying float vT; varying float vK; varying float vPh;
-    `,
-    vertexBegin: /* glsl */ `
-      float t_ = aInfo.x, L_ = aInfo.y, ph_ = aInfo.z;
-      float lean = aInfo.w < 0.5 ? 0.85 : 0.55;
-      vec2 fl = aDir;
-      vec2 pr = vec2(-fl.y, fl.x);
-      // 根元は立ち、先ほど下流へなびく。流れで波打つ（進行波）
-      float wave = sin(uT * 2.3 - t_ * 5.0 + ph_) * 0.1 * t_ * t_ * L_ + sin(uT * 1.1 + ph_ * 2.0) * 0.05 * t_ * L_;
-      float along = lean * pow(t_, 1.4) * L_ + 0.06 * sin(uT * 1.7 + t_ * 3.0 + ph_) * t_ * L_;
-      float up = t_ * L_ * (1.0 - 0.55 * lean * t_);
-      vec3 transformed = position + aRoot + vec3(fl.x * along + pr.x * wave, up, fl.y * along + pr.y * wave);
-      vT = t_; vK = aInfo.w; vPh = ph_;
-    `,
-    fragmentHead: `varying float vT; varying float vK; varying float vPh;`,
-  }, 'river-weed');
-  const prev = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh, r) => {
-    prev(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
-      vec3 c = mix(vec3(0.12, 0.27, 0.07), vec3(0.4, 0.68, 0.2), vT);
-      c = mix(c, vec3(0.38, 0.52, 0.22), smoothstep(0.7, 1.0, vT) * 0.5);
-      vec3 al = mix(vec3(0.13, 0.12, 0.04), vec3(0.22, 0.2, 0.07), vT);
-      c = mix(c, al, step(0.5, vK));
-      c *= 0.8 + 0.4 * fract(vPh * 3.7);
-      diffuseColor.rgb *= c;
-      totalEmissiveRadiance += c * 0.06 * vT;
-    `);
-  };
-  const m = new THREE.Mesh(g, mat);
-  m.frustumCulled = false;
-  // 水面に咲く白い小花（バイカモの特徴。水面の直下に並べ、下から白い点々に見える）
-  const fg = new THREE.CircleGeometry(0.03, 6);
-  fg.rotateX(Math.PI / 2);
-  const fm = new THREE.MeshBasicMaterial({ color: 0xf4f2e4, side: THREE.DoubleSide });
-  const fi = new THREE.InstancedMesh(fg, fm, Math.max(1, flowerSpots.length));
-  const m4 = new THREE.Matrix4();
-  flowerSpots.forEach(([x, z], i) => { m4.makeTranslation(x, -0.05 - R() * 0.02, z); fi.setMatrixAt(i, m4); });
-  fi.frustumCulled = false;
-  m.add(fi);
-  return m;
 }
 
 // ---------------------------------------------------------------- 落ち葉
 function buildLeaves(grid: HGrid, R: () => number): THREE.InstancedMesh {
-  const N = 700;
   const g = new THREE.CircleGeometry(0.07, 8);
   g.rotateX(-Math.PI / 2);
   g.scale(1, 1, 0.5);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
-  underwater(mat, {}, 'river-leaf');
-  const im = new THREE.InstancedMesh(g, mat, N);
+  underwater(mat, {}, 'river-leaf2');
+  const centers: [number, number][] = [];
+  for (let guard = 0; centers.length < 26 && guard < 8000; guard++) {
+    const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
+    const r = riverDist(x, z);
+    if (Math.abs(r.lat) > r.w * 0.85) continue;
+    const y = grid.at(x, z);
+    if (y > -1.0) continue;
+    if (poolF(z) < 0.35 && R() > 0.25) continue;
+    centers.push([x, z]);
+  }
+  const per = 9;
+  const im = new THREE.InstancedMesh(g, mat, centers.length * per);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
   let n = 0;
-  for (let guard = 0; n < N && guard < 60000; guard++) {
-    const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
-    const r = riverDist(x, z);
-    if (r.d > r.w + 2) continue;
-    const y = grid.at(x, z);
-    if (y > -0.3) continue;
-    const pool = sm(1.8, 3.8, r.D);
-    if (R() > 0.15 + pool * 0.85) continue;
-    e.set((R() - 0.5) * 0.4, R() * 6.28, (R() - 0.5) * 0.4);
-    q.setFromEuler(e);
-    const s = 0.7 + R() * 1.1;
-    m4.compose(new THREE.Vector3(x, y + 0.025, z), q, new THREE.Vector3(s, 1, s));
-    im.setMatrixAt(n, m4);
-    const b = 0.35 + R() * 0.3;
-    im.setColorAt(n, col.setRGB(b * 0.8, b * 0.55, b * 0.22));
-    n++;
+  for (const [cx, cz] of centers) {
+    const k = 4 + Math.floor(R() * (per - 3));
+    for (let i = 0; i < k; i++) {
+      const x = cx + (R() - 0.5) * 1.2, z = cz + (R() - 0.5) * 1.2;
+      e.set((R() - 0.5) * 0.35, R() * 6.28, (R() - 0.5) * 0.35);
+      q.setFromEuler(e);
+      const s = 0.8 + R() * 0.9;
+      m4.compose(new THREE.Vector3(x, grid.at(x, z) + 0.02, z), q, new THREE.Vector3(s, 1, s));
+      im.setMatrixAt(n, m4);
+      const b = 0.32 + R() * 0.3, o = R();
+      im.setColorAt(n, o < 0.5 ? col.setRGB(b * 0.85, b * 0.52, b * 0.2) : o < 0.85 ? col.setRGB(b * 0.7, b * 0.5, b * 0.25) : col.setRGB(b * 0.75, b * 0.7, b * 0.25));
+      n++;
+    }
   }
   im.count = n;
   im.frustumCulled = false;
   return im;
 }
 
-// ---------------------------------------------------------------- 倒木
-function buildLog(grid: HGrid): { mesh: THREE.Mesh; rocks: Area['rocks'] } {
-  const parts: THREE.BufferGeometry[] = [];
-  const cyl = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seed: number) => {
-    const len = a.distanceTo(b);
-    const g = new THREE.CylinderGeometry(r1, r0, len, 10, Math.max(4, Math.round(len * 3)), false);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const th = Math.atan2(z, x);
-      const k = 1 + fbm(th * 1.3 + seed, y * 0.8, 2, seed) * 0.28 + Math.sin(th * 7 + y * 2) * 0.03;
-      p.setXYZ(i, x * k, y, z * k);
-    }
-    g.computeVertexNormals();
-    const m = new THREE.Matrix4().lookAt(a, b, new THREE.Vector3(0, 1, 0));
-    // CylinderGeometry は y 軸方向。a→b へ向ける
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-    void m;
-    g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)));
-    parts.push(g);
-  };
-  const ax = 24, az = -30, bx = 8, bz = -47;
-  const A = new THREE.Vector3(ax, grid.at(ax, az) + 0.28, az), B = new THREE.Vector3(bx, grid.at(bx, bz) + 0.2, bz);
-  cyl(A, B, 0.46, 0.2, 3);
-  const dir = B.clone().sub(A).normalize();
-  // 枝
-  for (let i = 0; i < 6; i++) {
-    const t = 0.25 + i * 0.12;
-    const P = A.clone().lerp(B, t);
-    const side = i % 2 ? 1 : -1;
-    const bd = new THREE.Vector3(-dir.z * side, 0.55, dir.x * side).normalize();
-    const Q = P.clone().addScaledVector(bd, 1.6 + (i % 3) * 0.7);
-    cyl(P, Q, 0.1, 0.03, 10 + i);
+// ---------------------------------------------------------------- 木材（倒木・枝・根）
+function tube(parts: THREE.BufferGeometry[], a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seed: number, rough = 0.28) {
+  const len = a.distanceTo(b);
+  const g = new THREE.CylinderGeometry(r1, r0, len, 10, Math.max(3, Math.round(len * 3)), false);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const th = Math.atan2(z, x);
+    const k = 1 + fbm(th * 1.3 + seed, y * 0.8, 2, seed) * rough + Math.sin(th * 7 + y * 2) * 0.03;
+    p.setXYZ(i, x * k, y, z * k);
   }
-  // 根元の根の張り出し
-  for (let i = 0; i < 4; i++) {
-    const a = i * 1.7 + 0.4;
-    const Q = A.clone().add(new THREE.Vector3(Math.cos(a) * 1.4, -0.1, Math.sin(a) * 1.4));
-    Q.y = grid.at(Q.x, Q.z) + 0.12;
-    cyl(A.clone().add(new THREE.Vector3(0, 0.1, 0)), Q, 0.2, 0.06, 20 + i);
-  }
-  const geo = mergeGeoms(parts);
+  g.computeVertexNormals();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)));
+  parts.push(g);
+}
+function woodMaterial(key: string, silt: number): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
   underwater(mat, {
     vertexHead: `varying vec3 vNW; varying vec2 vUV;`,
     vertexBegin: `#include <begin_vertex>\n vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz); vUV = uv;`,
-    fragmentHead: `varying vec3 vNW; varying vec2 vUV;\n${GLSL_NOISE}`,
-  }, 'river-log');
+    fragmentHead: `varying vec3 vNW; varying vec2 vUV;\n${GLSL_NOISE}\n${MURK_GLSL}`,
+  }, key);
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
       float groove = 0.5 + 0.5 * sin(vUV.x * 6.283 * 9.0 + fb(vec2(vUV.x * 12.0, vWPos.y * 0.6 + vWPos.x * 0.3)) * 5.0);
-      vec3 bark = mix(vec3(0.10, 0.075, 0.05), vec3(0.28, 0.20, 0.13), groove * (0.6 + 0.4 * fb(vWPos.xz * 6.0)));
-      float film = smoothstep(0.35, 0.7, fb(vWPos.xz * 1.1 + 5.0) + vNW.y * 0.25);
-      bark = mix(bark, vec3(0.2, 0.22, 0.08), film * 0.65);
-      diffuseColor.rgb *= bark * 1.2;
+      vec3 bark = mix(vec3(0.10, 0.075, 0.05), vec3(0.27, 0.19, 0.12), groove * (0.6 + 0.4 * fb(vWPos.xz * 6.0)));
+      // シルトと付着物の毛羽立つ黄茶の膜（i1-0047）。上面ほど厚い
+      float film = smoothstep(0.2, 0.65, fb(vWPos.xz * 2.1 + 5.0) + vNW.y * 0.3) * ${silt.toFixed(2)};
+      bark = mix(bark, vec3(0.40, 0.34, 0.19) * (0.8 + 0.4 * fb(vWPos.xz * 14.0)), film);
+      diffuseColor.rgb *= riverMurk(bark * 1.15);
     `);
   };
-  const mesh = new THREE.Mesh(geo, mat);
+  return mat;
+}
+function buildLog(grid: HGrid, R: () => number): { mesh: THREE.Mesh; rocks: Area['rocks'] } {
+  const parts: THREE.BufferGeometry[] = [];
+  const s0 = 50, sg = -1;
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i < 5; i++) {
+    const p = pathAtS(s0 + i * 1.7);
+    const lat = sg * p.w * 0.5 + Math.sin(i) * 0.25;
+    const x = p.x - p.tz * lat, z = p.z + p.tx * lat;
+    const r = 0.22 - i * 0.012;
+    pts.push(new THREE.Vector3(x, grid.at(x, z) + r * 0.55, z));
+  }
+  for (let i = 0; i < pts.length - 1; i++) tube(parts, pts[i], pts[i + 1], 0.22 - i * 0.012, 0.22 - (i + 1) * 0.012, 3 + i);
+  // 枝（上へ・外へ）
+  for (let i = 0; i < 5; i++) {
+    const P = pts[1 + (i % 3)].clone();
+    const a = i * 1.9 + 0.3;
+    const Q = P.clone().add(new THREE.Vector3(Math.cos(a) * (0.8 + R()), 0.5 + R() * 0.6, Math.sin(a) * (0.8 + R()))).addScaledVector(new THREE.Vector3(0, 0, 0), 1);
+    tube(parts, P, Q, 0.06, 0.02, 10 + i);
+  }
+  // 根（上流側の端から放射状に）
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.1 + 0.4;
+    const P = pts[0].clone().add(new THREE.Vector3(0, 0.05, 0));
+    const Q = P.clone().add(new THREE.Vector3(Math.cos(a) * 1.5, 0.15 + R() * 0.3, Math.sin(a) * 1.5));
+    Q.y = Math.max(Q.y, grid.at(Q.x, Q.z) + 0.1);
+    tube(parts, P, Q, 0.1, 0.03, 20 + i);
+  }
+  // 川底に落ちた細い枝（下流・中流に少し。i2-0119 に 1 本）
+  for (let i = 0, n = 0; i < 400 && n < 12; i++) {
+    const x = (R() - 0.5) * 140, z = -80 + R() * 85;
+    const r = riverDist(x, z);
+    if (Math.abs(r.lat) > r.w * 0.8) continue;
+    const a = R() * 6.28, len = 0.7 + R() * 1.1;
+    const A = new THREE.Vector3(x, grid.at(x, z) + 0.03, z);
+    const x2 = x + Math.cos(a) * len, z2 = z + Math.sin(a) * len;
+    const B = new THREE.Vector3(x2, grid.at(x2, z2) + 0.04, z2);
+    tube(parts, A, B, 0.02, 0.008, 40 + n, 0.12);
+    n++;
+  }
+  const mesh = new THREE.Mesh(mergeGeoms(parts), woodMaterial('river-log2', 0.75));
   mesh.castShadow = true;
-  const mid = A.clone().lerp(B, 0.5);
-  void grid;
-  return { mesh, rocks: [{ x: mid.x, z: mid.z, r: 5 }] };
+  const mid = pts[2];
+  return { mesh, rocks: [{ x: mid.x, z: mid.z, r: 4 }] };
+}
+
+// ---------------------------------------------------------------- 岸のえぐれ
+type Cut = (typeof BANK_CUTS)[number];
+function buildCutBank(c: Cut, grid: HGrid, R: () => number): THREE.Group {
+  const grp = new THREE.Group();
+  // 張り出した土の庇（ゆがんだ半楕円体）
+  const g = new THREE.SphereGeometry(1, 30, 20);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const k = 1 + fbm(x * 2 + c.s, z * 2 + y * 2, 3, 6) * 0.38 + fbm(x * 7, z * 7 + y * 5, 2, 9) * 0.14;
+    p.setXYZ(i, x * k, y * k * (y < 0 ? 1.15 : 1), z * k);
+  }
+  g.computeVertexNormals();
+  // x＝岸に向かう向き（outward）、z＝流れに沿う向き
+  const ang = Math.atan2(c.nx, c.nz);
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(c.x + c.nx * 0.5, -0.4, c.z + c.nz * 0.5),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ang, 0)),
+    new THREE.Vector3(2.6, 0.7, 1.5), // 流れに沿って 2.6・高さ 0.7・岸向きに 1.5
+  );
+  g.applyMatrix4(m);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  underwater(mat, {
+    vertexHead: `varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    fragmentHead: `varying vec3 vNW;\n${GLSL_NOISE}\n${MURK_GLSL}`,
+  }, 'river-cut');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+      vec3 soil = vec3(0.16, 0.11, 0.07) * (0.35 + 1.3 * fb(vWPos.xz * 6.0 + vWPos.y * 5.0)) * (0.7 + 0.6 * fb(vWPos.xz * 18.0));
+      soil = mix(soil, vec3(0.30, 0.26, 0.2) * (0.6 + 0.8 * fb(vWPos.xz * 11.0)), smoothstep(0.55, 0.8, fb(vWPos.xz * 2.2 + vWPos.y)) * 0.4);
+      soil *= 0.55 + 0.45 * smoothstep(-1.6, -0.3, vWPos.y); // 庇の下ほど暗い
+      diffuseColor.rgb *= riverMurk(soil);
+    `);
+  };
+  const lip = new THREE.Mesh(g, mat);
+  lip.castShadow = true;
+  grp.add(lip);
+  // 庇の下面から垂れる根
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 26; i++) {
+    const u = (R() - 0.5) * 2 * 3.0, v = (R() - 0.2) * 1.4;
+    const bx = c.x + c.nx * (0.5 + v - 0.2) + c.tx * u, bz = c.z + c.nz * (0.5 + v - 0.2) + c.tz * u;
+    const top = new THREE.Vector3(bx, -0.55 - R() * 0.25, bz);
+    const L = 0.4 + R() * 0.95;
+    const bot = top.clone().add(new THREE.Vector3((R() - 0.5) * 0.35 - c.nx * 0.2, -L, (R() - 0.5) * 0.35 - c.nz * 0.2));
+    bot.y = Math.max(bot.y, grid.at(bot.x, bot.z) + 0.05);
+    if (bot.y > top.y - 0.15) continue;
+    tube(parts, top, bot, 0.025 + R() * 0.02, 0.004, 60 + i, 0.2);
+  }
+  if (parts.length) {
+    const rm = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.95 });
+    underwater(rm, {}, 'river-cut-root');
+    grp.add(new THREE.Mesh(mergeGeoms(parts), rm));
+  }
+  return grp;
 }
 
 // ---------------------------------------------------------------- 瀬の白波（水面の直下の泡の層）
@@ -437,7 +650,7 @@ function buildFoam(): { mesh: THREE.Mesh; u: { uT: { value: number } } } {
     const x = p.getX(i), z = p.getZ(i);
     const r = riverDist(x, z);
     const inside = 1 - sm(r.w * 0.85, r.w * 1.0, r.d);
-    const riff = 1 - sm(1.3, 3.0, r.D);
+    const riff = riffAt(x, z);
     w[i * 3] = inside * riff; w[i * 3 + 1] = r.tx; w[i * 3 + 2] = r.tz;
     p.setY(i, -0.07);
   }
@@ -528,4 +741,3 @@ function buildPlunge(): { obj: THREE.Group; u: { uT: { value: number } } } {
   obj.add(sheetM);
   return { obj, u };
 }
-void OPTICS;
