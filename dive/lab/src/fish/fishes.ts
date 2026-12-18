@@ -1233,7 +1233,7 @@ export class FishGroup {
     g.setAttribute('iSwim', this.iSwim);
     g.setAttribute('iBend', this.iBend);
     this.mesh = new THREE.InstancedMesh(g, sp.material, count);
-    this.mesh.castShadow = true;
+    this.mesh.castShadow = OFF.has('fishshadow'); // 魚の影はくっきり出すぎる（ユーザー指摘）ので既定では落とさない。?off=fishshadow で前の版
     this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
     const L = sp.entry.size;

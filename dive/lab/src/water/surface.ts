@@ -79,13 +79,18 @@ void main() {
     bool g0 = uGlare > 0.5;
     vec3 sky = g0 ? skyColorK(normalize(T + vec3(0.0, 1e-3, 0.0)), 0.4, 0.3) : skyColor(normalize(T + vec3(0.0, 1e-3, 0.0)));
     vec3 inside = sky * (1.0 - F) * (g0 ? 0.6 : 0.9);
+    // 深く潜るほど水面は遠く暗く見える（見た目だけ。海の中の明るさには影響しない）：明るさを落とし、青く沈め、窓の縁をぼかす
+    float dv = max(0.0, -cameraPosition.y);
+    float dk = 1.0 - exp(-dv / 7.0);
+    inside *= mix(1.0, 0.22, dk) * mix(vec3(1.0), vec3(0.62, 0.86, 1.0), dk);
+    win *= mix(1.0, 0.8, dk);
     // 全反射：水の中（下向き）を映す
     vec3 R = reflect(I, Nd);
     vec3 outside = waterLight(R, 8.0) * 0.8;
     col = mix(outside, inside, win);
     // 波の頂のきらめき
     float glint = pow(max(0.0, dot(T, uSunDir)), 60.0) * win;
-    col += vec3(1.0, 0.95, 0.8) * glint * (g0 ? 0.8 : 2.0);
+    col += vec3(1.0, 0.95, 0.8) * glint * (g0 ? 0.8 : 2.0) * mix(1.0, 0.15, dk);
   } else {
     // 上から見下ろす
     float cosv = clamp(dot(V, N), 0.0, 1.0);
