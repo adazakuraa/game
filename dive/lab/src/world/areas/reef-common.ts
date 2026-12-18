@@ -445,9 +445,9 @@ function hexTex(): THREE.Texture {
   const hgt = new Float32Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const w = per(x, y, 4, 4, 1) * 0.12;
-    const streak = Math.pow(0.5 + 0.5 * Math.sin(((x / n) * 3 + w + per(x, y, 6, 3, 2) * 0.5) * 6.283), 1.6);
+    const streak = Math.pow(0.5 + 0.5 * Math.sin(((x / n) * 14 + w + per(x, y, 6, 3, 2) * 0.5) * 6.283), 1.6);
     const step = 0.5 + 0.5 * Math.sin(((y / n) * 2 + per(x, y, 4, 4, 3) * 0.4) * 6.283);
-    hgt[y * n + x] = 0.55 * streak + 0.2 * step;
+    hgt[y * n + x] = 0.35 * streak + 0.18 * step;
   }
   // 小さな突起：位置はジッター、大きさは低周波でむら
   const dots = new Float32Array(n * n);
@@ -463,7 +463,7 @@ function hexTex(): THREE.Texture {
   }
   for (let i = 0; i < n * n; i++) {
     const v = Math.min(1, 0.2 + hgt[i] * 0.7 + dots[i] * 0.45);
-    const c = Math.round(255 * (0.58 + 0.42 * v));
+    const c = Math.round(255 * (0.7 + 0.3 * v));
     img.data[i * 4] = c; img.data[i * 4 + 1] = c; img.data[i * 4 + 2] = c; img.data[i * 4 + 3] = 255;
   }
   g.putImageData(img, 0, 0);
