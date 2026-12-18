@@ -13,7 +13,7 @@ const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max
 /** 砂の高さ（礁の塊を含まない） */
 function baseGround(x: number, z: number): number {
   // 礁池（-z）は浅い砂地。礁の縁（z≈20）から沖へ下る
-  let h = -2.7 - 0.9 * sm(-70, -10, z) - 0.5 * sm(-10, 20, z) - 14 * sm(22, 66, z) - 3 * sm(60, 80, z);
+  let h = -4.9 - 1.3 * Math.exp(-(((x - 26) ** 2 + (z + 30) ** 2) / 700)) - 0.9 * sm(-70, -10, z) - 0.5 * sm(-10, 20, z) - 14 * sm(22, 66, z) - 3 * sm(60, 80, z);
   // 尾根と溝：沖の斜面で、沖へ向かって走る
   const warp = fbm(x * 0.02, z * 0.02, 2, 5) * 6;
   const sg = Math.sin((x + warp) * 0.42) * 0.5 + Math.sin((x + warp * 1.3) * 0.17 + 1) * 0.5;
@@ -40,7 +40,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
   }
   const blobs: Blob[] = [];
   const addBlob = (x: number, z: number, rx: number, rz: number, hh: number) => {
-    const top = Math.max(0.35, -baseGround(x, z) - 1.7); // 礁池では頂が水面から 1.7 m 以上下
+    const top = Math.max(0.35, -baseGround(x, z) - 3.2); // 礁池では頂が水面から 3.2 m 以上下
     const ang = R() * 3.1416;
     blobs.push({ x, z, rx, rz, cs: Math.cos(ang), sn: Math.sin(ang), h: Math.min(hh, top), seed: R() * 100 });
   };
@@ -106,14 +106,14 @@ export function buildReefArea(ctx: AreaCtx): Area {
 
   // 群体を置ける面の点：塊の表面（側面も）。被覆は 7〜9 割になるよう、高さの度合いで間引く
   const spots: Spot[] = [];
-  for (let t = 0; t < 110000; t++) {
+  for (let t = 0; t < 200000; t++) {
     const b = blobs[Math.floor(R() * blobs.length)];
     const x = b.x + (R() - 0.5) * b.rx * 3, z = b.z + (R() - 0.5) * b.rz * 3;
     if (Math.abs(x) > 74 || Math.abs(z) > 74) continue;
     const m = massHeight(x, z);
     if (m < 0.12 || R() > Math.min(1, m / 0.5) * 0.9) continue;
     // 群落のまとまり：被覆の濃い所と、ほぼ何もない所（死んだ岩・藻）にメリハリ
-    if (R() > 0.55 + 0.45 * smooth(-0.15, 0.05, fbm(x * 0.06 + 40, z * 0.06, 3, 31))) continue;
+    if (R() > 0.8 + 0.2 * smooth(-0.15, 0.05, fbm(x * 0.06 + 40, z * 0.06, 3, 31))) continue;
     const e = 0.25, gy = ground(x, z);
     const n = new THREE.Vector3(ground(x - e, z) - ground(x + e, z), 2 * e, ground(x, z - e) - ground(x, z + e)).normalize();
     spots.push({ p: new THREE.Vector3(x, gy, z), n, s: b.rx });
@@ -172,15 +172,21 @@ export function buildReefArea(ctx: AreaCtx): Area {
   group.add(buildUrchins(urchins));
 
   const inCore = (s: Spot) => (Math.hypot(s.p.x - CORE.x, s.p.z - CORE.z) < CORE.r * 1.05 ? 1 : 0);
+  // 見どころ（リーフフラット以外）の周り：テーブルの重なり＋枝状の隙間＋ハナヤサイで被覆を濃く
+  const vT = views.filter((v) => !v.name.startsWith('リーフ')).map((v) => ({ x: v.x + Math.sin(v.yaw) * 11, z: v.z + Math.cos(v.yaw) * 11 }));
+  const nearView = (s: Spot) => (vT.some((t) => Math.hypot(s.p.x - t.x, s.p.z - t.z) < 15) ? 1 : 0);
   const kinds: CoralKind[] = [
+    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 500, onRock: 1, zone: nearView, clump: 4, tint: [0.8, 0.72, 0.62] },
+    { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 450, onRock: 1, clump: 8, zone: nearView },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 400, onRock: 1, clump: 7, zone: nearView },
     // リーフフラットの中心：テーブルが重なり、その隙間から枝状が出る。被覆が岩肌より多い
     { names: [], branching: 4, table: true, h: [0.35, 0.9], wide: 1.0, count: 700, onRock: 1, zone: inCore, clump: 4, tint: [0.8, 0.72, 0.62] },
     { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 650, onRock: 1, clump: 8, zone: inCore },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 700, onRock: 1, clump: 7, zone: inCore },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 900, onRock: 0.97, clump: 7, zone: zone(2) },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 400, onRock: 1, clump: 7, zone: inCore },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 500, onRock: 0.97, clump: 7, zone: zone(2) },
     { names: [], branching: 3, fan: true, h: [0.5, 1.1], wide: 1.0, count: 120, onRock: 0.3 },
-    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 700, onRock: 0.8, zone: zone(1), clump: 3, tint: [0.8, 0.72, 0.62] },
-    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1100, onRock: 0.9, clump: 8, zone: zone(0) },
+    { names: [], branching: 4, table: true, h: [0.3, 0.8], wide: 0.9, count: 900, onRock: 0.9, zone: zone(1), clump: 3, tint: [0.8, 0.72, 0.62] },
+    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 800, onRock: 0.9, clump: 8, zone: (s) => { const d = dom(s.p.x, s.p.z); return d === 0 ? 1 : d === 1 ? 0.6 : 0.07; } },
     { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 400, onRock: 0.85, clump: 8, zone: zone(0), tint: [0.97, 0.95, 1.03] },
     { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 6, onRock: 0.75 },
     { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 22, onRock: 0.85, zone: zone(3) },
