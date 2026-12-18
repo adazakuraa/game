@@ -652,13 +652,17 @@ export type MeadowOpts = {
   lean?: [number, number];
   /** 傾く向き（0..1 の周回）を共通にする（流れでなびく）。未指定ならばらばら */
   dirFix?: number;
+  /** 葉の分割数（既定 非モバイル 4／モバイル 3）。密な群落で三角形を抑える用 */
+  seg?: number;
+  /** 1 株の葉の根元を散らす半径（m）。既定 0（同じ点から出る） */
+  spread?: number;
   /** 葉の色（根元・先）。0..1 */
   colors?: [[number, number, number], [number, number, number]];
 };
 
 export function buildMeadow(o: MeadowOpts): THREE.Mesh {
   const R = rng(o.seed ?? 11);
-  const SEG = o.mobile ? 3 : 4;
+  const SEG = o.seg ?? (o.mobile ? 3 : 4);
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], root: number[] = [], info: number[] = [], idx: number[] = [];
   let blades = 0, guard = 0;
   const target = o.mobile ? Math.round(o.blades * 0.4) : o.blades;
@@ -676,6 +680,8 @@ export function buildMeadow(o: MeadowOpts): THREE.Mesh {
       const lean = (o.lean?.[0] ?? 0.08) + R() * ((o.lean?.[1] ?? 0.38) - (o.lean?.[0] ?? 0.08));
       const sd = R();
       const base = pos.length / 3;
+      let bx = x, bz = z, by = y;
+      if (o.spread) { const a = R() * 6.2832, r = o.spread * Math.sqrt(R()); bx = x + Math.cos(a) * r; bz = z + Math.sin(a) * r; by = o.ground(bx, bz); }
       for (let s = 0; s <= SEG; s++) {
         const t = s / SEG;
         const w = W * (1 - Math.pow(t, 5) * 0.8);
@@ -685,7 +691,7 @@ export function buildMeadow(o: MeadowOpts): THREE.Mesh {
           pos.push(cx * side, t * H, cz * side);
           nor.push(-Math.sin(tw), 0.15, Math.cos(tw));
           uv.push(side < 0 ? 0 : 1, t);
-          root.push(x, y, z);
+          root.push(bx, by, bz);
           info.push(t, H, lean, o.dirFix !== undefined ? (o.dirFix + (sd - 0.5) * 0.14 + 1) % 1 : (sd + b * 0.27) % 1);
         }
       }

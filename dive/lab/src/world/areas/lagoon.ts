@@ -3,6 +3,7 @@
 // 参考写真は scratchpad の ref-lagoon（リュウキュウスガモ・ウミヒルモ・クロナマコ・ニセクロナマコ・トラフナマコ・ハネジナマコ）。
 import * as THREE from 'three';
 import { fbm, rng } from '../noise';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { underwater } from '../../water/optics';
 import type { Area, AreaCtx } from '../area';
 import { CoralKind, Field, Spot, buildCoralStock, buildMeadow, buildSand } from './reef-common';
@@ -139,24 +140,53 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     spots.push({ p: new THREE.Vector3(x, gy, z), n, s: b.rx });
   }
 
-  // ---- 海草：パッチ状（斑）。短い帯状の葉が根元の束から斜めに伸び、流れの向きに寝る。岩の上と水路には生えない
+  // ---- 海草（写真 ref-lagoon/NOTES.md 第2回に基づく）：密な絨毯（葉が一面を覆い、境は不規則、中に砂の抜け）。縁だけ疎な房（#104・#105）。岩の上と水路には生えない
   const meadow = (x: number, z: number) => {
-    const m = fbm(x * 0.03 + 5, z * 0.03 - 3, 3, 31);
-    const patch = fbm(x * 0.22 + 9, z * 0.22 + 4, 3, 19);
+    const big = fbm(x * 0.022 + 5, z * 0.022 - 3, 3, 31);
+    const hole = fbm(x * 0.11 + 9, z * 0.11 + 4, 3, 19);
     const chan = Math.exp(-Math.pow((x - 18 * Math.sin(z * 0.03) - 5) / 8, 2));
     if (massHeight(x, z) > 0.02) return 0;
-    return sm(-0.05, 0.12, m) * sm(-0.05, 0.12, patch) * (1 - chan * 0.8) * (0.25 + 0.9 * sm(-0.25, 0.3, fbm(x * 1.4 + 2, z * 1.4 - 7, 2, 7)));
+    const carpet = sm(0.3, 0.35, big) * (1 - sm(0.12, 0.3, hole)) * (0.8 + 0.3 * sm(-0.3, 0.3, fbm(x * 0.7 + 2, z * 0.7 - 7, 2, 7)));
+    const fringe = 0.14 * sm(0.04, 0.16, big) * (1 - sm(0.3, 0.35, big)) * sm(-0.1, 0.2, fbm(x * 0.35, z * 0.35 + 6, 2, 23)); // 絨毯の縁の疎な房
+    return Math.min(1, carpet + fringe) * (1 - chan * 0.85);
   };
   const push = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0));
   const flow = { value: 0 };
   const grass = buildMeadow({
-    size: SIZE, mobile: ctx.mobile, seed: 21, blades: 150000, tuft: [3, 6],
+    size: SIZE, mobile: ctx.mobile, seed: 21, blades: 260000, tuft: [12, 18], seg: 3, spread: 0.3,
     density: meadow, ground: (x, z) => field.groundAt(x, z),
-    length: [0.1, 0.22], halfWidth: [0.007, 0.012], lean: [1.1, 2.2], dirFix: 0.32,
+    length: [0.16, 0.34], halfWidth: [0.007, 0.012], lean: [0.3, 1.0], dirFix: 0.32,
     uniforms: { uPush: { value: push }, uFlow: flow },
-    colors: [[0.16, 0.24, 0.1], [0.46, 0.4, 0.2]], // 先は枯れて褐色
+    colors: [[0.2, 0.3, 0.11], [0.5, 0.46, 0.2]], // 先は枯れて褐色
   });
   group.add(grass);
+
+  // ---- ウミヒルモ（写真 #57・#72〜#75・#87・#89：白砂に楕円の小葉が対で立つ。被度 10〜40%、5〜15 cm 間隔、絨毯にならない）
+  {
+    const leaf = new THREE.CircleGeometry(0.5, 7); leaf.scale(0.55, 1, 1); leaf.translate(0, 0.5, 0);
+    const mk = (tilt: number, yaw: number) => { const g = leaf.clone(); g.rotateX(tilt); g.rotateY(yaw); g.translate(0, 0.004, 0); return g; };
+    const pair = mergeGeometries([mk(-0.55, 0.0), mk(-0.5, Math.PI + 0.3)]);
+    const hal = (x: number, z: number) => {
+      if (massHeight(x, z) > 0.02 || meadow(x, z) > 0.03) return 0;
+      return sm(-0.05, 0.25, fbm(x * 0.045 + 11, z * 0.045 - 5, 3, 41)) * (0.35 + 0.65 * sm(-0.2, 0.3, fbm(x * 0.6, z * 0.6 + 3, 2, 17)));
+    };
+    const N = 26000, hm = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
+    underwater(hm, {}, 'halophila');
+    const inst = new THREE.InstancedMesh(pair, hm, N);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), C = new THREE.Color();
+    let k = 0, guard = 0;
+    while (k < N && guard++ < N * 40) {
+      const x = (R() - 0.5) * SIZE * 0.9, z = (R() - 0.5) * SIZE * 0.9;
+      if (R() > hal(x, z)) continue;
+      const s = 0.04 * (0.7 + R() * 0.9);
+      Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6.28); S.set(s, s, s); P.set(x, field.floor(x, z) - 0.003, z);
+      M.compose(P, Q, S); inst.setMatrixAt(k, M);
+      const t = R(); C.setRGB(0.2 + 0.2 * t, 0.26 + 0.08 * (1 - t), 0.1 + 0.04 * t); // 黄緑〜赤褐色
+      inst.setColorAt(k, C); k++;
+    }
+    inst.count = k; inst.frustumCulled = false; inst.castShadow = false;
+    group.add(inst);
+  }
 
   // ---- ナマコ：小さな群れ。砂に少し埋まり、地面の傾きに沿う。つや消し
   const cukeGeos = [0, 1, 2].flatMap((k) => [buildCukeGeo(k, 100 + k), buildCukeGeo(k, 200 + k)]);
@@ -198,7 +228,7 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     const shell = new THREE.ConeGeometry(0.5, 1.3, 9, 1); shell.translate(0, 0.45, 0); shell.rotateZ(Math.PI / 2.4);
     const mat = new THREE.MeshStandardMaterial({ color: 0xcdb98f, roughness: 0.8 });
     underwater(mat, {}, 'critter');
-    const n = 80, inst = new THREE.InstancedMesh(shell, mat, n);
+    const n = 35, inst = new THREE.InstancedMesh(shell, mat, n);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
     let k = 0;
     for (let i = 0; i < n * 2 && k < n; i++) {
