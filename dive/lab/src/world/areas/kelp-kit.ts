@@ -33,6 +33,10 @@ export type KelpSpec = {
   clampSurface: boolean;
   /** 葉の分割数 */
   seg: number;
+  /** 葉の付け根の浮き袋（気胞）の長さ m（省略＝付けない。ジャイアントケルプ用） */
+  bulb?: number;
+  /** 帯状の葉（幅がほぼ一定で縁が大きく波打つ）の度合い 0..1（省略＝従来の紡錘形）。写真：ケルプ・カジメの葉は帯状で縁が波打つ */
+  strap?: number;
 };
 
 export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, push: THREE.Vector4[]) {
@@ -41,9 +45,9 @@ export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, pus
   const stipeSeg = (H: number) => Math.max(4, Math.min(18, Math.ceil(H / 0.9)));
   const push4 = (a: number[], b: number[]) => { pA.push(...a); pB.push(...b); };
   const addLeaf = (rx: number, ry: number, rz: number, s: number, H: number, ph: number, kind: number,
-    th: number, up: number, L: number, W: number, shade: number) => {
+    th: number, up: number, L: number, W: number, shade: number, segO = 0) => {
     const base = pos.length / 3;
-    const nseg = spec.seg;
+    const nseg = segO || spec.seg;
     const dx = Math.cos(th), dz = Math.sin(th);
     const ce = Math.sqrt(Math.max(0, 1 - up * up));
     const sd = R() * 10;
@@ -53,8 +57,10 @@ export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, pus
       const lift = t * t * 0.6 * (1 - up) + 0;
       const px = dx * ce * L * t, pz = dz * ce * L * t;
       const py = (up * t + lift * ce) * L;
-      const wd = W * (0.3 + 0.7 * Math.sin(Math.PI * Math.min(1, Math.pow(t, 0.6) * 1.08))) * (kind === 3 ? 1 : 1);
-      const ruf = Math.sin(t * 11 + sd) * 0.35 * W * (kind === 3 ? 0.3 : 1);
+      const stp = spec.strap ?? 0;
+      const wd0 = W * (0.3 + 0.7 * Math.sin(Math.PI * Math.min(1, Math.pow(t, 0.6) * 1.08)));
+      const wd = stp ? wd0 * (1 - stp) + stp * W * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.12))) * (t > 0.92 ? 1 - (t - 0.92) * 9 : 1) : wd0;
+      const ruf = Math.sin(t * (stp ? 7 : 11) + sd) * (stp ? 0.45 : 0.35) * W * (kind === 3 ? 0.3 : 1);
       const mea = Math.sin(t * 4.5 + sd * 1.7) * 0.1 * L * t;
       // 幅の向き：出る向きに直交する水平方向
       const sx = -dz, sz = dx;
@@ -107,6 +113,7 @@ export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, pus
         const up = spec.leafUp[0] + R() * (spec.leafUp[1] - spec.leafUp[0]);
         const u = s / H;
         addLeaf(rx, ry, rz, s, H, ph, 1, th, up, L, W, 0.75 + 0.5 * R() + u * 0.1);
+        if (spec.bulb) addLeaf(rx, ry, rz, s, H, ph, 1, th + 0.15, 0.93, spec.bulb * (0.8 + R() * 0.5), spec.bulb * 0.3, 0.95 + 0.2 * R(), 3);
         th += 2.4 + R() * 0.8;
         s += spec.leafGap * (0.6 + R() * 0.8);
       }
