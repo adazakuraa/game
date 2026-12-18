@@ -1,233 +1,306 @@
-// 岩礁：玄武岩・花崗岩の大きな転石と岩棚、岩の隙間と洞（斜めに載った板岩の下）、砂の溜まり。
-// 岩にはフジツボ・サンゴモ・褐藻・紅藻、岩の間にウニ・ヒトデ・イソギンチャク。水は少し緑がかって濁る。
-// 参照した実物の特徴（水深 8〜18 m の温帯〜亜熱帯の岩礁）：
-//  ・転石は角ばった塊と丸い塊が混ざり、積み重なって隙間・洞をつくる。岩の色は暗い青灰色〜褐色で、上面は藻の膜で緑褐色
-//  ・岩の間は粒の粗い黄白色の砂がたまり、段差（棚）で区切られる
-//  ・側面はピンクのサンゴモ、隙間の奥は暗い。ウニが群れて隙間にはまる
+// 岩礁：地面そのものが岩。大きな岩盤・段差・割れ目・転石が連なり、砂は岩の間の溜まりとして所々にだけ見える。
+// 高さ場に収まらない地形（岩のアーチ・上から落ちる穴と下の空洞・這って通る岩の下・割れ目の谷）は、距離場から作ったメッシュで、
+// 地面と一つの面につなげてある（根元は砂が盛り上がる）。作りは world/rocky-terrain.ts。
+// 参照した実物（Commons の南アフリカ・ケープ半島の岩礁のダイビング写真 ほか。ref-rocky/NOTES.md）：
+//  ・花崗岩の丸い大きな転石と岩棚が連なり、岩の隙間・岩の下をくぐれる。上面は褐藻・緑藻、側面と庇の下はピンクの石灰藻と橙・赤の海綿、ウニ
+//  ・岩の隙間の奥は暗く、見上げると穴から光が差す
 import * as THREE from 'three';
-import { fbm, rng } from '../noise';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { fbm, hash2, rng } from '../noise';
 import { underwater } from '../../water/optics';
+import { tex } from '../reef';
 import {
-  Boulder, HeightGrid, SpotList, boulderGeo, instanceAt, loadFloraMesh, mergeGeoms, rockMaterial,
-  starGeo, swayMaterial, tuftGeo, urchinGeo,
+  SpotList, fanMaterial, instanceAt, loadFloraMesh, mergeGeoms, rockMaterial, starGeo, swayMaterial, tuftGeo, urchinGeo,
 } from '../rockkit';
+import { BedGrid, FEATURES, FeatureMesh, buildFeature, coverOf, spotsOf } from '../rocky-terrain';
 import type { Area, AreaCtx } from '../area';
 
 const SIZE = 160;
-
-/** 岩のない地面の高さ：階段状の棚と砂の溜まり */
-function sandMask(x: number, z: number): number {
-  const n = fbm(x * 0.035 + 20, z * 0.035 - 7, 4, 17);
-  return Math.min(1, Math.max(0, (0.43 - n) * 6 + 0.5));
-}
-function baseGround(x: number, z: number): number {
-  const slope = -9.5 - (z + 75) * 0.045;
-  const t = fbm(x * 0.028, z * 0.028, 3, 4) * 5.5;
-  const f = Math.floor(t), fr = t - f;
-  const terr = (f + fr * fr * (3 - 2 * fr) * 0.9 + (fr > 0.9 ? (fr - 0.9) * 10 * 0.1 : 0)) * 0.55; // 棚：なだらかな面＋段差
-  const rough = fbm(x * 0.2, z * 0.2, 3, 2) * 0.5 + fbm(x * 0.9, z * 0.9, 2, 8) * 0.12;
-  let h = slope + terr + rough;
-  const s = sandMask(x, z);
-  const sandH = slope - 1.2 + fbm(x * 0.07, z * 0.07, 2, 6) * 0.5 + Math.sin(x * 0.9 + fbm(x * 0.1, z * 0.1, 2, 1) * 6) * 0.04;
-  h = h * (1 - s * 0.85) + sandH * s * 0.85;
-  return h;
-}
+const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function buildRockyArea(ctx: AreaCtx): Area {
   const group = new THREE.Group();
   const R = rng(321);
-  const grid = new HeightGrid(SIZE, 320, baseGround);
+  const t0 = performance.now();
+  const grid = new BedGrid(SIZE, ctx.mobile ? 0.5 : 0.32);
+  const N = grid.n, step = grid.step;
+
+  // ---- 特徴（アーチ・穴・岩の下・割れ目）のメッシュ
+  const feats: FeatureMesh[] = FEATURES.map((d, i) => buildFeature(d, i, grid, ctx.mobile ? 0.26 : 0.17));
+  console.log(`[rocky] grid ${(performance.now() - t0) | 0} ms（特徴込み）`);
+
+  // 高さ場は特徴の中で少し下げる（特徴のメッシュが面を覆う。境では 0 に戻る）
+  const sink = (x: number, z: number): number => {
+    let m = 0;
+    for (const F of feats) {
+      const dx = F.def.hx - Math.abs(x - F.def.x), dz = F.def.hz - Math.abs(z - F.def.z);
+      if (dx > 0 && dz > 0) m = Math.max(m, sm(0, 2.0, Math.min(dx, dz)));
+    }
+    return m * 0.12;
+  };
+
+  // ---- 地形（高さ場）：チャンクに分けて描く（遠くは見えなければ描かない）
+  const matT = rockMaterial('rocky');
+  // 写真：岩の上面は暗いオリーブ色の藻に厚く覆われる。凹凸も強めにする
+  const tune = (m: THREE.MeshStandardMaterial) => {
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('vec3 brown = vec3(0.4, 0.27, 0.1) * (0.8 + 0.5 * lum);', 'vec3 brown = mix(vec3(0.15, 0.17, 0.06), vec3(0.32, 0.23, 0.1), vn(vWPos.xz * 0.35 + vWPos.y * 0.2)) * (0.8 + 0.7 * lum);')
+        .replace('pert * 0.8', 'pert * 1.6')
+        .replace('(uMode < 0.5 ? 1.35 : 1.9)', '(uMode < 0.5 ? 1.12 : 1.9)');
+    };
+    m.customProgramCacheKey = () => 'rocky-tuned';
+  };
+  tune(matT);
+  const matF = rockMaterial('rocky');
+  tune(matF);
+  matF.polygonOffset = true; matF.polygonOffsetFactor = -1; matF.polygonOffsetUnits = -1;
+  const CH = Math.round(50 * (0.32 / step)); // 1 チャンクの区画数（約 16 m）
+  const tmpN = new THREE.Vector3();
+  for (let cj = 0; cj < N - 1; cj += CH) for (let ci = 0; ci < N - 1; ci += CH) {
+    const ni = Math.min(CH, N - 1 - ci), nj = Math.min(CH, N - 1 - cj);
+    const vcount = (ni + 1) * (nj + 1);
+    const pos = new Float32Array(vcount * 3), nor = new Float32Array(vcount * 3), cover = new Float32Array(vcount * 4), sandA = new Float32Array(vcount), uv = new Float32Array(vcount * 2);
+    let o = 0;
+    for (let j = 0; j <= nj; j++) for (let i = 0; i <= ni; i++, o++) {
+      const gi = ci + i, gj = cj + j, k = gj * N + gi;
+      const x = gi * step - SIZE / 2, z = gj * step - SIZE / 2;
+      const h = grid.h[k];
+      pos[o * 3] = x; pos[o * 3 + 1] = h - sink(x, z); pos[o * 3 + 2] = z;
+      const hl = grid.h[gj * N + Math.max(0, gi - 1)], hr = grid.h[gj * N + Math.min(N - 1, gi + 1)];
+      const hd = grid.h[Math.max(0, gj - 1) * N + gi], hu = grid.h[Math.min(N - 1, gj + 1) * N + gi];
+      tmpN.set(hl - hr, 2 * step, hd - hu).normalize();
+      nor[o * 3] = tmpN.x; nor[o * 3 + 1] = tmpN.y; nor[o * 3 + 2] = tmpN.z;
+      const sand = grid.sand[k];
+      coverOf(tmpN.y, grid.ao[k] * (1 - sand), x, h, z, grid.tone[k], cover, o * 4);
+      // 砂の上は藻・サンゴモを載せない
+      cover[o * 4] *= 1 - sand; cover[o * 4 + 1] *= 1 - sand * 0.8;
+      sandA[o] = sand;
+    }
+    const idx: number[] = [];
+    for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+      const a = j * (ni + 1) + i, b = a + 1, c = a + ni + 1, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setAttribute('aCover', new THREE.BufferAttribute(cover, 4));
+    g.setAttribute('aSand', new THREE.BufferAttribute(sandA, 1));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    const m = new THREE.Mesh(g, matT);
+    m.castShadow = true; m.receiveShadow = true;
+    group.add(m);
+  }
+  for (const F of feats) {
+    const m = new THREE.Mesh(F.geo, matF);
+    m.castShadow = true; m.receiveShadow = true;
+    group.add(m);
+  }
+  console.log(`[rocky] meshes ${(performance.now() - t0) | 0} ms`);
+
+  // ---- 床・天井（特徴の下をくぐる時は、ダイバーの高さで床と天井を切り替える）
+  let camY = 1e9;
+  const featAt = (x: number, z: number): { F: FeatureMesh; o: number } | null => {
+    for (const F of feats) {
+      const c = F.col;
+      const i = Math.round((x - c.x0) / c.step), j = Math.round((z - c.z0) / c.step);
+      if (i < 0 || j < 0 || i > c.nx || j > c.nz) continue;
+      return { F, o: j * (c.nx + 1) + i };
+    }
+    return null;
+  };
+  const floor = (x: number, z: number): number => {
+    const f = featAt(x, z);
+    if (f) {
+      const c = f.F.col, rb = c.rb[f.o], gl = c.gl[f.o], rt = c.rt[f.o];
+      if (Number.isFinite(rb) && camY < rb + 0.1) return gl;
+      if (Number.isFinite(rt) && rt > gl - 5) return Math.max(rt, grid.at(x, z));
+    }
+    return grid.at(x, z);
+  };
+  const ceiling = (x: number, z: number): number => {
+    const f = featAt(x, z);
+    if (f) { const rb = f.F.col.rb[f.o]; if (Number.isFinite(rb) && camY < rb + 0.1) return rb; }
+    return 0;
+  };
+
+  // ---- 生き物と藻を置く面の点
   const spots: SpotList = [];
-
-  // ---- 地形メッシュ
-  const seg = 260;
-  const tg = new THREE.PlaneGeometry(SIZE, SIZE, seg, seg);
-  tg.rotateX(-Math.PI / 2);
-  const tp = tg.attributes.position as THREE.BufferAttribute;
-
-  // ---- 転石の配置：群れ（クラスター）ごとに大小を積む。板岩を 2 つの塊に載せて洞をつくる
-  const boulders: Boulder[] = [];
-  const rocks: Area['rocks'] = [];
-  const gh = (x: number, z: number) => baseGround(x, z);
-  const clusters: { x: number; z: number; n: number; big: number }[] = [];
-  for (let i = 0; i < 30; i++) {
-    const x = (R() - 0.5) * 130, z = (R() - 0.5) * 130;
-    if (sandMask(x, z) > 0.55 && R() < 0.8) { i--; continue; }
-    clusters.push({ x, z, n: 7 + Math.floor(R() * 7), big: 1.0 + R() * 0.8 });
-  }
-  let sid = 11;
-  for (const c of clusters) {
-    const tone = R() < 0.55 ? 0.05 + R() * 0.25 : 0.65 + R() * 0.3; // 玄武岩と花崗岩のクラスター
-    const angular = tone < 0.5 ? 0.9 + R() * 0.1 : 0.4 + R() * 0.3;
-    const placed: Boulder[] = [];
-    for (let i = 0; i < c.n; i++) {
-      const a = R() * Math.PI * 2, d = Math.pow(R(), 0.8) * 9;
-      const x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
-      const big = i < 3 ? 1 : (R() < 0.3 ? 0.7 : 0.35 * R() + 0.2);
-      const rx = (1.4 + R() * 2.8) * c.big * big + 0.35, rz = rx * (0.7 + R() * 0.5);
-      const ry = rx * (0.75 + R() * 0.5);
-      if (placed.some((o) => Math.hypot(o.x - x, o.z - z) < (Math.max(o.rx, o.rz) + Math.max(rx, rz)) * 0.55)) continue;
-      const y = gh(x, z) + ry * (0.0 + R() * 0.3); // 半分ほど砂・岩盤に埋まる
-      const b: Boulder = { x, y, z, rx, ry, rz, yaw: R() * 6.28, seed: sid++, angular: Math.min(1, angular + (R() - 0.5) * 0.3), tone: Math.min(1, Math.max(0, tone + (R() - 0.5) * 0.25)), tilt: (R() - 0.5) * 0.25 };
-      placed.push(b);
-    }
-    // 洞：2 つの大きな塊の上に板岩を渡す
-    if (placed.length >= 3 && R() < 0.8) {
-      const A = placed[0], B = placed[1];
-      const dx = B.x - A.x, dz = B.z - A.z, dd = Math.hypot(dx, dz);
-      if (dd > 2 && dd < 14) {
-        const top = Math.min(A.y + A.ry * 0.8, B.y + B.ry * 0.8);
-        placed.push({
-          x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, y: top + 0.1, rx: dd * 0.55 + 1.2, rz: 1.6 + R() * 1.4, ry: 0.5 + R() * 0.3,
-          yaw: -Math.atan2(dz, dx), seed: sid++, angular: 0.9, tone: A.tone, tilt: (R() - 0.5) * 0.1, det: 11,
-        });
-      }
-    }
-    boulders.push(...placed);
-  }
-  // 小さな転石（砂の上に散らばる）
-  for (let i = 0; i < 160; i++) {
-    const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
-    const r = 0.25 + R() * 0.6;
-    boulders.push({ x, z, y: gh(x, z) + r * 0.1, rx: r * (1 + R() * 0.4), rz: r, ry: r * 0.55, yaw: R() * 6.28, seed: sid++, angular: R(), tone: R(), det: 5 });
-  }
-  for (const b of boulders) if (b.rx > 1.5) rocks.push({ x: b.x, z: b.z, r: Math.max(b.rx, b.rz) });
-
-  // ---- 転石の幾何を作り、高さの格子へ書き込む
-  const parts: THREE.BufferGeometry[] = [];
-  for (const b of boulders) parts.push(boulderGeo(b, grid, spots));
-
-  // ---- 地形：転石の根元は暗い（接地の影）、砂の割合は頂点へ焼く
-  const ao = new Float32Array(tp.count);
-  const cover = new Float32Array(tp.count * 4);
-  const sandA = new Float32Array(tp.count);
-  const big = boulders.filter((b) => b.rx > 0.9);
-  for (let i = 0; i < tp.count; i++) {
-    const x = tp.getX(i), z = tp.getZ(i);
-    tp.setY(i, baseGround(x, z));
-    let occ = 0;
-    for (const b of big) {
-      const d = Math.hypot(x - b.x, z - b.z);
-      const r = Math.max(b.rx, b.rz);
-      if (d > r * 1.9) continue;
-      occ = Math.max(occ, Math.exp(-Math.max(0, d - r * 0.8) / (r * 0.45)));
-    }
-    ao[i] = occ;
-    const s = sandMask(x, z);
-    // 岩盤の側は岩の性質（砂が薄く岩が顔を出す）。岩の根元は砂が少し溜まる
-    sandA[i] = Math.min(1, s * 1.1 * (1 - occ * 0.4));
-    cover[i * 4] = 0.55 + 0.4 * fbm(x * 0.3, z * 0.3, 2, 3); // 藻
-    cover[i * 4 + 1] = 0.3;
-    cover[i * 4 + 2] = occ * 0.9 + (fbm(x * 0.6, z * 0.6, 2, 5) < 0.35 ? 0.3 : 0);
-    cover[i * 4 + 3] = 0.25 + 0.4 * fbm(x * 0.02, z * 0.02, 2, 11);
-  }
-  tg.setAttribute('aCover', new THREE.BufferAttribute(cover, 4));
-  tg.setAttribute('aSand', new THREE.BufferAttribute(sandA, 1));
-  tg.computeVertexNormals();
-  parts.push(tg);
-
-  const mat = rockMaterial('rocky');
-  const mesh = new THREE.Mesh(mergeGeoms(parts.map((g) => { if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; })), mat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  group.add(mesh);
-
-  // ---- 生き物と藻（地面・転石の表面に置く）
   const Y = new THREE.Vector3(0, 1, 0);
-  const place = (n: number, test: (s: SpotList[number]) => boolean, hMin: number, hMax: number, groundBias = 0): { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number }[] => {
-    const out: { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number }[] = [];
+  const nrm = new THREE.Vector3();
+  for (let t = 0; t < 90000 && spots.length < 14000; t++) {
+    const x = (R() - 0.5) * 148, z = (R() - 0.5) * 148;
+    const sand = grid.sandAt(x, z);
+    if (sand > 0.55) continue;
+    grid.normalAt(x, z, nrm);
+    const i = Math.round((x + SIZE / 2) / step), j = Math.round((z + SIZE / 2) / step);
+    spots.push({ p: new THREE.Vector3(x, grid.at(x, z), z), n: nrm.clone(), cav: grid.ao[j * N + i] });
+  }
+  const nHF = spots.length;
+  for (const F of feats) spotsOf(F.geo, spots, 3);
+  const spotsSand: { x: number; z: number }[] = [];
+  for (let t = 0; t < 60000 && spotsSand.length < 4000; t++) {
+    const x = (R() - 0.5) * 148, z = (R() - 0.5) * 148;
+    const s = grid.sandAt(x, z);
+    if (s > 0.25 && s < 0.95) spotsSand.push({ x, z });
+  }
+
+  const place = (n: number, test: (s: SpotList[number]) => boolean, hMin: number, hMax: number, tilt = 0.5) => {
     const pool = spots.filter(test);
+    const out: { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number }[] = [];
+    if (!pool.length) return out;
     for (let i = 0; i < n; i++) {
-      if (R() < groundBias || !pool.length) {
-        // 転石の根元の地面
-        const b = boulders[Math.floor(R() * boulders.length)];
-        const a = R() * 6.28, d = Math.max(b.rx, b.rz) * (0.9 + R() * 0.8);
-        const x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
-        out.push({ p: new THREE.Vector3(x, grid.at(x, z), z), up: Y.clone(), h: hMin + R() * (hMax - hMin), yaw: R() * 6.28 });
-      } else {
-        const s = pool[Math.floor(R() * pool.length)];
-        out.push({ p: s.p.clone(), up: s.n.clone().lerp(Y, 0.5).normalize(), h: hMin + R() * (hMax - hMin), yaw: R() * 6.28 });
-      }
+      const s = pool[Math.floor(R() * pool.length)];
+      out.push({ p: s.p.clone(), up: s.n.clone().lerp(Y, tilt).normalize(), h: hMin + R() * (hMax - hMin), yaw: R() * 6.28 });
     }
     return out;
   };
 
-  // ウニ：黒に近い紫で長い棘。写真のとおり 5〜14 個の塊になり、岩の根元・隙間・岩の上に並ぶ
+  // ---- 岩の瓦礫（砂と岩の境・割れ目の底。砂の上に小石が散る）
+  {
+    const parts: THREE.BufferGeometry[] = [];
+    const rr = rng(9);
+    for (let k = 0; k < 6; k++) {
+      const g = new THREE.IcosahedronGeometry(0.5, 2).deleteAttribute('uv').deleteAttribute('normal');
+      const p = g.attributes.position as THREE.BufferAttribute;
+      const sx = 0.9 + rr() * 0.7, sy = 0.4 + rr() * 0.3, sz = 0.7 + rr() * 0.6;
+      for (let i = 0; i < p.count; i++) {
+        const j = 1 + (hash2(Math.round(p.getX(i) * 40), Math.round(p.getZ(i) * 40) + k, 3 + Math.round(p.getY(i) * 40)) - 0.5) * 0.35;
+        p.setXYZ(i, p.getX(i) * sx * j, p.getY(i) * sy * j, p.getZ(i) * sz * j);
+      }
+      const gi = mergeVertices(g); gi.computeVertexNormals();
+      parts.push(gi);
+    }
+    const unit = parts.map((g, k) => { g.translate(k * 0, 0, 0); return g; });
+    const m = new THREE.MeshStandardMaterial({ map: tex('rock_boulder_cracked', true), roughness: 0.95 });
+    underwater(m, {}, 'rk-rubble');
+    const rubble: { geo: THREE.BufferGeometry; list: { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number; col: THREE.Color }[] }[] = unit.map((geo) => ({ geo, list: [] }));
+    const addRubble = (x: number, z: number, y: number, h: number) => {
+      const c = new THREE.Color().setHSL(0.1 + R() * 0.06, 0.05 + R() * 0.08, 0.3 + R() * 0.25);
+      rubble[Math.floor(R() * rubble.length)].list.push({ p: new THREE.Vector3(x, y, z), up: Y.clone().add(new THREE.Vector3((R() - 0.5) * 0.5, 0, (R() - 0.5) * 0.5)).normalize(), h, yaw: R() * 6.28, col: c });
+    };
+    for (let i = 0; i < Math.min(2600, spotsSand.length * 0.65); i++) {
+      const s = spotsSand[i];
+      addRubble(s.x, s.z, grid.at(s.x, s.z), 0.06 + R() * R() * 0.34);
+    }
+    for (const r of rubble) if (r.list.length) { const mesh = instanceAt(r.geo, m, r.list, 0.5, 0, 0.05, false); group.add(mesh); }
+  }
+
+  // ---- ウニ：岩の隙間・庇の下に塊になる（写真：5〜14 個が隙間にはまる）
   {
     const geo = urchinGeo();
     const m = new THREE.MeshStandardMaterial({ roughness: 0.6 });
     underwater(m, {}, 'urchin');
     const list: { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number; col: THREE.Color }[] = [];
-    for (let c = 0; c < 60; c++) {
-      const bb = big[Math.floor(R() * big.length)];
-      const a0 = R() * 6.28, d0 = Math.max(bb.rx, bb.rz) * (0.7 + R() * 0.7);
-      const cx = bb.x + Math.cos(a0) * d0, cz = bb.z + Math.sin(a0) * d0;
-      const n = 5 + Math.floor(R() * 10);
+    const crev = spots.filter((s) => s.cav > 0.25);
+    for (let c = 0; c < 110 && crev.length; c++) {
+      const s0 = crev[Math.floor(R() * crev.length)];
+      const n = 2 + Math.floor(R() * 4);
       for (let k = 0; k < n; k++) {
-        const x = cx + (R() - 0.5) * 1.6, z = cz + (R() - 0.5) * 1.6;
-        const red = R() < 0.12;
-        list.push({ p: new THREE.Vector3(x, grid.at(x, z), z), up: Y.clone(), h: 0.07 + R() * 0.07, yaw: R() * 6.28, col: new THREE.Color().setHSL(red ? 0.0 : 0.75, 0.3 + R() * 0.3, red ? 0.25 : 0.05 + R() * 0.05) });
+        const x = s0.p.x + (R() - 0.5) * 1.5, z = s0.p.z + (R() - 0.5) * 1.5;
+        const red = R() < 0.1;
+        list.push({ p: new THREE.Vector3(x, grid.at(x, z) + 0.0, z), up: Y.clone(), h: 0.07 + R() * 0.07, yaw: R() * 6.28, col: new THREE.Color().setHSL(red ? 0.0 : 0.75, 0.3 + R() * 0.3, red ? 0.25 : 0.05 + R() * 0.05) });
       }
     }
     group.add(instanceAt(geo, m, list, 1, 0, 0.01));
   }
-  // ヒトデ
+  // ---- ヒトデ
   {
     const geo = starGeo();
     const m = new THREE.MeshStandardMaterial({ roughness: 0.7 });
     underwater(m, {}, 'star');
-    const pl = place(70, (s) => s.n.y > 0.55, 0.18, 0.4, 0.5);
-    const inst = instanceAt(geo, m, pl.map((l) => ({ ...l, col: new THREE.Color().setHSL(R() < 0.6 ? 0.04 : 0.0 + R() * 0.03, 0.8, 0.45) })), 1, 0, 0.0);
-    group.add(inst);
+    const pl = place(22, (s) => s.n.y > 0.55 && s.cav > 0.1, 0.18, 0.4, 0.6);
+    group.add(instanceAt(geo, m, pl.map((l) => ({ ...l, col: new THREE.Color().setHSL(R() < 0.6 ? 0.04 : 0.0 + R() * 0.03, 0.8, 0.45) })), 1, 0, 0.0));
   }
-  // 藻：褐藻の幅広い葉（コンブ・アラメ）、鮮やかなピンクの石灰藻の房、赤い紅藻
+  // ---- ヤギ（ウチワ）の小群：庇の下・壁の面から張り出す（写真：Eunicella・Paramuricea が岩の側面と庇の下に群れる）
   {
-    const defs: [THREE.BufferGeometry, number, THREE.Color[], number, number, number, number][] = [
-      [tuftGeo(5, 0.42, 1, 0.6), 170, [new THREE.Color(0.5, 0.4, 0.12), new THREE.Color(0.42, 0.34, 0.1), new THREE.Color(0.38, 0.38, 0.12)], 0.8, 1.7, 0.14, 0.2],
-      [tuftGeo(24, 0.045, 2, 0.3), 330, [new THREE.Color(0.95, 0.28, 0.55), new THREE.Color(0.85, 0.2, 0.4), new THREE.Color(0.9, 0.5, 0.6)], 0.14, 0.34, 0.05, 0.1],
-      [tuftGeo(16, 0.09, 3, 0.3), 220, [new THREE.Color(0.6, 0.1, 0.14), new THREE.Color(0.5, 0.12, 0.12), new THREE.Color(0.7, 0.2, 0.2)], 0.3, 0.7, 0.08, 0.15],
-    ];
-    defs.forEach(([geo, n, cols, h0, h1, amp], k) => {
-      const m = swayMaterial('rk-alg2-' + k, amp * 2);
-      const pl = place(n, (s) => s.n.y > 0.3 && s.cav < 0.8, h0, h1, 0.15);
-      group.add(instanceAt(geo, m, pl.map((l) => ({ ...l, col: cols[Math.floor(R() * cols.length)].clone().multiplyScalar(2.2 + R() * 0.6), sx: 0.8 + R() * 0.5 })), 1, 0, 0.03, false));
-    });
+    const geo = new THREE.PlaneGeometry(1, 1, 1, 1); geo.translate(0, 0.5, 0);
+    const mat = fanMaterial();
+    const cols = [0xd02a3a, 0xe0562a, 0xc0407a, 0xe8b030, 0xe8e0d8];
+    const wall = spots.filter((s) => s.n.y < 0.5 && s.n.y > -0.2);
+    const list: THREE.Matrix4[] = [];
+    const colList: THREE.Color[] = [];
+    const M = new THREE.Matrix4(), C = new THREE.Color();
+    for (let g = 0; g < 14 && wall.length; g++) {
+      const s0 = wall[Math.floor(R() * wall.length)];
+      const cnt = 2 + Math.floor(R() * 5);
+      const base = cols[Math.floor(R() * cols.length)];
+      for (let k = 0; k < cnt; k++) {
+        const s = wall[Math.floor(R() * wall.length)];
+        if (s.p.distanceTo(s0.p) > 3 && k > 0) continue;
+        const out = new THREE.Vector3(s.n.x, 0.0, s.n.z).normalize();
+        if (out.lengthSq() < 0.5) continue;
+        const tang = new THREE.Vector3(out.z, 0, -out.x);
+        const yAx = out.clone().multiplyScalar(0.6).add(new THREE.Vector3(0, 0.6, 0)).normalize();
+        const xAx = new THREE.Vector3().crossVectors(yAx, tang).normalize();
+        const sc = 0.25 + R() * 0.4;
+        M.makeBasis(xAx.multiplyScalar(sc * 1.1), yAx.multiplyScalar(sc), tang);
+        M.setPosition(s.p.x, s.p.y - 0.03, s.p.z);
+        list.push(M.clone());
+        colList.push(C.setHex(R() < 0.8 ? base : cols[Math.floor(R() * cols.length)]).clone().multiplyScalar(1.1 + R() * 0.4));
+      }
+    }
+    if (list.length) {
+      const inst = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((m, i) => { inst.setMatrixAt(i, m); inst.setColorAt(i, colList[i]); });
+      inst.receiveShadow = true;
+      group.add(inst);
+    }
   }
-  // イソギンチャク・サンゴ（既存の GLB）
-  const ready = (async () => {
-    const kinds: [string, number, number, number, number][] = [
-      ['anemone', 38, 0.22, 0.4, 0.4],
-      ['carpet-plate', 40, 0.12, 0.3, 0.3],
-    ];
-    await Promise.all(kinds.map(async ([name, n, h0, h1, gb]) => {
-      const f = await loadFloraMesh(ctx.floraBase, name, ctx.mobile);
-      if (!f) return;
-      const pl = place(n, (s) => s.n.y > 0.45, h0, h1, gb).map((l) => ({ ...l, col: new THREE.Color().setHSL(R() * 0.1, 0.1, 0.9 + R() * 0.1) }));
-      group.add(instanceAt(f.geo, f.mat, pl, f.h, f.minY, 0.05));
-    }));
-  })();
+  const ready = Promise.resolve();
+  void nHF; void fbm;
 
-  // 床は転石を含む格子
-  const floor = (x: number, z: number) => grid.at(x, z);
-  // 開始位置と見どころ：床の高さから決める
-  // 見どころ：群れの中心から dist 離れて中心を向く
-  const v = (name: string, c: { x: number; z: number }, dist: number, ang: number, up: number, pitch: number) => {
-    const x = c.x + Math.cos(ang) * dist, z = c.z + Math.sin(ang) * dist;
-    return { name, x, y: Math.max(floor(x, z) + up, floor(x, z) + 0.8), z, yaw: Math.atan2(c.x - x, c.z - z), pitch };
+  // ---- 魚の住みか：特徴と大きな岩塊
+  const rocks: Area['rocks'] = [];
+  for (const F of feats) rocks.push({ x: F.def.x, z: F.def.z, r: 5 });
+  for (let i = 0; i < 40; i++) rocks.push({ x: (R() - 0.5) * 130, z: (R() - 0.5) * 130, r: 2 + R() * 2.5 });
+
+  // ---- 見どころ
+  const loc = (F: FeatureMesh, lx: number, lz: number) => {
+    const cy = Math.cos(F.def.yaw), sy = Math.sin(F.def.yaw);
+    return { x: F.def.x + lx * cy - lz * sy, z: F.def.z + lx * sy + lz * cy };
   };
-  const c0 = clusters[0], c1 = clusters[3], c2 = clusters[7], c3 = clusters[11];
+  const look = (x: number, y: number, z: number, tx: number, ty: number, tz: number) => ({ x, y, z, yaw: Math.atan2(tx - x, tz - z), pitch: Math.atan2(ty - y, Math.hypot(tx - x, tz - z)) });
+  const arch = feats[0], shaft = feats[1], gorge = feats[3];
+  const aC = loc(arch, 0, 0), aV = loc(arch, 0.5, -10);
+  const sC = loc(shaft, 1.0, 0.4), sV = loc(shaft, -1.0, -3.4);
+  const far = { x: shaft.def.x + 12, z: shaft.def.z + 9 };
+  const gC = loc(gorge, 0, 0), gV = loc(gorge, -9, -6);
+  // 砂の溜まり：特徴から離れた所で砂の割合が最も大きい点
+  let best = { x: 0, z: 0, s: -1 };
+  for (let t = 0; t < 600; t++) {
+    const x = (R() - 0.5) * 110, z = (R() - 0.5) * 110;
+    if (feats.some((F) => Math.hypot(x - F.def.x, z - F.def.z) < 20)) continue;
+    let s = 0;
+    for (let a = 0; a < 8; a++) s += grid.sandAt(x + Math.cos(a * 0.785) * 5, z + Math.sin(a * 0.785) * 5);
+    if (s > best.s) best = { x, z, s };
+  }
+  const v = (name: string, p: { x: number; y: number; z: number; yaw: number; pitch: number }) => ({ name, ...p });
+  const fy = (x: number, z: number, up: number) => grid.at(x, z) + up;
+  const views = [
+    v('岩盤と転石（岩の迷路）', look(-12, fy(-12, -48, 2.2), -48, -2, grid.at(-2, -40) + 0.5, -34)),
+    v('岩のアーチ', look(aV.x, fy(aV.x, aV.z, 1.5), aV.z, aC.x, arch.y0 + 1.2, aC.z)),
+    v('穴の上から（下の空洞へつながる）', look(sV.x, shaft.y0 + 8.6, sV.z, sC.x, shaft.y0 + 4.2, sC.z)),
+    v('割れ目の谷', look(gV.x, gorge.y0 + 6.5, gV.z, gC.x, gorge.y0 + 0.5, gC.z)),
+    v('砂の溜まりと岩', look(best.x + 6, fy(best.x + 6, best.z - 6, 2.0), best.z - 6, best.x, grid.at(best.x, best.z) + 0.2, best.z)),
+    v('遠景', look(far.x, grid.at(far.x, far.z) + 5.5, far.z, sC.x, shaft.y0 + 1.5, sC.z)),
+  ];
+  console.log(`[rocky] ready ${(performance.now() - t0) | 0} ms, tris ${group.children.reduce((a, c) => a + ((c as THREE.Mesh).geometry?.index?.count ?? 0) / 3, 0) | 0}`);
+
   return {
     id: 'rocky', name: '岩礁', sub: '岩の隙間に潜む', group, half: 70,
-    floor, rocks,
-    start: { x: c0.x + 9, z: c0.z, yaw: Math.atan2(-9, 0) },
-    views: [
-      v('転石の群れ', c0, 9, 0.6, 2.4, -0.15),
-      v('岩の隙間と洞', c1, 6, 2.2, 1.2, -0.05),
-      v('砂の溜まりと岩棚', c2, 11, 4.0, 3.0, -0.25),
-      v('ウニと藻の岩肌', c3, 4, 5.2, 1.0, -0.3),
-    ],
+    floor, ceiling, rocks,
+    start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
+    views,
     // 少し緑がかって濁った温帯寄りの水（視界 15 m ほど）
     env: { sigma: [0.34, 0.075, 0.05], scatter: [0.02, 0.15, 0.22], turb: 0.03, sun: 1.2, hemi: 1.7, hemiColors: [0xa8e0e0, 0x6a6a50] },
+    update: (_t, _dt, cam) => { camY = cam.position.y; },
     ready,
   };
 }
+void mergeGeoms;
