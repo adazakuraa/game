@@ -723,7 +723,7 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
 /** テーブルサンゴ：写真は、うねる円盤が何枚も重なって棚になる。縁は白っぽく、表面は粒の斑（頂点色の濃淡） */
 export function buildTableGeo(seed: number): THREE.BufferGeometry {
   const R = rng(seed);
-  const seg = 18, rings = 4;
+  const seg = 24, rings = 5;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
   const top = new THREE.Color(0.55, 0.37, 0.2), rim = new THREE.Color(0.9, 0.78, 0.65), c = new THREE.Color();
   // 柄
@@ -742,9 +742,9 @@ export function buildTableGeo(seed: number): THREE.BufferGeometry {
       for (let k = 0; k < seg; k++) {
         const a = (k / seg) * Math.PI * 2;
         const rr = rad * t * (1 + 0.15 * Math.sin(a * f + ph) + 0.06 * Math.sin(a * 7 + ph * 2));
-        pos.push(cx + Math.cos(a) * rr, y0 + 0.1 * Math.sin(t * 9 + a * 3 + ph) * t + t * t * 0.28, cz + Math.sin(a) * rr);
-        const sp2 = 0.85 + 0.3 * R(); // 粒の斑
-        c.copy(top).lerp(rim, Math.pow(t, 3.5)).multiplyScalar(tone * sp2); col.push(c.r, c.g, c.b);
+        pos.push(cx + Math.cos(a) * rr, y0 + 0.14 * Math.sin(t * 7 + a * 3 + ph) * t + 0.07 * Math.sin(a * 9 + ph) * t * t + t * t * 0.22 - Math.pow(t, 6) * 0.12, cz + Math.sin(a) * rr);
+        const sp2 = 0.8 + 0.28 * R() + 0.18 * Math.sin(a * 5 + ph + t * 6); // 色むら
+        c.copy(top).lerp(rim, Math.pow(t, 3.5) * 0.8).multiplyScalar(tone * sp2); col.push(c.r, c.g, c.b);
       }
     }
     for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
