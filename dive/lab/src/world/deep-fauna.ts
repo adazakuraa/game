@@ -153,7 +153,7 @@ export function gorgonianGeometry(seed: number, col: RGB): THREE.BufferGeometry 
 export function squatLobsterGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const b = new THREE.CapsuleGeometry(0.08, 0.2, 3, 7); b.rotateZ(Math.PI / 2); b.scale(1, 0.8, 1); b.translate(0, 0.1, 0);
-  parts.push(finish(b, (x) => [0.95, 0.4 + x * 0.1, 0.28]));
+  parts.push(finish(b, (x) => [0.92, 0.66 + x * 0.1, 0.34]));
   const tail = new THREE.ConeGeometry(0.07, 0.2, 5); tail.rotateZ(Math.PI / 2); tail.translate(-0.28, 0.08, 0); parts.push(finish(tail, solid([0.9, 0.35, 0.25])));
   for (const s of [-1, 1]) {
     parts.push(tubeGeo([new THREE.Vector3(0.18, 0.1, s * 0.07), new THREE.Vector3(0.45, 0.12, s * 0.16), new THREE.Vector3(0.7, 0.08, s * 0.12)], 0.025, 0.014, [1, 0.5, 0.38], 4, 4));
@@ -174,7 +174,7 @@ export function noduleGeometry(): THREE.BufferGeometry {
     const f = 1 + n * 0.45;
     p.setXYZ(i, v.x * f * 1.15, Math.max(v.y * f * 0.7, -0.12) + 0.12, v.z * f);
   }
-  return finish(g, (x, y, z) => { const n = fbm3(x * 12, y * 12, z * 12, 2, 7); return [0.5 + n * 0.3, 0.46 + n * 0.28, 0.42 + n * 0.25]; });
+  return finish(g, (x, y, z) => { const n = fbm3(x * 12, y * 12, z * 12, 2, 7); return [0.12 + n * 0.1, 0.11 + n * 0.1, 0.1 + n * 0.09]; });
 }
 
 /** 巣穴・穴の縁の盛り上がり（泥色の輪＋暗い中心） */
@@ -192,12 +192,12 @@ export function burrowGeometry(): THREE.BufferGeometry {
 /** ホネクイハナムシ：白〜桃色の柄の先に、赤い羽毛状の鰓（4〜5 本） */
 export function osedaxGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  parts.push(tubeGeo([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.02, 0.4, 0), new THREE.Vector3(0.0, 0.8, 0.02)], 0.1, 0.07, [0.95, 0.9, 0.88], 4, 5));
+  parts.push(tubeGeo([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.02, 0.4, 0), new THREE.Vector3(0.0, 0.8, 0.02)], 0.1, 0.07, [0.93, 0.95, 0.93], 4, 5)); // 写真 Osedax_roseus：白灰の柄、先端の鰓だけ赤桃
   const R = rng(77);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * 6.283 + R() * 0.5;
     const pts = [new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(Math.cos(a) * 0.25, 1.2 + R() * 0.2, Math.sin(a) * 0.25), new THREE.Vector3(Math.cos(a) * 0.5, 1.2 + R() * 0.3, Math.sin(a) * 0.5)];
-    parts.push(tubeGeo(pts, 0.07, 0.04, [0.92, 0.82, 0.78], 5, 5));
+    parts.push(tubeGeo(pts, 0.07, 0.04, (x, y) => [0.9, 0.7 - (y - 0.8) * 0.2, 0.68 - (y - 0.8) * 0.2], 5, 5));
   }
   return mergeGeoms(parts);
 }
@@ -227,7 +227,7 @@ const boneColB = (bare: number) => (x: number, y: number, z: number): RGB => {
   const fine = fbm3(x * 6, y * 6, z * 6, 2, 22);
   const dark = sstepL(0.1, 0.3, fine) * 0.8;
   const k = 0.85 + fine * 0.25;
-  let r = 0.42 + m * 0.1, g = 0.4 + m * 0.1, b = 0.36 + m * 0.1; // 裸の骨：灰褐色
+  let r = 0.64 + m * 0.1, g = 0.5 + m * 0.1, b = 0.32 + m * 0.1; // 裸の骨：黄土〜飴色（Davidson の写真）
   r = r * (1 - yellow) + 0.84 * k * yellow; g = g * (1 - yellow) + 0.82 * k * yellow; b = b * (1 - yellow) + 0.4 * k * yellow;
   return [r * (1 - dark * 0.7), g * (1 - dark * 0.7), b * (1 - dark * 0.7)];
 };
@@ -292,11 +292,12 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
       const L = (1.0 + Math.sin((i - 6) / 16 * 3.14) * 1.0) * (0.85 + R() * 0.3);
       const droop = 0.15 + R() * 0.5, curl = (R() - 0.5) * 0.5;
       const pts: THREE.Vector3[] = [];
+      const stand = s > 0 ? 1 : 0.2; // 片側は肋骨が立ったまま、片側は倒れて広がる
       for (let k = 0; k <= 5; k++) {
         const u = k / 5;
-        pts.push(W(q.lx + (R() - 0.5) * 0.02 + u * curl * 0.8 + u * u * 0.3, 0.25 + Math.sin(u * 2.2) * 0.32 * (1 - droop) - u * u * droop * 0.1, q.lz + s * u * L * 1.15, 0.1 + u * u * 0.12));
+        pts.push(W(q.lx + (R() - 0.5) * 0.02 + u * curl * 0.8 + u * u * 0.3, 0.2 + Math.sin(u * 2.2) * 0.7 * stand * (1 - droop) - u * u * droop * 0.1, q.lz + s * u * L * 1.15, 0.1 + u * u * 0.12));
       }
-      const g = tubeGeo(pts, 0.1, 0.045, ribCol, 12, 7);
+      const g = ribGeo(pts, new THREE.Vector3(cy, 0, sy), 0.12, 0.07, 0.03, ribCol, 12);
       add(g);
     }
   }
@@ -338,4 +339,56 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
     add(tubeGeo(pts, 0.09, 0.05, ribCol, 8, 6));
   }
   return { geo: mergeGeoms(parts), anchors, obstacles, len: 12 };
+}
+
+
+/** 肋骨：平たく反った帯（写真 MBNMS_Whale_Fall_at_Davidson / Whale_fall：幅の広い面が背骨の方向を向く）。wd＝幅の向き */
+export function ribGeo(pts: THREE.Vector3[], wd: THREE.Vector3, w0: number, w1: number, th: number, color: (x: number, y: number, z: number) => RGB, seg = 12): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const RS = 8;
+  const pos: number[] = [], idx: number[] = [];
+  const T = new THREE.Vector3(), Bn = new THREE.Vector3();
+  for (let k = 0; k <= seg; k++) {
+    const u = k / seg, c = curve.getPointAt(u);
+    curve.getTangentAt(u, T);
+    Bn.crossVectors(T, wd).normalize();
+    const w = w0 + (w1 - w0) * Math.pow(u, 0.8), n = 1 + fbm3(c.x * 6, c.y * 6, c.z * 6, 2, 30) * 0.25;
+    for (let a = 0; a < RS; a++) {
+      const an = (a / RS) * 6.283;
+      pos.push(c.x + (wd.x * Math.cos(an) * w + Bn.x * Math.sin(an) * th) * n, c.y + (wd.y * Math.cos(an) * w + Bn.y * Math.sin(an) * th) * n, c.z + (wd.z * Math.cos(an) * w + Bn.z * Math.sin(an) * th) * n);
+    }
+  }
+  for (let k = 0; k < seg; k++) for (let a = 0; a < RS; a++) { const a2 = (a + 1) % RS, i0 = k * RS + a, i1 = k * RS + a2, i2 = (k + 1) * RS + a, i3 = (k + 1) * RS + a2; idx.push(i0, i2, i1, i1, i2, i3); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return finish(g, color);
+}
+
+/** 深海のヤギ類（太い橙のタイプ。写真 Sea_fans_-_Oceanographer_Canyon.jpg：短い太い指状の枝が数本、橙〜黄褐色、ポリプでざらつく） */
+export function gorgonianBushGeometry(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(tubeGeo([new THREE.Vector3(0, -0.02, 0), new THREE.Vector3(0.02, 0.1, 0), new THREE.Vector3(0, 0.22, 0)], 0.07, 0.06, [0.92, 0.55, 0.14], 4, 6));
+  const nb = 4 + Math.floor(R() * 3);
+  for (let i = 0; i < nb; i++) {
+    const a = (i / nb - 0.5) * 1.5 + (R() - 0.5) * 0.3, L = 0.4 + R() * 0.45;
+    const pts = [new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(Math.sin(a) * L * 0.5, 0.2 + L * 0.45, (R() - 0.5) * 0.08), new THREE.Vector3(Math.sin(a) * L, 0.2 + L * 0.95, (R() - 0.5) * 0.1)];
+    parts.push(tubeGeo(pts, 0.055, 0.04, (x, y, z) => { const n = fbm3(x * 14, y * 14, z * 14, 2, 8); return [0.9 + n * 0.1, 0.52 + n * 0.12, 0.13 + n * 0.05]; }, 5, 6));
+  }
+  return mergeGeoms(parts);
+}
+
+/** ヒトデ（写真 Nymphaster_arenatus：クリーム〜淡桃色、平たい盤と先細りの太い腕 5 本、泥に半ば埋まる） */
+export function seaStarGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const disc = new THREE.SphereGeometry(0.2, 10, 5); disc.scale(1, 0.25, 1); disc.translate(0, 0.04, 0);
+  parts.push(finish(disc, solid([0.93, 0.82, 0.74])));
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * 6.283;
+    const arm = new THREE.ConeGeometry(0.1, 0.8, 7, 1); arm.scale(1, 1, 0.38);
+    arm.rotateZ(-Math.PI / 2); arm.translate(0.5, 0.04, 0); arm.rotateY(-a);
+    parts.push(finish(arm, solid([0.93, 0.82, 0.74])));
+  }
+  return mergeGeoms(parts);
 }
