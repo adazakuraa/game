@@ -427,6 +427,24 @@ function grainTex(): THREE.Texture {
   return (_grain = t);
 }
 
+let _hex: THREE.Texture | null = null;
+/** 近景のテーブル用：六角格子に並ぶ円筒状の突起（コラライト）。先端に小さな口の凹み、先は明るく、間は暗い。マップと凹凸に使う */
+function hexTex(): THREE.Texture {
+  if (_hex) return _hex;
+  const n = 256, cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const g = cv.getContext('2d')!;
+  g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, n, n);
+  const cell = 32;
+  for (let j = -1; j <= 8; j++) for (let i = -1; i <= 8; i++) {
+    const cx = i * cell + (((j % 2) + 2) % 2) * (cell / 2) + cell / 2, cy = j * cell + cell / 2;
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 15);
+    gr.addColorStop(0, '#a8a8a8'); gr.addColorStop(0.16, '#aaaaaa'); gr.addColorStop(0.24, '#ffffff'); gr.addColorStop(0.62, '#f0f0f0'); gr.addColorStop(0.85, '#b0b0b0'); gr.addColorStop(1, '#9a9a9a');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 15, 0, 6.283); g.fill();
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (_hex = t);
+}
+
 export type CoralOpts = {
   base: string; mobile: boolean;
   kinds: CoralKind[];
@@ -528,9 +546,10 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         const list = per[si].filter((q) => q.near === near);
         const geo = near && sh.hi ? sh.hi : sh.lo;
         if (!list.length) continue;
-        const hiT = near && !!sh.hi && !!k.table;
-        const mat = new THREE.MeshStandardMaterial({ map: hiT ? null : sh.map, bumpMap: !hiT && (k.table || k.shape === 'massive' || k.shape === 'favi') ? sh.map : null, bumpScale: 7, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
-        if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace;
+        const hiT = !!k.table;
+        const mat = new THREE.MeshStandardMaterial({ map: hiT ? hexTex() : sh.map, bumpMap: hiT ? hexTex() : (k.table || k.shape === 'massive' || k.shape === 'favi') ? sh.map : null, bumpScale: hiT ? 6 : 7, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
+        if (hiT) mat.color.setScalar(1.15);
+        if (mat.map && !hiT) mat.map.colorSpace = THREE.SRGBColorSpace;
         underwater(mat, {}, 'coral');
         const inst = new THREE.InstancedMesh(geo, mat, list.length);
         list.forEach((q, i) => { inst.setMatrixAt(i, q.M); inst.setColorAt(i, q.col); });
@@ -781,11 +800,11 @@ export function buildTableGeo(seed: number, style = 0, hi = false): THREE.Buffer
           const phase = 9 * Math.pow(t, 1.35), cell = Math.floor(phase + 0.5), m = Math.min(18, 4 + Math.round(cell * 1.7));
           const pr = 0.5 + 0.5 * Math.cos(phase * 6.283), pa = 0.5 + 0.5 * Math.cos(m * a + (cell % 2) * Math.PI + ph);
           bump = pr * pr * pa * pa * Math.min(1, t * 6) * (1 - Math.min(1, Math.max(0, (t - 0.93) / 0.07)));
-          h += bump * 0.075 * (1.1 - t * 0.5);
+          h += bump * 0.045 * (1.1 - t * 0.5);
         }
         pos.push(Math.cos(a) * rr * ecc, h, Math.sin(a) * rr / ecc);
         if (dark) c.copy(under).multiplyScalar(0.8 + 0.4 * R());
-        else c.copy(top).lerp(top2, 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 4)).lerp(rim, hi ? Math.pow(t, 9) * 0.9 : Math.pow(t, 4) * 0.8).multiplyScalar(hi ? 0.62 + 0.55 * bump + 0.12 * R() : 0.85 + 0.25 * R());
+        else c.copy(top).lerp(top2, 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 4)).lerp(rim, hi ? Math.pow(t, 9) * 0.9 : Math.pow(t, 4) * 0.8).multiplyScalar(hi ? 1.0 + 0.5 * bump + 0.12 * R() : 0.85 + 0.25 * R());
         col.push(c.r, c.g, c.b);
       }
     }
@@ -806,7 +825,7 @@ export function buildTableGeo(seed: number, style = 0, hi = false): THREE.Buffer
   g.setIndex(idx);
   g.computeVertexNormals();
   const uv: number[] = [];
-  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * 0.8, pos[i + 2] * 0.8);
+  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * 2.6, pos[i + 2] * 2.6);
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return g;
 }
