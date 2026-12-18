@@ -417,10 +417,10 @@ function grainTex(): THREE.Texture {
   const g = cv.getContext('2d')!;
   g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, n, n);
   const R = rng(77);
-  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
-    const x = (i + 0.5 + (R() - 0.5) * 0.3) * (n / 8), y = (j + 0.5 + (R() - 0.5) * 0.3) * (n / 8), r = 3 + R() * 1.5;
+  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+    const x = (i + 0.5 + (R() - 0.5) * 0.7) * (n / 16), y = (j + 0.5 + (R() - 0.5) * 0.7) * (n / 16), r = 1.3 + R() * 1.7;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, '#5a5a5a'); gr.addColorStop(1, '#e8e8e8');
+    gr.addColorStop(0, '#6a6a6a'); gr.addColorStop(1, '#e8e8e8');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
   }
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -451,7 +451,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
     // 形違いごとに読む（標準と遠景）
     const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
     if (k.branching) {
-      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.shape ? buildShapeGeo(k.shape, 1000 + v * 13) : k.foli ? buildFoliGeo(800 + v * 23) : k.soft ? buildSoftGeo(850 + v * 19) : k.algae ? buildAlgaeGeo(950 + v * 17, v) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53, v % 5) : buildBranchGeo(900 + v * 37 + k.count), map: null });
+      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.shape ? buildShapeGeo(k.shape, 1000 + v * 13) : k.foli ? buildFoliGeo(800 + v * 23) : k.soft ? buildSoftGeo(850 + v * 19) : k.algae ? buildAlgaeGeo(950 + v * 17, v) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53, v % 5) : buildBranchGeo(900 + v * 37 + k.count), map: k.table || k.shape === 'massive' || k.shape === 'favi' ? grainTex() : null });
       return shapes;
     }
     await Promise.all(k.names.map(async (nm, idx) => {
@@ -486,10 +486,10 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         let si2 = Math.floor(R() * spots.length);
         if (k.zone) for (let t = 0; t < 40; t++) { const c = Math.floor(R() * spots.length); si2 = c; if (R() < k.zone(spots[c])) break; }
         const s = spots.splice(si2, 1)[0];
-        group1.push({ p: s.p.clone(), up: s.n.clone().lerp(up0, 0.55).normalize() });
+        group1.push({ p: s.p.clone(), up: s.n.clone().lerp(up0, k.table ? 0.93 : 0.55).normalize() });
         if (k.clump) {
           for (let j = spots.length - 1; j >= 0 && group1.length < k.clump; j--) {
-            if (spots[j].p.distanceTo(s.p) < 0.8) { const n2 = spots.splice(j, 1)[0]; group1.push({ p: n2.p.clone(), up: n2.n.clone().lerp(up0, 0.55).normalize() }); }
+            if (spots[j].p.distanceTo(s.p) < 0.8) { const n2 = spots.splice(j, 1)[0]; group1.push({ p: n2.p.clone(), up: n2.n.clone().lerp(up0, k.table ? 0.93 : 0.55).normalize() }); }
           }
         }
       } else {
@@ -521,7 +521,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         const list = per[si].filter((q) => q.near === near);
         const geo = near && sh.hi ? sh.hi : sh.lo;
         if (!list.length) continue;
-        const mat = new THREE.MeshStandardMaterial({ map: sh.map, bumpMap: k.table ? sh.map : null, bumpScale: 4, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
+        const mat = new THREE.MeshStandardMaterial({ map: sh.map, bumpMap: k.table || k.shape === 'massive' || k.shape === 'favi' ? sh.map : null, bumpScale: 7, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
         if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace;
         underwater(mat, {}, 'coral');
         const inst = new THREE.InstancedMesh(geo, mat, list.length);
@@ -744,88 +744,52 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
   return g;
 }
 
-/** テーブルサンゴ（ミドリイシ）。style: 0 階段状に重なる／1 大きな 1 枚板／2 縁がフリル／3 ねじれ／4 柱＋板。
- * 縁は薄く不規則に波打ち欠ける。表面は細かい粒（ポリプ）と放射状の筋、縁は白、裏は暗い。板から短い枝が立つ。色は褐色〜緑〜紫のむら。 */
+/** テーブルサンゴ（ミドリイシ）：ほぼ円形の皿。中央が盛り上がり、縁は薄く、縁に小さな波。細かい粒は texture（uv は xz）。
+ * 色は灰緑〜青緑〜黄緑のむら。裏は暗く、縁に薄い断面。短い柄。style で大きさ・色相・盛り上がりだけ変える */
 export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
   const R = rng(seed);
-  const seg = 28, rings = 4;
+  const seg = 26, rings = 3;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const palT: THREE.Color[] = [new THREE.Color(0.5, 0.36, 0.22), new THREE.Color(0.38, 0.4, 0.22), new THREE.Color(0.42, 0.3, 0.38), new THREE.Color(0.55, 0.45, 0.3)];
-  const top = palT[Math.floor(R() * palT.length)].clone(), rim = new THREE.Color(0.9, 0.84, 0.74), under = new THREE.Color(0.14, 0.1, 0.07), c = new THREE.Color();
-  // 柄
-  const stR = style === 4 ? 0.2 : 0.3;
-  const st = new THREE.CylinderGeometry(stR, stR * 1.5, 1.0, 5, 1, true); st.translate(0, 0.5, 0);
+  const palT: THREE.Color[] = [new THREE.Color(0.38, 0.48, 0.38), new THREE.Color(0.32, 0.46, 0.44), new THREE.Color(0.5, 0.54, 0.3), new THREE.Color(0.42, 0.46, 0.34), new THREE.Color(0.5, 0.45, 0.32)];
+  const top = palT[style % palT.length].clone(), top2 = palT[(style + 2) % palT.length], rim = new THREE.Color(0.8, 0.82, 0.7), under = new THREE.Color(0.12, 0.1, 0.07), c = new THREE.Color();
+  const st = new THREE.CylinderGeometry(0.28, 0.4, 0.25, 5, 1, true); st.translate(0, 0.125, 0);
   const sp = st.attributes.position;
-  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.25, 0.18, 0.12); }
+  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.2, 0.16, 0.1); }
   for (const x of st.index!.array) idx.push(x);
-  const tiers = style === 1 || style === 4 ? 1 : 1 + Math.floor(R() * 2);
-  const notches = Array.from({ length: 3 }, () => ({ a: R() * 6.28, w: 0.2 + R() * 0.3, d: 0.15 + R() * 0.3 }));
-  for (let tr = 0; tr < tiers; tr++) {
-    const rad = (style === 1 ? 3.6 : style === 4 ? 2.6 : 3.0) * (1 - tr * 0.24), cx = (R() < 0.5 ? -1 : 1) * (0.9 + R() * 0.8) * tr, cz = (R() - 0.5) * 1.6 * tr, y0 = (style === 4 ? 1.6 : 1.05) + tr * 0.22;
-    const ph = R() * 6, f = 2 + Math.floor(R() * 3), tone = 0.85 + R() * 0.3;
-    const frill = style === 2 ? 0.16 : 0.05, twist = style === 3 ? 0.5 + R() * 0.4 : 0;
-    const buildLayer = (dark: boolean) => {
-      const base = pos.length / 3;
-      const yo = 0;
-      pos.push(cx, y0 - (dark ? 0.22 : 0), cz); c.copy(dark ? under : top).multiplyScalar(tone); col.push(c.r, c.g, c.b);
-      for (let r = 1; r <= rings; r++) {
-        const t = r / rings;
-        for (let k = 0; k < seg; k++) {
-          const a = (k / seg) * Math.PI * 2;
-          let nd = 1; for (const n of notches) { const da = Math.abs(((a - n.a + 9.42) % 6.283) - 3.14); if (da < n.w) nd -= n.d * (1 - da / n.w) * t * t; }
-          const rr = rad * t * nd * (1 + 0.15 * Math.sin(a * f + ph) + 0.08 * Math.sin(a * 7 + ph * 2) + 0.05 * Math.sin(a * 13 + ph));
-          const wave = frill * Math.sin(a * (style === 2 ? 14 : 9) + ph) * t * t * t;
-          const tw = twist * (Math.cos(a * 1 + ph) * t * t);
-          const lift = 0.14 * Math.sin(t * 7 + a * 3 + ph) * t + t * t * 0.22 - Math.pow(t, 6) * 0.12;
-          pos.push(cx + Math.cos(a) * rr, y0 + yo + lift + wave + tw - (dark ? 0.04 + 0.2 * Math.pow(1 - t, 1.5) : 0), cz + Math.sin(a) * rr);
-          if (dark) c.copy(under).multiplyScalar(0.8 + 0.4 * R());
-          else {
-            // 粒（ポリプ）と放射状の筋、縁は白、色のむら（淡褐〜緑〜紫）
-            const streak = 0.9 + 0.1 * Math.sin(a * 36 + ph) * (1 - t * 0.3);
-            const grain = 0.82 + 0.3 * R();
-            const patch = 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 3);
-            c.copy(top).lerp(palT[(Math.floor(ph) + 1) % palT.length], patch * 0.5).lerp(rim, Math.pow(t, 3) * 0.9).multiplyScalar(tone * streak * grain);
-          }
-          col.push(c.r, c.g, c.b);
-        }
+  const rad = 3.0, y0 = 0.25, ph = R() * 6, ecc = 1 + (R() - 0.5) * 0.14, dome = 0.25 + R() * 0.25, wob = 0.03 + R() * 0.03, f = 5 + Math.floor(R() * 4);
+  const layer = (dark: boolean) => {
+    const base = pos.length / 3;
+    pos.push(0, y0 + dome - (dark ? 0.3 : 0), 0); c.copy(dark ? under : top); col.push(c.r, c.g, c.b);
+    for (let r = 1; r <= rings; r++) {
+      const t = r / rings;
+      for (let k = 0; k < seg; k++) {
+        const a = (k / seg) * Math.PI * 2;
+        const rr = rad * t * (1 + wob * Math.sin(a * f + ph));
+        const h = y0 + dome * (1 - t * t) - t * t * t * 0.1 - (dark ? 0.05 + 0.25 * (1 - t) : 0);
+        pos.push(Math.cos(a) * rr * ecc, h, Math.sin(a) * rr / ecc);
+        if (dark) c.copy(under).multiplyScalar(0.8 + 0.4 * R());
+        else c.copy(top).lerp(top2, 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 4)).lerp(rim, Math.pow(t, 4) * 0.8).multiplyScalar(0.85 + 0.25 * R());
+        col.push(c.r, c.g, c.b);
       }
-      for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
-      for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
-        const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
-        idx.push(a0, a1, b0, a1, b1, b0);
-      }
-      return base;
-    };
-    const bt = buildLayer(false);
-    const bb = buildLayer(true);
-    // 縁の断面（薄い白い帯）：上の板と裏の板の外周をつなぐ
-    {
-      const ot = bt + 1 + (rings - 1) * seg, ob = bb + 1 + (rings - 1) * seg, s0 = pos.length / 3;
-      for (let k = 0; k < seg; k++) { for (const o2 of [ot + k, ob + k]) { pos.push(pos[o2 * 3], pos[o2 * 3 + 1], pos[o2 * 3 + 2]); c.set(0.88, 0.84, 0.76).multiplyScalar(0.9 + 0.1 * R()); col.push(c.r, c.g, c.b); } }
-      for (let k = 0; k < seg; k++) { const k2 = (k + 1) % seg, a0 = s0 + k * 2, a1 = s0 + k2 * 2; idx.push(a0, a1, a0 + 1, a1, a1 + 1, a0 + 1); }
     }
-    // 板から立つ短い枝（ミドリイシ）
-    const nb = 3 + Math.floor(R() * 4);
-    for (let i = 0; i < nb; i++) {
-      const a = R() * 6.28, rr = rad * (0.15 + R() * 0.55);
-      const x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr, y = y0 + 0.12 + (rr / rad) ** 2 * 0.2;
-      const hh = 0.12 + R() * 0.18;
-      const tc = top.clone().lerp(rim, 0.45);
-      const b0 = pos.length / 3;
-      const tx = (R() - 0.5) * 0.12, tz = (R() - 0.5) * 0.12;
-      for (const [yy, rr2, ox, oz] of [[0, 0.045, 0, 0], [hh, 0.03, tx, tz]] as number[][]) for (let k = 0; k < 3; k++) {
-        const an = (k / 3) * 6.283; pos.push(x + ox + Math.cos(an) * rr2, y + yy, z + oz + Math.sin(an) * rr2); col.push(tc.r, tc.g, tc.b);
-      }
-      for (let k = 0; k < 3; k++) { const k2 = (k + 1) % 3; idx.push(b0 + k, b0 + 3 + k, b0 + k2, b0 + k2, b0 + 3 + k, b0 + 3 + k2); }
+    for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
+    for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
+      const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
+      idx.push(a0, a1, b0, a1, b1, b0);
     }
-  }
+    return base;
+  };
+  const bt = layer(false), bb = layer(true);
+  const ot = bt + 1 + (rings - 1) * seg, ob = bb + 1 + (rings - 1) * seg, s0 = pos.length / 3;
+  for (let k = 0; k < seg; k++) for (const o2 of [ot + k, ob + k]) { pos.push(pos[o2 * 3], pos[o2 * 3 + 1], pos[o2 * 3 + 2]); c.copy(rim); col.push(c.r, c.g, c.b); }
+  for (let k = 0; k < seg; k++) { const k2 = (k + 1) % seg, a0 = s0 + k * 2, a1 = s0 + k2 * 2; idx.push(a0, a1, a0 + 1, a1, a1 + 1, a0 + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
   const uv: number[] = [];
-  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * 1.5, pos[i + 2] * 1.5);
+  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * 0.8, pos[i + 2] * 0.8);
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return g;
 }
@@ -1069,6 +1033,9 @@ export function buildShapeGeo(kind: 'knob' | 'ginger' | 'favi' | 'massive', seed
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
     g.computeVertexNormals();
+    const uv3: number[] = [];
+    for (let i = 0; i < pp.count; i++) uv3.push(pp.getX(i) * 2.4 + pp.getY(i) * 1.3, pp.getZ(i) * 2.4 - pp.getY(i) * 1.3);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv3, 2));
     return g;
   }
   // 色：褐〜黄土〜灰緑
@@ -1089,5 +1056,8 @@ export function buildShapeGeo(kind: 'knob' | 'ginger' | 'favi' | 'massive', seed
   for (let i = 0; i < pn.count; i++) { c.copy(cb).multiplyScalar(0.8 + 0.3 * (kind === 'knob' ? Math.min(1, Math.max(0, pn.getY(i) * 1.2)) : 0.5)); cc2.push(c.r, c.g, c.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cc2, 3));
   g.computeVertexNormals();
+  const uv2: number[] = [];
+  for (let i = 0; i < pn.count; i++) uv2.push(pn.getX(i) * 2.4 + pn.getY(i) * 1.3, pn.getZ(i) * 2.4 - pn.getY(i) * 1.3);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv2, 2));
   return g;
 }

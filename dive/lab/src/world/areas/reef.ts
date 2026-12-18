@@ -24,6 +24,7 @@ function baseGround(x: number, z: number): number {
 
 type Blob = { x: number; z: number; rx: number; rz: number; cs: number; sn: number; h: number; seed: number };
 
+const hash2 = (x: number, z: number) => { const v = Math.sin(Math.floor(x * 0.4) * 12.9898 + Math.floor(z * 0.4) * 78.233) * 43758.5453; return v - Math.floor(v); };
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function buildReefArea(ctx: AreaCtx): Area {
@@ -60,13 +61,33 @@ export function buildReefArea(ctx: AreaCtx): Area {
       addBlob(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d, s * (1 + R() * 0.5), s, 0.35 + R() * 0.8);
     }
   }
-  // リーフフラットの中心：砂がほとんど無く、塊が重なってほぼ全面を占める所
-  const CORE = { x: 26, z: -30, r: 19 };
-  for (let i = 0; i < 700; i++) {
-    const a = R() * 6.283, d = Math.sqrt(R()) * CORE.r;
-    const x = CORE.x + Math.cos(a) * d, z = CORE.z + Math.sin(a) * d;
-    const s = 1.6 + R() * 1.8;
-    addBlob(x, z, s * (1 + R() * 0.6), s, 0.55 + R() * 0.7);
+  // 敷き詰め（密集地）：礁の中に多数。大小・不整形、起伏（こぶ・段差・くぼみ）と砂の水路で、いくつかの塊に分かれる。優占種はそれぞれ違う
+  type Patch = { x: number; z: number; r: number; dom: 'table' | 'branch' | 'massive' };
+  const CORE = { x: 26, z: -30, r: 12 };
+  const cc0 = clusters.reduce((m, c) => (Math.hypot(c.x + 10, c.z + 45) < Math.hypot(m.x + 10, m.z + 45) ? c : m));
+  const cc1 = clusters.filter((c) => c !== cc0).reduce((m, c) => (Math.hypot(c.x, c.z - 5) < Math.hypot(m.x, m.z - 5) ? c : m));
+  const patches: Patch[] = [
+    { ...CORE, dom: 'table' }, { x: 44, z: -38, r: 7, dom: 'branch' }, { x: 12, z: -22, r: 6, dom: 'massive' }, { x: 38, z: -14, r: 5, dom: 'table' },
+    { x: 14, z: -42, r: 6, dom: 'branch' }, { x: -18, z: -26, r: 9, dom: 'branch' }, { x: -40, z: -40, r: 12, dom: 'table' }, { x: -8, z: -54, r: 7, dom: 'massive' },
+    { x: 50, z: -54, r: 10, dom: 'branch' }, { x: -30, z: -8, r: 6, dom: 'table' }, { x: 5, z: -8, r: 5, dom: 'branch' }, { x: -54, z: -18, r: 8, dom: 'massive' },
+    { x: 62, z: -12, r: 6, dom: 'table' }, { x: 6, z: 22, r: 6, dom: 'table' }, { x: cc0.x + 8, z: cc0.z + 6, r: 7, dom: 'table' }, { x: cc1.x - 6, z: cc1.z + 8, r: 6, dom: 'branch' },
+  ];
+  const patchAt = (x: number, z: number): Patch | null => {
+    for (const q of patches) if (Math.hypot(x - q.x, z - q.z) < q.r * 1.15) return q;
+    return null;
+  };
+  for (const q of patches) {
+    const n = Math.floor((Math.PI * q.r * q.r) / 5);
+    for (let i = 0; i < n; i++) {
+      const a = R() * 6.283, d = Math.sqrt(R()) * q.r * 1.1;
+      const x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d;
+      // 輪郭は不整形、塊の間に溝（砂の水路）
+      if (1 - d / (q.r * 1.1) + fbm(x * 0.14 + 5, z * 0.14, 3, 3) * 0.9 < 0.25) continue;
+      if (Math.abs(fbm(x * 0.07 + 11, z * 0.07 - 3, 3, 8)) < 0.045) continue;
+      const relief = Math.min(1.7, Math.max(0.35, 0.7 + fbm(x * 0.1 + 2, z * 0.1, 3, 17) * 2.0));
+      const s = 1.4 + R() * 1.9;
+      addBlob(x, z, s * (1 + R() * 0.6), s, (0.45 + 1.1 * R() * R()) * relief + (R() < 0.08 ? 1.0 : 0));
+    }
   }
   for (let i = 0; i < 40; i++) { const s = 0.3 + R() * 0.5; addBlob((R() - 0.5) * 140, -66 + R() * 120, s, s, 0.15 + R() * 0.3); }
 
@@ -113,7 +134,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     const m = massHeight(x, z);
     if (m < 0.12 || R() > Math.min(1, m / 0.5) * 0.9) continue;
     // 群落のまとまり：被覆の濃い所と、ほぼ何もない所（死んだ岩・藻）にメリハリ
-    if (R() > 0.8 + 0.2 * smooth(-0.15, 0.05, fbm(x * 0.06 + 40, z * 0.06, 3, 31))) continue;
+    if (R() > 0.93 + 0.07 * smooth(-0.15, 0.05, fbm(x * 0.06 + 40, z * 0.06, 3, 31))) continue;
     const e = 0.25, gy = ground(x, z);
     const n = new THREE.Vector3(ground(x - e, z) - ground(x + e, z), 2 * e, ground(x, z - e) - ground(x, z + e)).normalize();
     spots.push({ p: new THREE.Vector3(x, gy, z), n, s: b.rx });
@@ -121,13 +142,15 @@ export function buildReefArea(ctx: AreaCtx): Area {
 
   // 優占種：場所ごとに 4 つの種の「強さ」を比べ、勝った種がその群落を占める（枝・テーブル・ハナヤサイ・塊状）
   const dom = (x: number, z: number): number => {
+    const pa = patchAt(x, z);
+    if (pa) return pa.dom === 'table' ? 1 : pa.dom === 'branch' ? 0 : (hash2(x, z) < 0.5 ? 2 : 3);
     const m = massHeight(x, z);
     const f = (sd: number) => fbm(x * 0.07 + sd, z * 0.07 - sd, 3, sd);
     const v = [f(5) + 0.1 * Math.min(1, m / 0.6), f(17) + 0.18 * Math.max(0, m - 0.8), f(29) + 0.12 * (1 - Math.min(1, m / 0.6)), f(41) - 0.05];
     let bi = 0; for (let i = 1; i < 4; i++) if (v[i] > v[bi]) bi = i;
     return bi;
   };
-  const zone = (idx: number) => (s: Spot) => (dom(s.p.x, s.p.z) === idx ? 1 : 0.07);
+  const zone = (idx: number) => (s: Spot) => (dom(s.p.x, s.p.z) === idx ? 1 : 0.3);
   const density = (x: number, z: number) => {
     let d = 0;
     for (const c of clusters) d += Math.exp(-Math.pow(Math.hypot(x - c.x, z - c.z) / (c.r * 1.15), 2));
@@ -171,12 +194,11 @@ export function buildReefArea(ctx: AreaCtx): Area {
   }
   group.add(buildUrchins(urchins));
 
-  const inCore = (s: Spot) => (Math.hypot(s.p.x - CORE.x, s.p.z - CORE.z) < CORE.r * 1.05 ? 1 : 0);
+  const inCore = (s: Spot) => (patchAt(s.p.x, s.p.z) ? 1 : 0);
   // 見どころ（リーフフラット以外）の周り：テーブルの重なり＋枝状の隙間＋ハナヤサイで被覆を濃く
   const vT = views.filter((v) => !v.name.startsWith('リーフ')).map((v) => ({ x: v.x + Math.sin(v.yaw) * 11, z: v.z + Math.cos(v.yaw) * 11 }));
   const nearView = (s: Spot) => (vT.some((t) => Math.hypot(s.p.x - t.x, s.p.z - t.z) < 15) ? 1 : 0);
   const kinds: CoralKind[] = [
-    { names: [], branching: 4, shape: 'knob', h: [0.2, 0.45], wide: 1.1, count: 500, onRock: 1, clump: 2, zone: (s) => (dom(s.p.x, s.p.z) === 3 ? 1 : 0.2) },
     { names: [], branching: 3, shape: 'ginger', h: [0.3, 0.6], wide: 1.0, count: 400, onRock: 1, clump: 2, zone: (s) => (dom(s.p.x, s.p.z) === 1 ? 0.8 : 0.15) },
     { names: [], branching: 4, shape: 'favi', h: [0.2, 0.5], wide: 1.2, count: 350, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 0 ? 0.7 : 0.2) },
     { names: [], branching: 4, shape: 'massive', h: [0.12, 0.35], wide: 1.2, count: 140, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 0.8 : 0.2) },
@@ -184,17 +206,14 @@ export function buildReefArea(ctx: AreaCtx): Area {
     { names: [], branching: 4, foli: true, h: [0.25, 0.5], wide: 1.1, count: 500, onRock: 1, clump: 3, zone: (s) => (dom(s.p.x, s.p.z) === 3 ? 1 : 0.25) },
     { names: [], branching: 4, soft: true, h: [0.15, 0.35], wide: 1.0, count: 500, onRock: 1, clump: 4, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 1 : 0.2) },
     { names: [], branching: 3, algae: true, h: [0.14, 0.3], wide: 1.0, count: 900, onRock: 1, clump: 5 },
-    { names: [], branching: 5, table: true, h: [0.2, 0.42], wide: 0.9, count: 260, onRock: 1, zone: nearView, clump: 2, tint: [0.8, 0.72, 0.62] },
-    { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 450, onRock: 1, clump: 8, zone: nearView },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 400, onRock: 1, clump: 7, zone: nearView },
     // リーフフラットの中心：テーブルが重なり、その隙間から枝状が出る。被覆が岩肌より多い
-    { names: [], branching: 5, table: true, h: [0.2, 0.42], wide: 1.0, count: 320, onRock: 1, zone: inCore, clump: 2, tint: [0.8, 0.72, 0.62] },
-    { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 650, onRock: 1, clump: 8, zone: inCore },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 400, onRock: 1, clump: 7, zone: inCore },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 500, onRock: 0.97, clump: 7, zone: zone(2) },
+    { names: [], branching: 5, table: true, h: [0.06, 0.3], wide: 1.0, count: 1300, onRock: 1, zone: inCore, clump: 2 },
+    { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 800, onRock: 1, clump: 8, zone: inCore },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 700, onRock: 1, clump: 7, zone: inCore },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 900, onRock: 1, clump: 7, zone: zone(2) },
     { names: [], branching: 3, fan: true, h: [0.5, 1.1], wide: 1.0, count: 120, onRock: 0.3 },
-    { names: [], branching: 5, table: true, h: [0.2, 0.42], wide: 0.9, count: 400, onRock: 0.9, zone: zone(1), clump: 2, tint: [0.8, 0.72, 0.62] },
-    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 800, onRock: 0.9, clump: 8, zone: (s) => { const d = dom(s.p.x, s.p.z); return d === 0 ? 1 : d === 1 ? 0.6 : 0.07; } },
+    { names: [], branching: 5, table: true, h: [0.06, 0.3], wide: 1.0, count: 1700, onRock: 1, zone: zone(1), clump: 2 },
+    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1100, onRock: 1, clump: 8, zone: (s) => { const d = dom(s.p.x, s.p.z); return d === 0 ? 1 : d === 1 ? 0.6 : 0.07; } },
     { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 400, onRock: 0.85, clump: 8, zone: zone(0), tint: [0.97, 0.95, 1.03] },
     { names: ['brain', 'brain_v2', 'brain_v3', 'brain_v4'], h: [0.3, 0.9], count: 6, onRock: 0.75 },
     { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 22, onRock: 0.85, zone: zone(3) },
