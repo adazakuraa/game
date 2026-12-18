@@ -648,6 +648,10 @@ export type MeadowOpts = {
   mobile: boolean;
   uniforms: Record<string, THREE.IUniform>;
   seed?: number;
+  /** 葉の傾き（倒れ具合）の範囲。既定 0.08〜0.38 */
+  lean?: [number, number];
+  /** 傾く向き（0..1 の周回）を共通にする（流れでなびく）。未指定ならばらばら */
+  dirFix?: number;
   /** 葉の色（根元・先）。0..1 */
   colors?: [[number, number, number], [number, number, number]];
 };
@@ -669,7 +673,7 @@ export function buildMeadow(o: MeadowOpts): THREE.Mesh {
       const H = Hs * (0.6 + R() * 0.5);
       const W = o.halfWidth[0] + R() * (o.halfWidth[1] - o.halfWidth[0]);
       const rot = rot0 + (R() - 0.5) * 0.6;
-      const lean = 0.08 + R() * 0.3;
+      const lean = (o.lean?.[0] ?? 0.08) + R() * ((o.lean?.[1] ?? 0.38) - (o.lean?.[0] ?? 0.08));
       const sd = R();
       const base = pos.length / 3;
       for (let s = 0; s <= SEG; s++) {
@@ -682,7 +686,7 @@ export function buildMeadow(o: MeadowOpts): THREE.Mesh {
           nor.push(-Math.sin(tw), 0.15, Math.cos(tw));
           uv.push(side < 0 ? 0 : 1, t);
           root.push(x, y, z);
-          info.push(t, H, lean, (sd + b * 0.27) % 1);
+          info.push(t, H, lean, o.dirFix !== undefined ? (o.dirFix + (sd - 0.5) * 0.14 + 1) % 1 : (sd + b * 0.27) % 1);
         }
       }
       for (let s = 0; s < SEG; s++) { const a0 = base + s * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
