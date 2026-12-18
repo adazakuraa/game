@@ -61,7 +61,7 @@ function iceShadeTexture(draft: (x: number, z: number) => number) {
   const t = new Float32Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const d = draft(-ICE_HALF + i * S, -ICE_HALF + j * S);
-    t[j * N + i] = d <= 0 ? 1 : Math.exp(-d * 1.12 * 1.2);
+    t[j * N + i] = d <= 0 ? 1 : Math.exp(-d * 0.45);
   }
   // 海底から見上げる空の広がりぶん、周りの氷の透け方を平均する（半径 約 8 m を 2 回）
   let a = t;
@@ -101,7 +101,7 @@ function applyIceShade(root: THREE.Object3D, tex: THREE.Texture) {
         sh.fragmentShader = sh.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform sampler2D uIceShade;')
           .replace('reflectedLight.indirectSpecular *= ambT;', `reflectedLight.indirectSpecular *= ambT;
-            { float ish = mix(0.28, 1.0, texture2D(uIceShade, (vWPos.xz + ${ICE_HALF.toFixed(1)}) / ${(ICE_HALF * 2).toFixed(1)}).r); reflectedLight.indirectDiffuse *= ish; reflectedLight.indirectSpecular *= ish; }`);
+            { float ish = mix(0.75, 1.0, texture2D(uIceShade, (vWPos.xz + ${ICE_HALF.toFixed(1)}) / ${(ICE_HALF * 2).toFixed(1)}).r); reflectedLight.indirectDiffuse *= ish; reflectedLight.indirectSpecular *= ish; }`);
       };
       mm.customProgramCacheKey = () => key() + ':iceshade';
       mm.needsUpdate = true;
@@ -128,8 +128,8 @@ export function buildColdArea(ctx: AreaCtx): Area {
   const bed = new Seabed({
     height: baseH, boulders,
     // 写真：海底は暗い（黒〜濃い灰褐色）の砂礫。岩は暗く藻でくすむ
-    sandTint: [0.46, 0.44, 0.4], rockTint: [0.42, 0.44, 0.45],
-    algaeUp: [0.22, 0.24, 0.14], algaeSide: [0.4, 0.36, 0.34],
+    sandTint: [0.85, 0.78, 0.69], rockTint: [0.68, 0.68, 0.68],
+    algaeUp: [0.3, 0.23, 0.12], algaeSide: [0.45, 0.4, 0.37],
     algaeAmount: 0.8, cobble: 0.3, ripple: 0.2, knobScale: 1,
   });
   group.add(bed.group);
@@ -348,8 +348,8 @@ export function buildColdArea(ctx: AreaCtx): Area {
     ],
     env: {
       // 水は冷たく暗い青緑。氷に覆われて全体は暗く、隙間だけ明るい
-      sigma: [0.4, 0.07, 0.055], scatter: [0.004, 0.05, 0.06], turb: 0.008,
-      sun: 0.75, hemi: 1.35, hemiColors: [0x8fc8d0, 0x22343a], noSurface: true, particles: 0.6,
+      sigma: [0.4, 0.075, 0.05], scatter: [0.006, 0.07, 0.1], turb: 0.008,
+      sun: 0.65, hemi: 2.0, hemiColors: [0xa8d4e0, 0x4a5a60], noSurface: true, particles: 0.6,
     },
     grass,
     ceiling,

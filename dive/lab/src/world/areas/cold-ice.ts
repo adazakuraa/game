@@ -18,8 +18,8 @@ function sstep(a: number, b: number, x: number) {
 /** 氷の下面の深さ（符号付き）。(x, z) → D（m。正＝氷、負＝氷の外。縁でなめらかに 0） */
 export function iceDraft(x: number, z: number): number {
   // 領域のゆがめ（大きな曲がりと、細かいギザ）
-  const wx = x + 3.4 * fbm(x * 0.045, z * 0.045, 3, 11) + 0.7 * fbm(x * 0.27, z * 0.27, 2, 12);
-  const wz = z + 3.4 * fbm(x * 0.045 + 9, z * 0.045 - 4, 3, 13) + 0.7 * fbm(x * 0.27 + 5, z * 0.27, 2, 14);
+  const wx = x + 4.6 * fbm(x * 0.045, z * 0.045, 3, 11) + 1.3 * fbm(x * 0.2, z * 0.2, 3, 12) + 0.35 * fbm(x * 0.9, z * 0.9, 2, 15);
+  const wz = z + 4.6 * fbm(x * 0.045 + 9, z * 0.045 - 4, 3, 13) + 1.3 * fbm(x * 0.2 + 5, z * 0.2, 3, 14) + 0.35 * fbm(x * 0.9 + 3, z * 0.9, 2, 16);
   // ボロノイ（区画の大きさ約 13 m。区画ごとに大きさが違うよう点を大きくずらす）
   const C = 13;
   const gx = Math.floor(wx / C), gz = Math.floor(wz / C);
@@ -106,9 +106,10 @@ export function buildIceField(h: number): IceField {
 
 /** 氷の材質（厚さ aD で透過・色を変える） */
 export function makeIceMaterial(): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({ color: 0x23343a, roughness: 0.62, metalness: 0, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8fa6ae, roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
   mat.shadowSide = THREE.DoubleSide;
   underwater(mat, {
+    uniforms: { uCausticAmt: { value: 0.08 } }, // 氷の側面に集光模様の縞が出ないように（この材質だけ）
     vertexHead: `attribute float aD; varying float vD;`,
     vertexBegin: `#include <begin_vertex>\n vD = aD;`,
     fragmentHead: /* glsl */ `
@@ -131,7 +132,7 @@ export function makeIceMaterial(): THREE.MeshStandardMaterial {
         float e = 0.1;
         float a0 = ice1(q), ax = ice1(q + vec2(e, 0.0)), az = ice1(q + vec2(0.0, e));
         vec3 gW = flat_ > 0.5 ? vec3((ax - a0) / e, 0.0, (az - a0) / e) : vec3((ax - a0) / e, (az - a0) / e, 0.0);
-        normal = normalize(normal + (viewMatrix * vec4(gW, 0.0)).xyz * 0.1);
+        normal = normalize(normal + (viewMatrix * vec4(gW, 0.0)).xyz * 0.1 * flat_);
       }`).replace('#include <emissivemap_fragment>', /* glsl */ `
       #include <emissivemap_fragment>
       {
@@ -140,18 +141,19 @@ export function makeIceMaterial(): THREE.MeshStandardMaterial {
         vec3 wn2 = inverseTransformDirection(normal, viewMatrix);
         vec2 P = mix(vec2(vWPos.x + vWPos.z * 0.8, vWPos.y), vWPos.xz, smoothstep(0.35, 0.7, abs(wn2.y)));
         float snow = smoothstep(0.35, 0.8, vn(vWPos.xz * 0.06 + 3.0) * 0.6 + vn(vWPos.xz * 0.23) * 0.4);
-        float tau = th + snow * 0.7;
-        // 上から透けてくる光：赤から先に吸われ、厚いほど暗い灰緑（透過率 exp(-k·厚さ)）
-        vec3 trans = vec3(exp(-tau * 1.7), exp(-tau * 0.8), exp(-tau * 0.78)) + vec3(0.012, 0.03, 0.032);
-        // 空が白い・晴れの日の光の色（青白）。薄い氷だけ青緑に光る
-        vec3 skyC = vec3(0.55, 0.95, 1.0);
-        float fine = 0.7 + 0.3 * vn(P * 2.3) + 0.2 * vn(P * 7.0);
-        totalEmissiveRadiance += skyC * trans * 0.42 * fine;
+        float tau = th + snow * 0.5;
+        // 上から透けてくる光：赤から先に吸われるが、青は厚くても残る（厚い氷は暗い青灰〜白灰。緑の黒にはしない）
+        vec3 trans = vec3(exp(-tau * 1.0), exp(-tau * 0.5), exp(-tau * 0.36)) + vec3(0.03, 0.04, 0.045);
+        vec3 skyC = vec3(0.8, 0.97, 1.0);
+        float fine = 0.75 + 0.3 * vn(P * 2.3) + 0.2 * vn(P * 7.0);
+        // 白いまだら：氷の中の気泡・雪まじりの濁り（写真：下面が白っぽくまだら）
+        float milk = smoothstep(0.42, 0.78, vn(P * 0.9 + 4.0) * 0.55 + vn(P * 3.1) * 0.3 + vn(P * 9.0) * 0.15);
+        totalEmissiveRadiance += skyC * trans * 0.72 * fine;
+        totalEmissiveRadiance += vec3(0.4, 0.5, 0.54) * milk * (0.5 + 0.5 * exp(-th * 0.6)) * 0.5;
+        // 縁や薄い所は白く光る（光が回り込む）
+        totalEmissiveRadiance += vec3(0.6, 0.75, 0.8) * smoothstep(0.55, 0.0, th) * 0.55;
         // 粒状の汚れ・藻の暗いつぶ（写真：下面に黒い点が散る）
-        float fleck = smoothstep(0.88, 0.97, vn(P * 22.0 + vD * 3.0));
-        diffuseColor.rgb *= 1.0 - 0.4 * fleck;
-        // 厚い氷の下面は褐緑（氷の藻）にくすむ
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.13, 0.1), smoothstep(0.7, 2.2, th) * 0.5);
+        float fleck = smoothstep(0.9, 0.98, vn(P * 22.0 + vD * 3.0));
         totalEmissiveRadiance *= 1.0 - 0.3 * fleck;
       }
     `);
