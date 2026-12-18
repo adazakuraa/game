@@ -33,6 +33,8 @@ export type KelpSpec = {
   clampSurface: boolean;
   /** 葉の分割数 */
   seg: number;
+  /** 葉の付け根の浮き袋（気胞）の長さ m（省略＝付けない。ジャイアントケルプ用） */
+  bulb?: number;
 };
 
 export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, push: THREE.Vector4[]) {
@@ -107,6 +109,7 @@ export function buildKelp(plants: KelpPlant[], spec: KelpSpec, seed: number, pus
         const up = spec.leafUp[0] + R() * (spec.leafUp[1] - spec.leafUp[0]);
         const u = s / H;
         addLeaf(rx, ry, rz, s, H, ph, 1, th, up, L, W, 0.75 + 0.5 * R() + u * 0.1);
+        if (spec.bulb) addLeaf(rx, ry, rz, s, H, ph, 1, th + 0.15, 0.93, spec.bulb * (0.8 + R() * 0.5), spec.bulb * 0.3, 0.95 + 0.2 * R());
         th += 2.4 + R() * 0.8;
         s += spec.leafGap * (0.6 + R() * 0.8);
       }
