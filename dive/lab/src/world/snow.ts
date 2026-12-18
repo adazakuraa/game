@@ -64,7 +64,7 @@ export function buildSnow(mobile: boolean) {
         vA = clamp(px / 1.2, 0.0, 1.0);
         // 近すぎる粒（レンズに付いたように見える）と、箱の縁（回し込みで急に現れる）は消す
         vA *= smoothstep(0.15, 0.6, d) * (1.0 - smoothstep(uBox * 0.3, uBox * 0.48, d));
-        vA *= 0.35 + 0.65 * fract(aSeed * 7.31);
+        vA *= 0.25 + 0.5 * fract(aSeed * 7.31);
         vDepth = max(0.0, -p.y);
         if (p.y > -0.2) vA = 0.0;
       }
@@ -86,7 +86,7 @@ export function buildSnow(mobile: boolean) {
         float a = smoothstep(0.5, 0.15, r) * vA;
         if (a < 0.003) discard;
         // 上から差す光を受けて白く光る。深いほど暗く青い
-        vec3 c = vec3(0.75, 0.9, 1.0) * exp(-uSigma * vDepth * 0.8) * exp(-uTurb * vDepth) * 0.55;
+        vec3 c = vec3(0.75, 0.9, 1.0) * exp(-uSigma * vDepth * 0.8) * exp(-uTurb * vDepth) * 0.28; // 白い粒が目立つ（ユーザー指摘）ので前の 0.55 から半分に
         // 粒までの水で薄れる（霧の後に足すので自分で）
         c *= exp(-(uSigma + uTurb * 5.0) * vDist);
         gl_FragColor = vec4(c * a, 0.0);

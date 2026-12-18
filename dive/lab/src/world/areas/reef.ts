@@ -203,6 +203,7 @@ export function buildReefArea(ctx: AreaCtx): Area {
     { names: [], branching: 4, shape: 'favi', h: [0.2, 0.5], wide: 1.2, count: 350, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 0 ? 0.7 : 0.2) },
     { names: [], branching: 4, shape: 'massive', h: [0.12, 0.35], wide: 1.2, count: 140, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 0.8 : 0.2) },
     // 形のバリエーション：葉状・軟サンゴ・藻（礁の岩の上。稲状の草のかわり）
+    { names: [], branching: 4, foli: true, h: [0.25, 0.5], wide: 1.1, count: 500, onRock: 1, clump: 3, zone: (s) => (dom(s.p.x, s.p.z) === 3 ? 1 : 0.25) },
     { names: [], branching: 4, soft: true, h: [0.15, 0.35], wide: 1.0, count: 500, onRock: 1, clump: 4, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 1 : 0.2) },
     { names: [], branching: 3, algae: true, h: [0.14, 0.3], wide: 1.0, count: 900, onRock: 1, clump: 5 },
     // リーフフラットの中心：テーブルが重なり、その隙間から枝状が出る。被覆が岩肌より多い
