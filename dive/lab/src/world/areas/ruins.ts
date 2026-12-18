@@ -1,473 +1,393 @@
-// 海底遺跡：与那国島の海底地形（石の階段状のテラス・直線の割れ目・丸みのある巨石）と、地中海・エジプトの水没した遺跡
-// （柱・アーチ・石段・倒れた柱）、沈船の墓場（朽ちた木造船と錆びた鉄の船）。砂に埋もれ、藻・サンゴモ・フジツボに覆われる。
-// 写真の観察：石は角が丸く暗い青緑で、藻の緑が点々と付く。割れ目の奥は丸い転石が詰まり、先は明るい水色の光が見える。
+// 海底遺跡：テオティワカンの「太陽のピラミッド」のような段のある大きな石のピラミッドが水没し、角が崩れ、藻の膜に覆われ、砂に埋もれかけている。
+// 周りは「岩礁と砂浜の中間」（岩盤と転石が砂の中に出る）。作りは ref-ruins/NOTES.md の写真の観察に基づく：
+//  ・形（太陽のピラミッド・水上の写真）：高さは底辺の約 1/3、帯状の段が数段、縁は狭い、頂上は平ら（底辺の約 2 割）、正面に細い一直線の大階段。
+//  ・水没した石（バイア・水中）：垂直面は黒に近い暗褐色・オリーブの粒状の被覆、上面は淡い黄土色の砂泥が載る、石材は角が丸いが辺はほぼ直線、足元は貝殻まじりの砂。
+//  ・与那国（水中）：段は高さ約 1 m、縁に細い白線、面は青灰色。右側は斜めに崩れた岩。
+//  写真に無いもの（通りの壁・衛星の基壇・頂上の神殿・大型海藻）は作っていない。柱はユーザーの指定なので少数だけ（想像）。
 import * as THREE from 'three';
 import type { Area, AreaCtx } from '../area';
-import { fbm, hash2, rng } from '../noise';
-import { HeightGrid, columnDrum, heightMesh, mergeGeoms, roundedBox, stoneMaterial, place } from '../stone';
-import { underwater } from '../../water/optics';
+import { fbm, rng } from '../noise';
+import { BedGrid, coverOf, level } from '../rocky-terrain';
+import { Placement, instanceAt, mergeGeoms, rockMaterial, swayMaterial, tuftGeo } from '../rockkit';
+import { columnDrum, place, roundedBox } from '../stone';
 
 const SIZE = 160;
+const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// ---- 地形：ゆるい砂地＋階段状のテラス（与那国のモニュメント）＋割れ目
-const CX = 0, CZ = 8, ROT = 0.45;
-function terraceRaise(x: number, z: number): number {
-  const dx = x - CX, dz = z - CZ;
-  const u = dx * Math.cos(ROT) + dz * Math.sin(ROT), v = -dx * Math.sin(ROT) + dz * Math.cos(ROT);
-  // 北東側は高く、南西側は低い非対称な矩形（実物の段の幅は不ぞろい）
-  const d = Math.max(Math.abs(u + 4) / 40, Math.abs(v) / 27) + fbm(x * 0.05, z * 0.05, 3, 21) * 0.07;
-  const t = Math.max(0, 1 - d) * 5.2;
-  const k = Math.floor(t), f = t - k;
-  const lvl = k + THREE.MathUtils.smoothstep(f, 0.82, 1);
-  return Math.min(lvl, 5) * 1.7;
-}
-function crevice(x: number, z: number): number {
-  const dx = x - CX, dz = z - CZ;
-  const u = dx * Math.cos(ROT) + dz * Math.sin(ROT), v = -dx * Math.sin(ROT) + dz * Math.cos(ROT);
-  const a = 1 - THREE.MathUtils.smoothstep(Math.abs(v - 0.1 * u - 3), 0.9, 1.5);
-  const lenA = THREE.MathUtils.smoothstep(u, -34, -24) * (1 - THREE.MathUtils.smoothstep(u, 22, 32));
-  const b = 1 - THREE.MathUtils.smoothstep(Math.abs(u - 11 - 0.06 * v), 0.8, 1.4);
-  const lenB = THREE.MathUtils.smoothstep(v, -26, -14) * (1 - THREE.MathUtils.smoothstep(v, 6, 14));
-  return Math.max(a * lenA, b * lenB * 0.85);
-}
-function sandH(x: number, z: number): number {
-  return -12 + fbm(x * 0.03, z * 0.03, 4, 5) * 1.6 + fbm(x * 0.12, z * 0.12, 3, 8) * 0.25 - Math.max(0, z - 40) * 0.05;
-}
-function ground(x: number, z: number): number {
-  const tr = terraceRaise(x, z);
-  const cr = crevice(x, z);
-  const rough = fbm(x * 0.5, z * 0.5, 2, 3) * 0.12 * Math.min(1, tr);
-  return sandH(x, z) + tr - cr * 3.2 * Math.min(1, 0.3 + tr) + rough;
-}
-function rockMask(x: number, z: number): number {
-  return Math.max(THREE.MathUtils.smoothstep(terraceRaise(x, z), 0.2, 0.9), crevice(x, z));
+// ---- ピラミッドの寸法（m）。底の半幅 23、5 段、高さ 14（半幅:高さ≒1.6:1。写真は 1.5:1）、頂上の半幅 4.4（底の約 2 割）
+const CX = 0, CZ = 0;
+const A0 = 23, NT = 5, TH = 2.8, TW = 4.0, RUN = 2.6, TOPH = TH * NT;
+const STAIR_SLOPE = TH / TW;
+const TOP_HALF = A0 - TW * (NT - 1) - RUN;
+
+/** 段の断面。d＝中心からの（四角の）距離。戻り値＝基準面からの高さ */
+function tierProfile(d: number): number {
+  let h = 0;
+  for (let i = 0; i < NT; i++) {
+    const s = Math.min(1, (A0 - TW * i - d) / RUN);
+    if (s <= 0) continue;
+    const ss = s * s * (3 - 2 * s) * 0.25 + s * 0.75;
+    h = Math.max(h, TH * i + TH * ss);
+  }
+  return h;
 }
 
-// ---- 色つきの付着生物（サンゴ・藻）の小物。石材の上面にばらまく
-type Piece = { g: THREE.BufferGeometry; c: THREE.Color };
-function colored(g: THREE.BufferGeometry, m: THREE.Matrix4, c: THREE.Color, jitter: number, R: () => number): THREE.BufferGeometry {
-  const o = g.clone();
-  o.deleteAttribute('uv');
-  const ng = o.index ? o.toNonIndexed() : o;
-  ng.applyMatrix4(m);
-  const n = ng.attributes.position.count;
-  const col = new Float32Array(n * 3);
-  const k = 1 - jitter + R() * jitter * 2;
-  for (let i = 0; i < n; i++) { col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; }
-  ng.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return ng;
-}
+type Layer = { x0: number; z0: number; step: number; n: number; h: Float32Array; sand: Float32Array; tone: Float32Array; ao: Float32Array; on: Uint8Array | null };
 
-export function buildRuinsArea(_ctx: AreaCtx): Area {
+export function buildRuinsArea(ctx: AreaCtx): Area {
   const group = new THREE.Group();
   const R = rng(4242);
-  const grid = new HeightGrid(SIZE, 0.5, ground);
-  const rocks: { x: number; z: number; r: number }[] = [];
-  const blocks: THREE.BufferGeometry[] = [];
+  const t0 = performance.now();
 
-  // ---- 地形メッシュ
-  const terrainMat = stoneMaterial({ key: 'ruins-terrain', tint: [0.7, 0.68, 0.7], sandTint: [0.85, 0.9, 0.92], terrain: true, algae: 0.4, algaeColor: [0.45, 0.5, 0.2], coral: 0.9, barnacle: 0.5, dust: 0.1 });
-  const tg = heightMesh(SIZE, 380, ground, rockMask);
-  const tm = new THREE.Mesh(tg, terrainMat);
-  tm.receiveShadow = true;
-  group.add(tm);
-
-  const stoneMat = stoneMaterial({ key: 'ruins-stone', tint: [0.7, 0.68, 0.68], algae: 0.45, algaeColor: [0.45, 0.5, 0.2], coral: 0.9, barnacle: 0.9, dust: 0.5, scale: 0.5 });
-
-  // 石材を置く：中心の x,z、地面から埋める深さ embed、上面は格子に反映する
-  const yOf = (x: number, z: number) => grid.get(x, z);
-  function block(cx: number, cz: number, yaw: number, hx: number, hy: number, hz: number, baseY: number, seed: number, opt: { r?: number; roll?: number; pitch?: number; stamp?: boolean } = {}) {
-    const g = roundedBox(hx, hy, hz, opt.r ?? Math.min(hx, hy, hz) * 0.28, 7, seed, 0.06);
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(opt.pitch ?? 0, yaw, opt.roll ?? 0, 'YXZ'));
-    blocks.push(place(g, new THREE.Vector3(cx, baseY + hy, cz), q));
-    if (opt.stamp !== false && !opt.roll && !opt.pitch) grid.stampRect(cx, cz, hx, hz, yaw, baseY + hy * 2);
-    return baseY + hy * 2;
+  // ---- 1) 周りの地面：岩礁の地形（岩盤・転石・砂溜まり）を、岩を減らして砂寄りにし、少し深く
+  const gstep = ctx.mobile ? 0.55 : 0.4;
+  const grid = new BedGrid(SIZE, gstep);
+  const N = grid.n;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = i * gstep - SIZE / 2, z = j * gstep - SIZE / 2, k = j * N + i;
+    const lv = level(x, z);
+    grid.h[k] = -4.6 + lv + (grid.h[k] - lv) * 0.55;
+    grid.sand[k] = Math.min(1, grid.sand[k] * 1.25 + 0.15);
   }
-  function drum(x: number, z: number, y: number, r: number, h: number, seed: number, tiltX = 0, tiltZ = 0, yaw = 0) {
-    const g = columnDrum(r, h, seed);
-    blocks.push(place(g, new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, yaw, tiltZ, 'YXZ'))));
-  }
+  const gndAt = (x: number, z: number) => grid.at(x, z);
+  let sumG = 0;
+  for (let a = 0; a < 40; a++) { const t = a / 40 * 6.283; sumG += gndAt(CX + Math.cos(t) * 27, CZ + Math.sin(t) * 27); }
+  const B0 = sumG / 40 - 1.3;
 
-  // ---- 柱の列（地中海の遺跡：立つ柱・折れた柱・倒れた柱）
-  const colZ = -34;
-  const heights = [4, 2, 5, 1, 3, 0, 4, 2];
-  for (let i = 0; i < heights.length; i++) {
-    const x = -34 + i * 7.2 + (R() - 0.5) * 0.6, z = colZ + (R() - 0.5) * 0.8;
-    const base = yOf(x, z) - 0.35;
-    const top = block(x, z, R() * 0.3, 1.45, 0.45, 1.45, base, 100 + i);
-    rocks.push({ x, z, r: 2 });
-    if (heights[i] === 0) {
-      // 倒れた柱：胴が転がっている
-      const ang = 0.9;
-      for (let k = 0; k < 4; k++) {
-        const px = x + 3 + Math.cos(ang) * k * 1.9 + (R() - 0.5) * 0.15, pz = z + 2 + Math.sin(ang) * k * 1.9;
-        const py = yOf(px, pz) + 0.45;
-        drum(px, pz, py, 0.9, 1.7, 200 + k, 0, Math.PI / 2, -ang);
-        grid.stampDisc(px, pz, 1.2, py + 0.7);
-      }
-      continue;
-    }
-    let y = top;
-    for (let k = 0; k < heights[i]; k++) {
-      drum(x + (R() - 0.5) * 0.08, z + (R() - 0.5) * 0.08, y, 0.9 - k * 0.012, 1.65, 300 + i * 10 + k, (R() - 0.5) * 0.02, (R() - 0.5) * 0.02, R() * 6);
-      y += 1.65;
-    }
-    grid.stampDisc(x, z, 1.0, y);
-    if (heights[i] >= 4) { block(x, z, 0.2, 1.25, 0.35, 1.25, y, 400 + i, { stamp: false }); }
-    // 足元に散らばる破片
-    for (let k = 0; k < 3; k++) {
-      const a = R() * 6.28, d = 2 + R() * 2;
-      block(x + Math.cos(a) * d, z + Math.sin(a) * d, R() * 6, 0.4 + R() * 0.5, 0.25 + R() * 0.3, 0.4 + R() * 0.5, yOf(x + Math.cos(a) * d, z + Math.sin(a) * d) - 0.12, 500 + i * 3 + k);
-    }
-  }
-
-  // ---- アーチ（石を組んだ門。片側の石は落ちている）
-  {
-    const ax = 26, az = 34, yaw = 0.35, span = 3.4;
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    const L = (lx: number, lz: number) => new THREE.Vector2(ax + lx * c + lz * s, az - lx * s + lz * c);
-    for (const sd of [-1, 1]) {
-      const p = L(sd * (span + 0.55), 0);
-      let y = yOf(p.x, p.y) - 0.3;
-      const nb = sd < 0 ? 4 : 3;
-      for (let k = 0; k < nb; k++) y = block(p.x + (R() - 0.5) * 0.1, p.y, yaw + (R() - 0.5) * 0.06, 0.85, 0.7, 0.85, y, 600 + k + (sd > 0 ? 10 : 0), { r: 0.22 });
-      if (sd < 0) {
-        const top = y;
-        // 楔石：半円に並べる（途中で欠ける）
-        const n = 9;
-        for (let k = 0; k < n; k++) {
-          const a = Math.PI - (k + 0.5) * (Math.PI / n);
-          if (k >= 6) continue; // 反対側は崩れている
-          const lp = L(Math.cos(a) * (span + 0.15), 0);
-          const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0, 'YXZ')).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), a - Math.PI / 2));
-          const g = roundedBox(0.5, 0.45, 0.85, 0.15, 6, 700 + k, 0.05);
-          blocks.push(place(g, new THREE.Vector3(lp.x, top + 0.3 + Math.sin(a) * (span + 0.15), lp.y), q));
+  // ---- 2) 遺跡の高さ（絶対）。ピラミッド＋前庭の台＋大階段。なければ -1e9
+  function ruinAbs(x: number, z: number): number {
+    const dx = x - CX, dz = z - CZ;
+    if (Math.abs(dx) > 40 || Math.abs(dz) > 40) return -1e9;
+    const w1 = fbm(x * 0.09 + 3, z * 0.09, 2, 81), w2 = fbm(x * 0.45, z * 0.45 + 2, 2, 82), w3 = fbm(x * 1.4, z * 1.4, 2, 83);
+    // 崩落：場所によって段が大きく欠ける（写真：与那国は右側が斜めに崩れる）
+    const col = sm(0.05, 0.55, fbm(x * 0.05 + 11, z * 0.05, 2, 84) * 0.8 + 0.5 * (dx * 0.025 - dz * 0.02));
+    const p = 8;
+    const cheb = Math.pow(Math.pow(Math.abs(dx), p) + Math.pow(Math.abs(dz), p), 1 / p);
+    const d = cheb + w1 * 1.2 + w2 * 0.4 + w3 * 0.1 + col * 3.0 * sm(6, 16, cheb);
+    let h = tierProfile(d);
+    // 前庭の台（写真：ピラミッドの前に低い台）。縁は砂に埋もれ、欠ける
+    const dp = cheb + w1 * 3.0 + w2 * 1.4 + col * 2.0;
+    h = Math.max(h, 1.6 * (1 - sm(A0 + 3.5, A0 + 7.5, dp)) + w3 * 0.08);
+    // 正面（+z）の細い大階段（写真：頂上まで一直線）。両脇に低い斜めの欄干
+    if (dz > TOP_HALF + 0.3 && dz < 40) {
+      const SW = 2.1 + w2 * 0.25, ax = Math.abs(dx + w2 * 0.3);
+      if (ax < SW + 1.5) {
+        const line = TH + (A0 - RUN - dz) * STAIR_SLOPE + 0.1;
+        const dmg = sm(0.1, 0.6, fbm(x * 0.17, z * 0.17 + 5, 2, 85)) * 0.5 + col * 0.8 + Math.abs(w3) * 0.2;
+        let hs: number;
+        if (ax < SW) {
+          const q = line / 0.5, fl = Math.floor(q);
+          hs = 0.5 * (fl + sm(0.7, 1, q - fl)) - dmg * 0.7;
+        } else {
+          hs = line + 0.5 - dmg * 1.0 - (ax - SW) * 0.1;
         }
+        hs -= sm(SW + 0.6, SW + 1.5, ax) * 1.0;
+        h = Math.max(h, Math.min(hs, line + 0.6));
       }
-      rocks.push({ x: p.x, z: p.y, r: 2.2 });
     }
-    // 落ちた楔石
-    for (let k = 0; k < 5; k++) {
-      const p = L(span * 0.6 + k * 1.1, 2 + R() * 2);
-      block(p.x, p.y, R() * 6, 0.5, 0.45, 0.85, yOf(p.x, p.y) - 0.15, 720 + k, { r: 0.18 });
+    if (h > 0.05) h += fbm(x * 1.7, z * 1.7, 2, 86) * 0.07 + fbm(x * 5, z * 5, 2, 87) * 0.02;
+    return h > 0.02 ? B0 + h : -1e9;
+  }
+
+  // ---- 3) 魚・カメラ用の床（粗い格子）：地面と遺跡の高い方。石材・柱は後で重ねる
+  const FH = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    FH[j * N + i] = Math.max(grid.h[j * N + i], ruinAbs(i * gstep - SIZE / 2, j * gstep - SIZE / 2));
+  }
+  const floorAt = (x: number, z: number) => {
+    const fi = Math.min(N - 1.001, Math.max(0, (x + SIZE / 2) / gstep)), fj = Math.min(N - 1.001, Math.max(0, (z + SIZE / 2) / gstep));
+    const i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j;
+    return FH[j * N + i] * (1 - u) * (1 - v) + FH[j * N + i + 1] * u * (1 - v) + FH[(j + 1) * N + i] * (1 - u) * v + FH[(j + 1) * N + i + 1] * u * v;
+  };
+  const stampDisc = (cx: number, cz: number, r: number, top: number) => {
+    const i0 = Math.max(0, Math.floor((cx - r + SIZE / 2) / gstep)), i1 = Math.min(N - 1, Math.ceil((cx + r + SIZE / 2) / gstep));
+    const j0 = Math.max(0, Math.floor((cz - r + SIZE / 2) / gstep)), j1 = Math.min(N - 1, Math.ceil((cz + r + SIZE / 2) / gstep));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      if (Math.hypot(i * gstep - SIZE / 2 - cx, j * gstep - SIZE / 2 - cz) <= r) FH[j * N + i] = Math.max(FH[j * N + i], top);
+    }
+  };
+  const nrmAt = (x: number, z: number, out: THREE.Vector3) => {
+    const e = 0.5;
+    return out.set(floorAt(x - e, z) - floorAt(x + e, z), 2 * e, floorAt(x, z - e) - floorAt(x, z + e)).normalize();
+  };
+
+  // ---- 4) 材質（岩礁の材質を借りて、遺跡の色と石のつなぎ目に調整）
+  const makeMat = (key: string, joints: boolean) => {
+    const m = rockMaterial('rocky');
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      sh.fragmentShader = sh.fragmentShader
+        // 写真（バイア）：被覆は黒に近い暗褐色・オリーブの粒状
+        .replace('vec3 brown = vec3(0.4, 0.27, 0.1) * (0.8 + 0.5 * lum);', 'vec3 brown = mix(vec3(0.1, 0.11, 0.05), vec3(0.24, 0.2, 0.09), vn(vWPos.xz * 0.5 + vWPos.y * 0.3)) * (0.7 + 0.9 * lum);')
+        .replace('smoothstep(0.46, 0.58, mz) * cov * 1.0', '0.0')
+        .replace('c = mix(c, pink, cor * (1.0 - turf) * 0.7);', 'c = mix(c, pink, cor * (1.0 - turf) * 0.3);')
+        .replace('pert * 0.8', 'pert * 1.5')
+        .replace('(uMode < 0.5 ? 1.35 : 1.9)', '(uMode < 0.5 ? 1.1 : 1.9)')
+        .replace('c *= 1.0 - cav * 0.62;', joints ? /* glsl */ `
+          {
+            vec3 an = abs(nw);
+            float row = vWPos.y / 0.85;
+            float ri = floor(row);
+            float off = h21(vec2(ri, 3.0)) * 5.0;
+            float bl = 1.2 + 1.8 * h21(vec2(ri, 9.0));
+            float lw = (an.x > an.z ? vWPos.z : vWPos.x);
+            float lhh = abs(fract(row) - 0.5) * 2.0;
+            float lvv = abs(fract((lw + off) / bl) - 0.5) * 2.0;
+            float jw = max(smoothstep(0.9, 0.99, lhh), smoothstep(0.94, 0.995, lvv) * (1.0 - smoothstep(0.55, 0.85, an.y)));
+            float hid = smoothstep(0.35, 0.6, fb(vWPos.xz * 0.5 + vWPos.y * 0.8));
+            c *= 1.0 - 0.45 * jw * (1.0 - 0.65 * hid) * (1.0 - smoothstep(0.6, 0.9, an.y));
+          }
+          c *= 1.0 - cav * 0.62;` : 'c *= 1.0 - cav * 0.62;');
+    };
+    m.customProgramCacheKey = () => key;
+    return m;
+  };
+  const matGround = makeMat('ruins-ground', false);
+  const matStone = makeMat('ruins-stone', true);
+  matStone.polygonOffset = true; matStone.polygonOffsetFactor = -1; matStone.polygonOffsetUnits = -1;
+
+  // ---- 5) 格子 → メッシュ（チャンクに分け、見えない所は描かない）
+  const tmpN = new THREE.Vector3();
+  function layerMeshes(L: Layer, mat: THREE.Material, CH: number) {
+    const n = L.n;
+    for (let cj = 0; cj < n - 1; cj += CH) for (let ci = 0; ci < n - 1; ci += CH) {
+      const ni = Math.min(CH, n - 1 - ci), nj = Math.min(CH, n - 1 - cj);
+      let any = !L.on;
+      if (L.on) for (let j = 0; j < nj && !any; j++) for (let i = 0; i < ni; i++) if (L.on[(cj + j) * (n - 1) + ci + i]) { any = true; break; }
+      if (!any) continue;
+      const vcount = (ni + 1) * (nj + 1);
+      const pos = new Float32Array(vcount * 3), nor = new Float32Array(vcount * 3), cover = new Float32Array(vcount * 4), sandA = new Float32Array(vcount), uv = new Float32Array(vcount * 2);
+      let o = 0;
+      for (let j = 0; j <= nj; j++) for (let i = 0; i <= ni; i++, o++) {
+        const gi = ci + i, gj = cj + j, k = gj * n + gi;
+        const x = L.x0 + gi * L.step, z = L.z0 + gj * L.step, h = L.h[k];
+        pos[o * 3] = x; pos[o * 3 + 1] = h; pos[o * 3 + 2] = z;
+        const hl = L.h[gj * n + Math.max(0, gi - 1)], hr = L.h[gj * n + Math.min(n - 1, gi + 1)];
+        const hd = L.h[Math.max(0, gj - 1) * n + gi], hu = L.h[Math.min(n - 1, gj + 1) * n + gi];
+        tmpN.set(hl - hr, 2 * L.step, hd - hu).normalize();
+        nor[o * 3] = tmpN.x; nor[o * 3 + 1] = tmpN.y; nor[o * 3 + 2] = tmpN.z;
+        const sand = L.sand[k];
+        coverOf(tmpN.y, L.ao[k] * (1 - sand), x, h, z, L.tone[k], cover, o * 4);
+        cover[o * 4] *= 1 - sand; cover[o * 4 + 1] *= 1 - sand * 0.8;
+        sandA[o] = sand;
+      }
+      const idx: number[] = [];
+      for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+        if (L.on && !L.on[(cj + j) * (n - 1) + ci + i]) continue;
+        const a = j * (ni + 1) + i, b = a + 1, c = a + ni + 1, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+      if (!idx.length) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      g.setAttribute('aCover', new THREE.BufferAttribute(cover, 4));
+      g.setAttribute('aSand', new THREE.BufferAttribute(sandA, 1));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      g.computeBoundingSphere(); g.computeBoundingBox();
+      const m = new THREE.Mesh(g, mat);
+      m.castShadow = true; m.receiveShadow = true;
+      group.add(m);
+    }
+  }
+  layerMeshes({ x0: -SIZE / 2, z0: -SIZE / 2, step: gstep, n: N, h: grid.h, sand: grid.sand, tone: grid.tone, ao: grid.ao, on: null }, matGround, Math.round(16 / gstep));
+
+  function ruinLayer(cx: number, cz: number, half: number, step: number): Layer {
+    const n = Math.round(half * 2 / step) + 1;
+    const x0 = cx - half, z0 = cz - half;
+    const h = new Float32Array(n * n), sand = new Float32Array(n * n), tone = new Float32Array(n * n), ao = new Float32Array(n * n);
+    const g = new Float32Array(n * n), rel = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = x0 + i * step, z = z0 + j * step, k = j * n + i;
+      g[k] = gndAt(x, z); rel[k] = ruinAbs(x, z); h[k] = Math.max(g[k], rel[k]);
+    }
+    const on = new Uint8Array((n - 1) * (n - 1));
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+      const k = j * n + i;
+      let a = false;
+      for (const q of [k, k + 1, k + n, k + n + 1]) if (rel[q] > g[q] + 0.03) a = true;
+      on[j * (n - 1) + i] = a ? 1 : 0;
+    }
+    const rings = [3, 8];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i, x = x0 + i * step, z = z0 + j * step;
+      const hl = h[j * n + Math.max(0, i - 1)], hr = h[j * n + Math.min(n - 1, i + 1)], hd = h[Math.max(0, j - 1) * n + i], hu = h[Math.min(n - 1, j + 1) * n + i];
+      const ny = 2 * step / Math.hypot(hl - hr, 2 * step, hd - hu);
+      // 写真（バイア）：平らな上面は淡い黄土色の砂泥が載り、垂直面は暗い被覆のまま
+      const flat = sm(0.8, 0.97, ny);
+      const drift = flat * (0.55 + 0.4 * sm(-0.2, 0.4, fbm(x * 0.28 + 4, z * 0.28, 2, 95)));
+      const foot = 1 - sm(0.05, 1.0, h[k] - g[k]);
+      sand[k] = Math.min(1, Math.max(drift, foot * 0.92));
+      tone[k] = 0.4 + 0.15 * fbm(x * 0.12, z * 0.12, 2, 96);
+      let acc = 0;
+      for (const r of rings) {
+        let s = 0;
+        for (let a = 0; a < 8; a++) {
+          const ii = Math.min(n - 1, Math.max(0, i + Math.round(Math.cos(a * 0.785) * r))), jj = Math.min(n - 1, Math.max(0, j + Math.round(Math.sin(a * 0.785) * r)));
+          s += h[jj * n + ii];
+        }
+        acc += Math.max(0, s / 8 - h[k]) / (r * step * 0.8);
+      }
+      ao[k] = Math.min(1, acc * 0.5);
+    }
+    return { x0, z0, step, n, h, sand, tone, ao, on };
+  }
+  const fstep = ctx.mobile ? 0.26 : 0.16;
+  const LP = ruinLayer(CX, CZ, 31, fstep);
+  layerMeshes(LP, matStone, Math.round(8 / fstep));
+  console.log(`[ruins] terrain ${(performance.now() - t0) | 0} ms`);
+
+  // ---- 6) 石材・柱（崩れてずれた石材。写真：直方体に近く、角は丸く、辺はほぼ直線）
+  const parts: THREE.BufferGeometry[] = [];
+  const rocks: Area['rocks'] = [{ x: CX, z: CZ, r: 20 }];
+  const Yv = new THREE.Vector3(0, 1, 0), tn = new THREE.Vector3();
+  function block(x: number, z: number, hx: number, hy: number, hz: number, seed: number, o: { yaw?: number; tilt?: number; sink?: number; y?: number } = {}) {
+    const y0 = o.y ?? floorAt(x, z);
+    const g = roundedBox(hx, hy, hz, Math.min(hx, hy, hz) * 0.22, 6, seed, 0.05);
+    nrmAt(x, z, tn);
+    const q = new THREE.Quaternion().setFromUnitVectors(Yv, tn.clone().lerp(Yv, 0.5).normalize());
+    q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((R() - 0.5) * (o.tilt ?? 0.3), o.yaw ?? R() * 6.28, (R() - 0.5) * (o.tilt ?? 0.3), 'YXZ')));
+    parts.push(place(g, new THREE.Vector3(x, y0 + hy * (o.sink ?? 0.35), z), q));
+    return y0 + hy * 2 * (1 - (o.sink ?? 0.35) * 0.5);
+  }
+  function column(x: number, z: number, nDrum: number, seed: number) {
+    const y0 = floorAt(x, z);
+    let top = block(x, z, 1.1, 0.35, 1.1, seed, { tilt: 0.08, sink: 0.75, y: y0 - 0.2 });
+    let cx = x, cz = z, tx = 0, tz = 0;
+    for (let k = 0; k < nDrum; k++) {
+      const h = 1.0 + R() * 0.55;
+      cx += (R() - 0.5) * 0.14 + tx * 0.8; cz += (R() - 0.5) * 0.14 + tz * 0.8;
+      tx += (R() - 0.5) * 0.12; tz += (R() - 0.5) * 0.12;
+      parts.push(place(columnDrum(0.66, h, seed + k + 1, 0.06, 0.03), new THREE.Vector3(cx, top - 0.05, cz), new THREE.Quaternion().setFromEuler(new THREE.Euler(tz, R() * 6.28, -tx, 'YXZ'))));
+      top += h - 0.08;
+    }
+    stampDisc(x, z, 1.1, y0 + 0.5);
+    rocks.push({ x, z, r: 2.4 });
+    return { x, z };
+  }
+  function fallenDrum(x: number, z: number, yaw: number, seed: number) {
+    const r = 0.64, h = 1.1 + R() * 0.7;
+    const g = columnDrum(r, h, seed, 0.06, 0.03);
+    g.translate(0, -h / 2, 0);
+    parts.push(place(g, new THREE.Vector3(x, floorAt(x, z) + r * 0.45, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, Math.PI / 2 + (R() - 0.5) * 0.25, 'YXZ'))));
+  }
+
+  // 崩れ落ちた石材：崩落した段の下・前庭の縁に（写真：直方体の石が互いにずれて重なる）
+  for (let t = 0, n = 0; t < 6000 && n < 170; t++) {
+    const x = CX + (R() - 0.5) * 62, z = CZ + (R() - 0.5) * 62;
+    const dx = x - CX, dz = z - CZ, cheb = Math.max(Math.abs(dx), Math.abs(dz));
+    if (cheb < 8 || cheb > 31) continue;
+    const onStone = floorAt(x, z) > gndAt(x, z) + 0.2;
+    const col = sm(0.05, 0.55, fbm(x * 0.05 + 11, z * 0.05, 2, 84) * 0.8 + 0.5 * (dx * 0.025 - dz * 0.02));
+    const near = Math.exp(-Math.max(0, cheb - 22) / 4);
+    if (R() > 0.1 + 0.7 * col * near + 0.2 * near) continue;
+    if (!onStone && cheb < 23) continue;
+    const s = 0.4 + R() * R() * 0.9;
+    block(x, z, s * (1.0 + R() * 0.8), s * (0.5 + R() * 0.3), s * (0.8 + R() * 0.6), 1000 + n, { tilt: 0.5 });
+    n++;
+  }
+  // 柱（ユーザーの指定。写真には無いので少数。高さ・傾きはばらばら）
+  const colSpots = [
+    column(-14.5, 35.5, 4, 2000), column(-9.8, 40.5, 2, 2010), column(17, 34, 3, 2020), column(-26, 20, 1, 2030),
+  ];
+  fallenDrum(-12, 38.5, 0.7, 2100); fallenDrum(-11.2, 39.8, 0.2, 2101); fallenDrum(14, 35, 1.9, 2102); fallenDrum(-23, 22, 2.5, 2104);
+  // 遠くに点在する石材（砂に半分埋まる）
+  for (let i = 0; i < 40; i++) {
+    const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
+    if (Math.max(Math.abs(x - CX), Math.abs(z - CZ)) < 34) continue;
+    if (grid.sandAt(x, z) < 0.35 && R() < 0.5) continue;
+    const s = 0.4 + R() * R() * 0.9;
+    block(x, z, s * (1 + R() * 0.8), s * 0.6, s * (0.8 + R() * 0.6), 2300 + i, { tilt: 0.7, sink: 0.5 });
+  }
+
+  const spotsB: { p: THREE.Vector3; n: THREE.Vector3 }[] = [];
+  if (parts.length) {
+    const g = mergeGeoms(parts);
+    const pos = g.attributes.position as THREE.BufferAttribute, nor = g.attributes.normal as THREE.BufferAttribute;
+    const cnt = pos.count;
+    const cover = new Float32Array(cnt * 4), sandA = new Float32Array(cnt), uv = new Float32Array(cnt * 2);
+    for (let i = 0; i < cnt; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ny = nor.getY(i);
+      const cav = Math.max(0, 0.4 - (y - (floorAt(x, z) - 0.2))) * 0.6;
+      coverOf(ny, cav, x, y, z, 0.4, cover, i * 4);
+      sandA[i] = ny > 0.85 ? (0.5 + 0.4 * sm(-0.2, 0.4, fbm(x * 0.9, z * 0.9, 2, 98))) : 0;
+      cover[i * 4] *= 1 - sandA[i];
+    }
+    g.setAttribute('aCover', new THREE.BufferAttribute(cover, 4));
+    g.setAttribute('aSand', new THREE.BufferAttribute(sandA, 1));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(g, matStone);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    group.add(mesh);
+    for (let i = 0; i < cnt; i += 3) {
+      if (nor.getY(i) > 0.4 && sandA[i] < 0.3) spotsB.push({ p: new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)), n: new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i)) });
     }
   }
 
-  // ---- 石段（神殿の基壇）：段ごとに崩れ方がちがう
+  // ---- 7) 藻の房：写真（バイア）では岩の縁から小さな褐色の房が 1〜2 個出る程度。被覆が主（材質）なので、房は小さくまばらに
   {
-    const bx = -30, bz = 26, yaw = -0.2;
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    for (let i = 0; i < 5; i++) {
-      for (let k = 0; k < 3; k++) {
-        const lx = (k - 1) * 4.7, lz = i * 1.9;
-        const x = bx + lx * c + lz * s, z = bz - lx * s + lz * c;
-        if (i >= 3 && k === 2 && R() < 0.8) continue; // 崩れて欠ける
-        const jitter = (R() - 0.5) * 0.18;
-        block(x, z, yaw + (R() - 0.5) * 0.04, 2.3, 0.4, 0.95, yOf(x, z) - 0.2 + i * 0.55 + jitter - 0.4, 800 + i * 3 + k, { r: 0.2 });
+    const spots: { p: THREE.Vector3; n: THREE.Vector3 }[] = [];
+    const L = LP;
+    for (let t = 0; t < 9000 && spots.length < 3000; t++) {
+      const i = 1 + Math.floor(R() * (L.n - 2)), j = 1 + Math.floor(R() * (L.n - 2));
+      if (!L.on![j * (L.n - 1) + i]) continue;
+      const k = j * L.n + i;
+      if (L.sand[k] > 0.6) continue;
+      tn.set(L.h[k - 1] - L.h[k + 1], 2 * L.step, L.h[k - L.n] - L.h[k + L.n]).normalize();
+      if (tn.y < 0.3) continue;
+      spots.push({ p: new THREE.Vector3(L.x0 + i * L.step, L.h[k], L.z0 + j * L.step), n: tn.clone() });
+    }
+    const gspots: { p: THREE.Vector3; n: THREE.Vector3 }[] = [];
+    for (let t = 0; t < 40000 && gspots.length < 1500; t++) {
+      const x = (R() - 0.5) * 148, z = (R() - 0.5) * 148;
+      if (grid.sandAt(x, z) > 0.4 || floorAt(x, z) > gndAt(x, z) + 0.1) continue;
+      grid.normalAt(x, z, tn);
+      gspots.push({ p: new THREE.Vector3(x, gndAt(x, z), z), n: tn.clone() });
+    }
+    const brown = tuftGeo(6, 0.07, 11), green = tuftGeo(8, 0.05, 13, 0.2);
+    const mat = swayMaterial('ruins-algae', 0.08);
+    const brownC = [0x5a4018, 0x6a4a1a, 0x4a3a18], greenC = [0x4a6a1e, 0x3c5a1c];
+    const mk = (sp: typeof spots, n: number, h0: number, h1: number, cols: number[], seed: number, th: number): Placement[] => {
+      const out: Placement[] = [];
+      if (!sp.length) return out;
+      for (let i = 0; i < n; i++) {
+        const s = sp[Math.floor(R() * sp.length)];
+        if (fbm(s.p.x * 0.18 + seed, s.p.z * 0.18, 2, 99) < th) continue;
+        out.push({ p: s.p.clone(), up: s.n.clone().lerp(Yv, 0.6).normalize(), h: h0 + R() * (h1 - h0), yaw: R() * 6.28, col: new THREE.Color(cols[Math.floor(R() * cols.length)]).multiplyScalar(0.8 + R() * 0.4) });
       }
-    }
-    rocks.push({ x: bx, z: bz + 4, r: 6 });
+      return out;
+    };
+    const all = [...spots, ...spotsB];
+    group.add(instanceAt(brown, mat, mk(all, 700, 0.12, 0.32, brownC, 1, 0.05), 1, 0, 0.03));
+    group.add(instanceAt(green, mat, mk(all, 500, 0.08, 0.22, greenC, 9, 0.1), 1, 0, 0.03));
+    group.add(instanceAt(brown, mat, mk(gspots, 350, 0.12, 0.3, brownC, 17, 0.05), 1, 0, 0.03));
+    group.add(instanceAt(green, mat, mk(gspots, 300, 0.08, 0.2, greenC, 21, 0.1), 1, 0, 0.03));
   }
+  console.log(`[ruins] ready ${(performance.now() - t0) | 0} ms, tris ${group.children.reduce((a, c) => a + ((c as THREE.Mesh).geometry?.index?.count ?? 0) / 3, 0) | 0}`);
 
-  // ---- 壁の残り
-  for (const [wx, wz, wy] of [[34, -14, 0.5], [-8, 40, -0.3], [-48, -8, 1.2]] as const) {
-    for (let course = 0; course < 2; course++) for (let k = 0; k < 6; k++) {
-      if (course === 1 && R() < 0.45) continue;
-      const lx = (k - 3) * 2.3 + course * 1.1;
-      const x = wx + lx * Math.cos(wy) , z = wz - lx * Math.sin(wy);
-      block(x, z, wy + (R() - 0.5) * 0.05, 1.1, 0.4, 0.55, yOf(x, z) - 0.1 + course * 0.75, 900 + k + course * 8, { r: 0.14 });
-    }
-    rocks.push({ x: wx, z: wz, r: 5 });
-  }
-
-  // ---- 二枚の巨石（与那国のツイン・メガリス）
-  block(-6, -12, 0.45, 0.9, 3.4, 2.8, yOf(-6, -12) - 0.8, 1000, { r: 0.35 });
-  block(-3.4, -9.6, 0.45, 0.8, 2.4, 2.4, yOf(-3.4, -9.6) - 0.6, 1001, { r: 0.32 });
-  rocks.push({ x: -5, z: -11, r: 4 });
-
-  // ---- 瓦礫・転石（割れ目の底に丸い石が詰まる）
-  for (let i = 0; i < 160; i++) {
-    const x = (R() - 0.5) * 100, z = (R() - 0.5) * 100;
-    const cr = crevice(x, z);
-    const near = cr > 0.3 || terraceRaise(x, z) > 0.5 || (Math.abs(x) < 45 && Math.abs(z + 20) < 25);
-    if (!near && R() < 0.8) continue;
-    const s = cr > 0.3 ? 0.35 + R() * 0.55 : 0.3 + R() * 0.8;
-    block(x, z, R() * 6, s, s * (0.6 + R() * 0.4), s * (0.8 + R() * 0.4), yOf(x, z) - s * 0.35, 1100 + i, { r: s * 0.6, roll: (R() - 0.5) * 0.4, pitch: (R() - 0.5) * 0.4 });
-    if (cr <= 0.3 && s > 0.7) rocks.push({ x, z, r: s * 1.6 });
-  }
-
-  // ---- 沈船の墓場
-  const wreckGroup = new THREE.Group();
-  group.add(wreckGroup);
-  function wreck(kind: 'wood' | 'iron', x: number, z: number, yaw: number, roll: number, L: number, B: number, D: number, seed: number) {
-    const gy = grid.get(x, z);
-    const w = buildWreck(kind, L, B, D, seed);
-    w.position.set(x, gy + D * 0.55 * 0 - D * 0.45, z);
-    w.rotation.set(0, yaw, 0);
-    const inner = new THREE.Group();
-    inner.rotation.set(roll, 0, 0);
-    inner.add(w);
-    inner.position.set(x, gy - D * 0.35, z);
-    w.position.set(0, 0, 0);
-    inner.rotation.order = 'YXZ';
-    inner.rotation.y = yaw;
-    wreckGroup.add(inner);
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    // 魚の住みかと、船底を床にする（甲板の高さの 6 割まで）
-    grid.stampRect(x, z, L * 0.48, B * 0.42, -yaw, gy - D * 0.35 + D * 0.5);
-    for (let k = -2; k <= 2; k++) rocks.push({ x: x + c * k * L * 0.18, z: z - s * k * L * 0.18, r: B * 0.7 });
-  }
-  wreck('wood', 40, -40, 0.9, 0.28, 30, 8, 3.6, 11);
-  wreck('iron', -44, -46, -0.5, -0.2, 40, 9, 4.8, 22);
-  wreck('wood', 52, 30, 2.2, -0.16, 24, 6.4, 3, 33);
-
-  // ---- 付着生物：石材と船の上面に、サンゴ・ウミウチワ・藻をまばらに
-  const merged = mergeGeoms(blocks);
-  const stoneMesh = new THREE.Mesh(merged, stoneMat);
-  stoneMesh.castShadow = stoneMesh.receiveShadow = true;
-  group.add(stoneMesh);
-
-  const growth = buildGrowth(merged, R);
-  group.add(growth);
-  // 地形の上（テラスの縁・割れ目）にも
-  const terraceGrowth = buildGrowthOnTerrain(R, ground, rockMask);
-  group.add(terraceGrowth);
-
-  // ---- 見どころ
+  // ---- 8) 見どころ
+  const look = (x: number, y: number, z: number, tx: number, ty: number, tz: number) => ({ x, y, z, yaw: Math.atan2(tx - x, tz - z), pitch: Math.atan2(ty - y, Math.hypot(tx - x, tz - z)) });
+  const top = B0 + TOPH;
+  const fy = (x: number, z: number, up: number) => floorAt(x, z) + up;
+  const c0 = colSpots[0];
   const views = [
-    { name: '階段状のテラス', x: -31, y: -8.2, z: -17, yaw: 0.95, pitch: -0.1 },
-    { name: '割れ目と転石', x: -14, y: -6.8, z: -12, yaw: 0.6, pitch: -0.25 },
-    { name: '柱の列', x: -30, y: -9, z: -50, yaw: 0.2, pitch: -0.08 },
-    { name: 'アーチと石段', x: 14, y: -8, z: 22, yaw: 0.75, pitch: -0.1 },
-    { name: '沈船の墓場', x: 24, y: -7.5, z: -52, yaw: 0.9, pitch: -0.15 },
+    { name: 'ピラミッドの遠景', ...look(16, B0 + 7, 38, 0, B0 + 6.5, 0) },
+    { name: '正面の大階段', ...look(1.5, fy(1.5, 36, 2.2), 36, 0, B0 + 8, 13) },
+    { name: '頂上から見下ろす', ...look(CX - 1, top + 2.4, CZ + 2.5, CX + 1, B0 + 2, 34) },
+    { name: '崩れた柱', ...look(c0.x - 7, fy(c0.x - 7, c0.z + 8, 2.2), c0.z + 8, c0.x, floorAt(c0.x, c0.z) + 2.5, c0.z) },
+    { name: '段の縁と砂', ...look(-9, fy(-9, 20, 0.6), 20, -9.5, floorAt(-9.5, 14) + 0.2, 14) },
+    { name: '周りの岩と砂', ...look(-40, fy(-40, 30, 2.2), 30, -30, gndAt(-30, 18) + 0.5, 18) },
   ];
   const area: Area = {
-    id: 'ruins', name: '海底遺跡', sub: '石の階段と沈船の墓場', group, half: 75,
-    floor: (x, z) => grid.get(x, z),
+    id: 'ruins', name: '海底遺跡', sub: '水没した階段状のピラミッド', group, half: 75,
+    floor: floorAt,
     rocks,
-    start: { x: -48, z: -30, yaw: 0.8 },
+    start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
     views,
-    env: { sigma: [0.28, 0.05, 0.02], scatter: [0.008, 0.11, 0.34], turb: 0.013, sun: 1.1, hemi: 1.5 },
+    env: { sigma: [0.17, 0.04, 0.022], scatter: [0.008, 0.12, 0.34], turb: 0.006, sun: 1.15, hemi: 1.55 },
   };
   return area;
-}
-
-// ============ 付着生物 ============
-const CORALS = [0xe0b060, 0xc8c070, 0x9aa850, 0xe8d8a8, 0xd9a05a, 0xcfc4a0, 0xb8b090, 0xe08a50];
-function addCluster(out: THREE.BufferGeometry[], p: THREE.Vector3, n: THREE.Vector3, R: () => number, big: number) {
-  const up = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
-  const kind = R();
-  const col = new THREE.Color(CORALS[Math.floor(R() * CORALS.length)]);
-  const s = (0.4 + 0.8 * R()) * big;
-  if (kind < 0.35) {
-    // 脳サンゴ・塊状：つぶした球
-    const g = new THREE.IcosahedronGeometry(1, 1);
-    const m = new THREE.Matrix4().compose(p.clone().addScaledVector(n, 0.05 * s), up, new THREE.Vector3(0.3 * s, 0.16 * s, 0.3 * s));
-    out.push(colored(g, m, col, 0.15, R));
-  } else if (kind < 0.62) {
-    // 枝サンゴ：細い円錐の束
-    const k = 5 + Math.floor(R() * 5);
-    for (let i = 0; i < k; i++) {
-      const a = R() * 6.28, t = R() * 0.7;
-      const q = up.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.cos(a) * t, 0, Math.sin(a) * t)));
-      const h = (0.25 + R() * 0.4) * s;
-      const g = new THREE.CylinderGeometry(0.012 * s, 0.035 * s, h, 5, 1);
-      g.translate(0, h / 2, 0);
-      out.push(colored(g, new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)), col, 0.12, R));
-    }
-  } else if (kind < 0.8) {
-    // テーブル・板状
-    const g = new THREE.CylinderGeometry(1, 0.9, 0.05, 10, 1);
-    g.translate(0, 0.22, 0);
-    const st = new THREE.CylinderGeometry(0.04, 0.06, 0.22, 5, 1);
-    st.translate(0, 0.11, 0);
-    const m = new THREE.Matrix4().compose(p, up, new THREE.Vector3(0.3 * s, 0.9 * s, 0.3 * s));
-    out.push(colored(g, m, col, 0.1, R), colored(st, m, new THREE.Color(0x6a5a45), 0.1, R));
-  } else {
-    // 海藻（褐藻・緑藻）：細い葉の束
-    const k = 5 + Math.floor(R() * 6);
-    const green = R() < 0.5;
-    const c2 = new THREE.Color(green ? 0x5d7a35 : 0x7a5a2a);
-    for (let i = 0; i < k; i++) {
-      const a = R() * 6.28, t = 0.1 + R() * 0.5;
-      const q = up.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.cos(a) * t, R() * 6, Math.sin(a) * t)));
-      const h = (0.3 + R() * 0.55) * s;
-      const g = new THREE.PlaneGeometry(0.07 * s, h, 1, 2);
-      g.translate(0, h / 2, 0);
-      out.push(colored(g, new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)), c2, 0.2, R));
-    }
-  }
-}
-function growthMesh(parts: THREE.BufferGeometry[]) {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
-  underwater(mat, {}, 'ruins-growth');
-  const m = new THREE.Mesh(mergeGeoms(parts.map((g) => { if (!g.index) { g.setIndex([...Array(g.attributes.position.count).keys()]); } return g; })), mat);
-  m.receiveShadow = true;
-  return m;
-}
-function buildGrowth(src: THREE.BufferGeometry, R: () => number) {
-  const pos = src.attributes.position as THREE.BufferAttribute, nor = src.attributes.normal as THREE.BufferAttribute;
-  const out: THREE.BufferGeometry[] = [];
-  const p = new THREE.Vector3(), n = new THREE.Vector3();
-  const step = Math.max(1, Math.floor(pos.count / 2600));
-  for (let i = 0; i < pos.count; i += step) {
-    n.fromBufferAttribute(nor, i);
-    if (n.y < 0.35 || R() < 0.35) continue;
-    p.fromBufferAttribute(pos, i);
-    // 面の向きを少しばらす
-    n.x += (R() - 0.5) * 0.3; n.z += (R() - 0.5) * 0.3; n.normalize();
-    addCluster(out, p, n, R, 0.6);
-  }
-  return growthMesh(out);
-}
-function buildGrowthOnTerrain(R: () => number, h: (x: number, z: number) => number, rock: (x: number, z: number) => number) {
-  const out: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 1400; i++) {
-    const x = (R() - 0.5) * 100, z = (R() - 0.5) * 100;
-    if (rock(x, z) < 0.5) continue;
-    const e = 0.4;
-    const n = new THREE.Vector3(h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)).normalize();
-    if (n.y < 0.85) continue;
-    addCluster(out, new THREE.Vector3(x, h(x, z) - 0.04, z), n, R, 0.7);
-  }
-  // 平らな砂地にもぽつぽつ
-  for (let i = 0; i < 160; i++) {
-    const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
-    if (rock(x, z) > 0.2 || hash2(Math.floor(x / 6), Math.floor(z / 6), 4) < 0.6) continue;
-    addCluster(out, new THREE.Vector3(x, h(x, z), z), new THREE.Vector3(0, 1, 0), R, 0.9);
-  }
-  return growthMesh(out);
-}
-
-// ============ 沈船 ============
-function hullMaterial(kind: 'wood' | 'iron') {
-  const mat = stoneMaterial(kind === 'wood'
-    ? { key: 'hull-wood', tint: [0.55, 0.42, 0.32], algae: 0.4, algaeColor: [0.3, 0.38, 0.18], coral: 0.35, barnacle: 0.9, dust: 0.6, scale: 0.8, roughness: 0.95 }
-    : { key: 'hull-iron', tint: [0.75, 0.42, 0.26], algae: 0.6, algaeColor: [0.3, 0.36, 0.18], coral: 0.7, barnacle: 1.0, dust: 0.4, scale: 0.7, roughness: 0.85 });
-  const iron = kind === 'iron' ? 1 : 0;
-  const prev = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh, r) => {
-    prev(sh, r);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aHull; varying vec3 vHull;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vHull = aHull;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vHull;')
-      .replace('void main() {', `void main() {
-        float groove = 1.0;
-        if (vHull.z > 0.5) {
-          // vHull＝(船首方向の割合, 断面の角度（-1..1）, 船の長さ[m])
-          float along = vHull.x * vHull.z, ang = vHull.y;
-          float pl = ${iron ? '2.4' : '0.55'};
-          vec2 cell = vec2(floor(along / (pl * ${iron ? '4.0' : '5.0'})), floor((ang + 1.0) * ${iron ? '5.0' : '13.0'}));
-          float hh = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-          float hh2 = fract(sin(dot(cell + 7.0, vec2(39.3, 11.1))) * 24634.6345);
-          float hi = smoothstep(0.25, 1.0, abs(ang));
-          float lost = smoothstep(0.1, 0.0, vHull.x - 0.0) + smoothstep(0.78, 1.0, vHull.x) * 0.3;
-          float keep = ${iron ? '0.92' : '0.985'} - hi * ${iron ? '0.45' : '0.3'} - lost * 0.6 + (hh2 - 0.5) * 0.2;
-          if (hh > keep) discard;
-          float gv = fract((ang + 1.0) * ${iron ? '5.0' : '13.0'}), gu = fract(along / (pl * ${iron ? '4.0' : '5.0'}));
-          groove = 0.55 + 0.45 * smoothstep(0.0, 0.1, min(gv, 1.0 - gv)) * ${iron ? 'smoothstep(0.0, 0.05, min(gu, 1.0 - gu))' : '1.0'};
-        }`)
-      .replace('diffuseColor.rgb *= col * 1.3;', 'diffuseColor.rgb *= col * 1.3 * groove;');
-  };
-  mat.side = THREE.DoubleSide;
-  return mat;
-}
-
-function buildWreck(kind: 'wood' | 'iron', L: number, B: number, D: number, seed: number): THREE.Group {
-  const R = rng(seed);
-  const g = new THREE.Group();
-  const S = 64, P = 26;
-  const pos: number[] = [], hull: number[] = [], idx: number[] = [];
-  const widthAt = (s: number) => (B / 2) * Math.min(1, Math.pow(Math.max(0, 1 - s), 0.45) * 1.2) * (0.8 + 0.2 * THREE.MathUtils.smoothstep(s, 0, 0.18));
-  const depthAt = (s: number) => D * (0.85 + 0.3 * s) + 2.2 * Math.pow(s, 4);
-  const keelAt = (s: number) => 0.7 * Math.pow(s, 7) + 0.4 * Math.pow(1 - s, 3);
-  const surface = (s: number, a: number) => {
-    const w = widthAt(s), d = depthAt(s), f = (s - 0.5) * L;
-    return new THREE.Vector3(f, keelAt(s) + d * (1 - Math.cos(a)), w * Math.sin(a));
-  };
-  for (let i = 0; i <= S; i++) for (let j = 0; j <= P; j++) {
-    const s = i / S, a = -Math.PI / 2 + (Math.PI * j) / P;
-    const v = surface(s, a);
-    pos.push(v.x, v.y, v.z);
-    hull.push(s, a / (Math.PI / 2), L);
-  }
-  for (let i = 0; i < S; i++) for (let j = 0; j < P; j++) {
-    const a = i * (P + 1) + j, b = a + P + 1;
-    idx.push(a, b, a + 1, a + 1, b, b + 1);
-  }
-  const hg = new THREE.BufferGeometry();
-  hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  hg.setAttribute('aHull', new THREE.Float32BufferAttribute(hull, 3));
-  hg.setIndex(idx);
-  hg.computeVertexNormals();
-  const mat = hullMaterial(kind);
-  const hm = new THREE.Mesh(hg, mat);
-  hm.castShadow = hm.receiveShadow = true;
-  g.add(hm);
-
-  // 肋材・竜骨・梁（別メッシュ。hull と同じ材質だが aHull は z=0 で溝・穴なし）
-  const parts: THREE.BufferGeometry[] = [];
-  const addTube = (pts: THREE.Vector3[], r: number) => {
-    const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, r, 5, false);
-    tg.deleteAttribute('uv');
-    const ng = tg.toNonIndexed();
-    ng.setAttribute('aHull', new THREE.Float32BufferAttribute(new Float32Array(ng.attributes.position.count * 3), 3));
-    parts.push(ng);
-  };
-  const nb = Math.floor(L / (kind === 'wood' ? 1.1 : 2.0));
-  for (let k = 1; k < nb; k++) {
-    const s = k / nb;
-    for (const side of [-1, 1]) {
-      const lim = Math.PI / 2 * (0.35 + R() * 0.65) * (s < 0.2 || s > 0.85 ? 0.6 : 1);
-      const pts: THREE.Vector3[] = [];
-      for (let m = 0; m <= 7; m++) {
-        const v = surface(s, side * lim * (m / 7));
-        v.z *= 0.985; v.y += 0.03;
-        pts.push(v);
-      }
-      if (lim > 1.3) { const t = pts[pts.length - 1].clone(); t.y += 0.5 + R() * 0.5; pts.push(t); }
-      addTube(pts, kind === 'wood' ? 0.16 : 0.09);
-    }
-  }
-  const keel: THREE.Vector3[] = [];
-  for (let m = 0; m <= 14; m++) { const v = surface(m / 14, 0); v.y -= 0.05; keel.push(v); }
-  addTube(keel, kind === 'wood' ? 0.2 : 0.14);
-  // 船首・船尾の柱
-  const bow = [surface(1, 0), surface(1, 0).add(new THREE.Vector3(0.3, 2.2, 0))];
-  addTube(bow, 0.16);
-  // 甲板の梁（途中で折れている）
-  for (let k = 3; k < nb - 2; k += kind === 'wood' ? 3 : 4) {
-    if (R() < 0.4) continue;
-    const s = k / nb, w = widthAt(s), d = depthAt(s) + keelAt(s);
-    const reach = w * (0.3 + R() * 0.7);
-    addTube([new THREE.Vector3((s - 0.5) * L, d * 0.95, -reach), new THREE.Vector3((s - 0.5) * L, d, 0), new THREE.Vector3((s - 0.5) * L, d * 0.95, reach)], 0.09);
-  }
-  if (kind === 'iron') {
-    // ボイラー・煙突・マストの付け根
-    const boiler = new THREE.CylinderGeometry(1.7, 1.7, 5, 18, 3);
-    boiler.rotateZ(Math.PI / 2);
-    boiler.translate(L * 0.02, D * 0.9 + 0.5, 0);
-    const bn = boiler.index ? boiler.toNonIndexed() : boiler;
-    bn.deleteAttribute('uv');
-    bn.setAttribute('aHull', new THREE.Float32BufferAttribute(new Float32Array(bn.attributes.position.count * 3), 3));
-    parts.push(bn);
-    const fun = new THREE.CylinderGeometry(0.9, 1.1, 5, 14, 2, true);
-    fun.rotateZ(0.5);
-    fun.translate(L * 0.1, D * 1.4 + 2, 0.5);
-    const fn = fun.toNonIndexed(); fn.deleteAttribute('uv');
-    fn.setAttribute('aHull', new THREE.Float32BufferAttribute(new Float32Array(fn.attributes.position.count * 3), 3));
-    parts.push(fn);
-    const mast = new THREE.CylinderGeometry(0.22, 0.3, 7, 8, 1);
-    mast.rotateZ(1.2); mast.translate(-L * 0.28, D * 0.9 + 1, 0.4);
-    const mn = mast.toNonIndexed(); mn.deleteAttribute('uv');
-    mn.setAttribute('aHull', new THREE.Float32BufferAttribute(new Float32Array(mn.attributes.position.count * 3), 3));
-    parts.push(mn);
-  }
-  for (const p of parts) { p.setIndex([...Array(p.attributes.position.count).keys()]); }
-  const ribs = new THREE.Mesh(mergeGeoms(parts), mat);
-  ribs.castShadow = ribs.receiveShadow = true;
-  g.add(ribs);
-  return g;
 }
