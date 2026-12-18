@@ -1,262 +1,267 @@
-// 水中洞窟：セノーテ（天井の穴から差す光の柱、淡水と海水の境＝ハロクラインの揺らぎ、白い砂と崩落の岩）と、そこから続く暗い洞窟。
-// 作り：通路の中心線からの距離で、床の高さ F と天井の高さ R を決める（通路の外は F＝R の岩）。天井は下向きの面として別に描く。
-// 光：天井の岩が太陽の影を作るので、穴の下だけ直射が床に落ちる。光の柱は屈折した太陽の向きに傾けた半透明の筒で足す。
-// 写真の観察（セノーテ）：穴の下は強い青緑の光、柱は端がぼけて筋が入る。奥は暗く、白い砂と石灰岩の肌色がほのかに見える。
+// 水中洞窟：ブルーホールの底の横穴から入る、閉じた洞窟。実在の写真（ref-cave/NOTES.md）に基づく。
+// 地形は world/cave-terrain.ts：通路・広間・竪穴・くぐりの網を一つの距離場にして、マーチングキューブでメッシュにする。
+//  ・光は入口の開口部（青く光る）とダイバーのライトだけ。天井に光源は無い。洞窟の中は真っ暗で、ライトの円錐の中だけが見える
+//  ・貫通しない。入口は一つで、奥は行き止まり（脇道 4 本、竪穴から下の通路、細いくぐり、低い這い穴）
+//  ・床は白〜クリームの平らな砂・シルトと崩れ落ちた角張った岩。壁は暗い灰褐色で水平の棚と割れ目。鍾乳石・石筍・石柱は鍾乳石の広間と大広間の天井だけ
 import * as THREE from 'three';
+import { fbm3, rng } from '../noise';
+import { OPTICS, refractedSun } from '../../water/optics';
+import { HALF, ROUTES, Y_BOT, Y_TOP, blocks, floorPoints, initTerrain, paintTile, sdf } from '../cave-terrain';
+import { buildTile, scanColumn } from '../sdf-tiles';
+import { limeMaterial } from '../limestone';
 import type { Area, AreaCtx } from '../area';
-import { fbm, fbm3, rng } from '../noise';
-import { heightMesh, mergeGeoms, stoneMaterial, skyDiscMaterial } from '../stone';
-import { refractedSun } from '../../water/optics';
 
-const SIZE = 160, SEG = 320, CELL = SIZE / SEG;
-// 通路の節：x, z, 半幅 w, 床 Fc, 空間の高さ H
-const NODES: [number, number, number, number, number][] = [
-  [0, -45, 16, -24, 21], [14, -30, 8, -23.5, 8], [28, -10, 6.5, -24, 6.5], [33, 12, 7, -24.5, 5.5],
-  [22, 32, 5, -25, 4.5], [4, 45, 5.5, -26, 5], [-18, 55, 6, -26, 4], [-40, 60, 15, -27, 10], [-60, 50, 3.5, -27, 3.5],
-];
-const HOLES = [{ x: 0, z: -45, r: 9.5 }, { x: -44, z: 63, r: 2.6 }];
-const HALO = -16.8; // 淡水と海水の境の深さ
+const TILE = 25;
+type Spot = { p: THREE.Vector3; n: THREE.Vector3; ao: number };
 
-type Sample = { x: number; z: number; w: number; fc: number; h: number; node: number };
-function buildPath(): Sample[] {
-  const pts = NODES.map((n) => new THREE.Vector3(n[0], 0, n[1]));
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
-  const out: Sample[] = [];
-  const total = 360;
-  for (let i = 0; i <= total; i++) {
-    const t = i / total, p = curve.getPoint(t);
-    const f = t * (NODES.length - 1), k = Math.min(NODES.length - 2, Math.floor(f)), u = THREE.MathUtils.smoothstep(f - k, 0, 1);
-    const a = NODES[k], b = NODES[k + 1];
-    out.push({ x: p.x, z: p.z, w: a[2] + (b[2] - a[2]) * u, fc: a[3] + (b[3] - a[3]) * u, h: a[4] + (b[4] - a[4]) * u, node: f });
-  }
-  return out;
-}
-
-export function buildCaveArea(_ctx: AreaCtx): Area {
+export function buildCaveArea(ctx: AreaCtx): Area {
   const group = new THREE.Group();
-  const R = rng(777);
-  const path = buildPath();
-  const N = SEG + 1;
-  const F = new Float32Array(N * N), RF = new Float32Array(N * N), E = new Float32Array(N * N), P = new Float32Array(N * N);
-  const holeMask = (x: number, z: number) => {
-    let m = 0;
-    for (const h of HOLES) m = Math.max(m, 1 - THREE.MathUtils.smoothstep(Math.hypot(x - h.x, z - h.z), h.r - 0.5, h.r + 2));
+  const R = rng(31337);
+  const t0 = performance.now();
+  initTerrain();
+  void refractedSun;
+
+  // ---- 地形（区画ごとに細かい版と粗い版）
+  const mat = limeMaterial('cave');
+  const spots: Spot[] = [];
+  const nT = Math.round((HALF * 2) / TILE);
+  const fineN = ctx.mobile ? 36 : 56, coarseN = 22;
+  let tris = 0;
+  const near = (x0: number, z0: number) => ROUTES.some((r) => r.nodes.some((n) => n.x > x0 - 12 && n.x < x0 + TILE + 12 && n.z > z0 - 12 && n.z < z0 + TILE + 12));
+  for (let tj = 0; tj < nT; tj++) for (let ti = 0; ti < nT; ti++) {
+    const x0 = -HALF + ti * TILE, z0 = -HALF + tj * TILE;
+    if (!near(x0, z0)) continue;
+    const cx = x0 + TILE / 2, cz = z0 + TILE / 2;
+    const lod = new THREE.LOD();
+    lod.position.set(cx, (Y_TOP + Y_BOT) / 2, cz);
+    const levels: [number, number, boolean][] = [[TILE / fineN, 0, true], [TILE / coarseN, 40, false]];
+    for (const [vs, dist, fine] of levels) {
+      const geo = buildTile(sdf, x0, z0, TILE, vs, Y_BOT, Y_TOP);
+      if (!geo) continue;
+      paintTile(geo, fine);
+      geo.computeBoundingSphere();
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = true; m.receiveShadow = true;
+      m.position.set(-cx, -(Y_TOP + Y_BOT) / 2, -cz);
+      lod.addLevel(m, dist);
+      if (fine) {
+        tris += (geo.index?.count ?? 0) / 3;
+        const P = geo.attributes.position as THREE.BufferAttribute, N = geo.attributes.normal as THREE.BufferAttribute, C = geo.attributes.aCover as THREE.BufferAttribute;
+        for (let v = 0; v < P.count; v += 3) spots.push({ p: new THREE.Vector3(P.getX(v), P.getY(v), P.getZ(v)), n: new THREE.Vector3(N.getX(v), N.getY(v), N.getZ(v)), ao: C.getZ(v) });
+      }
+    }
+    if (lod.levels.length) group.add(lod);
+  }
+  console.log(`[cave] tiles ${(performance.now() - t0) | 0} ms, tris ${tris | 0}, spots ${spots.length}`);
+
+  // ---- 床・天井（ダイバーの高さで選ぶ）。ダイバーの高さが岩の中（壁際 0.45 m 以内）の列は、高い床として返し、壁にぶつかったように止める
+  let camY = -37;
+  const forced: { x: number; z: number; y: number }[] = [];
+  const colCache = new Map<number, { floors: number[]; roofs: number[] }>();
+  const col = (x: number, z: number) => {
+    const cx = Math.round(Math.max(-HALF, Math.min(HALF, x)) * 2), cz = Math.round(Math.max(-HALF, Math.min(HALF, z)) * 2);
+    const key = cx * 4096 + cz;
+    let c = colCache.get(key);
+    if (!c) { if (colCache.size > 60000) colCache.clear(); c = scanColumn(sdf, cx / 2, cz / 2, Y_TOP, Y_BOT); colCache.set(key, c); }
+    return c;
+  };
+  const floor = (x: number, z: number): number => {
+    for (const f of forced) if (Math.abs(f.x - x) < 0.02 && Math.abs(f.z - z) < 0.02) camY = f.y;
+    if (sdf(x, camY, z) < 0.45) return camY + 3;
+    const c = col(x, z);
+    for (const f of c.floors) if (f <= camY + 0.8) return f;
+    return c.floors.length ? c.floors[c.floors.length - 1] : Y_BOT;
+  };
+  const ceiling = (x: number, z: number): number => {
+    const c = col(x, z);
+    let best = 0;
+    for (const r of c.roofs) if (r > camY + 0.2 && (best === 0 || r < best)) best = r;
+    return best === 0 ? camY + 3 : best;
+  };
+  const floorOf = (x: number, z: number, near_: number) => { const c = scanColumn(sdf, x, z, near_ + 6, Y_BOT); return c.floors[0] ?? near_; };
+  const ceilOf = (x: number, z: number, y: number) => scanColumn(sdf, x, z, y + 8, y - 1).roofs.find((r) => r > y) ?? y + 3;
+
+  // ---- 鍾乳石：天井（下を向く面）に房になって垂れる。鍾乳石の広間と大広間にだけ（写真：装飾された広間と、ほとんど無い通路）
+  const spele = (() => {
+    const cone = new THREE.ConeGeometry(0.5, 1, 9, 10, false);
+    const cp = cone.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < cp.count; i++) {
+      const y = cp.getY(i);
+      const w = fbm3(cp.getX(i) * 5, y * 4, cp.getZ(i) * 5, 2, 4);
+      const k = (1 + w * 0.6) * (1 + 0.22 * Math.sin(y * 10));
+      cp.setXYZ(i, cp.getX(i) * k, y, cp.getZ(i) * k);
+    }
+    cone.computeVertexNormals();
+    cone.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(cp.count * 4).map((_, i) => [1, 0.2, 0.1, 0.9][i % 4]), 4));
+    cone.setAttribute('aSand', new THREE.BufferAttribute(new Float32Array(cp.count), 1));
+    return cone;
+  })();
+  const placeCones = (geo: THREE.BufferGeometry, list: { p: THREE.Vector3; L: number; r: number; down: boolean }[]) => {
+    const inst = new THREE.InstancedMesh(geo, mat, list.length);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler();
+    list.forEach((s, i) => {
+      // ConeGeometry は先端が +y。鍾乳石は先端が下（x 軸まわりに 180°）、石筍は上
+      E.set(s.down ? Math.PI + (R() - 0.5) * 0.15 : (R() - 0.5) * 0.15, R() * 6.28, (R() - 0.5) * 0.15, 'YXZ');
+      Q.setFromEuler(E);
+      S.set(s.r * 2, s.L, s.r * 2);
+      M.compose(new THREE.Vector3(s.p.x, s.p.y + (s.down ? -s.L * 0.5 + 0.15 : s.L * 0.5 - 0.1), s.p.z), Q, S);
+      inst.setMatrixAt(i, M);
+    });
+    inst.castShadow = true; inst.receiveShadow = true;
+    return inst;
+  };
+  const HALL = { x: 36, z: 22 }, ROOM = { x: -14, z: -13 };
+  {
+    const list: { p: THREE.Vector3; L: number; r: number; down: boolean }[] = [];
+    const ceil = spots.filter((s) => s.n.y < -0.5);
+    const zoneOf = (s: Spot) => Math.hypot(s.p.x - HALL.x, s.p.z - HALL.z) < 15 ? 1 : (Math.hypot(s.p.x - ROOM.x, s.p.z - ROOM.z) < 13 ? 0.22 : 0.025);
+    const nMax = ctx.mobile ? 320 : 700;
+    for (let tries = 0; list.length < nMax && tries < 40000 && ceil.length; tries++) {
+      const s = ceil[Math.floor(R() * ceil.length)];
+      if (R() > zoneOf(s)) continue;
+      const k = 1 + Math.floor(R() * 4);
+      for (let j = 0; j < k; j++) list.push({ p: new THREE.Vector3(s.p.x + (R() - 0.5) * 0.9, s.p.y + 0.05, s.p.z + (R() - 0.5) * 0.9), L: 0.2 + R() * R() * 2.0, r: 0.06 + R() * 0.22, down: true });
+    }
+    if (list.length) group.add(placeCones(spele, list));
+    // 石筍：床にこぶ状に点々（鍾乳石の広間と、ライトの写真のような床）
+    const slist: { p: THREE.Vector3; L: number; r: number; down: boolean }[] = [];
+    const flo = spots.filter((s) => s.n.y > 0.8);
+    for (let tries = 0; slist.length < (ctx.mobile ? 30 : 60) && tries < 20000 && flo.length; tries++) {
+      const s = flo[Math.floor(R() * flo.length)];
+      const inHall = Math.hypot(s.p.x - HALL.x, s.p.z - HALL.z) < 14;
+      if (R() > (inHall ? 0.5 : 0.01)) continue;
+      slist.push({ p: s.p.clone(), L: 0.25 + R() * R() * 1.1, r: 0.14 + R() * 0.28, down: false });
+    }
+    if (slist.length) group.add(placeCones(spele, slist));
+    // 石柱：鍾乳石の広間に数本（天井から床へつながる。写真：幅 1〜2 m のまとまった柱）
+    const cols: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 5; k++) {
+      const a = R() * 6.283, d = 2 + R() * 9;
+      const x = HALL.x + Math.cos(a) * d, z = HALL.z + Math.sin(a) * d;
+      const c = scanColumn(sdf, x, z, Y_TOP, Y_BOT);
+      const roof = c.roofs[0], fl = c.floors[0];
+      if (roof === undefined || fl === undefined || roof < fl) continue;
+      const H = roof - fl;
+      if (H < 2.5 || H > 9) continue;
+      const g = new THREE.CylinderGeometry(1, 1, 1, 14, 12, true);
+      const p = g.attributes.position as THREE.BufferAttribute;
+      const r0 = 0.35 + R() * 0.4;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getY(i) + 0.5; // 0 床 〜 1 天井
+        const ang = Math.atan2(p.getZ(i), p.getX(i));
+        const prof = r0 * (0.65 + 0.7 * Math.pow(Math.abs(2 * u - 1), 2.2)) * (1 + 0.25 * fbm3(Math.cos(ang) * 3, u * 6, Math.sin(ang) * 3 + k * 7, 2, 21));
+        p.setXYZ(i, Math.cos(ang) * prof, u * (H + 0.5) - 0.25, Math.sin(ang) * prof);
+      }
+      g.computeVertexNormals();
+      g.translate(x, fl, z);
+      g.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(p.count * 4).map((_, i) => [1, 0.2, 0.1, 0.9][i % 4]), 4));
+      g.setAttribute('aSand', new THREE.BufferAttribute(new Float32Array(p.count), 1));
+      cols.push(g);
+    }
+    if (cols.length) {
+      let total = 0; cols.forEach((g) => { total += g.attributes.position.count; });
+      const merged = new THREE.BufferGeometry();
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), cov = new Float32Array(total * 4), snd = new Float32Array(total);
+      const idx: number[] = [];
+      let off = 0;
+      for (const g of cols) {
+        pos.set((g.attributes.position as THREE.BufferAttribute).array as Float32Array, off * 3);
+        nor.set((g.attributes.normal as THREE.BufferAttribute).array as Float32Array, off * 3);
+        cov.set((g.attributes.aCover as THREE.BufferAttribute).array as Float32Array, off * 4);
+        const gi = g.index!; for (let i = 0; i < gi.count; i++) idx.push(gi.getX(i) + off);
+        off += g.attributes.position.count;
+      }
+      merged.setAttribute('position', new THREE.BufferAttribute(pos, 3)); merged.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      merged.setAttribute('aCover', new THREE.BufferAttribute(cov, 4)); merged.setAttribute('aSand', new THREE.BufferAttribute(snd, 1));
+      merged.setIndex(idx);
+      const m = new THREE.Mesh(merged, mat);
+      m.castShadow = m.receiveShadow = true;
+      group.add(m);
+    }
+  }
+
+  // ---- 入口の開口部（ブルーホールの青い水）。外の光は、この青い面と、入口の近くを照らす青い光だけ
+  const glowMat = new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 } },
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `varying vec3 vW; uniform float uT;
+      void main(){
+        // 上は明るいシアン、下は藍。写真（ダハブの開口部・Cala sa Nau の出口）：中は明るい水色の霞
+        float k = smoothstep(-42.0, -31.0, vW.y);
+        vec3 c = mix(vec3(0.02, 0.18, 0.55), vec3(0.32, 0.92, 1.25), k);
+        gl_FragColor = vec4(c * 1.1, 0.004);
+      }`,
+    side: THREE.DoubleSide,
+  });
+  const gp = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), glowMat);
+  gp.rotation.y = Math.PI / 2;
+  gp.position.set(-75.2, -36.2, 0);
+  group.add(gp);
+
+  const entry = new THREE.PointLight(0x7fd8ff, 1, 26, 2);
+  entry.position.set(-69, -36.3, 0);
+  group.add(entry);
+
+  // ---- ダイバーのライト：カメラの向きの円錐。水の吸収（光学の共通部が直射に掛ける）を打ち消して白く保つ
+  const lamp = new THREE.SpotLight(0xffffff, 1, 38, 0.7, 0.95, 2);
+  lamp.castShadow = !ctx.mobile;
+  lamp.shadow.mapSize.set(1024, 1024);
+  lamp.shadow.bias = -0.0008; lamp.shadow.normalBias = 0.03;
+  lamp.shadow.camera.near = 0.4; lamp.shadow.camera.far = 40;
+  group.add(lamp, lamp.target);
+  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const sunRefr = refractedSun();
+  const comp = (depth: number, out: THREE.Color, k: number) => {
+    const path = depth / Math.max(0.2, -sunRefr.y);
+    const s = OPTICS.uSigma.value, tb = OPTICS.uTurb.value;
+    const r = Math.exp((s.x + tb) * path), g = Math.exp((s.y + tb) * path), b = Math.exp((s.z + tb) * path);
+    const m = Math.max(r, g, b);
+    out.setRGB((r / m) * k, (g / m) * k, (b / m) * k);
     return m;
   };
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = i * CELL - SIZE / 2, z = j * CELL - SIZE / 2;
-    let best = 1e9, bi = 0;
-    for (let k = 0; k < path.length; k++) {
-      const d = Math.hypot(path[k].x - x, path[k].z - z);
-      if (d < best) { best = d; bi = k; }
-    }
-    const s = path[bi];
-    // 壁のでこぼこ（石灰岩の溶食）
-    const d = best + fbm(x * 0.11, z * 0.11, 3, 2) * 2.6 + fbm(x * 0.5, z * 0.5, 2, 6) * 0.5;
-    const e = d / s.w;
-    const mid = s.fc + s.h * 0.45;
-    // 崩落の岩の山（セノーテの真下）：穴の下に積もる
-    let pile = 0;
-    for (const h of HOLES) {
-      const dd = Math.hypot(x - h.x, z - h.z);
-      if (dd < 18) pile = Math.max(pile, (h.r > 5 ? 5.5 : 3) * Math.exp(-Math.pow(dd / (h.r * 1.1), 2)) * (0.75 + 0.5 * fbm(x * 0.2, z * 0.2, 3, 9)));
-    }
-    let f: number, r: number;
-    if (e >= 1) { f = mid; r = mid; }
-    else {
-      const sq = Math.sqrt(1 - e * e);
-      f = mid - s.h * 0.45 * Math.pow(sq, 0.35) + fbm(x * 0.4, z * 0.4, 2, 4) * 0.35 * (1 - sq * 0.5);
-      r = mid + s.h * 0.55 * Math.pow(sq, 0.5) + fbm(x * 0.7, z * 0.7, 3, 8) * 0.9 * sq;
-    }
-    f = Math.min(f + pile * (e < 1 ? 1 : 0), r);
-    const hm = holeMask(x, z);
-    if (e < 1.2) r = Math.max(r, THREE.MathUtils.lerp(r, 5.0, hm));
-    F[j * N + i] = f; RF[j * N + i] = r; E[j * N + i] = e; P[j * N + i] = pile;
-  }
-  const bil = (A: Float32Array, x: number, z: number) => {
-    const fi = (x + SIZE / 2) / CELL, fj = (z + SIZE / 2) / CELL;
-    const i = Math.max(0, Math.min(N - 2, Math.floor(fi))), j = Math.max(0, Math.min(N - 2, Math.floor(fj)));
-    const u = Math.min(1, Math.max(0, fi - i)), v = Math.min(1, Math.max(0, fj - j));
-    return A[j * N + i] * (1 - u) * (1 - v) + A[j * N + i + 1] * u * (1 - v) + A[(j + 1) * N + i] * (1 - u) * v + A[(j + 1) * N + i + 1] * u * v;
-  };
 
-  // ---- 床（白い砂と崩落の岩）
-  const floorMat = stoneMaterial({ key: 'cave-floor', tint: [0.95, 0.92, 0.84], sandTint: [1.7, 1.65, 1.5], terrain: true, algae: 0.12, algaeColor: [0.3, 0.4, 0.2], coral: 0, barnacle: 0, dust: 0.3, scale: 0.4 });
-  const floorMesh = new THREE.Mesh(heightMesh(SIZE, SEG, (x, z) => bil(F, x, z), (x, z) => Math.max(THREE.MathUtils.smoothstep(bil(E, x, z), 0.8, 1.0), THREE.MathUtils.smoothstep(bil(P, x, z), 0.8, 2.5))), floorMat);
-  floorMesh.receiveShadow = true;
-  group.add(floorMesh);
+  // ---- 魚の住みか
+  const rocks: Area['rocks'] = floorPoints.filter((_, i) => i % 2 === 0).map((f) => ({ x: f.x, z: f.z, r: Math.max(1.5, f.r) }));
+  void blocks;
 
-  // ---- 天井（下向きの面）
-  const roofMat = stoneMaterial({ key: 'cave-roof', tint: [1.0, 0.95, 0.85], algae: 0.1, algaeColor: [0.3, 0.4, 0.2], coral: 0, barnacle: 0, dust: 0.0, scale: 0.35 });
-  const roofGeo = heightMesh(SIZE, SEG, (x, z) => bil(RF, x, z), undefined, true);
-  const roofMesh = new THREE.Mesh(roofGeo, roofMat);
-  roofMesh.castShadow = roofMesh.receiveShadow = true;
-  roofMat.shadowSide = THREE.DoubleSide;
-  roofMat.side = THREE.DoubleSide;
-  group.add(roofMesh);
-  // 天井が影を作るので、床の影用に岩の塊（F＝R の所）は天井側だけ描けば足りる
-
-  // ---- 鍾乳石・石筍・石柱
-  const sp: THREE.BufferGeometry[] = [];
-  const cone = (x: number, y: number, z: number, r: number, h: number, dir: 1 | -1, seed: number) => {
-    const g = new THREE.CylinderGeometry(dir > 0 ? r : r * 0.03, dir > 0 ? r * 0.03 : r, h, 8, 5, true);
-    g.deleteAttribute('uv');
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
-      const k = 1 + fbm3(px * 5 + seed, py * 3, pz * 5, 2, seed) * 0.35;
-      p.setXYZ(i, px * k + x, py + y + h / 2 * -dir * 0 + (dir > 0 ? -h / 2 : h / 2) * 0, pz * k + z);
-    }
-    g.translate(0, dir > 0 ? -h / 2 : h / 2, 0);
-    const ng = g.toNonIndexed();
-    ng.computeVertexNormals();
-    // aRock 無し：頂点属性を合わせる
-    ng.setIndex([...Array(ng.attributes.position.count).keys()]);
-    return ng;
-  };
-  for (let i = 0; i < 700; i++) {
-    const k = Math.floor(R() * path.length);
-    const s = path[k];
-    if (s.node < 1.3) continue;
-    const a = R() * 6.28, d = Math.sqrt(R()) * s.w * 0.75;
-    const x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d;
-    const e = bil(E, x, z);
-    if (e > 0.9) continue;
-    const roof = bil(RF, x, z), floor = bil(F, x, z);
-    if (holeMask(x, z) > 0.01) continue;
-    const big = R() < 0.15;
-    const h = (big ? 1.2 : 0.25) + R() * (big ? 2.2 : 1.1), r = 0.05 + h * 0.07 * (0.7 + R() * 0.6);
-    sp.push(cone(x, roof + 0.25, z, r, h, 1, i));
-    if (R() < 0.35 && roof - floor > 3) {
-      const h2 = 0.2 + R() * 0.9;
-      sp.push(cone(x + (R() - 0.5) * 0.3, floor - 0.1, z + (R() - 0.5) * 0.3, 0.06 + h2 * 0.1, h2, -1, i + 999));
-    }
-    // 石柱（上と下がつながる）：ごくまれ
-    if (R() < 0.04 && roof - floor < 8 && s.w > 4) {
-      const hh = roof - floor + 0.4;
-      const g = new THREE.CylinderGeometry(0.6, 0.75, hh, 12, 6, true);
-      g.deleteAttribute('uv');
-      const pp = g.attributes.position as THREE.BufferAttribute;
-      for (let q = 0; q < pp.count; q++) {
-        const px = pp.getX(q), py = pp.getY(q), pz = pp.getZ(q), c = 1 + fbm3(px * 4, py * 1.5, pz * 4, 2, 5) * 0.5 + 0.35 * Math.pow(Math.abs(py) / (hh / 2), 3);
-        pp.setXYZ(q, px * c + x, py + floor + hh / 2 - 0.1, pz * c + z);
-      }
-      const ng = g.toNonIndexed(); ng.computeVertexNormals();
-      ng.setIndex([...Array(ng.attributes.position.count).keys()]);
-      sp.push(ng);
-    }
-  }
-  for (const g of sp) if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
-  if (sp.length) {
-    const sm = new THREE.Mesh(mergeGeoms(sp), stoneMaterial({ key: 'cave-spele', tint: [1.1, 1.05, 0.95], algae: 0, coral: 0, barnacle: 0, dust: 0, scale: 0.5 }));
-    sm.castShadow = sm.receiveShadow = true;
-    group.add(sm);
-  }
-
-  // ---- 穴から見える空（まぶしい青白い円盤。アルファに距離を書いて霧をかけない）
-  const sky = skyDiscMaterial([0.7, 1.35, 1.7]);
-  const refr = refractedSun();
-  const beams = new THREE.Group();
-  const beamMats: THREE.ShaderMaterial[] = [];
-  for (const h of HOLES) {
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(h.r + 2, 40).rotateX(-Math.PI / 2), sky);
-    disc.position.set(h.x, -0.05, h.z);
-    group.add(disc);
-    // 光の柱：穴の縁から床まで、屈折した太陽の向きに傾ける
-    const fl = bil(F, h.x, h.z);
-    const depth = -fl + 2;
-    const g = new THREE.CylinderGeometry(h.r + 0.2, h.r + 0.2, depth, 40, 24, true);
-    g.translate(0, -depth / 2, 0);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i); // 0 から -depth
-      p.setX(i, p.getX(i) + (refr.x * y) / refr.y);
-      p.setZ(i, p.getZ(i) + (refr.z * y) / refr.y);
-    }
-    const bm = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uI: { value: h.r > 5 ? 1 : 1.4 }, uDepth: { value: depth } },
-      vertexShader: `varying vec3 vW; varying vec3 vN; varying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vY = position.y; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `varying vec3 vW; varying vec3 vN; varying float vY; uniform float uT, uI, uDepth;
-        float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-        float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
-        void main(){
-          vec3 v = normalize(cameraPosition - vW);
-          float f = abs(dot(normalize(vN), v));
-          float edge = smoothstep(0.0, 0.45, f);
-          float depth = -vY;
-          float ang = atan(vN.z, vN.x);
-          float streak = 0.55 + 0.6 * vn(vec2(ang * 7.0 + uT * 0.05, depth * 0.06 - uT * 0.02)) + 0.3 * vn(vec2(ang * 19.0, depth * 0.15 + uT * 0.04));
-          float prof = exp(-depth * 0.045) * smoothstep(0.0, 2.5, depth) * (1.0 - smoothstep(uDepth - 5.0, uDepth, depth));
-          vec3 col = vec3(0.35, 0.8, 1.0) * edge * streak * prof * uI * 0.75;
-          gl_FragColor = vec4(col, 0.0);
-        }`,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-      blendEquationAlpha: THREE.AddEquation, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    });
-    beamMats.push(bm);
-    const m = new THREE.Mesh(g, bm);
-    m.position.set(h.x, 0, h.z);
-    m.renderOrder = 5;
-    m.frustumCulled = false;
-    beams.add(m);
-  }
-  group.add(beams);
-
-  // ---- ハロクライン（淡水と海水の境）：揺らぐ薄い層を重ねる
-  const haloMats: THREE.ShaderMaterial[] = [];
-  for (let k = 0; k < 4; k++) {
-    const hm = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uK: { value: k } },
-      vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `varying vec3 vW; uniform float uT, uK;
-        float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-        float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
-        void main(){
-          vec2 p = vW.xz * 0.35 + uK * 11.0;
-          float a = vn(p + vec2(uT * 0.05, 0.0)) * 0.6 + vn(p * 2.3 - uT * 0.04) * 0.3 + vn(p * 5.7 + uT * 0.08) * 0.1;
-          // 層の中の筋（schlieren）：細長い揺らぎ
-          float s = vn(vec2(vW.x * 1.6 + vW.z * 0.4 + uT * 0.1, vW.z * 0.15 + uK));
-          float alpha = smoothstep(0.35, 0.8, a) * (0.5 + 0.7 * s);
-          float dist = length(vW - cameraPosition);
-          float fade = exp(-dist * 0.02);
-          gl_FragColor = vec4(vec3(0.38, 0.62, 0.7) * alpha * 0.13 * fade, 0.0);
-        }`,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-      blendEquationAlpha: THREE.AddEquation, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    });
-    haloMats.push(hm);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), hm);
-    pl.position.y = HALO + (k - 1.5) * 0.28;
-    pl.renderOrder = 4;
-    pl.frustumCulled = false;
-    group.add(pl);
-  }
-
-  // 魚の住みかと見どころ
-  const rocks = [
-    { x: 0, z: -42, r: 7 }, { x: -7, z: -50, r: 4 }, { x: 8, z: -38, r: 4 }, { x: 14, z: -30, r: 3 },
-    { x: 33, z: 12, r: 3 }, { x: -40, z: 60, r: 5 },
-  ];
+  // ---- 見どころ
+  const look = (x: number, y: number, z: number, tx: number, ty: number, tz: number) => ({ x, y, z, yaw: Math.atan2(tx - x, tz - z), pitch: Math.atan2(ty - y, Math.hypot(tx - x, tz - z)) });
+  const at = (x: number, z: number, up = 1.1) => ({ x, z, y: floorOf(x, z, -36) + up });
+  const v1 = at(-56, 2.5, 1.0), v2 = at(-8, -9, 1.6), v3 = at(4, -7, 0.8), v4 = at(-43, -4, 1.2), v5 = at(32, 16, 1.5), v6 = at(54, 49, 0.7), v7 = at(-5, -36, 1.3);
   const views = [
-    { name: 'セノーテの光の柱', x: -13, y: -19, z: -45, yaw: 1.57, pitch: 0.12 },
-    { name: 'ハロクライン', x: -12, y: -15.3, z: -30, yaw: 2.46, pitch: -0.1 },
-    { name: '洞窟の入口', x: 6, y: -20.5, z: -34, yaw: 0.8, pitch: -0.12 },
-    { name: '鍾乳石の通路', x: 34, y: -21.5, z: 8, yaw: -0.5, pitch: 0.05 },
-    { name: '奥の部屋の暗がり', x: -29, y: -24.5, z: 56, yaw: -1.22, pitch: 0.08 },
+    { name: '入口（外の青い光）', ...look(v1.x, v1.y, v1.z, -73, -36.4, 0) },
+    { name: '崩落の大広間', ...look(v2.x, v2.y, v2.z, -22, floorOf(-22, -12, -38) + 1.2, -12) },
+    { name: '狭いくぐり', ...look(v3.x, v3.y, v3.z, 14, floorOf(14, 0, -40) + 0.8, 0) },
+    { name: '脇道（南の行き止まり）', ...look(v4.x, v4.y, v4.z, -42, floorOf(-42, -14, -38) + 1.0, -14) },
+    { name: '鍾乳石の広間', ...look(v5.x, v5.y, v5.z, 38, floorOf(38, 24, -40) + 3.5, 24) },
+    { name: '奥の行き止まり', ...look(v6.x, v6.y, v6.z, 57, floorOf(57, 53, -40) + 0.8, 53) },
+    { name: '竪穴（下の通路へ）', ...look(v7.x, v7.y, v7.z, -5, -48, -36) },
   ];
+  for (const v of views) forced.push({ x: v.x, z: v.z, y: v.y });
+  camY = views[0].y;
+  console.log(`[cave] ready ${(performance.now() - t0) | 0} ms`);
+  void ceilOf;
+
   return {
-    id: 'cave', name: '水中洞窟', sub: 'セノーテから暗い洞窟へ', group, half: 75,
-    floor: (x, z) => bil(F, x, z),
-    ceiling: (x, z) => Math.min(0, bil(RF, x, z)),
-    rocks,
-    start: { x: -8, z: -40, yaw: 2.4 },
+    id: 'cave', name: '水中洞窟', sub: 'ブルーホールの底から続く暗い洞窟', group, half: HALF - 3,
+    floor, ceiling, rocks,
+    start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
     views,
-    env: { sigma: [0.2, 0.05, 0.04], scatter: [0.006, 0.06, 0.1], turb: 0.012, sun: 1.0, hemi: 1.5, hemiColors: [0x7fc8d8, 0x7a9aa0], noSurface: true, particles: 1.4 },
-    update(t) {
-      for (const m of beamMats) m.uniforms.uT.value = t;
-      for (const m of haloMats) m.uniforms.uT.value = t;
+    // 洞窟の水は澄んでいる。外の光は入口だけ（太陽・空の光はほぼ 0）。浮遊物は描かない（ライトの無い所で白く光ってしまう）
+    env: { sigma: [0.07, 0.035, 0.03], scatter: [0.0, 0.004, 0.009], turb: 0.006, sun: 0, hemi: 0.03, hemiColors: [0x203848, 0x101820], noSurface: true, particles: 0 },
+    update: (t, _dt, cam) => {
+      camY = cam.position.y;
+      glowMat.uniforms.uT.value = t;
+      cam.getWorldDirection(fwd);
+      tmp.set(0.25, -0.3, 0).applyQuaternion(cam.quaternion);
+      lamp.position.copy(cam.position).add(tmp);
+      lamp.target.position.copy(cam.position).addScaledVector(fwd, 12);
+      const depth = Math.max(0, -cam.position.y);
+      const m = comp(depth, lamp.color, 1);
+      lamp.intensity = 14 * m;
+      const m2 = comp(depth, entry.color, 1);
+      entry.color.multiply(new THREE.Color(0.5, 0.85, 1));
+      entry.intensity = 140 * m2;
     },
   };
 }
