@@ -446,6 +446,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
   const R = rng(o.seed ?? 91);
   const spots = o.rockSpots.slice();
   const up0 = new THREE.Vector3(0, 1, 0);
+  const tables: { x: number; z: number; r: number }[] = [];
   const isNear = (x: number, z: number) => o.near.some((q) => Math.hypot(q.x - x, q.z - z) < o.nearR);
   const loadedKinds = await Promise.all(o.kinds.map(async (k) => {
     // 形違いごとに読む（標準と遠景）
@@ -507,13 +508,19 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         const sc = h / hgt;
         Q.setFromUnitVectors(up0, up).multiply(new THREE.Quaternion().setFromAxisAngle(up0, R() * 6.28));
         const w = (k.wide ?? 1) * (0.85 + R() * 0.3);
+        if (k.table) {
+          // 光合成のため、板どうしを上下に重ねない：円（半径＋余白）が重なる位置には置かない
+          const rad = 3.0 * sc * w * 1.08;
+          if (tables.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < rad + q.r - 0.04)) continue;
+          tables.push({ x: p.x, z: p.z, r: rad });
+        }
         S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
         P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
         M.compose(P, Q, S);
         const pal = PALETTE[Math.floor(R() * PALETTE.length)];
         const kt = k.tint ?? [1, 1, 1];
         const lum = 0.78 * (k.table ? 0.6 + R() * 0.25 : k.branching ? 0.8 + R() * 0.35 : 0.95 + R() * 0.4);
-        per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && isNear(p.x, p.z) });
+        per[si].push({ M: M.clone(), col: new THREE.Color(pal[0] * kt[0] * lum, pal[1] * kt[1] * lum, pal[2] * kt[2] * lum), near: !o.mobile && (k.table ? o.near.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 7) : isNear(p.x, p.z)) });
       }
     }
     ok.forEach((sh, si) => {
@@ -521,7 +528,8 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         const list = per[si].filter((q) => q.near === near);
         const geo = near && sh.hi ? sh.hi : sh.lo;
         if (!list.length) continue;
-        const mat = new THREE.MeshStandardMaterial({ map: sh.map, bumpMap: k.table || k.shape === 'massive' || k.shape === 'favi' ? sh.map : null, bumpScale: 7, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
+        const hiT = near && !!sh.hi && !!k.table;
+        const mat = new THREE.MeshStandardMaterial({ map: hiT ? null : sh.map, bumpMap: !hiT && (k.table || k.shape === 'massive' || k.shape === 'favi') ? sh.map : null, bumpScale: 7, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
         if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace;
         underwater(mat, {}, 'coral');
         const inst = new THREE.InstancedMesh(geo, mat, list.length);
@@ -746,9 +754,9 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
 
 /** テーブルサンゴ（ミドリイシ）：ほぼ円形の皿。中央が盛り上がり、縁は薄く、縁に小さな波。細かい粒は texture（uv は xz）。
  * 色は灰緑〜青緑〜黄緑のむら。裏は暗く、縁に薄い断面。短い柄。style で大きさ・色相・盛り上がりだけ変える */
-export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
+export function buildTableGeo(seed: number, style = 0, hi = false): THREE.BufferGeometry {
   const R = rng(seed);
-  const seg = 26, rings = 3;
+  const seg = hi ? 72 : 26, rings = hi ? 34 : 3;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
   const palT: THREE.Color[] = [new THREE.Color(0.38, 0.48, 0.38), new THREE.Color(0.32, 0.46, 0.44), new THREE.Color(0.5, 0.54, 0.3), new THREE.Color(0.42, 0.46, 0.34), new THREE.Color(0.5, 0.45, 0.32)];
   const top = palT[style % palT.length].clone(), top2 = palT[(style + 2) % palT.length], rim = new THREE.Color(0.8, 0.82, 0.7), under = new THREE.Color(0.12, 0.1, 0.07), c = new THREE.Color();
@@ -758,6 +766,7 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
   for (const x of st.index!.array) idx.push(x);
   const rad = 3.0, y0 = 0.25, ph = R() * 6, ecc = 1 + (R() - 0.5) * 0.14, dome = 0.25 + R() * 0.25, wob = 0.03 + R() * 0.03, f = 5 + Math.floor(R() * 4);
   const layer = (dark: boolean) => {
+    const rings = dark && hi ? 3 : (hi ? 34 : 3);
     const base = pos.length / 3;
     pos.push(0, y0 + dome - (dark ? 0.3 : 0), 0); c.copy(dark ? under : top); col.push(c.r, c.g, c.b);
     for (let r = 1; r <= rings; r++) {
@@ -765,10 +774,18 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
       for (let k = 0; k < seg; k++) {
         const a = (k / seg) * Math.PI * 2;
         const rr = rad * t * (1 + wob * Math.sin(a * f + ph));
-        const h = y0 + dome * (1 - t * t) - t * t * t * 0.1 - (dark ? 0.05 + 0.25 * (1 - t) : 0);
+        let h = y0 + dome * (1 - t * t) - t * t * t * 0.1 - (dark ? 0.05 + 0.25 * (1 - t) : 0);
+        let bump = 0;
+        if (hi && !dark) {
+          // 近景：コラライト（短い突起）が、同心の列に六角格子ふうに並ぶ。縁ほど小さく密。縁の近くは平らな白い成長帯
+          const phase = 9 * Math.pow(t, 1.35), cell = Math.floor(phase + 0.5), m = Math.min(18, 4 + Math.round(cell * 1.7));
+          const pr = 0.5 + 0.5 * Math.cos(phase * 6.283), pa = 0.5 + 0.5 * Math.cos(m * a + (cell % 2) * Math.PI + ph);
+          bump = pr * pr * pa * pa * Math.min(1, t * 6) * (1 - Math.min(1, Math.max(0, (t - 0.93) / 0.07)));
+          h += bump * 0.075 * (1.1 - t * 0.5);
+        }
         pos.push(Math.cos(a) * rr * ecc, h, Math.sin(a) * rr / ecc);
         if (dark) c.copy(under).multiplyScalar(0.8 + 0.4 * R());
-        else c.copy(top).lerp(top2, 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 4)).lerp(rim, Math.pow(t, 4) * 0.8).multiplyScalar(0.85 + 0.25 * R());
+        else c.copy(top).lerp(top2, 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 4)).lerp(rim, hi ? Math.pow(t, 9) * 0.9 : Math.pow(t, 4) * 0.8).multiplyScalar(hi ? 0.62 + 0.55 * bump + 0.12 * R() : 0.85 + 0.25 * R());
         col.push(c.r, c.g, c.b);
       }
     }
@@ -780,7 +797,7 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
     return base;
   };
   const bt = layer(false), bb = layer(true);
-  const ot = bt + 1 + (rings - 1) * seg, ob = bb + 1 + (rings - 1) * seg, s0 = pos.length / 3;
+  const ot = bt + 1 + ((hi ? 34 : 3) - 1) * seg, ob = bb + 1 + (3 - 1) * seg, s0 = pos.length / 3;
   for (let k = 0; k < seg; k++) for (const o2 of [ot + k, ob + k]) { pos.push(pos[o2 * 3], pos[o2 * 3 + 1], pos[o2 * 3 + 2]); c.copy(rim); col.push(c.r, c.g, c.b); }
   for (let k = 0; k < seg; k++) { const k2 = (k + 1) % seg, a0 = s0 + k * 2, a1 = s0 + k2 * 2; idx.push(a0, a1, a0 + 1, a1, a1 + 1, a0 + 1); }
   const g = new THREE.BufferGeometry();
