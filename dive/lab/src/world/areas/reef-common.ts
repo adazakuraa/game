@@ -383,6 +383,10 @@ export type CoralKind = {
   /** branching と一緒に：ハナヤサイ（短い太い枝が半球に密）／ウミウチワ・ヤギ（平面の分岐） */
   cauli?: boolean;
   fan?: boolean;
+  /** 葉状（ウスコモン・ハマサンゴ葉状）／軟サンゴ（ウミトサカ）／藻（ホンダワラ・サボテングサ） */
+  foli?: boolean;
+  soft?: boolean;
+  algae?: boolean;
   /** 高さの範囲（m） */
   h: [number, number];
   /** 幅の倍率（テーブルは横に広がる） */
@@ -427,7 +431,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
     // 形違いごとに読む（標準と遠景）
     const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
     if (k.branching) {
-      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53) : buildBranchGeo(900 + v * 37 + k.count), map: null });
+      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.foli ? buildFoliGeo(800 + v * 23) : k.soft ? buildSoftGeo(850 + v * 19) : k.algae ? buildAlgaeGeo(950 + v * 17, v) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53, v % 5) : buildBranchGeo(900 + v * 37 + k.count), map: null });
       return shapes;
     }
     await Promise.all(k.names.map(async (nm, idx) => {
@@ -720,37 +724,73 @@ export function buildBranchGeo(seed: number): THREE.BufferGeometry {
   return g;
 }
 
-/** テーブルサンゴ：写真は、うねる円盤が何枚も重なって棚になる。縁は白っぽく、表面は粒の斑（頂点色の濃淡） */
-export function buildTableGeo(seed: number): THREE.BufferGeometry {
+/** テーブルサンゴ（ミドリイシ）。style: 0 階段状に重なる／1 大きな 1 枚板／2 縁がフリル／3 ねじれ／4 柱＋板。
+ * 縁は薄く不規則に波打ち欠ける。表面は細かい粒（ポリプ）と放射状の筋、縁は白、裏は暗い。板から短い枝が立つ。色は褐色〜緑〜紫のむら。 */
+export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
   const R = rng(seed);
-  const seg = 24, rings = 5;
+  const seg = 28, rings = 4;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const top = new THREE.Color(0.55, 0.37, 0.2), rim = new THREE.Color(0.9, 0.78, 0.65), c = new THREE.Color();
+  const palT: THREE.Color[] = [new THREE.Color(0.5, 0.36, 0.22), new THREE.Color(0.38, 0.4, 0.22), new THREE.Color(0.42, 0.3, 0.38), new THREE.Color(0.55, 0.45, 0.3)];
+  const top = palT[Math.floor(R() * palT.length)].clone(), rim = new THREE.Color(0.9, 0.84, 0.74), under = new THREE.Color(0.14, 0.1, 0.07), c = new THREE.Color();
   // 柄
-  const st = new THREE.CylinderGeometry(0.28, 0.45, 1.0, 5, 1, true); st.translate(0, 0.5, 0);
+  const stR = style === 4 ? 0.2 : 0.3;
+  const st = new THREE.CylinderGeometry(stR, stR * 1.5, 1.0, 5, 1, true); st.translate(0, 0.5, 0);
   const sp = st.attributes.position;
-  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.35, 0.25, 0.15); }
+  for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.25, 0.18, 0.12); }
   for (const x of st.index!.array) idx.push(x);
-  const tiers = 2 + Math.floor(R() * 2);
+  const tiers = style === 1 ? 1 : style === 4 ? 1 : style === 0 ? 2 + Math.floor(R() * 3) : 2;
+  const notches = Array.from({ length: 3 }, () => ({ a: R() * 6.28, w: 0.2 + R() * 0.3, d: 0.15 + R() * 0.3 }));
   for (let tr = 0; tr < tiers; tr++) {
-    const rad = 3.0 * (1 - tr * 0.28), cx = (R() - 0.5) * 1.2 * tr, cz = (R() - 0.5) * 1.2 * tr, y0 = 1.05 + tr * 0.5;
-    const ph = R() * 6, f = 2 + Math.floor(R() * 3), tone = 0.8 + R() * 0.4;
-    const base = pos.length / 3;
-    pos.push(cx, y0, cz); col.push(top.r * tone, top.g * tone, top.b * tone);
-    for (let r = 1; r <= rings; r++) {
-      const t = r / rings;
-      for (let k = 0; k < seg; k++) {
-        const a = (k / seg) * Math.PI * 2;
-        const rr = rad * t * (1 + 0.15 * Math.sin(a * f + ph) + 0.06 * Math.sin(a * 7 + ph * 2));
-        pos.push(cx + Math.cos(a) * rr, y0 + 0.14 * Math.sin(t * 7 + a * 3 + ph) * t + 0.07 * Math.sin(a * 9 + ph) * t * t + t * t * 0.22 - Math.pow(t, 6) * 0.12, cz + Math.sin(a) * rr);
-        const sp2 = 0.8 + 0.28 * R() + 0.18 * Math.sin(a * 5 + ph + t * 6); // 色むら
-        c.copy(top).lerp(rim, Math.pow(t, 3.5) * 0.8).multiplyScalar(tone * sp2); col.push(c.r, c.g, c.b);
+    const rad = (style === 1 ? 3.6 : style === 4 ? 2.6 : 3.0) * (1 - tr * 0.24), cx = (R() - 0.5) * 1.2 * tr, cz = (R() - 0.5) * 1.2 * tr, y0 = (style === 4 ? 1.6 : 1.05) + tr * 0.5;
+    const ph = R() * 6, f = 2 + Math.floor(R() * 3), tone = 1.25 + R() * 0.5;
+    const frill = style === 2 ? 0.16 : 0.05, twist = style === 3 ? 0.5 + R() * 0.4 : 0;
+    const buildLayer = (dark: boolean) => {
+      const base = pos.length / 3;
+      const yo = dark ? -0.07 : 0;
+      pos.push(cx, y0 + yo, cz); c.copy(dark ? under : top).multiplyScalar(tone); col.push(c.r, c.g, c.b);
+      for (let r = 1; r <= rings; r++) {
+        const t = r / rings;
+        for (let k = 0; k < seg; k++) {
+          const a = (k / seg) * Math.PI * 2;
+          let nd = 1; for (const n of notches) { const da = Math.abs(((a - n.a + 9.42) % 6.283) - 3.14); if (da < n.w) nd -= n.d * (1 - da / n.w) * t * t; }
+          const rr = rad * t * nd * (1 + 0.15 * Math.sin(a * f + ph) + 0.08 * Math.sin(a * 7 + ph * 2) + 0.05 * Math.sin(a * 13 + ph));
+          const wave = frill * Math.sin(a * (style === 2 ? 14 : 9) + ph) * t * t * t;
+          const tw = twist * (Math.cos(a * 1 + ph) * t * t);
+          const lift = 0.14 * Math.sin(t * 7 + a * 3 + ph) * t + t * t * 0.22 - Math.pow(t, 6) * 0.12;
+          pos.push(cx + Math.cos(a) * rr, y0 + yo + lift + wave + tw, cz + Math.sin(a) * rr);
+          if (dark) c.copy(under).multiplyScalar(0.8 + 0.4 * R());
+          else {
+            // 粒（ポリプ）と放射状の筋、縁は白、色のむら（淡褐〜緑〜紫）
+            const streak = 0.9 + 0.1 * Math.sin(a * 36 + ph) * (1 - t * 0.3);
+            const grain = 0.82 + 0.3 * R();
+            const patch = 0.5 + 0.5 * Math.sin(a * 2 + ph + t * 3);
+            c.copy(top).lerp(palT[(Math.floor(ph) + 1) % palT.length], patch * 0.5).lerp(rim, Math.pow(t, 3) * 0.9).multiplyScalar(tone * streak * grain);
+          }
+          col.push(c.r, c.g, c.b);
+        }
       }
-    }
-    for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
-    for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
-      const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
-      idx.push(a0, a1, b0, a1, b1, b0);
+      for (let k = 0; k < seg; k++) idx.push(base, base + 1 + ((k + 1) % seg), base + 1 + k);
+      for (let r = 0; r < rings - 1; r++) for (let k = 0; k < seg; k++) {
+        const a0 = base + 1 + r * seg + k, a1 = base + 1 + r * seg + (k + 1) % seg, b0 = a0 + seg, b1 = a1 + seg;
+        idx.push(a0, a1, b0, a1, b1, b0);
+      }
+      return base;
+    };
+    buildLayer(false);
+    buildLayer(true);
+    // 板から立つ短い枝（ミドリイシ）
+    const nb = 3 + Math.floor(R() * 4);
+    for (let i = 0; i < nb; i++) {
+      const a = R() * 6.28, rr = rad * (0.15 + R() * 0.55);
+      const x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr, y = y0 + 0.12 + (rr / rad) ** 2 * 0.2;
+      const hh = 0.12 + R() * 0.18;
+      const tc = top.clone().lerp(rim, 0.45);
+      const b0 = pos.length / 3;
+      const tx = (R() - 0.5) * 0.12, tz = (R() - 0.5) * 0.12;
+      for (const [yy, rr2, ox, oz] of [[0, 0.045, 0, 0], [hh, 0.03, tx, tz]] as number[][]) for (let k = 0; k < 3; k++) {
+        const an = (k / 3) * 6.283; pos.push(x + ox + Math.cos(an) * rr2, y + yy, z + oz + Math.sin(an) * rr2); col.push(tc.r, tc.g, tc.b);
+      }
+      for (let k = 0; k < 3; k++) { const k2 = (k + 1) % 3; idx.push(b0 + k, b0 + 3 + k, b0 + k2, b0 + k2, b0 + 3 + k, b0 + 3 + k2); }
     }
   }
   const g = new THREE.BufferGeometry();
@@ -759,6 +799,92 @@ export function buildTableGeo(seed: number): THREE.BufferGeometry {
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+/** 葉状サンゴ（ウスコモン・ハマサンゴの葉状）：波打つ薄い葉が起き上がって重なる。高さ ≒ 0.5 */
+export function buildFoliGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const pals = [new THREE.Color(0.42, 0.38, 0.24), new THREE.Color(0.4, 0.36, 0.4), new THREE.Color(0.34, 0.4, 0.26)];
+  const cb = pals[Math.floor(R() * pals.length)], c = new THREE.Color();
+  const n = 6 + Math.floor(R() * 4);
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * 6.283 + R() * 0.5, rad = 0.12 + R() * 0.3, w = 0.28 + R() * 0.2, h = 0.3 + R() * 0.25, lean = 0.35 + R() * 0.4;
+    const ox = Math.cos(ang) * rad, oz = Math.sin(ang) * rad, dx = Math.cos(ang), dz = Math.sin(ang), px = -dz, pz = dx, ph = R() * 6;
+    const base = pos.length / 3, nu = 7, nv = 4;
+    for (let v = 0; v <= nv; v++) for (let u = 0; u <= nu; u++) {
+      const fu = u / nu - 0.5, fv = v / nv;
+      const edge = 1 - Math.pow(Math.abs(fu) * 2, 2) * 0.5 + 0.12 * Math.sin(fu * 9 + ph) * fv;
+      const hh = h * fv * edge;
+      const x = ox + px * fu * w * (1 + fv * 0.3) + dx * (lean * fv * h + 0.05 * Math.sin(fu * 8 + ph) * fv);
+      const z = oz + pz * fu * w * (1 + fv * 0.3) + dz * (lean * fv * h + 0.05 * Math.sin(fu * 8 + ph) * fv);
+      pos.push(x, hh, z);
+      c.copy(cb).lerp(new THREE.Color(0.85, 0.8, 0.7), Math.pow(fv, 3) * 0.7).multiplyScalar(0.75 + 0.3 * R());
+      col.push(c.r, c.g, c.b);
+    }
+    for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++) {
+      const a = base + v * (nu + 1) + u, b = a + 1, d = a + nu + 1, e = d + 1;
+      idx.push(a, b, d, b, e, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** 軟サンゴ（ウミトサカ・ウミアザミ）：太い幹から丸い指状の枝が分かれる。淡いクリーム〜褐色。高さ ≒ 0.35 */
+export function buildSoftGeo(seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  const T = tubeBuilder();
+  const pals: [THREE.Color, THREE.Color][] = [
+    [new THREE.Color(0.4, 0.33, 0.26), new THREE.Color(0.6, 0.55, 0.46)],
+    [new THREE.Color(0.32, 0.3, 0.24), new THREE.Color(0.5, 0.48, 0.4)],
+    [new THREE.Color(0.5, 0.36, 0.38), new THREE.Color(0.8, 0.65, 0.62)],
+  ];
+  const [cb, ct] = pals[Math.floor(R() * pals.length)];
+  const o = new THREE.Vector3(0, 0, 0);
+  const top = new THREE.Vector3((R() - 0.5) * 0.06, 0.2, (R() - 0.5) * 0.06);
+  T.seg(o, top, 0.09, 0.07, cb, cb);
+  const n = 7 + Math.floor(R() * 6);
+  for (let i = 0; i < n; i++) {
+    const a = R() * 6.283, el = 0.4 + R() * 0.9;
+    const d = new THREE.Vector3(Math.cos(a) * Math.cos(el) * 0.9, Math.sin(el), Math.sin(a) * Math.cos(el) * 0.9).normalize();
+    const e1 = top.clone().addScaledVector(d, 0.1 + R() * 0.07);
+    T.seg(top, e1, 0.06, 0.05, cb, cb);
+    for (let k = 0; k < 2 + Math.floor(R() * 2); k++) {
+      const d2 = d.clone().add(new THREE.Vector3((R() - 0.5) * 0.9, R() * 0.4, (R() - 0.5) * 0.9)).normalize();
+      T.seg(e1, e1.clone().addScaledVector(d2, 0.08 + R() * 0.07), 0.045, 0.04, cb, ct);
+    }
+  }
+  return T.done();
+}
+
+/** 藻：variant 0 ホンダワラ（褐色の小さな枝と気泡）／1 サボテングサ（白っぽい小節の連なり）／2 イワヅタ・ミル（緑の房）。高さ ≒ 0.3 */
+export function buildAlgaeGeo(seed: number, variant = 0): THREE.BufferGeometry {
+  const R = rng(seed);
+  const T = tubeBuilder();
+  const v = variant % 3;
+  const cb = v === 0 ? new THREE.Color(0.32, 0.22, 0.1) : v === 1 ? new THREE.Color(0.5, 0.5, 0.42) : new THREE.Color(0.18, 0.3, 0.12);
+  const ct = v === 0 ? new THREE.Color(0.5, 0.36, 0.16) : v === 1 ? new THREE.Color(0.78, 0.78, 0.68) : new THREE.Color(0.22, 0.3, 0.14);
+  const n = v === 1 ? 7 : 10;
+  for (let i = 0; i < n; i++) {
+    const a = R() * 6.283, tilt = 0.15 + R() * 0.5;
+    const d = new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt));
+    let p = new THREE.Vector3((R() - 0.5) * 0.1, 0, (R() - 0.5) * 0.1);
+    const segs = v === 1 ? 5 : 3;
+    for (let k = 0; k < segs; k++) {
+      const len = v === 1 ? 0.05 : 0.09 + R() * 0.05;
+      const q = p.clone().addScaledVector(d, len);
+      T.seg(p, q, v === 1 ? 0.035 : 0.015, v === 1 ? 0.03 : 0.012, cb, k === segs - 1 ? ct : cb);
+      if (v !== 1 && R() < 0.8) T.seg(q, q.clone().add(new THREE.Vector3((R() - 0.5) * 0.14, 0.05 + R() * 0.07, (R() - 0.5) * 0.14)), 0.012, 0.008, cb, ct);
+      d.add(new THREE.Vector3((R() - 0.5) * 0.4, 0, (R() - 0.5) * 0.4)).normalize();
+      p = q;
+    }
+  }
+  return T.done();
 }
 
 /** 小さな丸い群体（塊状サンゴの頭・被覆状の盛り上がり）：低ポリの凸凹ドーム。くすんだ黄土・オリーブ・灰紫のまだら */
