@@ -386,6 +386,8 @@ export type CoralKind = {
   /** 葉状（ウスコモン・ハマサンゴ葉状）／軟サンゴ（ウミトサカ）／藻（ホンダワラ・サボテングサ） */
   foli?: boolean;
   soft?: boolean;
+  /** 別種の形：コモン（球状の突起）／ショウガ（板が立つ）／キクメイシ（半球で目地）／ハマサンゴ（なめらかな塊・環礁状） */
+  shape?: 'knob' | 'ginger' | 'favi' | 'massive';
   algae?: boolean;
   /** 高さの範囲（m） */
   h: [number, number];
@@ -406,6 +408,24 @@ export type CoralKind = {
 const PALETTE: [number, number, number][] = [
   [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.92, 1.04], [1.04, 0.96, 0.92], [1.04, 1.04, 0.9], [0.92, 1.0, 0.95],
 ];
+
+let _grain: THREE.Texture | null = null;
+/** ポリプの粒（小さな凹みの点の並び）。マップと凹凸の両方に使う */
+function grainTex(): THREE.Texture {
+  if (_grain) return _grain;
+  const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const g = cv.getContext('2d')!;
+  g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, n, n);
+  const R = rng(77);
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+    const x = (i + 0.5 + (R() - 0.5) * 0.3) * (n / 8), y = (j + 0.5 + (R() - 0.5) * 0.3) * (n / 8), r = 3 + R() * 1.5;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, '#5a5a5a'); gr.addColorStop(1, '#e8e8e8');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (_grain = t);
+}
 
 export type CoralOpts = {
   base: string; mobile: boolean;
@@ -431,7 +451,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
     // 形違いごとに読む（標準と遠景）
     const shapes: { hi: THREE.BufferGeometry | null; lo: THREE.BufferGeometry; map: THREE.Texture | null }[] = [];
     if (k.branching) {
-      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.foli ? buildFoliGeo(800 + v * 23) : k.soft ? buildSoftGeo(850 + v * 19) : k.algae ? buildAlgaeGeo(950 + v * 17, v) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53, v % 5) : buildBranchGeo(900 + v * 37 + k.count), map: null });
+      for (let v = 0; v < k.branching; v++) shapes.push({ hi: null, lo: k.fan ? buildFanGeo(700 + v * 41) : k.shape ? buildShapeGeo(k.shape, 1000 + v * 13) : k.foli ? buildFoliGeo(800 + v * 23) : k.soft ? buildSoftGeo(850 + v * 19) : k.algae ? buildAlgaeGeo(950 + v * 17, v) : k.cauli ? buildCauliGeo(600 + v * 31) : k.dome ? buildDomeGeo(500 + v * 29) : k.table ? buildTableGeo(300 + v * 53, v % 5) : buildBranchGeo(900 + v * 37 + k.count), map: null });
       return shapes;
     }
     await Promise.all(k.names.map(async (nm, idx) => {
@@ -501,7 +521,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         const list = per[si].filter((q) => q.near === near);
         const geo = near && sh.hi ? sh.hi : sh.lo;
         if (!list.length) continue;
-        const mat = new THREE.MeshStandardMaterial({ map: sh.map, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
+        const mat = new THREE.MeshStandardMaterial({ map: sh.map, bumpMap: k.table ? sh.map : null, bumpScale: 4, vertexColors: !!geo.attributes.color, roughness: 0.85, side: THREE.DoubleSide, alphaTest: 0.4 });
         if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace;
         underwater(mat, {}, 'coral');
         const inst = new THREE.InstancedMesh(geo, mat, list.length);
@@ -738,16 +758,16 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
   const sp = st.attributes.position;
   for (let i = 0; i < sp.count; i++) { pos.push(sp.getX(i), sp.getY(i), sp.getZ(i)); col.push(0.25, 0.18, 0.12); }
   for (const x of st.index!.array) idx.push(x);
-  const tiers = style === 1 ? 1 : style === 4 ? 1 : style === 0 ? 2 + Math.floor(R() * 3) : 2;
+  const tiers = style === 1 || style === 4 ? 1 : 1 + Math.floor(R() * 2);
   const notches = Array.from({ length: 3 }, () => ({ a: R() * 6.28, w: 0.2 + R() * 0.3, d: 0.15 + R() * 0.3 }));
   for (let tr = 0; tr < tiers; tr++) {
-    const rad = (style === 1 ? 3.6 : style === 4 ? 2.6 : 3.0) * (1 - tr * 0.24), cx = (R() - 0.5) * 1.2 * tr, cz = (R() - 0.5) * 1.2 * tr, y0 = (style === 4 ? 1.6 : 1.05) + tr * 0.5;
-    const ph = R() * 6, f = 2 + Math.floor(R() * 3), tone = 1.25 + R() * 0.5;
+    const rad = (style === 1 ? 3.6 : style === 4 ? 2.6 : 3.0) * (1 - tr * 0.24), cx = (R() < 0.5 ? -1 : 1) * (0.9 + R() * 0.8) * tr, cz = (R() - 0.5) * 1.6 * tr, y0 = (style === 4 ? 1.6 : 1.05) + tr * 0.22;
+    const ph = R() * 6, f = 2 + Math.floor(R() * 3), tone = 0.85 + R() * 0.3;
     const frill = style === 2 ? 0.16 : 0.05, twist = style === 3 ? 0.5 + R() * 0.4 : 0;
     const buildLayer = (dark: boolean) => {
       const base = pos.length / 3;
-      const yo = dark ? -0.07 : 0;
-      pos.push(cx, y0 + yo, cz); c.copy(dark ? under : top).multiplyScalar(tone); col.push(c.r, c.g, c.b);
+      const yo = 0;
+      pos.push(cx, y0 - (dark ? 0.22 : 0), cz); c.copy(dark ? under : top).multiplyScalar(tone); col.push(c.r, c.g, c.b);
       for (let r = 1; r <= rings; r++) {
         const t = r / rings;
         for (let k = 0; k < seg; k++) {
@@ -757,7 +777,7 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
           const wave = frill * Math.sin(a * (style === 2 ? 14 : 9) + ph) * t * t * t;
           const tw = twist * (Math.cos(a * 1 + ph) * t * t);
           const lift = 0.14 * Math.sin(t * 7 + a * 3 + ph) * t + t * t * 0.22 - Math.pow(t, 6) * 0.12;
-          pos.push(cx + Math.cos(a) * rr, y0 + yo + lift + wave + tw, cz + Math.sin(a) * rr);
+          pos.push(cx + Math.cos(a) * rr, y0 + yo + lift + wave + tw - (dark ? 0.04 + 0.2 * Math.pow(1 - t, 1.5) : 0), cz + Math.sin(a) * rr);
           if (dark) c.copy(under).multiplyScalar(0.8 + 0.4 * R());
           else {
             // 粒（ポリプ）と放射状の筋、縁は白、色のむら（淡褐〜緑〜紫）
@@ -776,8 +796,14 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
       }
       return base;
     };
-    buildLayer(false);
-    buildLayer(true);
+    const bt = buildLayer(false);
+    const bb = buildLayer(true);
+    // 縁の断面（薄い白い帯）：上の板と裏の板の外周をつなぐ
+    {
+      const ot = bt + 1 + (rings - 1) * seg, ob = bb + 1 + (rings - 1) * seg, s0 = pos.length / 3;
+      for (let k = 0; k < seg; k++) { for (const o2 of [ot + k, ob + k]) { pos.push(pos[o2 * 3], pos[o2 * 3 + 1], pos[o2 * 3 + 2]); c.set(0.88, 0.84, 0.76).multiplyScalar(0.9 + 0.1 * R()); col.push(c.r, c.g, c.b); } }
+      for (let k = 0; k < seg; k++) { const k2 = (k + 1) % seg, a0 = s0 + k * 2, a1 = s0 + k2 * 2; idx.push(a0, a1, a0 + 1, a1, a1 + 1, a0 + 1); }
+    }
     // 板から立つ短い枝（ミドリイシ）
     const nb = 3 + Math.floor(R() * 4);
     for (let i = 0; i < nb; i++) {
@@ -798,6 +824,9 @@ export function buildTableGeo(seed: number, style = 0): THREE.BufferGeometry {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  const uv: number[] = [];
+  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * 1.5, pos[i + 2] * 1.5);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return g;
 }
 
@@ -987,4 +1016,78 @@ export function buildFanGeo(seed: number): THREE.BufferGeometry {
   T.seg(base, stem, 0.03, 0.025, cb, cb);
   grow(stem, 0, 0.26, 0.022, 4);
   return T.done();
+}
+
+/** 別種の形。knob：コモンサンゴ（小さな球状の突起の塊）／ginger：ショウガサンゴ（立ち上がる板）／favi：キクメイシ（半球で目地状）／massive：ハマサンゴ（なめらかな塊、環礁状）。高さ ≒ 0.5 */
+export function buildShapeGeo(kind: 'knob' | 'ginger' | 'favi' | 'massive', seed: number): THREE.BufferGeometry {
+  const R = rng(seed);
+  if (kind === 'ginger') {
+    const pos: number[] = [], col: number[] = [], idx: number[] = [];
+    const c = new THREE.Color(), cb = new THREE.Color(0.5, 0.44, 0.28), ct = new THREE.Color(0.75, 0.68, 0.5);
+    const n = 7 + Math.floor(R() * 5);
+    for (let i = 0; i < n; i++) {
+      const ox = (R() - 0.5) * 0.5, oz = (R() - 0.5) * 0.5, a = R() * 3.14, w = 0.12 + R() * 0.16, h = 0.35 + R() * 0.3, ph = R() * 6;
+      const dx = Math.cos(a), dz = Math.sin(a), base = pos.length / 3, nu = 4, nv = 4;
+      for (let v = 0; v <= nv; v++) for (let u = 0; u <= nu; u++) {
+        const fu = u / nu - 0.5, fv = v / nv;
+        const hh = h * fv * (1 + 0.25 * Math.sin(fu * 10 + ph) * fv);
+        pos.push(ox + dx * fu * w * 2 + Math.sin(fv * 3 + ph) * 0.03, hh, oz + dz * fu * w * 2);
+        c.copy(cb).lerp(ct, Math.pow(fv, 2)).multiplyScalar(0.8 + 0.3 * R()); col.push(c.r, c.g, c.b);
+      }
+      for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++) { const q = base + v * (nu + 1) + u; idx.push(q, q + 1, q + nu + 1, q + 1, q + nu + 2, q + nu + 1); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+  const detail = kind === 'favi' ? 2 : 1;
+  let g: THREE.BufferGeometry = mergeVertices(new THREE.IcosahedronGeometry(0.5, detail).deleteAttribute('normal').deleteAttribute('uv'));
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const ph = R() * 50;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (y < -0.05) y = -0.05; // 下は地面に埋める
+    const r0 = Math.hypot(x, z);
+    let k = 1;
+    if (kind === 'massive') {
+      k = 1 + 0.12 * (fbm3(x * 2.5 + ph, y * 2.5, z * 2.5, 2, 3));
+      if (y > 0.1) y -= 0.1 * Math.exp(-r0 * r0 * 40); // 頂の凹み＝環礁状
+    } else if (kind === 'favi') {
+      k = 1 + 0.03 * fbm3(x * 3 + ph, y * 3, z * 3, 2, 5);
+    }
+    p.setXYZ(i, x * k, y * (kind === 'knob' ? 0.8 : 0.85) * k, z * k);
+  }
+  if (kind === 'favi') {
+    // 目地状：面ごとに色を変える（多角形の小室）。面ごとの法線（平らな面）
+    g = g.toNonIndexed();
+    const pp = g.attributes.position as THREE.BufferAttribute, cc: number[] = [];
+    const c = new THREE.Color();
+    for (let i = 0; i < pp.count; i += 3) {
+      const t = 0.7 + 0.5 * R();
+      c.setRGB(0.5 * t, 0.46 * t, 0.3 * t);
+      for (let k = 0; k < 3; k++) cc.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+  // 色：褐〜黄土〜灰緑
+  const cols: THREE.Color[] = [new THREE.Color(0.48, 0.4, 0.26), new THREE.Color(0.4, 0.42, 0.3), new THREE.Color(0.5, 0.36, 0.3)];
+  const cb = cols[Math.floor(R() * 3)], cc2: number[] = [], c = new THREE.Color();
+  if (kind === 'knob') {
+    // 小さな球状の突起を表面に散らす
+    const parts: THREE.BufferGeometry[] = [g];
+    const base = new THREE.IcosahedronGeometry(1, 0);
+    for (let i = 0; i < 38; i++) {
+      const a = R() * 6.283, el = Math.acos(1 - R() * 0.95), r = 0.1 + R() * 0.05;
+      const q = base.clone().scale(r, r, r).translate(Math.sin(el) * Math.cos(a) * 0.44, Math.cos(el) * 0.38 + 0.02, Math.sin(el) * Math.sin(a) * 0.44);
+      parts.push(q.toNonIndexed());
+    }
+    g = mergeGeoms(parts.map((q) => (q.index ? q.toNonIndexed() : q)));
+  }
+  const pn = g.attributes.position;
+  for (let i = 0; i < pn.count; i++) { c.copy(cb).multiplyScalar(0.8 + 0.3 * (kind === 'knob' ? Math.min(1, Math.max(0, pn.getY(i) * 1.2)) : 0.5)); cc2.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cc2, 3));
+  g.computeVertexNormals();
+  return g;
 }
