@@ -12,15 +12,21 @@ import { fbm, fbm3, rng } from '../noise';
 import { HeightGrid, boulderGeometry, deepLight, diverLight, scatterGLB, surfaceMaterial, terrainGeometry, type Placement } from '../blue-common';
 import { mergeGeoms } from '../reef';
 import { underwater } from '../../water/optics';
+import { noduleGeometry, clamGeometry, gorgonianBushGeometry, gorgonianGeometry, hagfishGeometry, osedaxGeometry, seaPigGeometry, seaStarGeometry, squatLobsterGeometry, tubeGeo, urchinGeometry, whaleSkeleton } from '../deep-fauna';
 
 const SIZE = 160;
 const VENT = { x: 8, z: 36 };
+const WHALE = { x: 22, z: -34, yaw: 0.35 }; // 鯨骨（体長 12 m）
+const OUTCROP = { x: -36, z: 26 }; // 海山の岩（海綿・ヤギ類・ウミユリが付く硬い底）
 
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 function height(x: number, z: number): number {
   let h = -690 - (z + 75) * 0.35; // 沖へ向かってゆるく下る
-  h += fbm(x * 0.02, z * 0.02, 4, 61) * 3.2 + fbm(x * 0.09, z * 0.09, 3, 62) * 0.7 + fbm(x * 0.5, z * 0.5, 2, 63) * 0.08;
+  // 深海底は細かい堆積物：ゆるい起伏と、生き物がつくる低い盛り上がり・くぼみだけ（岩のゴツゴツにしない）
+  h += fbm(x * 0.02, z * 0.02, 4, 61) * 2.4 + fbm(x * 0.07, z * 0.07, 3, 62) * 0.35 + fbm(x * 0.45, z * 0.45, 2, 63) * 0.05;
+  const mound = fbm(x * 0.9 + 40, z * 0.9, 2, 64); h += Math.max(0, mound - 0.1) * 0.12; // 巣穴の盛り土
+  const oc = Math.hypot(x - OUTCROP.x, z - OUTCROP.z); h += Math.exp(-Math.pow(oc / 9, 2)) * 1.4;
   // 熱水の丘（玄武岩の台地）
   const d = Math.hypot(x - VENT.x, z - VENT.z);
   h += Math.exp(-Math.pow(d / 20, 2)) * 6.5 * (0.8 + 0.4 * fbm(x * 0.1, z * 0.1, 2, 70));
@@ -88,86 +94,28 @@ function tube(path: THREE.Curve<THREE.Vector3>, radius: number, seg: number, col
   return g;
 }
 function crinoidGeometry(): THREE.BufferGeometry {
+  // 写真（NOAA_stalked_crinoid.jpg）：クリーム〜淡い黄褐色。太い節のある柄、先で約 10 本の腕が放射状に開き、各腕に細かい羽枝が並ぶ
   const parts: THREE.BufferGeometry[] = [];
+  const cream = new THREE.Color(0.92, 0.8, 0.62);
   const stalk = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.12, 0.35, 0.03), new THREE.Vector3(0.05, 0.75, 0));
-  parts.push(tube(stalk, 0.012, 8, new THREE.Color(0.8, 0.75, 0.65)));
+  parts.push(tube(stalk, 0.02, 8, cream));
   const top = new THREE.Vector3(0.05, 0.75, 0);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-    const arm = new THREE.CubicBezierCurve3(top.clone(), top.clone().add(new THREE.Vector3(c * 0.1, 0.1, s * 0.1)), top.clone().add(new THREE.Vector3(c * 0.22, 0.2, s * 0.22)), top.clone().add(new THREE.Vector3(c * 0.2, 0.34, s * 0.2)));
-    parts.push(tube(arm, 0.007, 7, new THREE.Color(0.95, 0.55 + (i % 2) * 0.3, 0.35 + (i % 2) * 0.4)));
+    const arm = new THREE.CubicBezierCurve3(top.clone(), top.clone().add(new THREE.Vector3(c * 0.1, 0.08, s * 0.1)), top.clone().add(new THREE.Vector3(c * 0.25, 0.14, s * 0.25)), top.clone().add(new THREE.Vector3(c * 0.34, 0.12, s * 0.34)));
+    parts.push(tube(arm, 0.008, 7, cream));
+    // 羽枝の帯（腕に沿う細長い板）
+    const blade = new THREE.ConeGeometry(0.045, 0.3, 3, 1);
+    blade.scale(1, 1, 0.25); blade.rotateZ(-Math.PI / 2); blade.translate(0.17, 0.0, 0);
+    blade.rotateY(-a); blade.translate(top.x + c * 0.17, top.y + 0.12, top.z + s * 0.17);
+    blade.deleteAttribute('uv');
+    const bc = new Float32Array(blade.attributes.position.count * 3);
+    for (let k = 0; k < bc.length; k += 3) { bc[k] = 0.95; bc[k + 1] = 0.85; bc[k + 2] = 0.68; }
+    blade.setAttribute('color', new THREE.BufferAttribute(bc, 3));
+    blade.deleteAttribute('normal'); blade.computeVertexNormals();
+    parts.push(blade.index ? blade.toNonIndexed() : blade);
   }
-  return mergeGeoms(parts);
-}
-function spongeVaseGeometry(): THREE.BufferGeometry {
-  // 深海のガラス海綿：細い柄から広がる杯（上が大きく開く）。内側が見える
-  const prof: [number, number][] = [[0.02, 0], [0.035, 0.2], [0.08, 0.45], [0.15, 0.72], [0.19, 0.95], [0.2, 1.0], [0.17, 0.99], [0.13, 0.78], [0.07, 0.5], [0.03, 0.3], [0.012, 0.1]];
-  const pts = prof.map(([r, y]) => new THREE.Vector2(r, y));
-  const g = new THREE.LatheGeometry(pts, 16);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const n = fbm3(p.getX(i) * 14, p.getY(i) * 7, p.getZ(i) * 14, 2, 5);
-    const ang = Math.atan2(p.getZ(i), p.getX(i));
-    const lip = 1 + 0.12 * Math.sin(ang * 5 + p.getY(i) * 3);
-    p.setXYZ(i, p.getX(i) * (1 + n * 0.3) * lip, p.getY(i), p.getZ(i) * (1 + n * 0.3) * lip);
-  }
-  g.deleteAttribute('uv');
-  const c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) { const k = 0.7 + p.getY(i) * 0.3; c[i * 3] = 0.95 * k; c[i * 3 + 1] = 0.92 * k; c[i * 3 + 2] = 0.8 * k; }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.computeVertexNormals();
-  return g;
-}
-function lumpGeometry(): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(0.5, 3);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const v = new THREE.Vector3().fromBufferAttribute(p, i);
-    const n = fbm3(v.x * 4, v.y * 4, v.z * 4, 3, 8);
-    v.multiplyScalar(1 + n * 0.5);
-    v.y = Math.max(v.y, -0.15) * 0.8;
-    p.setXYZ(i, v.x, v.y + 0.12, v.z);
-  }
-  g.deleteAttribute('uv');
-  const c = new Float32Array(p.count * 3).fill(1);
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.computeVertexNormals();
-  return g;
-}
-function starGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const disc = new THREE.SphereGeometry(0.045, 8, 4); disc.scale(1, 0.35, 1);
-  parts.push(disc);
-  for (let i = 0; i < 5; i++) {
-    const arm = new THREE.ConeGeometry(0.035, 0.2, 6, 1); // 先が尖る
-    arm.scale(1, 1, 0.4);
-    arm.translate(0, 0.1, 0);
-    arm.rotateZ(-Math.PI / 2);
-    arm.rotateY((i / 5) * Math.PI * 2);
-    parts.push(arm);
-  }
-  for (const p of parts) p.deleteAttribute('uv');
-  const g = mergeGeoms(parts.map((p) => { const q = p.index ? p : p; return q; }));
-  const c = new Float32Array(g.attributes.position.count * 3);
-  for (let i = 0; i < c.length; i += 3) { c[i] = 0.95; c[i + 1] = 0.45; c[i + 2] = 0.3; }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.computeVertexNormals();
-  return g;
-}
-function cucumberGeometry(): THREE.BufferGeometry {
-  const g = new THREE.CapsuleGeometry(0.035, 0.2, 4, 8);
-  g.rotateZ(Math.PI / 2);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const n = fbm3(p.getX(i) * 30, p.getY(i) * 30, p.getZ(i) * 30, 2, 3);
-    p.setXYZ(i, p.getX(i), p.getY(i) * (1 + n * 0.3) + 0.03, p.getZ(i) * (1 + n * 0.3));
-  }
-  g.deleteAttribute('uv');
-  const c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) { c[i * 3] = 0.85; c[i * 3 + 1] = 0.6; c[i * 3 + 2] = 0.6; }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  g.computeVertexNormals();
-  return g;
+  return mergeGeoms(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
 }
 function faunaMat(key: string, double = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: double ? THREE.DoubleSide : THREE.FrontSide });
@@ -196,7 +144,7 @@ function lightedPoints(n: number, kind: 'snow' | 'smoke', box: number) {
         p.x += sin(uTime * 0.2 + aSeed * 6.28) * 0.4; p.z += cos(uTime * 0.17 + aSeed * 9.0) * 0.4;
         p = mod(p - uCam + uBox * 0.5, uBox) - uBox * 0.5;
         vec3 wp = uCam + p;
-        float size = 0.02 + aSeed * 0.03;
+        float size = 0.012 + aSeed * 0.018;
         float soft = 0.0;` : `
         float age = fract(uTime * (0.05 + aSeed * 0.03) + aSeed * 7.0);
         float spread = 0.15 + age * 2.4;
@@ -207,13 +155,13 @@ function lightedPoints(n: number, kind: 'snow' | 'smoke', box: number) {
         float soft = 1.0;`}
         float d = length(p);
         vDist = d;
-        float cone = smoothstep(0.7, 0.96, dot(p / max(d, 0.01), uDir)) * exp(-d * 0.07);
-        vLit = (0.05 + cone * 1.2 + exp(-d * 0.8) * 0.45) * uGain;
+        float cone = smoothstep(0.86, 0.985, dot(p / max(d, 0.01), uDir)) * exp(-d * 0.1);
+        vLit = ${kind === 'snow' ? '(cone * 0.5 + exp(-d * 1.2) * 0.07) * uGain' : '(0.05 + cone * 1.2 + exp(-d * 0.8) * 0.45) * uGain'};
         ${kind === 'smoke' ? 'vLit = vLit * 0.6 + (1.0 - age) * 0.5 * exp(-d * 0.05);' : ''}
         vSoft = soft;
         vec4 mv = viewMatrix * vec4(wp, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(size * 760.0 / max(-mv.z, 0.2), ${kind === 'snow' ? '1.5, 4.0' : '2.0, 90.0'});
+        gl_PointSize = clamp(size * 760.0 / max(-mv.z, 0.2), ${kind === 'snow' ? '1.2, 2.6' : '2.0, 90.0'});
       }`,
     fragmentShader: /* glsl */ `
       varying float vLit; varying float vDist; varying float vSoft;
@@ -239,37 +187,42 @@ export function buildDeepArea(ctx: AreaCtx): Area {
 
   // 泥の海底。傾きの急な所だけ黒い岩
   const terr = new THREE.Mesh(terrainGeometry(grid, 0.6, 2), surfaceMaterial({
-    key: 'deep-terr', deep: true, sandTex: 'coast_sand_01', sand: [0.6, 0.62, 0.68], rock: [0.26, 0.32, 0.42], top: [0.3, 0.3, 0.25],
-    sandSlope: 0.3, topAmt: 0, strata: 0, ripple: 0.3,
+    key: 'deep-terr', deep: true, sandTex: 'coast_sand_01', sand: [0.5, 0.5, 0.44], rock: [0.3, 0.3, 0.28], top: [0.3, 0.3, 0.25],
+    sandSlope: 0.85, topAmt: 0, strata: 0, ripple: 0.04,
   }));
   group.add(terr);
 
-  // 玄武岩の塊（丘の周りと泥地に点在）
+  // 玄武岩の塊。深海底の大半は泥で、硬い岩は丘（噴出孔）と海山の岩（OUTCROP）にだけ集まる
   const R = rng(404);
   const rocks: { x: number; z: number; r: number }[] = [];
   const parts: THREE.BufferGeometry[] = [];
-  const spots: { p: THREE.Vector3; n: THREE.Vector3 }[] = [];
-  const starts = [{ x: -30, z: -40 }, { x: 0, z: 10 }, { x: -12, z: 18 }, { x: 40, z: -10 }, { x: 24, z: 22 }];
+  const spots: { p: THREE.Vector3; n: THREE.Vector3; oc: boolean }[] = [];
+  const starts = [{ x: -30, z: -40 }, { x: 0, z: 10 }, { x: -12, z: 18 }, { x: 40, z: -10 }, { x: 24, z: 22 }, { x: WHALE.x - 6, z: WHALE.z - 8 }];
   const addRock = (x: number, z: number, r: number, h: number, seed: number) => {
     if (Math.abs(x) > 72 || Math.abs(z) > 72) return;
     if (starts.some((s) => Math.hypot(s.x - x, s.z - z) < r + 3.5)) return;
+    if (Math.hypot(x - WHALE.x, z - WHALE.z) < 11) return;
     if (rocks.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.95)) return;
     rocks.push({ x, z, r });
     parts.push(boulderGeometry(grid, x, grid.floor(x, z) - h * 0.15, z, r, h, seed, 1.3));
   };
-  for (let i = 0; i < 140; i++) {
-    const near = R() < 0.55;
-    const a = R() * 6.283, d = near ? 4 + R() * 28 : R() * 70;
+  for (let i = 0; i < 60; i++) {
+    const near = R() < 0.6;
+    const a = R() * 6.283, d = near ? 4 + R() * 26 : R() * 70;
     const x = near ? VENT.x + Math.cos(a) * d : (R() - 0.5) * 140, z = near ? VENT.z + Math.sin(a) * d : (R() - 0.5) * 140;
-    const big = R() < 0.25;
-    addRock(x, z, big ? 1.6 + R() * 2.2 : 0.4 + R() * 0.9, big ? 1.0 + R() * 1.4 : 0.3 + R() * 0.5, 600 + i * 17);
+    const big = R() < 0.2;
+    addRock(x, z, big ? 1.4 + R() * 1.8 : 0.35 + R() * 0.7, big ? 0.8 + R() * 1.0 : 0.25 + R() * 0.4, 600 + i * 17);
   }
-  const rockMat = surfaceMaterial({ key: 'deep-rock', deep: true, rock: [0.26, 0.31, 0.4], top: [0.3, 0.32, 0.27], sandSlope: -1, topAmt: 0.35, strata: 0, ripple: 0 });
+  for (let i = 0; i < 26; i++) { // 海山の岩（枕状溶岩の丸い塊が重なる）
+    const a = R() * 6.283, d = R() * 9;
+    addRock(OUTCROP.x + Math.cos(a) * d, OUTCROP.z + Math.sin(a) * d, 1.0 + R() * 2.2, 0.9 + R() * 1.6, 900 + i * 13);
+  }
+  const rockMat = surfaceMaterial({ key: 'deep-rock', deep: true, rock: [0.26, 0.29, 0.29], top: [0.42, 0.42, 0.36], sandSlope: -1, topAmt: 0.55, strata: 0, ripple: 0 });
   if (parts.length) {
     const rm = new THREE.Mesh(mergeGeoms(parts), rockMat);
     group.add(rm);
     const pos = rm.geometry.attributes.position, nrm = rm.geometry.attributes.normal;
-    for (let i = 0; i < pos.count; i += 3) if (nrm.getY(i) > 0.4) spots.push({ p: new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)), n: new THREE.Vector3(nrm.getX(i), nrm.getY(i), nrm.getZ(i)) });
+    for (let i = 0; i < pos.count; i += 3) if (nrm.getY(i) > 0.3) spots.push({ p: new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)), n: new THREE.Vector3(nrm.getX(i), nrm.getY(i), nrm.getZ(i)), oc: Math.hypot(pos.getX(i) - OUTCROP.x, pos.getZ(i) - OUTCROP.z) < 16 });
   }
 
   // チムニーの群れ（丘の上）
@@ -291,7 +244,7 @@ export function buildDeepArea(ctx: AreaCtx): Area {
   group.add(new THREE.Mesh(mergeGeoms(chim), chimMat));
 
   // 噴出孔まわりの赤錆色の斑点（濃茶の堆積）は頂点色で済ませ、煙と光を足す
-  const snow = lightedPoints(ctx.mobile ? 2600 : 5200, 'snow', 18);
+  const snow = lightedPoints(ctx.mobile ? 500 : 1100, 'snow', 14);
   const smoke = lightedPoints(ctx.mobile ? 160 : 320, 'smoke', 1);
   (smoke.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(chimTops[0]).add(new THREE.Vector3(0, -0.4, 0));
   group.add(snow, smoke);
@@ -303,48 +256,119 @@ export function buildDeepArea(ctx: AreaCtx): Area {
   (smoke2.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(chimTops[2]).add(new THREE.Vector3(0, -0.3, 0));
   group.add(smoke2);
 
-  // 海底の生き物（インスタンス）
+  // ---- 海底の生き物（インスタンス）。泥の上＝ナマコの群れ・クモヒトデ・ウミエラ・ウニ・エビ。硬い岩の上＝海綿・ウミユリ・ヤギ類
   const Rf = rng(808);
   const Y = new THREE.Vector3(0, 1, 0);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), C = new THREE.Color();
-  const spread = (geo: THREE.BufferGeometry, mat: THREE.Material, count: number, h: [number, number], onRock: number, tint: (i: number) => [number, number, number], nearVent = 0.4) => {
-    const im = new THREE.InstancedMesh(geo, mat, count);
-    geo.computeBoundingBox();
-    const bs = geo.boundingBox!.getSize(new THREE.Vector3());
-    const bh = Math.max(bs.x, bs.y, bs.z) || 1;
+  type Pt = { x: number; z: number } | null;
+  const gauss = () => (Rf() + Rf() + Rf() - 1.5) * 0.9;
+  const inBounds = (x: number, z: number) => Math.abs(x) < 70 && Math.abs(z) < 70;
+  const placeAt = (geo: THREE.BufferGeometry, mat: THREE.Material, count: number, h: [number, number], pick: () => Pt | { p: THREE.Vector3; n: THREE.Vector3 }, tint: () => [number, number, number], o: { sink?: number; flat?: boolean } = {}) => {
+    const tmp: { x: number; y: number; z: number; up: THREE.Vector3 }[] = [];
     for (let i = 0; i < count; i++) {
-      let up = Y.clone(), x: number, z: number, y: number;
-      if (Rf() < onRock && spots.length) {
-        const s = spots[Math.floor(Rf() * spots.length)];
-        x = s.p.x; y = s.p.y; z = s.p.z; up = s.n.clone().lerp(Y, 0.5).normalize();
-      } else {
-        const a = Rf() * 6.283, d = Rf() < nearVent ? Rf() * 26 : Rf() * 85;
-        x = Rf() < nearVent ? VENT.x + Math.cos(a) * d : (Rf() - 0.5) * 140;
-        z = VENT.z + Math.sin(a) * d;
-        if (Math.abs(x) > 72 || Math.abs(z) > 72) { x = (Rf() - 0.5) * 120; z = (Rf() - 0.5) * 120; }
-        y = grid.floor(x, z);
-      }
+      const r = pick();
+      if (!r) continue;
+      if ('p' in r) tmp.push({ x: r.p.x, y: r.p.y, z: r.p.z, up: r.n.clone().lerp(Y, 0.4).normalize() });
+      else tmp.push({ x: r.x, y: grid.floor(r.x, r.z), z: r.z, up: Y });
+    }
+    if (!tmp.length) return null;
+    const im = new THREE.InstancedMesh(geo, mat, tmp.length);
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox!, bs = bb.getSize(new THREE.Vector3());
+    const bh = Math.max(bs.x, bs.y, bs.z) || 1;
+    tmp.forEach((t, i) => {
       const hh = h[0] + Rf() * (h[1] - h[0]), sc = hh / bh;
-      Q.setFromUnitVectors(Y, up).multiply(new THREE.Quaternion().setFromAxisAngle(Y, Rf() * 6.28));
-      S.set(sc * (0.85 + Rf() * 0.3), sc, sc * (0.85 + Rf() * 0.3));
-      P.set(x, y, z).addScaledVector(up, -0.03 - geo.boundingBox!.min.y * sc);
+      Q.setFromUnitVectors(Y, t.up).multiply(new THREE.Quaternion().setFromAxisAngle(Y, Rf() * 6.28));
+      S.set(sc * (0.85 + Rf() * 0.3), sc * (o.flat ? 0.8 + Rf() * 0.3 : 1), sc * (0.85 + Rf() * 0.3));
+      P.set(t.x, t.y, t.z).addScaledVector(t.up, (o.sink ?? 0.02) - bb.min.y * sc);
       M.compose(P, Q, S);
       im.setMatrixAt(i, M);
-      const t = tint(i);
-      C.setRGB(t[0], t[1], t[2]);
-      im.setColorAt(i, C);
-    }
+      const c = tint(); C.setRGB(c[0], c[1], c[2]); im.setColorAt(i, C);
+    });
     group.add(im);
     return im;
   };
   const jit = (b: [number, number, number], v = 0.18) => (): [number, number, number] => { const k = 1 - v + Rf() * v * 2; return [b[0] * k, b[1] * k, b[2] * k]; };
-  const cr = jit([1, 1, 1], 0.2);
-  spread(crinoidGeometry(), faunaMat('deep-crinoid', true), ctx.mobile ? 260 : 560, [0.6, 1.3], 0.5, cr);
-  spread(spongeVaseGeometry(), faunaMat('deep-vase', true), ctx.mobile ? 170 : 380, [0.25, 0.8], 0.55, jit([1, 1, 0.95], 0.1));
-  const lumpCols: [number, number, number][] = [[1.0, 0.65, 0.45], [0.95, 0.9, 0.8], [0.9, 0.55, 0.65], [1.0, 0.85, 0.4]];
-  spread(lumpGeometry(), faunaMat('deep-lump'), ctx.mobile ? 160 : 340, [0.12, 0.45], 0.7, () => lumpCols[Math.floor(Rf() * 4)]);
-  spread(starGeometry(), faunaMat('deep-star'), ctx.mobile ? 100 : 220, [0.15, 0.3], 0.2, jit([1, 1, 1], 0.3), 0.3);
-  spread(cucumberGeometry(), faunaMat('deep-cuc'), ctx.mobile ? 40 : 90, [0.1, 0.22], 0, jit([1, 1, 1], 0.2), 0.2);
+  const plain = (): Pt => { for (let k = 0; k < 6; k++) { const x = (Rf() - 0.5) * 140, z = (Rf() - 0.5) * 140; if (inBounds(x, z) && !rocks.some((o) => Math.hypot(o.x - x, o.z - z) < o.r)) return { x, z }; } return null; };
+  const herdCenters = Array.from({ length: 22 }, () => ({ x: (Rf() - 0.5) * 130, z: (Rf() - 0.5) * 130, r: 2 + Rf() * 3.5 }));
+  const herd = (list = herdCenters) => (): Pt => { const c = Rf() < 0.3 ? list[0] : list[Math.floor(Rf() * list.length)]; const x = c.x + gauss() * c.r, z = c.z + gauss() * c.r; return inBounds(x, z) && !rocks.some((o) => Math.hypot(o.x - x, o.z - z) < o.r * 0.9) ? { x, z } : null; };
+  const rockSpot = (oc: boolean | null, prob = 1) => () => { if (!spots.length || Rf() > prob) return null; for (let k = 0; k < 8; k++) { const s = spots[Math.floor(Rf() * spots.length)]; if (oc === null || s.oc === oc) return s; } return null; };
+  const near = (cx: number, cz: number, rx: number, rz: number) => (): Pt => { const a = Rf() * 6.283, d = Math.sqrt(Rf()); return { x: cx + Math.cos(a) * d * rx, z: cz + Math.sin(a) * d * rz }; };
+  const mob = ctx.mobile;
+  // 泥の上：根拠のある物だけ。ブタナマコ（Scotoplanes の写真）、ヒトデ（Nymphaster の写真）。クモヒトデ・エビ・カニ・ウニ・マンガン塊・巣穴・細いナマコ・ウミエラ・海綿は、深海底の写真で確認できていないので置かない。
+  placeAt(seaPigGeometry(), faunaMat('deep-pig'), mob ? 50 : 110, [0.12, 0.2], herd(), jit([0.6, 0.57, 0.7], 0.12));
+  placeAt(seaStarGeometry(), faunaMat('deep-star'), mob ? 14 : 30, [0.2, 0.32], plain, jit([0.7, 0.62, 0.55], 0.1), { flat: true, sink: -0.01 });
+  // マンガン塊：写真（Deep_Discoverer_ferromanganese_nodules）では、明るい堆積物の上を黒い小さな塊が一帯に密に覆う場所がある。全体ではなく一画だけ
+  placeAt(noduleGeometry(), faunaMat('deep-nod'), mob ? 350 : 900, [0.03, 0.07], herd([{ x: -28.5, z: -34, r: 4.5 }, { x: -30, z: -30, r: 4 }, { x: -22, z: -22, r: 10 }]), jit([1, 1, 1], 0.3), { flat: true });
+  // 硬い岩の上（岩の上面の点）。ウミユリ（NOAA stalked crinoid）、ヤギ類（Sea fans の写真）
+  placeAt(crinoidGeometry(), faunaMat('deep-crinoid', true), mob ? 50 : 110, [0.5, 1.0], rockSpot(true, 1), jit([1, 1, 1], 0.15));
+  placeAt(crinoidGeometry(), faunaMat('deep-crinoid2', true), mob ? 10 : 25, [0.5, 1.0], rockSpot(false, 0.5), jit([1, 1, 1], 0.15));
+  for (let i = 0; i < 3; i++) placeAt(gorgonianBushGeometry(40 + i), faunaMat('deep-gb' + i, true), mob ? 5 : 10, [0.4, 1.0], rockSpot(true, 1), jit([1, 1, 1], 0.1));
+  placeAt(gorgonianGeometry(33, [0.92, 0.78, 0.3]), faunaMat('deep-gt', true), mob ? 25 : 60, [0.2, 0.5], rockSpot(true, 1), jit([1, 1, 1], 0.1));
+  placeAt(gorgonianGeometry(34, [0.92, 0.78, 0.3]), faunaMat('deep-gt2', true), mob ? 8 : 20, [0.2, 0.5], rockSpot(false, 0.5), jit([1, 1, 1], 0.1));
+
+  // 這い跡：ナマコ・ウニなどが泥に残す、浅いすじ（泥より少し暗い低い帯）
+  {
+    const trl: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < (mob ? 40 : 110); i++) {
+      const p0 = plain(); if (!p0) continue;
+      let a = Rf() * 6.283, x = p0.x, z = p0.z;
+      const pts: THREE.Vector3[] = [];
+      for (let k = 0; k < 14; k++) { pts.push(new THREE.Vector3(x, grid.floor(x, z) + 0.01, z)); a += (Rf() - 0.5) * 0.5; x += Math.cos(a) * 0.35; z += Math.sin(a) * 0.35; }
+      trl.push(tubeGeo(pts, 0.012, 0.012, [0.12, 0.11, 0.09], 13, 4));
+    }
+    if (trl.length) { const tm = new THREE.Mesh(mergeGeoms(trl), faunaMat('deep-trail')); group.add(tm); }
+  }
+
+  // ---- 鯨骨生物群集：骨だけの段階（肉は食べ尽くされ、骨に Osedax と細菌マット）
+  const whale = whaleSkeleton(WHALE.x, WHALE.z, (x, z) => grid.floor(x, z), WHALE.yaw);
+  group.add(new THREE.Mesh(whale.geo, faunaMat('deep-bone')));
+  for (const o of whale.obstacles) rocks.push(o);
+  {
+    // 硫化物で黒ずんだ堆積物＋白い細菌マットの斑（骨の周りの楕円。縁は泥の色に溶ける）
+    const NR = 22, NA = 56, cy = Math.cos(WHALE.yaw), sy = Math.sin(WHALE.yaw);
+    const pos: number[] = [], col: number[] = [], idx: number[] = [];
+    for (let r = 0; r <= NR; r++) for (let a = 0; a < NA; a++) {
+      const t = r / NR, th = (a / NA) * 6.283;
+      const rim = 1 + fbm3(Math.cos(th) * 1.5, Math.sin(th) * 1.5, 3, 3, 88) * 0.5;
+      const lx = Math.cos(th) * 6.5 * t * rim, lz = Math.sin(th) * 3.4 * t * rim;
+      const x = WHALE.x + 1 + lx * cy - lz * sy, z = WHALE.z + lx * sy + lz * cy;
+      pos.push(x, grid.floor(x, z) + 0.05, z);
+      // 写真（Whalefall_hires.jpg）：骨の足元は黄色い細菌マットが泥の上に広がり、縁は急に暗い泥に変わる。マットには黒い穴・斑
+      const blot = fbm3(x * 1.4, 1, z * 1.4, 3, 91), hole = fbm3(x * 5, 2, z * 5, 2, 92);
+      const mat = sstep(0.3, 0.2, t + blot * 0.25); // 縁で急に切れる
+      const dark = sstep(0.2, 0.4, hole) * 0.75;
+      const my = [0.78, 0.78, 0.4], mud = [0.14, 0.095, 0.07];
+      const cc = [0, 1, 2].map((q) => (mud[q] * (1 - mat) + my[q] * mat) * (1 - dark * mat * 0.8));
+      col.push(cc[0], cc[1], cc[2]);
+    }
+    for (let r = 0; r < NR; r++) for (let a = 0; a < NA; a++) { const a2 = (a + 1) % NA, i0 = r * NA + a, i1 = r * NA + a2, i2 = (r + 1) * NA + a, i3 = (r + 1) * NA + a2; idx.push(i0, i2, i1, i1, i2, i3); }
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    pg.setIndex(idx); pg.computeVertexNormals();
+    const pm = faunaMat('deep-patch', true); (pm as THREE.MeshStandardMaterial).polygonOffset = true; (pm as THREE.MeshStandardMaterial).polygonOffsetFactor = -2;
+    group.add(new THREE.Mesh(pg, pm));
+  }
+  // ホネクイハナムシ：骨の表面に斑状に密集
+  const anch = (): { p: THREE.Vector3; n: THREE.Vector3 } | null => {
+    for (let k = 0; k < 10; k++) { const a = whale.anchors[Math.floor(Rf() * whale.anchors.length)]; if (!a) return null; if (fbm3(a.p.x * 1.2, a.p.y * 1.2, a.p.z * 1.2, 2, 96) > -0.05) return a; }
+    return null;
+  };
+  // 写真（Whalefall_hires.jpg）：骨の上に白い房（ホネクイハナムシに見える）がまばらに、赤褐色のトゲの丸い生き物（ウニ・イソギンチャク）、白い小さな貝、赤い小さなエビ・カニが少数。ナマコ・クモヒトデは写っていないので置かない。
+  const wz = (): Pt => near(WHALE.x + 1, WHALE.z, 7, 4)();
+  placeAt(osedaxGeometry(), faunaMat('deep-osedax', true), mob ? 250 : 650, [0.04, 0.08], anch, jit([1, 1, 1], 0.15), { sink: 0.005 });
+  placeAt(clamGeometry(), faunaMat('deep-clam'), mob ? 25 : 60, [0.035, 0.06], () => near(WHALE.x + 1, WHALE.z, 6, 3)(), jit([1, 1, 1], 0.12), { flat: true });
+  placeAt(squatLobsterGeometry(), faunaMat('deep-lob2', true), mob ? 6 : 14, [0.1, 0.16], wz, jit([1, 1, 1], 0.15));
+  placeAt(urchinGeometry(), faunaMat('deep-urc2'), mob ? 20 : 45, [0.05, 0.09], anch, jit([0.85, 0.35, 0.3], 0.2));
+  placeAt(urchinGeometry(), faunaMat('deep-urc3'), mob ? 10 : 20, [0.05, 0.09], wz, jit([0.85, 0.35, 0.3], 0.2));
+  // ヌタウナギ（骨に群がる）
+  for (let i = 0; i < 12; i++) {
+    const a = whale.anchors[Math.floor(Rf() * whale.anchors.length)];
+    const g = hagfishGeometry(300 + i); g.scale(0.7 + Rf() * 0.4, 0.8, 0.8); g.rotateY(Rf() * 6.28);
+    g.translate(a.p.x, a.p.y + 0.02, a.p.z);
+    group.add(new THREE.Mesh(g, faunaMat('deep-hag' + i, true)));
+  }
 
   // ハオリムシ：噴出孔の根元に群れる（既存の GLB）
   const tubePl: Placement[] = [];
@@ -357,16 +381,23 @@ export function buildDeepArea(ctx: AreaCtx): Area {
   const ready = scatterGLB(`${ctx.floraBase}tubeworm.glb`, null, tubePl, { deep: true, key: 'deep-tube' }).then((m) => { if (m) group.add(m); });
 
   // ダイバーのライト
-  const lamp = diverLight(group, { spot: 190, point: 16, reach: 80, angle: 0.85, penumbra: 1 });
+  const lamp = diverLight(group, { spot: 110, point: 8, reach: 30, angle: 0.34, penumbra: 0.9 });
+  lamp.point.distance = 9;
   const dirV = new THREE.Vector3();
 
   const fy = (x: number, z: number, up: number) => grid.floor(x, z) + up;
+  const look = (name: string, x: number, z: number, up: number, tx: number, tz: number, pitch: number): AreaView => ({ name, x, y: fy(x, z, up), z, yaw: Math.atan2(tx - x, tz - z), pitch });
+  const wc = Math.cos(WHALE.yaw), ws = Math.sin(WHALE.yaw);
+  const wl = (lx: number, lz: number) => ({ x: WHALE.x + lx * wc - lz * ws, z: WHALE.z + lx * ws + lz * wc });
+  const wFar = wl(0, -5), wMid = wl(1.5, 0), wNear = wl(1.5, -3.4);
+  const hc = herdCenters[0];
   const views: AreaView[] = [
-    { name: '泥の海底（ライトの中）', x: -30, y: fy(-30, -40, 2.2), z: -40, yaw: 0.25, pitch: -0.2 },
-    { name: '熱水噴出孔のチムニー群', x: VENT.x - 2, y: fy(VENT.x - 2, VENT.z - 20, 4), z: VENT.z - 20, yaw: 0.1, pitch: 0.12 },
-    { name: '主塔のすぐそば', x: VENT.x + 3, y: fy(VENT.x + 3, VENT.z - 7, 3.5), z: VENT.z - 7, yaw: -0.25, pitch: 0.28 },
-    { name: '海綿とウミユリの岩場', x: 0, y: fy(0, 6, 1.6), z: 6, yaw: 0.9, pitch: -0.15 },
-    { name: '斜面の暗がり', x: 38, y: fy(38, -14, 3), z: -14, yaw: 2.2, pitch: -0.1 },
+    { name: '泥の海底（ライトの中）', x: -30, y: fy(-30, -40, 2.2), z: -40, yaw: 0.25, pitch: -0.42 },
+    look('鯨骨（遠景）', wFar.x, wFar.z, 2.4, wMid.x, wMid.z, -0.22),
+    look('鯨骨（肋骨とホネクイハナムシ）', wNear.x, wNear.z, 1.5, wMid.x, wMid.z, -0.45),
+    look('ブタナマコの群れ', hc.x - 2.2, hc.z - 2.2, 1.3, hc.x, hc.z, -0.5),
+    look('海山の岩（海綿・ウミユリ・ヤギ類）', OUTCROP.x + 7, OUTCROP.z - 7, 2.5, OUTCROP.x, OUTCROP.z, -0.1),
+    look('熱水噴出孔のチムニー群', VENT.x - 2, VENT.z - 20, 4, VENT.x, VENT.z, 0.12),
   ];
 
   return {
@@ -376,7 +407,7 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     start: { x: -30, z: -40, yaw: 0.25 },
     views,
     // 光はほぼ届かない：太陽 0、空の光は暗い藍の微かな明るさだけ。水の吸収は小さく（水深ぶんの減衰は材質側で外してある）
-    env: { sigma: [0.012, 0.0045, 0.004], scatter: [0.01, 0.035, 0.1], turb: 0.0008, sun: 0, hemi: 0.3, hemiColors: [0x2a4a78, 0x10161e], noSurface: true, particles: 3 },
+    env: { sigma: [0.012, 0.0045, 0.004], scatter: [0.01, 0.035, 0.1], turb: 0.0008, sun: 0, hemi: 0.3, hemiColors: [0x2a4a78, 0x10161e], noSurface: true, particles: 0.3 },
     ceiling: (x, z) => grid.floor(x, z) + 45,
     update(t, _dt, cam) {
       lamp.update(cam);
