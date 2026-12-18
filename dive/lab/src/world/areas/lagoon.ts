@@ -31,41 +31,34 @@ type Blob = { x: number; z: number; rx: number; rz: number; cs: number; sn: numb
 /** ナマコの体：断面が楕円の平たい胴（腹は平ら）、ゆるいカーブ、口側が細い。kind 0 クロナマコ（黒に砂）／1 トラフナマコ（淡色に輪の斑）／2 ハネジナマコ（黒に突起の列）。長さ 1、下面 y≈0 */
 function buildCukeGeo(kind: number, seed: number): THREE.BufferGeometry {
   const R = rng(seed);
-  const ns = 18, nr = 12;
-  const R0 = [0.22, 0.2, 0.18][kind];
+  const ns = 30, nr = 18;
+  const R0 = [0.2, 0.19, 0.17][kind];
   const bend = (R() - 0.5) * 0.5, ph = R() * 6, asym = 0.85 + R() * 0.3;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const sand = new THREE.Color(0.66, 0.6, 0.47), c = new THREE.Color();
+  const sand = new THREE.Color(0.62, 0.56, 0.43), c = new THREE.Color();
   for (let i = 0; i <= ns; i++) {
-    const u = i / ns;
-    const prof = Math.pow(Math.sin(Math.PI * (0.03 + 0.94 * u)), 0.5) * (0.62 + 0.38 * sm(0, 0.4, u)) * (1 + 0.08 * Math.sin(u * 7 + ph));
+    const u = i / ns; // u=0 が口側
+    const prof = Math.pow(Math.sin(Math.PI * (0.01 + 0.98 * u)), 0.5) * (0.6 + 0.4 * sm(0, 0.45, u)) * (1 + 0.1 * Math.sin(u * 5 + ph) + 0.05 * Math.sin(u * 13 + ph * 2));
     const cz = bend * Math.sin(u * 3.4 + ph) * 0.6, cx = u - 0.5;
+    const lift = Math.pow(1 - u, 3) * 0.3; // 口側は少し上を向く
     for (let j = 0; j < nr; j++) {
       const phi = (j / nr) * Math.PI * 2;
-      let a = R0 * 1.3 * prof * (j % 2 ? asym : 1), b = R0 * 0.9 * prof;
+      const a = R0 * 1.3 * prof * (1 + 0.1 * Math.sin(phi * 2 + ph + u * 4)), b = R0 * 0.9 * prof;
       const sy = Math.sin(phi);
-      let y = sy * b, z = Math.cos(phi) * a;
+      let y = sy * b, z = Math.cos(phi) * a * (j % 2 ? asym : 1);
       if (sy < 0) y *= 0.3;
-      let bump = 1 + 0.04 * Math.sin(u * 44 + phi * 5 + ph) * Math.sin(phi * 3);
-      if (kind === 2) { const rowv = Math.max(0, Math.cos(phi * 2 - 0.6)); if (i % 2 === 1 && rowv > 0.9 && sy > -0.1) bump += 0.5; }
-      pos.push(cx, y * bump + R0 * 0.28, z * bump + cz);
-      // 色
+      const wart = R();
+      let bump = 1 + 0.035 * (wart - 0.5) * 2 + 0.03 * fbm(u * 30 + ph, phi * 3, 2, 2);
+      if (kind === 2 && wart > 0.8 && sy > -0.1) bump += 0.1; // いぼ（突起）
+      pos.push(cx, y * bump + R0 * 0.28 + lift * R0, z * bump + cz);
       const up = Math.max(0, sy);
-      const grain = 0.5 + 0.5 * Math.sin(u * 90 + phi * 11) * Math.sin(u * 53 - phi * 7);
-      if (kind === 0) {
-        c.setRGB(0.07, 0.055, 0.06);
-        c.lerp(sand, Math.min(1, (1 - up) * 0.85 + 0.28 * grain * (0.4 + fbm(u * 9, phi * 2, 2, 3) + 0.4)));
-      } else if (kind === 1) {
-        c.setRGB(0.66, 0.6, 0.5);
-        const spot = Math.sin(u * 34 + ph) * Math.sin(phi * 4 + u * 5) > 0.72;
-        if (spot && up > 0.2) c.setRGB(0.32, 0.2, 0.1);
-        c.lerp(sand, (1 - up) * 0.6);
-      } else {
-        c.setRGB(0.05, 0.06, 0.08);
-        if (bump > 1.2) c.setRGB(0.5, 0.45, 0.38);
-        c.lerp(sand, (1 - up) * 0.5 + 0.15 * grain);
-      }
-      c.multiplyScalar(0.88 + 0.2 * R());
+      const n1 = fbm(u * 14 + ph, phi * 2.5, 2, 3);
+      if (kind === 0) c.setRGB(0.1, 0.06, 0.04);                 // 黒茶
+      else if (kind === 1) { c.setRGB(0.24, 0.16, 0.08); if (n1 > 0.15 && up > 0.3) c.setRGB(0.15, 0.1, 0.05); } // 暗いオリーブ褐
+      else { c.setRGB(0.5, 0.4, 0.28); if (n1 > 0.1 && up > 0.3) c.setRGB(0.22, 0.15, 0.09); } // 砂色に褐斑
+      if (kind === 2 && wart > 0.8) c.setRGB(0.12, 0.09, 0.06);
+      c.lerp(sand, Math.min(0.9, (1 - up) * 0.75 + 0.2 * Math.max(0, n1 + 0.3) * (1 - up * 0.5)));
+      c.multiplyScalar(0.85 + 0.25 * wart);
       col.push(c.r, c.g, c.b);
     }
   }
@@ -152,7 +145,7 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     const patch = fbm(x * 0.22 + 9, z * 0.22 + 4, 3, 19);
     const chan = Math.exp(-Math.pow((x - 18 * Math.sin(z * 0.03) - 5) / 8, 2));
     if (massHeight(x, z) > 0.02) return 0;
-    return sm(-0.05, 0.12, m) * sm(-0.05, 0.12, patch) * (1 - chan * 0.8);
+    return sm(-0.05, 0.12, m) * sm(-0.05, 0.12, patch) * (1 - chan * 0.8) * (0.25 + 0.9 * sm(-0.25, 0.3, fbm(x * 1.4 + 2, z * 1.4 - 7, 2, 7)));
   };
   const push = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0));
   const flow = { value: 0 };
@@ -161,21 +154,21 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     density: meadow, ground: (x, z) => field.groundAt(x, z),
     length: [0.1, 0.22], halfWidth: [0.007, 0.012], lean: [1.1, 2.2], dirFix: 0.32,
     uniforms: { uPush: { value: push }, uFlow: flow },
-    colors: [[0.16, 0.24, 0.1], [0.5, 0.5, 0.24]],
+    colors: [[0.16, 0.24, 0.1], [0.46, 0.4, 0.2]], // 先は枯れて褐色
   });
   group.add(grass);
 
   // ---- ナマコ：小さな群れ。砂に少し埋まり、地面の傾きに沿う。つや消し
   const cukeGeos = [0, 1, 2].flatMap((k) => [buildCukeGeo(k, 100 + k), buildCukeGeo(k, 200 + k)]);
-  const cukeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
+  const cukeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1.0, metalness: 0, side: THREE.DoubleSide });
   underwater(cukeMat, {}, 'cuke');
   const cukeLists: { M: THREE.Matrix4 }[][] = cukeGeos.map(() => []);
   let cukeAt = { x: 0, z: 0 };
   {
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
-    for (let gI = 0; gI < 26; gI++) {
+    for (let gI = 0; gI < 10; gI++) {
       const gx = (R() - 0.5) * 120, gz = (R() - 0.5) * 120;
-      const kind = Math.floor(R() * 3);
+      const kind = [0, 1, 0, 2, 1][gI % 5];
       const n = 2 + Math.floor(R() * 3);
       for (let j = 0; j < n; j++) {
         const x = gx + (R() - 0.5) * 4, z = gz + (R() - 0.5) * 4;
@@ -222,6 +215,7 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
   // ---- 岩の上のサンゴ片と藻（少量）
   const kinds: CoralKind[] = [
     { names: [], branching: 4, algae: true, h: [0.12, 0.28], wide: 1.0, count: 700, onRock: 1, clump: 4 },
+    { names: [], branching: 2, algae: true, h: [0.3, 0.5], wide: 0.8, count: 60, onRock: 1, clump: 3 }, // ホンダワラ風の小群
     { names: [], branching: 3, h: [0.15, 0.4], wide: 1.5, count: 140, onRock: 1, clump: 5 },
     { names: [], branching: 5, cauli: true, h: [0.1, 0.22], wide: 1.0, count: 200, onRock: 1, clump: 5 },
     { names: [], branching: 5, table: true, h: [0.06, 0.2], wide: 1.0, count: 50, onRock: 1 },
@@ -246,7 +240,7 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     { name: '海草の中', x: g1.x, z: g1.z - 2, yaw: 0.3, pitch: -0.3, dy: 0.5 },
     { name: '砂紋と岩', x: rk.x - 4, z: rk.z - 4, yaw: Math.atan2(4, 4), pitch: -0.22, dy: 0.9 },
     { name: '砂紋（低い視点）', x: -20, z: -45, yaw: 0.9, pitch: -0.08, dy: 0.35 },
-    { name: 'ナマコ', x: cukeAt.x - 0.9, z: cukeAt.z - 0.9, yaw: Math.atan2(0.9, 0.9), pitch: -0.45, dy: 0.6 },
+    { name: 'ナマコ', x: cukeAt.x - 0.6, z: cukeAt.z - 0.6, yaw: Math.atan2(0.6, 0.6), pitch: -0.4, dy: 0.45 },
     { name: '岩のまわりの藻', x: rk2.x - 3, z: rk2.z - 3, yaw: Math.atan2(3, 3), pitch: -0.3, dy: 0.7 },
   ].map((v) => ({ name: v.name, x: v.x, y: Math.min(-0.8, field.floor(v.x, v.z) + v.dy), z: v.z, yaw: v.yaw, pitch: v.pitch }));
 
