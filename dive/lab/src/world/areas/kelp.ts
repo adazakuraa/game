@@ -103,9 +103,9 @@ export function buildKelpArea(ctx: AreaCtx): Area {
     i++;
   }
   const giant = buildKelp(giantP, {
-    stipeW: 0.02, leafGap: 0.2, leafLen: [0.6, 1.1], leafW: [0.13, 0.26], leafFrom: 1.0, leafUp: [0.2, 0.7],
+    stipeW: 0.02, leafGap: 0.2, leafLen: [0.7, 1.3], leafW: [0.09, 0.2], leafFrom: 1.0, leafUp: [0.2, 0.7],
     canopy: 2.0, canopyGap: 0.16,
-    leafLo: [0.36, 0.25, 0.04], leafHi: [0.62, 0.45, 0.07], stipeCol: [0.3, 0.2, 0.05],
+    leafLo: [0.3, 0.19, 0.025], leafHi: [0.5, 0.32, 0.04], stipeCol: [0.3, 0.2, 0.05],
     glow: 0.18, sway: 0.08, lean: 0.12, clampSurface: true, seg: ctx.mobile ? 3 : 4, bulb: 0.1,
   }, 5, push);
 
@@ -125,7 +125,7 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   }
   const kaj = buildKelp(kajP, {
     stipeW: 0.018, leafGap: 0.1, leafLen: [0.4, 0.8], leafW: [0.05, 0.1], leafFrom: 0.62, leafUp: [0.4, 0.85],
-    canopy: 0, canopyGap: 0, leafLo: [0.16, 0.1, 0.025], leafHi: [0.42, 0.26, 0.05], stipeCol: [0.22, 0.15, 0.04],
+    canopy: 0, canopyGap: 0, leafLo: [0.16, 0.1, 0.025], leafHi: [0.32, 0.2, 0.035], stipeCol: [0.22, 0.15, 0.04],
     glow: 0.2, sway: 0.1, lean: 0.07, clampSurface: false, seg: 4,
   }, 9, push);
 
@@ -143,7 +143,7 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   }
   const wak = buildKelp(wakP, {
     stipeW: 0.012, leafGap: 0.22, leafLen: [0.45, 0.8], leafW: [0.1, 0.17], leafFrom: 0.1, leafUp: [0.5, 0.9],
-    canopy: 0, canopyGap: 0, leafLo: [0.2, 0.14, 0.035], leafHi: [0.46, 0.32, 0.07], stipeCol: [0.24, 0.17, 0.05],
+    canopy: 0, canopyGap: 0, leafLo: [0.2, 0.14, 0.035], leafHi: [0.34, 0.23, 0.04], stipeCol: [0.24, 0.17, 0.05],
     glow: 0.22, sway: 0.1, lean: 0.05, clampSurface: false, seg: 5,
   }, 11, push);
 
@@ -161,7 +161,7 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   }
   const sar = buildKelp(sarP, {
     stipeW: 0.006, leafGap: 0.06, leafLen: [0.1, 0.22], leafW: [0.012, 0.03], leafFrom: 0.1, leafUp: [0.3, 0.8],
-    canopy: 0, canopyGap: 0, leafLo: [0.2, 0.14, 0.035], leafHi: [0.5, 0.34, 0.07], stipeCol: [0.24, 0.17, 0.05],
+    canopy: 0, canopyGap: 0, leafLo: [0.2, 0.14, 0.035], leafHi: [0.36, 0.24, 0.04], stipeCol: [0.24, 0.17, 0.05],
     glow: 0.22, sway: 0.08, lean: 0.06, clampSurface: false, seg: 3, bulb: 0.025,
   }, 13, push);
 
