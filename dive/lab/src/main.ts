@@ -448,6 +448,10 @@ const cmts: Record<string, string> = (() => { try { return JSON.parse(localStora
 const listBtns = new Map<string, HTMLButtonElement>();
 function cmtCount() { return Object.values(cmts).filter((c) => c.trim()).length; }
 function saveCmts() { try { localStorage.setItem(CMT_KEY, JSON.stringify(cmts)); } catch { /* 保存できない環境では何もしない */ } }
+// エリアごとの「追加してほしい魚」メモ（エリアID → 本文）。コメント出力にまとめて含める
+const ANOTE_KEY = 'dive-lab-area-notes-v1';
+const areaNotes: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(ANOTE_KEY) ?? '{}') as Record<string, string>; } catch { return {}; } })();
+function saveANotes() { try { localStorage.setItem(ANOTE_KEY, JSON.stringify(areaNotes)); } catch { /* 保存できない環境では何もしない */ } }
 function refreshCmtUi() {
   $('bExport').textContent = cmtCount() ? `コメント出力（${cmtCount()}）` : 'コメント出力';
   for (const [id, b] of listBtns) b.dataset.cmt = (cmts[id] ?? '').trim() ? '1' : '';
@@ -455,7 +459,7 @@ function refreshCmtUi() {
 function buildExportText(): string {
   const parts: string[] = [`# labコメント ${new Date().toLocaleDateString('ja-JP')}（${cmtCount()}種）`];
   const seen = new Set<string>();
-  for (const e of entries) {
+  for (const e of catalog) {
     const c = (cmts[e.id] ?? '').trim();
     if (!c) continue;
     seen.add(e.id);
@@ -465,6 +469,11 @@ function buildExportText(): string {
     if (seen.has(id)) continue;
     const c = (cmts[id] ?? '').trim();
     if (c) parts.push(`■ ${id}\n${c}`);
+  }
+  const withN = AREA_LIST.filter((a) => (areaNotes[a.id] ?? '').trim());
+  if (withN.length) {
+    parts.push('# エリアへの追加希望');
+    for (const a of withN) parts.push(`■ ${a.name}\n${areaNotes[a.id].trim()}`);
   }
   return parts.join('\n\n');
 }
@@ -494,7 +503,7 @@ function renderList() {
     const h = document.createElement('div'); h.className = 'grp'; h.textContent = 'エリアを選んでください'; list.appendChild(h);
     for (const a of AREA_LIST) {
       const b = document.createElement('button');
-      b.textContent = `${a.name}（${areaSpecies(a).length}種）`;
+      b.textContent = `${a.name}（${areaSpecies(a).length}種）${(areaNotes[a.id] ?? '').trim() ? ' ●' : ''}`;
       b.addEventListener('click', () => { listArea = a.id; renderList(); });
       list.appendChild(b);
     }
@@ -504,6 +513,13 @@ function renderList() {
     back.textContent = '← エリア選択に戻る';
     back.addEventListener('click', () => { listArea = null; renderList(); });
     list.appendChild(back);
+    const lab = document.createElement('div'); lab.className = 'grp'; lab.textContent = 'このエリアに追加してほしい魚'; list.appendChild(lab);
+    const ta = document.createElement('textarea');
+    ta.className = 'anote';
+    ta.placeholder = '追加してほしい魚を書いてください（入力すると自動で保存されます）';
+    ta.value = areaNotes[a.id] ?? '';
+    ta.addEventListener('input', () => { areaNotes[a.id] = ta.value; saveANotes(); });
+    list.appendChild(ta);
     const es = areaSpecies(a);
     let curOrd = '', curFam = '';
     for (const e of es) {
