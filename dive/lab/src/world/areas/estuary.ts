@@ -70,13 +70,14 @@ function algae(x: number, z: number): number {
 
 function ground(x: number, z: number): number {
   // 水深：岸 2.1 m → 林の外縁 4 m → 沖 9 m
-  const base = -1.05 - sm(-78, -30, z) * 0.9 - sm(-30, 10, z) * 1.5 - sm(0, 75, z) * 4.6;
+  const base = -2.1 - sm(-78, -30, z) * 0.9 - sm(-30, 10, z) * 1.5 - sm(0, 75, z) * 4.6;
   const cw = creekW(x, z);
   const f = forest(x, z);
   let h = base - cw * (1.1 + sm(-30, 60, z) * 1.0);
   h += f * (fbm(x * 0.3, z * 0.3, 3, 9) * 0.3 + 0.06);               // 林の中は根と泥のこぶ
   h += fbm(x * 0.05, z * 0.05, 3, 2) * 0.55 * (1 - cw * 0.6);        // 大きなゆるい起伏
-  h += fbm(x * 0.5, z * 0.5, 2, 4) * 0.05;                            // 泥砂のこぶ（写真：数 cm〜10 cm）
+  h += fbm(x * 0.5, z * 0.5, 2, 4) * 0.09 * (1 - cw * 0.5);          // 泥砂のこぶ（写真 snapper：数 cm〜10 cm）
+  h += fbm(x * 1.9, z * 1.9, 2, 6) * 0.035;
   return h;
 }
 
@@ -172,38 +173,48 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       float pix = length(fwidth(wp));
       float sea = smoothstep(-20.0, 45.0, wp.y);
       float t1 = fb(wp * 0.05 + 3.0), t2 = fb(wp * 0.23 + 9.0), t3 = fb(wp * 1.1), t4 = fb(wp * 4.5);
-      // 泥（暗い灰褐色）→ シルト（黄褐色）→ 砂（淡い黄褐色。白くはしない）
-      vec3 mudC = vec3(0.16, 0.125, 0.095);
-      vec3 siltC = vec3(0.34, 0.275, 0.185);
-      vec3 sandC = vec3(0.52, 0.41, 0.27);
-      float sandW = clamp(sea * 0.85 + cr * 0.3 + smoothstep(0.45, 0.72, t1) * 0.45 - fo * 0.8, 0.0, 1.0);
-      vec3 base = mix(mudC, mix(siltC, sandC, smoothstep(0.35, 0.95, sea)), sandW);
-      base = mix(base, vec3(0.30, 0.29, 0.25) * (0.8 + 0.5 * t2), smoothstep(0.55, 0.8, t2) * 0.35); // 灰色の斑
-      base *= (0.7 + 0.6 * t3) * (1.0 - 0.6 * fo);
-      // 藻の膜（暗いオリーブ〜緑）のまだら：岸寄り・林の中で多く、沖にも
-      float film = smoothstep(0.4, 0.72, fb(wp * 0.45 + 17.0) * 0.5 + al * 0.6 + fo * 0.2);
-      vec3 algC = mix(vec3(0.19, 0.185, 0.075), vec3(0.11, 0.155, 0.07), t3) * (0.8 + 0.5 * t4);
-      base = mix(base, algC, film * 0.6);
+      // 泥（暗い灰褐色）→ シルト（黄土〜オリーブ褐）→ 砂（くすんだ黄褐色。白くはしない）
+      float foD = smoothstep(0.4, 0.85, fo);                 // 林の「中」だけで暗い泥にする
+      vec3 mudC = vec3(0.17, 0.135, 0.10);
+      vec3 siltC = vec3(0.45, 0.34, 0.19);
+      vec3 sandC = vec3(0.68, 0.52, 0.34);
+      float sandW = clamp(sea * 0.75 + cr * 0.3 + smoothstep(0.45, 0.72, t1) * 0.4 - foD * 0.8, 0.0, 1.0);
+      vec3 base = mix(mudC, mix(siltC, sandC, smoothstep(0.3, 0.95, sea + 0.25 * (t1 - 0.5))), sandW);
+      // 数 m スケールで砂っぽい所と泥っぽい（灰茶〜オリーブ）所がまだらに入れ替わる（inat_10 の明暗、snapper の黄土）
+      float zone = smoothstep(0.35, 0.65, fb(wp * 0.11 + 41.0));
+      base = mix(base, vec3(0.42, 0.36, 0.28) * (0.85 + 0.4 * t2), zone * 0.5 * (1.0 - foD));
+      base = mix(base, vec3(0.30, 0.29, 0.25) * (0.8 + 0.5 * t2), smoothstep(0.55, 0.8, t2) * 0.3); // 灰色の斑
+      // 粒状感：細かい砂粒・泥粒（近くでだけ）
+      float grain = fb(wp * 13.0) * 0.6 + fb(wp * 31.0) * 0.4;
+      base *= (0.72 + 0.56 * t3) * (1.0 - 0.55 * foD) * (0.88 + 0.24 * mix(1.0, grain, 1.0 - smoothstep(0.03, 0.12, pix)));
+      // 藻の膜：暗いオリーブ〜緑の「網目状のまだら」（inat_10：直径 30〜60 cm、縁がぎざぎざ）。粒状のざらつきを持つ
+      float mat0 = fb(wp * 0.9 + 17.0) * 0.55 + fb(wp * 0.21 + 5.0) * 0.45;
+      float edgeN = fb(wp * 5.5 + 2.0) - 0.5;
+      float film = smoothstep(0.50, 0.60, mat0 + edgeN * 0.16 + al * 0.18 + foD * 0.1);
+      vec3 algC = mix(vec3(0.20, 0.17, 0.075), vec3(0.12, 0.15, 0.065), t3) * (0.7 + 0.6 * fb(wp * 9.0));
+      base = mix(base, algC, film * 0.7);
+      // 藻の膜の上に黄土色の薄い膜（snapper の底：黄土〜オリーブの「泥と藻の膜」のこぶ）
+      base = mix(base, vec3(0.36, 0.30, 0.13) * (0.75 + 0.5 * t4), smoothstep(0.55, 0.8, fb(wp * 0.35 + 61.0)) * 0.35 * (1.0 - film) * (1.0 - foD));
       // 海草の下の底：暗い褐緑
       base = mix(base, algC * 0.8 + vec3(0.03, 0.02, 0.0), sg * 0.55);
       // 落ち葉：林の中でやや多い小片（写真は水中では少ない。控えめ）
       vec2 q = wp / 0.16; vec2 qi = floor(q); vec2 qf = fract(q) - 0.5;
       float ang = h21(qi) * 6.283; vec2 ra = vec2(cos(ang), sin(ang));
       float lx = dot(qf, ra), ly = dot(qf, vec2(-ra.y, ra.x));
-      float leaf = step(lx * lx / 0.144 + ly * ly / 0.02, 1.0) * step(h21(qi + 4.0), fo * 0.55 + 0.01);
+      float leaf = (1.0 - smoothstep(0.6, 1.0, lx * lx / 0.144 + ly * ly / 0.02)) * step(h21(qi + 4.0), foD * 0.3);
       float lodL = 1.0 - smoothstep(0.03, 0.09, pix);
-      vec3 leafC = mix(vec3(0.12, 0.08, 0.04), vec3(0.06, 0.045, 0.03), h21(qi + 8.0)) * (0.8 + 0.4 * h21(qi + 2.0));
-      base = mix(base, leafC, leaf * lodL * 0.8);
+      vec3 leafC = mix(vec3(0.075, 0.062, 0.035), vec3(0.04, 0.036, 0.025), h21(qi + 8.0)) * (0.8 + 0.4 * h21(qi + 2.0));
+      base = mix(base, leafC, leaf * lodL * 0.7);
       // 小さな白い粒（inat_10 に少し写っている貝片か砂粒）：砂の部分にごくわずか
       vec2 sq = wp / 0.07; vec2 si = floor(sq); vec2 sf = fract(sq) - 0.5 - (h22(si + 3.0) - 0.5) * 0.5;
-      float spk = step(0.985, h21(si + 31.0)) * (1.0 - smoothstep(0.08, 0.16, length(sf))) * sandW;
+      float spk = step(0.975, h21(si + 31.0)) * (1.0 - smoothstep(0.08, 0.16, length(sf))) * sandW;
       base = mix(base, vec3(0.6, 0.57, 0.5), spk * (1.0 - smoothstep(0.03, 0.08, pix)) * 0.7);
       diffuseColor.rgb *= base * 1.45;
       // 細かい起伏（泥砂のこぶ）。砂紋は写真に無いので入れない
       float e = 0.03;
       float f0 = fb(wp * 6.0);
-      bump += vec2(fb(wp * 6.0 + vec2(e, 0.0)) - f0, fb(wp * 6.0 + vec2(0.0, e)) - f0) / e * 0.16 * (1.0 - 0.7 * smoothstep(0.02, 0.08, pix));
-      bump += vec2(fb(wp * 1.2 + vec2(0.05, 0.0)) - fb(wp * 1.2), fb(wp * 1.2 + vec2(0.0, 0.05)) - fb(wp * 1.2)) / 0.05 * 0.11;
+      bump += vec2(fb(wp * 6.0 + vec2(e, 0.0)) - f0, fb(wp * 6.0 + vec2(0.0, e)) - f0) / e * 0.3 * (1.0 - 0.7 * smoothstep(0.02, 0.08, pix));
+      bump += vec2(fb(wp * 1.2 + vec2(0.05, 0.0)) - fb(wp * 1.2), fb(wp * 1.2 + vec2(0.0, 0.05)) - fb(wp * 1.2)) / 0.05 * 0.2;
     `,
   });
   group.add(mud);
@@ -452,7 +463,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
 }
 
 function buildLeaves(R: () => number, grid: HGrid): THREE.InstancedMesh {
-  const N = 1100;
+  const N = 450;
   const g = new THREE.CircleGeometry(0.04, 8);
   g.rotateX(-Math.PI / 2);
   g.scale(1, 1, 0.45);
@@ -463,13 +474,13 @@ function buildLeaves(R: () => number, grid: HGrid): THREE.InstancedMesh {
   let n = 0;
   for (let guard = 0; n < N && guard < 80000; guard++) {
     const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
-    if (R() > forest(x, z) * 0.6 + 0.01) continue;
+    if (R() > Math.max(0, forest(x, z) - 0.4) * 1.1 + 0.002) continue;
     e.set((R() - 0.5) * 0.7, R() * 6.28, (R() - 0.5) * 0.7);
     q.setFromEuler(e);
     m4.compose(V(x, grid.at(x, z) + 0.03, z), q, V(1 + R(), 1, 1 + R()));
     im.setMatrixAt(n, m4);
-    const b = 0.12 + R() * 0.2;
-    im.setColorAt(n, col.setRGB(b * 0.95, b * 0.6, b * 0.3));
+    const b = 0.05 + R() * 0.1;
+    im.setColorAt(n, col.setRGB(b * 0.9, b * 0.68, b * 0.4));
     n++;
   }
   im.count = n;
