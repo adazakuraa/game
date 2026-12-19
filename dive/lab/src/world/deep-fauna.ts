@@ -250,7 +250,46 @@ const ribCol = boneColB(0.12);
 
 export type WhaleBones = { geo: THREE.BufferGeometry; anchors: { p: THREE.Vector3; n: THREE.Vector3 }[]; obstacles: { x: number; z: number; r: number }[]; len: number };
 
-/** 骨格を組む。cx, cz＝中心、floor＝床の高さ関数。体長 12 m。骨は一部が泥に沈んでいる */
+/**
+ * 帯状の骨（肋骨・棘突起・横突起・頭骨・下顎の共通部品）。経路 pts に沿って、断面が「幅 w × 厚み t」の角丸の長楕円（superellipse）。
+ * wd＝幅の向き（経路に直交する成分だけ使う）。w(u)・t(u) は半分の大きさ（m）。両端は閉じる。
+ */
+export function bandGeo(pts: THREE.Vector3[], wd: THREE.Vector3, w: (u: number) => number, t: (u: number) => number, seg: number, color: (x: number, y: number, z: number) => RGB, expo = 3, RS = 12, bump = 0.12): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const pos: number[] = [], idx: number[] = [];
+  const T = new THREE.Vector3(), Bn = new THREE.Vector3(), Wd = new THREE.Vector3();
+  const rows = seg + 3; // 0 と最後は閉じる点（大きさ 0）
+  for (let r = 0; r < rows; r++) {
+    const k = Math.min(seg, Math.max(0, r - 1)), u = k / seg, cap = r === 0 || r === rows - 1 ? 0 : 1;
+    const c = curve.getPointAt(u);
+    curve.getTangentAt(u, T);
+    Bn.crossVectors(T, wd).normalize();
+    Wd.crossVectors(Bn, T).normalize();
+    const ww = w(u) * cap, tt = t(u) * cap;
+    const n = 1 + fbm3(c.x * 5, c.y * 5, c.z * 5, 2, 30) * bump;
+    for (let a = 0; a < RS; a++) {
+      const an = (a / RS) * 6.2832, ca = Math.cos(an), sa = Math.sin(an);
+      const x = Math.sign(ca) * Math.pow(Math.abs(ca), 2 / expo) * ww * n, y = Math.sign(sa) * Math.pow(Math.abs(sa), 2 / expo) * tt * n;
+      const e = r === 0 ? -0.004 : r === rows - 1 ? 0.004 : 0;
+      pos.push(c.x + Wd.x * x + Bn.x * y + T.x * e, c.y + Wd.y * x + Bn.y * y + T.y * e, c.z + Wd.z * x + Bn.z * y + T.z * e);
+    }
+  }
+  for (let k = 0; k < rows - 1; k++) for (let a = 0; a < RS; a++) { const a2 = (a + 1) % RS, i0 = k * RS + a, i1 = k * RS + a2, i2 = (k + 1) * RS + a, i3 = (k + 1) * RS + a2; idx.push(i0, i2, i1, i1, i2, i3); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return finish(g, color);
+}
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const sm = (a: number, b: number, x: number) => sstepL(a, b, x);
+
+/**
+ * 骨格を組む。cx, cz＝中心、floor＝床の高さ関数。体長 12 m。骨は一部が泥に沈んでいる。
+ * 形の根拠（NOTES-WHALE.md）：コククジラ・ザトウクジラ・シロナガスクジラの骨格標本の写真と、MBNMS・NOAA の鯨骨の海底写真。
+ *  ・肋骨：扁平で幅広の帯（幅 約 12 cm・厚み 約 4 cm、長さ 1〜2 m）。背骨の横突起から外へ出て、緩く湾曲して先は細くなる。
+ *  ・椎骨：太い椎体（輪状の骨端板つき）＋背の高い扁平な棘突起（後ろへ傾く）＋左右へ長く張る薄い横突起。
+ *  ・頭骨：長く平たい吻（先が細い）と丸い後頭部。下顎は 2 本の大きく外へ湾曲した太い骨。肩甲骨は扇形の板。胸びれは上腕骨＋橈骨・尺骨。
+ */
 export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: number) => number, yaw: number): WhaleBones {
   const R = rng(1201);
   const parts: THREE.BufferGeometry[] = [];
@@ -274,91 +313,109 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
     for (let i = 0; i < p.count; i += 5) if (n.getY(i) > -0.1 && R() < 0.6) anchors.push({ p: new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)), n: new THREE.Vector3(n.getX(i), n.getY(i), n.getZ(i)) });
   };
   const obstacles: { x: number; z: number; r: number }[] = [];
+  const X = V(1, 0, 0), UP = V(0, 1, 0), Z = V(0, 0, 1);
   // 背骨：前（頭側, -x）から尾（+x）。ゆるいS字。尾の端は泥に埋もれる
   const nv = 30;
   const spinePt = (t: number) => ({ lx: -5 + t * 11.5, lz: Math.sin(t * 3.2) * 0.9 + 0.4 * Math.sin(t * 9) });
+  const vertAt: { lx: number; lz: number; sz: number; ang: number }[] = [];
   for (let i = 0; i < nv; i++) {
     const t = i / (nv - 1), q = spinePt(t), q2 = spinePt(Math.min(1, t + 0.02));
     const ang = Math.atan2(q2.lz - q.lz, q2.lx - q.lx);
-    const sz = (0.9 - t * 0.6) * (0.9 + R() * 0.2);
+    const sz = (1.05 - t * 0.6) * (0.9 + R() * 0.2);
+    vertAt.push({ lx: q.lx, lz: q.lz, sz, ang });
     if (t > 0.85 && R() < 0.4) continue; // 尾の骨は散逸
-    // 写真（Whale_fall.jpg / Whalefall_hires.jpg）：椎体は太い円盤、背の棘突起は先が丸く膨らんだ太い棍棒、左右の横突起は幅広の平たい板で縁に切れ込み
-    const body = new THREE.CylinderGeometry(0.3 * sz, 0.32 * sz, 0.3, 14);
-    body.rotateZ(Math.PI / 2);
-    lumpy(body, 0.18, 40 + i);
-    const spine = pipeBone([new THREE.Vector3(0, 0.2 * sz, 0), new THREE.Vector3(0.05 * sz, 0.5 * sz, 0), new THREE.Vector3(0.1 * sz, 0.62 * sz, 0)], (u) => (0.075 + 0.04 * Math.sin(u * 1.6) + (u > 0.6 ? 0.04 * (u - 0.6) * 2.5 : 0)) * sz * (u > 0.88 ? Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.12, 2))) * 0.9 + 0.1 : 1), 8, 7);
-    lumpy(spine, 0.2, 50 + i);
-    const plates: THREE.BufferGeometry[] = [];
+    // 写真（Blue_Whale_skeleton_CAS_vertebrae）：椎体は幅広い円盤で前後に骨端板、神経弓から後ろへ傾く扁平で背の高い棘突起、椎体の下側から左右へ長く張る薄い横突起
+    const lumbar = t > 0.45; // 尾側ほど横突起が長く、棘突起も高い（コククジラの骨格標本）
+    const L = 0.38 * sz, rad = 0.27 * sz;
+    const body = new THREE.CylinderGeometry(rad, rad * 1.04, L, 16, 1); body.rotateZ(Math.PI / 2); body.scale(1, 0.88, 1);
+    lumpy(body, 0.08, 40 + i);
+    const rimF = new THREE.CylinderGeometry(rad * 1.06, rad * 1.06, 0.025 * sz, 16, 1); rimF.rotateZ(Math.PI / 2); rimF.scale(1, 0.9, 1); rimF.translate(-L * 0.5, 0, 0);
+    const rimB = rimF.clone(); rimB.translate(L, 0, 0);
+    const sph = lumbar ? 0.62 : 0.5, lean = 0.22 + 0.1 * (R() - 0.5);
+    const spine = bandGeo([V(-0.02 * sz, 0.1 * sz, 0), V(0.02 * sz, (0.1 + sph * 0.5) * sz, 0), V(lean * sz * 0.8 + 0.02 * sz, (0.1 + sph) * sz, 0)], X,
+      (u) => (0.15 - 0.045 * u + 0.02 * sm(0.0, 0.2, 0.2 - u)) * sz, (u) => (0.03 - 0.008 * u) * sz, 7, boneCol, 3, 10, 0.18);
+    const arch = new THREE.SphereGeometry(0.15 * sz, 8, 6); arch.scale(1, 0.8, 1.1); arch.translate(0, 0.14 * sz, 0);
+    const trs: THREE.BufferGeometry[] = [];
     for (const sg of [-1, 1]) {
-      const tr = new THREE.SphereGeometry(1, 10, 6); tr.scale(0.2 * sz, 0.045 * sz, 0.62 * sz); tr.translate(0, 0.08 * sz, sg * 0.5 * sz);
-      const tp = tr.attributes.position as THREE.BufferAttribute;
-      for (let q = 0; q < tp.count; q++) { const zz = Math.abs(tp.getZ(q)); tp.setY(q, tp.getY(q) - zz * 0.12 + (Math.sin(tp.getX(q) * 18 / sz) * 0.025 * sz) * (zz > 0.4 * sz ? 1 : 0)); }
-      lumpy(tr, 0.22, 60 + i + sg);
-      plates.push(tr);
+      const tl = (lumbar ? 0.78 : 0.45) * sz * (0.9 + R() * 0.2);
+      trs.push(bandGeo([V(0, -0.04 * sz, sg * 0.1 * sz), V(0.02 * sz, -0.07 * sz, sg * tl * 0.5), V(0.05 * sz, -0.12 * sz, sg * tl)], X,
+        (u) => (0.15 - 0.06 * u) * sz * (lumbar ? 1 : 0.8), (u) => (0.024 - 0.008 * u) * sz, 6, boneCol, 3, 10, 0.2));
     }
-    const vert = mergeGeoms([body, spine, ...plates].map((g) => finish(g, boneCol)));
+    const vert = mergeGeoms([body, rimF, rimB, arch, ...trs, spine].map((g) => finish(g, boneCol)));
     // 少しずつ捩れて崩れている
-    const jx = (R() - 0.5) * 0.12, jz = (R() - 0.5) * 0.25;
-    vert.rotateY(-(ang + yaw) + (R() - 0.5) * 0.2); vert.rotateX((R() - 0.5) * 0.5);
-    const w = W(q.lx + jx, 0.22 * sz, q.lz + jz, 0.06);
+    const jx = (R() - 0.5) * 0.12, jz = (R() - 0.5) * 0.2;
+    vert.rotateX((R() - 0.5) * 0.3); vert.rotateY(-(ang + yaw) + (R() - 0.5) * 0.15);
+    const w = W(q.lx + jx, 0.19 * sz, q.lz + jz, 0.06);
     vert.translate(w.x, w.y, w.z);
     vert.deleteAttribute('normal'); vert.computeVertexNormals();
     add(vert);
     if (i % 4 === 0) obstacles.push({ x: w.x, z: w.z, r: 1.6 });
   }
-  // 肋骨：背骨の i=6..20 から左右へ。倒れて外へ広がり、先は泥に沈む
-  for (let i = 6; i < 22; i++) {
+  // 肋骨：背骨の i=6..22 から左右へ。写真（コククジラ・ザトウクジラの標本、MBNMS の鯨骨）：扁平な帯で、背骨側が細く（頭）、胴で幅広、先は細く丸い。
+  // 立ったまま胸郭の弧を残すものと、外へ倒れ込んだものが混じる。
+  for (let i = 6; i < 23; i++) {
     const t = i / (nv - 1), q = spinePt(t);
     for (const s of [-1, 1]) {
-      if (R() < 0.12) continue;
-      const L = (1.0 + Math.sin((i - 6) / 16 * 3.14) * 1.1) * (0.85 + R() * 0.3);
-      // 写真（Whalefall_hires / MBNMS）：肋骨は背骨から外へ弧を描いて立ち上がり、先は泥に刺さる。ほとんどは立ったままで、一部だけ倒れる
-      const fallen = R() < 0.3, A = fallen ? 0.12 + R() * 0.15 : 0.55 + R() * 0.5, curl = (R() - 0.5) * 0.3;
+      if (R() < 0.1) continue;
+      const Lr = (1.05 + Math.sin((i - 6) / 16 * 3.14) * 0.95) * (0.88 + R() * 0.24);
+      const fallen = R() < 0.55;
+      const a0 = fallen ? 0.05 + R() * 0.25 : 0.7 + R() * 0.35, kap = fallen ? 0.8 + R() * 0.5 : 2.3 + R() * 0.5;
+      const back = 0.12 + t * 0.25, yawR = (R() - 0.5) * 0.25;
       const pts: THREE.Vector3[] = [];
-      for (let k = 0; k <= 6; k++) {
-        const u = k / 6;
-        pts.push(W(q.lx + u * curl + (R() - 0.5) * 0.015, 0.3 + A * Math.sin(Math.min(1, u * 1.15) * 2.6) * (1 - u * 0.25), q.lz + s * L * (0.45 * u + 0.6 * Math.pow(u, 1.2)), 0.08 + Math.pow(u, 3) * 0.3));
+      let lat = 0.2, h = 0.22, fx = 0;
+      const ns = 8, ds = Lr / ns;
+      for (let k = 0; k <= ns; k++) {
+        const u = k / ns;
+        pts.push(W(q.lx + fx, Math.max(0.03, h), q.lz + s * lat, 0.02 + (h < 0.12 ? 0.05 : 0)));
+        const al = a0 - kap * u;
+        lat += Math.cos(al) * ds; h += Math.sin(al) * ds; fx += (back + yawR) * ds;
       }
-      const g = ribGeo(pts, new THREE.Vector3(cy, 0, sy), 0.1, 0.06, 0.03, ribCol, 14);
+      const g = bandGeo(pts, V(cy, 0, sy), (u) => 0.05 + 0.04 * sm(0, 0.25, u) - 0.035 * sm(0.8, 1, u), (u) => 0.022 + 0.01 * sm(0, 0.3, u) - 0.01 * sm(0.8, 1, u), 14, ribCol, 2.6, 12, 0.14);
       add(g);
     }
   }
-  // 下顎骨（2 本の長い湾曲した骨）と頭骨、肩甲骨
+  // 頭骨と下顎骨、肩甲骨、胸びれ。写真（コククジラ標本）：頭骨は体長の約 1/4。後頭部は丸く、吻は長く平たく先が細い。下顎は左右 2 本の太い弓。
   const head = spinePt(0);
+  {
+    const ptsS: THREE.BufferGeometry[] = [];
+    const rost = [V(0.9, 0.42, 0), V(0.1, 0.42, 0), V(-1.1, 0.34, 0), V(-2.3, 0.24, 0), V(-3.3, 0.14, 0)];
+    const rp = rost.map((v) => W(head.lx + v.x, v.y, head.lz + v.z, 0.0));
+    ptsS.push(bandGeo(rp, Z, (u) => 0.82 * (1 - 0.82 * Math.pow(u, 1.15)) + 0.08, (u) => 0.28 * (1 - 0.8 * u) + 0.04, 16, boneCol, 3.2, 14, 0.12));
+    const dome = new THREE.SphereGeometry(1, 12, 9); dome.scale(0.62, 0.38, 0.72); dome.rotateY(-yaw); lumpy(dome, 0.1, 15);
+    const dw = W(head.lx + 0.65, 0.4, head.lz, 0.0); dome.translate(dw.x, dw.y, dw.z);
+    ptsS.push(finish(dome, boneCol));
+    for (const g of ptsS) add(g);
+    obstacles.push({ x: dw.x, z: dw.z, r: 2 });
+  }
   for (const s of [-1, 1]) {
     const pts: THREE.Vector3[] = [];
-    for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push(W(head.lx - 0.4 - u * 3.2, 0.2 + Math.sin(u * 3.14) * 0.25, head.lz + s * (0.9 + Math.sin(u * 2.4) * 0.45 - u * 0.5), 0.2)); }
-    add(tubeGeo(pts, 0.2, 0.11, ribCol, 14, 7));
+    for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push(W(head.lx + 0.6 - u * 3.6, 0.15 + Math.sin(u * 3.14) * 0.08 + u * u * 0.12, head.lz + s * (0.62 + Math.sin(u * 2.4) * 0.5 - u * 0.32), 0.0)); }
+    add(bandGeo(pts, UP, (u) => 0.15 * (0.4 + 0.6 * Math.sin(Math.min(1, u * 1.3 + 0.08) * 3.14)) + 0.03, (u) => 0.1 * (0.45 + 0.55 * Math.sin(Math.min(1, u * 1.2 + 0.1) * 3.14)) + 0.025, 14, ribCol, 2.3, 12, 0.1));
     obstacles.push({ x: pts[4].x, z: pts[4].z, r: 1.4 });
-    // 肩甲骨（扁平な扇）
-    const sc = new THREE.CircleGeometry(0.55, 7); sc.scale(1, 1, 1); sc.rotateX(-Math.PI / 2 + 0.2 * s); lumpy(sc, 0.15, 90);
-    const swp = W(head.lx + 1.4, 0.18, head.lz + s * 1.9, 0.12);
+    // 肩甲骨：扇形の板（頂点側が胸郭に接する）。胸びれの骨（太く短い上腕骨と、2 本の扁平な前腕骨）が続く
+    const shp = new THREE.Shape(); shp.moveTo(0, 0); shp.absarc(0, 0, 0.85, -0.2, 2.2, false); shp.lineTo(0, 0);
+    const sc = new THREE.ExtrudeGeometry(shp, { depth: 0.045, bevelEnabled: false, steps: 1, curveSegments: 10 });
+    sc.rotateX(-Math.PI / 2); lumpy(sc, 0.1, 90);
+    const swp = W(head.lx + 1.5, 0.12, head.lz + s * 1.9, 0.12);
     sc.rotateY(R() * 6); sc.translate(swp.x, swp.y, swp.z);
-    const scg = finish(sc, boneCol);
-    add(scg, false);
+    add(finish(sc.index ? sc : mergeVertices(sc, 1e-4), boneCol), false);
+    const fa = R() * 6.28, fd = V(Math.cos(fa), 0, Math.sin(fa));
+    const o0 = W(head.lx + 1.5 + Math.cos(fa) * 0.9, 0.1, head.lz + s * 1.9 + Math.sin(fa) * 0.9, 0.1);
+    const hum = bandGeo([o0, o0.clone().addScaledVector(fd, 0.25), o0.clone().addScaledVector(fd, 0.5)].map((v, k) => v.setY(v.y + 0.03 * k)), UP, (u) => 0.09 - 0.02 * u, (u) => 0.08 - 0.02 * u, 5, boneCol, 2.4, 10, 0.15);
+    add(hum, false);
+    for (const dz of [-0.06, 0.06]) {
+      const pf = [0, 1, 2, 3].map((k) => o0.clone().addScaledVector(fd, 0.5 + k * 0.17).add(V(-fd.z * dz * (1 + k * 0.2), 0.03, fd.x * dz * (1 + k * 0.2))));
+      add(bandGeo(pf, UP, (u) => 0.04 * (1 - 0.3 * u) + 0.01, (u) => 0.02, 6, boneCol, 2.6, 8, 0.15), false);
+    }
   }
-  const sk = new THREE.SphereGeometry(1, 16, 10);
-  const skp = sk.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < skp.count; i++) {
-    const x = skp.getX(i), y = skp.getY(i), z = skp.getZ(i);
-    const n = fbm3(x * 2, y * 2, z * 2, 3, 15) * 0.22;
-    skp.setXYZ(i, x * 1.6 * (1 + n), Math.max(y, -0.4) * 0.45 * (1 + n), z * 0.95 * (1 + n));
-  }
-  const skg = finish(sk, boneCol);
-  skg.rotateY(-yaw);
-  const sw = W(head.lx - 0.2, 0.3, head.lz, 0.3);
-  skg.translate(sw.x, sw.y, sw.z);
-  skg.deleteAttribute('normal'); skg.computeVertexNormals();
-  add(skg);
-  obstacles.push({ x: sw.x, z: sw.z, r: 2 });
   // 外れて散らばった骨（肋骨・椎骨）
   for (let i = 0; i < 6; i++) {
     const a = R() * 6.283, d = 4 + R() * 4;
     const lx = Math.cos(a) * d, lz = Math.sin(a) * d * 0.7;
+    const dir = R() * 6.283, Lr = 0.9 + R() * 0.7;
     const pts: THREE.Vector3[] = [];
-    const dir = R() * 6.283;
-    for (let k = 0; k <= 4; k++) { const u = k / 4; pts.push(W(lx + Math.cos(dir) * u * 1.3 + Math.sin(u * 3) * 0.2, 0.08, lz + Math.sin(dir) * u * 1.3 + Math.cos(u * 3) * 0.15, 0.1)); }
-    add(tubeGeo(pts, 0.09, 0.05, ribCol, 8, 6));
+    for (let k = 0; k <= 6; k++) { const u = k / 6; pts.push(W(lx + Math.cos(dir + u * 0.6) * u * Lr, 0.05 + 0.02 * Math.sin(u * 3), lz + Math.sin(dir + u * 0.6) * u * Lr, 0.06)); }
+    add(bandGeo(pts, UP, (u) => 0.05 + 0.035 * sm(0, 0.25, u) - 0.03 * sm(0.8, 1, u), (u) => 0.02 + 0.008 * sm(0, 0.3, u), 10, ribCol, 2.6, 12, 0.14));
   }
   const geo = mergeGeoms(parts);
   // 色は全体を作ってから、床からの高さで塗る（写真 Whalefall_hires：低い所は黄色い細菌マットが厚く覆い、上の骨は灰褐色に黒い斑）
@@ -378,30 +435,6 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
     }
   }
   return { geo, anchors, obstacles, len: 12 };
-}
-
-
-/** 肋骨：平たく反った帯（写真 MBNMS_Whale_Fall_at_Davidson / Whale_fall：幅の広い面が背骨の方向を向く）。wd＝幅の向き */
-export function ribGeo(pts: THREE.Vector3[], wd: THREE.Vector3, w0: number, w1: number, th: number, color: (x: number, y: number, z: number) => RGB, seg = 12): THREE.BufferGeometry {
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const RS = 8;
-  const pos: number[] = [], idx: number[] = [];
-  const T = new THREE.Vector3(), Bn = new THREE.Vector3();
-  for (let k = 0; k <= seg; k++) {
-    const u = k / seg, c = curve.getPointAt(u);
-    curve.getTangentAt(u, T);
-    Bn.crossVectors(T, wd).normalize();
-    const w = w0 + (w1 - w0) * Math.pow(u, 0.8), n = 1 + fbm3(c.x * 6, c.y * 6, c.z * 6, 2, 30) * 0.25;
-    for (let a = 0; a < RS; a++) {
-      const an = (a / RS) * 6.283;
-      pos.push(c.x + (wd.x * Math.cos(an) * w + Bn.x * Math.sin(an) * th) * n, c.y + (wd.y * Math.cos(an) * w + Bn.y * Math.sin(an) * th) * n, c.z + (wd.z * Math.cos(an) * w + Bn.z * Math.sin(an) * th) * n);
-    }
-  }
-  for (let k = 0; k < seg; k++) for (let a = 0; a < RS; a++) { const a2 = (a + 1) % RS, i0 = k * RS + a, i1 = k * RS + a2, i2 = (k + 1) * RS + a, i3 = (k + 1) * RS + a2; idx.push(i0, i2, i1, i1, i2, i3); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  return finish(g, color);
 }
 
 /** 深海のヤギ類（太い橙のタイプ。写真 Sea_fans_-_Oceanographer_Canyon.jpg：短い太い指状の枝が数本、橙〜黄褐色、ポリプでざらつく） */

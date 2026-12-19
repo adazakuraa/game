@@ -150,14 +150,14 @@ function ventSmoke(srcs: THREE.Vector3[], perCol: number, colH: number) {
         float rate = 0.045 + fract(aA.z * 0.37) * 0.01;
         float age = fract(aA.x + uTime * rate);              // 0=穴 → 1=上端
         float h = pow(age, 0.85) * uH;
-        float sp = 0.10 + age * 1.5;                           // 柱の太さ（上へ膨らむ）
+        float sp = 0.10 + age * 0.4;                           // 細い柱（もくもくしない）
         vec2 j = vec2(fract(aA.y * 91.7) - 0.5, fract(aA.y * 37.3 + 0.31) - 0.5) * 2.0;
         vec3 wp = position + vec3(j.x * sp, h, j.y * sp);
-        wp.x += sin(uTime * 0.3 + aA.z * 2.0 + age * 3.0) * age * age * 1.6;
-        wp.z += cos(uTime * 0.25 + aA.z * 3.0 + age * 2.5) * age * age * 1.2;
+        wp.x += sin(uTime * 0.35 + aA.z * 2.0 + age * 3.0) * age * 0.12;
+        wp.z += cos(uTime * 0.3 + aA.z * 3.0 + age * 2.5) * age * 0.12;
         vec3 p = wp - uCam;
         float d = length(p); vDist = d;
-        float size = 0.42 + age * 1.9;                         // 粒の間隔（uH/uPer）より常に十分大きい
+        float size = 0.14 + age * 0.26;                         // 粒の間隔（uH/uPer）より常に十分大きい
         float cone = smoothstep(0.8, 0.985, dot(p / max(d, 0.01), uDir)) * exp(-d * 0.07);
         vLit = 0.3 + cone * 0.5 + exp(-d * 0.5) * 0.25;
         vA = (1.0 - smoothstep(0.72, 1.0, age)) * smoothstep(0.0, 0.03, age) * smoothstep(0.4, 2.0, d); // 上端は霞んで消える／カメラのすぐ前の大きな粒は消す
@@ -259,7 +259,7 @@ export function buildDeepArea(ctx: AreaCtx): Area {
   
   // 光の中の粒（マリンスノー）と煙（噴出するチムニー＝fat・spire のすべての頂から）
   const snow = lightedSnow(ctx.mobile ? 500 : 1100, 14);
-  const smoke = ventSmoke(chimTops.map((t) => t.clone().add(new THREE.Vector3(0, -0.15, 0))), ctx.mobile ? 70 : 110, 13);
+  const smoke = ventSmoke(chimTops.map((t) => t.clone().add(new THREE.Vector3(0, -0.15, 0))), ctx.mobile ? 120 : 190, 13);
   group.add(snow, smoke);
 
   const anemoneGeo = ventAnemoneGeometry();
@@ -451,6 +451,8 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     { name: '泥の海底（ライトの中）', x: -30, y: fy(-30, -40, 2.2), z: -40, yaw: 0.25, pitch: -0.42 },
     look('鯨骨（遠景）', wFar.x, wFar.z, 2.4, wMid.x, wMid.z, -0.22),
     look('鯨骨（肋骨とホネクイハナムシ）', wNear.x, wNear.z, 1.5, wMid.x, wMid.z, -0.45),
+    look('鯨骨（椎骨と肋骨の近景）', wl(1.2, -2.3).x, wl(1.2, -2.3).z, 0.85, wl(0.4, 0.6).x, wl(0.4, 0.6).z, -0.3),
+    look('鯨骨（頭骨と下顎）', wl(-8.5, -4.5).x, wl(-8.5, -4.5).z, 2.4, wl(-3.5, 0).x, wl(-3.5, 0).z, -0.3),
     look('ブタナマコの群れ', hc.x - 2.2, hc.z - 2.2, 1.3, hc.x, hc.z, -0.5),
     look('海山の岩（海綿・ウミユリ・ヤギ類）', OUTCROP.x + 7, OUTCROP.z - 7, 2.5, OUTCROP.x, OUTCROP.z, -0.1),
     look('熱水噴出孔のチムニー群', VENT.x - 3, VENT.z - 13, 3.2, VENT.x, VENT.z, -0.05),
