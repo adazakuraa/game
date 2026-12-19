@@ -100,6 +100,12 @@ export function limeMaterial(mode: LimeMode): THREE.MeshStandardMaterial {
         sd = mix(sd * vec3(1.0, 0.98, 0.92), siltC * (0.6 + 0.5 * dot(sd, vec3(0.333))), uCave > 0.5 ? 0.85 : silt * 0.85);
         float sm = smoothstep(0.35, 0.65, vSand + (fb(wp * 0.9) - 0.5) * 0.25);
         diffuseColor.rgb *= mix(c, sd, sm) * (uCave > 0.5 ? 1.75 : 1.8);
+        if (uCave < 0.5) {
+          // ブルーホールの深部：実際の穴は、縁から見下ろしても底の細部は見えず、暗く青に溶ける（Dean's・ダハブ・パラオ・ベリーズの写真）。
+          // 深さ 14 m から岩・シルトの反射を落とし、赤を先に消して、水深 45 m では底の模様がほぼ読めない暗さにする（浅い棚・壁には掛けない）
+          float dk = smoothstep(14.0, 46.0, depthM);
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.16, 0.2, 0.28), dk);
+        }
       `)
       .replace('#include <normal_fragment_maps>', /* glsl */ `
         {
