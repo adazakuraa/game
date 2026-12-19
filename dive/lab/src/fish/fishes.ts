@@ -7,7 +7,7 @@ import { FIN_FRINGE, PLATE_FIX, fringeAt } from './shapes';
 import { OFF } from '../flags';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
-export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string; ord?: string; flat?: boolean };
+export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string; ord?: string; flat?: boolean; zone?: string };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
 type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number; glide: number };

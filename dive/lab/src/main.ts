@@ -13,6 +13,7 @@ import type { Area } from './world/area';
 import { buildSnow } from './world/snow';
 import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
+import CATALOG from '../catalog.json';
 
 const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
 const q = new URLSearchParams(location.search);
@@ -103,6 +104,13 @@ function applyLight() {
 const ONLY = new URLSearchParams(location.search).get('only')?.split(',');
 const entries = (SPECIES as SpeciesEntry[]).filter((e) => !ONLY || ONLY.includes(e.id));
 const loaded = new Map<string, SpeciesRender>();
+// 全エリア分のカタログ（板データがある全種）。一覧のエリア別表示と、どの種でも観察できるようにするために使う
+const catalog = CATALOG as SpeciesEntry[];
+const allById = new Map<string, SpeciesEntry>();
+for (const e of catalog) allById.set(e.id, e);
+for (const e of entries) if (!allById.has(e.id)) allById.set(e.id, e);
+// 観察で「前の種／次の種」がたどる並び（一覧で選んだエリアの並び。既定は species.json の並び）
+let listContext: SpeciesEntry[] = entries;
 // ?audit：全種の検査用。海に魚を放さない（観察の 1 匹だけを描く。読み込みと撮影が速い）
 const AUDIT = new URLSearchParams(location.search).has('audit');
 const groups: FishGroup[] = [];
@@ -268,7 +276,7 @@ function viewSpot(size: number) {
   VIEW_AT.set(best.x, Math.min(-size * 0.6 - 1.2, fl + Math.max(2.2, size * 0.7 + 0.8)), best.z);
 }
 async function openView(id: string) {
-  const e = entries.find((s) => s.id === id)!;
+  const e = allById.get(id) ?? entries.find((s) => s.id === id)!;
   let sp = loaded.get(id);
   if (!sp) { sp = await loadSpecies(PLATES, e); loaded.set(id, sp); }
   if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
@@ -285,7 +293,8 @@ async function openView(id: string) {
   viewDist = Math.max(0.16, ext > 2 ? ext * 0.85 + 1 : ext * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
   pipe.focus = viewDist;
   setMode('view');
-  $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
+  const ctx = listContext.some((s) => s.id === e.id) ? listContext : catalog;
+  $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${ctx.findIndex((s) => s.id === e.id) + 1} / ${ctx.length}`;
   ($('cmt') as HTMLTextAreaElement).value = cmts[e.id] ?? '';
   syncUrl();
   loadOld();
@@ -350,9 +359,11 @@ function syncUrl() {
   history.replaceState(null, '', u);
 }
 function stepSpecies(d: number) {
-  const cur = viewGroup ? entries.findIndex((e) => e.id === viewGroup!.sp.entry.id) : -1;
-  const i = (cur + d + entries.length) % entries.length;
-  openView(entries[i].id);
+  const cur = viewGroup ? listContext.findIndex((e) => e.id === viewGroup!.sp.entry.id) : -1;
+  const base = cur >= 0 ? listContext : catalog;
+  const c = viewGroup ? base.findIndex((e) => e.id === viewGroup!.sp.entry.id) : -1;
+  const i = (c + d + base.length) % base.length;
+  openView(base[i].id);
 }
 $('bPrev').addEventListener('click', () => { stopTour(); stepSpecies(-1); });
 $('bNext').addEventListener('click', () => { stopTour(); stepSpecies(1); });
@@ -458,28 +469,64 @@ function buildExportText(): string {
   return parts.join('\n\n');
 }
 
-// 一覧：分類順（目 → 科）。並びは species.json の収録順（分類順に整列済み）に従い、目と科の見出しを付ける
-{
+// 一覧：まずエリアを選び、そのエリアの魚を分類順（目 → 科）で出す。並びは catalog.json の収録順（エリア別・分類順に整列済み）
+const AREA_LIST: { id: string; name: string; zones: string[] }[] = [
+  { id: 'reef', name: 'サンゴ礁', zones: ['reef'] },
+  { id: 'lagoon', name: '浅瀬ラグーン', zones: ['lagoon'] },
+  { id: 'rocky', name: '岩礁', zones: ['rocky'] },
+  { id: 'dropoff', name: 'ドロップオフ／沖', zones: ['dropoff', 'offshore'] },
+  { id: 'cold', name: '流氷の入り江', zones: ['cold'] },
+  { id: 'ruins', name: '海底遺跡', zones: ['ruins'] },
+  { id: 'bluehole', name: 'ブルーホール', zones: ['bluehole'] },
+  { id: 'cave', name: '水中洞窟', zones: ['cave'] },
+  { id: 'kelp', name: '海藻の森', zones: ['kelp'] },
+  { id: 'estuary', name: '河口', zones: ['estuary'] },
+  { id: 'river', name: '川', zones: ['river'] },
+  { id: 'deep', name: '深海', zones: ['deep'] },
+];
+let listArea: string | null = null;
+function areaSpecies(a: { zones: string[] }) { return catalog.filter((e) => a.zones.includes(e.zone ?? '')); }
+function renderList() {
   const list = $('list');
-  let curOrd = '', curFam = '';
-  for (const e of entries) {
-    const ord = e.ord ?? 'その他';
-    if (ord !== curOrd) {
-      curOrd = ord; curFam = '';
-      const h = document.createElement('div'); h.className = 'ord'; h.textContent = ord; list.appendChild(h);
+  list.innerHTML = '';
+  listBtns.clear();
+  if (!listArea) {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = 'エリアを選んでください'; list.appendChild(h);
+    for (const a of AREA_LIST) {
+      const b = document.createElement('button');
+      b.textContent = `${a.name}（${areaSpecies(a).length}種）`;
+      b.addEventListener('click', () => { listArea = a.id; renderList(); });
+      list.appendChild(b);
     }
-    const fam = e.fam ?? '';
-    if (fam && fam !== curFam) {
-      curFam = fam;
-      const h = document.createElement('div'); h.className = 'grp'; h.textContent = fam; list.appendChild(h);
+  } else {
+    const a = AREA_LIST.find((x) => x.id === listArea)!;
+    const back = document.createElement('button');
+    back.textContent = '← エリア選択に戻る';
+    back.addEventListener('click', () => { listArea = null; renderList(); });
+    list.appendChild(back);
+    const es = areaSpecies(a);
+    let curOrd = '', curFam = '';
+    for (const e of es) {
+      const ord = e.ord ?? 'その他';
+      if (ord !== curOrd) {
+        curOrd = ord; curFam = '';
+        const h = document.createElement('div'); h.className = 'ord'; h.textContent = ord; list.appendChild(h);
+      }
+      const fam = e.fam ?? '';
+      if (fam && fam !== curFam) {
+        curFam = fam;
+        const h = document.createElement('div'); h.className = 'grp'; h.textContent = fam; list.appendChild(h);
+      }
+      const b = document.createElement('button');
+      b.textContent = e.name;
+      b.addEventListener('click', () => { listContext = es; list.classList.remove('show'); openView(e.id); });
+      list.appendChild(b);
+      listBtns.set(e.id, b);
     }
-    const b = document.createElement('button');
-    b.textContent = e.name;
-    b.addEventListener('click', () => { list.classList.remove('show'); openView(e.id); });
-    list.appendChild(b);
-    listBtns.set(e.id, b);
   }
+  refreshCmtUi();
 }
+renderList();
 $('bList').addEventListener('click', () => { $('list').classList.toggle('show'); $('panel').classList.remove('show'); });
 
 // コメントの入力・出力まわり
