@@ -54,7 +54,7 @@ export function buildCaveArea(ctx: AreaCtx): Area {
   }
   console.log(`[cave] tiles ${(performance.now() - t0) | 0} ms, tris ${tris | 0}, spots ${spots.length}`);
 
-  // ---- 床・天井（ダイバーの高さで選ぶ）。ダイバーの高さが岩の中（壁際 0.45 m 以内）の列は、高い床として返し、壁にぶつかったように止める
+  // ---- 床・天井（ダイバーの高さで選ぶ。魚・見どころ用）。ダイバーの当たり判定は solid（距離場）で、world/diver-move.ts
   let camY = -37;
   const forced: { x: number; z: number; y: number }[] = [];
   const colCache = new Map<number, { floors: number[]; roofs: number[] }>();
@@ -67,7 +67,6 @@ export function buildCaveArea(ctx: AreaCtx): Area {
   };
   const floor = (x: number, z: number): number => {
     for (const f of forced) if (Math.abs(f.x - x) < 0.02 && Math.abs(f.z - z) < 0.02) camY = f.y;
-    if (sdf(x, camY, z) < 0.45) return camY + 3;
     const c = col(x, z);
     for (const f of c.floors) if (f <= camY + 0.8) return f;
     return c.floors.length ? c.floors[c.floors.length - 1] : Y_BOT;
@@ -76,7 +75,7 @@ export function buildCaveArea(ctx: AreaCtx): Area {
     const c = col(x, z);
     let best = 0;
     for (const r of c.roofs) if (r > camY + 0.2 && (best === 0 || r < best)) best = r;
-    return best === 0 ? camY + 3 : best;
+    return best === 0 ? camY + 3 : best; // 当たり判定には使わない（solid を使う）。魚などの参考用
   };
   const floorOf = (x: number, z: number, near_: number) => { const c = scanColumn(sdf, x, z, near_ + 6, Y_BOT); return c.floors[0] ?? near_; };
   const ceilOf = (x: number, z: number, y: number) => scanColumn(sdf, x, z, y + 8, y - 1).roofs.find((r) => r > y) ?? y + 3;
@@ -246,7 +245,7 @@ export function buildCaveArea(ctx: AreaCtx): Area {
 
   return {
     id: 'cave', name: '水中洞窟', sub: 'ブルーホールの底から続く暗い洞窟', group, half: HALF - 3,
-    floor, ceiling, rocks,
+    floor, ceiling, rocks, solid: sdf,
     start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
     views,
     // 洞窟の水は澄んでいる。外の光は入口だけ（太陽・空の光はほぼ 0）。浮遊物は描かない（ライトの無い所で白く光ってしまう）

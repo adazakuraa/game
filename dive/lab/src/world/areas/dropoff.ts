@@ -259,7 +259,7 @@ export function buildDropoffArea(ctx: AreaCtx): Area {
 
   return {
     id: 'dropoff', name: 'ドロップオフ／沖', sub: '大物と出会う', group, half: HALF - 3,
-    floor, ceiling, rocks,
+    floor, ceiling, rocks, solid: sdf,
     start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
     views,
     // 外洋の澄んだ青。深いほど青黒く、見通しは 40 m 以上
