@@ -9,10 +9,11 @@
 import * as THREE from 'three';
 import type { Area, AreaCtx, AreaView } from '../area';
 import { fbm, fbm3, rng } from '../noise';
-import { HeightGrid, boulderGeometry, deepLight, diverLight, scatterGLB, surfaceMaterial, terrainGeometry, type Placement } from '../blue-common';
+import { HeightGrid, boulderGeometry, deepLight, diverLight, surfaceMaterial, terrainGeometry } from '../blue-common';
 import { mergeGeoms } from '../reef';
 import { underwater } from '../../water/optics';
-import { noduleGeometry, clamGeometry, gorgonianBushGeometry, gorgonianGeometry, hagfishGeometry, osedaxGeometry, seaPigGeometry, seaStarGeometry, squatLobsterGeometry, tubeGeo, urchinGeometry, whaleSkeleton } from '../deep-fauna';
+import { ventTower, tubewormClump, ventAnemoneGeometry } from '../deep-vent';
+import { brisingidGeometry, glassSpongeGeometry, grenadierGeometry, noduleGeometry, clamGeometry, gorgonianBushGeometry, gorgonianGeometry, hagfishGeometry, osedaxGeometry, seaPigGeometry, seaStarGeometry, squatLobsterGeometry, tubeGeo, urchinGeometry, whaleSkeleton } from '../deep-fauna';
 
 const SIZE = 160;
 const VENT = { x: 8, z: 36 };
@@ -31,57 +32,6 @@ function height(x: number, z: number): number {
   const d = Math.hypot(x - VENT.x, z - VENT.z);
   h += Math.exp(-Math.pow(d / 20, 2)) * 6.5 * (0.8 + 0.4 * fbm(x * 0.1, z * 0.1, 2, 70));
   return h;
-}
-
-/** チムニー：細い塔が数本束ねられた形。頂は欠けて凸凹。色は頂点色（根元＝黒〜濃茶、中＝赤錆・橙、上＝ピンク、ところどころ緑灰） */
-function chimneyGeometry(cx: number, cy: number, cz: number, H: number, seed: number, grid: HeightGrid): THREE.BufferGeometry {
-  const R = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  const n = 3 + Math.floor(R() * 4);
-  for (let s = 0; s < n; s++) {
-    const a = R() * 6.283, off = s === 0 ? 0 : (0.4 + R() * 0.9) * (H * 0.09);
-    const h = H * (s === 0 ? 1 : 0.35 + R() * 0.55);
-    const rb = H * (0.045 + R() * 0.03), rt = rb * (0.35 + R() * 0.25);
-    const g = new THREE.CylinderGeometry(rt, rb, h, 14, Math.max(10, Math.round(h * 5)), true);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    const col = new Float32Array(p.count * 3);
-    const lean = (R() - 0.5) * 0.25, ph = R() * 6.28;
-    const bx = cx + Math.cos(a) * off, bz = cz + Math.sin(a) * off;
-    for (let i = 0; i < p.count; i++) {
-      const lx = p.getX(i), ly = p.getY(i), lz = p.getZ(i);
-      const t = (ly + h / 2) / h; // 0 根元〜1 頂
-      const ang = Math.atan2(lz, lx);
-      let r = Math.hypot(lx, lz);
-      const flare = 1 + 1.4 * Math.pow(1 - sstep(0, 0.22, t), 2);
-      const nz = fbm3(Math.cos(ang) * 2.2 + s * 5, Math.sin(ang) * 2.2, ly * 1.3, 3, seed + s);
-      const nz2 = fbm3(Math.cos(ang) * 7, Math.sin(ang) * 7, ly * 3.5, 2, seed + s + 9);
-      const flange = 0.3 * Math.pow(Math.max(0, Math.sin(ly * 3.3 + nz * 6)), 3) * sstep(0.1, 0.4, t);
-      const chan = 1 - 0.25 * Math.pow(Math.abs(Math.sin(ang * 5 + nz * 4)), 0.6);
-      r *= flare * (1 + nz * 0.6 + nz2 * 0.35 + flange) * chan;
-      // 頂は欠ける（上ほど凸凹）
-      const broken = t > 0.9 ? (fbm3(lx * 6, ly * 2, lz * 6, 2, seed) * 0.5) * h * 0.08 * (t - 0.9) * 10 : 0;
-      const sway = Math.sin(t * 3 + ph) * H * 0.012 + lean * t * t * h;
-      const wx = bx + Math.cos(ang) * r + sway * Math.cos(ph), wz = bz + Math.sin(ang) * r + sway * Math.sin(ph);
-      const wy = cy + t * h - 0.4 + broken;
-      p.setXYZ(i, wx, wy, wz);
-      // 色
-      const patch = fbm3(wx * 0.9, wy * 0.9, wz * 0.9, 3, seed + 3);
-      let cr = 0.16, cg = 0.12, cb = 0.1;
-      const mid = sstep(0.1, 0.45, t), top = sstep(0.5, 0.95, t);
-      cr += mid * 0.36 + top * 0.1; cg += mid * 0.2 + top * 0.12; cb += mid * 0.13 + top * 0.12;
-      const gr = sstep(-0.05, 0.4, patch) * 0.85; // 緑灰の苔むし
-      cr = cr * (1 - gr) + 0.26 * gr; cg = cg * (1 - gr) + 0.32 * gr; cb = cb * (1 - gr) + 0.27 * gr;
-      const dk = 0.75 + 0.5 * nz2;
-      col[i * 3] = cr * dk; col[i * 3 + 1] = cg * dk; col[i * 3 + 2] = cb * dk;
-      if (t < 0.4 && wy - cy < 2.5) grid.stamp(wx, wy, wz);
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(p.count).fill(1), 1));
-    g.deleteAttribute('uv');
-    g.computeVertexNormals();
-    parts.push(g);
-  }
-  return mergeGeoms(parts);
 }
 
 // ---- 生き物の形（低ポリ。頂点色）
@@ -170,7 +120,7 @@ function lightedPoints(n: number, kind: 'snow' | 'smoke', box: number) {
         float r = length(q) * 2.0;
         if (r > 1.0) discard;
         float a = mix(1.0 - r * r, (1.0 - r) * (1.0 - r), vSoft);
-        vec3 col = ${kind === 'snow' ? 'vec3(0.7, 0.8, 0.9)' : 'vec3(0.75, 0.62, 0.5)'} * vLit * a;
+        vec3 col = ${kind === 'snow' ? 'vec3(0.7, 0.8, 0.9)' : 'vec3(0.46, 0.48, 0.53)'} * vLit * a;
         gl_FragColor = vec4(col, 0.0);
       }`,
     depthWrite: false, depthTest: true, transparent: true, ...ADD_BLEND,
@@ -202,6 +152,7 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     if (Math.abs(x) > 72 || Math.abs(z) > 72) return;
     if (starts.some((s) => Math.hypot(s.x - x, s.z - z) < r + 3.5)) return;
     if (Math.hypot(x - WHALE.x, z - WHALE.z) < 11) return;
+    if (Math.hypot(x - VENT.x, z - VENT.z) < 14) return; // チムニー群の中は塔と瓦礫に任せる
     if (rocks.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r + r) * 0.95)) return;
     rocks.push({ x, z, r });
     parts.push(boulderGeometry(grid, x, grid.floor(x, z) - h * 0.15, z, r, h, seed, 1.3));
@@ -225,37 +176,44 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     for (let i = 0; i < pos.count; i += 3) if (nrm.getY(i) > 0.3) spots.push({ p: new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)), n: new THREE.Vector3(nrm.getX(i), nrm.getY(i), nrm.getZ(i)), oc: Math.hypot(pos.getX(i) - OUTCROP.x, pos.getZ(i) - OUTCROP.z) < 16 });
   }
 
-  // チムニーの群れ（丘の上）
-  const chim: THREE.BufferGeometry[] = [];
-  const chimTops: THREE.Vector3[] = [];
-  const chimDefs = [
-    { dx: 0, dz: 0, H: 9.5 }, { dx: -7, dz: 3, H: 5.5 }, { dx: 6, dz: -4, H: 6.5 }, { dx: 3, dz: 8, H: 4 }, { dx: -4, dz: -7, H: 4.5 },
-    { dx: 12, dz: 4, H: 3.2 }, { dx: -13, dz: -2, H: 3 }, { dx: 9, dz: -11, H: 3.6 },
+  // 熱水噴出孔：太い塔（NOAA の写真）・錆橙の細い尖塔（Rainbow）・崩れた瓦礫。LOD は塔ごと（近い＝高精細＋ハオリムシ、中＝低ポリ、遠＝低ポリの塔だけ）
+  type TowerDef = { dx: number; dz: number; H: number; rb: number; kind: 'fat' | 'spire' | 'talus'; seed: number };
+  const towerDefs: TowerDef[] = [
+    { dx: 0, dz: 0, H: 6.5, rb: 1.0, kind: 'fat', seed: 11 }, { dx: -6.5, dz: 3, H: 4.2, rb: 0.8, kind: 'fat', seed: 12 }, { dx: 7, dz: -3, H: 3.4, rb: 0.7, kind: 'fat', seed: 13 },
+    { dx: 3, dz: 7.5, H: 5.2, rb: 0.3, kind: 'spire', seed: 14 }, { dx: 4.4, dz: 8.6, H: 3.6, rb: 0.24, kind: 'spire', seed: 15 }, { dx: 2, dz: 9.2, H: 2.6, rb: 0.2, kind: 'spire', seed: 16 }, { dx: 5.6, dz: 6.6, H: 4.2, rb: 0.26, kind: 'spire', seed: 17 },
+    { dx: -3, dz: -7, H: 2.4, rb: 0.6, kind: 'fat', seed: 18 }, { dx: 11, dz: 3, H: 1.2, rb: 1.1, kind: 'talus', seed: 19 }, { dx: -11, dz: -2, H: 1.4, rb: 1.2, kind: 'talus', seed: 20 },
+    { dx: 3.5, dz: -9, H: 1.0, rb: 0.9, kind: 'talus', seed: 21 }, { dx: -8, dz: 8, H: 0.9, rb: 0.8, kind: 'talus', seed: 22 }, { dx: 8.5, dz: -8, H: 1.2, rb: 1.0, kind: 'talus', seed: 23 },
   ];
-  chimDefs.forEach((c, i) => {
-    const x = VENT.x + c.dx, z = VENT.z + c.dz;
-    const y = grid.floor(x, z);
-    chim.push(chimneyGeometry(x, y, z, c.H, 20 + i * 7, grid));
-    chimTops.push(new THREE.Vector3(x, y + c.H, z));
-    rocks.push({ x, z, r: 2 + c.H * 0.2 });
-  });
-  const chimMat = surfaceMaterial({ key: 'deep-chimney', deep: true, rock: [0.45, 0.55, 0.72], sandSlope: -1, topAmt: 0, strata: 0, ripple: 0 });
-  chimMat.vertexColors = true;
-  group.add(new THREE.Mesh(mergeGeoms(chim), chimMat));
+  const towers: { def: TowerDef; x: number; z: number; y: number; tw: ReturnType<typeof ventTower>; lo: ReturnType<typeof ventTower>; lod: THREE.LOD; hiG: THREE.Group; loG: THREE.Group }[] = [];
+  const chimTops: THREE.Vector3[] = [];
+  const ventMat = faunaMat('deep-vent');
+  for (const d of towerDefs) {
+    const x = VENT.x + d.dx, z = VENT.z + d.dz, y = grid.floor(x, z) - 0.25;
+    const tw = ventTower(0, 0, 0, d.H, d.rb, d.seed, d.kind, 1), lo = ventTower(0, 0, 0, d.H, d.rb, d.seed, d.kind, 0);
+    // 衝突用：低い所の点を床の格子へ
+    for (const s of tw.surf) if (s.t < 0.45) grid.stamp(s.p.x + x, s.p.y + y, s.p.z + z);
+    const lod = new THREE.LOD();
+    const hiG = new THREE.Group(), loG = new THREE.Group();
+    hiG.add(new THREE.Mesh(tw.geo, ventMat)); loG.add(new THREE.Mesh(lo.geo, ventMat));
+    lod.addLevel(hiG, 0); lod.addLevel(loG, ctx.mobile ? 22 : 34); lod.addLevel(new THREE.Group(), 110);
+    lod.position.set(x, y, z);
+    group.add(lod);
+    towers.push({ def: d, x, y, z, tw, lo, lod, hiG, loG });
+    if (d.kind === 'fat' || d.kind === 'spire') { chimTops.push(tw.top.clone().add(new THREE.Vector3(x, y, z))); rocks.push({ x, z, r: 1.2 + d.rb * 1.4 }); }
+    else rocks.push({ x, z, r: d.rb * 1.4 });
+  }
+  const mainTop = chimTops[0], secondTop = chimTops[1];
 
-  // 噴出孔まわりの赤錆色の斑点（濃茶の堆積）は頂点色で済ませ、煙と光を足す
+  // 光の中の粒（マリンスノー）と煙
   const snow = lightedPoints(ctx.mobile ? 500 : 1100, 'snow', 14);
-  const smoke = lightedPoints(ctx.mobile ? 160 : 320, 'smoke', 1);
-  (smoke.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(chimTops[0]).add(new THREE.Vector3(0, -0.4, 0));
+  const smoke = lightedPoints(ctx.mobile ? 220 : 480, 'smoke', 1);
+  (smoke.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(mainTop).add(new THREE.Vector3(0, -0.2, 0));
   group.add(snow, smoke);
-  const glow = new THREE.PointLight(0xff6a2a, 40, 16, 2);
-  glow.position.copy(chimTops[0]).add(new THREE.Vector3(0, 0.5, 0));
-  group.add(glow);
-  // 2 本目の煙（白っぽい）
-  const smoke2 = lightedPoints(ctx.mobile ? 100 : 200, 'smoke', 1);
-  (smoke2.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(chimTops[2]).add(new THREE.Vector3(0, -0.3, 0));
+  const smoke2 = lightedPoints(ctx.mobile ? 120 : 260, 'smoke', 1);
+  (smoke2.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(secondTop).add(new THREE.Vector3(0, -0.2, 0));
   group.add(smoke2);
 
+  const anemoneGeo = ventAnemoneGeometry();
   // ---- 海底の生き物（インスタンス）。泥の上＝ナマコの群れ・クモヒトデ・ウミエラ・ウニ・エビ。硬い岩の上＝海綿・ウミユリ・ヤギ類
   const Rf = rng(808);
   const Y = new THREE.Vector3(0, 1, 0);
@@ -306,6 +264,19 @@ export function buildDeepArea(ctx: AreaCtx): Area {
   for (let i = 0; i < 3; i++) placeAt(gorgonianBushGeometry(40 + i), faunaMat('deep-gb' + i, true), mob ? 5 : 10, [0.4, 1.0], rockSpot(true, 1), jit([1, 1, 1], 0.1));
   placeAt(gorgonianGeometry(33, [0.92, 0.78, 0.3]), faunaMat('deep-gt', true), mob ? 25 : 60, [0.2, 0.5], rockSpot(true, 1), jit([1, 1, 1], 0.1));
   placeAt(gorgonianGeometry(34, [0.92, 0.78, 0.3]), faunaMat('deep-gt2', true), mob ? 8 : 20, [0.2, 0.5], rockSpot(false, 0.5), jit([1, 1, 1], 0.1));
+
+  // 写真（Brisingid_Seastar：岩の上の橙の 14 本腕のヒトデ、Caulophacus：柄の先に杯のガラス海綿）。岩の上と泥の上に
+  placeAt(brisingidGeometry(), faunaMat('deep-bris', true), mob ? 14 : 32, [0.4, 0.75], rockSpot(true, 1), jit([1, 1, 1], 0.1));
+  placeAt(glassSpongeGeometry(), faunaMat('deep-gsp', true), mob ? 4 : 7, [0.4, 0.7], herd(), jit([1, 1, 1], 0.08), { sink: -0.02 });
+  placeAt(glassSpongeGeometry(), faunaMat('deep-gsp2', true), mob ? 4 : 8, [0.4, 0.7], rockSpot(true, 1), jit([1, 1, 1], 0.08), { sink: -0.02 });
+  // ソコダラ（写真 Coryphaenoides）：海底すれすれをゆっくり泳ぐ。鯨骨の周りと泥の上に少数
+  const grens: { m: THREE.Mesh; cx: number; cz: number; r: number; sp: number; ph: number; hh: number }[] = [];
+  for (let i = 0; i < (mob ? 4 : 7); i++) {
+    const g = grenadierGeometry(); const m = new THREE.Mesh(g, faunaMat('deep-gren' + (i % 2)));
+    const near = i < 3; const cx = near ? WHALE.x + (Rf() - 0.5) * 10 : (Rf() - 0.5) * 100, cz = near ? WHALE.z + (Rf() - 0.5) * 8 : (Rf() - 0.5) * 100;
+    const sc = 0.7 + Rf() * 0.5; m.scale.setScalar(sc); group.add(m);
+    grens.push({ m, cx, cz, r: 3 + Rf() * 5, sp: (0.04 + Rf() * 0.04) * (Rf() < 0.5 ? -1 : 1), ph: Rf() * 6.28, hh: 0.25 + Rf() * 0.4 });
+  }
 
   // 這い跡：ナマコ・ウニなどが泥に残す、浅いすじ（泥より少し暗い低い帯）
   {
@@ -370,18 +341,48 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     group.add(new THREE.Mesh(g, faunaMat('deep-hag' + i, true)));
   }
 
-  // ハオリムシ：噴出孔の根元に群れる（既存の GLB）
-  const tubePl: Placement[] = [];
-  for (let i = 0; i < 160; i++) {
-    const c = chimDefs[Math.floor(Rf() * chimDefs.length)];
-    const a = Rf() * 6.283, d = 0.9 + Rf() * (1.2 + c.H * 0.14);
-    const x = VENT.x + c.dx + Math.cos(a) * d, z = VENT.z + c.dz + Math.sin(a) * d;
-    tubePl.push({ p: new THREE.Vector3(x, grid.floor(x, z), z), up: new THREE.Vector3(Rf() * 0.3 - 0.15, 1, Rf() * 0.3 - 0.15).normalize(), h: 0.4 + Rf() * 0.6, yaw: Rf() * 6.28 });
+  // ハオリムシの束・白いイソギンチャク・カニ：塔の側面と根元に。写真（NOAA Nur04512 / Expl2366）では太い塔の側面がほぼ一面のハオリムシ
+  const clumpHi = tubewormClump(5, 1), clumpLo = tubewormClump(5, 0);
+  const wormMat = faunaMat('deep-worm', true);
+  const mkInst = (geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Matrix4[], cols?: THREE.Color[]) => {
+    const im = new THREE.InstancedMesh(geo, mat, mats.length);
+    mats.forEach((m, i) => { im.setMatrixAt(i, m); if (cols) im.setColorAt(i, cols[i]); });
+    im.frustumCulled = false; return im;
+  };
+  for (const T of towers) {
+    const d = T.def; if (d.kind === 'spire') continue;
+    const mats: THREE.Matrix4[] = [], amats: THREE.Matrix4[] = [], acol: THREE.Color[] = [];
+    const want = d.kind === 'fat' ? Math.round(30 + d.H * 14) : 12;
+    for (let tries = 0; tries < want * 6 && mats.length < want; tries++) {
+      const s = T.tw.surf[Math.floor(Rf() * T.tw.surf.length)];
+      if (d.kind === 'talus' && s.t > 0.5) continue;
+      if (s.t > 0.9) continue;
+      // 束になる：ノイズの高い所だけ（密な所と空いた所）
+      if (fbm3(s.p.x * 0.9, s.p.y * 0.9, s.p.z * 0.9, 2, 77) < -0.12 + s.t * 0.25) continue;
+      const up = s.n.clone().lerp(Y, 0.55).normalize();
+      Q.setFromUnitVectors(Y, up).multiply(new THREE.Quaternion().setFromAxisAngle(Y, Rf() * 6.28));
+      const sc = 0.5 + Rf() * 0.8; S.set(sc, sc, sc);
+      M.compose(P.copy(s.p).addScaledVector(s.n, -0.03), Q, S); mats.push(M.clone());
+    }
+    // 根元の地面にも
+    for (let i = 0; i < (d.kind === 'fat' ? 22 : 6); i++) {
+      const a = Rf() * 6.283, rr = d.rb * (1.6 + Rf() * 1.8), x = T.x + Math.cos(a) * rr, z = T.z + Math.sin(a) * rr;
+      Q.setFromAxisAngle(Y, Rf() * 6.28); const sc = 0.4 + Rf() * 0.5; S.set(sc, sc, sc);
+      M.compose(P.set(x - T.x, grid.floor(x, z) - 0.02 - T.y, z - T.z), Q, S); mats.push(M.clone());
+    }
+    T.hiG.add(mkInst(clumpHi, wormMat, mats)); T.loG.add(mkInst(clumpLo, wormMat, mats));
+    // 白いイソギンチャク（Ifremer 00574：壁に点々と）
+    for (let tries = 0; tries < 160 && amats.length < (d.kind === 'fat' ? 26 : 8); tries++) {
+      const s = T.tw.surf[Math.floor(Rf() * T.tw.surf.length)]; if (s.t > 0.9) continue;
+      Q.setFromUnitVectors(Y, s.n); const sc = 0.035 + Rf() * 0.03; S.set(sc, sc, sc);
+      M.compose(P.copy(s.p), Q, S); amats.push(M.clone()); acol.push(C.clone().setRGB(1, 1, 1));
+    }
+    T.hiG.add(mkInst(anemoneGeo, faunaMat('deep-vanem', true), amats, acol));
   }
-  const ready = scatterGLB(`${ctx.floraBase}tubeworm.glb`, null, tubePl, { deep: true, key: 'deep-tube' }).then((m) => { if (m) group.add(m); });
 
+  const ready = Promise.resolve();
   // ダイバーのライト
-  const lamp = diverLight(group, { spot: 110, point: 8, reach: 30, angle: 0.34, penumbra: 0.9 });
+  const lamp = diverLight(group, { spot: 90, point: 6, reach: 36, angle: 0.42, penumbra: 0.9 });
   lamp.point.distance = 9;
   const dirV = new THREE.Vector3();
 
@@ -397,7 +398,8 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     look('鯨骨（肋骨とホネクイハナムシ）', wNear.x, wNear.z, 1.5, wMid.x, wMid.z, -0.45),
     look('ブタナマコの群れ', hc.x - 2.2, hc.z - 2.2, 1.3, hc.x, hc.z, -0.5),
     look('海山の岩（海綿・ウミユリ・ヤギ類）', OUTCROP.x + 7, OUTCROP.z - 7, 2.5, OUTCROP.x, OUTCROP.z, -0.1),
-    look('熱水噴出孔のチムニー群', VENT.x - 2, VENT.z - 20, 4, VENT.x, VENT.z, 0.12),
+    look('熱水噴出孔のチムニー群', VENT.x - 3, VENT.z - 13, 3.2, VENT.x, VENT.z, -0.05),
+    look('チムニーの側面（ハオリムシ）', VENT.x + 3.5, VENT.z - 3.4, 2.0, VENT.x, VENT.z, -0.18),
   ];
 
   return {
@@ -407,16 +409,21 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     start: { x: -30, z: -40, yaw: 0.25 },
     views,
     // 光はほぼ届かない：太陽 0、空の光は暗い藍の微かな明るさだけ。水の吸収は小さく（水深ぶんの減衰は材質側で外してある）
-    env: { sigma: [0.012, 0.0045, 0.004], scatter: [0.01, 0.035, 0.1], turb: 0.0008, sun: 0, hemi: 0.3, hemiColors: [0x2a4a78, 0x10161e], noSurface: true, particles: 0.3 },
+    env: { sigma: [0.012, 0.0045, 0.004], scatter: [0.0009, 0.0025, 0.0075], turb: 0.0008, sun: 0, hemi: 0.14, hemiColors: [0x1c2c48, 0x0a0c10], noSurface: true, particles: 0.3 },
     ceiling: (x, z) => grid.floor(x, z) + 45,
     update(t, _dt, cam) {
       lamp.update(cam);
+      for (const g of grens) {
+        const a = g.ph + t * g.sp, x = g.cx + Math.cos(a) * g.r, z = g.cz + Math.sin(a) * g.r * 0.7;
+        const dx = -Math.sin(a) * g.sp, dz = Math.cos(a) * 0.7 * g.sp;
+        g.m.position.set(x, grid.floor(x, z) + g.hh + Math.sin(t * 0.5 + g.ph) * 0.05, z);
+        g.m.rotation.set(0, Math.atan2(-dz, dx), -0.12);
+      }
       dirV.set(0, 0, -1).applyQuaternion(cam.quaternion);
       for (const o of [snow, smoke, smoke2]) {
         const u = (o.material as THREE.ShaderMaterial).uniforms;
         u.uCam.value.copy(cam.position); u.uDir.value.copy(dirV); u.uTime.value = t;
       }
-      glow.intensity = 36 + Math.sin(t * 3.1) * 5 + Math.sin(t * 7.3) * 3;
     },
     ready,
   };
