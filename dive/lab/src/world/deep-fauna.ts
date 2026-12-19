@@ -30,6 +30,19 @@ function finish(g: THREE.BufferGeometry, color: (x: number, y: number, z: number
 }
 const solid = (c: RGB) => () => c;
 
+/** 太さが変わる管（骨の棘突起用。色は後で付ける） */
+function pipeBone(pts: THREE.Vector3[], r: (u: number) => number, seg: number, rad: number): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const g = new THREE.TubeGeometry(curve, seg, 1, rad, false);
+  const p = g.attributes.position as THREE.BufferAttribute, n = g.attributes.normal as THREE.BufferAttribute;
+  const per = rad + 1;
+  for (let i = 0; i < p.count; i++) {
+    const u = Math.floor(i / per) / seg, c = curve.getPointAt(Math.min(1, u)), rr = r(u);
+    p.setXYZ(i, c.x + n.getX(i) * rr, c.y + n.getY(i) * rr, c.z + n.getZ(i) * rr);
+  }
+  return g;
+}
+
 export function tubeGeo(pts: THREE.Vector3[], r0: number, r1: number, color: RGB | ((x: number, y: number, z: number) => RGB), seg = 8, rad = 5): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(pts);
   const g = new THREE.TubeGeometry(curve, seg, 1, rad, false);
@@ -216,7 +229,7 @@ export function hagfishGeometry(seed: number): THREE.BufferGeometry {
   const pts: THREE.Vector3[] = [];
   const ph = R() * 6;
   for (let k = 0; k <= 7; k++) pts.push(new THREE.Vector3(-0.5 + k / 7, 0.05, Math.sin(k * 0.9 + ph) * 0.1));
-  return tubeGeo(pts, 0.05, 0.03, (x, y, z) => { const n = fbm3(x * 8, y * 8, z * 8, 2, 4); return [0.5 + n * 0.1, 0.48 + n * 0.1, 0.56 + n * 0.1]; }, 16, 6);
+  return tubeGeo(pts, 0.075, 0.04, (x, y, z) => { const n = fbm3(x * 8, y * 8, z * 8, 2, 4); return [0.62 + n * 0.1, 0.5 + n * 0.1, 0.55 + n * 0.1]; }, 18, 8); // 写真 Whale_fall / Pacific hagfish：太い桃灰色の体
 }
 
 // ---------------- クジラの骨 ----------------
@@ -269,16 +282,25 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
     const ang = Math.atan2(q2.lz - q.lz, q2.lx - q.lx);
     const sz = (0.9 - t * 0.6) * (0.9 + R() * 0.2);
     if (t > 0.85 && R() < 0.4) continue; // 尾の骨は散逸
-    const body = new THREE.CylinderGeometry(0.3 * sz, 0.3 * sz, 0.3, 10);
+    // 写真（Whale_fall.jpg / Whalefall_hires.jpg）：椎体は太い円盤、背の棘突起は先が丸く膨らんだ太い棍棒、左右の横突起は幅広の平たい板で縁に切れ込み
+    const body = new THREE.CylinderGeometry(0.3 * sz, 0.32 * sz, 0.3, 14);
     body.rotateZ(Math.PI / 2);
-    lumpy(body, 0.2, 40 + i);
-    const proc = new THREE.SphereGeometry(1, 8, 6); proc.scale(0.13, 0.45 * sz, 0.09); proc.translate(0, 0.4 * sz, 0); lumpy(proc, 0.3, 50 + i);
-    const tr = new THREE.SphereGeometry(1, 8, 6); tr.scale(0.14, 0.08, 0.75 * sz); tr.translate(0, 0.05, 0); lumpy(tr, 0.25, 60 + i);
-    const vert = mergeGeoms([body, proc, tr].map((g) => finish(g, boneCol)));
+    lumpy(body, 0.18, 40 + i);
+    const spine = pipeBone([new THREE.Vector3(0, 0.2 * sz, 0), new THREE.Vector3(0.05 * sz, 0.5 * sz, 0), new THREE.Vector3(0.1 * sz, 0.62 * sz, 0)], (u) => (0.075 + 0.04 * Math.sin(u * 1.6) + (u > 0.6 ? 0.04 * (u - 0.6) * 2.5 : 0)) * sz * (u > 0.88 ? Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.88) / 0.12, 2))) * 0.9 + 0.1 : 1), 8, 7);
+    lumpy(spine, 0.2, 50 + i);
+    const plates: THREE.BufferGeometry[] = [];
+    for (const sg of [-1, 1]) {
+      const tr = new THREE.SphereGeometry(1, 10, 6); tr.scale(0.2 * sz, 0.045 * sz, 0.62 * sz); tr.translate(0, 0.08 * sz, sg * 0.5 * sz);
+      const tp = tr.attributes.position as THREE.BufferAttribute;
+      for (let q = 0; q < tp.count; q++) { const zz = Math.abs(tp.getZ(q)); tp.setY(q, tp.getY(q) - zz * 0.12 + (Math.sin(tp.getX(q) * 18 / sz) * 0.025 * sz) * (zz > 0.4 * sz ? 1 : 0)); }
+      lumpy(tr, 0.22, 60 + i + sg);
+      plates.push(tr);
+    }
+    const vert = mergeGeoms([body, spine, ...plates].map((g) => finish(g, boneCol)));
     // 少しずつ捩れて崩れている
     const jx = (R() - 0.5) * 0.12, jz = (R() - 0.5) * 0.25;
     vert.rotateY(-(ang + yaw) + (R() - 0.5) * 0.2); vert.rotateX((R() - 0.5) * 0.5);
-    const w = W(q.lx + jx, 0.14 * sz, q.lz + jz, 0.14);
+    const w = W(q.lx + jx, 0.22 * sz, q.lz + jz, 0.06);
     vert.translate(w.x, w.y, w.z);
     vert.deleteAttribute('normal'); vert.computeVertexNormals();
     add(vert);
@@ -289,15 +311,15 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
     const t = i / (nv - 1), q = spinePt(t);
     for (const s of [-1, 1]) {
       if (R() < 0.12) continue;
-      const L = (1.0 + Math.sin((i - 6) / 16 * 3.14) * 1.0) * (0.85 + R() * 0.3);
-      const droop = 0.15 + R() * 0.5, curl = (R() - 0.5) * 0.5;
+      const L = (1.0 + Math.sin((i - 6) / 16 * 3.14) * 1.1) * (0.85 + R() * 0.3);
+      // 写真（Whalefall_hires / MBNMS）：肋骨は背骨から外へ弧を描いて立ち上がり、先は泥に刺さる。ほとんどは立ったままで、一部だけ倒れる
+      const fallen = R() < 0.3, A = fallen ? 0.12 + R() * 0.15 : 0.55 + R() * 0.5, curl = (R() - 0.5) * 0.3;
       const pts: THREE.Vector3[] = [];
-      const stand = s > 0 ? 1 : 0.2; // 片側は肋骨が立ったまま、片側は倒れて広がる
-      for (let k = 0; k <= 5; k++) {
-        const u = k / 5;
-        pts.push(W(q.lx + (R() - 0.5) * 0.02 + u * curl * 0.8 + u * u * 0.3, 0.2 + Math.sin(u * 2.2) * 0.7 * stand * (1 - droop) - u * u * droop * 0.1, q.lz + s * u * L * 1.15, 0.1 + u * u * 0.12));
+      for (let k = 0; k <= 6; k++) {
+        const u = k / 6;
+        pts.push(W(q.lx + u * curl + (R() - 0.5) * 0.015, 0.3 + A * Math.sin(Math.min(1, u * 1.15) * 2.6) * (1 - u * 0.25), q.lz + s * L * (0.45 * u + 0.6 * Math.pow(u, 1.2)), 0.08 + Math.pow(u, 3) * 0.3));
       }
-      const g = ribGeo(pts, new THREE.Vector3(cy, 0, sy), 0.12, 0.07, 0.03, ribCol, 12);
+      const g = ribGeo(pts, new THREE.Vector3(cy, 0, sy), 0.1, 0.06, 0.03, ribCol, 14);
       add(g);
     }
   }
@@ -338,7 +360,24 @@ export function whaleSkeleton(cx: number, cz: number, floor: (x: number, z: numb
     for (let k = 0; k <= 4; k++) { const u = k / 4; pts.push(W(lx + Math.cos(dir) * u * 1.3 + Math.sin(u * 3) * 0.2, 0.08, lz + Math.sin(dir) * u * 1.3 + Math.cos(u * 3) * 0.15, 0.1)); }
     add(tubeGeo(pts, 0.09, 0.05, ribCol, 8, 6));
   }
-  return { geo: mergeGeoms(parts), anchors, obstacles, len: 12 };
+  const geo = mergeGeoms(parts);
+  // 色は全体を作ってから、床からの高さで塗る（写真 Whalefall_hires：低い所は黄色い細菌マットが厚く覆い、上の骨は灰褐色に黒い斑）
+  {
+    const p = geo.attributes.position as THREE.BufferAttribute, c = geo.attributes.color as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = y - floor(x, z);
+      const m = fbm3(x * 0.9, y * 0.9, z * 0.9, 3, 21), fine = fbm3(x * 7, y * 7, z * 7, 3, 22);
+      const matH = 0.2 + m * 0.3;
+      const yel = 1 - sstepL(matH - 0.1, matH + 0.1, h); // 低いほどマット
+      const k = 0.8 + fine * 0.35;
+      let r = 0.22 + m * 0.08, g = 0.19 + m * 0.07, b = 0.15 + m * 0.05; // 裸の骨：灰褐色
+      const dark = sstepL(0.08, 0.28, fine) * 0.75; // 黒い斑
+      r *= 1 - dark * 0.7; g *= 1 - dark * 0.7; b *= 1 - dark * 0.7;
+      const mr = 0.5 * k, mg = 0.4 * k, mb = 0.08 * k; // 黄色〜からし色のマット
+      c.setXYZ(i, r * (1 - yel) + mr * yel, g * (1 - yel) + mg * yel, b * (1 - yel) + mb * yel);
+    }
+  }
+  return { geo, anchors, obstacles, len: 12 };
 }
 
 
@@ -390,5 +429,66 @@ export function seaStarGeometry(): THREE.BufferGeometry {
     arm.rotateZ(-Math.PI / 2); arm.translate(0.5, 0.04, 0); arm.rotateY(-a);
     parts.push(finish(arm, solid([0.93, 0.82, 0.74])));
   }
+  return mergeGeoms(parts);
+}
+
+/** クモヒトデに似たクモガイ型の ヒトデ（Brisingida）：写真 Brisingid_Seastar：鮮やかな橙、小さな盤から 14 本ほどの細く長い腕が放射、腕には細かい棘が並ぶ。岩の上で腕を持ち上げて広げる */
+export function brisingidGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const R = rng(55);
+  const disc = new THREE.SphereGeometry(0.07, 10, 5); disc.scale(1, 0.4, 1); disc.translate(0, 0.03, 0);
+  parts.push(finish(disc, solid([1, 0.5, 0.12])));
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283 + R() * 0.15, L = 0.32 + R() * 0.16, bend = (R() - 0.5) * 1.6, lift = 0.05 + R() * 0.09;
+    const pts: THREE.Vector3[] = [];
+    for (let k = 0; k <= 5; k++) { const t = k / 5, an = a + bend * t * t; pts.push(new THREE.Vector3(Math.cos(an) * (0.05 + t * L), 0.03 + lift * Math.sin(t * 2.6) * 1.0 + t * 0.03, Math.sin(an) * (0.05 + t * L))); }
+    parts.push(tubeGeo(pts, 0.016, 0.004, [1, 0.5, 0.12], 7, 4));
+    // 腕の側面の棘（細い毛羽立ち）：腕の両側に短い板
+    const sp = new THREE.CylinderGeometry(0.003, 0.02, L * 0.9, 3, 1); sp.scale(1, 1, 0.3);
+    sp.rotateZ(-Math.PI / 2); sp.translate(0.05 + L * 0.5, 0.045, 0); sp.rotateY(-a);
+    parts.push(finish(sp, solid([1, 0.62, 0.2])));
+  }
+  return mergeGeoms(parts);
+}
+
+/** 柄つきのガラス海綿（Caulophacus 写真）：細い白い柄の先に、クリーム〜淡黄の杯（縁が厚い輪、中は網目の空洞）。杯の幅約 20 cm、柄は約 0.6 m */
+export function glassSpongeGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(tubeGeo([new THREE.Vector3(0, -0.02, 0), new THREE.Vector3(0.01, 0.3, 0), new THREE.Vector3(0, 0.6, 0.01)], 0.012, 0.01, [0.9, 0.9, 0.86], 6, 5));
+  const cup = new THREE.SphereGeometry(0.5, 16, 10, 0, 6.283, 0, 2.1); // 杯（底が丸く上が開く）
+  cup.scale(0.32, 0.26, 0.2); cup.translate(0, 0.78, 0); cup.rotateZ(0);
+  parts.push(finish(cup, (x, y) => [0.5, 0.47, 0.26 + (y - 0.7) * 0.1]));
+  const rim = new THREE.TorusGeometry(0.15, 0.03, 6, 20); rim.rotateX(Math.PI / 2); rim.scale(1, 1, 0.65); rim.translate(0, 0.88, 0);
+  parts.push(finish(rim, solid([0.82, 0.78, 0.5])));
+  const inside = new THREE.CircleGeometry(0.13, 12); inside.rotateX(-Math.PI / 2); inside.scale(1, 1, 0.6); inside.translate(0, 0.84, 0);
+  parts.push(finish(inside, solid([0.18, 0.17, 0.1])));
+  return mergeGeoms(parts.map((g) => (g.index ? g : mergeVertices(g, 1e-4))));
+}
+
+/** ソコダラ（Coryphaenoides 写真）：銀灰色、大きな頭と大きな眼、体は後ろへ細く尾びれがない長い尾。体長 0.7 m。+x が前 */
+export function grenadierGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const N = 20;
+  const pos: number[] = [], idx: number[] = [];
+  const RA = 10;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, x = 0.5 - t; // +0.5（吻）〜 -0.5（尾の先）
+    const rH = t < 0.3 ? 0.06 + 0.09 * Math.sin((t / 0.3) * 1.4 + 0.1) : 0.15 * Math.pow(1 - (t - 0.3) / 0.7, 1.4) + 0.004;
+    const yc = t < 0.3 ? 0 : -0.01 * (t - 0.3), droop = t > 0.55 ? -(t - 0.55) * 0.05 : 0;
+    for (let a = 0; a < RA; a++) { const an = (a / RA) * 6.283; pos.push(x, yc + droop + Math.sin(an) * rH * 1.0, Math.cos(an) * rH * 0.62); }
+  }
+  for (let i = 0; i < N; i++) for (let a = 0; a < RA; a++) { const a2 = (a + 1) % RA, i0 = i * RA + a, i1 = i * RA + a2, i2 = (i + 1) * RA + a, i3 = (i + 1) * RA + a2; idx.push(i0, i1, i2, i1, i3, i2); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  parts.push(finish(g, (x, y) => { const s = 0.62 + 0.15 * (0.5 - x) * 0 + (y > 0 ? -0.1 : 0.06); return [s * 0.95, s, s * 1.02]; }));
+  for (const sg of [-1, 1]) {
+    const eye = new THREE.SphereGeometry(0.045, 8, 6); eye.translate(0.4, 0.035, sg * 0.075);
+    parts.push(finish(eye, solid([0.06, 0.07, 0.08])));
+  }
+  const fin = new THREE.ConeGeometry(0.07, 0.17, 4); fin.scale(1, 1, 0.12); fin.rotateZ(0.5); fin.translate(0.2, 0.19, 0);
+  parts.push(finish(fin, solid([0.55, 0.57, 0.6])));
+  const fin2 = new THREE.CylinderGeometry(0.005, 0.01, 0.9, 3); fin2.scale(1, 1, 0.5); fin2.rotateZ(Math.PI / 2); fin2.translate(-0.1, 0.02, 0);
+  parts.push(finish(fin2, solid([0.55, 0.57, 0.6])));
   return mergeGeoms(parts);
 }

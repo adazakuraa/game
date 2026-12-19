@@ -9,30 +9,31 @@ import { MOUTH, TUNNEL_Y } from './bluehole-terrain';
 
 export const HALF = 75;
 /** 節：床の高さ fy、半幅 rw、半高 h。空間の中心の高さは fy + 0.7h */
-type N = { x: number; z: number; fy: number; rw: number; h: number };
-const n = (x: number, z: number, fy: number, rw: number, h: number): N => ({ x, z, fy, rw, h });
+/** rp：天井の形の指数（2＝楕円のドーム、4〜6＝平らな天井で角がある、写真 Eerie・Brian Paul）。rj：天井のゴツゴツ（鋭い凹凸の振幅 m） */
+type N = { x: number; z: number; fy: number; rw: number; h: number; rp: number; rj: number };
+const n = (x: number, z: number, fy: number, rw: number, h: number, rp = 2, rj = 0): N => ({ x, z, fy, rw, h, rp, rj });
 const FY0 = TUNNEL_Y - MOUTH.h * 0.7 + 0.0; // 入口の床の高さ（中心 = TUNNEL_Y）
 const W0 = MOUTH.w, H0 = MOUTH.h;
 
 /** 管の列。それぞれ折れ線（隣り合う節を管でつなぐ）。vertical は竪穴（床で切らない） */
 export type Route = { name: string; nodes: N[]; vertical?: boolean };
 export const ROUTES: Route[] = [
-  // 本線：入口 → 前室 → 大きな広間（崩落の岩）→ くぐり → 鍾乳石の広間 → 奥の細い通路 → 行き止まり
-  { name: 'main1', nodes: [n(-73, 0, FY0, 5.4, 3.0), n(-66, 0, FY0, W0 + 0.6, H0 + 0.3), n(-54, 3, FY0, W0, H0), n(-44, -2, FY0 - 0.6, 4.6, 2.6), n(-32, -9, FY0 - 1.2, 5.6, 3.2)] },
-  { name: 'roomB', nodes: [n(-32, -9, FY0 - 1.2, 5.6, 3.2), n(-22, -12, FY0 - 1.8, 9, 5.2), n(-10, -14, FY0 - 2.0, 11, 6.0), n(0, -10, FY0 - 1.4, 8, 4.4)] },
-  { name: 'squeeze', nodes: [n(0, -10, FY0 - 1.4, 8, 4.4), n(8, -5, FY0 - 2.6, 2.4, 1.2), n(14, 0, FY0 - 2.8, 2.0, 0.95), n(20, 5, FY0 - 2.6, 3.0, 1.6)] },
-  { name: 'main2', nodes: [n(20, 5, FY0 - 2.6, 3.0, 1.6), n(28, 12, FY0 - 2.2, 4.4, 2.2), n(34, 20, FY0 - 2.0, 7.5, 4.2), n(40, 28, FY0 - 2.4, 9, 5.0)] },
-  { name: 'main3', nodes: [n(40, 28, FY0 - 2.4, 9, 5.0), n(46, 38, FY0 - 3.0, 3.6, 2.0), n(52, 46, FY0 - 3.4, 2.4, 1.5), n(57, 53, FY0 - 3.6, 1.7, 1.0)] },
-  // 脇道 1：前室から南へ。狭まって小さな部屋で行き止まり
-  { name: 'sideS', nodes: [n(-44, -2, FY0 - 0.6, 4.6, 2.6), n(-42, -14, FY0 - 0.8, 2.8, 1.7), n(-38, -26, FY0 - 1.6, 2.2, 1.4), n(-32, -38, FY0 - 2.4, 4.2, 2.4), n(-28, -42, FY0 - 2.4, 3.4, 2.0)] },
-  // 脇道 2：広間から北へ。竪穴で下の通路へ落ちる（下は細く、行き止まり）
-  { name: 'sideN', nodes: [n(-10, -14, FY0 - 2.0, 11, 6.0), n(-8, -28, FY0 - 2.4, 3.0, 2.0), n(-5, -36, FY0 - 2.6, 3.4, 2.4)] },
+  // 本線：入口（ブルーホールの横穴と同じ断面）→ 前室（平らな天井）→ 大広間（ドーム・崩落の岩）→ くぐり → 鍾乳石の広間（高いドーム）→ 奥の細い通路（鋭い凹凸の低い天井）→ 行き止まり
+  { name: 'main1', nodes: [n(-73, 0, FY0, 5.4, 3.0), n(-66, 0, FY0, W0 + 0.6, H0 + 0.3), n(-54, 3, FY0, W0 + 0.6, H0 + 0.8, 3), n(-44, -2, FY0 - 0.6, 5.6, 3.5, 5), n(-32, -9, FY0 - 1.2, 6.5, 4.0, 5.5)] },
+  { name: 'roomB', nodes: [n(-32, -9, FY0 - 1.2, 6.5, 4.0, 5.5), n(-22, -12, FY0 - 1.8, 11, 7.2, 2.6, 0.5), n(-10, -14, FY0 - 2.0, 13, 9.5, 2, 0.9), n(0, -10, FY0 - 1.4, 9, 6.0, 2.4, 0.5)] },
+  { name: 'squeeze', nodes: [n(0, -10, FY0 - 1.4, 9, 6.0, 2.4, 0.5), n(8, -5, FY0 - 2.6, 2.6, 1.3, 4), n(14, 0, FY0 - 2.8, 2.2, 0.95, 5), n(20, 5, FY0 - 2.6, 3.4, 1.7, 5)] },
+  { name: 'main2', nodes: [n(20, 5, FY0 - 2.6, 3.4, 1.7, 5), n(28, 12, FY0 - 2.2, 5.4, 3.0, 6), n(34, 20, FY0 - 2.0, 9, 6.4, 2.4, 0.4), n(40, 28, FY0 - 2.4, 11, 8.6, 2, 0.3)] },
+  { name: 'main3', nodes: [n(40, 28, FY0 - 2.4, 11, 8.6, 2, 0.3), n(46, 38, FY0 - 3.0, 4.2, 3.0, 2.6, 1.1), n(52, 46, FY0 - 3.4, 2.8, 2.1, 2.2, 1.5), n(57, 53, FY0 - 3.6, 2.0, 1.5, 2, 1.4)] },
+  // 脇道 1：前室から南へ。平らな低い天井（層理面）で、狭まって小さな部屋で行き止まり
+  { name: 'sideS', nodes: [n(-44, -2, FY0 - 0.6, 5.6, 3.5, 5), n(-42, -14, FY0 - 0.8, 3.4, 1.7, 6), n(-38, -26, FY0 - 1.6, 2.8, 1.5, 6, 0.3), n(-32, -38, FY0 - 2.4, 5.0, 3.4, 3.5, 0.5), n(-28, -42, FY0 - 2.4, 3.8, 2.8, 3, 0.6)] },
+  // 脇道 2：広間から北へ。高く細い割れ目（写真 Apraiz）で竪穴へ。下は細く、行き止まり
+  { name: 'sideN', nodes: [n(-10, -14, FY0 - 2.0, 13, 9.5, 2, 0.9), n(-8, -28, FY0 - 2.4, 2.0, 4.6, 2.2, 0.7), n(-5, -36, FY0 - 2.6, 2.2, 4.8, 2.2, 0.7)] },
   { name: 'shaft', vertical: true, nodes: [n(-5, -36, FY0 - 2.6, 2.3, 4.0), n(-5, -36, FY0 - 9.0, 2.3, 4.0), n(-5, -36, FY0 - 15.0, 2.5, 3.0)] },
-  { name: 'lower', nodes: [n(-5, -36, FY0 - 15.0, 2.9, 1.7), n(6, -42, FY0 - 15.6, 2.3, 1.4), n(16, -50, FY0 - 16.0, 1.9, 1.1), n(22, -57, FY0 - 16.2, 3.4, 1.9)] },
-  // 脇道 3：鍾乳石の広間から東へ。粘土の床の部屋で行き止まり
-  { name: 'sideE', nodes: [n(40, 28, FY0 - 2.4, 9, 5.0), n(52, 24, FY0 - 2.6, 3.4, 2.0), n(62, 18, FY0 - 2.8, 3.0, 1.8), n(67, 12, FY0 - 3.0, 4.8, 2.6)] },
-  // 脇道 4：くぐりの先から低い横穴（這って入る高さ）
-  { name: 'crawl', nodes: [n(20, 5, FY0 - 2.6, 3.0, 1.6), n(26, -6, FY0 - 2.4, 2.8, 0.9), n(30, -18, FY0 - 2.2, 3.4, 0.95), n(33, -30, FY0 - 2.0, 5.5, 2.6)] },
+  { name: 'lower', nodes: [n(-5, -36, FY0 - 15.0, 2.9, 2.0, 2.4, 0.8), n(6, -42, FY0 - 15.6, 2.6, 1.7, 2.4, 1.2), n(16, -50, FY0 - 16.0, 2.2, 1.3, 2.2, 1.3), n(22, -57, FY0 - 16.2, 3.8, 2.4, 2.4, 1.0)] },
+  // 脇道 3：鍾乳石の広間から東へ。粘土の床の部屋（ドーム）で行き止まり
+  { name: 'sideE', nodes: [n(40, 28, FY0 - 2.4, 11, 8.6, 2, 0.3), n(52, 24, FY0 - 2.6, 3.8, 2.6, 4, 0.5), n(62, 18, FY0 - 2.8, 3.4, 2.2, 4, 0.6), n(67, 12, FY0 - 3.0, 5.6, 4.0, 2, 0.4)] },
+  // 脇道 4：くぐりの先から低い横穴（這って入る高さ）→ 平らな天井の広い部屋
+  { name: 'crawl', nodes: [n(20, 5, FY0 - 2.6, 3.4, 1.7, 5), n(26, -6, FY0 - 2.4, 3.0, 0.9, 6), n(30, -18, FY0 - 2.2, 3.6, 0.95, 6), n(33, -30, FY0 - 2.0, 6.5, 3.6, 6)] },
 ];
 
 type Seg = { a: N; b: N; vertical: boolean; minx: number; maxx: number; minz: number; maxz: number; miny: number; maxy: number; rt: number };
@@ -50,8 +51,10 @@ for (const [ri, r] of ROUTES.entries()) {
 }
 
 /** 空間の符号付き距離（負＝水のある空間）。noise は壁の凹凸 */
+export const roofInfo = { up: 0, rj: 0 };
 function airD(x: number, y: number, z: number): number {
   let best = 9;
+  roofInfo.up = 0; roofInfo.rj = 0;
   for (let i = 0; i < SEGS.length; i++) {
     const s = SEGS[i];
     if (x < s.minx || x > s.maxx || z < s.minz || z > s.maxz || y < s.miny || y > s.maxy) continue;
@@ -65,7 +68,10 @@ function airD(x: number, y: number, z: number): number {
     const rw = A.rw + (B.rw - A.rw) * t, h = A.h + (B.h - A.h) * t;
     // 楕円断面。半径に節ごとのゆらぎ（広がり・狭まり）
     const wob = 1 + 0.22 * fbm(t * 3 + A.x * 0.13, A.z * 0.11 + s.rt, 2, 801);
-    const e = Math.hypot(Math.hypot(cx, cz) / (rw * wob), cy / (h * wob)) - 1;
+    // 天井側（cy>0）は指数 rp の超楕円：大きいほど平らな天井で角ができる。床側は楕円のまま（床は別に平らに切る）
+    const rp = A.rp + (B.rp - A.rp) * t, rj = A.rj + (B.rj - A.rj) * t;
+    const u = Math.hypot(cx, cz) / (rw * wob), v = cy / (h * wob);
+    const e = cy > 0 ? Math.pow(Math.pow(u, rp) + Math.pow(v, rp), 1 / rp) - 1 : Math.hypot(u, v) - 1;
     let d = e * Math.min(rw * wob, h * wob * 1.5);
     if (!s.vertical) {
       // 管ごとの床の面で切る（床は平ら）
@@ -73,7 +79,7 @@ function airD(x: number, y: number, z: number): number {
       const fl = fy - y;
       d = Math.max(d, fl);
     }
-    if (d < best) best = d;
+    if (d < best) { best = d; roofInfo.up = cy / (h * wob); roofInfo.rj = rj; }
   }
   return best;
 }
@@ -150,6 +156,13 @@ export function sdf(x: number, y: number, z: number): number {
     const r1 = 1 - Math.abs(fbm3(x * 0.7, y * 0.35, z * 0.7, 2, 817) * 2.3);
     rough += 0.3 * Math.pow(Math.max(0, r1), 3);
   }
+  // 天井のゴツゴツ：場所ごとに振幅が違う。鋭い稜（尖った凹凸）と、岩塊の段差（写真：赤褐色の荒い天井、割れ目の岩）
+  if (roofInfo.rj > 0.01 && roofInfo.up > 0.15 && a > -3.5) {
+    const k = smooth(0.15, 0.7, roofInfo.up);
+    const rg = 1 - Math.abs(fbm3(x * 0.55, y * 0.5, z * 0.55, 2, 841) * 2.2);
+    const rg2 = 1 - Math.abs(fbm3(x * 1.4, y * 1.2, z * 1.4, 2, 843) * 2.2);
+    rough += roofInfo.rj * k * (1.6 * Math.pow(Math.max(0, rg), 2.5) + 0.7 * Math.pow(Math.max(0, rg2), 3) + 0.6 * fbm3(x * 0.2, y * 0.2, z * 0.2, 2, 845));
+  }
   let f = -(a + rough);
   // 床の細かい凹凸（水の流れの跡・砂紋）
   if (a > -1.2) f += 0.05 * fbm(x * 0.7, z * 0.7, 2, 831) * smooth(0.6, 0, Math.abs(a));
@@ -163,7 +176,7 @@ export function sdf(x: number, y: number, z: number): number {
 }
 void smax; void vnoise;
 
-export const Y_TOP = -26, Y_BOT = -60;
+export const Y_TOP = -18, Y_BOT = -60;
 
 import * as THREE from 'three';
 /** 頂点の被覆・砂・色調・くぼみ（limestone.ts の aCover / aSand）。洞窟は生き物の付着なし */
