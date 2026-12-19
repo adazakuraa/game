@@ -44,7 +44,14 @@ export function limeMaterial(mode: LimeMode): THREE.MeshStandardMaterial {
         vec3 grey = uCave > 0.5 ? vec3(0.31, 0.28, 0.25) : vec3(0.30, 0.33, 0.38);
         vec3 c = mix(grey, cream, smoothstep(0.15, 0.85, tone)) * (0.5 + lum * 1.1);
         // 地層の縞（水平）と大きなまだら
-        c *= (0.86 + 0.14 * sin(vWPos.y * 2.3 + vn(vWPos.xz * 0.2) * 5.0)) * (0.8 + 0.4 * vn(vWPos.xz * 0.13 + vWPos.y * 0.17));
+        float bandAmp = uCave > 0.5 ? 0.14 : 0.32;
+        c *= (1.0 - bandAmp + bandAmp * sin(vWPos.y * 2.3 + vn(vWPos.xz * 0.2) * 5.0)) * (0.8 + 0.4 * vn(vWPos.xz * 0.13 + vWPos.y * 0.17));
+        if (uCave < 0.5) {
+          // 穴の壁：大きな岩塊ごとの明暗（3 次元のまだら）と、上向きの面の明るい堆積（青一色で凹凸が読めない問題への対策）
+          float blk = vn3(vWPos * 0.35) * 0.9 + vn3(vWPos * 1.1) * 0.4;
+          c *= 0.55 + 0.9 * blk;
+          c *= 1.0 + 0.5 * smoothstep(0.3, 0.9, nw.y) * (1.0 - smoothstep(0.0, 1.0, vSand));
+        }
         // 縦に流れる染み（鉄・有機物）：垂れた筋
         float streak = smoothstep(0.55, 0.9, vn(vec2(vWPos.x * 1.7 + vWPos.z * 1.3, vWPos.y * 0.12 + 4.0)));
         c = mix(c, c * vec3(0.55, 0.45, 0.34), streak * 0.5 * (1.0 - abs(nw.y)));
@@ -72,8 +79,16 @@ export function limeMaterial(mode: LimeMode): THREE.MeshStandardMaterial {
           c = mix(c, c * vec3(0.78, 0.82, 0.9), (1.0 - life) * 0.5);
         }
         // 石筍・鍾乳石・石柱（vCover.x を印にした頂点）：白〜クリーム（写真 2）
-        if (uCave > 0.5) c = mix(c, vec3(0.88, 0.83, 0.66) * (0.65 + 0.55 * lum), smoothstep(0.5, 0.9, vCover.x));
-        c *= 1.0 - cav * 0.6;
+        if (uCave > 0.5) {
+          // 写真 2（Cuzan nah）：クリーム〜オリーブ黄で、縦のひだと濃い褐色の水平の帯。真っ白にはしない
+          float fl = vn(vec2((vWPos.x + vWPos.z) * 5.0 + vWPos.y * 0.3, vWPos.y * 0.25));
+          float bnd = smoothstep(0.55, 0.8, vn(vec2(vWPos.y * 1.3, vWPos.x * 0.1 + vWPos.z * 0.1)));
+          vec3 sp = mix(vec3(0.60, 0.52, 0.34), vec3(0.50, 0.50, 0.30), fl);
+          sp = mix(sp, vec3(0.30, 0.19, 0.11), bnd * 0.6);
+          sp *= (0.55 + 0.6 * lum) * (0.8 + 0.4 * fl);
+          c = mix(c, sp, smoothstep(0.5, 0.9, vCover.x));
+        }
+        c *= 1.0 - cav * (uCave > 0.5 ? 0.6 : 0.8);
         // 砂・泥：浅い所は白い石灰砂、穴の底と洞窟の床は灰〜黄褐色のシルト・粘土
         vec2 wp = vWPos.xz;
         vec3 s1 = texture2D(tSand, wp / 2.7).rgb, s2 = texture2D(tSand, wp / 7.9 + 0.37).rgb;

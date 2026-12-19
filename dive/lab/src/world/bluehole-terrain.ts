@@ -16,8 +16,8 @@ const SLOPE_A = 3.9, BELLY_A = 1.9, TUN_A = 0.75;
 /** 穴の縁の半径（角度ごと） */
 export function rho(a: number): number {
   const ca = Math.cos(a), sa = Math.sin(a);
-  let r = 14.5 * (1 + 0.2 * Math.cos(2 * (a - 0.6)));
-  r += 2.6 * fbm(ca * 1.4 + 10, sa * 1.4, 3, 5) + 0.9 * fbm(ca * 5 + 3, sa * 5, 2, 9) + 0.3 * fbm(ca * 17, sa * 17, 2, 13);
+  let r = 21.5 * (1 + 0.2 * Math.cos(2 * (a - 0.6)));
+  r += 3.8 * fbm(ca * 1.4 + 10, sa * 1.4, 3, 5) + 1.3 * fbm(ca * 5 + 3, sa * 5, 2, 9) + 0.45 * fbm(ca * 17, sa * 17, 2, 13);
   return r;
 }
 
@@ -110,18 +110,18 @@ function sdPoly(p: Poly, x: number, y: number, z: number): number {
 }
 
 // ---------------------------------------------------------------- 壁
-const LEDGE_D = [6.5, 15, 24, 33.5];
+const LEDGE_D = [6.5, 15, 24, 33.5, 43];
 /** 壁の岩が穴の中へ突き出す量 P（負なら穴が広がる）。半径 = rho − P */
 function wallP(a: number, x: number, y: number, z: number): number {
   const d = Math.max(0, RIM_Y - y);
   const ca = Math.cos(a), sa = Math.sin(a);
-  let p = -3.0 * fbm3(ca * 1.6 + 3, sa * 1.6, d * 0.035, 2, 501);
+  let p = -4.2 * fbm3(ca * 1.6 + 3, sa * 1.6, d * 0.035, 2, 501);
   // 縁が崩れて緩い斜面になっている角度（上の 16 m で穴が広がる）
-  p -= 9.5 * Math.exp(-Math.pow(angDiff(a, SLOPE_A) / 0.5, 2)) * (1 - smooth(0, 17, d));
+  p -= 13 * Math.exp(-Math.pow(angDiff(a, SLOPE_A) / 0.5, 2)) * (1 - smooth(0, 20, d));
   // 腹が膨らんで縁が庇になる角度
-  p -= 3.6 * Math.exp(-Math.pow(angDiff(a, BELLY_A) / 0.55, 2)) * smooth(2, 12, d) * (1 - smooth(20, 32, d));
+  p -= 5.0 * Math.exp(-Math.pow(angDiff(a, BELLY_A) / 0.55, 2)) * smooth(2, 12, d) * (1 - smooth(20, 32, d));
   // 全体として深いほど少し広がる（庇）か狭まる（斜面）かを角度で変える
-  p -= 2.0 * fbm(ca * 1.1 + 40, sa * 1.1, 2, 505) * Math.min(d, 24) / 24;
+  p -= 3.0 * fbm(ca * 1.1 + 40, sa * 1.1, 2, 505) * Math.min(d, 24) / 24;
   // 岩塊の張り出し・くぼみ（3 次元の雑音。水平方向の長さ 16 m・4 m・1 m・0.3 m）
   p += -(2.4 * fbm3(x * 0.06, y * 0.075, z * 0.06, 2, 511) + 0.9 * fbm3(x * 0.23, y * 0.27, z * 0.23, 2, 513) + 0.36 * fbm3(x * 0.85, y * 0.95, z * 0.85, 2, 517) + 0.08 * fbm3(x * 3, y * 3, z * 3, 2, 519));
   for (let k = 0; k < LEDGE_D.length; k++) {
@@ -153,9 +153,9 @@ export const FLOOR_Y = -51;
 function floorH(x: number, z: number): number {
   const r = Math.hypot(x - HC.x, z - HC.z);
   // 崩落の丘：斜面側（SLOPE_A）に偏って積もる
-  const sx = HC.x + Math.cos(SLOPE_A) * 8, sz = HC.z + Math.sin(SLOPE_A) * 8;
+  const sx = HC.x + Math.cos(SLOPE_A) * 11, sz = HC.z + Math.sin(SLOPE_A) * 11;
   const rs = Math.hypot(x - sx, z - sz);
-  let t = FLOOR_Y + 1.5 * fbm(x * 0.06, z * 0.06, 3, 581) + 7.5 * Math.exp(-Math.pow(rs / 11, 2)) + 3.0 * Math.exp(-Math.pow(r / 18, 2));
+  let t = FLOOR_Y + 1.5 * fbm(x * 0.06, z * 0.06, 3, 581) + 8.5 * Math.exp(-Math.pow(rs / 15, 2)) + 3.0 * Math.exp(-Math.pow(r / 26, 2));
   const rr = 1 - Math.abs(fbm(x * 0.5, z * 0.5, 3, 583) * 2);
   t += 0.35 * fbm(x * 0.7, z * 0.7, 2, 585) + 0.25 * smooth(0.6, 1, rr);
   return t;
@@ -196,7 +196,7 @@ function initBlocks() {
   const R = rng(9191);
   blocks.length = 0;
   // 縁の崩れ：縁の外に崩れた岩が積み重なる
-  for (let c = 0; c < 30; c++) {
+  for (let c = 0; c < 44; c++) {
     const a = R() * 6.283, r = rho(a) + 0.5 + R() * 5;
     const cx = HC.x + Math.cos(a) * r, cz = HC.z + Math.sin(a) * r;
     const n = 2 + Math.floor(R() * 4);
@@ -207,15 +207,15 @@ function initBlocks() {
     }
   }
   // 壁から突き出た岩塊
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 26; i++) {
     const a = R() * 6.283, y = -9 - R() * 34;
     const r = wallR(a, HC.x + Math.cos(a) * rho(a), y, HC.z + Math.sin(a) * rho(a)) - 0.6;
     const rr = 1.2 + R() * 2;
     blocks.push({ ...poly(HC.x + Math.cos(a) * r, y, HC.z + Math.sin(a) * r, rr * (1.1 + R()), rr * (0.5 + R() * 0.6), rr * (0.9 + R() * 0.8), 400 + i, 7, 0.2), kind: 'wall' });
   }
   // 底の崩れた岩
-  for (let i = 0; i < 46; i++) {
-    const a = R() * 6.283, r = Math.sqrt(R()) * 16;
+  for (let i = 0; i < 80; i++) {
+    const a = R() * 6.283, r = Math.sqrt(R()) * 23;
     const x = HC.x + Math.cos(a) * r, z = HC.z + Math.sin(a) * r;
     const rr = 0.9 + R() * R() * 3.2;
     blocks.push({ ...poly(x, floorH(x, z) + rr * 0.15, z, rr * (0.9 + R() * 0.8), rr * (0.5 + R() * 0.5), rr * (0.9 + R() * 0.8), 700 + i, 7, 0.25), kind: 'floor' });
@@ -234,7 +234,7 @@ function initBlocks() {
 export function sdf(x: number, y: number, z: number): number {
   let f = y - grid.at(x, z);
   const dx = x - HC.x, dz = z - HC.z, rr = Math.hypot(dx, dz);
-  if (rr < 64) {
+  if (rr < 80) {
     const a = Math.atan2(dz, dx);
     f = smax(f, -(rr - wallR(a, x, y, z)), 0.8);
     if (y < -22) f = smin(f, y - floorH(x, z), 1.3);
