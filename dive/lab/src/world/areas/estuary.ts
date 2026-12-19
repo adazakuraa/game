@@ -164,7 +164,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
     size: SIZE, seg: 400,
     height: ground,
     attr: (x, z) => [forest(x, z), creekW(x, z), seagrass(x, z), algae(x, z)],
-    key: 'estuary-ground2',
+    key: 'estuary-ground3',
     head: '',
     color: /* glsl */ `
       vec2 wp = vWPos.xz;
@@ -180,35 +180,12 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       vec3 sandC = vec3(0.68, 0.52, 0.34);
       float sandW = clamp(sea * 0.75 + cr * 0.3 + smoothstep(0.45, 0.72, t1) * 0.4 - foD * 0.8, 0.0, 1.0);
       vec3 base = mix(mudC, mix(siltC, sandC, smoothstep(0.3, 0.95, sea + 0.25 * (t1 - 0.5))), sandW);
-      // 数 m スケールで砂っぽい所と泥っぽい（灰茶〜オリーブ）所がまだらに入れ替わる（inat_10 の明暗、snapper の黄土）
-      float zone = smoothstep(0.35, 0.65, fb(wp * 0.11 + 41.0));
-      base = mix(base, vec3(0.42, 0.36, 0.28) * (0.85 + 0.4 * t2), zone * 0.5 * (1.0 - foD));
-      base = mix(base, vec3(0.30, 0.29, 0.25) * (0.8 + 0.5 * t2), smoothstep(0.55, 0.8, t2) * 0.3); // 灰色の斑
       // 粒状感：細かい砂粒・泥粒（近くでだけ）
       float grain = fb(wp * 13.0) * 0.6 + fb(wp * 31.0) * 0.4;
-      base *= (0.72 + 0.56 * t3) * (1.0 - 0.55 * foD) * (0.88 + 0.24 * mix(1.0, grain, 1.0 - smoothstep(0.03, 0.12, pix)));
-      // 藻の膜：暗いオリーブ〜緑の「網目状のまだら」（inat_10：直径 30〜60 cm、縁がぎざぎざ）。粒状のざらつきを持つ
-      float mat0 = fb(wp * 0.9 + 17.0) * 0.55 + fb(wp * 0.21 + 5.0) * 0.45;
-      float edgeN = fb(wp * 5.5 + 2.0) - 0.5;
-      float film = smoothstep(0.50, 0.60, mat0 + edgeN * 0.16 + al * 0.18 + foD * 0.1);
-      vec3 algC = mix(vec3(0.20, 0.17, 0.075), vec3(0.12, 0.15, 0.065), t3) * (0.7 + 0.6 * fb(wp * 9.0));
-      base = mix(base, algC, film * 0.7);
-      // 藻の膜の上に黄土色の薄い膜（snapper の底：黄土〜オリーブの「泥と藻の膜」のこぶ）
-      base = mix(base, vec3(0.36, 0.30, 0.13) * (0.75 + 0.5 * t4), smoothstep(0.55, 0.8, fb(wp * 0.35 + 61.0)) * 0.35 * (1.0 - film) * (1.0 - foD));
+      base *= (0.88 + 0.24 * t3) * (1.0 - 0.55 * foD) * (0.88 + 0.24 * mix(1.0, grain, 1.0 - smoothstep(0.03, 0.12, pix)));
+      vec3 algC = vec3(0.16, 0.16, 0.07);
       // 海草の下の底：暗い褐緑
       base = mix(base, algC * 0.8 + vec3(0.03, 0.02, 0.0), sg * 0.55);
-      // 落ち葉：林の中でやや多い小片（写真は水中では少ない。控えめ）
-      vec2 q = wp / 0.16; vec2 qi = floor(q); vec2 qf = fract(q) - 0.5;
-      float ang = h21(qi) * 6.283; vec2 ra = vec2(cos(ang), sin(ang));
-      float lx = dot(qf, ra), ly = dot(qf, vec2(-ra.y, ra.x));
-      float leaf = (1.0 - smoothstep(0.6, 1.0, lx * lx / 0.144 + ly * ly / 0.02)) * step(h21(qi + 4.0), foD * 0.3);
-      float lodL = 1.0 - smoothstep(0.03, 0.09, pix);
-      vec3 leafC = mix(vec3(0.075, 0.062, 0.035), vec3(0.04, 0.036, 0.025), h21(qi + 8.0)) * (0.8 + 0.4 * h21(qi + 2.0));
-      base = mix(base, leafC, leaf * lodL * 0.7);
-      // 小さな白い粒（inat_10 に少し写っている貝片か砂粒）：砂の部分にごくわずか
-      vec2 sq = wp / 0.07; vec2 si = floor(sq); vec2 sf = fract(sq) - 0.5 - (h22(si + 3.0) - 0.5) * 0.5;
-      float spk = step(0.975, h21(si + 31.0)) * (1.0 - smoothstep(0.08, 0.16, length(sf))) * sandW;
-      base = mix(base, vec3(0.6, 0.57, 0.5), spk * (1.0 - smoothstep(0.03, 0.08, pix)) * 0.7);
       diffuseColor.rgb *= base * 1.45;
       // 細かい起伏（泥砂のこぶ）。砂紋は写真に無いので入れない
       float e = 0.03;
