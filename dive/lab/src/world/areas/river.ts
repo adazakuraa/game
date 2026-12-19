@@ -3,7 +3,7 @@
 // ・瀬は浅く（0.5〜1.5 m）、川底は丸い石（径 10〜50 cm）の敷き詰め。色は灰・茶・白・緑みの灰が混ざり、石の上面には茶〜オリーブの付着藻。石の間は暗い。
 // ・淵は深く（3〜5 m）、底は細かい砂と落ち葉。水は青緑に深まる。岸に大きな岩・倒木。
 // ・水面直下の浅い所では、水面のゆらぎが作る明るい網目（集光模様）が川底で踊る。瀬の水面は波立って白い泡の層になる。
-// ・バイカモ（梅花藻）が流れに長くなびく。滝壺は泡の柱が立つ。
+// ・水草（セキショウモ・エビモ・バイカモ・クロモ）は river-kit.ts。滝壺は泡の柱が立つ。
 import * as THREE from 'three';
 import { underwater } from '../../water/optics';
 import { OPTICS } from '../../water/optics';
@@ -11,6 +11,7 @@ import { fbm, rng } from '../noise';
 import { HGrid, GLSL_NOISE, additiveMaterial, groundMesh, stoneField, type Stone } from '../shallow';
 import { mergeGeoms, tex } from '../reef';
 import type { Area, AreaCtx } from '../area';
+import { buildRiverPlants } from '../river-kit';
 
 const SIZE = 160;
 type PP = [number, number, number, number]; // x, z, 半幅, 水深（下流 → 上流）
@@ -54,6 +55,12 @@ function bed(x: number, z: number): number {
   const cliff = FALL.h * clamp((z - 62) / 5, 0, 1);
   if (cliff <= 0) return h;
   return Math.max(h, cliff - 0.2 - fbm(x * 0.4, z * 0.4, 2, 2) * 0.4);
+}
+
+/** 水草を斜めから近く見る見どころ（対象の位置と、そこからのカメラのずれ） */
+function look(name: string, tx: number, ty: number, tz: number, dx: number, dy: number, dz: number) {
+  const x = tx + dx, y = ty + dy, z = tz + dz;
+  return { name, x, y, z, yaw: Math.atan2(tx - x, tz - z), pitch: Math.atan2(ty + 0.2 - y, Math.hypot(tx - x, tz - z)) };
 }
 
 export function buildRiverArea(ctx: AreaCtx): Area {
@@ -175,8 +182,11 @@ export function buildRiverArea(ctx: AreaCtx): Area {
   const stoneGrp = stoneField(stones, { det: 3, key: 'river-stone', algae: 0.8, rough: tex('rock_boulder_cracked', true), normal: tex('rock_boulder_cracked_r', false), scale: 0.35 });
   group.add(stoneGrp);
 
-  // ---- 水草：バイカモ（長くなびく緑）と付着藻のふさ
-  const grass = buildWeed(grid, R, ctx.mobile);
+  // ---- 水草：セキショウモ・エビモ・バイカモ・クロモ（world/river-kit.ts。写真は ref-river/NOTES.md）
+  const plants = buildRiverPlants({
+    river: (x, z) => riverDist(x, z), floor: (x, z) => grid.at(x, z), bed, R, mobile: ctx.mobile,
+  });
+  const grass = plants.group;
   group.add(grass);
 
   // ---- 落ち葉（淵の底）
@@ -206,7 +216,10 @@ export function buildRiverArea(ctx: AreaCtx): Area {
       { name: '瀬の川底（浅い・玉石）', x: 14, y: -0.65, z: -26, yaw: 0.05, pitch: -0.28 },
       { name: '淵（深い青緑）', x: 8, y: -2.4, z: -12, yaw: -0.4, pitch: -0.12 },
       { name: '倒木と岸の岩', x: 2, y: -2.0, z: -52, yaw: 0.55, pitch: -0.15 },
-      { name: 'バイカモの流れ', x: -10, y: -0.7, z: 22, yaw: 0.1, pitch: -0.12 },
+      look('バイカモの群落（瀬）', 2.9, -1.2, -55.8, 1.7, 0.45, -1.3),
+      look('セキショウモの群落', -1.4, -0.8, -65.9, 1.6, 0.35, -1.2),
+      look('エビモ（縁の流れの緩い所）', -0.4, -2.0, -31.1, 1.4, 0.5, -1.0),
+      look('クロモ（淵の縁）', -11.9, -1.5, 47.4, 1.2, 0.4, -1.0),
       { name: '滝壺', x: 2, y: -2.5, z: 48, yaw: 0.0, pitch: 0.12 },
     ],
     env: {
@@ -221,111 +234,10 @@ export function buildRiverArea(ctx: AreaCtx): Area {
     },
     grass,
     push: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)),
-    update: (t) => {
-      foam.u.uT.value = t; plunge.u.uT.value = t; weedU.uT.value = t;
+    update: (t, _dt, cam) => {
+      foam.u.uT.value = t; plunge.u.uT.value = t; plants.update(t, cam);
     },
   };
-}
-
-// ---------------------------------------------------------------- バイカモ
-const weedU = { uT: { value: 0 } };
-const flowerSpots: [number, number][] = [];
-function buildWeed(grid: HGrid, R: () => number, mobile: boolean): THREE.Mesh {
-  const SEG = 9;
-  const pos: number[] = [], nor: number[] = [], root: number[] = [], info: number[] = [], dir: number[] = [], idx: number[] = [];
-  const clumps = mobile ? 220 : 480;
-  let n = 0;
-  for (let guard = 0; n < clumps && guard < 20000; guard++) {
-    const x = (R() - 0.5) * 140, z = (R() - 0.5) * 140;
-    const r = riverDist(x, z);
-    if (r.d > r.w * 0.9) continue;
-    const y = grid.at(x, z);
-    const depth = -y;
-    if (depth < 0.45 || depth > 3.2) continue;
-    const riff = 1 - sm(1.4, 3.4, r.D);
-    // 群落：瀬のまだら。バイカモは流れのある浅い所
-    const patch = sm(0.45, 0.7, fbm(x * 0.09, z * 0.09, 2, 31) * 0.5 + 0.5);
-    if (R() > 0.12 + patch * (0.5 + riff)) continue;
-    n++;
-    const kind = R() < 0.72 ? 0 : 1;
-    if (kind === 0 && depth < 2.2) for (let q = 0; q < 6; q++) flowerSpots.push([x + (R() - 0.5) * 1.2, z + (R() - 0.5) * 1.2]); // 0 バイカモ 1 付着藻・カワモズク風
-    const ns = kind === 0 ? 30 + Math.floor(R() * 24) : 14 + Math.floor(R() * 10);
-    for (let s = 0; s < ns; s++) {
-      const a = R() * 6.283, sp = R() * 0.22;
-      const rx = x + Math.cos(a) * sp, rz = z + Math.sin(a) * sp;
-      const ry = grid.at(rx, rz);
-      const L = kind === 0 ? Math.min(Math.max(0.45, depth * (0.5 + R() * 0.55)), 2.6) : 0.25 + R() * 0.35;
-      const W = kind === 0 ? 0.005 + R() * 0.006 : 0.006 + R() * 0.005;
-      const wa = R() * 3.14, ph = R() * 6.28;
-      const base = pos.length / 3;
-      for (let k = 0; k <= SEG; k++) {
-        const t = k / SEG;
-        const w = W * (kind === 0 ? (0.6 + Math.sin(t * 3.14) * 0.6) * (1 - t * 0.5) : 1 - t * 0.7);
-        for (const side of [-1, 1]) {
-          pos.push(Math.cos(wa) * w * side, 0, Math.sin(wa) * w * side);
-          nor.push(-Math.sin(wa), 0.3, Math.cos(wa));
-          root.push(rx, ry, rz);
-          info.push(t, L, ph, kind);
-          dir.push(r.tx, r.tz);
-        }
-      }
-      for (let k = 0; k < SEG; k++) { const a0 = base + k * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('aRoot', new THREE.Float32BufferAttribute(root, 3));
-  g.setAttribute('aInfo', new THREE.Float32BufferAttribute(info, 4));
-  g.setAttribute('aDir', new THREE.Float32BufferAttribute(dir, 2));
-  g.setIndex(idx);
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -2, 0), 120);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, side: THREE.DoubleSide });
-  underwater(mat, {
-    uniforms: weedU,
-    vertexHead: /* glsl */ `
-      attribute vec3 aRoot; attribute vec4 aInfo; attribute vec2 aDir; uniform float uT;
-      varying float vT; varying float vK; varying float vPh;
-    `,
-    vertexBegin: /* glsl */ `
-      float t_ = aInfo.x, L_ = aInfo.y, ph_ = aInfo.z;
-      float lean = aInfo.w < 0.5 ? 0.85 : 0.55;
-      vec2 fl = aDir;
-      vec2 pr = vec2(-fl.y, fl.x);
-      // 根元は立ち、先ほど下流へなびく。流れで波打つ（進行波）
-      float wave = sin(uT * 2.3 - t_ * 5.0 + ph_) * 0.1 * t_ * t_ * L_ + sin(uT * 1.1 + ph_ * 2.0) * 0.05 * t_ * L_;
-      float along = lean * pow(t_, 1.4) * L_ + 0.06 * sin(uT * 1.7 + t_ * 3.0 + ph_) * t_ * L_;
-      float up = t_ * L_ * (1.0 - 0.55 * lean * t_);
-      vec3 transformed = position + aRoot + vec3(fl.x * along + pr.x * wave, up, fl.y * along + pr.y * wave);
-      vT = t_; vK = aInfo.w; vPh = ph_;
-    `,
-    fragmentHead: `varying float vT; varying float vK; varying float vPh;`,
-  }, 'river-weed');
-  const prev = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh, r) => {
-    prev(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
-      vec3 c = mix(vec3(0.12, 0.27, 0.07), vec3(0.4, 0.68, 0.2), vT);
-      c = mix(c, vec3(0.38, 0.52, 0.22), smoothstep(0.7, 1.0, vT) * 0.5);
-      vec3 al = mix(vec3(0.13, 0.12, 0.04), vec3(0.22, 0.2, 0.07), vT);
-      c = mix(c, al, step(0.5, vK));
-      c *= 0.8 + 0.4 * fract(vPh * 3.7);
-      diffuseColor.rgb *= c;
-      totalEmissiveRadiance += c * 0.06 * vT;
-    `);
-  };
-  const m = new THREE.Mesh(g, mat);
-  m.frustumCulled = false;
-  // 水面に咲く白い小花（バイカモの特徴。水面の直下に並べ、下から白い点々に見える）
-  const fg = new THREE.CircleGeometry(0.03, 6);
-  fg.rotateX(Math.PI / 2);
-  const fm = new THREE.MeshBasicMaterial({ color: 0xf4f2e4, side: THREE.DoubleSide });
-  const fi = new THREE.InstancedMesh(fg, fm, Math.max(1, flowerSpots.length));
-  const m4 = new THREE.Matrix4();
-  flowerSpots.forEach(([x, z], i) => { m4.makeTranslation(x, -0.05 - R() * 0.02, z); fi.setMatrixAt(i, m4); });
-  fi.frustumCulled = false;
-  m.add(fi);
-  return m;
 }
 
 // ---------------------------------------------------------------- 落ち葉
