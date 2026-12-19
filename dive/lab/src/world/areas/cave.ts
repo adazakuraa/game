@@ -120,7 +120,7 @@ export function buildCaveArea(ctx: AreaCtx): Area {
       const s = ceil[Math.floor(R() * ceil.length)];
       if (R() > zoneOf(s)) continue;
       const k = 1 + Math.floor(R() * 4);
-      for (let j = 0; j < k; j++) list.push({ p: new THREE.Vector3(s.p.x + (R() - 0.5) * 0.9, s.p.y + 0.05, s.p.z + (R() - 0.5) * 0.9), L: 0.2 + R() * R() * 2.0, r: 0.06 + R() * 0.22, down: true });
+      for (let j = 0; j < k; j++) list.push({ p: new THREE.Vector3(s.p.x + (R() - 0.5) * 0.9, s.p.y + 0.05, s.p.z + (R() - 0.5) * 0.9), L: 0.2 + R() * R() * 3.2, r: 0.06 + R() * 0.22, down: true });
     }
     if (list.length) group.add(placeCones(spele, list));
     // 石筍：床にこぶ状に点々（鍾乳石の広間と、ライトの写真のような床）
@@ -135,14 +135,14 @@ export function buildCaveArea(ctx: AreaCtx): Area {
     if (slist.length) group.add(placeCones(spele, slist));
     // 石柱：鍾乳石の広間に数本（天井から床へつながる。写真：幅 1〜2 m のまとまった柱）
     const cols: THREE.BufferGeometry[] = [];
-    for (let k = 0; k < 5; k++) {
-      const a = R() * 6.283, d = 2 + R() * 9;
+    for (let k = 0; k < 9; k++) {
+      const a = R() * 6.283, d = 2 + R() * 11;
       const x = HALL.x + Math.cos(a) * d, z = HALL.z + Math.sin(a) * d;
       const c = scanColumn(sdf, x, z, Y_TOP, Y_BOT);
       const roof = c.roofs[0], fl = c.floors[0];
       if (roof === undefined || fl === undefined || roof < fl) continue;
       const H = roof - fl;
-      if (H < 2.5 || H > 9) continue;
+      if (H < 2.5 || H > 15) continue;
       const g = new THREE.CylinderGeometry(1, 1, 1, 14, 12, true);
       const p = g.attributes.position as THREE.BufferAttribute;
       const r0 = 0.35 + R() * 0.4;
@@ -227,14 +227,16 @@ export function buildCaveArea(ctx: AreaCtx): Area {
   // ---- 見どころ
   const look = (x: number, y: number, z: number, tx: number, ty: number, tz: number) => ({ x, y, z, yaw: Math.atan2(tx - x, tz - z), pitch: Math.atan2(ty - y, Math.hypot(tx - x, tz - z)) });
   const at = (x: number, z: number, up = 1.1) => ({ x, z, y: floorOf(x, z, -36) + up });
-  const v1 = at(-56, 2.5, 1.0), v2 = at(-8, -9, 1.6), v3 = at(4, -7, 0.8), v4 = at(-43, -4, 1.2), v5 = at(32, 16, 1.5), v6 = at(54, 49, 0.7), v7 = at(-5, -36, 1.3);
+  const v1 = at(-56, 2.5, 1.0), v2 = at(-8, -9, 1.6), v3 = at(4, -7, 0.8), v4 = at(-43, -4, 1.2), v5 = at(32, 16, 1.5), v6 = at(54, 49, 0.7), v7 = at(-5, -36, 1.3), v8 = at(30, -19, 1.0), v9 = at(46, 38, 1.0);
   const views = [
     { name: '入口（外の青い光）', ...look(v1.x, v1.y, v1.z, -73, -36.4, 0) },
     { name: '崩落の大広間', ...look(v2.x, v2.y, v2.z, -22, floorOf(-22, -12, -38) + 1.2, -12) },
     { name: '狭いくぐり', ...look(v3.x, v3.y, v3.z, 14, floorOf(14, 0, -40) + 0.8, 0) },
     { name: '脇道（南の行き止まり）', ...look(v4.x, v4.y, v4.z, -42, floorOf(-42, -14, -38) + 1.0, -14) },
-    { name: '鍾乳石の広間', ...look(v5.x, v5.y, v5.z, 38, floorOf(38, 24, -40) + 3.5, 24) },
+    { name: '鍾乳石の広間（高いドーム）', ...look(v5.x, v5.y, v5.z, 38, floorOf(38, 24, -40) + 9, 24) },
     { name: '奥の行き止まり', ...look(v6.x, v6.y, v6.z, 57, floorOf(57, 53, -40) + 0.8, 53) },
+    { name: '平らな低い天井の部屋', ...look(v8.x, v8.y, v8.z, 33, floorOf(33, -30, -40) + 3.2, -30) },
+    { name: '鋭い凹凸の天井の通路', ...look(v9.x, v9.y, v9.z, 52, floorOf(52, 46, -40) + 2.2, 46) },
     { name: '竪穴（下の通路へ）', ...look(v7.x, v7.y, v7.z, -5, -48, -36) },
   ];
   for (const v of views) forced.push({ x: v.x, z: v.z, y: v.y });

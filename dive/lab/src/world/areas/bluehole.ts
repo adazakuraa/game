@@ -106,7 +106,7 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
     cone.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(cp.count * 4).map((_, i) => [0, 0.2, 0.2, 0.8][i % 4]), 4));
     cone.setAttribute('aSand', new THREE.BufferAttribute(new Float32Array(cp.count), 1));
     const ceil = spots.filter((s) => s.n.y < -0.6 && s.p.y < -12);
-    const n = ctx.mobile ? 160 : 340;
+    const n = ctx.mobile ? 240 : 520;
     const inst = new THREE.InstancedMesh(cone, mat, n);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), E = new THREE.Euler();
     let made = 0;
@@ -182,7 +182,7 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
     floor, ceiling, rocks,
     start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
     views,
-    env: { sigma: [0.26, 0.046, 0.02], scatter: [0.004, 0.09, 0.32], turb: 0.01, sun: 1.1, hemi: 1.3 },
+    env: { sigma: [0.26, 0.046, 0.02], scatter: [0.003, 0.07, 0.25], turb: 0.008, sun: 1.1, hemi: 1.6 },
     update: (_t, _dt, cam) => { camY = cam.position.y; },
     ready,
   };
