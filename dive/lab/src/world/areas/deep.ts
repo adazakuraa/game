@@ -96,22 +96,23 @@ function lightedPoints(n: number, kind: 'snow' | 'smoke', box: number) {
         vec3 wp = uCam + p;
         float size = 0.012 + aSeed * 0.018;
         float soft = 0.0;` : `
-        float age = fract(uTime * (0.05 + aSeed * 0.03) + aSeed * 7.0);
-        float spread = 0.15 + age * 2.4;
-        vec3 wp = uSrc + vec3((position.x - 0.5) * spread, age * 22.0, (position.z - 0.5) * spread);
-        wp.x += sin(uTime * 0.3 + aSeed * 12.0) * age * 1.2;
+        // 噴出孔の噴流：細い柱がほぼまっすぐ上へ（もくもくは作らない）。幅は根元で約 0.1 m、上端でも 0.5 m ほど。
+        float age = fract(uTime * (0.07 + aSeed * 0.02) + aSeed * 7.0);
+        float spread = 0.1 + age * 0.45;
+        vec3 wp = uSrc + vec3((position.x - 0.5) * spread, age * 16.0, (position.z - 0.5) * spread);
+        wp.x += sin(uTime * 0.35 + aSeed * 12.0 + age * 3.0) * age * 0.12;
         vec3 p = wp - uCam;
-        float size = 0.5 + age * 2.2;
-        float soft = 1.0;`}
+        float size = 0.12 + age * 0.26;
+        float soft = 0.5;`}
         float d = length(p);
         vDist = d;
         float cone = smoothstep(0.86, 0.985, dot(p / max(d, 0.01), uDir)) * exp(-d * 0.1);
         vLit = ${kind === 'snow' ? '(cone * 0.5 + exp(-d * 1.2) * 0.07) * uGain' : '(0.05 + cone * 1.2 + exp(-d * 0.8) * 0.45) * uGain'};
-        ${kind === 'smoke' ? 'vLit = vLit * 0.6 + (1.0 - age) * 0.5 * exp(-d * 0.05);' : ''}
+        ${kind === 'smoke' ? 'vLit = (vLit * 0.5 + (1.0 - age) * 0.35 * exp(-d * 0.05)) * (1.0 - smoothstep(0.55, 1.0, age)) * 3.5;' : ''}
         vSoft = soft;
         vec4 mv = viewMatrix * vec4(wp, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(size * 760.0 / max(-mv.z, 0.2), ${kind === 'snow' ? '1.2, 2.6' : '2.0, 90.0'});
+        gl_PointSize = clamp(size * 760.0 / max(-mv.z, 0.2), ${kind === 'snow' ? '1.2, 2.6' : '1.5, 40.0'});
       }`,
     fragmentShader: /* glsl */ `
       varying float vLit; varying float vDist; varying float vSoft;
@@ -206,10 +207,10 @@ export function buildDeepArea(ctx: AreaCtx): Area {
 
   // 光の中の粒（マリンスノー）と煙
   const snow = lightedPoints(ctx.mobile ? 500 : 1100, 'snow', 14);
-  const smoke = lightedPoints(ctx.mobile ? 220 : 480, 'smoke', 1);
+  const smoke = lightedPoints(ctx.mobile ? 320 : 700, 'smoke', 1);
   (smoke.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(mainTop).add(new THREE.Vector3(0, -0.2, 0));
   group.add(snow, smoke);
-  const smoke2 = lightedPoints(ctx.mobile ? 120 : 260, 'smoke', 1);
+  const smoke2 = lightedPoints(ctx.mobile ? 200 : 420, 'smoke', 1);
   (smoke2.material as THREE.ShaderMaterial).uniforms.uSrc.value.copy(secondTop).add(new THREE.Vector3(0, -0.2, 0));
   group.add(smoke2);
 
@@ -396,9 +397,12 @@ export function buildDeepArea(ctx: AreaCtx): Area {
     { name: '泥の海底（ライトの中）', x: -30, y: fy(-30, -40, 2.2), z: -40, yaw: 0.25, pitch: -0.42 },
     look('鯨骨（遠景）', wFar.x, wFar.z, 2.4, wMid.x, wMid.z, -0.22),
     look('鯨骨（肋骨とホネクイハナムシ）', wNear.x, wNear.z, 1.5, wMid.x, wMid.z, -0.45),
+    look('鯨骨（椎骨と肋骨の近景）', wl(1.2, -2.3).x, wl(1.2, -2.3).z, 0.85, wl(0.4, 0.6).x, wl(0.4, 0.6).z, -0.3),
+    look('鯨骨（頭骨と下顎）', wl(-8.5, -4.5).x, wl(-8.5, -4.5).z, 2.4, wl(-3.5, 0).x, wl(-3.5, 0).z, -0.3),
     look('ブタナマコの群れ', hc.x - 2.2, hc.z - 2.2, 1.3, hc.x, hc.z, -0.5),
     look('海山の岩（海綿・ウミユリ・ヤギ類）', OUTCROP.x + 7, OUTCROP.z - 7, 2.5, OUTCROP.x, OUTCROP.z, -0.1),
     look('熱水噴出孔のチムニー群', VENT.x - 3, VENT.z - 13, 3.2, VENT.x, VENT.z, -0.05),
+    look('チムニーの噴流（見上げ）', mainTop.x - 2.5, mainTop.z - 5.5, mainTop.y - fy(mainTop.x - 2.5, mainTop.z - 5.5, 0) - 1.5, mainTop.x, mainTop.z, 0.3),
     look('チムニーの側面（ハオリムシ）', VENT.x + 3.5, VENT.z - 3.4, 2.0, VENT.x, VENT.z, -0.18),
   ];
 

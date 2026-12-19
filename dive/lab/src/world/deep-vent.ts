@@ -169,7 +169,7 @@ export function ventAnemoneGeometry(): THREE.BufferGeometry {
   return mergeGeoms(parts);
 }
 
-/** 噴出孔の煙：カリフラワー状に膨らむ灰色の柱（Ifremer 00574 / Expl2366）。粒は deep.ts のシェーダで描く */
+/** 噴出孔の噴流：細くほぼまっすぐ上へ伸びる暗灰の柱（もくもくしない。依頼により写真の膨らみは再現しない）。粒は deep.ts のシェーダで描く */
 export const SMOKE_COLOR = [0.34, 0.35, 0.38];
 
 /** チムニー側の巣のように、ごく小さい（根元の）ゴエモンコシオリエビ風の白〜淡桃のカニを置くための体（Ifremer 00569 に白いカニが写る。体は約 6 cm）*/
