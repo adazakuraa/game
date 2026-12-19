@@ -10,7 +10,8 @@ import { underwater } from '../../water/optics';
 import { fbm, rng } from '../noise';
 import { HGrid, GLSL_NOISE, additiveMaterial, groundMesh } from '../shallow';
 import { mergeGeoms, tex } from '../reef';
-import { MURK_GLSL, buildPlants, buildRiverStones, clamp, lowerW, sm, upperW, type Plant, type RStone } from '../river-kit';
+import { MURK_GLSL, buildRiverStones, clamp, lowerW, sm, upperW, type RStone } from '../river-kit';
+import { buildRiverPlants } from '../river-plants';
 import type { Area, AreaCtx } from '../area';
 
 const SIZE = 160;
@@ -298,85 +299,12 @@ export function buildRiverArea(ctx: AreaCtx): Area {
   group.add(ground);
 
   // ---------------------------------------------------------------- 水草
-  const plants: Plant[] = [];
-  const flowers: [number, number][] = [];
-  const dens = ctx.mobile ? 0.5 : 1;
-  const flowAt = (x: number, z: number) => { const r = riverDist(x, z); return [r.tx, r.tz, r.w, r.lat] as const; };
-  const patchOK = (x: number, z: number, dmin: number, dmax: number, wLow: number, wMid: number, wUp: number, cmin: number, cmax: number) => {
-    const r = riverDist(x, z);
-    if (Math.abs(r.lat) > r.w * 0.88) return false;
-    const dep = -base.at(x, z);
-    if (dep < dmin || dep > dmax) return false;
-    const w = wLow * lowerW(z) + wUp * upperW(z) + wMid * Math.max(0, 1 - lowerW(z) - upperW(z));
-    if (R() > w) return false;
-    const c = coarse(x, z, poolF(z), 0);
-    return c >= cmin && c <= cmax;
-  };
-  const addPatch = (kind: number, cx: number, cz: number, La: number, Wa: number, per: number, lenR: [number, number], width: number, lean: number, tuft = 1) => {
-    const [fx, fz] = flowAt(cx, cz);
-    const n = Math.floor(La * Wa * per * dens);
-    for (let i = 0; i < n; i++) {
-      // 楕円（流れの向きに長い）。上流（-flow）側ほど根が多い
-      const a = R() * 6.283, rr = Math.sqrt(R());
-      const ll = Math.cos(a) * rr * La * 0.5, ww = Math.sin(a) * rr * Wa * 0.5;
-      const x = cx - fx * ll + fz * ww * 1, z = cz - fz * ll - fx * ww * 1;
-      if (R() > 1.15 - rr * 0.8) continue;
-      for (let t = 0; t < tuft; t++) {
-        const px = x + (R() - 0.5) * 0.06 * (tuft > 1 ? 1 : 0), pz = z + (R() - 0.5) * 0.06 * (tuft > 1 ? 1 : 0);
-        if (Math.abs(riverDist(px, pz).lat) > riverDist(px, pz).w * 0.95) continue;
-        const y = grid.at(px, pz);
-        if (y > -0.5) continue;
-        const spread = kind === 0 ? 0.12 : 0.5 + (kind === 1 ? 0.35 * R() : 0);
-        const ang = Math.atan2(fz, fx) + (R() - 0.5) * spread * (kind === 0 ? 1 : 2.4);
-        plants.push({ x: px, y: y - 0.02, z: pz, len: lerp(lenR[0], lenR[1], R()), width: width * (0.8 + 0.4 * R()), ph: R() * 6.28, kind, fx: Math.cos(ang), fz: Math.sin(ang), lean: clamp(lean + (R() - 0.5) * 0.2, 0.05, 0.97), bend: (R() - 0.5) * 0.5 });
-      }
-    }
-  };
-  // バイカモ：流れのある浅めの砂礫に、帯状（流れの向きに長い）の群落。群落の間は砂利が見える（i1-0183, 0184）
-  for (let i = 0, n = 0; i < 6000 && n < 26; i++) {
-    const x = (R() - 0.5) * 140, z = -34 + R() * 92;
-    if (!patchOK(x, z, 1.3, 3.8, 0.0, 0.5, 1.0, 0.3, 1)) continue;
-    const La = 3 + R() * 5, Wa = 1 + R() * 1.4;
-    addPatch(0, x, z, La, Wa, 70, [0.7, 1.5], 0.013, 0.93);
-    if (-base.at(x, z) < 3.2) for (let k = 0; k < 6; k++) flowers.push([x + (R() - 0.5) * Wa, z + (R() - 0.5) * La]);
-    n++;
-  }
-  // セキショウモ：砂・砂礫の所の株（1 株に 5〜8 枚）。下流に広い群落、中流にまばらに、上流の岸ぎわに少し（i1-0090, 0091, 0095, 0098）
-  for (let i = 0, n = 0; i < 20000 && n < 40; i++) {
-    const x = (R() - 0.5) * 140, z = -80 + R() * 130;
-    if (!patchOK(x, z, 1.0, 7.5, 1.0, 0.65, 0.22, 0.0, 0.65)) continue;
-    const rad = 1 + R() * 2.6;
-    const lw = lowerW(z);
-    addPatch(1, x, z, rad * 2, rad * 2, 5 + lw * 5, [0.25 + lw * 0.15, 0.55 + lw * 0.35], 0.017, lerp(0.3, 0.8, upperW(z)), 6);
-    n++;
-  }
-  // エビモ：中流〜下流のまばらな株（i1-0105, 0125）
-  for (let i = 0, n = 0; i < 8000 && n < 9; i++) {
-    const x = (R() - 0.5) * 140, z = -75 + R() * 85;
-    if (!patchOK(x, z, 1.5, 5.5, 0.8, 0.9, 0.0, 0.0, 0.6)) continue;
-    addPatch(2, x, z, 3, 3, 8, [0.4, 0.85], 0.1, 0.5);
-    n++;
-  }
-  // クロモ・フサモ：セキショウモの群落に混ざる房（i1-0094）
-  for (let i = 0, n = 0; i < 8000 && n < 10; i++) {
-    const x = (R() - 0.5) * 140, z = -80 + R() * 80;
-    if (!patchOK(x, z, 1.5, 5.5, 1.0, 0.5, 0.0, 0.0, 0.6)) continue;
-    addPatch(3, x, z, 2.5, 2.5, 14, [0.35, 0.75], 0.06, 0.4);
-    n++;
-  }
-  const weedU = { value: 0 };
-  const weed = buildPlants(plants, weedU);
-  // 水面に咲くバイカモの白い花（i1-0182 ほか）
-  {
-    const fg = new THREE.CircleGeometry(0.025, 6);
-    fg.rotateX(Math.PI / 2);
-    const fm = new THREE.MeshBasicMaterial({ color: 0xf4f2e4, side: THREE.DoubleSide });
-    const fi = new THREE.InstancedMesh(fg, fm, Math.max(1, flowers.length));
-    const m4 = new THREE.Matrix4();
-    flowers.forEach(([x, z], i) => { m4.makeTranslation(x, -0.04, z); fi.setMatrixAt(i, m4); });
-    fi.frustumCulled = false;
-    weed.add(fi);
-  }
+  // 水草：セキショウモ・エビモ・バイカモ・クロモを幅のある葉で（river-plants.ts。写真は ref-river/NOTES.md）
+  const plants = buildRiverPlants({
+    river: (x, z) => { const r = riverDist(x, z); return { d: Math.abs(r.lat), w: r.w, D: r.D, tx: r.tx, tz: r.tz }; },
+    floor: (x, z) => grid.at(x, z), bed, riff: riffAt, low: (_x, z) => lowerW(z), R, mobile: ctx.mobile,
+  });
+  const weed = plants.group;
   group.add(weed);
 
   // ---------------------------------------------------------------- 落ち葉（淵の縁と岩の陰に、数枚〜十数枚ずつ。i2-0121）
@@ -439,7 +367,7 @@ export function buildRiverArea(ctx: AreaCtx): Area {
     grass: weed,
     push: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)),
     update: (t, _dt, cam) => {
-      foam.u.uT.value = t; plunge.u.uT.value = t; weedU.value = t;
+      foam.u.uT.value = t; plunge.u.uT.value = t; plants.update(t, cam);
       bigS.update(cam); cobS.update(cam);
     },
   };
