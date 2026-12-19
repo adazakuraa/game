@@ -655,7 +655,7 @@ function frame() {
     // 目の慣れ：暗い所では少し明るく見える（深さの暗さを全部は打ち消さない）
     pipe.finalMat.uniforms.uExposure.value = 1.25 * LIGHT.exposure * Math.min(1.6, 1 + dep * 0.03);
   }
-  snow.points.visible = SET.snow;
+  snow.points.visible = SET.snow && (area.env?.particles ?? 1) > 0; // エリアの env.particles が 0 なら浮遊物を描かない（洞窟）
   snow.update(t, cam, pipe.rtScene.height, pipe.rtScene.texture, pipe.rtScene.width, pipe.rtScene.height);
   pipe.dofOn = SET.dof && mode === 'view';
   pipe.farBlur = SET.dof && mode === 'dive';

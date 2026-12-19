@@ -1,331 +1,270 @@
-// 川の水草（川エリア専用）。実物の写真（ref-river/NOTES.md「水草」）の形を、幅のある葉のジオメトリで作る。
-// 「髭」状の細い線は使わない。どの種も葉は幅があり、半透明で、根元は束で泥・砂利に刺さる。
-//  0 セキショウモ（Vallisneria）：根元から出る幅 1〜1.8 cm の帯状の葉。1 株 5〜10 枚、ねじれて下流へ傾く。砂・砂利の縁に点々と群落。
-//  1 エビモ（Potamogeton crispus）：茎に長さ 7〜9 cm・幅 1.5 cm の縁の波打つ披針形の葉が互生。褐緑。流れの緩い縁。
-//  2 バイカモ（Ranunculus）：瀬で下流へ水平に寝る長い（0.5〜1.5 m）羽状に裂けた葉の束。幅 2〜4 cm の羽毛状。瀬のまだら。水面に白い小花。
-//  3 クロモ（Hydrilla）：太めの茎に短い葉（3〜4 cm）が輪生。淡い黄緑。淵の縁にごく少し。
+// 川（areas/river.ts）専用の部品：角のある石の形・石の群れ（距離で形を切り替える）・水草の群落（帯状の葉）。
+// 共有部品（shallow.ts など）は変えず、川の見た目だけをここで決める。
+// 写真の根拠は /tmp/.../ref-river/NOTES.md（Tara River・iNaturalist のアユ/マス/セキショウモ/バイカモ/エビモ）。
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { underwater } from '../water/optics';
-import { fbm } from './noise';
+import { fbm3, rng } from './noise';
+import { GLSL_NOISE } from './shallow';
 
-export type PlantEnv = {
-  /** 川の筋（d：中心線からの距離、w：半幅、D：水深の目安、tx,tz：下流向き） */
-  river: (x: number, z: number) => { d: number; w: number; D: number; tx: number; tz: number };
-  /** 石を含む床の高さ */
-  floor: (x: number, z: number) => number;
-  /** 石を含まない川底の高さ */
-  bed: (x: number, z: number) => number;
-  R: () => number;
-  mobile: boolean;
-};
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-const U = { uT: { value: 0 } };
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+/** 区間の重み（z だけで決まる。下流＝-z、上流＝+z）。シェーダと同じ式 */
+export const lowerW = (z: number) => 1 - sm(-50, -28, z);
+export const upperW = (z: number) => sm(8, 30, z);
 
-// ---------------------------------------------------------------- 頂点の蓄積
-class Acc {
-  pos: number[] = []; aA: number[] = []; aB: number[] = []; aC: number[] = []; dir: number[] = []; idx: number[] = []; tris = 0;
-  vtx(rx: number, ry: number, rz: number, fx: number, fz: number, a: number[], b: number[], c: number[]) {
-    this.pos.push(rx, ry, rz); this.dir.push(fx, fz);
-    this.aA.push(a[0], a[1], a[2], a[3]); this.aB.push(b[0], b[1], b[2], b[3]); this.aC.push(c[0], c[1], c[2]);
-  }
-  /** 2 列（u=-1, +1）× rows 行の帯 */
-  strip(rows: number) {
-    const base = this.pos.length / 3 - rows * 2;
-    for (let k = 0; k < rows - 1; k++) { const a0 = base + k * 2; this.idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); this.tris += 2; }
-  }
-  geometry(cx: number, cz: number, rad: number): THREE.BufferGeometry {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('aA', new THREE.Float32BufferAttribute(this.aA, 4));
-    g.setAttribute('aB', new THREE.Float32BufferAttribute(this.aB, 4));
-    g.setAttribute('aC', new THREE.Float32BufferAttribute(this.aC, 3));
-    g.setAttribute('aDir', new THREE.Float32BufferAttribute(this.dir, 2));
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(this.idx), 1));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, -2, cz), rad);
-    return g;
-  }
+/** 水の濁りの色づけ（区間ごと：下流ほど緑茶に濁る）。albedo を距離で濁色へ寄せる。見た目だけ。OPTICS は変えない */
+export const MURK_GLSL = /* glsl */ `
+vec3 riverMurk(vec3 c) {
+  float z = vWPos.z;
+  float lw = 1.0 - smoothstep(-50.0, -28.0, z);
+  float uw = smoothstep(8.0, 30.0, z);
+  float k = 0.055 * lw + 0.016 * (1.0 - lw) * (1.0 - uw) + 0.004 * uw;
+  float a = 1.0 - exp(-distance(vWPos, cameraPosition) * k);
+  vec3 murk = mix(vec3(0.20, 0.21, 0.12), vec3(0.12, 0.2, 0.17), uw);
+  return mix(c, murk * (0.6 + 0.4 * length(c)), a * 0.6);
 }
+`;
 
-type Clump = { v: number; k: 0 | 1 | 2 | 3; x: number; y: number; z: number; fx: number; fz: number; depth: number };
-
-/** 帯状の葉：L 長さ、W 半幅、profile(t) 幅の形。kind は 0（セキショウモ）・2（バイカモ）・1/3（茎） */
-function blade(ac: Acc, c: Clump, rx: number, ry: number, rz: number, kind: number, L: number, W: number, ph: number, seg: number, prof: (t: number) => number) {
-  for (let k = 0; k <= seg; k++) {
-    const t = k / seg, w = W * prof(t);
-    for (const u of [-1, 1]) ac.vtx(rx, ry, rz, c.fx, c.fz, [t, u, L, ph], [kind, -1, w, 0], [0, 0, c.v]);
+// ---------------------------------------------------------------- 石の形
+/** 川の石。丸い玉石〜平らな面を持つ角の取れた塊まで。blocky=0..1（面の数・強さ）。下は平ら（川底に座る） */
+export function riverStoneGeometry(det: number, seed: number, blocky: number): THREE.BufferGeometry {
+  const g = mergeVertices(new THREE.IcosahedronGeometry(1, det).deleteAttribute('normal').deleteAttribute('uv'));
+  const R = rng(seed * 977 + 13);
+  const planes: [THREE.Vector3, number][] = [];
+  const np = 5 + Math.floor(blocky * 4);
+  for (let i = 0; i < np; i++) {
+    const n = new THREE.Vector3(R() - 0.5, (R() - 0.5) * 0.9, R() - 0.5).normalize();
+    planes.push([n, 0.8 + R() * 0.12 - blocky * 0.1]);
   }
-  ac.strip(seg + 1);
-}
-/** 茎に付く葉 */
-function leaf(ac: Acc, c: Clump, rx: number, ry: number, rz: number, kind: number, t0: number, stemL: number, ph: number, len: number, W: number, ang: number, tilt: number, ls: number) {
-  for (let j = 0; j <= ls; j++) {
-    const s = j / ls, w = W * Math.pow(Math.sin(Math.PI * Math.pow(Math.max(s, 0.04), 0.8)), 0.7);
-    for (const u of [-1, 1]) ac.vtx(rx, ry, rz, c.fx, c.fz, [t0, u, stemL, ph], [kind, s, w, ang], [len, tilt, c.v]);
-  }
-  ac.strip(ls + 1);
-}
-
-function emit(ac: Acc, c: Clump, R: () => number, far: boolean) {
-  const wk = far ? 1.7 : 1; // 遠い版は本数を減らす代わりに幅を広げる
-  const sg = (n: number, f: number) => far ? f : n;
-  const spread = (r: number): [number, number, number] => {
-    const a = R() * 6.283, d = Math.sqrt(R()) * r;
-    return [c.x + Math.cos(a) * d, 0, c.z + Math.sin(a) * d];
-  };
-  if (c.k === 0) {
-    // セキショウモ：1 株 5〜10 枚の帯
-    const n = Math.round((5 + R() * 6) * (far ? 0.6 : 1));
-    for (let i = 0; i < n; i++) {
-      const [rx, , rz] = spread(0.05);
-      const L = (0.2 + R() * 0.34 + Math.min(c.depth, 2.5) * 0.1) * (1 - 0.35 * c.v) * (0.6 + 0.4 * (i % 3 === 0 ? 1 : R()));
-      const W = (0.008 + R() * 0.005) * wk;
-      const ph = R() * 6.28;
-      blade(ac, c, rx, c.y - 0.01, rz, 0, L, W, ph, sg(6, 3), (t) => (0.55 + 0.45 * Math.min(1, t / 0.12)) * Math.pow(Math.min(1, (1 - t) / 0.28), 0.55));
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    // 平面で削る（なめらかな最小）。blocky が小さいほど平面が遠く、丸いまま
+    let acc = 0;
+    for (const [n, d] of planes) {
+      const dn = v.dot(n);
+      const lim = dn > 0.05 ? d / dn : 9;
+      acc += Math.pow(Math.min(lim, 3), -14);
     }
-  } else if (c.k === 2) {
-    // バイカモ：羽状に裂けた長い葉。幅広の羽毛状の帯が下流へ寝る
-    const n = Math.round((8 + R() * 8) * (far ? 0.6 : 1));
-    for (let i = 0; i < n; i++) {
-      const [rx, , rz] = spread(0.12);
-      const L = 0.5 + R() * 1.0;
-      const W = (0.011 + R() * 0.008) * wk;
-      blade(ac, c, rx, c.y - 0.01, rz, 2, L, W, R() * 6.28, sg(8, 5), (t) => 0.35 + 0.65 * Math.sin(Math.PI * Math.pow(t, 0.7)) ** 0.8);
-    }
-  } else if (c.k === 1) {
-    // エビモ：茎に波打つ披針形の葉が互生
-    const n = 3 + Math.floor(R() * 3);
-    for (let i = 0; i < n; i++) {
-      const [rx, , rz] = spread(0.1);
-      const L = 0.35 + R() * 0.5, ph = R() * 6.28;
-      blade(ac, c, rx, c.y - 0.01, rz, 1, L, 0.0035, ph, 5, () => 1);
-      const step = (far ? 0.09 : 0.045) / L;
-      let a = R() * 6.28;
-      for (let t0 = 0.12; t0 < 0.98; t0 += step) {
-        a += 2.4;
-        leaf(ac, c, rx, c.y - 0.01, rz, 1, t0, L, ph, (0.08 + R() * 0.035) * (far ? 1.4 : 1), 0.0095 * (far ? 1.5 : 1), a, 0.85 + R() * 0.3, 2);
-      }
-    }
-  } else {
-    // クロモ：茎に短い葉が 4 枚ずつ輪生
-    const n = 5;
-    for (let i = 0; i < n; i++) {
-      const [rx, , rz] = spread(0.1);
-      const L = 0.2 + R() * 0.3, ph = R() * 6.28;
-      blade(ac, c, rx, c.y - 0.01, rz, 3, L, 0.0022, ph, 4, () => 1);
-      const step = (far ? 0.06 : 0.03) / L;
-      let a0 = R() * 6.28;
-      for (let t0 = 0.1; t0 < 0.98; t0 += step) {
-        a0 += 0.6;
-        const m = far ? 3 : 5;
-        for (let q = 0; q < m; q++) leaf(ac, c, rx, c.y - 0.01, rz, 3, t0, L, ph, 0.06 * (far ? 1.4 : 1), 0.0055 * (far ? 1.5 : 1), a0 + q * (6.283 / m), 1.05, 1);
-      }
-    }
+    const cut = Math.pow(acc, -1 / 14);
+    const round = 1 + fbm3(v.x * 1.3, v.y * 1.3, v.z * 1.3, 2, seed) * 0.22;
+    let r = Math.min(round, THREE.MathUtils.lerp(round, cut, 0.35 + blocky * 0.65));
+    r *= 1 + fbm3(v.x * 5, v.y * 5, v.z * 5, 2, seed + 4) * 0.08;
+    let y = v.y * r;
+    if (v.y < -0.15) y *= 0.55 + 0.45 * (1 + v.y) / 0.85;
+    p.setXYZ(i, v.x * r, y, v.z * r);
   }
+  g.computeVertexNormals();
+  return g;
 }
 
-// ---------------------------------------------------------------- 配置（写真：ref-river/NOTES.md）
-function place(env: PlantEnv): { clumps: Clump[]; flowers: [number, number][] } {
-  const { R } = env;
-  const clumps: Clump[] = [], flowers: [number, number][] = [];
-  const cell = (env.mobile ? 1.4 : 1);
-  const ok = (x: number, z: number) => {
-    const r = env.river(x, z);
-    if (r.d > r.w * 0.97) return null;
-    const y = env.floor(x, z);
-    if (y - env.bed(x, z) > 0.16) return null; // 石の上には生えない
-    return { r, y, depth: -y, edge: sm(0.4, 0.85, r.d / r.w), riff: 1 - sm(1.4, 3.4, r.D) };
-  };
-  const dir = (r: { tx: number; tz: number }) => { const a = Math.atan2(r.tz, r.tx) + (R() - 0.5) * 0.25; return [Math.cos(a), Math.sin(a)]; };
-  const scan = (step: number, fn: (x: number, z: number) => void) => {
-    for (let x = -70; x < 70; x += step) for (let z = -70; z < 70; z += step) fn(x + (R() - 0.5) * step, z + (R() - 0.5) * step);
-  };
-  // バイカモ：瀬（流れのある浅い所）に、流れに沿って細長いまだら（写真 i1-0182/0184/0186）
-  scan(0.5 * cell, (x, z) => {
-    const o = ok(x, z); if (!o || o.depth < 0.5 || o.depth > 1.9 || o.riff < 0.3) return;
-    const r = o.r, al = x * r.tx + z * r.tz, pe = -x * r.tz + z * r.tx;
-    const patch = sm(0.5, 0.68, fbm(al * 0.06, pe * 0.42, 2, 61) * 0.5 + 0.5);
-    if (R() > patch * 0.7 * sm(0.3, 0.6, o.riff)) return;
-    const [fx, fz] = dir(r);
-    clumps.push({ v: o.riff, k: 2, x, y: o.y, z, fx, fz, depth: o.depth });
-    if (o.depth < 1.7 && R() < 0.5) for (let q = 0, m = 1 + Math.floor(R() * 3); q < m; q++) flowers.push([x + fx * (0.2 + R() * 0.7) + (R() - 0.5) * 0.3, z + fz * (0.2 + R() * 0.7) + (R() - 0.5) * 0.3]);
-  });
-  // セキショウモ：砂・砂利の縁と緩い流れに点々（i1-0090/0091/0095/0098）
-  scan(0.26 * cell, (x, z) => {
-    const o = ok(x, z); if (!o || o.depth < 0.35 || o.depth > 2.8) return;
-    const patch = sm(0.5, 0.68, fbm(x * 0.07, z * 0.07, 2, 41) * 0.5 + 0.5);
-    if (R() > patch * (0.3 + 0.5 * o.edge + 0.3 * o.riff)) return;
-    const [fx, fz] = dir(o.r);
-    clumps.push({ v: o.riff, k: 0, x, y: o.y, z, fx, fz, depth: o.depth });
-  });
-  // エビモ：流れの緩い縁（i1-0105/0120/0125）
-  scan(0.7 * cell, (x, z) => {
-    const o = ok(x, z); if (!o || o.depth < 0.5 || o.depth > 2.5 || o.edge < 0.2 || o.riff > 0.95) return;
-    const patch = sm(0.5, 0.68, fbm(x * 0.08, z * 0.08, 2, 47) * 0.5 + 0.5);
-    if (R() > patch * 0.6) return;
-    const [fx, fz] = dir(o.r);
-    clumps.push({ v: o.riff, k: 1, x, y: o.y, z, fx, fz, depth: o.depth });
-  });
-  // クロモ：淵の縁にごく少し（i1-0137）
-  scan(0.6 * cell, (x, z) => {
-    const o = ok(x, z); if (!o || o.depth < 0.8 || o.depth > 3.2 || o.edge < 0.3) return;
-    const patch = sm(0.6, 0.76, fbm(x * 0.09, z * 0.09, 2, 53) * 0.5 + 0.5);
-    if (R() > patch * 0.5) return;
-    const [fx, fz] = dir(o.r);
-    clumps.push({ v: o.riff, k: 3, x, y: o.y, z, fx, fz, depth: o.depth });
-  });
-  return { clumps, flowers };
-}
+export type RStone = { x: number; y: number; z: number; sx: number; sy: number; sz: number; rot: number; tx: number; tz: number; tint: [number, number, number]; seed: number; film: number };
 
-// ---------------------------------------------------------------- 材質
-function makeMaterial(): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, side: THREE.DoubleSide });
+/** 石の群れ。32 m の区画ごとに近いと細かい形、遠いと粗い形へ切り替える（update に cam を渡す） */
+export function buildRiverStones(list: RStone[], o: { big: boolean; rough: THREE.Texture | null; normal: THREE.Texture | null; key: string; chunk?: number }) {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 });
   underwater(mat, {
-    uniforms: U,
-    vertexHead: /* glsl */ `
-      attribute vec4 aA; attribute vec4 aB; attribute vec3 aC; attribute vec2 aDir; uniform float uT;
-      varying vec4 vI; varying float vLeaf;
-      // 茎・葉の中心線：根元は立ち、先は下流へ傾く（傾き thm、進行波 amp）。戻り値 (流れ方向, 高さ, 接線の角度)
-      vec3 curve(float t, float L, float thm, float pw, float amp, float ph, float spd) {
-        float a = 0.0, h = 0.0, phi = 0.0;
-        float ds = t / 8.0;
-        for (int i = 0; i < 8; i++) {
-          float s = (float(i) + 0.5) * ds;
-          phi = thm * pow(s, pw) + amp * s * sin(uT * spd - s * 4.5 + ph) + 0.06 * sin(uT * 0.7 + ph * 3.0) * s;
-          a += sin(phi) * ds * L; h += cos(phi) * ds * L;
-        }
-        phi = thm * pow(t, pw) + amp * t * sin(uT * spd - t * 4.5 + ph) + 0.06 * sin(uT * 0.7 + ph * 3.0) * t;
-        return vec3(a, h, phi);
-      }
-      vec3 toW(vec3 l, vec2 fl) { return vec3(fl.x * l.x - fl.y * l.y, l.z, fl.y * l.x + fl.x * l.y); }
-    `,
-    vertexNormal: /* glsl */ `
-      vec3 objectNormal; vec3 uwPos;
-      {
-        float k = aB.x, t = aA.x, L = aA.z, ph = aA.w;
-        float seed = fract(ph * 7.13);
-        float thm, pw, amp, spd;
-        float fv = aC.z;
-        if (k < 0.5) { thm = 0.45 + 0.9 * seed + 0.75 * fv; pw = 1.5; amp = 0.16; spd = 2.2; }
-        else if (k < 1.5) { thm = 0.25 + 0.3 * seed + 0.3 * fv; pw = 1.4; amp = 0.05; spd = 1.6; }
-        else if (k < 2.5) { thm = 1.2 + 0.2 * seed; pw = 0.9; amp = 0.2; spd = 2.6; }
-        else { thm = 0.35 + 0.3 * seed; pw = 1.4; amp = 0.07; spd = 1.8; }
-        vec3 c = curve(t, L, thm, pw, amp, ph, spd);
-        float sd = L * 0.05 * sin(uT * 0.9 + ph * 2.0 + t * 3.0) * t * t;
-        vec3 wl = vec3(c.x, sd, c.y);
-        vec3 T = vec3(sin(c.z), 0.0, cos(c.z));
-        vec3 Nn = vec3(-cos(c.z), 0.0, sin(c.z));
-        vec3 nrm;
-        vLeaf = 0.0;
-        if (aB.y < 0.0) {
-          // 帯：向きは株ごとにばらばら、先へ行くほどねじれる
-          float tw = ph * 6.283 + (seed - 0.5) * 3.2 * t * (k < 0.5 ? 1.0 : 0.4);
-          vec3 axis = cos(tw) * vec3(0.0, 1.0, 0.0) + sin(tw) * Nn;
-          nrm = cross(T, axis);
-          wl += axis * aA.y * aB.z;
-        } else {
-          vLeaf = 1.0;
-          float s = aB.y, al = aB.w, tilt = aC.y;
-          vec3 ld = normalize(T * cos(tilt) + (cos(al) * vec3(0.0, 1.0, 0.0) + sin(al) * Nn) * sin(tilt));
-          vec3 ax = normalize(cross(ld, T));
-          nrm = cross(ld, ax);
-          wl += ld * s * aC.x + vec3(0.18, 0.0, -0.08) * s * s * aC.x;
-          float edge = abs(aA.y);
-          wl += nrm * sin(s * 22.0 + ph * 6.0) * 0.005 * edge * (k < 1.5 ? 1.0 : 0.0);
-          wl += ax * aA.y * aB.z;
-        }
-        objectNormal = normalize(toW(nrm, aDir));
-        uwPos = position + toW(wl, aDir);
-        vI = vec4(k, aB.y < 0.0 ? t : aB.y, aA.y, ph);
+    uniforms: { tRock: { value: o.rough }, tRockN: { value: o.normal } },
+    vertexHead: `varying vec3 vNW; varying vec3 vLP; varying float vFilm;\nattribute float aFilm;`,
+    vertexBegin: `#include <begin_vertex>\n vNW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vLP = position; vFilm = aFilm;`,
+    fragmentHead: /* glsl */ `
+      varying vec3 vNW; varying vec3 vLP; varying float vFilm;
+      uniform sampler2D tRock, tRockN;
+      ${GLSL_NOISE}
+      ${MURK_GLSL}
+      vec3 tri(sampler2D t, vec3 p, vec3 n, float sc) {
+        vec3 w = pow(abs(n), vec3(4.0)); w /= dot(w, vec3(1.0));
+        return texture2D(t, p.zy * sc).rgb * w.x + texture2D(t, p.xz * sc).rgb * w.y + texture2D(t, p.xy * sc).rgb * w.z;
       }
     `,
-    vertexBegin: `vec3 transformed = uwPos;`,
-    fragmentHead: `varying vec4 vI; varying float vLeaf;`,
-  }, 'river-plant');
+  }, o.key);
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
-      float k_ = vI.x, t_ = vI.y, u_ = vI.z, ph_ = vI.w;
-      float au_ = abs(u_);
-      vec3 c;
-      if (k_ < 0.5) {
-        // セキショウモ：根元は暗い緑、先は黄緑。平行脈
-        c = mix(vec3(0.16, 0.27, 0.07), vec3(0.52, 0.62, 0.17), smoothstep(0.0, 0.8, t_));
-        c = mix(c, vec3(0.30, 0.34, 0.10), step(0.6, fract(ph_ * 3.1)) * 0.6);
-        c *= 0.85 + 0.15 * cos(u_ * 9.4);
-      } else if (k_ < 1.5) {
-        // エビモ：褐緑。茎は赤褐色、葉は縁が淡い
-        c = vLeaf > 0.5 ? mix(vec3(0.26, 0.27, 0.08), vec3(0.36, 0.32, 0.12), au_) : vec3(0.30, 0.18, 0.08);
-        c = mix(c, vec3(0.34, 0.15, 0.07), step(0.7, fract(ph_ * 5.3)) * 0.5);
-      } else if (k_ < 2.5) {
-        // バイカモ：羽状に裂けた葉。中肋から左右に細い裂片
-        // 羽片：中肋から斜めに出る櫛状の裂片（先ほど短く細い）
-        float pin = fract(t_ * 50.0 - au_ * 2.0 + ph_);
-        float lim = 0.95 * (1.0 - 0.55 * t_);
-        float rib = step(au_, 0.13);
-        float lobeW = 0.55 - 0.25 * au_;
-        if (!(rib > 0.5 || (pin < lobeW && au_ < lim))) discard;
-        c = mix(vec3(0.10, 0.27, 0.06), vec3(0.34, 0.55, 0.12), smoothstep(0.0, 0.7, t_));
-        c *= 0.8 + 0.4 * fract(ph_ * 3.7);
-      } else {
-        c = vLeaf > 0.5 ? vec3(0.38, 0.52, 0.16) : vec3(0.30, 0.38, 0.12);
-      }
-      diffuseColor.rgb *= c;
-      totalEmissiveRadiance += c * 0.16;
-    `);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', /* glsl */ `
+        vec3 nw = normalize(vNW);
+        vec3 rk = mix(tri(tRock, vWPos, nw, 0.9), tri(tRock, vWPos, nw, 0.23), 0.5);
+        float lum = dot(rk, vec3(0.333));
+        rk = vec3(lum) * 1.5 + (rk - lum) * 0.2;
+        // 付着藻の膜：写真のどの石も、上面と側面が黄緑〜オリーブ〜茶の薄い膜に覆われる（まだら）
+        float up = clamp(nw.y * 0.6 + 0.55, 0.0, 1.0);
+        float film = smoothstep(0.3, 0.8, up * 0.7 + (fb(vWPos.xz * 2.3 + vWPos.y * 1.7) - 0.5) * 1.0) * vFilm;
+        vec3 alg = mix(vec3(0.33, 0.33, 0.13), vec3(0.27, 0.22, 0.11), fb(vWPos.xz * 1.1 + 5.0)) * (0.7 + 0.7 * lum);
+        vec3 c = rk * 0.95;
+        c = mix(c, alg, film * 0.55);
+        // 石の根元（川底に接する所）と下向きの面は暗い
+        c *= 0.35 + 0.65 * smoothstep(-0.55, 0.05, vLP.y);
+        c *= 0.6 + 0.4 * smoothstep(-0.9, 0.3, nw.y);
+        diffuseColor.rgb *= riverMurk(c);
+      `)
+      .replace('#include <normal_fragment_maps>', /* glsl */ `
+        {
+          vec3 nw2 = normalize(vNW);
+          vec3 w = pow(abs(nw2), vec3(4.0)); w /= dot(w, vec3(1.0));
+          vec2 tx = texture2D(tRockN, vWPos.zy * 0.9).xy * 2.0 - 1.0;
+          vec2 ty = texture2D(tRockN, vWPos.xz * 0.9).xy * 2.0 - 1.0;
+          vec2 tz = texture2D(tRockN, vWPos.xy * 0.9).xy * 2.0 - 1.0;
+          vec3 pert = vec3(0.0, tx.y, tx.x) * w.x + vec3(ty.x, 0.0, ty.y) * w.y + vec3(tz.x, tz.y, 0.0) * w.z;
+          nw2 = normalize(nw2 + pert * 0.32);
+          normal = normalize((viewMatrix * vec4(nw2, 0.0)).xyz);
+        }
+      `);
   };
-  return mat;
-}
-
-// ---------------------------------------------------------------- 公開
-export function buildRiverPlants(env: PlantEnv): { group: THREE.Group; update: (t: number, cam: THREE.PerspectiveCamera) => void; stats: { clumps: number; tris: number } } {
-  const group = new THREE.Group();
-  const mat = makeMaterial();
-  const { clumps, flowers } = place(env);
-  const CH = 20;
-  const buckets = new Map<string, Clump[]>();
-  for (const c of clumps) {
-    const key = Math.floor(c.x / CH) + ',' + Math.floor(c.z / CH);
-    let b = buckets.get(key); if (!b) buckets.set(key, b = []);
-    b.push(c);
+  const NV = 6;
+  const dets = o.big ? [4, 2] : [2, 1];
+  const geos = dets.map((d) => Array.from({ length: NV }, (_, k) => riverStoneGeometry(d, 5 + k * 7, k < 3 ? 0.15 + k * 0.15 : 0.55 + (k - 3) * 0.2)));
+  const CH = o.chunk ?? 32;
+  const cells = new Map<string, RStone[][]>();
+  for (const s of list) {
+    const key = `${Math.floor(s.x / CH)},${Math.floor(s.z / CH)}`;
+    let c = cells.get(key);
+    if (!c) { c = Array.from({ length: NV }, () => []); cells.set(key, c); }
+    c[s.seed % NV].push(s);
   }
-  const lods: { near: THREE.Mesh; far: THREE.Mesh; cx: number; cz: number }[] = [];
-  let tris = 0;
-  const rad = CH * 0.72 + 3;
-  buckets.forEach((list, key) => {
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
+  type Chunk = { cx: number; cz: number; lods: THREE.Object3D[] };
+  const chunks: Chunk[] = [];
+  cells.forEach((vars, key) => {
     const [ix, iz] = key.split(',').map(Number);
-    const cx = (ix + 0.5) * CH, cz = (iz + 0.5) * CH;
-    const near = new Acc(), far = new Acc();
-    list.forEach((c, i) => {
-      emit(near, c, env.R, false);
-      if (i % 3 === 0) emit(far, c, env.R, true);
+    const ch: Chunk = { cx: (ix + 0.5) * CH, cz: (iz + 0.5) * CH, lods: [] };
+    dets.forEach((_, li) => {
+      const lg = new THREE.Group();
+      vars.forEach((b, k) => {
+        if (!b.length) return;
+        const im = new THREE.InstancedMesh(geos[li][k], mat, b.length);
+        const film = new Float32Array(b.length);
+        b.forEach((s, i) => {
+          e.set(s.tx, s.rot, s.tz, 'YXZ');
+          q.setFromEuler(e);
+          m4.compose(pos.set(s.x, s.y, s.z), q, sc.set(s.sx, s.sy, s.sz));
+          im.setMatrixAt(i, m4);
+          im.setColorAt(i, col.setRGB(s.tint[0], s.tint[1], s.tint[2]));
+          film[i] = s.film;
+        });
+        im.geometry = im.geometry.clone();
+        im.geometry.setAttribute('aFilm', new THREE.InstancedBufferAttribute(film, 1));
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.computeBoundingSphere();
+        im.castShadow = o.big;
+        im.receiveShadow = true;
+        lg.add(im);
+      });
+      lg.visible = li === 0;
+      group.add(lg);
+      ch.lods.push(lg);
     });
-    const mk = (a: Acc) => { const m = new THREE.Mesh(a.geometry(cx, cz, rad), mat); m.matrixAutoUpdate = false; group.add(m); return m; };
-    const n = mk(near), f = mk(far);
-    tris += near.tris;
-    lods.push({ near: n, far: f, cx, cz });
+    chunks.push(ch);
   });
-  // バイカモの白い小花（径 約 2 cm・黄色い中心）。水面の直下に浮かぶ
-  if (flowers.length) {
-    const fg = new THREE.CircleGeometry(0.011, 8); fg.rotateX(Math.PI / 2);
-    const cg = new THREE.CircleGeometry(0.0045, 6); cg.rotateX(Math.PI / 2);
-    const fi = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: 0xf4f2e6, side: THREE.DoubleSide }), flowers.length);
-    const ci = new THREE.InstancedMesh(cg, new THREE.MeshBasicMaterial({ color: 0xe8c020, side: THREE.DoubleSide }), flowers.length);
-    const m4 = new THREE.Matrix4();
-    flowers.forEach(([x, z], i) => { m4.makeTranslation(x, -0.04, z); fi.setMatrixAt(i, m4); m4.makeTranslation(x, -0.038, z); ci.setMatrixAt(i, m4); });
-    fi.frustumCulled = false; ci.frustumCulled = false;
-    group.add(fi, ci);
-  }
-  const update = (t: number, cam: THREE.PerspectiveCamera) => {
-    U.uT.value = t;
-    const p = cam.position;
-    for (const l of lods) {
-      const d = Math.hypot(l.cx - p.x, l.cz - p.z) - CH * 0.5;
-      l.near.visible = d < 26;
-      l.far.visible = d >= 22 && d < 70;
+  const near = o.big ? 45 : 30, far = o.big ? 140 : 80;
+  const update = (cam: THREE.Camera) => {
+    for (const c of chunks) {
+      const d = Math.hypot(c.cx - cam.position.x, c.cz - cam.position.z);
+      c.lods[0].visible = d < near;
+      c.lods[1].visible = d >= near && d < far;
     }
   };
-  return { group, update, stats: { clumps: clumps.length, tris } };
+  return { group, update };
+}
+
+// ---------------------------------------------------------------- 水草
+export type Plant = { x: number; y: number; z: number; len: number; width: number; ph: number; kind: number; fx: number; fz: number; lean: number; bend: number };
+/** kind：0 バイカモ（糸状の葉が流れに寝る）1 セキショウモ（帯状の葉）2 エビモ（縁の波打つ葉の茎）3 クロモ・フサモ（輪生の細かい葉） */
+export function buildPlants(list: Plant[], uT: { value: number }) {
+  const SEG = 7;
+  const bp: number[] = [], bi: number[] = [];
+  for (let k = 0; k <= SEG; k++) for (const s of [-1, 1]) bp.push(s, k / SEG, 0);
+  for (let k = 0; k < SEG; k++) { const a = k * 2; bi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+  g.setIndex(bi);
+  const n = list.length;
+  const aRoot = new Float32Array(n * 3), aA = new Float32Array(n * 4), aF = new Float32Array(n * 4);
+  list.forEach((p, i) => {
+    aRoot.set([p.x, p.y, p.z], i * 3);
+    aA.set([p.len, p.width, p.ph, p.kind], i * 4);
+    aF.set([p.fx, p.fz, p.lean, p.bend], i * 4);
+  });
+  g.setAttribute('aRoot', new THREE.InstancedBufferAttribute(aRoot, 3));
+  g.setAttribute('aA', new THREE.InstancedBufferAttribute(aA, 4));
+  g.setAttribute('aF', new THREE.InstancedBufferAttribute(aF, 4));
+  g.instanceCount = n;
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -2, 0), 130);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: THREE.DoubleSide, alphaTest: 0.5 });
+  underwater(mat, {
+    uniforms: { uT },
+    vertexHead: /* glsl */ `
+      attribute vec3 aRoot; attribute vec4 aA; attribute vec4 aF; uniform float uT;
+      varying float vT; varying float vK; varying float vPh; varying float vLat; varying float vLen;
+      vec3 plantPos(float t) {
+        float L = aA.x, ph = aA.z, lean = aF.z;
+        vec2 fl = aF.xy; vec2 pr = vec2(-fl.y, fl.x);
+        float sw = sin(uT * 1.9 - t * 4.5 + ph) * 0.2 * t * t * L * (0.4 + lean) + sin(uT * 0.9 + ph * 2.0) * 0.05 * t * L;
+        float al = sin(uT * 1.4 + t * 3.0 + ph) * 0.05 * t * L;
+        float along = lean * pow(t, 1.35) * L + al + aF.w * t * t * L * 0.5;
+        float up = t * L * (1.0 - 0.97 * lean * t);
+        return aRoot + vec3(fl.x * along + pr.x * sw, up, fl.y * along + pr.y * sw);
+      }
+    `,
+    vertexNormal: `vec3 objectNormal = vec3(0.0, 1.0, 0.0);`,
+    vertexBegin: /* glsl */ `
+      float t_ = position.y;
+      vec3 P0 = plantPos(t_);
+      vec3 tang = normalize(plantPos(min(1.0, t_ + 0.06)) - plantPos(max(0.0, t_ - 0.06)));
+      vec3 p1 = normalize(cross(tang, vec3(0.0, 1.0, 0.0)) + vec3(1e-4, 0.0, 0.0));
+      float kind_ = aA.w;
+      float wd = aA.y;
+      // 幅：帯状の葉は先が細る。バイカモ・クロモの束は中ほどが太い
+      float prof = kind_ < 0.5 ? (0.6 + 0.4 * sin(t_ * 3.14)) : (kind_ < 1.5 ? (1.0 - 0.75 * t_ * t_) : (0.55 + 0.45 * sin(t_ * 3.14)));
+      vec3 transformed = P0 + p1 * position.x * wd * 0.5 * prof;
+      vT = t_; vK = kind_; vPh = aA.z; vLat = position.x; vLen = aA.x;
+    `,
+    fragmentHead: /* glsl */ `
+      varying float vT; varying float vK; varying float vPh; varying float vLat; varying float vLen;
+      ${MURK_GLSL}
+    `,
+  }, 'river-plants');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal *= faceDirection;').replace('#include <map_fragment>', /* glsl */ `
+      float a_ = 1.0;
+      float lt = vLat * 0.5 + 0.5;
+      float yy = vT * vLen;
+      vec3 c;
+      if (vK < 0.5) {
+        // バイカモ：細い糸が束になって寝る（糸の本数ぶんの縞。縞の間は抜く）
+        c = mix(vec3(0.12, 0.23, 0.06), vec3(0.3, 0.45, 0.12), 0.35 + 0.65 * vT);
+      } else if (vK < 1.5) {
+        // セキショウモ：帯状の葉。中肋が少し濃い
+        float rib = smoothstep(0.12, 0.0, abs(vLat));
+        c = mix(vec3(0.3, 0.42, 0.1), vec3(0.58, 0.7, 0.22), vT) * (1.0 - 0.18 * rib);
+        c = mix(c, vec3(0.46, 0.42, 0.16), step(0.6, fract(vPh * 5.7)) * 0.5); // 一部は黄褐色（写真 i1-0090, 0420）
+      } else if (vK < 2.5) {
+        // エビモ：茎に、縁の波打つ細長い葉が互生。葉と葉の間は抜く
+        float rep = fract(yy * 9.0 + vPh);
+        float wave = 0.1 * sin(yy * 70.0);
+        float blade = step(abs(abs(vLat) - 0.2 - 0.6 * sin(rep * 3.14) + wave * 0.2), 0.22) * step(0.12, rep) * step(rep, 0.95);
+        a_ = max(blade, step(abs(vLat), 0.1));
+        c = mix(vec3(0.2, 0.22, 0.07), vec3(0.38, 0.36, 0.14), vT) * (0.8 + 0.4 * fract(vPh * 3.1));
+      } else {
+        // クロモ・フサモ：細い葉の輪生。短い横線の並び
+        float rep = fract(yy * 22.0);
+        float lf = step(abs(abs(vLat) - 0.85 * (1.0 - abs(rep - 0.5) * 1.2)), 0.2);
+        a_ = max(lf, step(abs(vLat), 0.08));
+        c = mix(vec3(0.3, 0.42, 0.12), vec3(0.58, 0.68, 0.24), vT);
+      }
+      if (a_ < 0.5) discard;
+      c *= 0.82 + 0.35 * fract(vPh * 7.3);
+      diffuseColor.rgb *= riverMurk(c);
+    `);
+  };
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.frustumCulled = false;
+  return mesh;
 }
