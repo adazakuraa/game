@@ -286,6 +286,7 @@ async function openView(id: string) {
   pipe.focus = viewDist;
   setMode('view');
   $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
+  ($('cmt') as HTMLTextAreaElement).value = cmts[e.id] ?? '';
   syncUrl();
   loadOld();
 }
@@ -430,6 +431,33 @@ $('bOld').addEventListener('click', () => { showOld = !showOld; $('bOld').classL
 $('bSwim').addEventListener('click', () => { viewSwim = (viewSwim + 1) % 3; $('bSwim').textContent = '泳ぎ：' + ['止まる', 'ゆっくり', '速く'][viewSwim]; });
 $('bTurn').addEventListener('click', () => { viewTurn = !viewTurn; $('bTurn').classList.toggle('on', viewTurn); });
 
+// 種ごとのコメント：この端末のブラウザ（localStorage）に保存し、まとめて出力できる
+const CMT_KEY = 'dive-lab-comments-v1';
+const cmts: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(CMT_KEY) ?? '{}') as Record<string, string>; } catch { return {}; } })();
+const listBtns = new Map<string, HTMLButtonElement>();
+function cmtCount() { return Object.values(cmts).filter((c) => c.trim()).length; }
+function saveCmts() { try { localStorage.setItem(CMT_KEY, JSON.stringify(cmts)); } catch { /* 保存できない環境では何もしない */ } }
+function refreshCmtUi() {
+  $('bExport').textContent = cmtCount() ? `コメント出力（${cmtCount()}）` : 'コメント出力';
+  for (const [id, b] of listBtns) b.dataset.cmt = (cmts[id] ?? '').trim() ? '1' : '';
+}
+function buildExportText(): string {
+  const parts: string[] = [`# labコメント ${new Date().toLocaleDateString('ja-JP')}（${cmtCount()}種）`];
+  const seen = new Set<string>();
+  for (const e of entries) {
+    const c = (cmts[e.id] ?? '').trim();
+    if (!c) continue;
+    seen.add(e.id);
+    parts.push(`■ ${e.name}（${e.ord ?? ''}・${e.fam ?? e.grp}）\n${c}`);
+  }
+  for (const id of Object.keys(cmts)) {
+    if (seen.has(id)) continue;
+    const c = (cmts[id] ?? '').trim();
+    if (c) parts.push(`■ ${id}\n${c}`);
+  }
+  return parts.join('\n\n');
+}
+
 // 一覧：分類順（目 → 科）。並びは species.json の収録順（分類順に整列済み）に従い、目と科の見出しを付ける
 {
   const list = $('list');
@@ -449,9 +477,57 @@ $('bTurn').addEventListener('click', () => { viewTurn = !viewTurn; $('bTurn').cl
     b.textContent = e.name;
     b.addEventListener('click', () => { list.classList.remove('show'); openView(e.id); });
     list.appendChild(b);
+    listBtns.set(e.id, b);
   }
 }
 $('bList').addEventListener('click', () => { $('list').classList.toggle('show'); $('panel').classList.remove('show'); });
+
+// コメントの入力・出力まわり
+($('cmt') as HTMLTextAreaElement).addEventListener('input', (ev) => {
+  const id = viewGroup?.sp.entry.id;
+  if (!id) return;
+  const v = (ev.target as HTMLTextAreaElement).value;
+  if (v.trim()) cmts[id] = v; else delete cmts[id];
+  saveCmts();
+  refreshCmtUi();
+});
+function openExport() {
+  ($('expText') as HTMLTextAreaElement).value = buildExportText();
+  $('expHead').textContent = `コメント一覧（${cmtCount()}種）`;
+  $('export').classList.add('show');
+}
+$('bExport').addEventListener('click', openExport);
+$('bExpClose').addEventListener('click', () => $('export').classList.remove('show'));
+$('bCopy').addEventListener('click', async () => {
+  const t = $('expText') as HTMLTextAreaElement;
+  try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); }
+  $('bCopy').textContent = 'コピーしました';
+  setTimeout(() => { $('bCopy').textContent = 'コピー'; }, 1500);
+});
+$('bDl').addEventListener('click', () => {
+  const blob = new Blob([buildExportText()], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'lab-comments.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+$('bClear').addEventListener('click', () => {
+  if (!confirm('書いたコメントを全て消します。よいですか？')) return;
+  for (const k of Object.keys(cmts)) delete cmts[k];
+  saveCmts();
+  refreshCmtUi();
+  ($('cmt') as HTMLTextAreaElement).value = '';
+  openExport();
+});
+// 入力欄に打ったキーがゲーム側のキー操作（Space の preventDefault 等）に化けないようにする
+for (const evName of ['keydown', 'keyup'] as const) {
+  window.addEventListener(evName, (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) e.stopPropagation();
+  }, true);
+}
+refreshCmtUi();
 $('bView').addEventListener('click', () => { if (!viewGroup) openView('adeyakko'); else setMode('view'); });
 $('bDive').addEventListener('click', () => setMode('dive'));
 
