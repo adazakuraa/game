@@ -10,6 +10,7 @@ import { underwater } from '../../water/optics';
 import { fbm, rng } from '../noise';
 import { HGrid, GLSL_NOISE, groundMesh, stoneGeometry } from '../shallow';
 import type { Area, AreaCtx } from '../area';
+import { buildMangroves } from './estuary-mangrove';
 
 const SIZE = 160;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -69,7 +70,7 @@ function algae(x: number, z: number): number {
 
 function ground(x: number, z: number): number {
   // 水深：岸 2.1 m → 林の外縁 4 m → 沖 9 m
-  const base = -2.1 - sm(-78, -30, z) * 0.9 - sm(-30, 10, z) * 1.5 - sm(0, 75, z) * 4.6;
+  const base = -1.05 - sm(-78, -30, z) * 0.9 - sm(-30, 10, z) * 1.5 - sm(0, 75, z) * 4.6;
   const cw = creekW(x, z);
   const f = forest(x, z);
   let h = base - cw * (1.1 + sm(-30, 60, z) * 1.0);
@@ -178,7 +179,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       float sandW = clamp(sea * 0.85 + cr * 0.3 + smoothstep(0.45, 0.72, t1) * 0.45 - fo * 0.8, 0.0, 1.0);
       vec3 base = mix(mudC, mix(siltC, sandC, smoothstep(0.35, 0.95, sea)), sandW);
       base = mix(base, vec3(0.30, 0.29, 0.25) * (0.8 + 0.5 * t2), smoothstep(0.55, 0.8, t2) * 0.35); // 灰色の斑
-      base *= 0.7 + 0.6 * t3;
+      base *= (0.7 + 0.6 * t3) * (1.0 - 0.6 * fo);
       // 藻の膜（暗いオリーブ〜緑）のまだら：岸寄り・林の中で多く、沖にも
       float film = smoothstep(0.4, 0.72, fb(wp * 0.45 + 17.0) * 0.5 + al * 0.6 + fo * 0.2);
       vec3 algC = mix(vec3(0.19, 0.185, 0.075), vec3(0.11, 0.155, 0.07), t3) * (0.8 + 0.5 * t4);
@@ -189,9 +190,9 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       vec2 q = wp / 0.16; vec2 qi = floor(q); vec2 qf = fract(q) - 0.5;
       float ang = h21(qi) * 6.283; vec2 ra = vec2(cos(ang), sin(ang));
       float lx = dot(qf, ra), ly = dot(qf, vec2(-ra.y, ra.x));
-      float leaf = step(lx * lx / 0.144 + ly * ly / 0.02, 1.0) * step(h21(qi + 4.0), fo * 0.3 + 0.01);
+      float leaf = step(lx * lx / 0.144 + ly * ly / 0.02, 1.0) * step(h21(qi + 4.0), fo * 0.55 + 0.01);
       float lodL = 1.0 - smoothstep(0.03, 0.09, pix);
-      vec3 leafC = mix(vec3(0.20, 0.13, 0.06), vec3(0.09, 0.065, 0.04), h21(qi + 8.0)) * (0.8 + 0.4 * h21(qi + 2.0));
+      vec3 leafC = mix(vec3(0.12, 0.08, 0.04), vec3(0.06, 0.045, 0.03), h21(qi + 8.0)) * (0.8 + 0.4 * h21(qi + 2.0));
       base = mix(base, leafC, leaf * lodL * 0.8);
       // 小さな白い粒（inat_10 に少し写っている貝片か砂粒）：砂の部分にごくわずか
       vec2 sq = wp / 0.07; vec2 si = floor(sq); vec2 sf = fract(sq) - 0.5 - (h22(si + 3.0) - 0.5) * 0.5;
@@ -211,80 +212,29 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
   type Tree = { x: number; z: number; y: number; kind: number };
   const trees: Tree[] = [];
   const cell = new Set<string>();
-  const maxTrees = ctx.mobile ? 100 : 190;
+  const maxTrees = ctx.mobile ? 40 : 70;
   for (let i = 0; i < 24000 && trees.length < maxTrees; i++) {
     const x = (R() - 0.5) * 148, z = -76 + R() * 100;
     const f = forest(x, z);
     if (R() > f * f) continue;
-    const key = `${Math.round(x / 2.8)},${Math.round(z / 2.8)}`;
+    const key = `${Math.round(x / 4.2)},${Math.round(z / 4.2)}`;
     if (cell.has(key)) continue;
     cell.add(key);
     const k = R();
     trees.push({ x, z, y: ground(x, z), kind: k < 0.6 ? 0 : k < 0.78 ? 1 : 2 });
   }
+  // マングローブの木（幹・枝・分岐する支柱根・牡蠣のこぶ・葉・胎生種子）は estuary-mangrove.ts。24 m 四方ごとに LOD
+  const mg = buildMangroves({ trees, ground, creekW, mobile: ctx.mobile });
+  group.add(mg.group);
+  group.userData.mangroveTris = mg.tris;
   const T = newTubes();
   const oysters: { x: number; y: number; z: number; r: number }[] = [];
   const pneu: { x: number; y: number; z: number; h: number }[] = [];
   for (const tr of trees) {
-    const lean = (R() - 0.5) * 0.25;
-    const mudY = tr.y;
-    const top = V(tr.x + lean * 1.4, 3.8, tr.z + (R() - 0.5) * 0.4);
-    const rb = tr.kind === 1 ? 0.2 : tr.kind === 2 ? 0.11 : 0.14;
-    // 支柱根の木は、根が水面〜水面の上の幹から出る（水深 2〜3 m なので根が長い）
-    const y0 = tr.kind === 0 ? Math.max(mudY + 1.0 + R() * 0.8, 0.1 + R() * 0.7) : Math.min(mudY - 0.05, -0.2);
-    const trunk: THREE.Vector3[] = [], trr: number[] = [];
-    for (let i = 0; i <= 10; i++) { const t = i / 10; trunk.push(V(tr.x + (top.x - tr.x) * t * t, y0 + (top.y - y0) * t, tr.z + (top.z - tr.z) * t * t)); trr.push(rb * (1 - t * 0.5)); }
-    addTube(T, trunk, trr, mudY, 3, 7);
-    if (tr.kind === 0) {
-      // ヤエヤマヒルギ：弓なりの支柱根（太さ 4〜6 cm、inat_45266516・Mangrove_snapper）
-      const n = 20 + Math.floor(R() * 12);
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283 + R() * 0.6, rad = 1.2 + R() * 2.4;
-        const yh = y0 + R() * 0.5 - 0.1;
-        const p0 = V(tr.x + Math.cos(a) * 0.08, yh, tr.z + Math.sin(a) * 0.08);
-        const gx = tr.x + Math.cos(a) * rad, gz = tr.z + Math.sin(a) * rad;
-        const gy = ground(gx, gz) - 0.15;
-        const p1 = V(tr.x + Math.cos(a + 0.15) * rad * 0.85, yh + 0.5 + R() * 0.6, tr.z + Math.sin(a + 0.15) * rad * 0.85);
-        const pts = bez(p0, p1, V(gx, gy, gz), 11);
-        const r0 = 0.03 + R() * 0.03;
-        addTube(T, pts, pts.map((_, j) => r0 * (1 - j / 11 * 0.3)), mudY, 0, 7);
-        // 牡蠣の塊：水面付近（y -0.8〜0.1）の根に少し（inat_8・inat_68609120）
-        if (R() < 0.35) for (let j = 0; j < pts.length; j++) if (pts[j].y < 0.1 && pts[j].y > -0.7 && R() < 0.5) oysters.push({ x: pts[j].x, y: pts[j].y, z: pts[j].z, r: 0.035 + R() * 0.06 });
-        for (let sb = 0; sb < 2; sb++) if (R() < 0.8) {
-          const s = pts[3 + Math.floor(R() * 4)];
-          const a2 = a + (R() - 0.5) * 1.3, r2 = rad * (0.9 + R() * 0.5);
-          const e2x = tr.x + Math.cos(a2) * r2, e2z = tr.z + Math.sin(a2) * r2;
-          const pb = bez(s, V((s.x + e2x) / 2, s.y - 0.05, (s.z + e2z) / 2), V(e2x, ground(e2x, e2z) - 0.1, e2z), 7);
-          addTube(T, pb, pb.map((_, j) => 0.015 * (1 - j / 7 * 0.3)), mudY, 0, 4);
-        }
-      }
-      // 枝から垂れる細い気根
-      for (let i = 0; i < 5; i++) {
-        const a = R() * 6.283, d = 0.3 + R() * 1.3;
-        const x = tr.x + Math.cos(a) * d, z = tr.z + Math.sin(a) * d;
-        const gy = Math.max(ground(x, z) + 0.2, -0.3 - R() * 1.8);
-        addTube(T, [V(x, 0.9, z), V(x + (R() - 0.5) * 0.15, (0.9 + gy) / 2, z), V(x, gy, z)], [0.013, 0.012, 0.007], mudY, 0, 4);
-      }
-    } else if (tr.kind === 1) {
-      // オヒルギ：膝根と板根
-      const n = 9 + Math.floor(R() * 8);
-      for (let i = 0; i < n; i++) {
-        const a = R() * 6.283, d = 0.7 + R() * 2.4;
-        const x = tr.x + Math.cos(a) * d, z = tr.z + Math.sin(a) * d, gy = ground(x, z);
-        const H = 0.18 + R() * 0.38, lk = (R() - 0.5) * 0.3;
-        const pts = [V(x, gy - 0.1, z), V(x + lk * 0.2, gy + H * 0.5, z), V(x + lk * 0.7, gy + H * 0.92, z + lk * 0.2), V(x + lk, gy + H, z + lk * 0.3)];
-        addTube(T, pts, [0.06, 0.05, 0.045, 0.02], mudY, 1, 6);
-      }
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * 6.283 + R();
-        const p = [V(tr.x, mudY + 0.9, tr.z), V(tr.x + Math.cos(a) * 0.4, mudY + 0.3, tr.z + Math.sin(a) * 0.4), V(tr.x + Math.cos(a) * 1.0, mudY - 0.05, tr.z + Math.sin(a) * 1.0)];
-        addTube(T, p, [0.06, 0.07, 0.07], mudY, 1, 5);
-      }
-    }
-    // 呼吸根（鉛筆状・先がとがる）は全種の根元の泥に密に。間隔 3〜5 cm・高さ 15〜25 cm（inat_45266516）。支柱根の木は少なめ
-    const nP = Math.floor((tr.kind === 2 ? 260 : tr.kind === 0 ? 110 : 150) * lod);
+    // 呼吸根（鉛筆状・先がとがる）は全種の根元の泥に密に。間隔 3〜5 cm・高さ 15〜25 cm（inat_45266516）。ヒルギダマシで特に多い
+    const nP = Math.floor((tr.kind === 2 ? 300 : tr.kind === 0 ? 70 : 110) * lod);
     for (let i = 0; i < nP; i++) {
-      const a = R() * 6.283, d = Math.sqrt(R()) * (tr.kind === 2 ? 2.6 : 2.0) + 0.2;
+      const a = R() * 6.283, d = Math.sqrt(R()) * (tr.kind === 2 ? 2.8 : 2.0) + 0.3;
       const x = tr.x + Math.cos(a) * d, z = tr.z + Math.sin(a) * d;
       if (creekW(x, z) > 0.5) continue;
       pneu.push({ x, y: ground(x, z), z, h: 0.12 + R() * 0.14 });
@@ -371,7 +321,7 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
       e.set((R() - 0.5) * 0.3, R() * 6, (R() - 0.5) * 0.3); q.setFromEuler(e);
       m4.compose(V(p.x, p.y - 0.04, p.z), q, V(1, p.h + 0.04, 1));
       im.setMatrixAt(i, m4);
-      const b = 0.3 + R() * 0.2;
+      const b = 0.11 + R() * 0.08;
       im.setColorAt(i, col.setRGB(b * 0.8, b * 0.72, b * 0.58)); // 泥をかぶった灰褐色
     });
     im.frustumCulled = false;
@@ -451,25 +401,40 @@ export function buildEstuaryArea(ctx: AreaCtx): Area {
   const neigh = (t: Tree) => trees.filter((o) => Math.hypot(o.x - t.x, o.z - t.z) < 6).length;
   const rhiz = trees.filter((t) => t.kind === 0 && t.z < -25).sort((a, b) => neigh(b) - neigh(a));
   const edgeTrees = trees.filter((t) => neigh(t) >= 2).sort((a, b) => b.z - a.z);
-  const aim = (name: string, t: Tree, dist: number, dy: number, a: number, pitch = -0.12): Area['views'][number] => {
-    const x = t.x - Math.sin(a) * dist, z = t.z - Math.cos(a) * dist;
-    return { name, x, y: grid.at(x, z) + dy, z, yaw: a, pitch };
+  // カメラを根や幹の中に入れない：木の周りで、根から 0.7 m 以上離れ、狙いの距離に近い点を選ぶ
+  const spot = (name: string, t: Tree, dist: number, y: number, pitch: number, yawOff = 0): Area['views'][number] => {
+    let best: { x: number; z: number; yaw: number; sc: number } | null = null;
+    for (let i = 0; i < 90; i++) {
+      const ang = (i / 90) * 6.283, dd = dist * (0.8 + 0.4 * ((i * 7) % 10) / 10);
+      const x = t.x + Math.cos(ang) * dd, z = t.z + Math.sin(ang) * dd;
+      const gy = grid.at(x, z);
+      const yy = Math.max(y, gy + 0.9);
+      const cl = mg.clearance(x, yy, z);
+      if (cl < 0.9 || creekW(x, z) > 0.6) continue;
+      const sc = Math.abs(dd - dist) + (cl < 1.2 ? 0.4 : 0);
+      if (!best || sc < best.sc) best = { x, z, yaw: Math.atan2(t.x - x, t.z - z) + yawOff, sc };
+    }
+    const b = best ?? { x: t.x, z: t.z - dist, yaw: 0, sc: 0 };
+    return { name, x: b.x, y: Math.max(y, grid.at(b.x, b.z) + 0.9), z: b.z, yaw: b.yaw, pitch };
   };
   const views: Area['views'] = [];
-  if (rhiz[0]) views.push(aim('支柱根の林（根の間）', rhiz[0], 3.0, 1.0, 0.4));
-  if (rhiz[1]) views.push({ ...aim('水面近くの根と幹', rhiz[1], 2.6, 0, -0.5, 0.12), y: -0.55 });
-  if (edgeTrees[0]) views.push({ ...aim('林の外縁（帯の境）', edgeTrees[0], 9, 0, Math.PI, 0), y: -2.4 });
+  // 見どころ（写真に合わせた構図）：Close_view（根の壁）・inat_5（根の間から）・Mangroves（水面近くの弓なりの根）・inat_68609120（根元の牡蠣と泥）・snapper（林の外縁）
+  if (rhiz[0]) views.push(spot('支柱根の林（根の間・分岐する根）', rhiz[0], 3.2, -99, 0.02));
+  if (rhiz[0]) views.push(spot('根元（牡蠣のこぶと泥）', rhiz[0], 3.4, -99, -0.35, 0.35));
+  if (rhiz[1]) views.push(spot('水面近くの弓なりの根と幹', rhiz[1], 3.6, -0.55, 0.14));
+  if (rhiz[2]) views.push(spot('林の奥へ（根の壁）', rhiz[2], 5.5, -99, 0.05, 0.3));
+  if (edgeTrees[0]) views.push({ ...spot('林の外縁（帯の境）', edgeTrees[0], 9, -1.2, 0), });
   const pg = PATCHES.find((p) => p.z > 5) ?? PATCHES[0];
   views.push({ name: '沖の砂泥底と海草', x: pg.x, y: grid.at(pg.x, pg.z - 4) + 1.0, z: pg.z - 4, yaw: 0.2, pitch: -0.32 });
   views.push({ name: '水路（流れ込みの濁り）', x: creekX(-18), y: ground(creekX(-18), -18) + 1.3, z: -18, yaw: 0.05, pitch: -0.1 });
   views.push({ name: '沖から岸を望む（遠景）', x: 4, y: ground(4, 52) + 1.6, z: 52, yaw: Math.PI, pitch: 0.02 });
-  const sx = rhiz[0] ? rhiz[0].x : 0, sz = rhiz[0] ? rhiz[0].z - 3 : -40;
+  const sx = views[0].x, sz = views[0].z;
 
   return {
     id: 'estuary', name: '河口', sub: 'マングローブと砂泥底', group, half: 75,
     floor: (x, z) => grid.at(x, z),
     rocks,
-    start: { x: sx, z: sz, yaw: 0 },
+    start: { x: sx, z: sz, yaw: views[0].yaw },
     views,
     env: {
       // 汽水：緑〜黄緑の濁り。見通しは 5〜10 m（写真：Mangroves・inat_5・inat_8）
