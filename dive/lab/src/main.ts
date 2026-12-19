@@ -285,7 +285,7 @@ async function openView(id: string) {
   viewDist = Math.max(0.16, ext > 2 ? ext * 0.85 + 1 : ext * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
   pipe.focus = viewDist;
   setMode('view');
-  $('info').textContent = `${e.name}（${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
+  $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${entries.indexOf(e) + 1} / ${entries.length}`;
   syncUrl();
   loadOld();
 }
@@ -430,24 +430,25 @@ $('bOld').addEventListener('click', () => { showOld = !showOld; $('bOld').classL
 $('bSwim').addEventListener('click', () => { viewSwim = (viewSwim + 1) % 3; $('bSwim').textContent = '泳ぎ：' + ['止まる', 'ゆっくり', '速く'][viewSwim]; });
 $('bTurn').addEventListener('click', () => { viewTurn = !viewTurn; $('bTurn').classList.toggle('on', viewTurn); });
 
-// 一覧
-const GROUP_NAME: Record<string, string> = {
-  CH: 'チョウチョウウオ・ヤッコ', NZ: 'ニザダイ・アイゴ', BE: 'ベラ・ブダイ', KW: 'カワハギ・モンガラ', SZ: 'スズメダイ', HN: 'ハナダイ・ゴンベ', TA: 'タイ・フエダイ',
-  ME: 'イットウダイ・テンジクダイ', HA: 'ハタ', AJ: 'アジ', HZ: 'ハゼ・ギンポ', KS: 'カサゴ・コチ', SN: 'ヒメジ', TM: 'カマス', DT: 'ダツ', SB: 'サバ・マグロ',
-  IW: 'イワシ・ニシン', KO: 'コイ・ナマズ・淡水魚', SK: 'サケ・マス・アユ', TR: 'タラ・ゲンゲ', SH: '深海魚', '-': '特別な形（フグ・サメ・ウツボ・ヤガラ・アンコウ…）',
-};
+// 一覧：分類順（目 → 科）。並びは species.json の収録順（分類順に整列済み）に従い、目と科の見出しを付ける
 {
   const list = $('list');
-  const byG = new Map<string, SpeciesEntry[]>();
-  for (const e of entries) { if (!byG.has(e.grp)) byG.set(e.grp, []); byG.get(e.grp)!.push(e); }
-  for (const [g, es] of byG) {
-    const h = document.createElement('div'); h.className = 'grp'; h.textContent = GROUP_NAME[g] ?? g; list.appendChild(h);
-    for (const e of es) {
-      const b = document.createElement('button');
-      b.textContent = e.fam ? `${e.name}（${e.fam}）` : e.name;
-      b.addEventListener('click', () => { list.classList.remove('show'); openView(e.id); });
-      list.appendChild(b);
+  let curOrd = '', curFam = '';
+  for (const e of entries) {
+    const ord = e.ord ?? 'その他';
+    if (ord !== curOrd) {
+      curOrd = ord; curFam = '';
+      const h = document.createElement('div'); h.className = 'ord'; h.textContent = ord; list.appendChild(h);
     }
+    const fam = e.fam ?? '';
+    if (fam && fam !== curFam) {
+      curFam = fam;
+      const h = document.createElement('div'); h.className = 'grp'; h.textContent = fam; list.appendChild(h);
+    }
+    const b = document.createElement('button');
+    b.textContent = e.name;
+    b.addEventListener('click', () => { list.classList.remove('show'); openView(e.id); });
+    list.appendChild(b);
   }
 }
 $('bList').addEventListener('click', () => { $('list').classList.toggle('show'); $('panel').classList.remove('show'); });

@@ -7,7 +7,7 @@ import { FIN_FRINGE, PLATE_FIX, fringeAt } from './shapes';
 import { OFF } from '../flags';
 import { fishMaterial, type SwimParams } from './fishMaterial';
 
-export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string; flat?: boolean };
+export type SpeciesEntry = { id: string; name: string; grp: string; size: number; depth: [number, number]; fam?: string; ord?: string; flat?: boolean };
 
 /** 泳ぎ方（体のどこが波打つか）。論文の分類（ウナギ型・アジ型・ベラ型・ハコフグ型など）を、ゲームの数値にしたもの */
 type Mode = { env: [number, number, number]; lambda: number; amp: number; cruise: number; school: number; fins: number; glide: number };
@@ -33,6 +33,7 @@ const MODE: Record<string, Mode> = {
 /** エイの翼の羽ばたき（fishMaterial の Flap。span は組んだ体から決める） */
 const FLAP: Record<string, { a: number; k: number; f: number }> = {
   gangiei: { a: 0.035, k: 7.0, f: 1.0 }, // 波打ち型：翼の縁に 1 本強の波
+  madaraei: { a: 0.035, k: 7.0, f: 1.0 }, // 波打ち型（底生のエイ。ガンギエイと同じ）
   madaratobiei: { a: 0.16, k: 1.6, f: 0.5 }, // 羽ばたき型
   // 羽ばたき型（大きく、ゆっくり）。波の数を減らして翼全体が上下するように（前は翼の後ろだけが帆のように立って見えた。?off=mantaflap で前の版）
   manta: OFF.has('mantaflap') ? { a: 0.17, k: 1.3, f: 0.4 } : { a: 0.12, k: 0.7, f: 0.4 },
@@ -42,14 +43,14 @@ const GROUP_MODE: Record<string, string> = {
   DT: 'car', HZ: 'bot', KS: 'bot', SN: 'sub', KO: 'sub', SK: 'car', TR: 'sub', SH: 'sub',
 };
 const SPECIES_MODE: Record<string, string> = {
-  boxfish: 'ost', harisenbon: 'ost', kokutenfugu: 'ost', moyoufugu: 'ost', hanabirautsubo: 'ang', tsumaguro: 'shk', ootenjiku: 'shk',
-  herayagara: 'pip', aoyagara: 'pip', hekoayu: 'pip', nishikifuuraiuo: 'pip', kaeruanko: 'bot', chromis: 'sub', takasago: 'car', sardine: 'car',
+  boxfish: 'ost', harisenbon: 'ost', kokutenfugu: 'ost', moyoufugu: 'ost', hanabirautsubo: 'ang', hanahige: 'ang', zebrautsubo: 'ang', tsumaguro: 'shk', ootenjiku: 'shk',
+  herayagara: 'pip', aoyagara: 'pip', hekoayu: 'pip', nishikifuuraiuo: 'pip', lagoonpipefish: 'pip', ishiyouji: 'pip', kaeruanko: 'bot', chromis: 'sub', takasago: 'car', sardine: 'car',
   ...Object.fromEntries(['hammerhead', 'whaleshark', 'oose', 'torafuzame', 'nekozame', 'dochizame', 'aozame', 'shirowani', 'nitari', 'ubazame', 'mitsukurizame', 'kagurazame', 'ondenzame', 'yoroizame'].map((k) => [k, 'shk'])),
   ...Object.fromEntries(['maanago', 'unagi', 'hamo', 'nutaunagi', 'ookamiuo', 'noro', 'rabuka', 'itachiuo'].map((k) => [k, 'ang'])),
   ...Object.fromEntries(['anko', 'meganeuo', 'namazu', 'pleco', 'kajika', 'dangouo', 'haokoze', 'ogurotoragisu', 'hebiginpo', 'giantkelpfish', 'dojou', 'gigi', 'shinkaikusauo', 'kooriuo', 'mebaru'].map((k) => [k, 'bot'])),
   youjiuo: 'pip', ginzame: 'lab', akamanbou: 'lab', itoyo: 'lab',
   // 体をまっすぐ保ち、長い背びれ（またはしりびれ）の波で進む種（アミア型・ジムノトゥス型。ユーザー確認：普通の魚がウナギのようにくねらない）
-  gangiei: 'ray', madaratobiei: 'ray', manta: 'ray',
+  gangiei: 'ray', madaratobiei: 'ray', manta: 'ray', madaraei: 'ray',
   amia: 'bal', blackghost: 'bal', oarfish: 'bal', sakegashira: 'bal', akanamada: 'bal',
   hatatatehaze: 'bot', yashahaze: 'bot', nisikiteguri: 'bot', magochi: 'bot', onidaruma: 'bot', houbou: 'bot', umitengu: 'bot',
 };
