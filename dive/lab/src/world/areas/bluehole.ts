@@ -75,7 +75,6 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
   const floor = (x: number, z: number): number => {
     for (const f of forced) if (Math.abs(f.x - x) < 0.02 && Math.abs(f.z - z) < 0.02) camY = f.y;
     const c = col(x, z);
-    if (camY < -6 && sdf(x, camY, z) < 0.45) return camY + 3; // 穴の壁・庇・横穴の壁にぶつかる
     for (const f of c.floors) if (f <= camY + 0.8) return f;
     return c.floors.length ? c.floors[c.floors.length - 1] : -62;
   };
@@ -179,7 +178,7 @@ export function buildBlueholeArea(ctx: AreaCtx): Area {
 
   return {
     id: 'bluehole', name: 'ブルーホール', sub: '浅瀬に開いた底なしの青い穴', group, half: HALF - 3,
-    floor, ceiling, rocks,
+    floor, ceiling, rocks, solid: sdf,
     start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
     views,
     env: { sigma: [0.26, 0.046, 0.02], scatter: [0.003, 0.07, 0.25], turb: 0.008, sun: 1.1, hemi: 1.6 },

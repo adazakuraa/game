@@ -44,6 +44,8 @@ export type Area = {
   grass?: THREE.Object3D;
   /** 水面の高さ（既定 0）。ダイバーはこれより上に出ない。洞窟は頭上の天井の高さを返してもよい */
   ceiling?(x: number, z: number): number;
+  /** 岩との距離（符号付き。負が岩の中）。あれば、ダイバーは床・天井ではなくこれで当てる（洞窟の狭所・庇の下をくぐれる）。world/diver-move.ts */
+  solid?(x: number, y: number, z: number): number;
   /** 海草などを押す物（ダイバー・魚）。使う時だけ */
   push?: THREE.Vector4[];
   /** 毎フレーム。t＝経過秒 */

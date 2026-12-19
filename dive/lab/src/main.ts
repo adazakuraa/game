@@ -2,6 +2,7 @@
 // 「泳ぐ」＝自由に泳いで見る。「観察」＝1 種を前・上・横などから見る（旧モデルと並べられる）。
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { BODY, moveDiver, unstick } from './world/diver-move';
 import { Input } from '../../src/core/input';
 import { Caustics } from './water/caustics';
 import { OPTICS, bindCaustics, refractedSun, underwater, WATER } from './water/optics';
@@ -194,6 +195,7 @@ function setArea(id: string, first = false) {
   apply();
   if (!first) { if (mode === 'view') setMode('dive'); respawnFish(); }
   cam.position.set(area.start.x, area.floor(area.start.x, area.start.z) + 2.5, area.start.z);
+  unstick(area, cam.position);
   diverVel.set(0, 0, 0);
   yaw = area.start.yaw; pitch = -0.1;
   spotIdx = -1;
@@ -207,6 +209,7 @@ function gotoSpot(i: number) {
   const v = area.views[spotIdx];
   if (mode === 'view') setMode('dive');
   cam.position.set(v.x, Math.max(v.y, area.floor(v.x, v.z) + 0.9), v.z);
+  unstick(area, cam.position);
   diverVel.set(0, 0, 0);
   yaw = v.yaw; pitch = v.pitch;
   const el = $('spotname');
@@ -542,9 +545,13 @@ let t = 0, frames = 0, fpsT = 0;
 let focusTarget = 4;
 const halfBuf = new Uint16Array(4);
 
+// 検査用：入力を差し替えて、描画なしで update を回す（tools/narrow.mjs）
+let simIn: { mx: number; my: number; up: boolean; down: boolean; boost: boolean; lx: number } | null = null;
 function update(dt: number) {
   input.poll();
-  const [lx, ly] = input.takeLook();
+  const [lx0, ly] = input.takeLook();
+  let lx = lx0;
+  if (simIn) { input.moveX = simIn.mx; input.moveY = simIn.my; input.up = simIn.up; input.down = simIn.down; input.boost = simIn.boost; lx = simIn.lx; }
   if (mode === 'dive') {
     // 操作は本編（Game.ts の updateDiver）と同じ：速さ 2.4 m/s（フィン 1.3 倍）、慣性（1.6/秒でなじむ）、
     // スティックの前後は水平に進み、真上・真下を見ている時だけ見ている向きへ縦にも進む。横は 0.7 倍。
@@ -561,25 +568,7 @@ function update(dt: number) {
     if (input.down) want.y -= speed * 0.75;
     want.y += Math.sin(t * (Math.PI * 2) / 5.2) * 0.06;
     diverVel.lerp(want, 1 - Math.exp(-dt * (boosting ? 2.4 : 1.6)));
-    const px = cam.position.x, pz = cam.position.z;
-    cam.position.addScaledVector(diverVel, dt);
-    // 岩は固い：横から当たったら（足元が急に 0.5 m 以上高くなる所）そこで止まり、岩に沿って滑る（本編の resolveSphere の代わり）
-    {
-      const fNew = area.floor(cam.position.x, cam.position.z) + 0.7;
-      if (cam.position.y < fNew - 0.5) {
-        const fx = area.floor(cam.position.x, pz) + 0.7, fz = area.floor(px, cam.position.z) + 0.7;
-        if (cam.position.y >= fx - 0.5) { cam.position.z = pz; diverVel.z = 0; }
-        else if (cam.position.y >= fz - 0.5) { cam.position.x = px; diverVel.x = 0; }
-        else { cam.position.x = px; cam.position.z = pz; diverVel.x = 0; diverVel.z = 0; }
-      }
-    }
-    const fl = area.floor(cam.position.x, cam.position.z) + 0.7;
-    if (cam.position.y < fl) { cam.position.y = fl; diverVel.y = Math.max(0, diverVel.y); }
-    const top = (area.ceiling ? area.ceiling(cam.position.x, cam.position.z) : 0) - 0.35;
-    if (cam.position.y > top) { cam.position.y = top; diverVel.y = Math.min(0, diverVel.y); }
-    const lim = area.half;
-    cam.position.x = Math.max(-lim, Math.min(lim, cam.position.x));
-    cam.position.z = Math.max(-lim, Math.min(lim, cam.position.z));
+    moveDiver(area, cam.position, diverVel, dt); // 床・天井・岩との当たり（world/diver-move.ts）
     const roll = Math.sin(t * 0.7) * 0.012 + Math.max(-0.06, Math.min(0.06, -input.moveX * 0.06));
     // 本編と同じ向きの付け方（YXZ）。lab の yaw は +Z 向きが 0 なので π を足す
     cam.rotation.set(pitch + Math.sin(t * 0.5) * 0.006, yaw + Math.PI, roll, 'YXZ');
@@ -700,4 +689,22 @@ requestAnimationFrame(frame);
     return Array.from(b).map((v) => THREE.DataUtils.fromHalfFloat(v));
   },
   focus: () => pipe.focus,
+  /** 描画なしで n 回 update(dt)。入力は固定（mx 横, my 前後, up/down, lx 旋回）。位置の推移を返す */
+  sim: (n: number, dt: number, inp: { mx?: number; my?: number; up?: boolean; down?: boolean; boost?: boolean; lx?: number }, every = 1) => {
+    simIn = { mx: inp.mx ?? 0, my: inp.my ?? 0, up: !!inp.up, down: !!inp.down, boost: !!inp.boost, lx: inp.lx ?? 0 };
+    if (mode !== 'dive') setMode('dive');
+    const out: number[][] = [];
+    for (let i = 0; i < n; i++) { update(dt); t += dt; if (i % every === 0) out.push([cam.position.x, cam.position.y, cam.position.z]); }
+    simIn = null;
+    return out;
+  },
+  place: (x: number, y: number, z: number, yw: number, pt: number) => { cam.position.set(x, y, z); yaw = yw; pitch = pt; diverVel.set(0, 0, 0); area.update?.(t, 0, cam); },
+  /** 1 歩だけ進める（当たり判定の検査用）。[x,y,z,vx,vy,vz] を返す */
+  mv: (p: number[], v: number[], dt: number) => {
+    const P = new THREE.Vector3(p[0], p[1], p[2]), V = new THREE.Vector3(v[0], v[1], v[2]);
+    moveDiver(area, P, V, dt);
+    return [P.x, P.y, P.z, V.x, V.y, V.z];
+  },
+  body: () => BODY,
+  pos: () => [cam.position.x, cam.position.y, cam.position.z, yaw, pitch],
 };
