@@ -11,8 +11,7 @@ import { fbm, rng } from '../noise';
 import { SpotList, rockMaterial } from '../rockkit';
 import { coverOf } from '../rocky-terrain';
 import { KelpGrid } from '../kelp-terrain';
-import { buildKelp } from './kelp-kit';
-import type { KelpPlant } from './kelp-kit';
+import { KelpForest } from '../kelp-forest';
 
 const SIZE = 160;
 
@@ -87,68 +86,82 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   const push: THREE.Vector4[] = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0));
   const dep = (x: number, z: number) => -grid.at(x, z);
 
-  // ---- 林冠：ジャイアントケルプ。細い茎の束が水面まで。葉は長い帯状（ref #1 #6 #7 #12）、付け根に球形の浮き袋が連なる（#12）。林は密な所と切れ間のまだら
-  const giantP: KelpPlant[] = [];
-  const nGiant = ctx.mobile ? 60 : 110;
-  for (let i = 0, g = 0; i < nGiant && g++ < 12000;) {
+  // ---- 藻は KelpForest（world/kelp-forest.ts）でインスタンス描画。写真の根拠は ref-kelp/NOTES.md の #16〜#25
+  const M = ctx.mobile ? 0.45 : 1;
+  const forest = new KelpForest(push, ctx.mobile ? [5, 12, 28] : [6, 16, 36], ctx.mobile ? 60 : 85);
+  const TAU = Math.PI * 2;
+  const rr = (a: number, b: number) => a + R() * (b - a);
+  const giantP: { x: number; z: number }[] = [];
+  const bushP: { x: number; z: number }[] = [];
+  const wakaP: { x: number; z: number }[] = [];
+
+  // ジャイアントケルプ（#16 #17 #19 #20 #22）：茎 3 本ほどの束。葉は茎に 15〜25 cm おきに、柱を隙間なく覆う。水面に林冠のマット（#21）
+  for (let i = 0, g = 0, nG = Math.round(850 * M); i < nG && g++ < 40000;) {
     const x = (R() - 0.5) * 146, z = (R() - 0.5) * 146;
     const d = dep(x, z);
-    if (d < 8.5) continue;
+    if (d < 8.0) continue;
     const dens = fbm(x * 0.05 + 9, z * 0.05 + 2, 3, 21) + 0.25 * fbm(x * 0.2, z * 0.2, 2, 23);
-    if (dens < -0.1 && R() < 0.9) continue; // 切れ間（疎）
-    if (dens < 0.1 && R() < 0.3) continue;
+    if (dens < -0.18 && R() < 0.9) continue; // 切れ間（光の柱が降りる）
     if (grid.sandAt(x, z) > 0.55) continue;
-    giantP.push({ x, y: grid.at(x, z) - 0.05, z, H: d * 1.08 + 1.0, stipes: ctx.mobile ? 4 : 5, spread: 0.4 + R() * 0.5 });
-    i++;
+    giantP.push({ x, z }); i++;
+    const y0 = grid.at(x, z) - 0.05, Hb = d * 1.06 + 0.9, nst = 3 + Math.floor(R() * 3);
+    for (let k = 0; k < nst; k++) {
+      const a = R() * TAU, sp = Math.sqrt(R()) * 0.16;
+      const px = x + Math.cos(a) * sp, pz = z + Math.sin(a) * sp, H = Hb * rr(0.85, 1.08), ph = R();
+      forest.stipe({ x: px, y: y0, z: pz, H, ph, w: 0.009 + R() * 0.006, pal: 0 });
+      let th = R() * TAU;
+      for (let s = rr(0.8, 1.4); s < H - 0.3; s += rr(0.14, 0.24)) {
+        const u = s / H;
+        // 上の方は葉が疎（#17）
+        if (u > 0.6 && R() < (u - 0.6) * 1.1) continue;
+        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th, up: rr(0.12, 0.7), droop: rr(0.25, 0.75), L: rr(0.6, 1.15), W: rr(0.035, 0.065),
+          shade: rr(0.72, 1.12), seed: R() * 10, ruffle: rr(0.5, 0.95), freq: rr(6, 11), taper: 0, pal: 0 });
+        th += 2.4 + R() * 0.8;
+      }
+      for (let s = H - 1.5; s <= H; s += rr(0.045, 0.08)) {
+        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th: R() * TAU, up: rr(0, 0.12), droop: 0, L: rr(1.3, 2.8), W: rr(0.05, 0.09),
+          shade: rr(0.7, 1.1), seed: R() * 10, ruffle: rr(0.6, 1.0), freq: rr(5, 9), taper: 0, pal: 1 });
+      }
+    }
   }
-  const giant = buildKelp(giantP, {
-    stipeW: 0.02, leafGap: 0.3, leafLen: [0.8, 1.4], leafW: [0.08, 0.17], leafFrom: 1.0, leafUp: [0.1, 0.6],
-    canopy: 2.0, canopyGap: 0.18,
-    leafLo: [0.6, 0.26, 0.03], leafHi: [1.1, 0.44, 0.04], stipeCol: [0.34, 0.24, 0.05],
-    glow: 0.25, sway: 0.08, lean: 0.12, clampSurface: true, seg: ctx.mobile ? 5 : 8, bulb: 0.09, strap: 0.85,
-  }, 5, push);
 
-  // ---- カジメ・アラメ型（Eisenia / Ecklonia のヤシの木型）：細くまっすぐな茎（約 1 m）の先に、長い帯状の葉が垂れる房（#13 #14）。
-  //      林の下の岩の上にまばらに（#13：2〜3 m おき）、浅い側では密に（#14）
-  const kajP: KelpPlant[] = [];
-  const nKaj = ctx.mobile ? 260 : 650;
-  for (let i = 0, g = 0; i < nKaj && g++ < 40000;) {
+  // 林床：アラメ・カジメ型（#23 #24：茎 1 m の先に帯状の葉が 8〜11 枚、1 m² に 2〜4 株の所も）と Ecklonia 型の茂み（#9 #16 #19：岩を覆う金褐色の塊）
+  const tries = Math.round(70000 * (ctx.mobile ? 0.6 : 1));
+  for (let t = 0; t < tries; t++) {
     const x = (R() - 0.5) * 146, z = (R() - 0.5) * 146;
     const d = dep(x, z);
-    if (d < 3.5 || d > 11.5) continue;
-    if (grid.sandAt(x, z) > 0.4) continue;
-    const dens = fbm(x * 0.07 + 5, z * 0.07 - 3, 3, 31);
-    const shallow = Math.min(1, Math.max(0, (11 - d) / 6));
-    if (R() > 0.12 + 0.5 * shallow + dens * 0.3) continue;
-    kajP.push({ x, y: grid.at(x, z) - 0.04, z, H: 0.85 + R() * 0.5, stipes: 1 + Math.floor(R() * 2), spread: 0.3 });
-    i++;
+    if (d < 3.2 || d > 15 || grid.sandAt(x, z) > 0.45) continue;
+    const dens = 0.55 + 0.6 * fbm(x * 0.07 + 5, z * 0.07 - 3, 3, 31);
+    const lightK = Math.min(1, Math.max(0.65, (15.5 - d) / 8));
+    if (R() > dens * lightK) continue;
+    const y0 = grid.at(x, z) - 0.04, kind = R();
+    if (kind < 0.36) {
+      // 掌状／ヤシ型
+      const H = rr(0.7, 1.35), ph = R(), n = 7 + Math.floor(R() * 5), th0 = R() * TAU;
+      forest.stipe({ x, y: y0, z, H, ph, w: rr(0.014, 0.02), pal: 2 });
+      for (let k = 0; k < n; k++) forest.leaf({ x, y: y0, z, H, ph, s: H - rr(0, 0.12), th: th0 + (k / n) * TAU + rr(-0.3, 0.3), up: rr(0.5, 0.95), droop: rr(0.7, 1.3),
+        L: rr(0.6, 1.1), W: rr(0.03, 0.055), shade: rr(0.75, 1.1), seed: R() * 10, ruffle: rr(0.3, 0.6), freq: rr(9, 15), taper: 0, pal: 2 });
+      bushP.push({ x, z });
+    } else if (kind < 0.93 || x < 12) {
+      // 茂み
+      const H = rr(0.15, 0.6), ph = R(), n = 9 + Math.floor(R() * 6), th0 = R() * TAU;
+      forest.stipe({ x, y: y0, z, H, ph, w: rr(0.016, 0.024), pal: 3 });
+      for (let k = 0; k < n; k++) forest.leaf({ x, y: y0, z, H, ph, s: H * rr(0.5, 1), th: th0 + k * 2.4 + rr(-0.3, 0.3), up: rr(0.3, 0.85), droop: rr(0.5, 1.0),
+        L: rr(0.4, 0.85), W: rr(0.03, 0.06), shade: rr(0.72, 1.12), seed: R() * 10, ruffle: rr(0.6, 1.0), freq: rr(7, 13), taper: 0, pal: 3 });
+      bushP.push({ x, z });
+    } else if (d < 9) {
+      // ワカメ（#25）：根元に黄金色のめかぶ（襞）、その上に幅広の波打つ葉。配置の密度は想像（控えめ）
+      const H = 0.1, ph = R(), n = 5 + Math.floor(R() * 3), th0 = R() * TAU;
+      forest.stipe({ x, y: y0, z, H, ph, w: 0.02, pal: 4 });
+      for (let k = 0; k < n; k++) forest.leaf({ x, y: y0, z, H, ph, s: H, th: th0 + (k / n) * TAU, up: rr(0.3, 0.7), droop: rr(0.4, 0.9),
+        L: rr(0.35, 0.55), W: rr(0.09, 0.15), shade: rr(0.85, 1.15), seed: R() * 10, ruffle: rr(0.8, 1.2), freq: rr(6, 10), taper: 1, pal: 4 });
+      for (let k = 0; k < 4; k++) forest.leaf({ x, y: y0, z, H, ph, s: H * 0.6, th: th0 + k * 1.6, up: rr(0.3, 0.6), droop: 0.3,
+        L: 0.13, W: 0.05, shade: 1, seed: R() * 10, ruffle: 1.6, freq: 24, taper: 2, pal: 5 });
+      wakaP.push({ x, z });
+    }
   }
-  const kaj = buildKelp(kajP, {
-    stipeW: 0.016, leafGap: 0.06, leafLen: [0.5, 0.95], leafW: [0.035, 0.07], leafFrom: 0.72, leafUp: [0.15, 0.55],
-    canopy: 0, canopyGap: 0, leafLo: [0.38, 0.2, 0.03], leafHi: [0.75, 0.4, 0.06], stipeCol: [0.28, 0.2, 0.05],
-    glow: 0.2, sway: 0.08, lean: 0.05, clampSurface: false, seg: 6, strap: 0.8,
-  }, 9, push);
-
-  // ---- Ecklonia radiata 型（#9 #10）：浅い側（x>12）の岩の上に、高さ 0.4〜0.8 m の金褐色の茂みが岩を半分ほど覆う
-  const wakP: KelpPlant[] = [];
-  const nWak = ctx.mobile ? 350 : 900;
-  for (let i = 0, g = 0; i < nWak && g++ < 40000;) {
-    const x = 12 + R() * 58, z = (R() - 0.5) * 146;
-    const d = dep(x, z);
-    if (d < 3 || d > 9) continue;
-    if (grid.sandAt(x, z) > 0.4) continue;
-    if (fbm(x * 0.09 + 40, z * 0.09, 2, 41) < -0.1) continue;
-    wakP.push({ x, y: grid.at(x, z) - 0.04, z, H: 0.4 + R() * 0.4, stipes: 2 + Math.floor(R() * 3), spread: 0.2 });
-    i++;
-  }
-  const wak = buildKelp(wakP, {
-    stipeW: 0.014, leafGap: 0.08, leafLen: [0.3, 0.6], leafW: [0.05, 0.1], leafFrom: 0.12, leafUp: [0.35, 0.85],
-    canopy: 0, canopyGap: 0, leafLo: [0.4, 0.2, 0.03], leafHi: [0.8, 0.36, 0.05], stipeCol: [0.3, 0.22, 0.05],
-    glow: 0.25, sway: 0.1, lean: 0.05, clampSurface: false, seg: 5, strap: 0.5,
-  }, 11, push);
-
-  const grass = new THREE.Group();
-  grass.add(giant.mesh, kaj.mesh, wak.mesh);
+  forest.build();
+  const grass = forest.group;
   group.add(grass);
 
   // ---- 魚の住みか：岩の高まり（高い所）
@@ -183,8 +196,7 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   for (let t = 0; t < 300; t++) {
     const x = 22 + R() * 40, z = (R() - 0.5) * 100;
     let n = 0;
-    for (const p of kajP) if (Math.hypot(p.x - x, p.z - z) < 5) n++;
-    for (const p of wakP) if (Math.hypot(p.x - x, p.z - z) < 5) n++;
+    for (const p of bushP) if (Math.hypot(p.x - x, p.z - z) < 5) n++;
     if (n > bc.n) bc = { x, z, n };
   }
   // 岩と砂の境：岩の足元（ウニのいる所）
@@ -192,14 +204,16 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   const cp = cr ? cr.p : new THREE.Vector3(fc.x + 3, grid.at(fc.x + 3, fc.z), fc.z);
   const views = [
     { name: '茎の間を泳ぐ', ...look(fc.x + 3, fy(fc.x + 3, fc.z - 4, 3.0), fc.z - 4, fc.x, fy(fc.x, fc.z, 4.5), fc.z) },
-    { name: '林冠を見上げる', ...look(fc.x - 2, -7.5, fc.z - 3, fc.x + 2, -1, fc.z + 2) },
+    { name: '林冠を見上げる', ...look(fc.x - 2, -5.5, fc.z - 3, fc.x - 0.5, -0.1, fc.z - 1.5) },
     { name: '光の柱の隙間', ...look(gap.x - 5, -5.5, gap.z - 5, gap.x, -8, gap.z) },
     { name: '岩と藻の足元', ...look(cp.x - 2.2, cp.y + 0.8, cp.z - 2.0, cp.x, cp.y + 0.2, cp.z) },
     { name: 'カジメ・アラメ型の藻場', ...look(bc.x - 4, fy(bc.x - 4, bc.z - 3, 1.7), bc.z - 3, bc.x, fy(bc.x, bc.z, 0.8), bc.z) },
+    { name: '切れ間から林冠を見上げる', ...look(gap.x, -7.5, gap.z, gap.x + 2, -0.2, gap.z + 2) },
+    { name: '葉のアップ', ...look(fc.x + 1.5, fy(fc.x + 1.5, fc.z - 1.5, 5.5), fc.z - 1.5, fc.x, fy(fc.x, fc.z, 5.8), fc.z) },
     { name: '林を外から見る', ...look(fc.x + 22, -6, fc.z - 14, fc.x, -7, fc.z) },
   ];
   const sv = views[0];
-  console.log(`[kelp] ready ${(performance.now() - t0) | 0} ms, giant ${giantP.length}, kaj ${kajP.length}, wak ${wakP.length}`);
+  console.log(`[kelp] ready ${(performance.now() - t0) | 0} ms, giant ${giantP.length}, bush ${bushP.length}, wakame ${wakaP.length}, leaves ${forest.nLeaves}, stipes ${forest.nStipes}`);
 
   return {
     id: 'kelp', name: '海藻の森', sub: '水面まで伸びるケルプの林と、岩を覆う藻場', group, half: 72,
@@ -213,6 +227,6 @@ export function buildKelpArea(ctx: AreaCtx): Area {
     },
     grass,
     push,
-    update: (t) => { giant.flow.value = t; kaj.flow.value = t; wak.flow.value = t; },
+    update: (t, _dt, cam) => { forest.update(t, cam); (window as unknown as { __kelpTris: number }).__kelpTris = forest.tris; },
   };
 }

@@ -30,7 +30,7 @@ for (const id of ids) {
     await page.evaluate((k) => window.__lab.gotoSpot(k), i);
     await page.evaluate(() => document.getElementById('spotname').classList.remove('show'));
     await page.waitForTimeout(Number(process.env.WAIT || 2500));
-    await page.screenshot({ path: `${out}/${id}-${i}.png` });
+    await page.screenshot({ path: `${out}/${id}-${i}.png`, timeout: 240000 });
   }
 }
 console.log(logs.slice(0, 30).join('\n') || 'ログなし');
