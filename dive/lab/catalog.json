@@ -4088,5 +4088,214 @@
   "fam": "ヨウジウオ科",
   "ord": "ヨウジウオ目",
   "zone": "kelp"
+ },
+ {
+  "id": "gar",
+  "name": "アリゲーターガー",
+  "grp": "-",
+  "size": 0.55,
+  "depth": [
+   1,
+   8
+  ],
+  "fam": "ガー科",
+  "ord": "ガー目",
+  "zone": "river"
+ },
+ {
+  "id": "gisu",
+  "name": "ギス",
+  "grp": "-",
+  "size": 0.5,
+  "depth": [
+   200,
+   430
+  ],
+  "fam": "ソトイワシ科",
+  "ord": "カライワシ目",
+  "zone": "deep"
+ },
+ {
+  "id": "helicoprion",
+  "name": "ヘリコプリオン",
+  "grp": "-",
+  "size": 3.5,
+  "depth": [
+   10,
+   60
+  ],
+  "fam": "ヘリコプリオン科",
+  "ord": "エウゲネオドゥス目",
+  "zone": "offshore"
+ },
+ {
+  "id": "doryaspis",
+  "name": "ドリアスピス",
+  "grp": "-",
+  "size": 0.4,
+  "depth": [
+   5,
+   40
+  ],
+  "fam": "ドリアスピス科",
+  "ord": "翼甲目",
+  "flat": true,
+  "zone": "rocky"
+ },
+ {
+  "id": "menadoensis",
+  "name": "ラティメリア・メナドエンシス",
+  "grp": "-",
+  "size": 1.8,
+  "depth": [
+   150,
+   300
+  ],
+  "fam": "シーラカンス科",
+  "ord": "シーラカンス目",
+  "zone": "deep"
+ },
+ {
+  "id": "eusthenopteron",
+  "name": "ユーステノプテロン",
+  "grp": "-",
+  "size": 1.2,
+  "depth": [
+   1,
+   8
+  ],
+  "fam": "ユーステノプテロン科",
+  "ord": "オステオレピス目",
+  "zone": "river"
+ },
+ {
+  "id": "lungfish",
+  "name": "オーストラリアハイギョ",
+  "grp": "-",
+  "size": 1.2,
+  "depth": [
+   1,
+   8
+  ],
+  "fam": "オーストラリアハイギョ科",
+  "ord": "ハイギョ目",
+  "zone": "river"
+ },
+ {
+  "id": "arandaspis",
+  "name": "アランダスピス",
+  "grp": "-",
+  "size": 0.15,
+  "depth": [
+   5,
+   40
+  ],
+  "fam": "アランダスピス科",
+  "ord": "アランダスピス目",
+  "zone": "rocky"
+ },
+ {
+  "id": "leedsichthys",
+  "name": "リードシクティス",
+  "grp": "-",
+  "size": 9,
+  "depth": [
+   10,
+   60
+  ],
+  "fam": "パキコルムス科",
+  "ord": "パキコルムス目",
+  "zone": "offshore"
+ },
+ {
+  "id": "kamairuka",
+  "name": "カマイルカ",
+  "grp": "哺乳類",
+  "size": 2.3,
+  "depth": [
+   0,
+   50
+  ],
+  "fam": "マイルカ科",
+  "ord": "クジラ目",
+  "zone": "offshore"
+ },
+ {
+  "id": "handoiruka",
+  "name": "ハンドウイルカ",
+  "grp": "哺乳類",
+  "size": 3,
+  "depth": [
+   0,
+   50
+  ],
+  "fam": "マイルカ科",
+  "ord": "クジラ目",
+  "zone": "offshore"
+ },
+ {
+  "id": "shiroiruka",
+  "name": "シロイルカ",
+  "grp": "哺乳類",
+  "size": 4,
+  "depth": [
+   0,
+   50
+  ],
+  "fam": "イッカク科",
+  "ord": "クジラ目",
+  "zone": "cold"
+ },
+ {
+  "id": "semikujira",
+  "name": "セミクジラ",
+  "grp": "哺乳類",
+  "size": 15,
+  "depth": [
+   0,
+   50
+  ],
+  "fam": "セミクジラ科",
+  "ord": "クジラ目",
+  "zone": "offshore"
+ },
+ {
+  "id": "amazonkawairuka",
+  "name": "アマゾンカワイルカ",
+  "grp": "哺乳類",
+  "size": 2.4,
+  "depth": [
+   1,
+   8
+  ],
+  "fam": "カワイルカ科",
+  "ord": "クジラ目",
+  "zone": "river"
+ },
+ {
+  "id": "plesiosaurus",
+  "name": "プレシオサウルス",
+  "grp": "-",
+  "size": 3.5,
+  "depth": [
+   0,
+   50
+  ],
+  "fam": "プレシオサウルス科",
+  "ord": "首長竜目",
+  "zone": "offshore"
+ },
+ {
+  "id": "ichthyosaurus",
+  "name": "イクチオサウルス",
+  "grp": "-",
+  "size": 2,
+  "depth": [
+   0,
+   50
+  ],
+  "fam": "イクチオサウルス科",
+  "ord": "魚竜目",
+  "zone": "offshore"
  }
 ]
