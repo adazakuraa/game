@@ -14,6 +14,7 @@ import { buildSnow } from './world/snow';
 import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
 import CATALOG from '../catalog.json';
+import HIDDEN from '../hidden.json';
 
 const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
 const q = new URLSearchParams(location.search);
@@ -465,10 +466,13 @@ function buildExportText(): string {
     seen.add(e.id);
     parts.push(`■ ${e.name}（${e.ord ?? ''}・${e.fam ?? e.grp}）\n${c}`);
   }
+  const hiddenById = new Map((HIDDEN as unknown as SpeciesEntry[]).map((e) => [e.id, e]));
   for (const id of Object.keys(cmts)) {
     if (seen.has(id)) continue;
     const c = (cmts[id] ?? '').trim();
-    if (c) parts.push(`■ ${id}\n${c}`);
+    if (!c) continue;
+    const h = hiddenById.get(id);
+    parts.push(h ? `■ ${h.name}（現在は非表示）\n${c}` : `■ ${id}\n${c}`);
   }
   const withN = AREA_LIST.filter((a) => (areaNotes[a.id] ?? '').trim());
   if (withN.length) {

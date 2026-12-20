@@ -1,0 +1,1759 @@
+[
+ {
+  "id": "ayameebisu",
+  "name": "アヤメエビス",
+  "fam": "イットウダイ科",
+  "ord": "キンメダイ目",
+  "grp": "ME"
+ },
+ {
+  "id": "hikarikinme",
+  "name": "ヒカリキンメダイ",
+  "fam": "ヒカリキンメダイ科",
+  "ord": "キンメダイ目",
+  "grp": "ME"
+ },
+ {
+  "id": "aoyagara",
+  "name": "アオヤガラ",
+  "fam": "ヤガラ科",
+  "ord": "ヨウジウオ目",
+  "grp": "-"
+ },
+ {
+  "id": "ishiyouji",
+  "name": "イシヨウジ",
+  "fam": "ヨウジウオ科",
+  "ord": "ヨウジウオ目",
+  "grp": "-"
+ },
+ {
+  "id": "nishikifuuraiuo",
+  "name": "ニシキフウライウオ",
+  "fam": "カミソリウオ科",
+  "ord": "ヨウジウオ目",
+  "grp": "-"
+ },
+ {
+  "id": "kaeruanko",
+  "name": "オオモンカエルアンコウ",
+  "fam": "カエルアンコウ科",
+  "ord": "アンコウ目",
+  "grp": "-"
+ },
+ {
+  "id": "sujiara",
+  "name": "スジアラ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "nijihata",
+  "name": "ニジハタ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "yamihata",
+  "name": "ヤミハタ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "akahochibi",
+  "name": "オオスジイシモチ",
+  "fam": "テンジクダイ科",
+  "ord": "スズキ目",
+  "grp": "ME"
+ },
+ {
+  "id": "itohikiaji-juv",
+  "name": "イトヒキアジの幼魚",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "asiakoshoudai",
+  "name": "アジアコショウダイ",
+  "fam": "イサキ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "koroda",
+  "name": "コロダイ",
+  "fam": "イサキ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "chouchoukoshoudai-juv",
+  "name": "チョウチョウコショウダイの幼魚",
+  "fam": "イサキ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "ittenfuedai",
+  "name": "イッテンフエダイ",
+  "fam": "フエダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "nisekurohoshi",
+  "name": "ニセクロホシフエダイ",
+  "fam": "フエダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "rokusenfuedai",
+  "name": "ロクセンフエダイ",
+  "fam": "フエダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "kumasasa",
+  "name": "クマササハナムロ",
+  "fam": "タカサゴ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "takasago",
+  "name": "タカサゴ",
+  "fam": "タカサゴ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "nokogiridai",
+  "name": "ノコギリダイ",
+  "fam": "フエフキダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "hamafuefuki",
+  "name": "ハマフエフキ",
+  "fam": "フエフキダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "futasujitamagashira",
+  "name": "フタスジタマガシラ",
+  "fam": "イトヨリダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "futasujihimeji",
+  "name": "フタスジヒメジ",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "marukuchi",
+  "name": "マルクチヒメジ",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "onikasago",
+  "name": "オニカサゴ",
+  "fam": "フサカサゴ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "megane-gonbe",
+  "name": "メガネゴンベ",
+  "fam": "ゴンベ科",
+  "ord": "スズキ目",
+  "grp": "HN"
+ },
+ {
+  "id": "akebono",
+  "name": "アケボノチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "amimecho",
+  "name": "アミメチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "ittencho",
+  "name": "イッテンチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "kurakakecho",
+  "name": "クラカケチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "gomacho",
+  "name": "ゴマチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "tsukicho",
+  "name": "ツキチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "tsunohatatate",
+  "name": "ツノハタタテダイ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "butterfly",
+  "name": "トゲチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "mizorecho",
+  "name": "ミゾレチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "minamihatatate",
+  "name": "ミナミハタタテダイ",
+  "fam": "チョウチョウウオ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "shitenyakko",
+  "name": "シテンヤッコ",
+  "fam": "キンチャクダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "renten2",
+  "name": "ニシキヤッコ（幼魚）",
+  "fam": "キンチャクダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "koganeyakko",
+  "name": "ヘラルドコガネヤッコ",
+  "fam": "キンチャクダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "ruriyakko",
+  "name": "ルリヤッコ",
+  "fam": "キンチャクダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "akakukuri",
+  "name": "アカククリ",
+  "fam": "スダレダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "aobasuzu",
+  "name": "アオバスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "kumanomi",
+  "name": "クマノミ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "kurosuzu",
+  "name": "クロスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "shikokusuzu",
+  "name": "シコクスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "shirikiruri",
+  "name": "シリキルリスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "chromis",
+  "name": "デバスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "nagasakisuzu",
+  "name": "ナガサキスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "nezusuzu",
+  "name": "ネズスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "nettaisuzu",
+  "name": "ネッタイスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "hamakumanomi",
+  "name": "ハマクマノミ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "hirenagasuzu",
+  "name": "ヒレナガスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "yosuji",
+  "name": "フタスジリュウキュウスズメダイ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "gitibera",
+  "name": "ギチベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "kugibera",
+  "name": "クギベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "shirotasuki",
+  "name": "シロタスキベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "senasuji",
+  "name": "セナスジベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "tsuyubera",
+  "name": "ツユベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "hohosuji",
+  "name": "ホホスジモチノウオ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "yamabuki",
+  "name": "ヤマブキベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "aobudai2",
+  "name": "ナガブダイ",
+  "fam": "ブダイ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "parrotfish",
+  "name": "ナンヨウブダイ",
+  "fam": "ブダイ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "hagebudai",
+  "name": "ハゲブダイ",
+  "fam": "ブダイ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "hibudai",
+  "name": "ヒブダイ",
+  "fam": "ブダイ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "aobudai-sleep",
+  "name": "ブダイ（寝袋）",
+  "fam": "ブダイ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "gomahagi",
+  "name": "ゴマハギ",
+  "fam": "ニザダイ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "sazanamihagi",
+  "name": "サザナミハギ",
+  "fam": "ニザダイ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "sujihagi",
+  "name": "スジクロハギ",
+  "fam": "ニザダイ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "nijihagi",
+  "name": "ニジハギ",
+  "fam": "ニザダイ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "meganeuo",
+  "name": "メガネウオ",
+  "fam": "ミシマオコゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "meganeagoamadai",
+  "name": "メガネアゴアマダイ",
+  "fam": "アゴアマダイ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "yanodatehaze",
+  "name": "ヤノダテハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "kuroyurihaze",
+  "name": "クロユリハゼ",
+  "fam": "クロユリハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "kumadori",
+  "name": "クマドリ",
+  "fam": "モンガラカワハギ科",
+  "ord": "フグ目",
+  "grp": "KW"
+ },
+ {
+  "id": "tsumajiro",
+  "name": "ツマジロモンガラ",
+  "fam": "モンガラカワハギ科",
+  "ord": "フグ目",
+  "grp": "KW"
+ },
+ {
+  "id": "kurohako",
+  "name": "クロハコフグ",
+  "fam": "ハコフグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "kokutenfugu",
+  "name": "コクテンフグ",
+  "fam": "フグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "moyoufugu",
+  "name": "モヨウフグ",
+  "fam": "フグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "harisenbon",
+  "name": "ハリセンボン",
+  "fam": "ハリセンボン科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "hitozurahari",
+  "name": "ヒトヅラハリセンボン",
+  "fam": "ハリセンボン科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "ootenjiku",
+  "name": "オオテンジクザメ",
+  "fam": "コモリザメ科",
+  "ord": "テンジクザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "torafuzame",
+  "name": "トラフザメ",
+  "fam": "トラフザメ科",
+  "ord": "テンジクザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "dochizame",
+  "name": "ドチザメ",
+  "fam": "ドチザメ科",
+  "ord": "メジロザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "shinonomesakatazame",
+  "name": "シノノメサカタザメ",
+  "fam": "シノノメサカタザメ科",
+  "ord": "ノコギリエイ目",
+  "grp": "-"
+ },
+ {
+  "id": "yakkoei",
+  "name": "ヤッコエイ",
+  "fam": "アカエイ科",
+  "ord": "トビエイ目",
+  "grp": "-"
+ },
+ {
+  "id": "youjiuo",
+  "name": "ヨウジウオ",
+  "fam": "ヨウジウオ科",
+  "ord": "ヨウジウオ目",
+  "grp": "-"
+ },
+ {
+  "id": "umitengu",
+  "name": "ウミテング",
+  "fam": "ウミテング科",
+  "ord": "ヨウジウオ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "yaitohata",
+  "name": "ヤイトハタ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "shiira2",
+  "name": "ツバメコノシロ",
+  "fam": "ツバメコノシロ科",
+  "ord": "スズキ目",
+  "grp": "TM"
+ },
+ {
+  "id": "ojisan",
+  "name": "オジサン",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "himeji",
+  "name": "ヒメジ",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "housuzi",
+  "name": "ホウライヒメジ",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "yomehimeji",
+  "name": "ヨメヒメジ",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "kamasubera",
+  "name": "カマスベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "gomaaigo",
+  "name": "ゴマアイゴ",
+  "fam": "アイゴ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "datehaze",
+  "name": "ダテハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "yashahaze",
+  "name": "ヤシャハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "hanahaze",
+  "name": "ハナハゼ",
+  "fam": "クロユリハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "konguoufugu",
+  "name": "コンゴウフグ",
+  "fam": "ハコフグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "boxfish",
+  "name": "ミナミハコフグ",
+  "fam": "ハコフグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "oose",
+  "name": "オオセ",
+  "fam": "オオセ科",
+  "ord": "テンジクザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "whitetip",
+  "name": "ネムリブカ",
+  "fam": "メジロザメ科",
+  "ord": "メジロザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "utsubo",
+  "name": "ウツボ",
+  "fam": "ウツボ科",
+  "ord": "ウナギ目",
+  "grp": "-"
+ },
+ {
+  "id": "torautsubo",
+  "name": "トラウツボ",
+  "fam": "ウツボ科",
+  "ord": "ウナギ目",
+  "grp": "-"
+ },
+ {
+  "id": "hanatatsu",
+  "name": "ハナタツ",
+  "fam": "ヨウジウオ科",
+  "ord": "ヨウジウオ目",
+  "grp": "-"
+ },
+ {
+  "id": "akahata",
+  "name": "アカハタ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "mahata",
+  "name": "マハタ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "kurohoshi",
+  "name": "クロホシイシモチ",
+  "fam": "テンジクダイ科",
+  "ord": "スズキ目",
+  "grp": "ME"
+ },
+ {
+  "id": "nishikigoi",
+  "name": "ネンブツダイ",
+  "fam": "テンジクダイ科",
+  "ord": "スズキ目",
+  "grp": "ME"
+ },
+ {
+  "id": "ishigakidai2",
+  "name": "コショウダイ",
+  "fam": "イサキ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "kurodai",
+  "name": "クロダイ",
+  "fam": "タイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "kodai",
+  "name": "ヘダイ",
+  "fam": "タイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "okinahimeji",
+  "name": "オキナヒメジ",
+  "fam": "ヒメジ科",
+  "ord": "スズキ目",
+  "grp": "SN"
+ },
+ {
+  "id": "kasagoaka",
+  "name": "ウッカリカサゴ",
+  "fam": "メバル科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "mebaru",
+  "name": "メバル",
+  "fam": "メバル科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "isokasago",
+  "name": "イソカサゴ",
+  "fam": "フサカサゴ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "minokasago",
+  "name": "ミノカサゴ",
+  "fam": "フサカサゴ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "haokoze",
+  "name": "ハオコゼ",
+  "fam": "ハオコゼ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "isogonbe",
+  "name": "イソゴンベ",
+  "fam": "ゴンベ科",
+  "ord": "スズキ目",
+  "grp": "HN"
+ },
+ {
+  "id": "kinchakudai",
+  "name": "キンチャクダイ",
+  "fam": "キンチャクダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "akasasanoha",
+  "name": "アカササノハベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "itohikibera",
+  "name": "イトヒキベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "kyusen",
+  "name": "キュウセン",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "takibera",
+  "name": "タキベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "hoshisasanoha",
+  "name": "ホシササノハベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "honbera",
+  "name": "ホンベラ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "budai",
+  "name": "ブダイ",
+  "fam": "ブダイ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "minamiisuzumi",
+  "name": "ミナミイスズミ",
+  "fam": "イスズミ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "nizadai",
+  "name": "ニザダイ",
+  "fam": "ニザダイ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "aigo",
+  "name": "アイゴ",
+  "fam": "アイゴ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "akakamasu",
+  "name": "アカカマス",
+  "fam": "カマス科",
+  "ord": "スズキ目",
+  "grp": "TM"
+ },
+ {
+  "id": "isoginpo",
+  "name": "イソギンポ",
+  "fam": "イソギンポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "kaeruuo",
+  "name": "カエルウオ",
+  "fam": "イソギンポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "yaeyamaginpo",
+  "name": "ヤエヤマギンポ",
+  "fam": "イソギンポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "hebiginpo",
+  "name": "ヘビギンポ",
+  "fam": "ヘビギンポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "reefdragonet",
+  "name": "コウワンテグリ",
+  "fam": "ネズッポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "amimehagi",
+  "name": "アミメハギ",
+  "fam": "カワハギ科",
+  "ord": "フグ目",
+  "grp": "KW"
+ },
+ {
+  "id": "umazurahagi",
+  "name": "ウマヅラハギ",
+  "fam": "カワハギ科",
+  "ord": "フグ目",
+  "grp": "KW"
+ },
+ {
+  "id": "kawahagi",
+  "name": "カワハギ",
+  "fam": "カワハギ科",
+  "ord": "フグ目",
+  "grp": "KW"
+ },
+ {
+  "id": "rockyfilefish",
+  "name": "ヨソギ",
+  "fam": "カワハギ科",
+  "ord": "フグ目",
+  "grp": "KW"
+ },
+ {
+  "id": "torafugu",
+  "name": "トラフグ",
+  "fam": "フグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "higanfugu",
+  "name": "ヒガンフグ",
+  "fam": "フグ科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "ishigakifugu",
+  "name": "イシガキフグ",
+  "fam": "ハリセンボン科",
+  "ord": "フグ目",
+  "grp": "-"
+ },
+ {
+  "id": "silvertip",
+  "name": "ツマジロ",
+  "fam": "メジロザメ科",
+  "ord": "メジロザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "akanehanagoi",
+  "name": "アカネハナゴイ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "kerama",
+  "name": "ケラマハナダイ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "kanpachi",
+  "name": "カンパチ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "giganmeaji",
+  "name": "ギンガメアジ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "hoshikaiwari",
+  "name": "ホシカイワリ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "sujiyakko",
+  "name": "タテジマヤッコ",
+  "fam": "キンチャクダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "ubazame",
+  "name": "ウバザメ",
+  "fam": "ウバザメ科",
+  "ord": "ネズミザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "aozame",
+  "name": "アオザメ",
+  "fam": "ネズミザメ科",
+  "ord": "ネズミザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "megalodon",
+  "name": "メガロドン",
+  "fam": "オトドゥス科",
+  "ord": "ネズミザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "itachizame",
+  "name": "イタチザメ",
+  "fam": "メジロザメ科",
+  "ord": "メジロザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "yoshikiri",
+  "name": "ヨシキリザメ",
+  "fam": "メジロザメ科",
+  "ord": "メジロザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "ushibanatobiei",
+  "name": "ウシバナトビエイ",
+  "fam": "トビエイ科",
+  "ord": "トビエイ目",
+  "grp": "-"
+ },
+ {
+  "id": "katakuchi",
+  "name": "カタクチイワシ",
+  "fam": "カタクチイワシ科",
+  "ord": "ニシン目",
+  "grp": "IW"
+ },
+ {
+  "id": "tobiuo",
+  "name": "トビウオ",
+  "fam": "トビウオ科",
+  "ord": "ダツ目",
+  "grp": "DT"
+ },
+ {
+  "id": "offshoreflying",
+  "name": "ハマトビウオ",
+  "fam": "トビウオ科",
+  "ord": "ダツ目",
+  "grp": "DT"
+ },
+ {
+  "id": "ikegatsuo",
+  "name": "イケカツオ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "tsumuburi",
+  "name": "ツムブリ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "hirenagakanpachi",
+  "name": "ヒレナガカンパチ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "maaji",
+  "name": "マアジ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "katsuo",
+  "name": "カツオ",
+  "fam": "サバ科",
+  "ord": "スズキ目",
+  "grp": "SB"
+ },
+ {
+  "id": "sawara",
+  "name": "サワラ",
+  "fam": "サバ科",
+  "ord": "スズキ目",
+  "grp": "SB"
+ },
+ {
+  "id": "masaba",
+  "name": "マサバ",
+  "fam": "サバ科",
+  "ord": "スズキ目",
+  "grp": "SB"
+ },
+ {
+  "id": "mebachi",
+  "name": "メバチ",
+  "fam": "サバ科",
+  "ord": "スズキ目",
+  "grp": "SB"
+ },
+ {
+  "id": "gangiei",
+  "name": "ガンギエイ",
+  "fam": "ガンギエイ科",
+  "ord": "ガンギエイ目",
+  "grp": "-"
+ },
+ {
+  "id": "nishin",
+  "name": "ニシン",
+  "fam": "ニシン科",
+  "ord": "ニシン目",
+  "grp": "IW"
+ },
+ {
+  "id": "karafutomasu",
+  "name": "カラフトマス",
+  "fam": "サケ科",
+  "ord": "サケ目",
+  "grp": "SK"
+ },
+ {
+  "id": "ginzake",
+  "name": "ギンザケ",
+  "fam": "サケ科",
+  "ord": "サケ目",
+  "grp": "SK"
+ },
+ {
+  "id": "sakuramasu",
+  "name": "サクラマス",
+  "fam": "サケ科",
+  "ord": "サケ目",
+  "grp": "SK"
+ },
+ {
+  "id": "kyuriuo",
+  "name": "キュウリウオ",
+  "fam": "キュウリウオ科",
+  "ord": "キュウリウオ目",
+  "grp": "IW"
+ },
+ {
+  "id": "komai",
+  "name": "コマイ",
+  "fam": "タラ科",
+  "ord": "タラ目",
+  "grp": "TR"
+ },
+ {
+  "id": "madara",
+  "name": "マダラ",
+  "fam": "タラ科",
+  "ord": "タラ目",
+  "grp": "TR"
+ },
+ {
+  "id": "magarei",
+  "name": "マガレイ",
+  "fam": "カレイ科",
+  "ord": "カレイ目",
+  "grp": "-"
+ },
+ {
+  "id": "usumebaru",
+  "name": "ウスメバル",
+  "fam": "メバル科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "ezomebaru",
+  "name": "エゾメバル",
+  "fam": "メバル科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "kurosoi",
+  "name": "クロソイ",
+  "fam": "メバル科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "gisukajika",
+  "name": "ギスカジカ",
+  "fam": "カジカ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "daitoukaji",
+  "name": "ヨコスジカジカ",
+  "fam": "カジカ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "kemushikajika",
+  "name": "ケムシカジカ",
+  "fam": "ケムシカジカ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "aburabouzu",
+  "name": "アブラボウズ",
+  "fam": "ギンダラ科",
+  "ord": "スズキ目",
+  "grp": "TR"
+ },
+ {
+  "id": "kuromaguro2",
+  "name": "ナメダンゴ",
+  "fam": "ダンゴウオ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "fuusenuo",
+  "name": "フウセンウオ",
+  "fam": "ダンゴウオ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "hoteiuo",
+  "name": "ホテイウオ",
+  "fam": "ダンゴウオ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "ookamiuo2",
+  "name": "ムスジガジ",
+  "fam": "タウエガジ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "azahata",
+  "name": "アザハタ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "kappore",
+  "name": "カッポレ",
+  "fam": "アジ科",
+  "ord": "スズキ目",
+  "grp": "AJ"
+ },
+ {
+  "id": "mikazukitsubame",
+  "name": "ナンヨウツバメウオ",
+  "fam": "スダレダイ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "oomejirozame",
+  "name": "オオメジロザメ",
+  "fam": "メジロザメ科",
+  "ord": "メジロザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "nagahanadai",
+  "name": "ナガハナダイ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "blueholeanthias",
+  "name": "フタイロハナゴイ",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "himefuedai",
+  "name": "ヒメフエダイ",
+  "fam": "フエダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "akebonohaze",
+  "name": "アケボノハゼ",
+  "fam": "クロユリハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "akamatsukasa",
+  "name": "アカマツカサ",
+  "fam": "イットウダイ科",
+  "ord": "キンメダイ目",
+  "grp": "ME"
+ },
+ {
+  "id": "itohikihaze",
+  "name": "イトヒキハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "dokutsubeni",
+  "name": "オキナワベニハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "nezumigochi",
+  "name": "ネズミゴチ",
+  "fam": "ネズッポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "kelpbass",
+  "name": "ケルプバス",
+  "fam": "ハタ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "giantseabass",
+  "name": "ジャイアントシーバス",
+  "fam": "イシナギ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "kelprockfish",
+  "name": "ケルプロックフィッシュ",
+  "fam": "メバル科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "kelpgreenling",
+  "name": "ペインテッドグリーンリング",
+  "fam": "アイナメ科",
+  "ord": "スズキ目",
+  "grp": "KS"
+ },
+ {
+  "id": "garibaldi",
+  "name": "ガリバルディ",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "blacksmith",
+  "name": "ブラックスミス",
+  "fam": "スズメダイ科",
+  "ord": "スズキ目",
+  "grp": "SZ"
+ },
+ {
+  "id": "kelpsurfperch",
+  "name": "ブラックパーチ",
+  "fam": "ウミタナゴ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "sheephead",
+  "name": "カリフォルニアシープヘッド",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "senorita",
+  "name": "セニョリータ",
+  "fam": "ベラ科",
+  "ord": "スズキ目",
+  "grp": "BE"
+ },
+ {
+  "id": "opaleye",
+  "name": "オパールアイ",
+  "fam": "メジナ科",
+  "ord": "スズキ目",
+  "grp": "NZ"
+ },
+ {
+  "id": "giantkelpfish",
+  "name": "ジャイアントケルプフィッシュ",
+  "fam": "アサヒギンポ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "hamo",
+  "name": "ハモ",
+  "fam": "ハモ科",
+  "ord": "ウナギ目",
+  "grp": "-"
+ },
+ {
+  "id": "maanago",
+  "name": "アナゴ",
+  "fam": "アナゴ科",
+  "ord": "ウナギ目",
+  "grp": "-"
+ },
+ {
+  "id": "sappa",
+  "name": "サッパ",
+  "fam": "ニシン科",
+  "ord": "ニシン目",
+  "grp": "IW"
+ },
+ {
+  "id": "akame",
+  "name": "アカメ",
+  "fam": "アカメ科",
+  "ord": "スズキ目",
+  "grp": "HA"
+ },
+ {
+  "id": "hiiragi",
+  "name": "ヒイラギ",
+  "fam": "ヒイラギ科",
+  "ord": "スズキ目",
+  "grp": "CH"
+ },
+ {
+  "id": "shimaisaki",
+  "name": "シマイサキ",
+  "fam": "シマイサキ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "gomafuedai",
+  "name": "ゴマフエダイ",
+  "fam": "フエダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "minamikurodai",
+  "name": "ミナミクロダイ",
+  "fam": "タイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "tobihaze",
+  "name": "トビハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "mahaze",
+  "name": "マハゼ",
+  "fam": "ハゼ科",
+  "ord": "スズキ目",
+  "grp": "HZ"
+ },
+ {
+  "id": "unagi",
+  "name": "ウナギ",
+  "fam": "ウナギ科",
+  "ord": "ウナギ目",
+  "grp": "-"
+ },
+ {
+  "id": "aburahaya",
+  "name": "アブラハヤ",
+  "fam": "コイ科",
+  "ord": "コイ目",
+  "grp": "KO"
+ },
+ {
+  "id": "kamatsuka",
+  "name": "カマツカ",
+  "fam": "コイ科",
+  "ord": "コイ目",
+  "grp": "KO"
+ },
+ {
+  "id": "kawamutsu",
+  "name": "カワムツ",
+  "fam": "コイ科",
+  "ord": "コイ目",
+  "grp": "KO"
+ },
+ {
+  "id": "entsuyui-juv",
+  "name": "エンツユイの幼魚",
+  "fam": "サッカー科",
+  "ord": "コイ目",
+  "grp": "KO"
+ },
+ {
+  "id": "pleco",
+  "name": "プレコ",
+  "fam": "ロリカリア科",
+  "ord": "ナマズ目",
+  "grp": "KO"
+ },
+ {
+  "id": "iwana",
+  "name": "イワナ",
+  "fam": "サケ科",
+  "ord": "サケ目",
+  "grp": "SK"
+ },
+ {
+  "id": "pike",
+  "name": "パイク",
+  "fam": "カワカマス科",
+  "ord": "カワカマス目",
+  "grp": "TM"
+ },
+ {
+  "id": "ginzame",
+  "name": "ギンザメ",
+  "fam": "ギンザメ科",
+  "ord": "ギンザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "darumazame",
+  "name": "ダルマザメ",
+  "fam": "ヨロイザメ科",
+  "ord": "ツノザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "yoroizame",
+  "name": "ヨロイザメ",
+  "fam": "ヨロイザメ科",
+  "ord": "ツノザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "kagurazame",
+  "name": "カグラザメ",
+  "fam": "カグラザメ科",
+  "ord": "カグラザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "mitsukurizame",
+  "name": "ミツクリザメ",
+  "fam": "ミツクリザメ科",
+  "ord": "ネズミザメ目",
+  "grp": "-"
+ },
+ {
+  "id": "mehikari",
+  "name": "アオメエソ",
+  "fam": "アオメエソ科",
+  "ord": "ヒメ目",
+  "grp": "SH"
+ },
+ {
+  "id": "yokozunaiwashi",
+  "name": "ヨコヅナイワシ",
+  "fam": "セキトリイワシ科",
+  "ord": "セキトリイワシ目",
+  "grp": "TA"
+ },
+ {
+  "id": "yokoeso",
+  "name": "ヨコエソ",
+  "fam": "ヨコエソ科",
+  "ord": "ワニトカゲギス目",
+  "grp": "SH"
+ },
+ {
+  "id": "muneeso",
+  "name": "ムネエソ",
+  "fam": "ムネエソ科",
+  "ord": "ワニトカゲギス目",
+  "grp": "SH"
+ },
+ {
+  "id": "houraieso",
+  "name": "ホウライエソ",
+  "fam": "ワニトカゲギス科",
+  "ord": "ワニトカゲギス目",
+  "grp": "SH"
+ },
+ {
+  "id": "mitsumatayariuo",
+  "name": "ミツマタヤリウオ",
+  "fam": "ワニトカゲギス科",
+  "ord": "ワニトカゲギス目",
+  "grp": "SH"
+ },
+ {
+  "id": "demenigisu",
+  "name": "デメニギス",
+  "fam": "デメニギス科",
+  "ord": "ニギス目",
+  "grp": "SH"
+ },
+ {
+  "id": "sakegashira",
+  "name": "サケガシラ",
+  "fam": "フリソデウオ科",
+  "ord": "アカマンボウ目",
+  "grp": "-"
+ },
+ {
+  "id": "hiuchidai",
+  "name": "オレンジラフィー",
+  "fam": "ヒウチダイ科",
+  "ord": "キンメダイ目",
+  "grp": "ME"
+ },
+ {
+  "id": "onikinme",
+  "name": "オニキンメ",
+  "fam": "オニキンメ科",
+  "ord": "キンメダイ目",
+  "grp": "SH"
+ },
+ {
+  "id": "nannyoukinme",
+  "name": "ナンヨウキンメ",
+  "fam": "キンメダイ科",
+  "ord": "キンメダイ目",
+  "grp": "ME"
+ },
+ {
+  "id": "sodara",
+  "name": "ソコダラ",
+  "fam": "ソコダラ科",
+  "ord": "タラ目",
+  "grp": "TR"
+ },
+ {
+  "id": "anko",
+  "name": "アンコウ",
+  "fam": "アンコウ科",
+  "ord": "アンコウ目",
+  "grp": "-"
+ },
+ {
+  "id": "kurogutsu",
+  "name": "クロアンコウ",
+  "fam": "アンコウ科",
+  "ord": "アンコウ目",
+  "grp": "-"
+ },
+ {
+  "id": "nodoguro",
+  "name": "アカムツ",
+  "fam": "ホタルジャコ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "ubemehamata",
+  "name": "ムツ",
+  "fam": "ムツ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "medai",
+  "name": "メダイ",
+  "fam": "イボダイ科",
+  "ord": "スズキ目",
+  "grp": "TA"
+ },
+ {
+  "id": "akanamada",
+  "name": "アカナマダ",
+  "fam": "アカナマダ科",
+  "ord": "その他",
+  "grp": "-"
+ }
+]

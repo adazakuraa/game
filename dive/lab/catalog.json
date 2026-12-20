@@ -53,19 +53,6 @@
   "zone": "reef"
  },
  {
-  "id": "ayameebisu",
-  "name": "アヤメエビス",
-  "grp": "ME",
-  "size": 0.2,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "イットウダイ科",
-  "ord": "キンメダイ目",
-  "zone": "reef"
- },
- {
   "id": "ittoudai",
   "name": "ウケグチイットウダイ",
   "grp": "ME",
@@ -75,19 +62,6 @@
    120
   ],
   "fam": "イットウダイ科",
-  "ord": "キンメダイ目",
-  "zone": "reef"
- },
- {
-  "id": "hikarikinme",
-  "name": "ヒカリキンメダイ",
-  "grp": "ME",
-  "size": 0.2,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "ヒカリキンメダイ科",
   "ord": "キンメダイ目",
   "zone": "reef"
  },
@@ -105,19 +79,6 @@
   "zone": "reef"
  },
  {
-  "id": "aoyagara",
-  "name": "アオヤガラ",
-  "grp": "-",
-  "size": 1,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ヤガラ科",
-  "ord": "ヨウジウオ目",
-  "zone": "reef"
- },
- {
   "id": "hekoayu",
   "name": "ヘコアユ",
   "grp": "-",
@@ -127,19 +88,6 @@
    20
   ],
   "fam": "ヘコアユ科",
-  "ord": "ヨウジウオ目",
-  "zone": "reef"
- },
- {
-  "id": "ishiyouji",
-  "name": "イシヨウジ",
-  "grp": "-",
-  "size": 0.15,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "ヨウジウオ科",
   "ord": "ヨウジウオ目",
   "zone": "reef"
  },
@@ -154,32 +102,6 @@
   ],
   "fam": "ヨウジウオ科",
   "ord": "ヨウジウオ目",
-  "zone": "reef"
- },
- {
-  "id": "nishikifuuraiuo",
-  "name": "ニシキフウライウオ",
-  "grp": "-",
-  "size": 0.12,
-  "depth": [
-   5,
-   30
-  ],
-  "fam": "カミソリウオ科",
-  "ord": "ヨウジウオ目",
-  "zone": "reef"
- },
- {
-  "id": "kaeruanko",
-  "name": "オオモンカエルアンコウ",
-  "grp": "-",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "カエルアンコウ科",
-  "ord": "アンコウ目",
   "zone": "reef"
  },
  {
@@ -215,45 +137,6 @@
   "size": 0.7,
   "depth": [
    3,
-   30
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "sujiara",
-  "name": "スジアラ",
-  "grp": "HA",
-  "size": 0.7,
-  "depth": [
-   3,
-   100
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nijihata",
-  "name": "ニジハタ",
-  "grp": "HA",
-  "size": 0.25,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "yamihata",
-  "name": "ヤミハタ",
-  "grp": "HA",
-  "size": 0.2,
-  "depth": [
-   2,
    30
   ],
   "fam": "ハタ科",
@@ -300,19 +183,6 @@
   "zone": "reef"
  },
  {
-  "id": "akahochibi",
-  "name": "オオスジイシモチ",
-  "grp": "ME",
-  "size": 0.09,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "テンジクダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "kinsenishimochi",
   "name": "キンセンイシモチ",
   "grp": "ME",
@@ -326,45 +196,6 @@
   "zone": "reef"
  },
  {
-  "id": "itohikiaji-juv",
-  "name": "イトヒキアジの幼魚",
-  "grp": "AJ",
-  "size": 0.25,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "asiakoshoudai",
-  "name": "アジアコショウダイ",
-  "grp": "TA",
-  "size": 0.6,
-  "depth": [
-   3,
-   50
-  ],
-  "fam": "イサキ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "koroda",
-  "name": "コロダイ",
-  "grp": "TA",
-  "size": 0.55,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "イサキ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "chouchoukoshoudai",
   "name": "チョウチョウコショウダイ",
   "grp": "TA",
@@ -372,19 +203,6 @@
   "depth": [
    3,
    30
-  ],
-  "fam": "イサキ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "chouchoukoshoudai-juv",
-  "name": "チョウチョウコショウダイの幼魚",
-  "grp": "TA",
-  "size": 0.15,
-  "depth": [
-   1,
-   15
   ],
   "fam": "イサキ科",
   "ord": "スズキ目",
@@ -404,32 +222,6 @@
   "zone": "reef"
  },
  {
-  "id": "ittenfuedai",
-  "name": "イッテンフエダイ",
-  "grp": "TA",
-  "size": 0.45,
-  "depth": [
-   2,
-   60
-  ],
-  "fam": "フエダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nisekurohoshi",
-  "name": "ニセクロホシフエダイ",
-  "grp": "TA",
-  "size": 0.3,
-  "depth": [
-   3,
-   35
-  ],
-  "fam": "フエダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "yosujifuedai",
   "name": "ヨスジフエダイ",
   "grp": "TA",
@@ -437,19 +229,6 @@
   "depth": [
    3,
    150
-  ],
-  "fam": "フエダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "rokusenfuedai",
-  "name": "ロクセンフエダイ",
-  "grp": "TA",
-  "size": 0.35,
-  "depth": [
-   3,
-   30
   ],
   "fam": "フエダイ科",
   "ord": "スズキ目",
@@ -482,71 +261,6 @@
   "zone": "reef"
  },
  {
-  "id": "kumasasa",
-  "name": "クマササハナムロ",
-  "grp": "TA",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "タカサゴ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "takasago",
-  "name": "タカサゴ",
-  "grp": "TA",
-  "size": 0.25,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "タカサゴ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nokogiridai",
-  "name": "ノコギリダイ",
-  "grp": "TA",
-  "size": 0.25,
-  "depth": [
-   3,
-   30
-  ],
-  "fam": "フエフキダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "hamafuefuki",
-  "name": "ハマフエフキ",
-  "grp": "TA",
-  "size": 0.6,
-  "depth": [
-   5,
-   75
-  ],
-  "fam": "フエフキダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "futasujitamagashira",
-  "name": "フタスジタマガシラ",
-  "grp": "TA",
-  "size": 0.25,
-  "depth": [
-   3,
-   25
-  ],
-  "fam": "イトヨリダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "akahimeji",
   "name": "アカヒメジ",
   "grp": "SN",
@@ -569,45 +283,6 @@
    40
   ],
   "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "futasujihimeji",
-  "name": "フタスジヒメジ",
-  "grp": "SN",
-  "size": 0.3,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "marukuchi",
-  "name": "マルクチヒメジ",
-  "grp": "SN",
-  "size": 0.4,
-  "depth": [
-   2,
-   90
-  ],
-  "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "onikasago",
-  "name": "オニカサゴ",
-  "grp": "KS",
-  "size": 0.25,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "フサカサゴ科",
   "ord": "スズキ目",
   "zone": "reef"
  },
@@ -690,32 +365,6 @@
   "zone": "reef"
  },
  {
-  "id": "megane-gonbe",
-  "name": "メガネゴンベ",
-  "grp": "HN",
-  "size": 0.12,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ゴンベ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "akebono",
-  "name": "アケボノチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.15,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "amicho",
   "name": "アミチョウチョウウオ",
   "grp": "CH",
@@ -723,32 +372,6 @@
   "depth": [
    1,
    15
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "amimecho",
-  "name": "アミメチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.13,
-  "depth": [
-   3,
-   50
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "ittencho",
-  "name": "イッテンチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.17,
-  "depth": [
-   1,
-   60
   ],
   "fam": "チョウチョウウオ科",
   "ord": "スズキ目",
@@ -788,32 +411,6 @@
   "depth": [
    2,
    30
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "kurakakecho",
-  "name": "クラカケチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.15,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "gomacho",
-  "name": "ゴマチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.11,
-  "depth": [
-   1,
-   35
   ],
   "fam": "チョウチョウウオ科",
   "ord": "スズキ目",
@@ -900,45 +497,6 @@
  {
   "id": "chouhan",
   "name": "チョウハン",
-  "grp": "CH",
-  "size": 0.18,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "tsukicho",
-  "name": "ツキチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.18,
-  "depth": [
-   5,
-   30
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "tsunohatatate",
-  "name": "ツノハタタテダイ",
-  "grp": "CH",
-  "size": 0.18,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "butterfly",
-  "name": "トゲチョウチョウウオ",
   "grp": "CH",
   "size": 0.18,
   "depth": [
@@ -1041,32 +599,6 @@
   "zone": "reef"
  },
  {
-  "id": "mizorecho",
-  "name": "ミゾレチョウチョウウオ",
-  "grp": "CH",
-  "size": 0.13,
-  "depth": [
-   3,
-   60
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "minamihatatate",
-  "name": "ミナミハタタテダイ",
-  "grp": "CH",
-  "size": 0.16,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "yuuzen",
   "name": "ユウゼン",
   "grp": "CH",
@@ -1119,19 +651,6 @@
   "zone": "reef"
  },
  {
-  "id": "shitenyakko",
-  "name": "シテンヤッコ",
-  "grp": "CH",
-  "size": 0.2,
-  "depth": [
-   5,
-   60
-  ],
-  "fam": "キンチャクダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "tatejima",
   "name": "タテジマキンチャクダイ",
   "grp": "CH",
@@ -1152,45 +671,6 @@
   "depth": [
    3,
    50
-  ],
-  "fam": "キンチャクダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "renten2",
-  "name": "ニシキヤッコ（幼魚）",
-  "grp": "CH",
-  "size": 0.06,
-  "depth": [
-   5,
-   30
-  ],
-  "fam": "キンチャクダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "koganeyakko",
-  "name": "ヘラルドコガネヤッコ",
-  "grp": "CH",
-  "size": 0.1,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "キンチャクダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "ruriyakko",
-  "name": "ルリヤッコ",
-  "grp": "CH",
-  "size": 0.09,
-  "depth": [
-   5,
-   45
   ],
   "fam": "キンチャクダイ科",
   "ord": "スズキ目",
@@ -1219,32 +699,6 @@
    60
   ],
   "fam": "ツノダシ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "akakukuri",
-  "name": "アカククリ",
-  "grp": "CH",
-  "size": 0.35,
-  "depth": [
-   1,
-   35
-  ],
-  "fam": "スダレダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "aobasuzu",
-  "name": "アオバスズメダイ",
-  "grp": "SZ",
-  "size": 0.09,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "スズメダイ科",
   "ord": "スズキ目",
   "zone": "reef"
  },
@@ -1288,32 +742,6 @@
   "zone": "reef"
  },
  {
-  "id": "kumanomi",
-  "name": "クマノミ",
-  "grp": "SZ",
-  "size": 0.12,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "kurosuzu",
-  "name": "クロスズメダイ",
-  "grp": "SZ",
-  "size": 0.12,
-  "depth": [
-   1,
-   12
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "kurosora",
   "name": "クロソラスズメダイ",
   "grp": "SZ",
@@ -1321,32 +749,6 @@
   "depth": [
    0.5,
    12
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "shikokusuzu",
-  "name": "シコクスズメダイ",
-  "grp": "SZ",
-  "size": 0.08,
-  "depth": [
-   2,
-   20
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "shirikiruri",
-  "name": "シリキルリスズメダイ",
-  "grp": "SZ",
-  "size": 0.06,
-  "depth": [
-   1,
-   15
   ],
   "fam": "スズメダイ科",
   "ord": "スズキ目",
@@ -1366,58 +768,6 @@
   "zone": "reef"
  },
  {
-  "id": "chromis",
-  "name": "デバスズメダイ",
-  "grp": "SZ",
-  "size": 0.08,
-  "depth": [
-   1,
-   12
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nagasakisuzu",
-  "name": "ナガサキスズメダイ",
-  "grp": "SZ",
-  "size": 0.1,
-  "depth": [
-   3,
-   30
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nezusuzu",
-  "name": "ネズスズメダイ",
-  "grp": "SZ",
-  "size": 0.1,
-  "depth": [
-   0.5,
-   5
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nettaisuzu",
-  "name": "ネッタイスズメダイ",
-  "grp": "SZ",
-  "size": 0.07,
-  "depth": [
-   1,
-   14
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "hanabirakuma",
   "name": "ハナビラクマノミ",
   "grp": "SZ",
@@ -1425,45 +775,6 @@
   "depth": [
    2,
    20
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "hamakumanomi",
-  "name": "ハマクマノミ",
-  "grp": "SZ",
-  "size": 0.11,
-  "depth": [
-   1,
-   12
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "hirenagasuzu",
-  "name": "ヒレナガスズメダイ",
-  "grp": "SZ",
-  "size": 0.12,
-  "depth": [
-   2,
-   25
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "yosuji",
-  "name": "フタスジリュウキュウスズメダイ",
-  "grp": "SZ",
-  "size": 0.07,
-  "depth": [
-   1,
-   30
   ],
   "fam": "スズメダイ科",
   "ord": "スズキ目",
@@ -1600,71 +911,6 @@
   "zone": "reef"
  },
  {
-  "id": "gitibera",
-  "name": "ギチベラ",
-  "grp": "BE",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "kugibera",
-  "name": "クギベラ",
-  "grp": "BE",
-  "size": 0.25,
-  "depth": [
-   1,
-   35
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "shirotasuki",
-  "name": "シロタスキベラ",
-  "grp": "BE",
-  "size": 0.35,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "senasuji",
-  "name": "セナスジベラ",
-  "grp": "BE",
-  "size": 0.18,
-  "depth": [
-   1,
-   15
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "tsuyubera",
-  "name": "ツユベラ",
-  "grp": "BE",
-  "size": 0.35,
-  "depth": [
-   1,
-   15
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "nishikibera",
   "name": "ニシキベラ",
   "grp": "BE",
@@ -1691,19 +937,6 @@
   "zone": "reef"
  },
  {
-  "id": "hohosuji",
-  "name": "ホホスジモチノウオ",
-  "grp": "BE",
-  "size": 0.4,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "honsomewake",
   "name": "ホンソメワケベラ",
   "grp": "BE",
@@ -1711,19 +944,6 @@
   "depth": [
    1,
    40
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "yamabuki",
-  "name": "ヤマブキベラ",
-  "grp": "BE",
-  "size": 0.22,
-  "depth": [
-   1,
-   30
   ],
   "fam": "ベラ科",
   "ord": "スズキ目",
@@ -1756,71 +976,6 @@
   "zone": "reef"
  },
  {
-  "id": "aobudai2",
-  "name": "ナガブダイ",
-  "grp": "BE",
-  "size": 0.6,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ブダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "parrotfish",
-  "name": "ナンヨウブダイ",
-  "grp": "BE",
-  "size": 0.65,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "ブダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "hagebudai",
-  "name": "ハゲブダイ",
-  "grp": "BE",
-  "size": 0.35,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ブダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "hibudai",
-  "name": "ヒブダイ",
-  "grp": "BE",
-  "size": 0.6,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ブダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "aobudai-sleep",
-  "name": "ブダイ（寝袋）",
-  "grp": "BE",
-  "size": 0.5,
-  "depth": [
-   2,
-   20
-  ],
-  "fam": "ブダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "kiirohagi",
   "name": "キイロハギ",
   "grp": "NZ",
@@ -1834,32 +989,6 @@
   "zone": "reef"
  },
  {
-  "id": "gomahagi",
-  "name": "ゴマハギ",
-  "grp": "NZ",
-  "size": 0.18,
-  "depth": [
-   1,
-   60
-  ],
-  "fam": "ニザダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "sazanamihagi",
-  "name": "サザナミハギ",
-  "grp": "NZ",
-  "size": 0.22,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ニザダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "shimahagi",
   "name": "シマハギ",
   "grp": "NZ",
@@ -1867,19 +996,6 @@
   "depth": [
    0.5,
    20
-  ],
-  "fam": "ニザダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "sujihagi",
-  "name": "スジクロハギ",
-  "grp": "NZ",
-  "size": 0.3,
-  "depth": [
-   1,
-   30
   ],
   "fam": "ニザダイ科",
   "ord": "スズキ目",
@@ -1919,19 +1035,6 @@
   "depth": [
    2,
    40
-  ],
-  "fam": "ニザダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "nijihagi",
-  "name": "ニジハギ",
-  "grp": "NZ",
-  "size": 0.3,
-  "depth": [
-   0.5,
-   6
   ],
   "fam": "ニザダイ科",
   "ord": "スズキ目",
@@ -2016,32 +1119,6 @@
   "zone": "reef"
  },
  {
-  "id": "meganeuo",
-  "name": "メガネウオ",
-  "grp": "HZ",
-  "size": 0.09,
-  "depth": [
-   10,
-   60
-  ],
-  "fam": "ミシマオコゼ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "meganeagoamadai",
-  "name": "メガネアゴアマダイ",
-  "grp": "HZ",
-  "size": 0.06,
-  "depth": [
-   10,
-   50
-  ],
-  "fam": "アゴアマダイ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
   "id": "akahachihaze",
   "name": "アカハチハゼ",
   "grp": "HZ",
@@ -2064,32 +1141,6 @@
    30
   ],
   "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "yanodatehaze",
-  "name": "ヤノダテハゼ",
-  "grp": "HZ",
-  "size": 0.1,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "reef"
- },
- {
-  "id": "kuroyurihaze",
-  "name": "クロユリハゼ",
-  "grp": "HZ",
-  "size": 0.1,
-  "depth": [
-   2,
-   15
-  ],
-  "fam": "クロユリハゼ科",
   "ord": "スズキ目",
   "zone": "reef"
  },
@@ -2172,19 +1223,6 @@
   "zone": "reef"
  },
  {
-  "id": "kumadori",
-  "name": "クマドリ",
-  "grp": "KW",
-  "size": 0.3,
-  "depth": [
-   2,
-   50
-  ],
-  "fam": "モンガラカワハギ科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
   "id": "gomamongara",
   "name": "ゴマモンガラ",
   "grp": "KW",
@@ -2192,19 +1230,6 @@
   "depth": [
    1,
    50
-  ],
-  "fam": "モンガラカワハギ科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
-  "id": "tsumajiro",
-  "name": "ツマジロモンガラ",
-  "grp": "KW",
-  "size": 0.22,
-  "depth": [
-   1,
-   30
   ],
   "fam": "モンガラカワハギ科",
   "ord": "フグ目",
@@ -2263,32 +1288,6 @@
   "zone": "reef"
  },
  {
-  "id": "kurohako",
-  "name": "クロハコフグ",
-  "grp": "-",
-  "size": 0.16,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ハコフグ科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
-  "id": "kokutenfugu",
-  "name": "コクテンフグ",
-  "grp": "-",
-  "size": 0.25,
-  "depth": [
-   2,
-   25
-  ],
-  "fam": "フグ科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
   "id": "sazanamifugu",
   "name": "サザナミフグ",
   "grp": "-",
@@ -2315,84 +1314,6 @@
   "zone": "reef"
  },
  {
-  "id": "moyoufugu",
-  "name": "モヨウフグ",
-  "grp": "-",
-  "size": 0.6,
-  "depth": [
-   3,
-   50
-  ],
-  "fam": "フグ科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
-  "id": "harisenbon",
-  "name": "ハリセンボン",
-  "grp": "-",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ハリセンボン科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
-  "id": "hitozurahari",
-  "name": "ヒトヅラハリセンボン",
-  "grp": "-",
-  "size": 0.4,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ハリセンボン科",
-  "ord": "フグ目",
-  "zone": "reef"
- },
- {
-  "id": "ootenjiku",
-  "name": "オオテンジクザメ",
-  "grp": "-",
-  "size": 2.6,
-  "depth": [
-   3,
-   70
-  ],
-  "fam": "コモリザメ科",
-  "ord": "テンジクザメ目",
-  "zone": "lagoon"
- },
- {
-  "id": "torafuzame",
-  "name": "トラフザメ",
-  "grp": "-",
-  "size": 2,
-  "depth": [
-   2,
-   60
-  ],
-  "fam": "トラフザメ科",
-  "ord": "テンジクザメ目",
-  "zone": "lagoon"
- },
- {
-  "id": "dochizame",
-  "name": "ドチザメ",
-  "grp": "-",
-  "size": 1,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ドチザメ科",
-  "ord": "メジロザメ目",
-  "zone": "lagoon"
- },
- {
   "id": "tsumaguro",
   "name": "ツマグロ",
   "grp": "-",
@@ -2406,20 +1327,6 @@
   "zone": "lagoon"
  },
  {
-  "id": "shinonomesakatazame",
-  "name": "シノノメサカタザメ",
-  "grp": "-",
-  "size": 2,
-  "depth": [
-   3,
-   30
-  ],
-  "fam": "シノノメサカタザメ科",
-  "ord": "ノコギリエイ目",
-  "zone": "lagoon",
-  "flat": true
- },
- {
   "id": "stingray",
   "name": "アカエイ",
   "grp": "-",
@@ -2427,20 +1334,6 @@
   "depth": [
    3,
    8
-  ],
-  "fam": "アカエイ科",
-  "ord": "トビエイ目",
-  "zone": "lagoon",
-  "flat": true
- },
- {
-  "id": "yakkoei",
-  "name": "ヤッコエイ",
-  "grp": "-",
-  "size": 0.4,
-  "depth": [
-   2,
-   50
   ],
   "fam": "アカエイ科",
   "ord": "トビエイ目",
@@ -2500,32 +1393,6 @@
   "zone": "lagoon"
  },
  {
-  "id": "youjiuo",
-  "name": "ヨウジウオ",
-  "grp": "-",
-  "size": 0.25,
-  "depth": [
-   1,
-   15
-  ],
-  "fam": "ヨウジウオ科",
-  "ord": "ヨウジウオ目",
-  "zone": "lagoon"
- },
- {
-  "id": "umitengu",
-  "name": "ウミテング",
-  "grp": "HZ",
-  "size": 0.08,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "ウミテング科",
-  "ord": "ヨウジウオ目",
-  "zone": "lagoon"
- },
- {
   "id": "kumadorikaeruankou",
   "name": "クマドリカエルアンコウ",
   "grp": "-",
@@ -2553,19 +1420,6 @@
   "flat": true
  },
  {
-  "id": "yaitohata",
-  "name": "ヤイトハタ",
-  "grp": "HA",
-  "size": 1.2,
-  "depth": [
-   2,
-   60
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
   "id": "kobanaji",
   "name": "コバンアジ",
   "grp": "AJ",
@@ -2575,71 +1429,6 @@
    20
   ],
   "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "shiira2",
-  "name": "ツバメコノシロ",
-  "grp": "TM",
-  "size": 0.35,
-  "depth": [
-   0,
-   15
-  ],
-  "fam": "ツバメコノシロ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "ojisan",
-  "name": "オジサン",
-  "grp": "SN",
-  "size": 0.25,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "himeji",
-  "name": "ヒメジ",
-  "grp": "SN",
-  "size": 0.18,
-  "depth": [
-   5,
-   100
-  ],
-  "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "housuzi",
-  "name": "ホウライヒメジ",
-  "grp": "SN",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "yomehimeji",
-  "name": "ヨメヒメジ",
-  "grp": "SN",
-  "size": 0.2,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ヒメジ科",
   "ord": "スズキ目",
   "zone": "lagoon"
  },
@@ -2683,19 +1472,6 @@
   "zone": "lagoon"
  },
  {
-  "id": "kamasubera",
-  "name": "カマスベラ",
-  "grp": "BE",
-  "size": 0.4,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
   "id": "teresu",
   "name": "テンス",
   "grp": "BE",
@@ -2716,19 +1492,6 @@
   "depth": [
    0.5,
    8
-  ],
-  "fam": "アイゴ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "gomaaigo",
-  "name": "ゴマアイゴ",
-  "grp": "NZ",
-  "size": 0.35,
-  "depth": [
-   0.5,
-   10
   ],
   "fam": "アイゴ科",
   "ord": "スズキ目",
@@ -2761,45 +1524,6 @@
   "zone": "lagoon"
  },
  {
-  "id": "datehaze",
-  "name": "ダテハゼ",
-  "grp": "HZ",
-  "size": 0.09,
-  "depth": [
-   3,
-   20
-  ],
-  "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "yashahaze",
-  "name": "ヤシャハゼ",
-  "grp": "HZ",
-  "size": 0.05,
-  "depth": [
-   10,
-   40
-  ],
-  "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
-  "id": "hanahaze",
-  "name": "ハナハゼ",
-  "grp": "HZ",
-  "size": 0.1,
-  "depth": [
-   3,
-   50
-  ],
-  "fam": "クロユリハゼ科",
-  "ord": "スズキ目",
-  "zone": "lagoon"
- },
- {
   "id": "higehagi",
   "name": "ヒゲハギ",
   "grp": "KW",
@@ -2813,19 +1537,6 @@
   "zone": "lagoon"
  },
  {
-  "id": "konguoufugu",
-  "name": "コンゴウフグ",
-  "grp": "-",
-  "size": 0.3,
-  "depth": [
-   1,
-   45
-  ],
-  "fam": "ハコフグ科",
-  "ord": "フグ目",
-  "zone": "lagoon"
- },
- {
   "id": "shimaumisuzume",
   "name": "シマウミスズメ",
   "grp": "-",
@@ -2833,19 +1544,6 @@
   "depth": [
    3,
    40
-  ],
-  "fam": "ハコフグ科",
-  "ord": "フグ目",
-  "zone": "lagoon"
- },
- {
-  "id": "boxfish",
-  "name": "ミナミハコフグ",
-  "grp": "-",
-  "size": 0.2,
-  "depth": [
-   2,
-   14
   ],
   "fam": "ハコフグ科",
   "ord": "フグ目",
@@ -2875,58 +1573,6 @@
   ],
   "fam": "ネコザメ科",
   "ord": "ネコザメ目",
-  "zone": "rocky"
- },
- {
-  "id": "oose",
-  "name": "オオセ",
-  "grp": "-",
-  "size": 1,
-  "depth": [
-   3,
-   50
-  ],
-  "fam": "オオセ科",
-  "ord": "テンジクザメ目",
-  "zone": "rocky"
- },
- {
-  "id": "whitetip",
-  "name": "ネムリブカ",
-  "grp": "-",
-  "size": 1.5,
-  "depth": [
-   8,
-   40
-  ],
-  "fam": "メジロザメ科",
-  "ord": "メジロザメ目",
-  "zone": "rocky"
- },
- {
-  "id": "utsubo",
-  "name": "ウツボ",
-  "grp": "-",
-  "size": 0.8,
-  "depth": [
-   1,
-   50
-  ],
-  "fam": "ウツボ科",
-  "ord": "ウナギ目",
-  "zone": "rocky"
- },
- {
-  "id": "torautsubo",
-  "name": "トラウツボ",
-  "grp": "-",
-  "size": 0.9,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "ウツボ科",
-  "ord": "ウナギ目",
   "zone": "rocky"
  },
  {
@@ -2982,51 +1628,12 @@
   "zone": "rocky"
  },
  {
-  "id": "hanatatsu",
-  "name": "ハナタツ",
-  "grp": "-",
-  "size": 0.07,
-  "depth": [
-   3,
-   30
-  ],
-  "fam": "ヨウジウオ科",
-  "ord": "ヨウジウオ目",
-  "zone": "rocky"
- },
- {
-  "id": "akahata",
-  "name": "アカハタ",
-  "grp": "HA",
-  "size": 0.3,
-  "depth": [
-   2,
-   60
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
   "id": "kue",
   "name": "クエ",
   "grp": "HA",
   "size": 1.2,
   "depth": [
    10,
-   100
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "mahata",
-  "name": "マハタ",
-  "grp": "HA",
-  "size": 0.8,
-  "depth": [
-   5,
    100
   ],
   "fam": "ハタ科",
@@ -3060,32 +1667,6 @@
   "zone": "rocky"
  },
  {
-  "id": "kurohoshi",
-  "name": "クロホシイシモチ",
-  "grp": "ME",
-  "size": 0.08,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "テンジクダイ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "nishikigoi",
-  "name": "ネンブツダイ",
-  "grp": "ME",
-  "size": 0.1,
-  "depth": [
-   2,
-   50
-  ],
-  "fam": "テンジクダイ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
   "id": "isaki",
   "name": "イサキ",
   "grp": "TA",
@@ -3095,45 +1676,6 @@
    40
   ],
   "fam": "イサキ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "ishigakidai2",
-  "name": "コショウダイ",
-  "grp": "TA",
-  "size": 0.5,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "イサキ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "kurodai",
-  "name": "クロダイ",
-  "grp": "TA",
-  "size": 0.4,
-  "depth": [
-   1,
-   50
-  ],
-  "fam": "タイ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "kodai",
-  "name": "ヘダイ",
-  "grp": "TA",
-  "size": 0.35,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "タイ科",
   "ord": "スズキ目",
   "zone": "rocky"
  },
@@ -3190,32 +1732,6 @@
   "zone": "rocky"
  },
  {
-  "id": "okinahimeji",
-  "name": "オキナヒメジ",
-  "grp": "SN",
-  "size": 0.35,
-  "depth": [
-   3,
-   80
-  ],
-  "fam": "ヒメジ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "kasagoaka",
-  "name": "ウッカリカサゴ",
-  "grp": "KS",
-  "size": 0.3,
-  "depth": [
-   10,
-   80
-  ],
-  "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
   "id": "kasago",
   "name": "カサゴ",
   "grp": "KS",
@@ -3225,71 +1741,6 @@
    50
   ],
   "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "mebaru",
-  "name": "メバル",
-  "grp": "KS",
-  "size": 0.2,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "isokasago",
-  "name": "イソカサゴ",
-  "grp": "KS",
-  "size": 0.1,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "フサカサゴ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "minokasago",
-  "name": "ミノカサゴ",
-  "grp": "KS",
-  "size": 0.3,
-  "depth": [
-   2,
-   50
-  ],
-  "fam": "フサカサゴ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "haokoze",
-  "name": "ハオコゼ",
-  "grp": "KS",
-  "size": 0.08,
-  "depth": [
-   1,
-   15
-  ],
-  "fam": "ハオコゼ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "isogonbe",
-  "name": "イソゴンベ",
-  "grp": "HN",
-  "size": 0.12,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "ゴンベ科",
   "ord": "スズキ目",
   "zone": "rocky"
  },
@@ -3320,19 +1771,6 @@
   "zone": "rocky"
  },
  {
-  "id": "kinchakudai",
-  "name": "キンチャクダイ",
-  "grp": "CH",
-  "size": 0.2,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "キンチャクダイ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
   "id": "oyabicha",
   "name": "オヤビッチャ",
   "grp": "SZ",
@@ -3355,32 +1793,6 @@
    20
   ],
   "fam": "ウミタナゴ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "akasasanoha",
-  "name": "アカササノハベラ",
-  "grp": "BE",
-  "size": 0.2,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "itohikibera",
-  "name": "イトヒキベラ",
-  "grp": "BE",
-  "size": 0.12,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "ベラ科",
   "ord": "スズキ目",
   "zone": "rocky"
  },
@@ -3411,19 +1823,6 @@
   "zone": "rocky"
  },
  {
-  "id": "kyusen",
-  "name": "キュウセン",
-  "grp": "BE",
-  "size": 0.25,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
   "id": "kobudai",
   "name": "コブダイ",
   "grp": "BE",
@@ -3433,58 +1832,6 @@
    30
   ],
   "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "takibera",
-  "name": "タキベラ",
-  "grp": "BE",
-  "size": 0.5,
-  "depth": [
-   10,
-   60
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "hoshisasanoha",
-  "name": "ホシササノハベラ",
-  "grp": "BE",
-  "size": 0.2,
-  "depth": [
-   1,
-   30
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "honbera",
-  "name": "ホンベラ",
-  "grp": "BE",
-  "size": 0.15,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "budai",
-  "name": "ブダイ",
-  "grp": "BE",
-  "size": 0.4,
-  "depth": [
-   2,
-   20
-  ],
-  "fam": "ブダイ科",
   "ord": "スズキ目",
   "zone": "rocky"
  },
@@ -3502,19 +1849,6 @@
   "zone": "rocky"
  },
  {
-  "id": "minamiisuzumi",
-  "name": "ミナミイスズミ",
-  "grp": "NZ",
-  "size": 0.4,
-  "depth": [
-   1,
-   15
-  ],
-  "fam": "イスズミ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
   "id": "mejina",
   "name": "メジナ",
   "grp": "TA",
@@ -3524,45 +1858,6 @@
    20
   ],
   "fam": "メジナ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "nizadai",
-  "name": "ニザダイ",
-  "grp": "NZ",
-  "size": 0.4,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "ニザダイ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "aigo",
-  "name": "アイゴ",
-  "grp": "NZ",
-  "size": 0.3,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "アイゴ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "akakamasu",
-  "name": "アカカマス",
-  "grp": "TM",
-  "size": 0.35,
-  "depth": [
-   3,
-   60
-  ],
-  "fam": "カマス科",
   "ord": "スズキ目",
   "zone": "rocky"
  },
@@ -3580,110 +1875,6 @@
   "zone": "rocky"
  },
  {
-  "id": "isoginpo",
-  "name": "イソギンポ",
-  "grp": "HZ",
-  "size": 0.07,
-  "depth": [
-   0.5,
-   10
-  ],
-  "fam": "イソギンポ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "kaeruuo",
-  "name": "カエルウオ",
-  "grp": "HZ",
-  "size": 0.1,
-  "depth": [
-   0,
-   3
-  ],
-  "fam": "イソギンポ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "yaeyamaginpo",
-  "name": "ヤエヤマギンポ",
-  "grp": "HZ",
-  "size": 0.12,
-  "depth": [
-   0.3,
-   8
-  ],
-  "fam": "イソギンポ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "hebiginpo",
-  "name": "ヘビギンポ",
-  "grp": "HZ",
-  "size": 0.05,
-  "depth": [
-   0.5,
-   10
-  ],
-  "fam": "ヘビギンポ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "reefdragonet",
-  "name": "コウワンテグリ",
-  "grp": "HZ",
-  "size": 0.08,
-  "depth": [
-   3,
-   30
-  ],
-  "fam": "ネズッポ科",
-  "ord": "スズキ目",
-  "zone": "rocky"
- },
- {
-  "id": "amimehagi",
-  "name": "アミメハギ",
-  "grp": "KW",
-  "size": 0.06,
-  "depth": [
-   1,
-   15
-  ],
-  "fam": "カワハギ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
-  "id": "umazurahagi",
-  "name": "ウマヅラハギ",
-  "grp": "KW",
-  "size": 0.3,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "カワハギ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
-  "id": "kawahagi",
-  "name": "カワハギ",
-  "grp": "KW",
-  "size": 0.2,
-  "depth": [
-   1,
-   50
-  ],
-  "fam": "カワハギ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
   "id": "soushihagi",
   "name": "ソウシハギ",
   "grp": "KW",
@@ -3691,19 +1882,6 @@
   "depth": [
    2,
    80
-  ],
-  "fam": "カワハギ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
-  "id": "rockyfilefish",
-  "name": "ヨソギ",
-  "grp": "KW",
-  "size": 0.2,
-  "depth": [
-   2,
-   30
   ],
   "fam": "カワハギ科",
   "ord": "フグ目",
@@ -3719,45 +1897,6 @@
    30
   ],
   "fam": "フグ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
-  "id": "torafugu",
-  "name": "トラフグ",
-  "grp": "-",
-  "size": 0.5,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "フグ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
-  "id": "higanfugu",
-  "name": "ヒガンフグ",
-  "grp": "-",
-  "size": 0.3,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "フグ科",
-  "ord": "フグ目",
-  "zone": "rocky"
- },
- {
-  "id": "ishigakifugu",
-  "name": "イシガキフグ",
-  "grp": "-",
-  "size": 0.45,
-  "depth": [
-   5,
-   100
-  ],
-  "fam": "ハリセンボン科",
   "ord": "フグ目",
   "zone": "rocky"
  },
@@ -3785,19 +1924,6 @@
   ],
   "fam": "オナガザメ科",
   "ord": "ネズミザメ目",
-  "zone": "dropoff"
- },
- {
-  "id": "silvertip",
-  "name": "ツマジロ",
-  "grp": "-",
-  "size": 2.2,
-  "depth": [
-   10,
-   200
-  ],
-  "fam": "メジロザメ科",
-  "ord": "メジロザメ目",
   "zone": "dropoff"
  },
  {
@@ -3855,19 +1981,6 @@
   "zone": "dropoff"
  },
  {
-  "id": "akanehanagoi",
-  "name": "アカネハナゴイ",
-  "grp": "HA",
-  "size": 0.09,
-  "depth": [
-   2,
-   20
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "dropoff"
- },
- {
   "id": "kingyohanadai",
   "name": "キンギョハナダイ",
   "grp": "HN",
@@ -3875,19 +1988,6 @@
   "depth": [
    3,
    35
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "dropoff"
- },
- {
-  "id": "kerama",
-  "name": "ケラマハナダイ",
-  "grp": "HA",
-  "size": 0.1,
-  "depth": [
-   5,
-   40
   ],
   "fam": "ハタ科",
   "ord": "スズキ目",
@@ -3940,45 +2040,6 @@
   "depth": [
    2,
    190
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "dropoff"
- },
- {
-  "id": "kanpachi",
-  "name": "カンパチ",
-  "grp": "AJ",
-  "size": 1,
-  "depth": [
-   5,
-   100
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "dropoff"
- },
- {
-  "id": "giganmeaji",
-  "name": "ギンガメアジ",
-  "grp": "AJ",
-  "size": 0.7,
-  "depth": [
-   3,
-   100
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "dropoff"
- },
- {
-  "id": "hoshikaiwari",
-  "name": "ホシカイワリ",
-  "grp": "AJ",
-  "size": 0.8,
-  "depth": [
-   5,
-   100
   ],
   "fam": "アジ科",
   "ord": "スズキ目",
@@ -4046,19 +2107,6 @@
    50
   ],
   "fam": "チョウチョウウオ科",
-  "ord": "スズキ目",
-  "zone": "dropoff"
- },
- {
-  "id": "sujiyakko",
-  "name": "タテジマヤッコ",
-  "grp": "CH",
-  "size": 0.22,
-  "depth": [
-   10,
-   60
-  ],
-  "fam": "キンチャクダイ科",
   "ord": "スズキ目",
   "zone": "dropoff"
  },
@@ -4167,58 +2215,6 @@
   "zone": "offshore"
  },
  {
-  "id": "ubazame",
-  "name": "ウバザメ",
-  "grp": "-",
-  "size": 8,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "ウバザメ科",
-  "ord": "ネズミザメ目",
-  "zone": "offshore"
- },
- {
-  "id": "aozame",
-  "name": "アオザメ",
-  "grp": "-",
-  "size": 2.8,
-  "depth": [
-   5,
-   150
-  ],
-  "fam": "ネズミザメ科",
-  "ord": "ネズミザメ目",
-  "zone": "offshore"
- },
- {
-  "id": "megalodon",
-  "name": "メガロドン",
-  "grp": "-",
-  "size": 16,
-  "depth": [
-   5,
-   80
-  ],
-  "fam": "オトドゥス科",
-  "ord": "ネズミザメ目",
-  "zone": "offshore"
- },
- {
-  "id": "itachizame",
-  "name": "イタチザメ",
-  "grp": "-",
-  "size": 4,
-  "depth": [
-   2,
-   140
-  ],
-  "fam": "メジロザメ科",
-  "ord": "メジロザメ目",
-  "zone": "offshore"
- },
- {
   "id": "yogore",
   "name": "ヨゴレ",
   "grp": "-",
@@ -4232,33 +2228,6 @@
   "zone": "offshore"
  },
  {
-  "id": "yoshikiri",
-  "name": "ヨシキリザメ",
-  "grp": "-",
-  "size": 2.4,
-  "depth": [
-   0,
-   150
-  ],
-  "fam": "メジロザメ科",
-  "ord": "メジロザメ目",
-  "zone": "offshore"
- },
- {
-  "id": "ushibanatobiei",
-  "name": "ウシバナトビエイ",
-  "grp": "-",
-  "size": 1.2,
-  "depth": [
-   0,
-   40
-  ],
-  "fam": "トビエイ科",
-  "ord": "トビエイ目",
-  "zone": "offshore",
-  "flat": true
- },
- {
   "id": "sardine",
   "name": "マイワシ",
   "grp": "IW",
@@ -4268,19 +2237,6 @@
    30
   ],
   "fam": "ニシン科",
-  "ord": "ニシン目",
-  "zone": "offshore"
- },
- {
-  "id": "katakuchi",
-  "name": "カタクチイワシ",
-  "grp": "IW",
-  "size": 0.12,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "カタクチイワシ科",
   "ord": "ニシン目",
   "zone": "offshore"
  },
@@ -4298,32 +2254,6 @@
   "zone": "offshore"
  },
  {
-  "id": "tobiuo",
-  "name": "トビウオ",
-  "grp": "DT",
-  "size": 0.3,
-  "depth": [
-   0,
-   3
-  ],
-  "fam": "トビウオ科",
-  "ord": "ダツ目",
-  "zone": "offshore"
- },
- {
-  "id": "offshoreflying",
-  "name": "ハマトビウオ",
-  "grp": "DT",
-  "size": 0.4,
-  "depth": [
-   0,
-   5
-  ],
-  "fam": "トビウオ科",
-  "ord": "ダツ目",
-  "zone": "offshore"
- },
- {
   "id": "basyou",
   "name": "バショウカジキ",
   "grp": "SB",
@@ -4334,45 +2264,6 @@
   ],
   "fam": "マカジキ科",
   "ord": "カジキ目",
-  "zone": "offshore"
- },
- {
-  "id": "ikegatsuo",
-  "name": "イケカツオ",
-  "grp": "AJ",
-  "size": 0.6,
-  "depth": [
-   0,
-   30
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
-  "id": "tsumuburi",
-  "name": "ツムブリ",
-  "grp": "AJ",
-  "size": 0.9,
-  "depth": [
-   1,
-   150
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
-  "id": "hirenagakanpachi",
-  "name": "ヒレナガカンパチ",
-  "grp": "AJ",
-  "size": 1,
-  "depth": [
-   5,
-   160
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
   "zone": "offshore"
  },
  {
@@ -4396,19 +2287,6 @@
   "depth": [
    1,
    100
-  ],
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
-  "id": "maaji",
-  "name": "マアジ",
-  "grp": "AJ",
-  "size": 0.25,
-  "depth": [
-   5,
-   60
   ],
   "fam": "アジ科",
   "ord": "スズキ目",
@@ -4441,19 +2319,6 @@
   "zone": "offshore"
  },
  {
-  "id": "katsuo",
-  "name": "カツオ",
-  "grp": "SB",
-  "size": 0.7,
-  "depth": [
-   1,
-   100
-  ],
-  "fam": "サバ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
   "id": "kihada",
   "name": "キハダ",
   "grp": "SB",
@@ -4480,124 +2345,6 @@
   "zone": "offshore"
  },
  {
-  "id": "sawara",
-  "name": "サワラ",
-  "grp": "SB",
-  "size": 0.9,
-  "depth": [
-   5,
-   60
-  ],
-  "fam": "サバ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
-  "id": "masaba",
-  "name": "マサバ",
-  "grp": "SB",
-  "size": 0.4,
-  "depth": [
-   5,
-   100
-  ],
-  "fam": "サバ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
-  "id": "mebachi",
-  "name": "メバチ",
-  "grp": "SB",
-  "size": 1.6,
-  "depth": [
-   20,
-   250
-  ],
-  "fam": "サバ科",
-  "ord": "スズキ目",
-  "zone": "offshore"
- },
- {
-  "id": "gangiei",
-  "name": "ガンギエイ",
-  "grp": "-",
-  "size": 0.9,
-  "depth": [
-   10,
-   60
-  ],
-  "fam": "ガンギエイ科",
-  "ord": "ガンギエイ目",
-  "zone": "cold",
-  "flat": true
- },
- {
-  "id": "nishin",
-  "name": "ニシン",
-  "grp": "IW",
-  "size": 0.28,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ニシン科",
-  "ord": "ニシン目",
-  "zone": "cold"
- },
- {
-  "id": "karafutomasu",
-  "name": "カラフトマス",
-  "grp": "SK",
-  "size": 0.55,
-  "depth": [
-   0,
-   30
-  ],
-  "fam": "サケ科",
-  "ord": "サケ目",
-  "zone": "cold"
- },
- {
-  "id": "ginzake",
-  "name": "ギンザケ",
-  "grp": "SK",
-  "size": 0.6,
-  "depth": [
-   0,
-   40
-  ],
-  "fam": "サケ科",
-  "ord": "サケ目",
-  "zone": "cold"
- },
- {
-  "id": "sakuramasu",
-  "name": "サクラマス",
-  "grp": "SK",
-  "size": 0.5,
-  "depth": [
-   0,
-   30
-  ],
-  "fam": "サケ科",
-  "ord": "サケ目",
-  "zone": "cold"
- },
- {
-  "id": "kyuriuo",
-  "name": "キュウリウオ",
-  "grp": "IW",
-  "size": 0.2,
-  "depth": [
-   0,
-   20
-  ],
-  "fam": "キュウリウオ科",
-  "ord": "キュウリウオ目",
-  "zone": "cold"
- },
- {
   "id": "kooriuo",
   "name": "コオリウオ",
   "grp": "HA",
@@ -4608,124 +2355,6 @@
   ],
   "fam": "コオリウオ科",
   "ord": "キュウリウオ目",
-  "zone": "cold"
- },
- {
-  "id": "komai",
-  "name": "コマイ",
-  "grp": "TR",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "タラ科",
-  "ord": "タラ目",
-  "zone": "cold"
- },
- {
-  "id": "madara",
-  "name": "マダラ",
-  "grp": "TR",
-  "size": 0.8,
-  "depth": [
-   10,
-   80
-  ],
-  "fam": "タラ科",
-  "ord": "タラ目",
-  "zone": "cold"
- },
- {
-  "id": "magarei",
-  "name": "マガレイ",
-  "grp": "-",
-  "size": 0.3,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "カレイ科",
-  "ord": "カレイ目",
-  "zone": "cold",
-  "flat": true
- },
- {
-  "id": "usumebaru",
-  "name": "ウスメバル",
-  "grp": "KS",
-  "size": 0.25,
-  "depth": [
-   5,
-   60
-  ],
-  "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "ezomebaru",
-  "name": "エゾメバル",
-  "grp": "KS",
-  "size": 0.2,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "kurosoi",
-  "name": "クロソイ",
-  "grp": "KS",
-  "size": 0.4,
-  "depth": [
-   3,
-   50
-  ],
-  "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "gisukajika",
-  "name": "ギスカジカ",
-  "grp": "KS",
-  "size": 0.3,
-  "depth": [
-   1,
-   25
-  ],
-  "fam": "カジカ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "daitoukaji",
-  "name": "ヨコスジカジカ",
-  "grp": "KS",
-  "size": 0.3,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "カジカ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "kemushikajika",
-  "name": "ケムシカジカ",
-  "grp": "KS",
-  "size": 0.35,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "ケムシカジカ科",
-  "ord": "スズキ目",
   "zone": "cold"
  },
  {
@@ -4755,19 +2384,6 @@
   "zone": "cold"
  },
  {
-  "id": "aburabouzu",
-  "name": "アブラボウズ",
-  "grp": "TR",
-  "size": 1.5,
-  "depth": [
-   20,
-   60
-  ],
-  "fam": "ギンダラ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
   "id": "dangouo",
   "name": "ダンゴウオ",
   "grp": "KS",
@@ -4777,58 +2393,6 @@
    20
   ],
   "fam": "ダンゴウオ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "kuromaguro2",
-  "name": "ナメダンゴ",
-  "grp": "KS",
-  "size": 0.06,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "ダンゴウオ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "fuusenuo",
-  "name": "フウセンウオ",
-  "grp": "KS",
-  "size": 0.08,
-  "depth": [
-   5,
-   30
-  ],
-  "fam": "ダンゴウオ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "hoteiuo",
-  "name": "ホテイウオ",
-  "grp": "KS",
-  "size": 0.3,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "ダンゴウオ科",
-  "ord": "スズキ目",
-  "zone": "cold"
- },
- {
-  "id": "ookamiuo2",
-  "name": "ムスジガジ",
-  "grp": "HZ",
-  "size": 0.15,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "タウエガジ科",
   "ord": "スズキ目",
   "zone": "cold"
  },
@@ -4846,19 +2410,6 @@
   "zone": "cold"
  },
  {
-  "id": "azahata",
-  "name": "アザハタ",
-  "grp": "HA",
-  "size": 0.5,
-  "depth": [
-   10,
-   24
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "ruins"
- },
- {
   "id": "kokuhanara",
   "name": "コクハンアラ",
   "grp": "HA",
@@ -4868,19 +2419,6 @@
    24
   ],
   "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "ruins"
- },
- {
-  "id": "kappore",
-  "name": "カッポレ",
-  "grp": "AJ",
-  "size": 0.8,
-  "depth": [
-   10,
-   60
-  ],
-  "fam": "アジ科",
   "ord": "スズキ目",
   "zone": "ruins"
  },
@@ -4950,19 +2488,6 @@
   "zone": "ruins"
  },
  {
-  "id": "mikazukitsubame",
-  "name": "ナンヨウツバメウオ",
-  "grp": "CH",
-  "size": 0.45,
-  "depth": [
-   5,
-   25
-  ],
-  "fam": "スダレダイ科",
-  "ord": "スズキ目",
-  "zone": "ruins"
- },
- {
   "id": "isomaguro",
   "name": "イソマグロ",
   "grp": "SB",
@@ -4976,19 +2501,6 @@
   "zone": "ruins"
  },
  {
-  "id": "oomejirozame",
-  "name": "オオメジロザメ",
-  "grp": "-",
-  "size": 2.4,
-  "depth": [
-   10,
-   50
-  ],
-  "fam": "メジロザメ科",
-  "ord": "メジロザメ目",
-  "zone": "bluehole"
- },
- {
   "id": "sumirenaga",
   "name": "スミレナガハナダイ",
   "grp": "HA",
@@ -4996,19 +2508,6 @@
   "depth": [
    15,
    50
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "bluehole"
- },
- {
-  "id": "nagahanadai",
-  "name": "ナガハナダイ",
-  "grp": "HA",
-  "size": 0.12,
-  "depth": [
-   20,
-   55
   ],
   "fam": "ハタ科",
   "ord": "スズキ目",
@@ -5028,19 +2527,6 @@
   "zone": "bluehole"
  },
  {
-  "id": "blueholeanthias",
-  "name": "フタイロハナゴイ",
-  "grp": "HA",
-  "size": 0.1,
-  "depth": [
-   15,
-   55
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "bluehole"
- },
- {
   "id": "kinmemodoki2",
   "name": "キンメモドキ（深場）",
   "grp": "ME",
@@ -5050,19 +2536,6 @@
    50
   ],
   "fam": "ハタンポ科",
-  "ord": "スズキ目",
-  "zone": "bluehole"
- },
- {
-  "id": "himefuedai",
-  "name": "ヒメフエダイ",
-  "grp": "TA",
-  "size": 0.4,
-  "depth": [
-   5,
-   40
-  ],
-  "fam": "フエダイ科",
   "ord": "スズキ目",
   "zone": "bluehole"
  },
@@ -5078,32 +2551,6 @@
   "fam": "ゴンベ科",
   "ord": "スズキ目",
   "zone": "bluehole"
- },
- {
-  "id": "akebonohaze",
-  "name": "アケボノハゼ",
-  "grp": "HZ",
-  "size": 0.08,
-  "depth": [
-   40,
-   55
-  ],
-  "fam": "クロユリハゼ科",
-  "ord": "スズキ目",
-  "zone": "bluehole"
- },
- {
-  "id": "akamatsukasa",
-  "name": "アカマツカサ",
-  "grp": "ME",
-  "size": 0.25,
-  "depth": [
-   20,
-   28
-  ],
-  "fam": "イットウダイ科",
-  "ord": "キンメダイ目",
-  "zone": "cave"
  },
  {
   "id": "sukashitenjiku",
@@ -5145,45 +2592,6 @@
   "zone": "cave"
  },
  {
-  "id": "itohikihaze",
-  "name": "イトヒキハゼ",
-  "grp": "HZ",
-  "size": 0.1,
-  "depth": [
-   1,
-   4
-  ],
-  "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "cave"
- },
- {
-  "id": "dokutsubeni",
-  "name": "オキナワベニハゼ",
-  "grp": "HZ",
-  "size": 0.03,
-  "depth": [
-   10,
-   30
-  ],
-  "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "cave"
- },
- {
-  "id": "nezumigochi",
-  "name": "ネズミゴチ",
-  "grp": "HZ",
-  "size": 0.15,
-  "depth": [
-   1,
-   4
-  ],
-  "fam": "ネズッポ科",
-  "ord": "スズキ目",
-  "zone": "cave"
- },
- {
   "id": "kusafugu",
   "name": "クサフグ",
   "grp": "-",
@@ -5195,149 +2603,6 @@
   "fam": "フグ科",
   "ord": "フグ目",
   "zone": "cave"
- },
- {
-  "id": "kelpbass",
-  "name": "ケルプバス",
-  "grp": "HA",
-  "size": 0.5,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "ハタ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "giantseabass",
-  "name": "ジャイアントシーバス",
-  "grp": "HA",
-  "size": 2,
-  "depth": [
-   10,
-   40
-  ],
-  "fam": "イシナギ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "kelprockfish",
-  "name": "ケルプロックフィッシュ",
-  "grp": "KS",
-  "size": 0.35,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "メバル科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "kelpgreenling",
-  "name": "ペインテッドグリーンリング",
-  "grp": "KS",
-  "size": 0.2,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "アイナメ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "garibaldi",
-  "name": "ガリバルディ",
-  "grp": "SZ",
-  "size": 0.3,
-  "depth": [
-   2,
-   25
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "blacksmith",
-  "name": "ブラックスミス",
-  "grp": "SZ",
-  "size": 0.2,
-  "depth": [
-   2,
-   40
-  ],
-  "fam": "スズメダイ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "kelpsurfperch",
-  "name": "ブラックパーチ",
-  "grp": "BE",
-  "size": 0.3,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ウミタナゴ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "sheephead",
-  "name": "カリフォルニアシープヘッド",
-  "grp": "BE",
-  "size": 0.7,
-  "depth": [
-   3,
-   40
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "senorita",
-  "name": "セニョリータ",
-  "grp": "BE",
-  "size": 0.18,
-  "depth": [
-   1,
-   40
-  ],
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "opaleye",
-  "name": "オパールアイ",
-  "grp": "NZ",
-  "size": 0.4,
-  "depth": [
-   1,
-   20
-  ],
-  "fam": "メジナ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
- },
- {
-  "id": "giantkelpfish",
-  "name": "ジャイアントケルプフィッシュ",
-  "grp": "HZ",
-  "size": 0.4,
-  "depth": [
-   2,
-   20
-  ],
-  "fam": "アサヒギンポ科",
-  "ord": "スズキ目",
-  "zone": "kelp"
  },
  {
   "id": "sabahi",
@@ -5353,32 +2618,6 @@
   "zone": "estuary"
  },
  {
-  "id": "hamo",
-  "name": "ハモ",
-  "grp": "-",
-  "size": 1.3,
-  "depth": [
-   2,
-   30
-  ],
-  "fam": "ハモ科",
-  "ord": "ウナギ目",
-  "zone": "estuary"
- },
- {
-  "id": "maanago",
-  "name": "アナゴ",
-  "grp": "-",
-  "size": 0.6,
-  "depth": [
-   2,
-   8
-  ],
-  "fam": "アナゴ科",
-  "ord": "ウナギ目",
-  "zone": "estuary"
- },
- {
   "id": "konoshiro",
   "name": "コノシロ",
   "grp": "IW",
@@ -5386,19 +2625,6 @@
   "depth": [
    1,
    8
-  ],
-  "fam": "ニシン科",
-  "ord": "ニシン目",
-  "zone": "estuary"
- },
- {
-  "id": "sappa",
-  "name": "サッパ",
-  "grp": "IW",
-  "size": 0.15,
-  "depth": [
-   1,
-   6
   ],
   "fam": "ニシン科",
   "ord": "ニシン目",
@@ -5441,71 +2667,6 @@
   ],
   "fam": "ボラ科",
   "ord": "ボラ目",
-  "zone": "estuary"
- },
- {
-  "id": "akame",
-  "name": "アカメ",
-  "grp": "HA",
-  "size": 1,
-  "depth": [
-   3,
-   9
-  ],
-  "fam": "アカメ科",
-  "ord": "スズキ目",
-  "zone": "estuary"
- },
- {
-  "id": "hiiragi",
-  "name": "ヒイラギ",
-  "grp": "CH",
-  "size": 0.1,
-  "depth": [
-   2,
-   8
-  ],
-  "fam": "ヒイラギ科",
-  "ord": "スズキ目",
-  "zone": "estuary"
- },
- {
-  "id": "shimaisaki",
-  "name": "シマイサキ",
-  "grp": "TA",
-  "size": 0.25,
-  "depth": [
-   1,
-   5
-  ],
-  "fam": "シマイサキ科",
-  "ord": "スズキ目",
-  "zone": "estuary"
- },
- {
-  "id": "gomafuedai",
-  "name": "ゴマフエダイ",
-  "grp": "TA",
-  "size": 0.5,
-  "depth": [
-   1,
-   4
-  ],
-  "fam": "フエダイ科",
-  "ord": "スズキ目",
-  "zone": "estuary"
- },
- {
-  "id": "minamikurodai",
-  "name": "ミナミクロダイ",
-  "grp": "TA",
-  "size": 0.35,
-  "depth": [
-   1,
-   7
-  ],
-  "fam": "タイ科",
-  "ord": "スズキ目",
   "zone": "estuary"
  },
  {
@@ -5557,32 +2718,6 @@
    4
   ],
   "fam": "クロホシマンジュウダイ科",
-  "ord": "スズキ目",
-  "zone": "estuary"
- },
- {
-  "id": "tobihaze",
-  "name": "トビハゼ",
-  "grp": "HZ",
-  "size": 0.09,
-  "depth": [
-   0.9,
-   1.5
-  ],
-  "fam": "ハゼ科",
-  "ord": "スズキ目",
-  "zone": "estuary"
- },
- {
-  "id": "mahaze",
-  "name": "マハゼ",
-  "grp": "HZ",
-  "size": 0.18,
-  "depth": [
-   1,
-   5
-  ],
-  "fam": "ハゼ科",
   "ord": "スズキ目",
   "zone": "estuary"
  },
@@ -5639,32 +2774,6 @@
   "zone": "river"
  },
  {
-  "id": "unagi",
-  "name": "ウナギ",
-  "grp": "-",
-  "size": 0.7,
-  "depth": [
-   1,
-   6
-  ],
-  "fam": "ウナギ科",
-  "ord": "ウナギ目",
-  "zone": "river"
- },
- {
-  "id": "aburahaya",
-  "name": "アブラハヤ",
-  "grp": "KO",
-  "size": 0.1,
-  "depth": [
-   0.9,
-   3
-  ],
-  "fam": "コイ科",
-  "ord": "コイ目",
-  "zone": "river"
- },
- {
   "id": "ugui",
   "name": "ウグイ",
   "grp": "KO",
@@ -5672,32 +2781,6 @@
   "depth": [
    1,
    5
-  ],
-  "fam": "コイ科",
-  "ord": "コイ目",
-  "zone": "river"
- },
- {
-  "id": "kamatsuka",
-  "name": "カマツカ",
-  "grp": "KO",
-  "size": 0.18,
-  "depth": [
-   0.9,
-   3
-  ],
-  "fam": "コイ科",
-  "ord": "コイ目",
-  "zone": "river"
- },
- {
-  "id": "kawamutsu",
-  "name": "カワムツ",
-  "grp": "KO",
-  "size": 0.13,
-  "depth": [
-   0.9,
-   3
   ],
   "fam": "コイ科",
   "ord": "コイ目",
@@ -5808,19 +2891,6 @@
   "zone": "river"
  },
  {
-  "id": "entsuyui-juv",
-  "name": "エンツユイの幼魚",
-  "grp": "KO",
-  "size": 0.25,
-  "depth": [
-   1,
-   8
-  ],
-  "fam": "サッカー科",
-  "ord": "コイ目",
-  "zone": "river"
- },
- {
   "id": "gigi",
   "name": "ギギ",
   "grp": "KO",
@@ -5856,19 +2926,6 @@
    8
   ],
   "fam": "デンキナマズ科",
-  "ord": "ナマズ目",
-  "zone": "river"
- },
- {
-  "id": "pleco",
-  "name": "プレコ",
-  "grp": "KO",
-  "size": 0.3,
-  "depth": [
-   1,
-   8
-  ],
-  "fam": "ロリカリア科",
   "ord": "ナマズ目",
   "zone": "river"
  },
@@ -5912,19 +2969,6 @@
   "zone": "river"
  },
  {
-  "id": "iwana",
-  "name": "イワナ",
-  "grp": "SK",
-  "size": 0.35,
-  "depth": [
-   1,
-   7
-  ],
-  "fam": "サケ科",
-  "ord": "サケ目",
-  "zone": "river"
- },
- {
   "id": "benizake",
   "name": "ベニザケ",
   "grp": "SK",
@@ -5935,19 +2979,6 @@
   ],
   "fam": "サケ科",
   "ord": "サケ目",
-  "zone": "river"
- },
- {
-  "id": "pike",
-  "name": "パイク",
-  "grp": "TM",
-  "size": 1,
-  "depth": [
-   1,
-   8
-  ],
-  "fam": "カワカマス科",
-  "ord": "カワカマス目",
   "zone": "river"
  },
  {
@@ -6016,45 +3047,6 @@
   "zone": "deep"
  },
  {
-  "id": "ginzame",
-  "name": "ギンザメ",
-  "grp": "-",
-  "size": 0.9,
-  "depth": [
-   150,
-   430
-  ],
-  "fam": "ギンザメ科",
-  "ord": "ギンザメ目",
-  "zone": "deep"
- },
- {
-  "id": "darumazame",
-  "name": "ダルマザメ",
-  "grp": "-",
-  "size": 0.45,
-  "depth": [
-   150,
-   430
-  ],
-  "fam": "ヨロイザメ科",
-  "ord": "ツノザメ目",
-  "zone": "deep"
- },
- {
-  "id": "yoroizame",
-  "name": "ヨロイザメ",
-  "grp": "-",
-  "size": 1.3,
-  "depth": [
-   200,
-   430
-  ],
-  "fam": "ヨロイザメ科",
-  "ord": "ツノザメ目",
-  "zone": "deep"
- },
- {
   "id": "ondenzame",
   "name": "オンデンザメ",
   "grp": "-",
@@ -6081,32 +3073,6 @@
   "zone": "deep"
  },
  {
-  "id": "kagurazame",
-  "name": "カグラザメ",
-  "grp": "-",
-  "size": 4,
-  "depth": [
-   150,
-   430
-  ],
-  "fam": "カグラザメ科",
-  "ord": "カグラザメ目",
-  "zone": "deep"
- },
- {
-  "id": "mitsukurizame",
-  "name": "ミツクリザメ",
-  "grp": "-",
-  "size": 3,
-  "depth": [
-   250,
-   430
-  ],
-  "fam": "ミツクリザメ科",
-  "ord": "ネズミザメ目",
-  "zone": "deep"
- },
- {
   "id": "coelacanth",
   "name": "シーラカンス",
   "grp": "-",
@@ -6117,19 +3083,6 @@
   ],
   "fam": "シーラカンス科",
   "ord": "シーラカンス目",
-  "zone": "deep"
- },
- {
-  "id": "mehikari",
-  "name": "アオメエソ",
-  "grp": "SH",
-  "size": 0.15,
-  "depth": [
-   150,
-   430
-  ],
-  "fam": "アオメエソ科",
-  "ord": "ヒメ目",
   "zone": "deep"
  },
  {
@@ -6159,32 +3112,6 @@
   "zone": "deep"
  },
  {
-  "id": "yokozunaiwashi",
-  "name": "ヨコヅナイワシ",
-  "grp": "TA",
-  "size": 2.5,
-  "depth": [
-   300,
-   430
-  ],
-  "fam": "セキトリイワシ科",
-  "ord": "セキトリイワシ目",
-  "zone": "deep"
- },
- {
-  "id": "yokoeso",
-  "name": "ヨコエソ",
-  "grp": "SH",
-  "size": 0.12,
-  "depth": [
-   200,
-   430
-  ],
-  "fam": "ヨコエソ科",
-  "ord": "ワニトカゲギス目",
-  "zone": "deep"
- },
- {
   "id": "hounenneso",
   "name": "ホウネンエソ",
   "grp": "SH",
@@ -6194,45 +3121,6 @@
    400
   ],
   "fam": "ムネエソ科",
-  "ord": "ワニトカゲギス目",
-  "zone": "deep"
- },
- {
-  "id": "muneeso",
-  "name": "ムネエソ",
-  "grp": "SH",
-  "size": 0.07,
-  "depth": [
-   150,
-   430
-  ],
-  "fam": "ムネエソ科",
-  "ord": "ワニトカゲギス目",
-  "zone": "deep"
- },
- {
-  "id": "houraieso",
-  "name": "ホウライエソ",
-  "grp": "SH",
-  "size": 0.3,
-  "depth": [
-   200,
-   430
-  ],
-  "fam": "ワニトカゲギス科",
-  "ord": "ワニトカゲギス目",
-  "zone": "deep"
- },
- {
-  "id": "mitsumatayariuo",
-  "name": "ミツマタヤリウオ",
-  "grp": "SH",
-  "size": 0.35,
-  "depth": [
-   200,
-   430
-  ],
-  "fam": "ワニトカゲギス科",
   "ord": "ワニトカゲギス目",
   "zone": "deep"
  },
@@ -6250,19 +3138,6 @@
   "zone": "deep"
  },
  {
-  "id": "demenigisu",
-  "name": "デメニギス",
-  "grp": "SH",
-  "size": 0.15,
-  "depth": [
-   200,
-   430
-  ],
-  "fam": "デメニギス科",
-  "ord": "ニギス目",
-  "zone": "deep"
- },
- {
   "id": "oarfish",
   "name": "リュウグウノツカイ",
   "grp": "-",
@@ -6272,19 +3147,6 @@
    320
   ],
   "fam": "リュウグウノツカイ科",
-  "ord": "アカマンボウ目",
-  "zone": "deep"
- },
- {
-  "id": "sakegashira",
-  "name": "サケガシラ",
-  "grp": "-",
-  "size": 1.8,
-  "depth": [
-   100,
-   300
-  ],
-  "fam": "フリソデウオ科",
   "ord": "アカマンボウ目",
   "zone": "deep"
  },
@@ -6302,32 +3164,6 @@
   "zone": "deep"
  },
  {
-  "id": "hiuchidai",
-  "name": "オレンジラフィー",
-  "grp": "ME",
-  "size": 0.45,
-  "depth": [
-   250,
-   430
-  ],
-  "fam": "ヒウチダイ科",
-  "ord": "キンメダイ目",
-  "zone": "deep"
- },
- {
-  "id": "onikinme",
-  "name": "オニキンメ",
-  "grp": "SH",
-  "size": 0.16,
-  "depth": [
-   250,
-   430
-  ],
-  "fam": "オニキンメ科",
-  "ord": "キンメダイ目",
-  "zone": "deep"
- },
- {
   "id": "kinmedai",
   "name": "キンメダイ",
   "grp": "ME",
@@ -6341,58 +3177,6 @@
   "zone": "deep"
  },
  {
-  "id": "nannyoukinme",
-  "name": "ナンヨウキンメ",
-  "grp": "ME",
-  "size": 0.5,
-  "depth": [
-   200,
-   430
-  ],
-  "fam": "キンメダイ科",
-  "ord": "キンメダイ目",
-  "zone": "deep"
- },
- {
-  "id": "sodara",
-  "name": "ソコダラ",
-  "grp": "TR",
-  "size": 0.5,
-  "depth": [
-   250,
-   430
-  ],
-  "fam": "ソコダラ科",
-  "ord": "タラ目",
-  "zone": "deep"
- },
- {
-  "id": "anko",
-  "name": "アンコウ",
-  "grp": "-",
-  "size": 0.6,
-  "depth": [
-   100,
-   430
-  ],
-  "fam": "アンコウ科",
-  "ord": "アンコウ目",
-  "zone": "deep"
- },
- {
-  "id": "kurogutsu",
-  "name": "クロアンコウ",
-  "grp": "-",
-  "size": 0.5,
-  "depth": [
-   150,
-   400
-  ],
-  "fam": "アンコウ科",
-  "ord": "アンコウ目",
-  "zone": "deep"
- },
- {
   "id": "angler",
   "name": "チョウチンアンコウ",
   "grp": "-",
@@ -6403,32 +3187,6 @@
   ],
   "fam": "チョウチンアンコウ科",
   "ord": "アンコウ目",
-  "zone": "deep"
- },
- {
-  "id": "nodoguro",
-  "name": "アカムツ",
-  "grp": "TA",
-  "size": 0.35,
-  "depth": [
-   150,
-   400
-  ],
-  "fam": "ホタルジャコ科",
-  "ord": "スズキ目",
-  "zone": "deep"
- },
- {
-  "id": "ubemehamata",
-  "name": "ムツ",
-  "grp": "TA",
-  "size": 0.6,
-  "depth": [
-   100,
-   400
-  ],
-  "fam": "ムツ科",
-  "ord": "スズキ目",
   "zone": "deep"
  },
  {
@@ -6458,19 +3216,6 @@
   "zone": "deep"
  },
  {
-  "id": "medai",
-  "name": "メダイ",
-  "grp": "TA",
-  "size": 0.7,
-  "depth": [
-   100,
-   400
-  ],
-  "fam": "イボダイ科",
-  "ord": "スズキ目",
-  "zone": "deep"
- },
- {
   "id": "noro",
   "name": "ノロゲンゲ",
   "grp": "TR",
@@ -6481,19 +3226,6 @@
   ],
   "fam": "ゲンゲ科",
   "ord": "スズキ目",
-  "zone": "deep"
- },
- {
-  "id": "akanamada",
-  "name": "アカナマダ",
-  "grp": "-",
-  "size": 1.5,
-  "depth": [
-   150,
-   400
-  ],
-  "fam": "アカナマダ科",
-  "ord": "その他",
   "zone": "deep"
  }
 ]
