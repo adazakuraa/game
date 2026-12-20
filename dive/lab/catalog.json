@@ -3227,5 +3227,57 @@
   "fam": "ゲンゲ科",
   "ord": "スズキ目",
   "zone": "deep"
+ },
+ {
+  "id": "gomafuazarashi",
+  "name": "ゴマフアザラシ",
+  "grp": "哺乳類",
+  "size": 1.6,
+  "depth": [
+   0,
+   30
+  ],
+  "fam": "アザラシ科",
+  "ord": "食肉目",
+  "zone": "cold"
+ },
+ {
+  "id": "makkou",
+  "name": "マッコウクジラ",
+  "grp": "哺乳類",
+  "size": 15,
+  "depth": [
+   150,
+   430
+  ],
+  "fam": "マッコウクジラ科",
+  "ord": "クジラ目",
+  "zone": "deep"
+ },
+ {
+  "id": "humpback",
+  "name": "ザトウクジラ",
+  "grp": "哺乳類",
+  "size": 13,
+  "depth": [
+   5,
+   45
+  ],
+  "fam": "ナガスクジラ科",
+  "ord": "クジラ目",
+  "zone": "offshore"
+ },
+ {
+  "id": "shachi",
+  "name": "シャチ",
+  "grp": "哺乳類",
+  "size": 7,
+  "depth": [
+   0,
+   40
+  ],
+  "fam": "マイルカ科",
+  "ord": "クジラ目",
+  "zone": "offshore"
  }
 ]
