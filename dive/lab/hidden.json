@@ -70,13 +70,6 @@
   "grp": "ME"
  },
  {
-  "id": "itohikiaji-juv",
-  "name": "イトヒキアジの幼魚",
-  "fam": "アジ科",
-  "ord": "スズキ目",
-  "grp": "AJ"
- },
- {
   "id": "asiakoshoudai",
   "name": "アジアコショウダイ",
   "fam": "イサキ科",
@@ -371,20 +364,6 @@
   "grp": "SZ"
  },
  {
-  "id": "gitibera",
-  "name": "ギチベラ",
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "grp": "BE"
- },
- {
-  "id": "kugibera",
-  "name": "クギベラ",
-  "fam": "ベラ科",
-  "ord": "スズキ目",
-  "grp": "BE"
- },
- {
   "id": "shirotasuki",
   "name": "シロタスキベラ",
   "fam": "ベラ科",
@@ -429,13 +408,6 @@
  {
   "id": "parrotfish",
   "name": "ナンヨウブダイ",
-  "fam": "ブダイ科",
-  "ord": "スズキ目",
-  "grp": "BE"
- },
- {
-  "id": "hagebudai",
-  "name": "ハゲブダイ",
   "fam": "ブダイ科",
   "ord": "スズキ目",
   "grp": "BE"
@@ -1473,13 +1445,6 @@
   "id": "hamo",
   "name": "ハモ",
   "fam": "ハモ科",
-  "ord": "ウナギ目",
-  "grp": "-"
- },
- {
-  "id": "maanago",
-  "name": "アナゴ",
-  "fam": "アナゴ科",
   "ord": "ウナギ目",
   "grp": "-"
  },
