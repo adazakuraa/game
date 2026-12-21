@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { LABWATER } from './labwater/flag';
+import { FRAG_HEAD as LAB_FRAG_HEAD, FRAG_LIGHT as LAB_FRAG_LIGHT, OPTICS as LAB_OPTICS } from './labwater/optics';
 
 /** Shared uniforms referenced by every injected shader (update once per frame). */
 export const UW = {
@@ -61,6 +63,14 @@ export function patchFogChunks(): void {
   // water absorbs red first: tint the in-scattered path color
   gl_FragColor.rgb = mix( gl_FragColor.rgb * mix( vec3( 1.0 ), vec3( 0.55, 0.85, 1.0 ), fogFactor * 0.8 ), uwWaterColor( uwDir ), fogFactor );
 #endif`;
+  if (LABWATER) {
+    // ?labwater=1：霧は後処理（render/labwater/pipeline.ts）が掛ける。ここでは不透明物のアルファに「カメラからの距離 ÷ 1000」を書くだけ
+    C.fog_fragment = `#ifdef USE_FOG
+  #ifdef OPAQUE
+    gl_FragColor.a = clamp( distance( vFogWorld, cameraPosition ) / 1000.0, 0.0, 1.0 );
+  #endif
+#endif`;
+  }
 }
 
 const CAUSTIC_GLSL = /* glsl */ `
@@ -105,6 +115,11 @@ float uwNoise( vec3 p ) {
               mix( mix( uwHash( i + vec3( 0, 0, 1 ) ), uwHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( uwHash( i + vec3( 0, 1, 1 ) ), uwHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
 }
 `;
+
+// ?labwater=1：lab の光の式（直射への水の吸収と集光模様・環境光の深さ減衰）を、通常版の材質へそのまま差し込む。
+// 通常版の uCaustic（強さの float）と名前がぶつかるので、lab の集光模様のテクスチャは uLabCaustic にする。
+const LAB_HEAD = `${LAB_FRAG_HEAD.replace('varying vec3 vWPos;', '#define vWPos vUwPos').replace(/uCaustic\b/g, 'uLabCaustic')}\n`;
+const LAB_LIGHT = LAB_FRAG_LIGHT.replace(/uCaustic\b/g, 'uLabCaustic');
 
 type InjectOpts = {
   key: string;
@@ -215,6 +230,7 @@ export function underwaterMaterial<T extends THREE.MeshStandardMaterial>(mat: T,
     shader.uniforms.uSunCol = UW.uSunCol;
     shader.uniforms.uCamY = UW.uCamY;
     shader.uniforms.uMatCaustic = { value: strength };
+    if (LABWATER) { const { uCaustic: lc, uTime: _t, ...rest } = LAB_OPTICS; Object.assign(shader.uniforms, rest, { uLabCaustic: lc }); }
     if (o.uniforms) Object.assign(shader.uniforms, o.uniforms);
     mat.userData.shader = shader;
     shader.vertexShader =
@@ -237,7 +253,7 @@ export function underwaterMaterial<T extends THREE.MeshStandardMaterial>(mat: T,
   }`,
         );
     shader.fragmentShader =
-      `${uwMobile ? '#define UW_MOBILE\n' : ''}${o.noCaustic ? `#define UW_NO_CAUSTIC\n#define UW_CAUSTIC_MEAN ${CAUSTIC_MEAN.toFixed(3)}\n` : ''}${CAUSTIC_GLSL}\nuniform float uMatCaustic;\n${o.fragHead ?? ''}\n` +
+      `${LABWATER ? LAB_HEAD : ''}${uwMobile ? '#define UW_MOBILE\n' : ''}${o.noCaustic ? `#define UW_NO_CAUSTIC\n#define UW_CAUSTIC_MEAN ${CAUSTIC_MEAN.toFixed(3)}\n` : ''}${CAUSTIC_GLSL}\nuniform float uMatCaustic;\n${o.fragHead ?? ''}\n` +
       shader.fragmentShader
         .replace('void main() {', `${UW_BUMP}\n${o.fragFuncs ?? ''}\nvoid main() {`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fragEmissive ?? ''}`)
@@ -245,9 +261,10 @@ export function underwaterMaterial<T extends THREE.MeshStandardMaterial>(mat: T,
         .replace('#include <color_fragment>', `#include <color_fragment>\n${o.fragDiffuse ?? ''}`)
         .replace('#include <fog_fragment>', o.darkFog ? THREE.ShaderChunk.fog_fragment.replace(/fogColor/g, '( fogColor * vColor.r )') : '#include <fog_fragment>')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.fragBeforeLights ?? ''}`)
+        .replace('#include <lights_fragment_end>', LABWATER ? `#include <lights_fragment_end>\n${LAB_LIGHT}` : '#include <lights_fragment_end>')
         .replace(
           '#include <opaque_fragment>',
-          `{
+          LABWATER ? '#include <opaque_fragment>' : `{
     float upF = clamp( normalize( vUwNrm ).y * 0.8 + 0.25, 0.0, 1.0 );
     float depthF = exp( min( vUwPos.y, 0.0 ) / 13.0 );
     vec2 cp = ( vUwPos.xz - vUwPos.y * uSunDir.xz / uSunDir.y ) * 0.32;
@@ -275,7 +292,7 @@ export function underwaterMaterial<T extends THREE.MeshStandardMaterial>(mat: T,
   #include <opaque_fragment>`,
         );
   };
-  mat.customProgramCacheKey = () => 'uw-' + o.key + (o.noCaustic ? '-nc' : '') + (uwMobile ? '-m' : '');
+  mat.customProgramCacheKey = () => (LABWATER ? 'lw-' : 'uw-') + o.key + (o.noCaustic ? '-nc' : '') + (uwMobile ? '-m' : '');
   return mat;
 }
 

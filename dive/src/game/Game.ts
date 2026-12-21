@@ -15,8 +15,10 @@ import { buildHandSpear, buildKnife, buildSpeargun } from './gearModels';
 import { BIG_KG, DISH, FISHING, fuguGradeOf, fuguScore, marketPrice, PENALTY, STORY, edibleInfo, isFugu, isGoodCatch, repelTier, fmtKg, nightOf, repLevel, timeLabel, weightOf, type Catch, type DishId } from './fishing';
 import { AIR_TANK, evaluateShot, gradeOf, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT, PHOTO, SHOP, yen, type GearId, type ShopItem } from './photoScore';
 import { patchFogChunks, UW } from '../render/underwater';
+import { LABWATER } from '../render/labwater/flag';
+import { LabWater } from '../render/labwater';
 import { Terrain } from '../world/terrain';
-import { ESTUARY_WEDGE, Environment, RIVER_WATER, ZONE_WATER } from '../world/environment';
+import { ESTUARY_WEDGE, Environment, NIGHTLIGHT, RIVER_WATER, ZONE_WATER } from '../world/environment';
 import { Waterfall } from '../world/waterfall';
 import { Flora } from '../world/flora';
 import { Creatures, APPROACH, CURIOUS, OCTO, type PhotoTarget, type SpeciesRuntime } from '../life/creatures';
@@ -181,6 +183,8 @@ export class Game {
   private camera = new THREE.PerspectiveCamera(68, 1, 0.08, 1000);
   private terrain = new Terrain();
   private env: Environment;
+  /** ?labwater=1 のときだけ。lab の水の描画（PR-1）。null なら従来の描画 */
+  private labWater: LabWater | null = null;
   private flora: Flora;
   private creatures: Creatures;
   private input: Input;
@@ -398,6 +402,7 @@ export class Game {
     this.audio.unlock();   // はじめからサウンドは ON。ブラウザが許せばタイトルからすぐ鳴り、許さなければ最初のタップで鳴りはじめる
     this.scene.add(this.camera);
     this.env = new Environment(this.scene, this.camera, mobile);
+    if (LABWATER) this.labWater = new LabWater(this.renderer, mobile);
     this.scene.environment = this.makeEnvMap();
     this.scene.environmentIntensity = 0.6;
     mark('env');
@@ -4905,6 +4910,15 @@ export class Game {
     if (this.state === 'diving' && !this.paused) this.updateBaitVisual(dt);
     this.flora.update(cp, this.time);
     this.env.update(dt, this.camera, this.renderer, this.time);
+    if (this.labWater) {
+      const e = this.env, depthNow = Math.max(0, -cp.y);
+      const moon = e.night * Math.exp(-depthNow / NIGHTLIGHT.moonDepth) * (1 - e.shade);
+      this.labWater.update(dt, this.time, zoneAt(cp.x, cp.z), e.sun, e.hemi, {
+        darkness: e.darkness, night: e.night, weatherLight: e.weatherLight,
+        moonSun: NIGHTLIGHT.moonSun * moon * e.weatherLight,
+        moonAmb: NIGHTLIGHT.amb * e.night * Math.exp(-depthNow / NIGHTLIGHT.ambDepth) * (1 - e.shade) * (0.6 + 0.4 * e.weatherLight),
+      });
+    }
     this.updateBlood(dt);
     this.waterfall.update(dt, this.camera, this.time);
     // image-based fill only adds sheen near the surface; it must not flatten the sun/shade contrast
@@ -4922,7 +4936,7 @@ export class Game {
     this.audio.update(dt, { diving: this.state === 'diving' && !this.paused, depth: -cp.y, reef: this.state === 'diving' ? reefNear : reefNear * 0.4, whale, deep, air: this.air });
 
     this.diag.beforeRender();
-    this.renderer.render(this.scene, this.camera);
+    if (this.labWater) this.labWater.render(this.scene, this.camera); else this.renderer.render(this.scene, this.camera);
     this.diag.afterRender(this.creatures);
     if (this.captureReq !== undefined) {
       const t = this.captureReq;
