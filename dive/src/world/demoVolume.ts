@@ -1,5 +1,7 @@
 // 検査用の立体区画（?sdfdemo=1）。サンゴ礁の西寄りの一角（x −40〜40、z 200〜280）に、岩のアーチ（下をくぐれる）と庇を 1 つずつ置く。
 // 範囲の縁では形が消えて、距離場が高さ場（y − 自然な海底）と一致する＝継ぎ目が出ない。移植の本番では、エリアごとの区画がこの形で登録される。
+import { AREA_PLACE_BY_ID } from './areaPlace';
+import { registerAreaHeight } from './areaHeight';
 import { heightAtBase } from './layout';
 import { smin } from './sdfMath';
 import { registerPatch, type Sdf } from './volumes';
@@ -55,4 +57,10 @@ export function registerDemoVolume(): void {
       return b;
     },
   });
+}
+
+/** 検査用（?areademo=1）：サンゴ礁の箱に、ゆるい起伏の「lab の床」を差し込む。箱の中は lab の床、接続帯でなめらかに今の地形へ */
+export function registerDemoAreaHeight(): void {
+  const reef = AREA_PLACE_BY_ID.get('reef')!;
+  registerAreaHeight(reef, (lx, lz) => -9 + 3 * Math.sin(lx * 0.09) * Math.cos(lz * 0.09));
 }

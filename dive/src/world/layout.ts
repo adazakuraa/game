@@ -1,5 +1,6 @@
 import { clamp, fbm2, lerp, ridged2, simplex2, smoothstep } from '../utils/noise';
 import { hasPatches, patchAt, volumeRevision } from './volumes';
+import { areaHeightRevision, blendAreaHeight, hasAreaHeights } from './areaHeight';
 
 // World axes: y up (surface y=0), z increases offshore, x along the shore.
 export const WORLD = { minX: -430, maxX: 430, minZ: -660, maxZ: 1080 };
@@ -429,6 +430,7 @@ let MODE: 0 | 1 | 2 = 0;
 export function heightAt(x: number, z: number): number {
   // エリア移植 PR-2：立体区画（庇・横穴を持つ地形）の範囲では、区画の「上から見た床」を返す
   if (hasPatches()) { const p = patchAt(x, z); if (p) return p.top(x, z); }
+  if (hasAreaHeights()) return blendAreaHeight(x, z, heightCore(x, z)); // PR-3：lab の床を重みで混ぜる
   return heightCore(x, z);
 }
 
@@ -441,8 +443,9 @@ export function heightAtBase(x: number, z: number): number {
 export function surfaceTopAt(x: number, z: number): number {
   if (hasPatches()) { const p = patchAt(x, z); if (p) return p.top(x, z); }
   const m = MODE; MODE = 1;
-  const h = heightCore(x, z);
+  let h = heightCore(x, z);
   MODE = m;
+  if (hasAreaHeights()) h = blendAreaHeight(x, z, h);
   return h;
 }
 
@@ -961,9 +964,9 @@ const hfAt = (ix: number, iz: number) => {
   return v;
 };
 /** heightAt for things that only need the floor within a few centimetres (creatures); much cheaper. */
-let hfRev = volumeRevision;
+let hfRev = volumeRevision + areaHeightRevision;
 export function heightFast(x: number, z: number): number {
-  if (hfRev !== volumeRevision) { hfGrid.fill(NaN); hfRev = volumeRevision; } // 立体区画が増減したら格子を作り直す
+  if (hfRev !== volumeRevision + areaHeightRevision) { hfGrid.fill(NaN); hfRev = volumeRevision + areaHeightRevision; } // 立体区画が増減したら格子を作り直す
   const fx = (x - HF_X0) / HF_RES, fz = (z - HF_Z0) / HF_RES;
   const ix = Math.floor(fx), iz = Math.floor(fz);
   if (ix < 0 || iz < 0 || ix >= HF_W - 1 || iz >= HF_H - 1) return heightAt(x, z);

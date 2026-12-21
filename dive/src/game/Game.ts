@@ -20,7 +20,7 @@ import { LabWater } from '../render/labwater';
 import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
-import { registerDemoVolume } from '../world/demoVolume';
+import { registerDemoAreaHeight, registerDemoVolume } from '../world/demoVolume';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, NIGHTLIGHT, RIVER_WATER, ZONE_WATER } from '../world/environment';
 import { Waterfall } from '../world/waterfall';
@@ -385,6 +385,7 @@ export class Game {
     void document.fonts?.ready.then(() => this.alignBootBoat());
     patchFogChunks();
     if (/[?&]sdfdemo=1(&|$)/.test(location.search)) registerDemoVolume(); // 検査用の立体区画（PR-2）
+    if (/[?&]areademo=1(&|$)/.test(location.search)) registerDemoAreaHeight(); // 検査用のエリア高さ場の置き換え（PR-3）
     const mobile = matchMedia('(pointer: coarse)').matches;
     this.dprCap = mobile ? 1.5 : 2;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });

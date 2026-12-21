@@ -5,9 +5,9 @@
  */
 const path = require('path'), http = require('http'), fs = require('fs');
 let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('playwright-core')); }
-const arg = (k, d) => (process.argv.find((a) => a.startsWith('--' + k + '=')) || '').split('=')[1] || d;
+const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const FILE = process.argv.slice(2).find((a) => !a.startsWith('--')) || path.join(__dirname, '..', 'dist', 'play.html');
-const OUT = arg('out', '/tmp/vol'), DEMO = arg('demo', '1');
+const OUT = arg('out', '/tmp/vol'), DEMO = arg('demo', '1'), Q = arg('q', ''); // --q=&areademo=1 のように URL を足せる
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const html = fs.readFileSync(FILE);
@@ -22,7 +22,7 @@ const OUT = arg('out', '/tmp/vol'), DEMO = arg('demo', '1');
   page.on('console', (m) => { if (/WebGL|Shader|framebuffer|ERROR:/i.test(m.text()) && !/GPU stall|parallel_shader|GLB ではない|読めません/.test(m.text())) errs.push(m.text().slice(0, 800)); });
   page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 300)));
   await page.addInitScript((sv) => localStorage.setItem('blue-depths-save-v1', JSON.stringify(sv)), seed);
-  await page.goto(`http://127.0.0.1:${server.address().port}/?sdfdemo=${DEMO}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?sdfdemo=${DEMO}${Q}`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 120000 });
   await page.waitForTimeout(1500);
   const res = await page.evaluate(async () => {
@@ -54,6 +54,7 @@ const OUT = arg('out', '/tmp/vol'), DEMO = arg('demo', '1');
     // 縁（x=-40 の手前）：距離場と高さ場（y − 自然な海底）が合うか
     const e = H.volumeAt(-39.9, H.heightAt(-39.9, 240), 240); out.edgeSdfAtTop = e && +e.sdf.toFixed(3);
     out.tiles = H.volumeTiles();
+    out.areaDemo = { centerReef: +H.heightAt(-60, 235).toFixed(2), wantCenter: +(-9 + 3 * Math.sin(0) * Math.cos(0)).toFixed(2), band: +H.heightAt(-60 + 75 + 9, 235).toFixed(2), outside: +H.heightAt(-60 + 75 + 30, 235).toFixed(2) };
     return out;
   });
   console.log(JSON.stringify(res, null, 1));
