@@ -15,10 +15,13 @@ export const CURRENT = new THREE.Vector2(0.8, 0.6).normalize(); // 流れの向�
 type Rock = { x: number; z: number; r: number; h: number; seed: number; y: number };
 
 const tl = new THREE.TextureLoader();
+/** 質感の読み先。lab 単体は play.html と同じ階層の tex/。通常版に組み込む時は setTexBase('lab/tex/') で変える */
+let TEX_BASE = 'tex/';
+export function setTexBase(b: string): void { TEX_BASE = b; }
 // Poly Haven CC0（lab/tex/CREDITS.md）。play.html と同じ階層の tex/ から読む。
 // <名前>.webp＝色、<名前>_r.webp＝起伏（R,G＝法線の xy、B＝高さ）
 export function tex(name: string, srgb: boolean) {
-  const t = tl.load(`tex/${name}.webp`);
+  const t = tl.load(`${TEX_BASE}${name}.webp`);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = 8;

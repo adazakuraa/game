@@ -28,3 +28,21 @@ export function blendAreaHeight(x: number, z: number, base: number): number {
   }
   return h;
 }
+
+// ---- lab のエリアが自前の地面・景色を持つ箱（箱の中だけ。接続帯は今の地形が描く）
+// Terrain の描画は箱の中を捨て（シェーダの uAreaBox）、景色の置き物（ScatterSet）は箱の中の分を作らない。
+import * as THREE from 'three';
+export const MAX_BOXES = 12;
+/** (minX, minZ, maxX, maxZ)。使わない枠は 0 の箱＝何も捨てない */
+export const areaBoxUniform = { value: Array.from({ length: MAX_BOXES }, () => new THREE.Vector4()) };
+const boxes: THREE.Vector4[] = [];
+export function addReplacedBox(place: AreaPlace): void {
+  const b = new THREE.Vector4(place.cx - place.half, place.cz - place.half, place.cx + place.half, place.cz + place.half);
+  boxes.push(b);
+  areaBoxUniform.value[boxes.length - 1].copy(b);
+}
+export function inReplacedBox(x: number, z: number): boolean {
+  for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x > b.x && x < b.z && z > b.y && z < b.w) return true; }
+  return false;
+}
+export const hasReplacedBoxes = (): boolean => boxes.length > 0;

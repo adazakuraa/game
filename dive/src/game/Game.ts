@@ -20,6 +20,7 @@ import { LabWater } from '../render/labwater';
 import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
+import { LabAreas, labAreaIds } from '../world/labAreas';
 import { registerDemoAreaHeight, registerDemoVolume } from '../world/demoVolume';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, NIGHTLIGHT, RIVER_WATER, ZONE_WATER } from '../world/environment';
@@ -188,6 +189,8 @@ export class Game {
   private terrain = new Terrain();
   /** 立体区画（庇・横穴を持つ地形。PR-2）のメッシュ。区画が無ければ何もしない */
   private volumes = new VolumeTerrain();
+  /** ?labareas=... のときだけ。lab のエリアを世界に組み込む（PR-4〜）。null なら従来の世界 */
+  private labAreas: LabAreas | null = null;
   private env: Environment;
   /** ?labwater=1 のときだけ。lab の水の描画（PR-1）。null なら従来の描画 */
   private labWater: LabWater | null = null;
@@ -416,6 +419,7 @@ export class Game {
     mark('env');
     this.scene.add(this.terrain.group);
     this.scene.add(this.volumes.group);
+    { const ids = labAreaIds(); if (ids.length) { this.labAreas = new LabAreas(ids, mobile); this.scene.add(this.labAreas.group); } } // 景色（Flora）より先に：箱の中の今の景色を作らないため
     this.flora = new Flora();
     void this.flora.loadModels().then(() => { (window as unknown as { __floraModels?: string[] }).__floraModels = this.flora.modelStatus; }).catch((e) => console.warn("景色モデルの読み込みに失敗:", e));
     mark('flora');
@@ -4913,6 +4917,7 @@ export class Game {
     if (this.state === 'result') this.terrain.update(cp.x, cp.z, this.terrain.radius, 99, RESULT_TERRAIN_MS);
     else this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
     this.volumes.update(cp.x, cp.z, this.state === 'diving' ? 1 : 2);
+    this.labAreas?.update(this.time, dt, this.camera);
     // プロローグの説明中も生き物は動かす（説明を読み終えた瞬間に周りの様子が変わらないように）
     if (!this.paused || this.state === 'title' || !$('prologue').classList.contains('hidden')) {
       this.creatures.lightOn = this.env.lightOn;
