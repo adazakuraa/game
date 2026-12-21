@@ -38,6 +38,7 @@
 | `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など。川（`RIVER_PATH`）・滝・海外の川魚の「大淵」（`OBUCHI`・`obuchiAt`）も |
 | `src/world/terrain.ts` / `flora.ts` / `scatter.ts` / `colliders.ts` / `surface.ts` | 地形チャンク、サンゴ・海藻、インスタンス配置、当たり判定、足元の高さ |
 | `src/render/labwater/`・`src/world/areaEnv.ts` | エリア移植 PR-1：lab の水の描画（光学・集光模様・後処理の霧と光の筋・ボケ）と、エリアごとの水の値 `AREA_ENV`。`?labwater=1` のときだけ有効（既定は従来）。確認は `scripts/probe-labwater.cjs`。設計は `docs/AREA-PORT-PLAN.md` |
+| `src/world/volumes.ts`・`volumeTerrain.ts`・`volumeMove.ts`・`sdfTiles.ts`・`sdfMath.ts` | エリア移植 PR-2：立体区画（庇・横穴・アーチなど高さ場で表せない地形）。登録所・距離場のメッシュ・距離場での当たり判定。`?sdfdemo=1` の検査用区画は `demoVolume.ts`、確認は `scripts/probe-volume.cjs`。設計は `docs/AREA-PORT-PLAN.md` §6 |
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
 | `src/render/underwater.ts` / `textures.ts` / `baked.ts` | 水中シェーダの共通部分、手続きテクスチャ、焼いたテクスチャと PBR |
 | `src/ui/minimap.ts` | ミニマップと海図 |

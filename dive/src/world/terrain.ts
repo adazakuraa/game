@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { bottomMaterial, caveMouthGLSL, caveMouthShade, surfaceTopAt, WORLD } from './layout';
 import { PBR_FUNCS, underwaterMaterial } from '../render/underwater';
 import { baked, pbr } from '../render/baked';
+import { patchOverlaps } from './volumes';
 
 const CHUNK = 40;
 
@@ -225,6 +226,7 @@ export class Terrain {
       for (let cx = c0x; cx <= c1x; cx++) {
         if ((cx + 1) * CHUNK < WORLD.minX - (this.radius + CHUNK) || cx * CHUNK > WORLD.maxX + (this.radius + CHUNK)) continue;
         if ((cz + 1) * CHUNK < WORLD.minZ - (this.radius + CHUNK) || cz * CHUNK > WORLD.maxZ + (this.radius + CHUNK)) continue;
+        if (patchOverlaps(cx * CHUNK, cz * CHUNK, CHUNK)) continue; // 立体区画の範囲は VolumeTerrain がメッシュを置く（PR-2）
         const k = this.key(cx, cz);
         const dx = (cx + 0.5) * CHUNK - x;
         const dz = (cz + 0.5) * CHUNK - z;

@@ -17,6 +17,10 @@ import { AIR_TANK, evaluateShot, gradeOf, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT,
 import { patchFogChunks, UW } from '../render/underwater';
 import { LABWATER } from '../render/labwater/flag';
 import { LabWater } from '../render/labwater';
+import { VolumeTerrain } from '../world/volumeTerrain';
+import { resolveVolume } from '../world/volumeMove';
+import { patchAt } from '../world/volumes';
+import { registerDemoVolume } from '../world/demoVolume';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, NIGHTLIGHT, RIVER_WATER, ZONE_WATER } from '../world/environment';
 import { Waterfall } from '../world/waterfall';
@@ -182,6 +186,8 @@ export class Game {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(68, 1, 0.08, 1000);
   private terrain = new Terrain();
+  /** 立体区画（庇・横穴を持つ地形。PR-2）のメッシュ。区画が無ければ何もしない */
+  private volumes = new VolumeTerrain();
   private env: Environment;
   /** ?labwater=1 のときだけ。lab の水の描画（PR-1）。null なら従来の描画 */
   private labWater: LabWater | null = null;
@@ -378,6 +384,7 @@ export class Game {
     this.alignBootBoat();
     void document.fonts?.ready.then(() => this.alignBootBoat());
     patchFogChunks();
+    if (/[?&]sdfdemo=1(&|$)/.test(location.search)) registerDemoVolume(); // 検査用の立体区画（PR-2）
     const mobile = matchMedia('(pointer: coarse)').matches;
     this.dprCap = mobile ? 1.5 : 2;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
@@ -407,6 +414,7 @@ export class Game {
     this.scene.environmentIntensity = 0.6;
     mark('env');
     this.scene.add(this.terrain.group);
+    this.scene.add(this.volumes.group);
     this.flora = new Flora();
     void this.flora.loadModels().then(() => { (window as unknown as { __floraModels?: string[] }).__floraModels = this.flora.modelStatus; }).catch((e) => console.warn("景色モデルの読み込みに失敗:", e));
     mark('flora');
@@ -2319,6 +2327,7 @@ export class Game {
     this.titleCamera(this.titleT);
     const cp = this.camera.position;
     this.terrain.prime(cp.x, cp.z, 80);
+    this.volumes.prime(cp.x, cp.z);
     this.weather = weatherOf(this.save.day ?? 1);
     const w = WEATHER[this.weather];
     this.env.weatherLight = w.light; this.env.weatherFog = w.fog;
@@ -2551,7 +2560,7 @@ export class Game {
       this.ensureMinimap();
       this.flora.boat.visible = !this.ads;
       // 足元のまわりだけ同期で作る（以前は半径 80m を一度に作って 100〜500ms 止まっていた）。残りは暗転の間にコマを分けて作る（primeTerrainSpread）
-      this.diveProbe.time('地形（足元）', () => this.terrain.prime(site.x, site.z, 30));
+      this.diveProbe.time('地形（足元）', () => { this.terrain.prime(site.x, site.z, 30); this.volumes.prime(site.x, site.z); });
       this.creatures.night = !this.ads && nightOf(this.save.clock ?? 0) >= 0.5;
       // Phase 4: the day's weather shapes this dive (ADS dives are always calm and clear)
       this.weather = this.ads ? 'sunny' : weatherOf(this.save.day ?? 1);
@@ -3462,10 +3471,13 @@ export class Game {
     resolveSphere(p, 0.4, this.vel);
     this.flora.collideDynamic(p, 0.4, this.vel);
     this.creatures.collideBig(p, 0.4, this.vel);
-    const ground = heightAt(p.x, p.z) + 0.7;
-    if (p.y < ground) {
-      p.y = ground;
-      this.vel.y = Math.max(0, this.vel.y);
+    // 立体区画（庇・横穴・アーチ）の中は距離場で当てる（下をくぐれる）。外は従来の高さ場の床
+    if (!resolveVolume(p, this.vel)) {
+      const ground = heightAt(p.x, p.z) + 0.7;
+      if (p.y < ground) {
+        p.y = ground;
+        this.vel.y = Math.max(0, this.vel.y);
+      }
     }
     if (p.y > -0.35) {
       p.y = -0.35;
@@ -4899,6 +4911,7 @@ export class Game {
     // 結果画面のあいだは、裏で次のホームの地形を 1 フレーム RESULT_TERRAIN_MS ミリ秒ずつ作る（画面は止まった紙面なので少し多めに）
     if (this.state === 'result') this.terrain.update(cp.x, cp.z, this.terrain.radius, 99, RESULT_TERRAIN_MS);
     else this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
+    this.volumes.update(cp.x, cp.z, this.state === 'diving' ? 1 : 2);
     // プロローグの説明中も生き物は動かす（説明を読み終えた瞬間に周りの様子が変わらないように）
     if (!this.paused || this.state === 'title' || !$('prologue').classList.contains('hidden')) {
       this.creatures.lightOn = this.env.lightOn;
@@ -5001,6 +5014,10 @@ export class Game {
       fuguScore: (q: number, p: number, left: number, finished = true) => fuguScore(q, p, left, finished),
       /** F4 追修正 (102)：トラフグ 1kg の市場価格（免許あり・腕前指定） */
       fuguMarket: (grade?: 'top' | 'good' | 'ok') => marketPrice(SPECIES_BY_ID.get('torafugu') ?? [...SPECIES_BY_ID.values()].find((d) => /トラフグ/.test(d.name))!, 1, true, grade),
+      /** PR-2：立体区画の検査。(x,y,z) の距離場と上から見た床、当たり判定を 1 回かけた位置（区画の外なら handled=false） */
+      volumeAt: (x: number, y: number, z: number) => { const pa = patchAt(x, z); return pa ? { id: pa.id, sdf: pa.sdf(x, y, z), top: pa.top(x, z) } : null; },
+      volumeResolve: (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z), vv = new THREE.Vector3(); const handled = resolveVolume(v, vv); return { handled, x: v.x, y: v.y, z: v.z }; },
+      volumeTiles: () => this.volumes.group.children.length,
       /** Phase 9: seabed / land height at (x, z) and its zone */
       heightAt: (x: number, z: number) => heightAt(x, z),
       /** 修正バッチ2 F2: 足元の高さ（岩・サンゴ頭の上面を含む） */
