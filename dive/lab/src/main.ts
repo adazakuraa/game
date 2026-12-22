@@ -499,6 +499,29 @@ const AREA_LIST: { id: string; name: string; zones: string[] }[] = [
 ];
 let listArea: string | null = null;
 function areaSpecies(a: { zones: string[] }) { return catalog.filter((e) => a.zones.includes(e.zone ?? '')); }
+// 形サンプル：風船感対策（体型別）と特殊体形の代表種を、型・グループつきで選べるリスト（2026-12-22 追加）
+const SAMPLE_LIST: { id: string; label: string; sec: string }[] = [
+  { id: 'piraruku', label: 'F1', sec: '通常魚（体型別サンプル）' },
+  { id: 'ainame', label: 'F2', sec: '通常魚（体型別サンプル）' },
+  { id: 'adeyakko', label: 'F3 側扁・高体', sec: '通常魚（体型別サンプル）' },
+  { id: 'sardine', label: 'F4', sec: '通常魚（体型別サンプル）' },
+  { id: 'houbou', label: 'F5', sec: '通常魚（体型別サンプル）' },
+  { id: 'kasago', label: 'F5（追加）', sec: '通常魚（体型別サンプル）' },
+  { id: 'denkinamazu', label: 'F6', sec: '通常魚（体型別サンプル）' },
+  { id: 'moray', label: 'F7 ウツボ型', sec: '通常魚（体型別サンプル）' },
+  { id: 'angler', label: 'F8', sec: '通常魚（体型別サンプル）' },
+  { id: 'hakofugu', label: 'F9 箱型', sec: '通常魚（体型別サンプル）' },
+  { id: 'nekozame', label: 'F10', sec: '通常魚（体型別サンプル）' },
+  { id: 'gar', label: 'F12', sec: '通常魚（体型別サンプル）' },
+  { id: 'madaraei', label: 'エイ類', sec: '特殊体形サンプル' },
+  { id: 'manta', label: 'エイ類', sec: '特殊体形サンプル' },
+  { id: 'shachi', label: 'クジラ類', sec: '特殊体形サンプル' },
+  { id: 'humpback', label: 'クジラ類', sec: '特殊体形サンプル' },
+  { id: 'plesiosaurus', label: '絶滅種', sec: '特殊体形サンプル' },
+  { id: 'tatsunootoshigo', label: 'ヨウジウオ類', sec: '特殊体形サンプル' },
+  { id: 'gomafuazarashi', label: '鰭脚類', sec: '特殊体形サンプル' },
+];
+function sampleSpecies() { return SAMPLE_LIST.map((s) => ({ s, e: catalog.find((c) => c.id === s.id)! })).filter((x) => x.e); }
 function renderList() {
   const list = $('list');
   list.innerHTML = '';
@@ -510,6 +533,29 @@ function renderList() {
       b.textContent = `${a.name}（${areaSpecies(a).length}種）${(areaNotes[a.id] ?? '').trim() ? ' ●' : ''}`;
       b.addEventListener('click', () => { listArea = a.id; renderList(); });
       list.appendChild(b);
+    }
+    const sb = document.createElement('button');
+    sb.textContent = `形サンプル（${sampleSpecies().length}種）`;
+    sb.addEventListener('click', () => { listArea = 'samples'; renderList(); });
+    list.appendChild(sb);
+  } else if (listArea === 'samples') {
+    const back = document.createElement('button');
+    back.textContent = '← 一覧の選択に戻る';
+    back.addEventListener('click', () => { listArea = null; renderList(); });
+    list.appendChild(back);
+    const items = sampleSpecies();
+    const es = items.map((x) => x.e);
+    let curSec = '';
+    for (const { s, e } of items) {
+      if (s.sec !== curSec) {
+        curSec = s.sec;
+        const h = document.createElement('div'); h.className = 'ord'; h.textContent = curSec; list.appendChild(h);
+      }
+      const b = document.createElement('button');
+      b.textContent = `${e.name}（${s.label}）`;
+      b.addEventListener('click', () => { listContext = es; list.classList.remove('show'); openView(e.id); });
+      list.appendChild(b);
+      listBtns.set(e.id, b);
     }
   } else {
     const a = AREA_LIST.find((x) => x.id === listArea)!;
