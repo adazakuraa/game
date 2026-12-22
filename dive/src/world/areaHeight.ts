@@ -37,6 +37,7 @@ export const MAX_BOXES = 16;
 export const areaBoxUniform = { value: Array.from({ length: MAX_BOXES }, () => new THREE.Vector4()) };
 const boxes: THREE.Vector4[] = [];
 const boxZone: string[] = [];
+const boxPlace: AreaPlace[] = [];
 /** 箱の中のゾーン（zoneAt が使う）。箱の外は null */
 export function hostedZoneAt(x: number, z: number): string | null {
   for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x > b.x && x < b.z && z > b.y && z < b.w) return boxZone[i]; }
@@ -46,6 +47,7 @@ export function addReplacedBox(place: AreaPlace): void {
   const b = new THREE.Vector4(place.cx - place.half, place.cz - place.half, place.cx + place.half, place.cz + place.half);
   boxes.push(b);
   boxZone.push(place.id);
+  boxPlace.push(place);
   areaBoxUniform.value[boxes.length - 1].copy(b);
 }
 export function inReplacedBox(x: number, z: number): boolean {
@@ -53,3 +55,12 @@ export function inReplacedBox(x: number, z: number): boolean {
   return false;
 }
 export const hasReplacedBoxes = (): boolean => boxes.length > 0;
+
+/** 組み込み済みのエリアの「中にいる度合い」（ゲート用）。組み込んでいなければ null。洞窟はブルーホールの底の横穴から入るので、ブルーホールの中も「洞窟に入ってよい」に数える */
+export function hostedGateWeight(area: string, x: number, z: number): number | null {
+  let found = false, w = 0;
+  for (const p of boxPlace) {
+    if (p.id === area || (area === 'cave' && p.id === 'bluehole')) { found = true; w = Math.max(w, areaWeight(p, x, z)); }
+  }
+  return found ? w : null;
+}

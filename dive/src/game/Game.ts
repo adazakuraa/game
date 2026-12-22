@@ -21,7 +21,7 @@ import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
 import { LabAreas, labAreaIds, labAreasOn } from '../world/labAreas';
-import { areaAt } from '../world/areaPlace';
+import { areaAt, localToWorld } from '../world/areaPlace';
 import { nominalDepth, nominalRange } from '../world/areaGame';
 import { registerDemoAreaHeight, registerDemoVolume } from '../world/demoVolume';
 import { Terrain } from '../world/terrain';
@@ -428,6 +428,12 @@ export class Game {
     this.scene.add(this.flora.group);
     this.waterfall = new Waterfall(this.env.pointScale);
     this.scene.add(this.waterfall.group);
+    if (this.labAreas) { // lab のエリアの岩・根・遺跡の塊を、魚の住みか点に足す（景色の置き物は箱の中で消えているため）
+      for (const h of this.labAreas.hosts) for (const r of h.area.rocks) {
+        const [wx, wz] = localToWorld(h.place, r.x, r.z);
+        this.flora.homes.rockSpots.push(new THREE.Vector3(wx, heightAt(wx, wz) + Math.min(1.5, r.r * 0.5), wz));
+      }
+    }
     this.creatures = new Creatures(this.flora.homes);
     this.flora.onHomesSynced = () => this.creatures.syncHomes(this.flora.movedHomes, this.flora.removedHomes); // 景色の GLB への差し替えで動いた・外れた住みか点に、魚の群れが追従する（CF-3）
     this.creatures.renderer = this.renderer; // draws the L2 atlas cells (PHASE8-DESIGN §1.3)

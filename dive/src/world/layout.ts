@@ -1,6 +1,6 @@
 import { clamp, fbm2, lerp, ridged2, simplex2, smoothstep } from '../utils/noise';
 import { hasPatches, patchAt, volumeRevision } from './volumes';
-import { areaHeightRevision, blendAreaHeight, hasAreaHeights, hostedZoneAt } from './areaHeight';
+import { areaHeightRevision, blendAreaHeight, hasAreaHeights, hostedGateWeight, hostedZoneAt } from './areaHeight';
 
 // World axes: y up (surface y=0), z increases offshore, x along the shore.
 export const WORLD = { minX: -430, maxX: 430, minZ: -660, maxZ: 1080 };
@@ -746,6 +746,7 @@ function cliffAt(x: number, z: number): number {
  */
 export function flowAt(x: number, z: number, out: { x: number; z: number }, y?: number): void {
   out.x = 0; out.z = 0;
+  if (hostedZoneAt(x, z)) return; // lab のエリアの箱の中は流れなし（lab に流れの仕組みが無い）
   const ew = estuaryWeight(x, z);
   if (ew > 0) out.z = 0.15 * ew * (1 - smoothstep(0.15, 0.28, estuaryU(x, z)));
   if (obuchiBox(x, z)) {
@@ -783,6 +784,8 @@ export function bommieAt(x: number, z: number): number {
 export const GATE = { edge: 0.2, soft: 0.06, toastEvery: 4, text: '波が強くて、これ以上進めない', areas: ['cold', 'bluehole', 'cave'] as const };
 export type GateArea = (typeof GATE.areas)[number];
 export function gateWeight(area: GateArea, x: number, z: number): number {
+  const hg = hostedGateWeight(area, x, z); // lab のエリアを置いたときは、箱と接続帯の重みで決める
+  if (hg !== null) return hg;
   if (area === 'cold') return coldWeight(x, z);
   if (area === 'bluehole') return blueWeight(x, z);
   return (1 - smoothstep(-238, -212, x)) * smoothstep(765, 790, z);

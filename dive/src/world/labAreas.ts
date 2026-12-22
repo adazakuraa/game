@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { Area, AreaDef } from '../../lab/src/world/area';
 import { setTexBase } from '../../lab/src/world/reef';
 import { buildLagoonArea } from '../../lab/src/world/areas/lagoon';
+import { buildOffshoreArea } from './offshoreArea';
 import { buildReefArea } from '../../lab/src/world/areas/reef';
 import { buildRockyArea } from '../../lab/src/world/areas/rocky';
 import { buildDropoffArea } from '../../lab/src/world/areas/dropoff';
@@ -28,6 +29,7 @@ import { DIVE_POINTS, type ZoneId } from './layout';
 
 /** 組み込み済みのエリア（lab の build 関数）。エリア別 PR で 1 つずつ増える */
 export const LAB_AREA_DEFS: Record<string, AreaDef> = {
+  offshore: { id: 'offshore', name: '沖', sub: '開けた海', build: (ctx) => { const p = AREA_PLACE_BY_ID.get('offshore')!; return buildOffshoreArea(p.cx, p.cz)(ctx); } },
   amazon: { id: 'amazon', name: 'アマゾンの川', sub: '茶色く濁った広い流れ', build: buildRiverArea },
   lagoon: { id: 'lagoon', name: '浅瀬ラグーン', sub: '砂地と海草', build: buildLagoonArea },
   reef: { id: 'reef', name: 'サンゴ礁', sub: '色とりどりの魚', build: buildReefArea },
