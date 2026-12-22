@@ -454,6 +454,9 @@ export function chartHeightAt(x: number, z: number): number {
   const m = MODE; MODE = 2;
   const h = heightCore(x, z);
   MODE = m;
+  // lab のエリアを置いたときは、海図もその床に合わせる（箱の中は lab の地形、接続帯はなめらかに）
+  if (hasPatches()) { const p = patchAt(x, z); if (p) return p.top(x, z); }
+  if (hasAreaHeights()) return blendAreaHeight(x, z, h);
   return h;
 }
 

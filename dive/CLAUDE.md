@@ -42,6 +42,7 @@
 | `src/world/areaPlace.ts`・`areaHeight.ts`・`areaVolume.ts` | エリア移植 PR-3：lab のエリアの配置表（箱＋接続帯）と、高さ場／立体区画を重みで混ぜて差し込む仕組み。検査は `npx tsx scripts/check-area-place.mts [--list]`。設計は `docs/AREA-PORT-PLAN.md` §7 |
 | `src/world/labAreas.ts` | エリア移植 PR-4：lab のエリアの build 関数をそのまま呼んで世界の配置表の場所へ置く（`?labareas=lagoon`）。組み込み済みのエリアは `LAB_AREA_DEFS`。設計は `docs/AREA-PORT-PLAN.md` §8 |
 | `src/world/areaGame.ts`・`offshoreArea.ts` | エリア移植 PR-6：組み込んだエリアでのダイブポイント・宝箱・スポットの置き直し、深海の名目水深（650〜850 m の表示）、lab に無い沖の新規エリア。洞窟はブルーホールの横穴の先に置く。検査は `scripts/probe-areas.cjs` |
+| `src/world/areaHomes.ts` | エリア移植 PR-7：組み込んだ箱の中の昔の魚の住みか点を捨て、lab の床・岩から種別の点（サンゴ・海草・洞窟・川・河口など）を作り直す。確認の撮影は `scripts/probe-shots.cjs`（`--shots='名前:x,z,yaw,pitch[,dy[,y]];…'`） |
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
 | `src/render/underwater.ts` / `textures.ts` / `baked.ts` | 水中シェーダの共通部分、手続きテクスチャ、焼いたテクスチャと PBR |
 | `src/ui/minimap.ts` | ミニマップと海図 |

@@ -40,7 +40,7 @@ export const AREA_PLACE: AreaPlace[] = [
   { id: 'offshore', cx: 0, cz: 640, half: 72, kind: 'heightfield', note: '沖（lab に無い＝新規。光景 whalesleep (14,590)）' },
   { id: 'bluehole', cx: 217, cz: 600, half: 72, kind: 'volume', note: 'ブルーホール（lab の入口の横穴の先に洞窟の箱を置くため、x=300→217 へ寄せた）' },
   // アマゾンの川（本人の追加要望）：lab の川の作りをそのまま使い、水を茶色く濁らせる。日本の川の西隣り（河口から西へ分かれる枝）
-  { id: 'river', key: 'amazon', rot: true, cx: 70, cz: -410, half: 75, kind: 'heightfield', env: { sigma: [0.5, 0.2, 0.18], scatter: [0.12, 0.1, 0.04], turb: 0.07, sun: 1.0, hemi: 0.9, hemiColors: [0xcdbd90, 0x4a3c24], particles: 1.4 }, note: 'アマゾンの川（日本の川と同じ river ゾーンの別の枝）' },
+  { id: 'river', key: 'amazon', rot: true, cx: 70, cz: -410, half: 75, kind: 'heightfield', env: { sigma: [0.3, 0.2, 0.42], scatter: [0.26, 0.17, 0.06], turb: 0.08, sun: 1.0, hemi: 0.9, hemiColors: [0xcdbd90, 0x4a3c24], particles: 1.4 }, note: 'アマゾンの川（日本の川と同じ river ゾーンの別の枝）' },
   // 洞窟：lab の入口は箱の西端 (-75, -36.4, 0)。ブルーホールの横穴の終点（箱の中心から (44.68, 40.98)）に合わせる（矛盾点 y1rgn8-3 の回答）
   { id: 'cave', cx: 336.68, cz: 640.98, half: 75, kind: 'volume', note: '水中洞窟（行き止まり。ブルーホールの底の横穴から入る）' },
   { id: 'deep', cx: 0, cz: 930, half: 72, kind: 'heightfield', note: '深海（VENT (28,965)・鯨骨 (-32,988)）' },
