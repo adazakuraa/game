@@ -9,19 +9,33 @@ import type { Area, AreaDef } from '../../lab/src/world/area';
 import { setTexBase } from '../../lab/src/world/reef';
 import { buildLagoonArea } from '../../lab/src/world/areas/lagoon';
 import { buildReefArea } from '../../lab/src/world/areas/reef';
+import { buildRockyArea } from '../../lab/src/world/areas/rocky';
+import { buildDropoffArea } from '../../lab/src/world/areas/dropoff';
+import { buildBlueholeArea } from '../../lab/src/world/areas/bluehole';
+import { buildCaveArea } from '../../lab/src/world/areas/cave';
+import { buildRuinsArea } from '../../lab/src/world/areas/ruins';
 import { buildKelpArea } from '../../lab/src/world/areas/kelp';
 import { buildColdArea } from '../../lab/src/world/areas/cold';
 import { buildEstuaryArea } from '../../lab/src/world/areas/estuary';
 import { buildRiverArea } from '../../lab/src/world/areas/river';
 import { buildDeepArea } from '../../lab/src/world/areas/deep';
-import { AREA_PLACE_BY_ID, type AreaPlace } from './areaPlace';
+import { allPatches, patchPrioSort } from './volumes';
+import { areaWeight, AREA_PLACE_BY_ID, placeKey, worldToLocal, type AreaPlace } from './areaPlace';
 import { addReplacedBox, registerAreaHeight } from './areaHeight';
-import type { ZoneId } from './layout';
+import { registerAreaVolume } from './areaVolume';
+import { applyHostedGameplay } from './areaGame';
+import { DIVE_POINTS, type ZoneId } from './layout';
 
 /** 組み込み済みのエリア（lab の build 関数）。エリア別 PR で 1 つずつ増える */
-export const LAB_AREA_DEFS: Partial<Record<ZoneId, AreaDef>> = {
+export const LAB_AREA_DEFS: Record<string, AreaDef> = {
+  amazon: { id: 'amazon', name: 'アマゾンの川', sub: '茶色く濁った広い流れ', build: buildRiverArea },
   lagoon: { id: 'lagoon', name: '浅瀬ラグーン', sub: '砂地と海草', build: buildLagoonArea },
   reef: { id: 'reef', name: 'サンゴ礁', sub: '色とりどりの魚', build: buildReefArea },
+  rocky: { id: 'rocky', name: '岩礁', sub: '岩の隙間に潜む', build: buildRockyArea },
+  dropoff: { id: 'dropoff', name: 'ドロップオフ／沖', sub: '大物と出会う', build: buildDropoffArea },
+  bluehole: { id: 'bluehole', name: 'ブルーホール', sub: '底なしの青い穴', build: buildBlueholeArea },
+  cave: { id: 'cave', name: '水中洞窟', sub: 'セノーテから洞窟へ', build: buildCaveArea },
+  ruins: { id: 'ruins', name: '海底遺跡', sub: '石の階段と沈船の墓場', build: buildRuinsArea },
   kelp: { id: 'kelp', name: '海藻の森', sub: 'ジャイアントケルプの森', build: buildKelpArea },
   cold: { id: 'cold', name: '流氷の入り江', sub: '水温2℃', build: buildColdArea },
   estuary: { id: 'estuary', name: '河口', sub: 'マングローブと干潟', build: buildEstuaryArea },
@@ -30,15 +44,16 @@ export const LAB_AREA_DEFS: Partial<Record<ZoneId, AreaDef>> = {
 };
 
 /** URL から、組み込むエリアの id（なければ空） */
-export function labAreaIds(): ZoneId[] {
+export function labAreaIds(): string[] {
   if (typeof location === 'undefined') return [];
   const m = /[?&]labareas=([^&]*)/.exec(location.search);
   if (!m) return [];
-  const all = Object.keys(LAB_AREA_DEFS) as ZoneId[];
+  const all = Object.keys(LAB_AREA_DEFS);
   if (m[1] === '1') return all;
-  return m[1].split(',').filter((id): id is ZoneId => all.includes(id as ZoneId));
+  return m[1].split(',').filter((id) => all.includes(id));
 }
 
+const ROT_Y_PI = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 type Host = { place: AreaPlace; area: Area; group: THREE.Group };
 
 export class LabAreas {
@@ -46,7 +61,7 @@ export class LabAreas {
   readonly hosts: Host[] = [];
   private proxy = new THREE.PerspectiveCamera();
 
-  constructor(ids: ZoneId[], mobile: boolean) {
+  constructor(ids: string[], mobile: boolean) {
     setTexBase('lab/tex/'); // lab の質感は dive/lab/tex/（play.html は dive/ にある）
     for (const id of ids) {
       const def = LAB_AREA_DEFS[id], place = AREA_PLACE_BY_ID.get(id);
@@ -54,12 +69,37 @@ export class LabAreas {
       const area = def.build({ mobile, floraBase: 'flora/' });
       const g = new THREE.Group();
       g.position.set(place.cx, 0, place.cz);
+      if (place.rot) g.rotation.y = Math.PI;
       g.add(area.group);
       this.group.add(g);
-      registerAreaHeight(place, area.floor);
+      if (area.solid) {
+        // 立体（庇・横穴）：当たり判定と高さは距離場の区画（メッシュは lab のものが描くので hidden）
+        let lo = 0;
+        for (let x = -place.half; x <= place.half; x += 10) for (let z = -place.half; z <= place.half; z += 10) lo = Math.min(lo, area.floor(x, z));
+        registerAreaVolume(place, area.solid, area.floor, { yLo: lo - 8, yHi: 2 }, undefined, true);
+      } else registerAreaHeight(place, area.floor);
       addReplacedBox(place);
+      applyHostedGameplay(place, area);
       this.hosts.push({ place, area, group: g });
     }
+    // 洞窟の箱はブルーホールの箱と重なる（横穴の先）。重なりの中の距離場は、洞窟の岩とブルーホールの岩の和（どちらの岩にも当たる）にする
+    const cvHost = this.hosts.find((h) => h.place.id === 'cave'), bhHost = this.hosts.find((h) => h.place.id === 'bluehole');
+    if (cvHost && bhHost) {
+      const cp = allPatches().find((p) => p.id === 'cave'), bp = allPatches().find((p) => p.id === 'bluehole');
+      if (cp && bp) {
+        const c = cvHost.place, hf = c.half, cave = cvHost.area, blueOrig = bp.sdf, caveOrig = cp.sdf, caveTop = cp.top, blueTop = bp.top;
+        cp.prio = 1;
+        cp.sdf = (x, y, z) => {
+          if (Math.abs(x - c.cx) <= hf && Math.abs(z - c.cz) <= hf) return cave.solid!(x - c.cx, y, z - c.cz); // 重なりの中は洞窟を優先（ブルーホールの箱の東端は岩の塊だけ）
+          return areaWeight(bhHost.place, x, z) > 0 ? blueOrig(x, y, z) : caveOrig(x, y, z);
+        };
+        cp.top = (x, z) => (Math.abs(x - c.cx) <= hf && Math.abs(z - c.cz) <= hf ? caveTop(x, z) : areaWeight(bhHost.place, x, z) > 0 ? blueTop(x, z) : caveTop(x, z));
+        patchPrioSort();
+      }
+    }
+    // 洞窟は、ブルーホールの底の横穴から入る（回答 3）。ダイブの開始はブルーホールの縁と同じ場所
+    const bh = DIVE_POINTS.find((d) => d.id === 'bluehole'), cv = DIVE_POINTS.find((d) => d.id === 'cave');
+    if (bh && cv && ids.includes('bluehole') && ids.includes('cave')) { cv.x = bh.x; cv.z = bh.z; cv.yaw = bh.yaw; }
   }
 
   /** 毎フレーム。lab のエリアはローカル座標のカメラを期待するので、置いた分だけずらしたカメラを渡す */
@@ -67,8 +107,10 @@ export class LabAreas {
     for (const h of this.hosts) {
       if (!h.area.update) continue;
       const p = this.proxy;
-      p.position.set(cam.position.x - h.place.cx, cam.position.y, cam.position.z - h.place.cz);
+      const [lx, lz] = worldToLocal(h.place, cam.position.x, cam.position.z);
+      p.position.set(lx, cam.position.y, lz);
       p.quaternion.copy(cam.quaternion);
+      if (h.place.rot) p.quaternion.premultiply(ROT_Y_PI);
       p.fov = cam.fov; p.aspect = cam.aspect; p.near = cam.near; p.far = cam.far;
       p.updateProjectionMatrix(); p.updateMatrixWorld(true);
       h.area.update(t, dt, p);
@@ -80,3 +122,6 @@ export class LabAreas {
     return Promise.all(this.hosts.map((h) => h.area.ready ?? Promise.resolve())).then(() => undefined);
   }
 }
+
+/** 組み込みのエリアがあるか（深海の名目水深などの切り替え） */
+export const labAreasOn = (): boolean => labAreaIds().length > 0;

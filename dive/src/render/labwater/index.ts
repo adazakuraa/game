@@ -42,8 +42,8 @@ export class LabWater {
   }
 
   /** ゾーンに合わせて水の値を寄せ、OPTICS へ書く。env.update の後に呼ぶ（光はここで上書きする） */
-  update(dt: number, time: number, zone: ZoneId, sun: THREE.DirectionalLight, hemi: THREE.HemisphereLight, light: { darkness: number; night: number; weatherLight: number; moonSun: number; moonAmb: number }): void {
-    const tgt = resolve(AREA_ENV[zone]);
+  update(dt: number, time: number, zone: ZoneId, envOverride: AreaEnv | undefined, sun: THREE.DirectionalLight, hemi: THREE.HemisphereLight, light: { darkness: number; night: number; weatherLight: number; moonSun: number; moonAmb: number }): void {
+    const tgt = resolve(envOverride ?? AREA_ENV[zone]);
     const k = 1 - Math.exp(-dt * 0.6); // 通常版の ZONE_WATER の寄せ方と同じ時定数
     const c = this.cur;
     for (let i = 0; i < 3; i++) { c.sigma[i] += (tgt.sigma[i] - c.sigma[i]) * k; c.scatter[i] += (tgt.scatter[i] - c.scatter[i]) * k; }

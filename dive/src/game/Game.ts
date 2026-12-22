@@ -20,7 +20,9 @@ import { LabWater } from '../render/labwater';
 import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
-import { LabAreas, labAreaIds } from '../world/labAreas';
+import { LabAreas, labAreaIds, labAreasOn } from '../world/labAreas';
+import { areaAt } from '../world/areaPlace';
+import { nominalDepth, nominalRange } from '../world/areaGame';
 import { registerDemoAreaHeight, registerDemoVolume } from '../world/demoVolume';
 import { Terrain } from '../world/terrain';
 import { ESTUARY_WEDGE, Environment, NIGHTLIGHT, RIVER_WATER, ZONE_WATER } from '../world/environment';
@@ -1943,7 +1945,7 @@ export class Game {
     $('dd-sci').textContent = f ? s.sci : '';
     const size = s.size >= 1 ? s.size.toFixed(1) + 'm' : Math.round(s.size * 100) + 'cm';
     const grade = f && f.score !== undefined ? gradeOf(f.score).g : '';
-    $('dd-meta').innerHTML = f ? `<div class="dd-tile"><span>水深</span><b>${s.depth[0]}〜${s.depth[1]}m</b></div><div class="dd-tile"><span>大きさ</span><b>約${size}</b></div><div class="dd-tile"><span>最高の写真</span><b>${grade ? grade + ' 評価' : `${f.depth.toFixed(1)}m`}</b></div>${this.pending.has(id) && !this.save.found[id] ? '<div class="dd-pend">未保存：浮上で登録</div>' : ''}` : '';
+    $('dd-meta').innerHTML = f ? `<div class="dd-tile"><span>水深</span><b>${(() => { const r = s.zone === 'deep' ? nominalRange(s.depth, labAreasOn()) : s.depth; return `${r[0]}〜${r[1]}`; })()}m</b></div><div class="dd-tile"><span>大きさ</span><b>約${size}</b></div><div class="dd-tile"><span>最高の写真</span><b>${grade ? grade + ' 評価' : `${f.depth.toFixed(1)}m`}</b></div>${this.pending.has(id) && !this.save.found[id] ? '<div class="dd-pend">未保存：浮上で登録</div>' : ''}` : '';
     $('dd-desc').textContent = f ? s.desc : s.hint;
     $('dex-detail').classList.remove('hidden');
   }
@@ -4746,7 +4748,7 @@ export class Game {
 
   private updateHud(dt: number): void {
     const p = this.camera.position;
-    const d = this.bodyDepth();
+    const d = nominalDepth(this.bodyDepth(), labAreasOn());
     // (13) narcosis stage 2: the depth readout flickers (the old heading read-out is gone)
     $('depth-value').textContent = this.narcBlur > 0 ? Math.max(0, d + (Math.sin(this.time * 41) > 0 ? 1 : -1) * (1.5 + 6 * ((this.time * 7) % 1))).toFixed(1) : d.toFixed(1);
     $('zone-name').textContent = ZONE_NAMES[zoneAt(p.x, p.z)];
@@ -4932,7 +4934,7 @@ export class Game {
     if (this.labWater) {
       const e = this.env, depthNow = Math.max(0, -cp.y);
       const moon = e.night * Math.exp(-depthNow / NIGHTLIGHT.moonDepth) * (1 - e.shade);
-      this.labWater.update(dt, this.time, zoneAt(cp.x, cp.z), e.sun, e.hemi, {
+      this.labWater.update(dt, this.time, zoneAt(cp.x, cp.z), (() => { const a = areaAt(cp.x, cp.z); return a && a.w > 0.3 ? a.place.env : undefined; })(), e.sun, e.hemi, {
         darkness: e.darkness, night: e.night, weatherLight: e.weatherLight,
         moonSun: NIGHTLIGHT.moonSun * moon * e.weatherLight,
         moonAmb: NIGHTLIGHT.amb * e.night * Math.exp(-depthNow / NIGHTLIGHT.ambDepth) * (1 - e.shade) * (0.6 + 0.4 * e.weatherLight),

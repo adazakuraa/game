@@ -13,7 +13,7 @@ export const CHEST = { openR: 1.8, openTime: 0.8, silver: 1000 };
 export type ChestGearId = 'oldreg' | 'goldfins' | 'compass';
 export const CHEST_GEAR: Record<ChestGearId, { name: string; desc: string }> = {
   oldreg: { name: '年代物のレギュレーター', desc: '沈没船の船倉に眠っていた年代物。呼吸が驚くほど楽で、エアの減りが1割少なくなる（大気圧潜水服では効かない）' },
-  goldfins: { name: '古代の黄金のフィン', desc: '遺跡の神殿に奉納されていた黄金のフィン。泳ぐ速さが1割上がる（ロングフィンと重なる）' },
+  goldfins: { name: '古代の黄金のフィン', desc: '海底遺跡のピラミッドの頂上に納められていた黄金のフィン。泳ぐ速さが1割上がる（ロングフィンと重なる）' },
   compass: { name: '探検家のコンパス', desc: '洞窟の奥に残されていた探検家のコンパス。ボートがミニマップの外にあるとき、縁に方向の矢印が出る' },
 };
 

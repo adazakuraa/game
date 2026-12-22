@@ -22,7 +22,8 @@ for (let i = 0; i < AREA_PLACE.length; i++) for (let j = i + 1; j < AREA_PLACE.l
   const A = AREA_PLACE[i], B = AREA_PLACE[j];
   const gx = Math.abs(A.cx - B.cx) - A.half - B.half, gz = Math.abs(A.cz - B.cz) - A.half - B.half;
   const gap = Math.max(gx, gz); // 箱どうしのあいだ（軸ごとの大きい方）
-  if (gap < 2 * AREA_BAND) ng(`${A.id} と ${B.id}: あいだ ${gap.toFixed(0)} m（帯 2 本分 ${2 * AREA_BAND} m 未満）`);
+  const linked = (A.id === 'bluehole' && B.id === 'cave') || (A.id === 'cave' && B.id === 'bluehole'); // 横穴でつながる組は重なってよい
+  if (!linked && gap < 2 * AREA_BAND) ng(`${A.id} と ${B.id}: あいだ ${gap.toFixed(0)} m（帯 2 本分 ${2 * AREA_BAND} m 未満）`);
 }
 // 2
 for (const a of AREA_PLACE) {

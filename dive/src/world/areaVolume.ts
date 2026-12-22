@@ -1,7 +1,7 @@
 // lab の立体エリア（SDF）を、配置表（areaPlace.ts）の場所へ立体区画（volumes.ts）として置く道具（PR-3）。
 // 距離場は、箱の中＝lab の距離場、接続帯＝lab と今の海底（y − 自然な高さ）の重み付きの混ぜ、帯の外＝今の海底。
 // 区画の範囲は Terrain の区画（40 m）へ外側に丸める。
-import { areaWeight, type AreaPlace, AREA_BAND } from './areaPlace';
+import { areaWeight, worldToLocal, type AreaPlace, AREA_BAND } from './areaPlace';
 import { heightAtBase } from './layout';
 import { registerPatch, type Sdf, type VolumePatch } from './volumes';
 
@@ -15,6 +15,7 @@ export function registerAreaVolume(
   labTop: (lx: number, lz: number) => number,
   range: { yLo: number; yHi: number },
   material?: VolumePatch['material'],
+  hidden = false,
 ): VolumePatch {
   const r = place.half + AREA_BAND;
   const patch: VolumePatch = {
@@ -26,14 +27,15 @@ export function registerAreaVolume(
       const w = areaWeight(place, x, z);
       const base = y - heightAtBase(x, z);
       if (w <= 0) return base;
-      return base + (labSdf(x - place.cx, y, z - place.cz) - base) * w;
+      return base + ((() => { const [lx, lz] = worldToLocal(place, x, z); return labSdf(lx, y, lz); })() - base) * w;
     },
     top(x, z) {
       const b = heightAtBase(x, z);
       const w = areaWeight(place, x, z);
-      return w <= 0 ? b : b + (labTop(x - place.cx, z - place.cz) - b) * w;
+      return w <= 0 ? b : b + (labTop(...worldToLocal(place, x, z)) - b) * w;
     },
     material,
+    hidden,
   };
   registerPatch(patch);
   return patch;

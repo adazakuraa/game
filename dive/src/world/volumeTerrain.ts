@@ -62,7 +62,7 @@ export class VolumeTerrain {
     const k = `${p.id}:${tx}:${tz}`;
     const old = this.tiles.get(k);
     if (old) this.drop(old);
-    const geo = buildTile(p.sdf, tx, tz, TILE, vs, p.yLo, p.yHi);
+    const geo = p.hidden ? null : buildTile(p.sdf, tx, tz, TILE, vs, p.yLo, p.yHi);
     let mesh: THREE.Mesh | null = null;
     if (geo) {
       mesh = new THREE.Mesh(geo, p.material ?? defaultMaterial());

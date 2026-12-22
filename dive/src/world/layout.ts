@@ -1,6 +1,6 @@
 import { clamp, fbm2, lerp, ridged2, simplex2, smoothstep } from '../utils/noise';
 import { hasPatches, patchAt, volumeRevision } from './volumes';
-import { areaHeightRevision, blendAreaHeight, hasAreaHeights } from './areaHeight';
+import { areaHeightRevision, blendAreaHeight, hasAreaHeights, hostedZoneAt } from './areaHeight';
 
 // World axes: y up (surface y=0), z increases offshore, x along the shore.
 export const WORLD = { minX: -430, maxX: 430, minZ: -660, maxZ: 1080 };
@@ -789,6 +789,8 @@ export function gateWeight(area: GateArea, x: number, z: number): number {
 }
 
 export function zoneAt(x: number, z: number): ZoneId {
+  const hz = hostedZoneAt(x, z); // lab のエリアを置いた箱の中は、箱のエリアがゾーン
+  if (hz) return hz as ZoneId;
   // the estuary's zone starts where its terrain does (z < -60; the lagoon's terrain is untouched north of that), then the river
   if (z < -60) {
     if (estuaryWeight(x, z) > 0.5) return 'estuary';

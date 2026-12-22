@@ -21,6 +21,10 @@ export type VolumePatch = {
   top(x: number, z: number): number;
   /** メッシュの材質。なければ共通の岩 */
   material?: THREE.Material;
+  /** true＝当たり判定と高さだけ（メッシュは別の物が描く。lab のエリアを置くとき） */
+  hidden?: boolean;
+  /** 範囲が重なる区画の優先（大きいほど先）。既定 0 */
+  prio?: number;
 };
 
 const patches: VolumePatch[] = [];
@@ -29,6 +33,7 @@ export let volumeRevision = 0;
 
 export function registerPatch(p: VolumePatch): void {
   patches.push(p);
+  patches.sort((a, b) => (b.prio ?? 0) - (a.prio ?? 0)); // 同じ優先は登録順のまま
   volumeRevision++;
 }
 export function clearPatches(): void {
@@ -50,7 +55,10 @@ export function patchAt(x: number, z: number): VolumePatch | null {
 export function patchOverlaps(x0: number, z0: number, size: number): boolean {
   for (let i = 0; i < patches.length; i++) {
     const p = patches[i];
+    if (p.hidden) continue;
     if (x0 < p.x1 && x0 + size > p.x0 && z0 < p.z1 && z0 + size > p.z0) return true;
   }
   return false;
 }
+
+export function patchPrioSort(): void { patches.sort((a, b) => (b.prio ?? 0) - (a.prio ?? 0)); volumeRevision++; }
