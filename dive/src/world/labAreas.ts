@@ -8,6 +8,12 @@ import * as THREE from 'three';
 import type { Area, AreaDef } from '../../lab/src/world/area';
 import { setTexBase } from '../../lab/src/world/reef';
 import { buildLagoonArea } from '../../lab/src/world/areas/lagoon';
+import { buildReefArea } from '../../lab/src/world/areas/reef';
+import { buildKelpArea } from '../../lab/src/world/areas/kelp';
+import { buildColdArea } from '../../lab/src/world/areas/cold';
+import { buildEstuaryArea } from '../../lab/src/world/areas/estuary';
+import { buildRiverArea } from '../../lab/src/world/areas/river';
+import { buildDeepArea } from '../../lab/src/world/areas/deep';
 import { AREA_PLACE_BY_ID, type AreaPlace } from './areaPlace';
 import { addReplacedBox, registerAreaHeight } from './areaHeight';
 import type { ZoneId } from './layout';
@@ -15,6 +21,12 @@ import type { ZoneId } from './layout';
 /** 組み込み済みのエリア（lab の build 関数）。エリア別 PR で 1 つずつ増える */
 export const LAB_AREA_DEFS: Partial<Record<ZoneId, AreaDef>> = {
   lagoon: { id: 'lagoon', name: '浅瀬ラグーン', sub: '砂地と海草', build: buildLagoonArea },
+  reef: { id: 'reef', name: 'サンゴ礁', sub: '色とりどりの魚', build: buildReefArea },
+  kelp: { id: 'kelp', name: '海藻の森', sub: 'ジャイアントケルプの森', build: buildKelpArea },
+  cold: { id: 'cold', name: '流氷の入り江', sub: '水温2℃', build: buildColdArea },
+  estuary: { id: 'estuary', name: '河口', sub: 'マングローブと干潟', build: buildEstuaryArea },
+  river: { id: 'river', name: '川', sub: '瀬と淵', build: buildRiverArea },
+  deep: { id: 'deep', name: '深海', sub: '大気圧潜水服が必要', build: buildDeepArea },
 };
 
 /** URL から、組み込むエリアの id（なければ空） */
