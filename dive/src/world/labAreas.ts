@@ -3,7 +3,7 @@
 //  ・床の高さ `floor` → heightAt（箱の中＝lab の床、接続帯＝今の地形となめらかに混ぜる。areaHeight.ts）
 //  ・地面・景色は lab のメッシュが描く。今の地形（Terrain）と景色（ScatterSet）は箱の中だけ描かない
 //  ・lab の材質は lab の水の光学（OPTICS）を使うので、?labareas を付けると lab の水の描画（?labwater）も有効になる
-// 既定は従来の世界（フラグなし）。URL：?labareas=1（作ってあるエリアすべて）または ?labareas=lagoon,reef
+// 既定は全エリア（2026-12-23 本人決定）。URL：?labareas=0（従来の世界）・?labareas=lagoon,reef（一部だけ）
 import * as THREE from 'three';
 import type { Area, AreaDef } from '../../lab/src/world/area';
 import { setTexBase } from '../../lab/src/world/reef';
@@ -49,7 +49,8 @@ export const LAB_AREA_DEFS: Record<string, AreaDef> = {
 export function labAreaIds(): string[] {
   if (typeof location === 'undefined') return [];
   const m = /[?&]labareas=([^&]*)/.exec(location.search);
-  if (!m) return [];
+  if (!m) return Object.keys(LAB_AREA_DEFS); // 既定：全エリア（2026-12-23 本人決定）。?labareas=0 で従来の世界
+  if (m[1] === '0') return [];
   const all = Object.keys(LAB_AREA_DEFS);
   if (m[1] === '1') return all;
   return m[1].split(',').filter((id) => all.includes(id));

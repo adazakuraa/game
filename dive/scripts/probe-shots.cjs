@@ -21,7 +21,7 @@ const SHOTS = arg('shots', '').split(';').filter(Boolean).map((s) => { const [n,
   page.on('console', (m) => { if (/WebGL|Shader|framebuffer|ERROR:/i.test(m.text()) && !/GPU stall|parallel_shader|GLB ではない|読めません/.test(m.text())) errs.push(m.text().slice(0, 400)); });
   page.on('pageerror', (e) => errs.push('pageerror ' + String(e).slice(0, 200)));
   await page.addInitScript((sv) => localStorage.setItem('blue-depths-save-v1', JSON.stringify(sv)), seed);
-  await page.goto(`http://127.0.0.1:${server.address().port}/?labwater=1${Q}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?x=1${Q}`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 180000 });
   await page.waitForTimeout(1500);
   await page.evaluate(async (area) => {
@@ -40,7 +40,7 @@ const SHOTS = arg('shots', '').split(';').filter(Boolean).map((s) => { const [n,
       g.camera.position.set(s.x, s.ay !== undefined ? s.ay : fl + s.dy, s.z); g.yaw = s.yaw; g.pitch = s.pitch;
       if (g.vel) g.vel.set(0, 0, 0);
       await new Promise((r) => setTimeout(r, 7000));
-      return { floor: +fl.toFixed(2), centerTop: +H.heightAt(-330, 505).toFixed(2), wreckFloor: +H.heightAt(-55, 396).toFixed(2) };
+      return { hosts: g.labAreas ? g.labAreas.hosts.length : 0, labWater: !!g.labWater, floor: +fl.toFixed(2), centerTop: +H.heightAt(-330, 505).toFixed(2), wreckFloor: +H.heightAt(-55, 396).toFixed(2) };
     }, s);
     await page.waitForTimeout(WAIT - 7000 > 0 ? WAIT - 7000 : 0);
     await page.screenshot({ path: path.join(OUT, `${s.n}.png`) });
