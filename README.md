@@ -18,9 +18,9 @@
 
 ## 運用のしかた
 
-- 作業は Claude Code のクラウドセッションで行い、セッションごとに `ccr-xxxxxxxx-xxxxxx` という作業ブランチができる。
-- **基本的にマージはしない。** 遊ぶのは GitHub Pages 版。dive は `main` の `dive/play.html` を更新する（アーティファクト版は更新しない）。
-- そのため「最新のコード＝最後にそのゲームを触った作業ブランチ」になる。どのブランチが最新かは CLAUDE.md の表で管理する。
+- 担当は Claude Code（クラウドセッション）。セッションごとの作業ブランチから PR を作り、確認と CI が通ったら `main` にマージする（条件は CLAUDE.md の「2. 作業の終わり方」）。
+- 遊ぶのは GitHub Pages 版。dive は `main` の `dive/play.html` を更新する（アーティファクト版は更新しない）。
+- 最新のコードは `main`。未統合の作業ブランチが残っていないかは `bash scripts/latest-branches.sh` で確かめる。
 
 ## ローカルで動かす
 
