@@ -1,0 +1,1552 @@
+[
+ {
+  "id": "reefstingray",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "zebrautsubo",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "hanahige",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "hanabirautsubo",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "ittoudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "herayagara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hekoayu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "lagoonpipefish",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "aonomehata",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kanmonhata",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sarasahata",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yukatahata",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nunosarashi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akaei2",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kinsenishimochi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "chouchoukoshoudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "musujikoshoudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yosujifuedai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "issentakasago",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "umeiromodoki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akahimeji",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "indohimeji",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kirinmino",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "lionfish",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "onidaruma",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sarasagonbe",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "benigonbe",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hoshigonbe",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "amicho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "oofueyakkodai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "onihatatate",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kagamicho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shichisencho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sudarecho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sumitsuki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "segurocho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kinchakudai2",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "chouchouuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "chouhan",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nisefuurai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hatatatedai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hanagurocho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "fuurai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "fueyakko",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "mikadocho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "misujicho",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yuuzen",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akaharayakko",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sazanamiyakko",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sazanamiyakko-juv",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tatejima",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nishikiyakko",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "renten",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "moorishidol",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "amamisuzu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ishigakisuzu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "clownfish",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kurosora",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sorasuzu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hanabirakuma",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "misuji",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "mitsuboshi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "rurisuzu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "remonsuzu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "rokusen",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tsubametanabatauo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "otomebera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "obitensu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kanmuri",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kitsunebera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nishikibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nisemochi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "honsomewake",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "gitibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kugibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "koganekyusen",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tsuyubera-juv",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hakobera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "munatenbera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yashabera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yansennishikibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "aobudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "irobudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "amimebudai-juv",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "oomonhagebudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "obibudai-male",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hagebudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kiirohagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shimahagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tenguhagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "namidakurohagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "bluetang",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hirenaga",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kinchakuhagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "montsukihagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sangoaigo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hifukiaigo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "majiriaigo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akahachihaze",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "nejirinbou",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "hatatatehaze",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ryuuguuberaginpo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "indokaeruuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nijiginpo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "futairo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nisikiteguri",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "itohikiaji-juv",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "gomamongara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "murasame",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "monngara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "namemongara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tengukawahagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nokogirihagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sazanamifugu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shimakinchaku",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akaobibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "odorihaze",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "kinsenhaze",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "kujakubera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tarekuchibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nishikianago",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "nisekurosujiginpo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nodogurobera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hokutobera-fem",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tsumaguro",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "stingray",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "gardeneel",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "minamiakaeso",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "okizayori",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "kumadorikaeruankou",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "flounder",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kobanaji",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "magochi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akakukuri-juv",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "teresu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "amiaigo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ogurotoragisu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shirogisu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "higehagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shimaumisuzume",
+  "rough": 0.65,
+  "spec": 0.315
+ },
+ {
+  "id": "boxfish-juv",
+  "rough": 0.65,
+  "spec": 0.315
+ },
+ {
+  "id": "gonzui",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "matsukasa",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "matoudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "itachiuo",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "kue",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "suzuki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kihassoku",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "isaki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "madai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "takanohadai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ishigakidai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "knifejaw",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shirakodai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kagokakidai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "oyabicha",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "umitanago",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ira",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "dekobugaraa",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kobudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "takabe",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "mejina",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kinubari",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "soushihagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kitamakura",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akaamadai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "higedai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yomegochi-female",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shirowani",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "nitari",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "hammerhead",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "madaratobiei",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "pygmyseahorse",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kingyohanadai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hanagoi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "barahata",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "rurihata",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kasumiaji",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "gt",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "umeiro",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sennendai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "bara-fuedai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kasumichouchouuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kuroheriitohikibera",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "napoleon",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tengumodoki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "onikamasu",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "shikonhatatatehaze",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akamongara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "mosasaurus",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "dunkleosteus",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "whaleshark",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "hohojirozame",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "yogore",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "akamanbou",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "basyou",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "buri",
+  "rough": 0.5,
+  "spec": 0.625
+ },
+ {
+  "id": "burimodoki",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "kobanzame",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shiira",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kihada",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tuna",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "manbou",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ibodai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sanma",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "yokoshimasawara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kooriuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hokke",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "dangouo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ookamiuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "seiuchi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ohyou",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nankyokukajika",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kokuhanara",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "aochibiki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "madaratarumi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yokosimakurodai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tengudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "tsubameuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "isomaguro",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sumirenaga",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hanagonbe",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kinmemodoki2",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kudagonbe",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sukashitenjiku",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hatampo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kotohiki",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kusafugu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sabahi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "konoshiro",
+  "rough": 0.45,
+  "spec": 0.625
+ },
+ {
+  "id": "yotsumeuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "itoyo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "bora",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "teppouuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "himetsubameuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ginkagami",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kurohoshimanjuu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "maanago",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "chouzame",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "amia",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "elephantnose",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "silverarowana",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ugui",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "gengorobuna",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "koi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nigoi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "oikawa",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nishikigoi-p12",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nipponbaratanago",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hakuren",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "honmoroko",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "dojou",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "gigi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "namazu",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "neontetra",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "piranha",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "blackcolossoma",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "blackghost",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "benizake",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nijimasu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "yamame",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ayu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "medaka",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kajika",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "discus",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kawayoshinobori",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "itou",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "oyanirami",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kissinggourami",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "soccerpleco",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "sumatra",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "flamingocichlid",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "blackbass",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "bluegill",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "heteromorpha",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "redtailcatfish",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "redtailblackshark",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "wakasagi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "nutaunagi",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "ondenzame",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "rabuka",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "coelacanth",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "mizuuo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hadakaiwashi",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hounenneso",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "wanitokagegisu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "oarfish",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ginmedai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kinmedai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "akoudai",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shinkaikusauo",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "noro",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "okieso",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kiankou",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "hime",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "leafyseadragon",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "gisu",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "helicoprion",
+  "rough": 0.8,
+  "spec": 0.25
+ },
+ {
+  "id": "doryaspis",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "menadoensis",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "eusthenopteron",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "lungfish",
+  "rough": 0.55,
+  "spec": 0.375
+ },
+ {
+  "id": "arandaspis",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "leedsichthys",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "kamairuka",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "handoiruka",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "shiroiruka",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "semikujira",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "amazonkawairuka",
+  "rough": 0.68,
+  "spec": 0.315
+ },
+ {
+  "id": "ichthyosaurus",
+  "rough": 0.68,
+  "spec": 0.315
+ }
+]
