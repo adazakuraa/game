@@ -92,7 +92,7 @@ FISH_ROUGHNESS=0.68 FISH_SPECULAR=0.315 blender -b --factory-startup -P scripts/
   三角形数・頂点数・バイト数で行う。
 - **lo の容量**：`atlas: 2` の種（madai など）は lo のテクスチャも 2048×1280 になる。
   2026-12-23 の madai では、公開中の lo が 152,536 バイト、今のコードの出力が 318,784 バイト。
-  lo を差し替えるかは公開前に確認する。
+  lo は縮小してから置く（「5.」の「lo の絵の縮小」）。
 - 構築ログには `FISHSTATS {...}` が1種ごとに1行出る。見る項目：
   - `tris` 三角形数、`verts` 頂点数、`glb_kb` 容量
   - `fins` 分離できたヒレの数（0 は異常。ヒレ分離の監査の入口）
@@ -161,6 +161,7 @@ GAME_WT=/path/to/game-wt IDS_FILE=ids.txt bash tools/bake_and_stage.sh
 - **傾きの補正**：`tools/level_source.py`＋`data/source-level.json`。素材本体は変えず、作業フォルダの写しを水平に回してから構築する。判定は `docs/source-tilt-audit.md` の末尾。素材の作り直しは要らない。
 - **並列の構築**：`tools/par_builds.py <工場> <plan.json> <hi|lo> <タグ> [並列数]`。10 種ずつ Blender を分けて回す（4 コアで 4 並列）。
 - **手作り下ごしらえ・胸びれの登録の例**：`tools/make_nofins_20261223.py`、`tools/make_pect_20261223.py`（座標は素材を見て読んだ値。胸びれの自動検出は使わない）。
+- **lo の絵の縮小**：`FISH_LOD=1` の出力は絵が 2048×1280 のまま。`dive/fish/` へ置いた後に `python3 dive/scripts/shrink-lo-glb.py` で 512 幅に縮める（実行時も 512×320 までしか使わないので見た目は同じ）。対象外の種まで縮むので、触っていない種のファイルは `git checkout` で戻す。
 - **lab の板の仕上げ**：`bake_and_stage.sh` で焼いた後に、素材の絵から色・輪郭・ひれ・目を引き直す `dive/lab/tools/srcfin.py` を必ず掛ける（`dive/lab/README.md` の「板を素材の絵から引き直す」）。掛けずに置くと、ぼけた板に戻る。
 
 ## 6. lab への公開手順

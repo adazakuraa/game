@@ -764,7 +764,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           const xs = hx + side * lat * (sp2 ? 0.9 : 0.94), ys = hy - lat * (sp2 ? 0.44 : 0.34) - uu * 0.01 * L + thick, zs = hz - back;
           // 色は付け根の上の体の色（背の色）。裏も同じ
           const xB = p.hx + (zOf(p.hx + 1e-3) > zOf(p.hx) ? -1 : 1) * back;
-          const Ub = u(xB), Vb = vBody(cH.t - 0.1 * (cH.t - cH.b));
+          const Ub = u(xB), Vb = vBody(cH.t - (0.1 + (form.pectV ?? 0) * vv) * (cH.t - cH.b)); // pectV：斑点のある種は先へ行くほど下の色（同じ高さだけ取ると縞になる）
           const id = vert(xs, ys, zs, Ub, Vb, sOf(p.hx) + (back / L) * 0.6, KIND.pect, back / L * 0.5, [hx, hy, hz, side]);
           A.uvb[id * 2] = Ub; A.uvb[id * 2 + 1] = Vb;
           continue;
