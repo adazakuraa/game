@@ -17,6 +17,7 @@ staging/
 public/fish/v2/*.glb
 logs/*
 !logs/.gitkeep
+scripts/fishgen/logs/
 qa-renders/
 audit-nofins-auto.json
 __pycache__/
