@@ -28,6 +28,7 @@ const MODE: Record<string, Mode> = {
   shk: { env: [0.02, -0.06, 0.15], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.2 }, // サメ（亜アジ型。大きいほどゆっくり）
   pip: { env: [0.005, 0.0, 0.025], lambda: 1.6, amp: 1.0, cruise: 0.25, school: 0, fins: 0.8, glide: 0 }, // ヤガラ・ヨウジ・ヘコアユ
   bot: { env: [0.03, -0.1, 0.17], lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.6, glide: 0 }, // 底でじっとする（カサゴ・ハゼ）
+  cet: { env: [0.012, -0.05, 0.15], lambda: 1.25, amp: 1.0, cruise: 0.6, school: 0, fins: 0.0, glide: 0.3 }, // クジラ・イルカ（体と尾を上下に打つ）
   ray: { env: [0.0, 0.0, 0.012], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.45 }, // エイ：体は曲げず、翼で進む（尾は少しだけ）
 };
 /** エイの翼の羽ばたき（fishMaterial の Flap。span は組んだ体から決める） */
@@ -40,7 +41,7 @@ const FLAP: Record<string, { a: number; k: number; f: number }> = {
 };
 const GROUP_MODE: Record<string, string> = {
   CH: 'lab', NZ: 'lab', BE: 'lab', KW: 'bal', SZ: 'sub', HN: 'sub', TA: 'sub', ME: 'sub', HA: 'sub', AJ: 'car', SB: 'car', IW: 'car', TM: 'car',
-  DT: 'car', HZ: 'bot', KS: 'bot', SN: 'sub', KO: 'sub', SK: 'car', TR: 'sub', SH: 'sub',
+  DT: 'car', HZ: 'bot', KS: 'bot', SN: 'sub', KO: 'sub', SK: 'car', TR: 'sub', SH: 'sub', 哺乳類: 'cet',
 };
 const SPECIES_MODE: Record<string, string> = {
   boxfish: 'ost', harisenbon: 'ost', kokutenfugu: 'ost', moyoufugu: 'ost', hanabirautsubo: 'ang', hanahige: 'ang', zebrautsubo: 'ang', tsumaguro: 'shk', ootenjiku: 'shk',
@@ -53,6 +54,15 @@ const SPECIES_MODE: Record<string, string> = {
   gangiei: 'ray', madaratobiei: 'ray', manta: 'ray', madaraei: 'ray',
   amia: 'bal', blackghost: 'bal', oarfish: 'bal', sakegashira: 'bal', akanamada: 'bal',
   hatatatehaze: 'bot', yashahaze: 'bot', nisikiteguri: 'bot', magochi: 'bot', onidaruma: 'bot', houbou: 'bot', umitengu: 'bot',
+  // 2026-12-23 全種点検：既定（亜アジ型）のままだった種
+  ...Object.fromEntries(['moray', 'nishikianago', 'gardeneel', 'lungfish'].map((k) => [k, 'ang'])),
+  ...Object.fromEntries(['hakofugu', 'shimaumisuzume', 'boxfish-juv', 'sazanamifugu', 'kusafugu', 'shimakinchaku', 'kitamakura', 'manbou', 'plesiosaurus'].map((k) => [k, 'ost'])),
+  ...Object.fromEntries(['yogore', 'hohojirozame', 'helicoprion'].map((k) => [k, 'shk'])),
+  ...Object.fromEntries(['kumadorikaeruankou', 'kiankou', 'nankyokukajika', 'soccerpleco', 'denkinamazu', 'yomegochi-female', 'ainame'].map((k) => [k, 'bot'])),
+  ...Object.fromEntries(['tatsunootoshigo', 'pygmyseahorse', 'leafyseadragon'].map((k) => [k, 'pip'])),
+  ...Object.fromEntries(['stingray', 'reefstingray'].map((k) => [k, 'ray'])),
+  ...Object.fromEntries(['sanma', 'wakasagi', 'neontetra', 'oikawa', 'ichthyosaurus'].map((k) => [k, 'car'])),
+  matoudai: 'bal', discus: 'lab', seiuchi: 'cet',
 };
 /** 群れる種（数と群れの強さ） */
 const SCHOOL: Record<string, number> = { chromis: 24, takasago: 30, sardine: 60, kasumiaji: 5, giganmeaji: 12, gonzui: 20, kingyohanadai: 18, hanagoi: 14, kinsenishimochi: 10, katsuo: 8, sorasuzu: 6, hatatatedai: 6, kiirohagi: 6, ojisan: 4 };
@@ -79,7 +89,13 @@ function pectAmpOf(e: SpeciesEntry): number {
   return 0.22;
 }
 
-const NO_SCALES = new Set(['boxfish', 'harisenbon', 'kokutenfugu', 'moyoufugu', 'hanabirautsubo', 'tsumaguro', 'ootenjiku', 'kaeruanko', 'gonzui', 'herayagara', 'aoyagara', 'nishikifuuraiuo', 'onidaruma', 'futairo', 'umitengu']);
+const NO_SCALES = new Set(['boxfish', 'harisenbon', 'kokutenfugu', 'moyoufugu', 'hanabirautsubo', 'tsumaguro', 'ootenjiku', 'kaeruanko', 'gonzui', 'herayagara', 'aoyagara', 'nishikifuuraiuo', 'onidaruma', 'futairo', 'umitengu',
+  // 鱗の無い（見えない）種：サメ・エイ、クジラの仲間、フグ、ナマズ、ウナギの仲間、アンコウ、古い甲冑魚など
+  'hammerhead', 'whaleshark', 'nekozame', 'shirowani', 'nitari', 'ondenzame', 'rabuka', 'yogore', 'hohojirozame', 'helicoprion', 'madaraei', 'reefstingray', 'stingray', 'madaratobiei', 'manta',
+  'humpback', 'shachi', 'gomafuazarashi', 'seiuchi', 'makkou', 'kamairuka', 'handoiruka', 'shiroiruka', 'semikujira', 'amazonkawairuka', 'mosasaurus', 'plesiosaurus', 'ichthyosaurus',
+  'sazanamifugu', 'kusafugu', 'shimakinchaku', 'kitamakura', 'hakofugu', 'shimaumisuzume', 'boxfish-juv', 'manbou', 'gigi', 'namazu', 'denkinamazu', 'redtailcatfish', 'soccerpleco',
+  'moray', 'zebrautsubo', 'hanahige', 'nishikianago', 'gardeneel', 'maanago', 'nutaunagi', 'tatsunootoshigo', 'pygmyseahorse', 'leafyseadragon', 'lagoonpipefish', 'hekoayu',
+  'kumadorikaeruankou', 'kiankou', 'angler', 'dangouo', 'kajika', 'kooriuo', 'magochi', 'yomegochi-female', 'nisikiteguri', 'chouzame', 'dunkleosteus', 'arandaspis', 'doryaspis', 'mizuuo', 'wanitokagegisu', 'shinkaikusauo', 'blackghost']);
 
 export type SpeciesRender = {
   entry: SpeciesEntry;
@@ -419,7 +435,7 @@ function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [n
 /** 体に混ざった翼のうち、立体の胸びれと二重になる範囲を透明にする（FIN_FRINGE の cut） */
 function cutFringe(d: PlateData, cv: HTMLCanvasElement, id: string) {
   const fr = FIN_FRINGE[id];
-  if (!fr?.cut || OFF.has('fringe')) return;
+  if (!fr?.cut || OFF.has('fringe') || d.srcfin) return;
   const P = d.plate, st = d.stations;
   const xH = st[0][0], L = xH - st[st.length - 1][0];
   const c = cv.getContext('2d')!;
@@ -688,7 +704,8 @@ function drawLure(d: PlateData, cv: HTMLCanvasElement) {
 
 /** 板そのものの直し（shapes.ts の PLATE_FIX。今はバショウカジキだけ）。d.stations と canvas を書き換える */
 function fixPlate(d: PlateData, cv: HTMLCanvasElement, id: string) {
-  const fx = PLATE_FIX[id];
+  // srcfin の板はひれが素材どおりに揃っているので、工場の切れ端の直し（消す・張る・尾柄を移す）は要らない
+  const fx = d.srcfin ? undefined : PLATE_FIX[id];
   if (!fx || OFF.has('platefix')) return;
   const P = d.plate, st = d.stations;
   const xH = st[0][0], L = xH - st[st.length - 1][0];
@@ -1145,6 +1162,78 @@ function applyTint(d: PlateData, cv: HTMLCanvasElement, id: string) {
   c.restore();
 }
 
+/** srcfin の板：体の輪郭の外へはみ出した胸びれの絵を、ひれの段から消す（胸びれは立体で別に作るので二重になる） */
+function cutPectOut(d: PlateData, cv: HTMLCanvasElement) {
+  const q = d.pect?.px, P = d.plate, st = d.stations;
+  if (!q || q[2] < 3 || q[3] < 3) return;
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  const m = c.getImageData(0, P.h * 2, q[2], q[3]).data;
+  const x0 = Math.max(0, q[0] - 3), y0 = Math.max(0, q[1] - 3), w = Math.min(P.w - x0, q[2] + 6), h = Math.min(P.h - y0, q[3] + 6);
+  const f = c.getImageData(x0, y0 + P.h, w, h);
+  const R = 3;
+  for (let x = 0; x < w; x++) {
+    const X = P.left + ((P.right - P.left) * (x + x0 + 0.5)) / P.w;
+    let i = 0;
+    while (i < st.length - 2 && st[i + 1][0] > X) i++;
+    const k = Math.min(1, Math.max(0, (X - st[i][0]) / (st[i + 1][0] - st[i][0] || 1)));
+    const b = ((P.top - (st[i][2] + (st[i + 1][2] - st[i][2]) * k)) / (P.top - P.bottom)) * P.h, t = ((P.top - (st[i][1] + (st[i + 1][1] - st[i][1]) * k)) / (P.top - P.bottom)) * P.h;
+    for (let y = 0; y < h; y++) {
+      if (y + y0 < b && y + y0 > t) continue;
+      let hit = false;
+      for (let dy = -R; dy <= R && !hit; dy++) for (let dx = -R; dx <= R && !hit; dx++) {
+        const mx = x + x0 - q[0] + dx, my = y + y0 - q[1] + dy;
+        if (mx >= 0 && my >= 0 && mx < q[2] && my < q[3] && m[(my * q[2] + mx) * 4 + 3] > 90) hit = true;
+      }
+      if (hit) f.data[(y * w + x) * 4 + 3] = 0;
+    }
+  }
+  c.putImageData(f, x0, y0 + P.h);
+}
+
+/**
+ * 板の透明な所へ周りの色を広げたテクスチャ（?off=bleed で前の版）。透明な画素は黒なので、縮小・補間でひれの縁が黒い点線になり、
+ * 体の輪郭の外まで垂れた胸びれが「裏の体の色」として黒を拾って真っ黒になっていた。押し引き法で段ごとに埋め、アルファは変えない。
+ * canvas は透明な画素の色を失うので ImageData のまま GPU へ渡す
+ */
+function bleedTexture(d: PlateData, cv: HTMLCanvasElement): THREE.Texture {
+  const img = cv.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, cv.width, cv.height), D = img.data, W = cv.width;
+  for (const [y0, H] of [[0, d.plate.h], [d.plate.h, d.plate.h], [d.plate.h * 2, cv.height - d.plate.h * 2]]) {
+    if (H < 2) continue;
+    type Lv = { w: number; h: number; c: Float32Array; a: Uint8Array };
+    const l0: Lv = { w: W, h: H, c: new Float32Array(W * H * 3), a: new Uint8Array(W * H) };
+    let any = false;
+    for (let i = 0, o = y0 * W * 4; i < W * H; i++, o += 4) if (D[o + 3] > 150) { l0.a[i] = 1; any = true; l0.c[i * 3] = D[o]; l0.c[i * 3 + 1] = D[o + 1]; l0.c[i * 3 + 2] = D[o + 2]; }
+    if (!any) continue;
+    const lv = [l0];
+    while (lv[lv.length - 1].w > 1 || lv[lv.length - 1].h > 1) {
+      const p = lv[lv.length - 1], w = (p.w + 1) >> 1, h = (p.h + 1) >> 1, n: Lv = { w, h, c: new Float32Array(w * h * 3), a: new Uint8Array(w * h) };
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let k = 0, r = 0, g = 0, b = 0;
+        for (let q = 0; q < 4; q++) {
+          const X = x * 2 + (q & 1), Y = y * 2 + (q >> 1);
+          if (X >= p.w || Y >= p.h || !p.a[Y * p.w + X]) continue;
+          const o = (Y * p.w + X) * 3; r += p.c[o]; g += p.c[o + 1]; b += p.c[o + 2]; k++;
+        }
+        if (k) { const o = (y * w + x) * 3; n.a[y * w + x] = 1; n.c[o] = r / k; n.c[o + 1] = g / k; n.c[o + 2] = b / k; }
+      }
+      lv.push(n);
+    }
+    for (let q = lv.length - 2; q >= 0; q--) {
+      const p = lv[q], u = lv[q + 1];
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+        const i = y * p.w + x;
+        if (p.a[i]) continue;
+        const o = ((y >> 1) * u.w + (x >> 1)) * 3;
+        p.c[i * 3] = u.c[o]; p.c[i * 3 + 1] = u.c[o + 1]; p.c[i * 3 + 2] = u.c[o + 2];
+      }
+    }
+    for (let i = 0, o = y0 * W * 4; i < W * H; i++, o += 4) if (!l0.a[i]) { D[o] = l0.c[i * 3]; D[o + 1] = l0.c[i * 3 + 1]; D[o + 2] = l0.c[i * 3 + 2]; }
+  }
+  const t = new THREE.Texture(img as unknown as HTMLImageElement);
+  t.needsUpdate = true;
+  return t;
+}
+
 export async function loadSpecies(base: string, e: SpeciesEntry): Promise<SpeciesRender> {
   // 平たい魚として扱うようにした種の前の版（?off=flat-<id>。例：flat-magochi）
   if (e.flat && OFF.has('flat-' + e.id)) e = { ...e, flat: false };
@@ -1161,11 +1250,12 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   const src = e.id === 'meganeagoamadai' && !OFF.has('jawbody') ? rebuildJawfish(data, img) : img;
   // 胸びれの直し（ユーザー確認：胸びれが体の模様として描かれているだけで、分離していないと平たく見える）
   const canvas = fixPectoral(data, src, e.id, !!e.flat);
+  if (data.srcfin) cutPectOut(data, canvas);
   fixPlate(data, canvas, e.id);
-  if (e.id === 'oarfish' && !OFF.has('oarcrest')) drawOarCrest(data, canvas);
-  if (e.id === 'angler' && !OFF.has('anglerlure')) drawLure(data, canvas);
+  if (e.id === 'oarfish' && !data.srcfin && !OFF.has('oarcrest')) drawOarCrest(data, canvas);
+  if (e.id === 'angler' && !data.srcfin && !OFF.has('anglerlure')) drawLure(data, canvas);
   cutFringe(data, canvas, e.id);
-  wingFix(data, canvas, e.id);
+  if (!data.srcfin) wingFix(data, canvas, e.id);
   applyTint(data, canvas, e.id);
   // アルファを読む（ひれの膜の透明な区画を作らないため）。小さく縮めて読む
   const cw = 256, ch = Math.round((256 * canvas.height) / canvas.width);
@@ -1180,12 +1270,12 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
     return px[(y * cw + x) * 4 + 3] / 255;
   };
   const build = buildFish(data, e.grp, alphaAt, !!e.flat, modeName(e));
-  const tex = new THREE.CanvasTexture(canvas);
+  const tex = OFF.has('bleed') ? new THREE.CanvasTexture(canvas) : bleedTexture(data, canvas);
   tex.flipY = true;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e);
-  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e) }, NO_SCALES.has(e.id) ? 0 : 0.4);
+  const { material } = fishMaterial(tex, build.length, build.zHead, { amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, vert: !OFF.has('vert') && (modeName(e) === 'cet' || (!!e.flat && modeName(e) === 'sub')), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e) }, NO_SCALES.has(e.id) ? 0 : 0.4);
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
   return { entry: e, build, material, geometry: build.geometry, scale: e.size / build.length, mode, pectAmp: pectAmpOf(e) };
 }

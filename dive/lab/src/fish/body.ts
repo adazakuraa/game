@@ -21,6 +21,8 @@ export type PlateData = {
   pect: { x0: number; x1: number; y0: number; y1: number; hx: number; hy: number; px: [number, number, number, number] } | null;
   fins: { x0: number; x1: number; y0: number; y1: number } | null;
   swim: { freq?: number; amp?: number; lambda?: number };
+  srcfin?: number; // 1＝ひれの段が素材の輪郭から作った「魚の全体」（tools/srcfin.py）
+  puff?: { w: number; h: number; max: number; z: number[] }; // 曲がった体（タツノオトシゴ類）：板の格子ごとの厚さ（半分、0〜255）。輪切りのロフトの代わりに使う
 };
 
 /** 前の面の色を取る列（s）を種ごとに決める（既定は吻の輪郭が 45° より立つ所まで。前の面の色の直し、?off=frontuv） */
@@ -334,8 +336,15 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   };
 
   // 体の表面の横の位置（s と高さ y で。ロフトの断面と同じ式）。輪郭の外は 0
-  const fringeD = OFF.has('fringe') ? undefined : FIN_FRINGE[d.id];
+  const fringeD = OFF.has('fringe') || d.srcfin ? undefined : FIN_FRINGE[d.id];
+  const puff = d.puff;
+  const puffAt = (x: number, y: number) => {
+    const q = puff!, gx = Math.min(q.w - 1e-4, Math.max(0, ((x - d.plate.left) / (d.plate.right - d.plate.left)) * q.w)), gy = Math.min(q.h - 1e-4, Math.max(0, ((d.plate.top - y) / (d.plate.top - d.plate.bottom)) * q.h));
+    const i = Math.floor(gx), j = Math.floor(gy), f = gx - i, k = gy - j, Z = (a: number, b: number) => q.z[b * (q.w + 1) + a];
+    return ((Z(i, j) * (1 - f) + Z(i + 1, j) * f) * (1 - k) + (Z(i, j + 1) * (1 - f) + Z(i + 1, j + 1) * f) * k) * (q.max / 255);
+  };
   const latAt = (s: number, y: number) => {
+    if (puff) return puffAt(xHead - s * L, y);
     const { t, b } = contour(s);
     const yc = (t + b) / 2, hh = Math.max(1e-5, (t - b) / 2);
     if (Math.abs(y - yc) >= hh) return 0;
@@ -395,7 +404,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   // ---- 体（ロフト）
   const NS = 56, NR = 32;
   const ring0 = A.s.length;
-  const fringe = OFF.has('fringe') ? undefined : FIN_FRINGE[d.id];
+  const fringe = OFF.has('fringe') || d.srcfin ? undefined : FIN_FRINGE[d.id];
   const finT = 0.0025 * L; // 体に混ざったひれの所の厚さ（半分）
   // 輪の並び。尾柄を延ばした時は 1 より先にも置き、色の段を切り替える s には輪を 2 つ（体の段・ひれの段）置く
   const rings: { s: number; fin: boolean }[] = [];
@@ -413,6 +422,23 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       if (Math.abs(v - sSwitch) < 1e-4) continue;
       if (v > sSwitch && !rings.some((r) => r.fin)) rings.push({ s: sSwitch, fin: false }, { s: sSwitch, fin: true });
       rings.push({ s: v, fin: v > sSwitch });
+    }
+  }
+  if (puff) {
+    // 曲がった体：横から見た絵の輪郭を、その場所の太さで左右へふくらませた面（表と裏）
+    rings.length = 0;
+    const { w: gw, h: gh, z: gz } = puff;
+    for (const side of [1, -1]) {
+      const base = A.s.length;
+      for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) {
+        const x = d.plate.left + ((d.plate.right - d.plate.left) * i) / gw, y = d.plate.top - ((d.plate.top - d.plate.bottom) * j) / gh;
+        vert(side * gz[j * (gw + 1) + i] * (puff.max / 255), y, zOf(x), u(x), vBody(y), sOf(x), KIND.body);
+      }
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+        const o = j * (gw + 1) + i, a = base + o, b = a + 1, c = a + gw + 1, e = c + 1;
+        if (!(gz[o] || gz[o + 1] || gz[o + gw + 1] || gz[o + gw + 2])) continue;
+        side > 0 ? A.idx.push(a, b, c, b, e, c) : A.idx.push(a, c, b, b, c, e);
+      }
     }
   }
   const dupRing = rings.findIndex((r) => r.fin); // ひれの段の最初の輪（前の輪と同じ位置）
@@ -499,7 +525,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     }
   }
   // 吻端と尾柄の端をふさぐ
-  for (const end of [0, rings.length - 1]) {
+  for (const end of puff ? [] : [0, rings.length - 1]) {
     const s = rings[end].s;
     const x = xHead - s * L;
     const { t, b, t0, b0 } = headAt(s);
@@ -586,6 +612,15 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const xc = fx0 + (fx1 - fx0) * ((i + 0.5) / GX), yc0 = fy0 + (fy1 - fy0) * ((j + 0.5) / GY);
         const s0 = sOf(xc);
         if (s0 < -0.02) { const c0 = contour(0); if (yc0 < (c0.t + c0.b) / 2) any = false; }
+      }
+      // 素材の輪郭から作ったひれの段（srcfin）は魚の全体が入っているので、胴の中にすっぽり隠れる区画は作らない
+      if (any && d.srcfin && !puff) {
+        const sa = sOf(fx0 + (fx1 - fx0) * (i / GX)), sb = sOf(fx0 + (fx1 - fx0) * ((i + 1) / GX));
+        const ya = fy0 + (fy1 - fy0) * (j / GY), yb = fy0 + (fy1 - fy0) * ((j + 1) / GY);
+        if (Math.min(sa, sb) >= 0.02 && Math.max(sa, sb) <= Math.min(sMax, 0.97)) {
+          const ca = contour(sa), cb2 = contour(sb), m = flat ? 0.03 : 0.12;
+          if (Math.max(ya, yb) < Math.min(ca.t - m * (ca.t - ca.b), cb2.t - m * (cb2.t - cb2.b)) && Math.min(ya, yb) > Math.max(ca.b + m * (ca.t - ca.b), cb2.b + m * (cb2.t - cb2.b))) any = false;
+        }
       }
       // 延ばした尾柄の中にすっぽり入る膜の区画は作らない（体の面と重なってちらつかない）
       if (any && sMax > 1) {
@@ -729,7 +764,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           const xs = hx + side * lat * (sp2 ? 0.9 : 0.94), ys = hy - lat * (sp2 ? 0.44 : 0.34) - uu * 0.01 * L + thick, zs = hz - back;
           // 色は付け根の上の体の色（背の色）。裏も同じ
           const xB = p.hx + (zOf(p.hx + 1e-3) > zOf(p.hx) ? -1 : 1) * back;
-          const Ub = u(xB), Vb = vBody(cH.t - 0.1 * (cH.t - cH.b));
+          const Ub = u(xB), Vb = vBody(cH.t - (0.1 + (form.pectV ?? 0) * vv) * (cH.t - cH.b)); // pectV：斑点のある種は先へ行くほど下の色（同じ高さだけ取ると縞になる）
           const id = vert(xs, ys, zs, Ub, Vb, sOf(p.hx) + (back / L) * 0.6, KIND.pect, back / L * 0.5, [hx, hy, hz, side]);
           A.uvb[id * 2] = Ub; A.uvb[id * 2 + 1] = Vb;
           continue;
@@ -785,7 +820,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const yc = (cE.t + cE.b) / 2, hh = Math.max(1e-5, (cE.t - cE.b) / 2);
     const yn = Math.min(0.95, Math.abs(e.y + dyE - yc) / hh);
     const n = e.y + dyE >= yc ? form.nTop : form.nBot;
-    const surf = halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
+    const surf = puff ? puffAt(e.x, e.y) : halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
     const R = e.r * 1.08, bulge = e.r * 0.42;
     const eyeJoin = joins && !OFF.has('eyerim');
     const NA = 16, NB = 6;
