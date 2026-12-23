@@ -20,6 +20,16 @@ const PTS = JSON.parse(fs.readFileSync(arg('pts', '/tmp/pts.json'), 'utf8'));
   await page.goto(`http://127.0.0.1:${server.address().port}/?labareas=1`);
   await page.waitForFunction(() => window.__THREE_GAME_TEST_HOOKS__, null, { timeout: 180000 });
   await page.waitForTimeout(1500);
+  // エリアは潜るときに作る（2026-12-23）。洞窟（＝ブルーホールと洞窟）へ潜ってから調べる
+  await page.evaluate(async () => {
+    const H = window.__THREE_GAME_TEST_HOOKS__, g = H.game;
+    if (g.state === 'start') H.start('continue');
+    await new Promise((r) => setTimeout(r, 1500));
+    if (g.state !== 'title') H.setState('title');
+    await new Promise((r) => setTimeout(r, 500));
+    H.startAt('cave');
+    await new Promise((res) => { const t = performance.now(); const c = () => { const f = document.getElementById('fade'); if ((g.state === 'diving' && !f.classList.contains('on') && !g.traveling) || performance.now() - t > 240000) res(); else setTimeout(c, 300); }; c(); });
+  });
   const res = await page.evaluate(async (pts0) => {
     const H = window.__THREE_GAME_TEST_HOOKS__, out = { sdf: [], stuck: [] };
     // 各点の縦方向で、いちばん空間が広い高さ（距離場が最大）へそろえる（床すれすれの点で試さないため）

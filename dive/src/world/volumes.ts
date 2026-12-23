@@ -62,3 +62,9 @@ export function patchOverlaps(x0: number, z0: number, size: number): boolean {
 }
 
 export function patchPrioSort(): void { patches.sort((a, b) => (b.prio ?? 0) - (a.prio ?? 0)); volumeRevision++; }
+
+/** 区画を外す（エリアを入れ替えるとき） */
+export function removePatchesById(id: string): void {
+  for (let i = patches.length - 1; i >= 0; i--) if (patches[i].id === id) patches.splice(i, 1);
+  volumeRevision++;
+}

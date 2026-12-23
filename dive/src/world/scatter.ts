@@ -10,7 +10,7 @@ const NEAR_GUARD = 10;
 /** Instanced set bucketed into spatial cells so off-screen cells can be skipped cheaply. */
 export class ScatterSet {
   readonly group = new THREE.Group();
-  private cells: { mesh: THREE.InstancedMesh; cx: number; cz: number; box: THREE.Box3 }[] = [];
+  private cells: { mesh: THREE.InstancedMesh; cx: number; cz: number; box: THREE.Box3; list: ScatterItem[]; px: Float32Array; touched?: boolean }[] = [];
   private loGeo!: THREE.BufferGeometry;
   /** false: this set never renders into the sun shadow map (small colonies) */
   shadows = true;
@@ -32,7 +32,6 @@ export class ScatterSet {
     const v = new THREE.Vector3();
     for (const it of items) {
       v.setFromMatrixPosition(it.m);
-      if (hasReplacedBoxes() && inReplacedBox(v.x, v.z)) continue; // lab のエリアが自前の景色を持つ箱の中は、今の景色を置かない
       const k = Math.floor(v.x / cellSize) + ',' + Math.floor(v.z / cellSize);
       let b = buckets.get(k);
       if (!b) buckets.set(k, (b = []));
@@ -54,8 +53,33 @@ export class ScatterSet {
       mesh.receiveShadow = true;
       // the box around the instances' origins (plus a margin for their size): much tighter than the sphere
       const box = new THREE.Box3().setFromPoints(list.map((i) => new THREE.Vector3().setFromMatrixPosition(i.m))).expandByScalar(2);
-      this.cells.push({ mesh, cx: (ix + 0.5) * cellSize, cz: (iz + 0.5) * cellSize, box });
+      const px = new Float32Array(list.length * 2);
+      list.forEach((it, i) => { px[i * 2] = it.m.elements[12]; px[i * 2 + 1] = it.m.elements[14]; });
+      this.cells.push({ mesh, cx: (ix + 0.5) * cellSize, cz: (iz + 0.5) * cellSize, box, list, px });
       this.group.add(mesh);
+    }
+    this.refilter();
+  }
+
+  /** lab のエリアを置いた箱の中の置き物を描かない（箱が増減したら呼ぶ。外した箱の中の物は戻る） */
+  refilter(): void {
+    const boxed = hasReplacedBoxes();
+    for (const c of this.cells) {
+      const { mesh, list, px } = c;
+      let n = 0, any = false;
+      for (let i = 0; i < list.length; i++) {
+        if (boxed && inReplacedBox(px[i * 2], px[i * 2 + 1])) { any = true; continue; }
+        mesh.setMatrixAt(n, list[i].m);
+        if (mesh.instanceColor) mesh.setColorAt(n, list[i].c ?? new THREE.Color(1, 1, 1));
+        n++;
+      }
+      if (!any && mesh.count === list.length && !c.touched) continue;
+      c.touched = any;
+      mesh.count = n;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (n > 0) mesh.computeBoundingSphere();
+      if (n === 0) mesh.visible = false;
     }
   }
 

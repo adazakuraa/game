@@ -20,11 +20,11 @@ import { buildColdArea } from '../../lab/src/world/areas/cold';
 import { buildEstuaryArea } from '../../lab/src/world/areas/estuary';
 import { buildRiverArea } from '../../lab/src/world/areas/river';
 import { buildDeepArea } from '../../lab/src/world/areas/deep';
-import { allPatches, patchPrioSort } from './volumes';
+import { allPatches, patchPrioSort, removePatchesById } from './volumes';
 import { areaWeight, AREA_PLACE_BY_ID, placeKey, worldToLocal, type AreaPlace } from './areaPlace';
-import { addReplacedBox, registerAreaHeight } from './areaHeight';
+import { addReplacedBox, registerAreaHeight, removeReplacedBox, unregisterAreaHeight } from './areaHeight';
 import { registerAreaVolume } from './areaVolume';
-import { applyHostedGameplay } from './areaGame';
+import { applyHostedGameplay, revertHostedGameplay } from './areaGame';
 import { DIVE_POINTS, type ZoneId } from './layout';
 
 /** 組み込み済みのエリア（lab の build 関数）。エリア別 PR で 1 つずつ増える */
@@ -57,52 +57,103 @@ export function labAreaIds(): string[] {
 }
 
 const ROT_Y_PI = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+export const BUILD_MS: Record<string, number> = {};
+if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__LAB_BUILD_MS__ = BUILD_MS;
 type Host = { place: AreaPlace; area: Area; group: THREE.Group };
+
+/** ダイブポイント → 置くエリアの組（lab の箱の key）。洞窟はブルーホールの横穴の先なので 2 つ。川は PC ならアマゾンの枝も */
+export function areaKeysForPoint(id: string, mobile: boolean): string[] {
+  if (id === 'cave') return ['bluehole', 'cave'];
+  if (id === 'river') return mobile ? ['river'] : ['river', 'amazon'];
+  if (id === 'dropoff') return ['dropoff', 'offshore'];
+  return [id];
+}
 
 export class LabAreas {
   readonly group = new THREE.Group();
   readonly hosts: Host[] = [];
   private proxy = new THREE.PerspectiveCamera();
+  private allowed: Set<string>;
 
-  constructor(ids: string[], mobile: boolean) {
+  /**
+   * エリアは潜るときに必要な分だけ作る（全部を起動時に作ると、スマホでは起動のローディングから進まない＝2026-12-23 の不具合）。
+   * 作っていない箱は昔の地形のまま（世界はつながっている）。
+   */
+  constructor(ids: string[], private mobile: boolean) {
     setTexBase('lab/tex/'); // lab の質感は dive/lab/tex/（play.html は dive/ にある）
-    for (const id of ids) {
-      const def = LAB_AREA_DEFS[id], place = AREA_PLACE_BY_ID.get(id);
-      if (!def || !place) continue;
-      const area = def.build({ mobile, floraBase: 'flora/' });
-      const g = new THREE.Group();
-      g.position.set(place.cx, 0, place.cz);
-      if (place.rot) g.rotation.y = Math.PI;
-      g.add(area.group);
-      this.group.add(g);
-      if (area.solid) {
-        // 立体（庇・横穴）：当たり判定と高さは距離場の区画（メッシュは lab のものが描くので hidden）
-        let lo = 0;
-        for (let x = -place.half; x <= place.half; x += 10) for (let z = -place.half; z <= place.half; z += 10) lo = Math.min(lo, area.floor(x, z));
-        registerAreaVolume(place, area.solid, area.floor, { yLo: lo - 8, yHi: 2 }, undefined, true);
-      } else registerAreaHeight(place, area.floor);
-      addReplacedBox(place);
-      applyHostedGameplay(place, area);
-      this.hosts.push({ place, area, group: g });
+    this.allowed = new Set(ids);
+  }
+
+  /** 今の箱の一覧（key） */
+  get keys(): string[] { return this.hosts.map((h) => placeKey(h.place)); }
+
+  /** wanted のエリアだけを置く（足りない分を作り、要らない分を外す）。1 つ作るごとに 1 回、制御を返す。変わった箱を onChange に渡す */
+  async ensure(wanted: string[], onChange: (changed: AreaPlace[]) => void): Promise<void> {
+    const want = wanted.filter((k) => this.allowed.has(k));
+    const changed: AreaPlace[] = [];
+    for (const h of [...this.hosts]) if (!want.includes(placeKey(h.place))) { this.unload(h); changed.push(h.place); }
+    for (const key of want) {
+      if (this.hosts.some((h) => placeKey(h.place) === key)) continue;
+      await new Promise<void>((r) => setTimeout(r, 0));
+      const h = this.load(key);
+      if (h) changed.push(h.place);
     }
-    // 洞窟の箱はブルーホールの箱と重なる（横穴の先）。重なりの中の距離場は、洞窟の岩とブルーホールの岩の和（どちらの岩にも当たる）にする
+    if (changed.length) { this.linkCave(); onChange(changed); }
+  }
+
+  private load(key: string): Host | null {
+    const def = LAB_AREA_DEFS[key], place = AREA_PLACE_BY_ID.get(key);
+    if (!def || !place) return null;
+    const t0 = performance.now();
+    const area = def.build({ mobile: this.mobile, floraBase: 'flora/' });
+    BUILD_MS[key] = Math.round(performance.now() - t0);
+    const g = new THREE.Group();
+    g.position.set(place.cx, 0, place.cz);
+    if (place.rot) g.rotation.y = Math.PI;
+    g.add(area.group);
+    this.group.add(g);
+    if (area.solid) {
+      // 立体（庇・横穴）：当たり判定と高さは距離場の区画（メッシュは lab のものが描くので hidden）
+      let lo = 0;
+      for (let x = -place.half; x <= place.half; x += 10) for (let z = -place.half; z <= place.half; z += 10) lo = Math.min(lo, area.floor(x, z));
+      registerAreaVolume(place, area.solid, area.floor, { yLo: lo - 8, yHi: 2 }, undefined, true);
+    } else registerAreaHeight(place, area.floor);
+    addReplacedBox(place);
+    applyHostedGameplay(place, area);
+    const host = { place, area, group: g };
+    this.hosts.push(host);
+    return host;
+  }
+
+  private unload(h: Host): void {
+    const key = placeKey(h.place);
+    this.hosts.splice(this.hosts.indexOf(h), 1);
+    this.group.remove(h.group);
+    removeReplacedBox(h.place);
+    unregisterAreaHeight(h.place);
+    removePatchesById(h.place.id);
+    revertHostedGameplay(key);
+    h.area.dispose?.();
+    h.group.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
+  }
+
+  /** 洞窟の箱はブルーホールの箱と重なる（横穴の先）。重なりの中の距離場は洞窟を優先。ダイブの開始は、洞窟もブルーホールの縁 */
+  private linkCave(): void {
     const cvHost = this.hosts.find((h) => h.place.id === 'cave'), bhHost = this.hosts.find((h) => h.place.id === 'bluehole');
-    if (cvHost && bhHost) {
-      const cp = allPatches().find((p) => p.id === 'cave'), bp = allPatches().find((p) => p.id === 'bluehole');
-      if (cp && bp) {
-        const c = cvHost.place, hf = c.half, cave = cvHost.area, blueOrig = bp.sdf, caveOrig = cp.sdf, caveTop = cp.top, blueTop = bp.top;
-        cp.prio = 1;
-        cp.sdf = (x, y, z) => {
-          if (Math.abs(x - c.cx) <= hf && Math.abs(z - c.cz) <= hf) return cave.solid!(x - c.cx, y, z - c.cz); // 重なりの中は洞窟を優先（ブルーホールの箱の東端は岩の塊だけ）
-          return areaWeight(bhHost.place, x, z) > 0 ? blueOrig(x, y, z) : caveOrig(x, y, z);
-        };
-        cp.top = (x, z) => (Math.abs(x - c.cx) <= hf && Math.abs(z - c.cz) <= hf ? caveTop(x, z) : areaWeight(bhHost.place, x, z) > 0 ? blueTop(x, z) : caveTop(x, z));
-        patchPrioSort();
-      }
+    if (!cvHost || !bhHost) return;
+    const cp = allPatches().find((p) => p.id === 'cave'), bp = allPatches().find((p) => p.id === 'bluehole');
+    if (cp && bp) {
+      const c = cvHost.place, hf = c.half, cave = cvHost.area, blueOrig = bp.sdf, caveOrig = cp.sdf, caveTop = cp.top, blueTop = bp.top;
+      cp.prio = 1;
+      cp.sdf = (x, y, z) => {
+        if (Math.abs(x - c.cx) <= hf && Math.abs(z - c.cz) <= hf) return cave.solid!(x - c.cx, y, z - c.cz);
+        return areaWeight(bhHost.place, x, z) > 0 ? blueOrig(x, y, z) : caveOrig(x, y, z);
+      };
+      cp.top = (x, z) => (Math.abs(x - c.cx) <= hf && Math.abs(z - c.cz) <= hf ? caveTop(x, z) : areaWeight(bhHost.place, x, z) > 0 ? blueTop(x, z) : caveTop(x, z));
+      patchPrioSort();
     }
-    // 洞窟は、ブルーホールの底の横穴から入る（回答 3）。ダイブの開始はブルーホールの縁と同じ場所
     const bh = DIVE_POINTS.find((d) => d.id === 'bluehole'), cv = DIVE_POINTS.find((d) => d.id === 'cave');
-    if (bh && cv && ids.includes('bluehole') && ids.includes('cave')) { cv.x = bh.x; cv.z = bh.z; cv.yaw = bh.yaw; }
+    if (bh && cv) { cv.x = bh.x; cv.z = bh.z; cv.yaw = bh.yaw; }
   }
 
   /** 毎フレーム。lab のエリアはローカル座標のカメラを期待するので、置いた分だけずらしたカメラを渡す */
