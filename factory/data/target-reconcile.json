@@ -1,0 +1,3328 @@
+[
+ {
+  "name": "ヌタウナギ",
+  "group": "無顎類系",
+  "ids": [
+   "nutaunagi"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ネコザメ",
+  "group": "サメ系",
+  "ids": [
+   "nekozame"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ツマグロ",
+  "group": "サメ系",
+  "ids": [
+   "tsumaguro"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "シロワニ",
+  "group": "サメ系",
+  "ids": [
+   "shirowani"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ニタリ",
+  "group": "サメ系",
+  "ids": [
+   "nitari"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ヨゴレ",
+  "group": "サメ系",
+  "ids": [
+   "yogore"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "アカシュモクザメ",
+  "group": "サメ系",
+  "ids": [
+   "hammerhead"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ジンベエザメ",
+  "group": "サメ系",
+  "ids": [
+   "whaleshark"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "ホホジロザメ",
+  "group": "サメ系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "オンデンザメ",
+  "group": "サメ系",
+  "ids": [
+   "ondenzame"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ラブカ",
+  "group": "サメ系",
+  "ids": [
+   "rabuka"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "アカエイ",
+  "group": "エイ系",
+  "ids": [
+   "stingray"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "マダラトビエイ",
+  "group": "エイ系",
+  "ids": [
+   "madaratobiei"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "マダラエイ",
+  "group": "エイ系",
+  "ids": [
+   "madaraei"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "リーフスティングレイ",
+  "group": "エイ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "オニイトマキエイ",
+  "group": "エイ系",
+  "ids": [
+   "manta"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "シーラカンス",
+  "group": "シーラカンス系",
+  "ids": [
+   "coelacanth"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ラティメリア・メナドエンシス",
+  "group": "シーラカンス系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "オーストラリアハイギョ",
+  "group": "ハイギョ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アリゲーターガー",
+  "group": "チョウザメ、ガー、アミア系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "チョウザメ",
+  "group": "チョウザメ、ガー、アミア系",
+  "ids": [
+   "chouzame"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "アミア",
+  "group": "チョウザメ、ガー、アミア系",
+  "ids": [
+   "amia"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "シルバーアロワナ",
+  "group": "アロワナ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "エレファントノーズフィッシュ",
+  "group": "アロワナ系",
+  "ids": [
+   "elephantnose"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ピラルクー",
+  "group": "アロワナ系",
+  "ids": [
+   "piraruku"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ギス",
+  "group": "カライワシ、ソトイワシ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ターボン",
+  "group": "カライワシ、ソトイワシ系",
+  "ids": [],
+  "area": "estuary",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ハナビラウツボ",
+  "group": "ウナギ系",
+  "ids": [
+   "hanabirautsubo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ドクウツボ",
+  "group": "ウナギ系",
+  "ids": [
+   "moray"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ゼブラウツボ",
+  "group": "ウナギ系",
+  "ids": [
+   "zebrautsubo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ハナヒゲウツボ",
+  "group": "ウナギ系",
+  "ids": [
+   "hanahige"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "マアナゴ",
+  "group": "ウナギ系",
+  "ids": [],
+  "area": "lagoon",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "チンアナゴ",
+  "group": "ウナギ系",
+  "ids": [
+   "gardeneel"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ニシキアナゴ",
+  "group": "ウナギ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "マイワシ",
+  "group": "ニシン、ネズミギス系",
+  "ids": [
+   "sardine"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "コノシロ",
+  "group": "ニシン、ネズミギス系",
+  "ids": [
+   "konoshiro"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "サバヒー",
+  "group": "ニシン、ネズミギス系",
+  "ids": [
+   "sabahi"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "コイ",
+  "group": "コイ系",
+  "ids": [
+   "koi"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ゲンゴロウブナ",
+  "group": "コイ系",
+  "ids": [
+   "gengorobuna"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ホンモロコ",
+  "group": "コイ系",
+  "ids": [
+   "honmoroko"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ニゴイ",
+  "group": "コイ系",
+  "ids": [
+   "nigoi"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "オイカワ",
+  "group": "コイ系",
+  "ids": [
+   "oikawa"
+  ],
+  "area": "river",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "ハクレン",
+  "group": "コイ系",
+  "ids": [
+   "hakuren"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ウグイ",
+  "group": "コイ系",
+  "ids": [
+   "ugui"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ニッポンバラタナゴ",
+  "group": "コイ系",
+  "ids": [
+   "nipponbaratanago"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ドジョウ",
+  "group": "コイ系",
+  "ids": [
+   "dojou"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "サッカープレコ",
+  "group": "コイ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "スマトラ",
+  "group": "コイ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "レッドテールブラックシャーク",
+  "group": "コイ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ラスボラ・ヘテロモルバ",
+  "group": "コイ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ニシキゴイ（紅白）",
+  "group": "コイ系",
+  "ids": [
+   "nishikigoi-p12"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ブラックコロソマ",
+  "group": "コイ系",
+  "ids": [
+   "blackcolossoma"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ピラニア",
+  "group": "コイ系",
+  "ids": [
+   "piranha"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ネオンテトラ",
+  "group": "コイ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ナマズ",
+  "group": "コイ系",
+  "ids": [
+   "namazu"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ゴンズイ",
+  "group": "コイ系",
+  "ids": [
+   "gonzui"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ギギ",
+  "group": "コイ系",
+  "ids": [
+   "gigi"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "デンキナマズ",
+  "group": "コイ系",
+  "ids": [
+   "denkinamazu"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "レッドテールキャットフィッシュ",
+  "group": "コイ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ブラックゴースト",
+  "group": "コイ系",
+  "ids": [
+   "blackghost"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "アユ",
+  "group": "キュウリウオ系",
+  "ids": [
+   "ayu"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ワカサギ",
+  "group": "キュウリウオ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "イトウ",
+  "group": "サケ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヤマメ",
+  "group": "サケ系",
+  "ids": [
+   "yamame"
+  ],
+  "area": "river",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "サケ",
+  "group": "サケ系",
+  "ids": [
+   "shirozake"
+  ],
+  "area": "cold",
+  "status": "no-model"
+ },
+ {
+  "name": "ベニザケ",
+  "group": "サケ系",
+  "ids": [
+   "benizake"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ニジマス",
+  "group": "サケ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ワニトカゲギス",
+  "group": "ワニトカゲギス系",
+  "ids": [
+   "wanitokagegisu"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ホウネンエソ",
+  "group": "ワニトカゲギス系",
+  "ids": [
+   "hounenneso"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "シャチブリ",
+  "group": "シャチブリ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヒメ",
+  "group": "ヒメ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "オキエソ",
+  "group": "ヒメ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ミナミアカエソ",
+  "group": "ヒメ系",
+  "ids": [
+   "minamiakaeso"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ミズウオ",
+  "group": "ヒメ系",
+  "ids": [
+   "mizuuo"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ハダカイワシ",
+  "group": "ヒメ系",
+  "ids": [
+   "hadakaiwashi"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "アカマンボウ",
+  "group": "アカマンボウ系",
+  "ids": [
+   "akamanbou"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "リュウグウノツカイ",
+  "group": "アカマンボウ系",
+  "ids": [
+   "oarfish"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ギンメダイ",
+  "group": "ギンメダイ系",
+  "ids": [
+   "ginmedai"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "イタチウオ",
+  "group": "アシロ系",
+  "ids": [
+   "itachiuo"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ソコボウズ",
+  "group": "アシロ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "スケトウダラ",
+  "group": "タラ系",
+  "ids": [
+   "suketoudara"
+  ],
+  "area": "cold",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "キアンコウ",
+  "group": "アンコウ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "チョウチンアンコウ",
+  "group": "アンコウ系",
+  "ids": [
+   "angler"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "クマドリカエルアンコウ",
+  "group": "アンコウ系",
+  "ids": [
+   "kumadorikaeruankou"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ボラ",
+  "group": "ボラ系",
+  "ids": [
+   "bora"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "オキザヨリ",
+  "group": "ダツ系",
+  "ids": [
+   "okizayori"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "サンマ",
+  "group": "ダツ系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "メダカ",
+  "group": "メダカ系",
+  "ids": [
+   "medaka"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ヨツメウオ",
+  "group": "メダカ系",
+  "ids": [
+   "yotsumeuo"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "キンメダイ",
+  "group": "キンメダイ系",
+  "ids": [
+   "kinmedai"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "マツカサウオ",
+  "group": "キンメダイ系",
+  "ids": [
+   "matsukasa"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ウケグチイットウダイ",
+  "group": "キンメダイ系",
+  "ids": [
+   "ittoudai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "キビレマツカサ",
+  "group": "キンメダイ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "マトウダイ",
+  "group": "マトウダイ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヒシダイ",
+  "group": "マトウダイ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "イトヨ",
+  "group": "トゲウオ系",
+  "ids": [
+   "itoyo"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "ヘコアユ",
+  "group": "トゲウオ系",
+  "ids": [
+   "hekoayu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ヘラヤガラ",
+  "group": "トゲウオ系",
+  "ids": [
+   "herayagara"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オイランヨウジ",
+  "group": "トゲウオ系",
+  "ids": [
+   "lagoonpipefish"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "タツノオトシゴ",
+  "group": "トゲウオ系",
+  "ids": [
+   "tatsunootoshigo"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ピグミーシーホース",
+  "group": "トゲウオ系",
+  "ids": [
+   "pygmyseahorse"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "リーフィーシードラゴン",
+  "group": "トゲウオ系",
+  "ids": [],
+  "area": "kelp",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヨロイウオ",
+  "group": "トゲウオ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アコウダイ",
+  "group": "カサゴ系",
+  "ids": [
+   "akoudai"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "オニダルマオコゼ",
+  "group": "カサゴ系",
+  "ids": [
+   "onidaruma"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "カサゴ",
+  "group": "カサゴ系",
+  "ids": [
+   "kasago"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ハナミノカサゴ",
+  "group": "カサゴ系",
+  "ids": [
+   "lionfish"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "キリンミノ",
+  "group": "カサゴ系",
+  "ids": [
+   "kirinmino"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ホウボウ",
+  "group": "カサゴ系",
+  "ids": [
+   "houbou"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "マゴチ",
+  "group": "スズキ系",
+  "ids": [
+   "magochi"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "アイナメ",
+  "group": "スズキ系",
+  "ids": [
+   "ainame"
+  ],
+  "area": "cold",
+  "status": "keep"
+ },
+ {
+  "name": "ホッケ",
+  "group": "スズキ系",
+  "ids": [
+   "hokke"
+  ],
+  "area": "cold",
+  "status": "keep"
+ },
+ {
+  "name": "カジカ",
+  "group": "スズキ系",
+  "ids": [
+   "kajika"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ダンゴウオ",
+  "group": "スズキ系",
+  "ids": [
+   "dangouo"
+  ],
+  "area": "cold",
+  "status": "keep"
+ },
+ {
+  "name": "シンカイクサウオ",
+  "group": "スズキ系",
+  "ids": [
+   "shinkaikusauo"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "スズキ",
+  "group": "スズキ系",
+  "ids": [
+   "suzuki"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "オヤニラミ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ユカタハタ",
+  "group": "スズキ系",
+  "ids": [
+   "yukatahata"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "サラサハタ",
+  "group": "スズキ系",
+  "ids": [
+   "sarasahata"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ルリハタ",
+  "group": "スズキ系",
+  "ids": [
+   "rurihata"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "キハッソク",
+  "group": "スズキ系",
+  "ids": [
+   "kihassoku"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ハナゴイ",
+  "group": "スズキ系",
+  "ids": [
+   "hanagoi"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "キンギョハナダイ",
+  "group": "スズキ系",
+  "ids": [
+   "kingyohanadai"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ハナゴンベ",
+  "group": "スズキ系",
+  "ids": [
+   "hanagonbe"
+  ],
+  "area": "bluehole",
+  "status": "keep"
+ },
+ {
+  "name": "スミレナガハナダイ",
+  "group": "スズキ系",
+  "ids": [
+   "sumirenaga"
+  ],
+  "area": "bluehole",
+  "status": "keep"
+ },
+ {
+  "name": "ヌノサラシ",
+  "group": "スズキ系",
+  "ids": [
+   "nunosarashi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "コクハンアラ",
+  "group": "スズキ系",
+  "ids": [
+   "kokuhanara"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "メギス",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "シモフリタナバタウオ",
+  "group": "スズキ系",
+  "ids": [
+   "shimofuritanabata"
+  ],
+  "area": "reef",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "ブルーギル",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ホウセキキントキ",
+  "group": "スズキ系",
+  "ids": [
+   "akaei2"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ブラックバス",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "バラハタ",
+  "group": "スズキ系",
+  "ids": [
+   "barahata"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "アオノメハタ",
+  "group": "スズキ系",
+  "ids": [
+   "aonomehata"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "クエ",
+  "group": "スズキ系",
+  "ids": [
+   "kue"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "カンモンハタ",
+  "group": "スズキ系",
+  "ids": [
+   "kanmonhata"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ツバメタナバタウオ",
+  "group": "スズキ系",
+  "ids": [
+   "tsubametanabatauo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "マンジュウイシモチ",
+  "group": "スズキ系",
+  "ids": [
+   "manjuishimochi"
+  ],
+  "area": "lagoon",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "スカシテンジクダイ",
+  "group": "スズキ系",
+  "ids": [
+   "sukashitenjiku"
+  ],
+  "area": "cave",
+  "status": "keep"
+ },
+ {
+  "name": "キンセンイシモチ",
+  "group": "スズキ系",
+  "ids": [
+   "kinsenishimochi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オキナワサンゴアマダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "コバンザメ",
+  "group": "スズキ系",
+  "ids": [
+   "kobanzame"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "シロギス",
+  "group": "スズキ系",
+  "ids": [
+   "shirogisu"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "アカアマダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "シイラ",
+  "group": "スズキ系",
+  "ids": [
+   "shiira"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "ブリモドキ",
+  "group": "スズキ系",
+  "ids": [
+   "burimodoki"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "ブリ",
+  "group": "スズキ系",
+  "ids": [
+   "buri"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "コバンアジ",
+  "group": "スズキ系",
+  "ids": [
+   "kobanaji"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ロウニンアジ",
+  "group": "スズキ系",
+  "ids": [
+   "gt"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "カスミアジ",
+  "group": "スズキ系",
+  "ids": [
+   "kasumiaji"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "イトヒキアジ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ギンカガミ",
+  "group": "スズキ系",
+  "ids": [
+   "ginkagami"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "マダラタルミ",
+  "group": "スズキ系",
+  "ids": [
+   "madaratarumi"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "バラフエダイ",
+  "group": "スズキ系",
+  "ids": [
+   "bara-fuedai"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ヨスジフエダイ",
+  "group": "スズキ系",
+  "ids": [
+   "yosujifuedai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "センネンダイ",
+  "group": "スズキ系",
+  "ids": [
+   "sennendai"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ウメイロモドキ",
+  "group": "スズキ系",
+  "ids": [
+   "umeiromodoki"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "アオチビキ",
+  "group": "スズキ系",
+  "ids": [
+   "aochibiki"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "ウメイロ",
+  "group": "スズキ系",
+  "ids": [
+   "umeiro"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "イッセンタカサゴ",
+  "group": "スズキ系",
+  "ids": [
+   "issentakasago"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "チョウチョウコショウダイ",
+  "group": "スズキ系",
+  "ids": [
+   "chouchoukoshoudai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "イサキ",
+  "group": "スズキ系",
+  "ids": [
+   "isaki"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ムスジコショウダイ",
+  "group": "スズキ系",
+  "ids": [
+   "musujikoshoudai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ヨコシマタマガシラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "マダイ",
+  "group": "スズキ系",
+  "ids": [
+   "madai"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ヨコシマクロダイ",
+  "group": "スズキ系",
+  "ids": [
+   "yokosimakurodai"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "ヒゲダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "イトヨリダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アカヒメジ",
+  "group": "スズキ系",
+  "ids": [
+   "akahimeji"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "インドヒメジ",
+  "group": "スズキ系",
+  "ids": [
+   "indohimeji"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オオスジヒメジ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "キンメモドキ",
+  "group": "スズキ系",
+  "ids": [
+   "kinmemodoki2"
+  ],
+  "area": "bluehole",
+  "status": "keep"
+ },
+ {
+  "name": "ヒメツバメウオ",
+  "group": "スズキ系",
+  "ids": [
+   "himetsubameuo"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "テッポウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "teppouuo"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "ミナミハタンポ",
+  "group": "スズキ系",
+  "ids": [
+   "hatampo"
+  ],
+  "area": "cave",
+  "status": "keep"
+ },
+ {
+  "name": "ハタタテダイ",
+  "group": "スズキ系",
+  "ids": [
+   "hatatatedai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ムレハタタテダイ",
+  "group": "スズキ系",
+  "ids": [
+   "murehatatate"
+  ],
+  "area": "dropoff",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "オニハタタテダイ",
+  "group": "スズキ系",
+  "ids": [
+   "onihatatate"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "フエヤッコダイ",
+  "group": "スズキ系",
+  "ids": [
+   "fueyakko"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オオフエヤッコダイ",
+  "group": "スズキ系",
+  "ids": [
+   "oofueyakkodai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "チョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "chouchouuo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "シラコダイ",
+  "group": "スズキ系",
+  "ids": [
+   "shirakodai"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "フウライチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "fuurai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "アミチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "amicho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "タキゲンロクダイ",
+  "group": "スズキ系",
+  "ids": [
+   "kinchakudai2"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "カスミチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "kasumichouchouuo"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ヤリカタギ",
+  "group": "スズキ系",
+  "ids": [
+   "yarikatagi"
+  ],
+  "area": "reef",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "セグロチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "segurocho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "スミツキトノサマダイ",
+  "group": "スズキ系",
+  "ids": [
+   "sumitsuki"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "レモンチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ニセフウライチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "nisefuurai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ミカドチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "mikadocho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "チョウハン",
+  "group": "スズキ系",
+  "ids": [
+   "chouhan"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ハクテンカタギ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ミスジチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "misujicho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "シチセンチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "shichisencho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "カガミチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "kagamicho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ハナグロチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "hanagurocho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オウギチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "スダレチョウチョウウオ",
+  "group": "スズキ系",
+  "ids": [
+   "sudarecho"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ユウゼン",
+  "group": "スズキ系",
+  "ids": [
+   "yuuzen"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "タテジマキンチャクダイ",
+  "group": "スズキ系",
+  "ids": [
+   "tatejima"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "サザナミヤッコ",
+  "group": "スズキ系",
+  "ids": [
+   "sazanamiyakko"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "サザナミヤッコ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "sazanamiyakko"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "ニシキヤッコ",
+  "group": "スズキ系",
+  "ids": [
+   "nishikiyakko"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ソメワケヤッコ",
+  "group": "スズキ系",
+  "ids": [
+   "somewakeyakko"
+  ],
+  "area": "reef",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "アカハラヤッコ",
+  "group": "スズキ系",
+  "ids": [
+   "akaharayakko"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "アデヤッコ",
+  "group": "スズキ系",
+  "ids": [
+   "adeyakko"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "コガネヤッコ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "テングダイ",
+  "group": "スズキ系",
+  "ids": [
+   "tengudai"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "ホシゴンベ",
+  "group": "スズキ系",
+  "ids": [
+   "hoshigonbe"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "サラサゴンベ",
+  "group": "スズキ系",
+  "ids": [
+   "sarasagonbe"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ミナミゴンベ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ベニゴンベ",
+  "group": "スズキ系",
+  "ids": [
+   "benigonbe"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "クダゴンベ",
+  "group": "スズキ系",
+  "ids": [
+   "kudagonbe"
+  ],
+  "area": "bluehole",
+  "status": "keep"
+ },
+ {
+  "name": "ウイゴンベ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "タカノハダイ",
+  "group": "スズキ系",
+  "ids": [
+   "takanohadai"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ミギマキ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "カゴカキダイ",
+  "group": "スズキ系",
+  "ids": [
+   "kagokakidai"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "イシダイ",
+  "group": "スズキ系",
+  "ids": [
+   "knifejaw"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "イシガキダイ",
+  "group": "スズキ系",
+  "ids": [
+   "ishigakidai"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "メジナ",
+  "group": "スズキ系",
+  "ids": [
+   "mejina"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ギンユゴイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "フラミンゴシクリッド",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ディスカス",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ウミタナゴ",
+  "group": "スズキ系",
+  "ids": [
+   "umitanago"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "カクレクマノミ",
+  "group": "スズキ系",
+  "ids": [
+   "clownfish"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ハナビラクマノミ",
+  "group": "スズキ系",
+  "ids": [
+   "hanabirakuma"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "レンテンヤッコ",
+  "group": "スズキ系",
+  "ids": [
+   "renten"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "トウアカクマノミ",
+  "group": "スズキ系",
+  "ids": [
+   "touaka"
+  ],
+  "area": "reef",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "セジロクマノミ",
+  "group": "スズキ系",
+  "ids": [
+   "sejirokuma"
+  ],
+  "area": "reef",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "アマミスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "amamisuzu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "モンスズメダイ（幼魚）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ミツボシクロスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "mitsuboshi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ミスジリュウキュウスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "misuji"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ヨスジリュウキュウスズメダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "イシガキスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "ishigakisuzu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ロクセンスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "rokusen"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ルリスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "rurisuzu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オヤビッチャ",
+  "group": "スズキ系",
+  "ids": [
+   "oyabicha"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "セナキルリスズメダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ミヤコキセンスズメダイ（幼魚）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "レモンスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "remonsuzu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ナミスズメダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヒレナガスズメダイ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "hirenagasuzu"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "セグロスズメダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "deleted-by-user",
+  "image": "deleted-by-user"
+ },
+ {
+  "name": "ソラスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "sorasuzu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "メガネスズメダイ（幼魚）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "クロソラスズメダイ",
+  "group": "スズキ系",
+  "ids": [
+   "kurosora"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "タカベ",
+  "group": "スズキ系",
+  "ids": [
+   "takabe"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "コトヒキ",
+  "group": "スズキ系",
+  "ids": [
+   "kotohiki"
+  ],
+  "area": "cave",
+  "status": "keep"
+ },
+ {
+  "name": "イボダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "コブダイ",
+  "group": "スズキ系",
+  "ids": [
+   "kobudai"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "イラ",
+  "group": "スズキ系",
+  "ids": [
+   "ira"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ヒオドシベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "キツネダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "キツネベラ",
+  "group": "スズキ系",
+  "ids": [
+   "kitsunebera"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "キツネベラ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "kitsunebera"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "ホクトベラ（雌）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "タレクチベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "シマタレクチベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "deleted-by-user",
+  "image": "excluded"
+ },
+ {
+  "name": "ホンソメワケベラ",
+  "group": "スズキ系",
+  "ids": [
+   "honsomewake"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ニセクロスジギンポ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "オハグロベラ",
+  "group": "スズキ系",
+  "ids": [
+   "dekobugaraa"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "アカオビベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ノドグロベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヤンセンニシキベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ニシキベラ",
+  "group": "スズキ系",
+  "ids": [
+   "nishikibera"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ハコベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "オトメベラ",
+  "group": "スズキ系",
+  "ids": [
+   "otomebera"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ムナテンベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "コガネキュウセン",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "カンムリベラ",
+  "group": "スズキ系",
+  "ids": [
+   "kanmuri"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ツユベラ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "tsuyubera"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "クロヘリイトヒキベラ",
+  "group": "スズキ系",
+  "ids": [
+   "kuroheriitohikibera"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "クジャクベラ",
+  "group": "スズキ系",
+  "ids": [
+   "kujakubera"
+  ],
+  "area": "reef",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "ニセモチノウオ",
+  "group": "スズキ系",
+  "ids": [
+   "nisemochi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ギチベラ（雄）",
+  "group": "スズキ系",
+  "ids": [
+   "gitibera"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "メガネモチノウオ",
+  "group": "スズキ系",
+  "ids": [
+   "napoleon"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ヤシャベラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "テンス",
+  "group": "スズキ系",
+  "ids": [
+   "teresu"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "オビテンスモドキ",
+  "group": "スズキ系",
+  "ids": [
+   "obitensu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "イロブダイ",
+  "group": "スズキ系",
+  "ids": [
+   "irobudai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "イロブダイ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "irobudai"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "ハゲブダイ（雌）",
+  "group": "スズキ系",
+  "ids": [
+   "hagebudai"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "オビブダイ（雄）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アオブダイ",
+  "group": "スズキ系",
+  "ids": [
+   "aobudai"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "アミメブダイ（幼魚）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "カワリブダイ（雌）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "deleted-by-user",
+  "image": "excluded"
+ },
+ {
+  "name": "オオモンハゲブダイ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "クギベラ（雌）",
+  "group": "スズキ系",
+  "ids": [
+   "kugibera"
+  ],
+  "area": "reef",
+  "status": "form-new",
+  "image": "approved"
+ },
+ {
+  "name": "クギベラ（雄）",
+  "group": "スズキ系",
+  "ids": [
+   "kugibera"
+  ],
+  "area": "reef",
+  "status": "deleted-by-user",
+  "image": "excluded"
+ },
+ {
+  "name": "サケビクニン",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ノロゲンゲ",
+  "group": "スズキ系",
+  "ids": [
+   "noro"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "オオカミウオ",
+  "group": "スズキ系",
+  "ids": [
+   "ookamiuo"
+  ],
+  "area": "cold",
+  "status": "keep"
+ },
+ {
+  "name": "ナンキョクカジカ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "cold",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "コオリウオ",
+  "group": "スズキ系",
+  "ids": [
+   "kooriuo"
+  ],
+  "area": "cold",
+  "status": "keep"
+ },
+ {
+  "name": "オグロトラギス",
+  "group": "スズキ系",
+  "ids": [
+   "ogurotoragisu"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "リュウグウベラギンポ",
+  "group": "スズキ系",
+  "ids": [
+   "ryuuguuberaginpo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "インドカエルウオ",
+  "group": "スズキ系",
+  "ids": [
+   "indokaeruuo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "セダカギンポ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "フタイロカエルウオ",
+  "group": "スズキ系",
+  "ids": [
+   "futairo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オウゴンニジギンポ",
+  "group": "スズキ系",
+  "ids": [
+   "nijiginpo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ニシキテグリ",
+  "group": "スズキ系",
+  "ids": [
+   "nisikiteguri"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ヨメゴチ（雌）",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アカハチハゼ",
+  "group": "スズキ系",
+  "ids": [
+   "akahachihaze"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "キヌバリ",
+  "group": "スズキ系",
+  "ids": [
+   "kinubari"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "ネジリンボウ",
+  "group": "スズキ系",
+  "ids": [
+   "nejirinbou"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "キンセンハゼ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "シコンハタタテハゼ",
+  "group": "スズキ系",
+  "ids": [
+   "shikonhatatatehaze"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ハタタテハゼ",
+  "group": "スズキ系",
+  "ids": [
+   "hatatatehaze"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オドリハゼ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "カワヨシノボリ",
+  "group": "スズキ系",
+  "ids": [
+   "kawayoshinobori"
+  ],
+  "area": "river",
+  "status": "keep"
+ },
+ {
+  "name": "ツバメウオ",
+  "group": "スズキ系",
+  "ids": [
+   "tsubameuo"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "アカククリ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "akakukuri-juv"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ヒフキアイゴ",
+  "group": "スズキ系",
+  "ids": [
+   "hifukiaigo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "アミアイゴ",
+  "group": "スズキ系",
+  "ids": [
+   "amiaigo"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "マジリアイゴ",
+  "group": "スズキ系",
+  "ids": [
+   "majiriaigo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "サンゴアイゴ",
+  "group": "スズキ系",
+  "ids": [
+   "sangoaigo"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ツノダシ",
+  "group": "スズキ系",
+  "ids": [
+   "moorishidol"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "クロホシマンジュウダイ",
+  "group": "スズキ系",
+  "ids": [
+   "kurohoshimanjuu"
+  ],
+  "area": "estuary",
+  "status": "keep"
+ },
+ {
+  "name": "テングハギ",
+  "group": "スズキ系",
+  "ids": [
+   "tenguhagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "テングハギモドキ",
+  "group": "スズキ系",
+  "ids": [
+   "tengumodoki"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "ミヤコテングハギ",
+  "group": "スズキ系",
+  "ids": [
+   "kinchakuhagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ヒレナガハギ",
+  "group": "スズキ系",
+  "ids": [
+   "hirenaga"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "キイロハギ",
+  "group": "スズキ系",
+  "ids": [
+   "kiirohagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ナンヨウハギ",
+  "group": "スズキ系",
+  "ids": [
+   "bluetang"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "シマハギ",
+  "group": "スズキ系",
+  "ids": [
+   "shimahagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ナミダクロハギ",
+  "group": "スズキ系",
+  "ids": [
+   "namidakurohagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "モンツキハギ",
+  "group": "スズキ系",
+  "ids": [
+   "montsukihagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "オニカマス",
+  "group": "スズキ系",
+  "ids": [
+   "onikamasu"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "クロマグロ",
+  "group": "スズキ系",
+  "ids": [
+   "tuna"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "イソマグロ",
+  "group": "スズキ系",
+  "ids": [
+   "isomaguro"
+  ],
+  "area": "ruins",
+  "status": "keep"
+ },
+ {
+  "name": "キハダマグロ",
+  "group": "スズキ系",
+  "ids": [
+   "kihada"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "バショウカジキ",
+  "group": "スズキ系",
+  "ids": [
+   "basyou"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "マナガツオ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "キノボリウオ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "deleted-by-user",
+  "image": "excluded"
+ },
+ {
+  "name": "キッシンググラミー",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヒラメ",
+  "group": "スズキ系",
+  "ids": [
+   "flounder"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "オヒョウ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "cold",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヨコシマサワラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アカモンガラ",
+  "group": "スズキ系",
+  "ids": [
+   "akamongara"
+  ],
+  "area": "dropoff",
+  "status": "keep"
+ },
+ {
+  "name": "モンガラカワハギ",
+  "group": "スズキ系",
+  "ids": [
+   "monngara"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ゴマモンガラ",
+  "group": "スズキ系",
+  "ids": [
+   "gomamongara"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ナメモンガラ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ムラサメモンガラ",
+  "group": "スズキ系",
+  "ids": [
+   "murasame"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "テングカワハギ",
+  "group": "スズキ系",
+  "ids": [
+   "tengukawahagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ソウシハギ",
+  "group": "スズキ系",
+  "ids": [
+   "soushihagi"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "シマキンチャクフグ",
+  "group": "スズキ系",
+  "ids": [
+   "shimakinchaku"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ノコギリハギ",
+  "group": "スズキ系",
+  "ids": [
+   "nokogirihagi"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "ヒゲハギ",
+  "group": "スズキ系",
+  "ids": [
+   "higehagi"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "ハコフグ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ミナミハコフグ（幼魚）",
+  "group": "スズキ系",
+  "ids": [
+   "boxfish-juv"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "シマウミスズメ",
+  "group": "スズキ系",
+  "ids": [
+   "shimaumisuzume"
+  ],
+  "area": "lagoon",
+  "status": "keep"
+ },
+ {
+  "name": "キタマクラ",
+  "group": "スズキ系",
+  "ids": [
+   "kitamakura"
+  ],
+  "area": "rocky",
+  "status": "keep"
+ },
+ {
+  "name": "クサフグ",
+  "group": "スズキ系",
+  "ids": [
+   "kusafugu"
+  ],
+  "area": "cave",
+  "status": "keep"
+ },
+ {
+  "name": "サザナミフグ",
+  "group": "スズキ系",
+  "ids": [
+   "sazanamifugu"
+  ],
+  "area": "reef",
+  "status": "keep"
+ },
+ {
+  "name": "クサビフグ",
+  "group": "スズキ系",
+  "ids": [],
+  "area": "reef",
+  "status": "new"
+ },
+ {
+  "name": "マンボウ",
+  "group": "スズキ系",
+  "ids": [
+   "manbou"
+  ],
+  "area": "offshore",
+  "status": "no-model",
+  "image": "approved"
+ },
+ {
+  "name": "ダンクルオステウス",
+  "group": "古代魚系",
+  "ids": [
+   "dunkleosteus"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "アランダスピス",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ヘリコプリオン",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ドリアスピス",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "rocky",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "モササウルス",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "プレシオサウルス",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "イクチオサウルス",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "リードシクティス",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ユーステノプテロン",
+  "group": "古代魚系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "ゴマフアザラシ",
+  "group": "哺乳類系",
+  "ids": [
+   "gomafuazarashi"
+  ],
+  "area": "cold",
+  "status": "keep"
+ },
+ {
+  "name": "クラカケアザラシ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "cold",
+  "status": "deleted-by-user",
+  "image": "deleted-by-user"
+ },
+ {
+  "name": "セイウチ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "cold",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "マッコウクジラ",
+  "group": "哺乳類系",
+  "ids": [
+   "makkou"
+  ],
+  "area": "deep",
+  "status": "keep"
+ },
+ {
+  "name": "ザトウクジラ",
+  "group": "哺乳類系",
+  "ids": [
+   "humpback"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "セミクジラ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "シロイルカ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "cold",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "カマイルカ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "シャチ",
+  "group": "哺乳類系",
+  "ids": [
+   "shachi"
+  ],
+  "area": "offshore",
+  "status": "keep"
+ },
+ {
+  "name": "ハンドウイルカ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "offshore",
+  "status": "new",
+  "image": "approved"
+ },
+ {
+  "name": "アマゾンカワイルカ",
+  "group": "哺乳類系",
+  "ids": [],
+  "area": "river",
+  "status": "new",
+  "image": "approved"
+ }
+]
