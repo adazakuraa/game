@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-REF = Path.home() / "workspace/fish-factory/refs/fish"
+REF = Path(__file__).resolve().parent.parent / "refs" / "fish"
 
 
 def load_mask(path: Path):
