@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { bottomMaterial, caveMouthGLSL, caveMouthShade, surfaceTopAt, WORLD } from './layout';
 import { PBR_FUNCS, underwaterMaterial } from '../render/underwater';
 import { baked, pbr } from '../render/baked';
+import { patchOverlaps } from './volumes';
+import { areaBoxUniform, MAX_BOXES } from './areaHeight';
 
 const CHUNK = 40;
 
@@ -26,14 +28,17 @@ export class Terrain {
         tReefA: { value: P.reef.a }, tReefN: { value: P.reef.n },
         tRockA: { value: P.rock.a }, tRockN: { value: P.rock.n },
         tGrain: { value: baked().sand },
+        uAreaBox: areaBoxUniform,
       },
       vertexHead: 'attribute float aSand;\nattribute vec3 aMat;\nvarying float vSand;\nvarying vec3 vMat;',
       vertexBody: 'vSand = aSand; vMat = aMat;',
       fragHead: `varying float vSand; varying vec3 vMat;
         ${caveMouthGLSL()}
-        uniform sampler2D tSandA, tSandN, tRubA, tRubN, tReefA, tReefN, tRockA, tRockN, tGrain;`,
+        uniform sampler2D tSandA, tSandN, tRubA, tRubN, tReefA, tReefN, tRockA, tRockN, tGrain;
+        uniform vec4 uAreaBox[ ${MAX_BOXES} ];`,
       fragFuncs: PBR_FUNCS,
       fragDiffuse: `
+  for ( int bi = 0; bi < ${MAX_BOXES}; bi ++ ) { vec4 bx = uAreaBox[ bi ]; if ( vUwPos.x > bx.x && vUwPos.x < bx.z && vUwPos.z > bx.y && vUwPos.z < bx.w ) discard; } // lab のエリアが自前の地面を持つ箱の中
   if ( uwMouthCut( vUwPos ) ) discard; // F3-8: the cave mouth is an arch cut out of the cenote wall
   vec3 tN0 = normalize( vUwNrm );
   vec3 tW = pbrW( tN0 );
@@ -225,6 +230,7 @@ export class Terrain {
       for (let cx = c0x; cx <= c1x; cx++) {
         if ((cx + 1) * CHUNK < WORLD.minX - (this.radius + CHUNK) || cx * CHUNK > WORLD.maxX + (this.radius + CHUNK)) continue;
         if ((cz + 1) * CHUNK < WORLD.minZ - (this.radius + CHUNK) || cz * CHUNK > WORLD.maxZ + (this.radius + CHUNK)) continue;
+        if (patchOverlaps(cx * CHUNK, cz * CHUNK, CHUNK)) continue; // 立体区画の範囲は VolumeTerrain がメッシュを置く（PR-2）
         const k = this.key(cx, cz);
         const dx = (cx + 0.5) * CHUNK - x;
         const dz = (cz + 0.5) * CHUNK - z;

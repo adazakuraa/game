@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SHADOW } from '../game/render';
+import { hasReplacedBoxes, inReplacedBox } from './areaHeight';
 
 export type ScatterItem = { m: THREE.Matrix4; c?: THREE.Color };
 
@@ -31,6 +32,7 @@ export class ScatterSet {
     const v = new THREE.Vector3();
     for (const it of items) {
       v.setFromMatrixPosition(it.m);
+      if (hasReplacedBoxes() && inReplacedBox(v.x, v.z)) continue; // lab のエリアが自前の景色を持つ箱の中は、今の景色を置かない
       const k = Math.floor(v.x / cellSize) + ',' + Math.floor(v.z / cellSize);
       let b = buckets.get(k);
       if (!b) buckets.set(k, (b = []));

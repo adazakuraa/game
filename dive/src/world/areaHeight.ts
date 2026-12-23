@@ -1,0 +1,66 @@
+// エリアの高さ場の置き換え（PR-3）。lab の `floor(lx, lz)` を世界の高さ場へ、重み（areaPlace.ts）で混ぜて差し込む。
+// 登録が無ければ何もしない（既定）。layout.ts の heightAt / surfaceTopAt から呼ばれる（循環を避けるため layout は読み込まない）。
+import { type AreaPlace, areaWeight, worldToLocal } from './areaPlace';
+
+type Override = { place: AreaPlace; floor: (lx: number, lz: number) => number };
+const overrides: Override[] = [];
+export let areaHeightRevision = 0;
+
+/** lab の床の高さ関数 floor(lx, lz)（エリアのローカル座標）を、そのエリアの箱と接続帯に差し込む */
+export function registerAreaHeight(place: AreaPlace, floor: (lx: number, lz: number) => number): void {
+  overrides.push({ place, floor });
+  areaHeightRevision++;
+}
+export function clearAreaHeights(): void {
+  overrides.length = 0;
+  areaHeightRevision++;
+}
+export const hasAreaHeights = (): boolean => overrides.length > 0;
+
+/** 今の地形 base を、登録されたエリアの床へ重みで混ぜた高さ */
+export function blendAreaHeight(x: number, z: number, base: number): number {
+  let h = base;
+  for (let i = 0; i < overrides.length; i++) {
+    const o = overrides[i];
+    const w = areaWeight(o.place, x, z);
+    if (w <= 0) continue;
+    h += (o.floor(...worldToLocal(o.place, x, z)) - h) * w;
+  }
+  return h;
+}
+
+// ---- lab のエリアが自前の地面・景色を持つ箱（箱の中だけ。接続帯は今の地形が描く）
+// Terrain の描画は箱の中を捨て（シェーダの uAreaBox）、景色の置き物（ScatterSet）は箱の中の分を作らない。
+import * as THREE from 'three';
+export const MAX_BOXES = 16;
+/** (minX, minZ, maxX, maxZ)。使わない枠は 0 の箱＝何も捨てない */
+export const areaBoxUniform = { value: Array.from({ length: MAX_BOXES }, () => new THREE.Vector4()) };
+const boxes: THREE.Vector4[] = [];
+const boxZone: string[] = [];
+const boxPlace: AreaPlace[] = [];
+/** 箱の中のゾーン（zoneAt が使う）。箱の外は null */
+export function hostedZoneAt(x: number, z: number): string | null {
+  for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x > b.x && x < b.z && z > b.y && z < b.w) return boxZone[i]; }
+  return null;
+}
+export function addReplacedBox(place: AreaPlace): void {
+  const b = new THREE.Vector4(place.cx - place.half, place.cz - place.half, place.cx + place.half, place.cz + place.half);
+  boxes.push(b);
+  boxZone.push(place.id);
+  boxPlace.push(place);
+  areaBoxUniform.value[boxes.length - 1].copy(b);
+}
+export function inReplacedBox(x: number, z: number): boolean {
+  for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x > b.x && x < b.z && z > b.y && z < b.w) return true; }
+  return false;
+}
+export const hasReplacedBoxes = (): boolean => boxes.length > 0;
+
+/** 組み込み済みのエリアの「中にいる度合い」（ゲート用）。組み込んでいなければ null。洞窟はブルーホールの底の横穴から入るので、ブルーホールの中も「洞窟に入ってよい」に数える */
+export function hostedGateWeight(area: string, x: number, z: number): number | null {
+  let found = false, w = 0;
+  for (const p of boxPlace) {
+    if (p.id === area || (area === 'cave' && p.id === 'bluehole')) { found = true; w = Math.max(w, areaWeight(p, x, z)); }
+  }
+  return found ? w : null;
+}

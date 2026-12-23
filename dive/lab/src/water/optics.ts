@@ -54,7 +54,7 @@ const VERT_BODY = /* glsl */ `
   vWPos = (modelMatrix * lw).xyz;
 }
 `;
-const FRAG_HEAD = /* glsl */ `
+export const FRAG_HEAD = /* glsl */ `
 varying vec3 vWPos;
 uniform sampler2D uCaustic;
 uniform float uCausticOn, uCausticScale, uCausticMean, uCausticAmt, uAmbFloor;
@@ -62,7 +62,7 @@ uniform vec3 uSunRefr, uSigma;
 uniform float uTurb;
 `;
 // 直射（directDiffuse / directSpecular）に集光模様と水の吸収を掛ける。環境光は深さで減らす。
-const FRAG_LIGHT = /* glsl */ `
+export const FRAG_LIGHT = /* glsl */ `
 {
   float depth = max(0.0, -vWPos.y);
   // 太陽から届くまでの水中の道のり（屈折した向きに沿って）

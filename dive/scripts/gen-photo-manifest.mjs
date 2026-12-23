@@ -82,8 +82,9 @@ for (const id of ids) {
   }
 }
 if (errors.length) {
-  console.error('写真風モデルの検査に失敗しました：\n' + errors.join('\n'));
-  process.exit(1);
+  // 検査に通らないモデル（定義の無い id・上限超え）は目録に入れず、警告だけ出す＝ゲームでは使われない（手続き生成のまま）。
+  // 以前はここで止めていたが、他のブランチが置いた GLB 1 つでビルドと CI 全体が止まるため、止めずに外す（2026-12-23）
+  console.warn('写真風モデルの検査に通らず、目録から外したもの（' + errors.length + ' 件）：\n' + errors.join('\n'));
 }
 writeFileSync(out, `// 自動生成：scripts/gen-photo-manifest.mjs（手で編集しない）
 export type PhotoFile = { bytes: number; tris: number; tex: [number, number] };

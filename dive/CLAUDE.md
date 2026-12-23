@@ -37,6 +37,12 @@
 | `src/life/fishParts.ts` | (123) 種の目印の部品（吻の剣 `bill`・角 `horn`・舵びれ `clavus`・唇 `lips`・くちばし `beak`・小離鰭 `finlets`）。`FishShape.parts` で数値指定し、`buildFish` v2 が同じジオメトリに足す。`beak` の色は `paint.ts` が画像の右上隅に塗る |
 | `src/world/layout.ts` | 世界の座標とエリア配置（z が沖方向）、沈没船・噴出孔など。川（`RIVER_PATH`）・滝・海外の川魚の「大淵」（`OBUCHI`・`obuchiAt`）も |
 | `src/world/terrain.ts` / `flora.ts` / `scatter.ts` / `colliders.ts` / `surface.ts` | 地形チャンク、サンゴ・海藻、インスタンス配置、当たり判定、足元の高さ |
+| `src/render/labwater/`・`src/world/areaEnv.ts` | エリア移植 PR-1：lab の水の描画（光学・集光模様・後処理の霧と光の筋・ボケ）と、エリアごとの水の値 `AREA_ENV`。`?labwater=1` のときだけ有効（既定は従来）。確認は `scripts/probe-labwater.cjs`。設計は `docs/AREA-PORT-PLAN.md` |
+| `src/world/volumes.ts`・`volumeTerrain.ts`・`volumeMove.ts`・`sdfTiles.ts`・`sdfMath.ts` | エリア移植 PR-2：立体区画（庇・横穴・アーチなど高さ場で表せない地形）。登録所・距離場のメッシュ・距離場での当たり判定。`?sdfdemo=1` の検査用区画は `demoVolume.ts`、確認は `scripts/probe-volume.cjs`。設計は `docs/AREA-PORT-PLAN.md` §6 |
+| `src/world/areaPlace.ts`・`areaHeight.ts`・`areaVolume.ts` | エリア移植 PR-3：lab のエリアの配置表（箱＋接続帯）と、高さ場／立体区画を重みで混ぜて差し込む仕組み。検査は `npx tsx scripts/check-area-place.mts [--list]`。設計は `docs/AREA-PORT-PLAN.md` §7 |
+| `src/world/labAreas.ts` | エリア移植 PR-4：lab のエリアの build 関数をそのまま呼んで世界の配置表の場所へ置く（`?labareas=lagoon`）。組み込み済みのエリアは `LAB_AREA_DEFS`。設計は `docs/AREA-PORT-PLAN.md` §8 |
+| `src/world/areaGame.ts`・`offshoreArea.ts` | エリア移植 PR-6：組み込んだエリアでのダイブポイント・宝箱・スポットの置き直し、深海の名目水深（650〜850 m の表示）、lab に無い沖の新規エリア。洞窟はブルーホールの横穴の先に置く。検査は `scripts/probe-areas.cjs` |
+| `src/world/areaHomes.ts` | エリア移植 PR-7：組み込んだ箱の中の昔の魚の住みか点を捨て、lab の床・岩から種別の点（サンゴ・海草・洞窟・川・河口など）を作り直す。確認の撮影は `scripts/probe-shots.cjs`（`--shots='名前:x,z,yaw,pitch[,dy[,y]];…'`） |
 | `src/world/environment.ts` | 水中の霧・深度による光・水面・光芒・マリンスノー |
 | `src/render/underwater.ts` / `textures.ts` / `baked.ts` | 水中シェーダの共通部分、手続きテクスチャ、焼いたテクスチャと PBR |
 | `src/ui/minimap.ts` | ミニマップと海図 |

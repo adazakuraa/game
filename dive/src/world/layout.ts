@@ -1,4 +1,6 @@
 import { clamp, fbm2, lerp, ridged2, simplex2, smoothstep } from '../utils/noise';
+import { hasPatches, patchAt, volumeRevision } from './volumes';
+import { areaHeightRevision, blendAreaHeight, hasAreaHeights, hostedGateWeight, hostedZoneAt } from './areaHeight';
 
 // World axes: y up (surface y=0), z increases offshore, x along the shore.
 export const WORLD = { minX: -430, maxX: 430, minZ: -660, maxZ: 1080 };
@@ -426,14 +428,24 @@ let MODE: 0 | 1 | 2 = 0;
 
 /** Bottom height (negative = below surface). */
 export function heightAt(x: number, z: number): number {
+  // エリア移植 PR-2：立体区画（庇・横穴を持つ地形）の範囲では、区画の「上から見た床」を返す
+  if (hasPatches()) { const p = patchAt(x, z); if (p) return p.top(x, z); }
+  if (hasAreaHeights()) return blendAreaHeight(x, z, heightCore(x, z)); // PR-3：lab の床を重みで混ぜる
+  return heightCore(x, z);
+}
+
+/** 立体区画を無視した自然な海底の高さ（区画の距離場が「縁では高さ場と一致する」ために使う） */
+export function heightAtBase(x: number, z: number): number {
   return heightCore(x, z);
 }
 
 /** The height of the ground as seen from above (terrain mesh). */
 export function surfaceTopAt(x: number, z: number): number {
+  if (hasPatches()) { const p = patchAt(x, z); if (p) return p.top(x, z); }
   const m = MODE; MODE = 1;
-  const h = heightCore(x, z);
+  let h = heightCore(x, z);
   MODE = m;
+  if (hasAreaHeights()) h = blendAreaHeight(x, z, h);
   return h;
 }
 
@@ -442,6 +454,9 @@ export function chartHeightAt(x: number, z: number): number {
   const m = MODE; MODE = 2;
   const h = heightCore(x, z);
   MODE = m;
+  // lab のエリアを置いたときは、海図もその床に合わせる（箱の中は lab の地形、接続帯はなめらかに）
+  if (hasPatches()) { const p = patchAt(x, z); if (p) return p.top(x, z); }
+  if (hasAreaHeights()) return blendAreaHeight(x, z, h);
   return h;
 }
 
@@ -734,6 +749,7 @@ function cliffAt(x: number, z: number): number {
  */
 export function flowAt(x: number, z: number, out: { x: number; z: number }, y?: number): void {
   out.x = 0; out.z = 0;
+  if (hostedZoneAt(x, z)) return; // lab のエリアの箱の中は流れなし（lab に流れの仕組みが無い）
   const ew = estuaryWeight(x, z);
   if (ew > 0) out.z = 0.15 * ew * (1 - smoothstep(0.15, 0.28, estuaryU(x, z)));
   if (obuchiBox(x, z)) {
@@ -771,12 +787,16 @@ export function bommieAt(x: number, z: number): number {
 export const GATE = { edge: 0.2, soft: 0.06, toastEvery: 4, text: '波が強くて、これ以上進めない', areas: ['cold', 'bluehole', 'cave'] as const };
 export type GateArea = (typeof GATE.areas)[number];
 export function gateWeight(area: GateArea, x: number, z: number): number {
+  const hg = hostedGateWeight(area, x, z); // lab のエリアを置いたときは、箱と接続帯の重みで決める
+  if (hg !== null) return hg;
   if (area === 'cold') return coldWeight(x, z);
   if (area === 'bluehole') return blueWeight(x, z);
   return (1 - smoothstep(-238, -212, x)) * smoothstep(765, 790, z);
 }
 
 export function zoneAt(x: number, z: number): ZoneId {
+  const hz = hostedZoneAt(x, z); // lab のエリアを置いた箱の中は、箱のエリアがゾーン
+  if (hz) return hz as ZoneId;
   // the estuary's zone starts where its terrain does (z < -60; the lagoon's terrain is untouched north of that), then the river
   if (z < -60) {
     if (estuaryWeight(x, z) > 0.5) return 'estuary';
@@ -952,7 +972,9 @@ const hfAt = (ix: number, iz: number) => {
   return v;
 };
 /** heightAt for things that only need the floor within a few centimetres (creatures); much cheaper. */
+let hfRev = volumeRevision + areaHeightRevision;
 export function heightFast(x: number, z: number): number {
+  if (hfRev !== volumeRevision + areaHeightRevision) { hfGrid.fill(NaN); hfRev = volumeRevision + areaHeightRevision; } // 立体区画が増減したら格子を作り直す
   const fx = (x - HF_X0) / HF_RES, fz = (z - HF_Z0) / HF_RES;
   const ix = Math.floor(fx), iz = Math.floor(fz);
   if (ix < 0 || iz < 0 || ix >= HF_W - 1 || iz >= HF_H - 1) return heightAt(x, z);
