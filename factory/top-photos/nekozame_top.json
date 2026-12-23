@@ -1,0 +1,12 @@
+{
+ "bg": [
+  92,
+  89,
+  84
+ ],
+ "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/387812116/medium.jpg",
+ "page": "https://www.inaturalist.org/observations/219133634",
+ "angle": 0.0,
+ "flip": 1,
+ "mask_frac": 0.225
+}

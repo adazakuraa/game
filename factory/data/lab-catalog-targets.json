@@ -1,0 +1,2602 @@
+[
+ {
+  "id": "madaraei",
+  "name": "マダラエイ",
+  "fam": "アカエイ科",
+  "flat": true,
+  "type": "",
+  "sample": true
+ },
+ {
+  "id": "reefstingray",
+  "name": "リーフスティングレイ",
+  "fam": "アカエイ科",
+  "flat": true,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "zebrautsubo",
+  "name": "ゼブラウツボ",
+  "fam": "ウツボ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "hanahige",
+  "name": "ハナヒゲウツボ",
+  "fam": "ウツボ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "hanabirautsubo",
+  "name": "ハナビラウツボ",
+  "fam": "ウツボ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "ittoudai",
+  "name": "ウケグチイットウダイ",
+  "fam": "イットウダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "herayagara",
+  "name": "ヘラヤガラ",
+  "fam": "ヘラヤガラ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "hekoayu",
+  "name": "ヘコアユ",
+  "fam": "ヘコアユ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "lagoonpipefish",
+  "name": "オイランヨウジ",
+  "fam": "ヨウジウオ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "aonomehata",
+  "name": "アオノメハタ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kanmonhata",
+  "name": "カンモンハタ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "sarasahata",
+  "name": "サラサハタ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "yukatahata",
+  "name": "ユカタハタ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nunosarashi",
+  "name": "ヌノサラシ",
+  "fam": "ヌノサラシ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "akaei2",
+  "name": "ホウセキキントキ",
+  "fam": "キントキダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kinsenishimochi",
+  "name": "キンセンイシモチ",
+  "fam": "テンジクダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "chouchoukoshoudai",
+  "name": "チョウチョウコショウダイ",
+  "fam": "イサキ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "musujikoshoudai",
+  "name": "ムスジコショウダイ",
+  "fam": "イサキ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "yosujifuedai",
+  "name": "ヨスジフエダイ",
+  "fam": "フエダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "issentakasago",
+  "name": "イッセンタカサゴ",
+  "fam": "タカサゴ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "umeiromodoki",
+  "name": "ウメイロモドキ",
+  "fam": "タカサゴ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "akahimeji",
+  "name": "アカヒメジ",
+  "fam": "ヒメジ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "indohimeji",
+  "name": "インドヒメジ",
+  "fam": "ヒメジ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kirinmino",
+  "name": "キリンミノ",
+  "fam": "フサカサゴ科",
+  "flat": false,
+  "type": "F5",
+  "sample": false
+ },
+ {
+  "id": "lionfish",
+  "name": "ハナミノカサゴ",
+  "fam": "フサカサゴ科",
+  "flat": false,
+  "type": "F5",
+  "sample": false
+ },
+ {
+  "id": "onidaruma",
+  "name": "オニダルマオコゼ",
+  "fam": "オニオコゼ科",
+  "flat": false,
+  "type": "F5",
+  "sample": false
+ },
+ {
+  "id": "sarasagonbe",
+  "name": "サラサゴンベ",
+  "fam": "ゴンベ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "benigonbe",
+  "name": "ベニゴンベ",
+  "fam": "ゴンベ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hoshigonbe",
+  "name": "ホシゴンベ",
+  "fam": "ゴンベ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "amicho",
+  "name": "アミチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "oofueyakkodai",
+  "name": "オオフエヤッコダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "onihatatate",
+  "name": "オニハタタテダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kagamicho",
+  "name": "カガミチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "shichisencho",
+  "name": "シチセンチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "sudarecho",
+  "name": "スダレチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "sumitsuki",
+  "name": "スミツキトノサマダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "segurocho",
+  "name": "セグロチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kinchakudai2",
+  "name": "タキゲンロクダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "chouchouuo",
+  "name": "チョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "chouhan",
+  "name": "チョウハン",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "nisefuurai",
+  "name": "ニセフウライチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "hatatatedai",
+  "name": "ハタタテダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "hanagurocho",
+  "name": "ハナグロチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "fuurai",
+  "name": "フウライチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "fueyakko",
+  "name": "フエヤッコダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "mikadocho",
+  "name": "ミカドチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "misujicho",
+  "name": "ミスジチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "yuuzen",
+  "name": "ユウゼン",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "akaharayakko",
+  "name": "アカハラヤッコ",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "adeyakko",
+  "name": "アデヤッコ",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": true
+ },
+ {
+  "id": "sazanamiyakko",
+  "name": "サザナミヤッコ",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "sazanamiyakko-juv",
+  "name": "サザナミヤッコ（幼魚）",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "tatejima",
+  "name": "タテジマキンチャクダイ",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "nishikiyakko",
+  "name": "ニシキヤッコ",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "renten",
+  "name": "レンテンヤッコ",
+  "fam": "キンチャクダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "moorishidol",
+  "name": "ツノダシ",
+  "fam": "ツノダシ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "amamisuzu",
+  "name": "アマミスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "ishigakisuzu",
+  "name": "イシガキスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "clownfish",
+  "name": "カクレクマノミ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kurosora",
+  "name": "クロソラスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "sorasuzu",
+  "name": "ソラスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hanabirakuma",
+  "name": "ハナビラクマノミ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "misuji",
+  "name": "ミスジリュウキュウスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "mitsuboshi",
+  "name": "ミツボシクロスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "rurisuzu",
+  "name": "ルリスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "remonsuzu",
+  "name": "レモンスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "rokusen",
+  "name": "ロクセンスズメダイ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "tsubametanabatauo",
+  "name": "ツバメタナバタウオ",
+  "fam": "タナバタウオ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "otomebera",
+  "name": "オトメベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "obitensu",
+  "name": "オビテンスモドキ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kanmuri",
+  "name": "カンムリベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kitsunebera",
+  "name": "キツネベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nishikibera",
+  "name": "ニシキベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nisemochi",
+  "name": "ニセモチノウオ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "honsomewake",
+  "name": "ホンソメワケベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "gitibera",
+  "name": "ギチベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kugibera",
+  "name": "クギベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "koganekyusen",
+  "name": "コガネキュウセン",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "tsuyubera-juv",
+  "name": "ツユベラ（幼魚）",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hakobera",
+  "name": "ハコベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "munatenbera",
+  "name": "ムナテンベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "yashabera",
+  "name": "ヤシャベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "yansennishikibera",
+  "name": "ヤンセンニシキベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "aobudai",
+  "name": "アオブダイ",
+  "fam": "ブダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "irobudai",
+  "name": "イロブダイ",
+  "fam": "ブダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "amimebudai-juv",
+  "name": "アミメブダイ（幼魚）",
+  "fam": "ブダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "oomonhagebudai",
+  "name": "オオモンハゲブダイ",
+  "fam": "ブダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "obibudai-male",
+  "name": "オビブダイ（雄）",
+  "fam": "ブダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hagebudai",
+  "name": "ハゲブダイ",
+  "fam": "ブダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kiirohagi",
+  "name": "キイロハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "shimahagi",
+  "name": "シマハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "tenguhagi",
+  "name": "テングハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "namidakurohagi",
+  "name": "ナミダクロハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "bluetang",
+  "name": "ナンヨウハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "hirenaga",
+  "name": "ヒレナガハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kinchakuhagi",
+  "name": "ミヤコテングハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "montsukihagi",
+  "name": "モンツキハギ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "sangoaigo",
+  "name": "サンゴアイゴ",
+  "fam": "アイゴ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "hifukiaigo",
+  "name": "ヒフキアイゴ",
+  "fam": "アイゴ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "majiriaigo",
+  "name": "マジリアイゴ",
+  "fam": "アイゴ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "akahachihaze",
+  "name": "アカハチハゼ",
+  "fam": "ハゼ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "nejirinbou",
+  "name": "ネジリンボウ",
+  "fam": "ハゼ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "hatatatehaze",
+  "name": "ハタタテハゼ",
+  "fam": "クロユリハゼ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "ryuuguuberaginpo",
+  "name": "リュウグウベラギンポ",
+  "fam": "ワニギス科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "indokaeruuo",
+  "name": "インドカエルウオ",
+  "fam": "イソギンポ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "nijiginpo",
+  "name": "オウゴンニジギンポ",
+  "fam": "イソギンポ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "futairo",
+  "name": "フタイロカエルウオ",
+  "fam": "イソギンポ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "nisikiteguri",
+  "name": "ニシキテグリ",
+  "fam": "ネズッポ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "itohikiaji-juv",
+  "name": "イトヒキアジの幼魚",
+  "fam": "アジ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "gomamongara",
+  "name": "ゴマモンガラ",
+  "fam": "モンガラカワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "murasame",
+  "name": "ムラサメモンガラ",
+  "fam": "モンガラカワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "monngara",
+  "name": "モンガラカワハギ",
+  "fam": "モンガラカワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "namemongara",
+  "name": "ナメモンガラ",
+  "fam": "モンガラカワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "tengukawahagi",
+  "name": "テングカワハギ",
+  "fam": "カワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "nokogirihagi",
+  "name": "ノコギリハギ",
+  "fam": "カワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "sazanamifugu",
+  "name": "サザナミフグ",
+  "fam": "フグ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "shimakinchaku",
+  "name": "シマキンチャクフグ",
+  "fam": "フグ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "hakofugu",
+  "name": "ハコフグ",
+  "fam": "ハコフグ科",
+  "flat": false,
+  "type": "F9",
+  "sample": true
+ },
+ {
+  "id": "akaobibera",
+  "name": "アカオビベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "odorihaze",
+  "name": "オドリハゼ",
+  "fam": "ハゼ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "kinsenhaze",
+  "name": "キンセンハゼ",
+  "fam": "ハゼ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "kujakubera",
+  "name": "クジャクベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "tarekuchibera",
+  "name": "タレクチベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nishikianago",
+  "name": "ニシキアナゴ",
+  "fam": "アナゴ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "nisekurosujiginpo",
+  "name": "ニセクロスジギンポ",
+  "fam": "イソギンポ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "nodogurobera",
+  "name": "ノドグロベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hokutobera-fem",
+  "name": "ホクトベラ（雌）",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "tsumaguro",
+  "name": "ツマグロ",
+  "fam": "メジロザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "stingray",
+  "name": "アカエイ",
+  "fam": "アカエイ科",
+  "flat": true,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "gardeneel",
+  "name": "チンアナゴ",
+  "fam": "アナゴ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "minamiakaeso",
+  "name": "ミナミアカエソ",
+  "fam": "エソ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "okizayori",
+  "name": "オキザヨリ",
+  "fam": "ダツ科",
+  "flat": false,
+  "type": "F12",
+  "sample": false
+ },
+ {
+  "id": "kumadorikaeruankou",
+  "name": "クマドリカエルアンコウ",
+  "fam": "カエルアンコウ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "flounder",
+  "name": "ヒラメ",
+  "fam": "ヒラメ科",
+  "flat": true,
+  "type": "F11",
+  "sample": false
+ },
+ {
+  "id": "kobanaji",
+  "name": "コバンアジ",
+  "fam": "アジ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "houbou",
+  "name": "ホウボウ",
+  "fam": "ホウボウ科",
+  "flat": false,
+  "type": "F5",
+  "sample": true
+ },
+ {
+  "id": "magochi",
+  "name": "マゴチ",
+  "fam": "コチ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "akakukuri-juv",
+  "name": "アカククリの幼魚",
+  "fam": "スダレダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "teresu",
+  "name": "テンス",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "amiaigo",
+  "name": "アミアイゴ",
+  "fam": "アイゴ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "ogurotoragisu",
+  "name": "オグロトラギス",
+  "fam": "トラギス科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "shirogisu",
+  "name": "シロギス",
+  "fam": "キス科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "higehagi",
+  "name": "ヒゲハギ",
+  "fam": "カワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "shimaumisuzume",
+  "name": "シマウミスズメ",
+  "fam": "ハコフグ科",
+  "flat": false,
+  "type": "F9",
+  "sample": false
+ },
+ {
+  "id": "boxfish-juv",
+  "name": "ミナミハコフグの幼魚",
+  "fam": "ハコフグ科",
+  "flat": false,
+  "type": "F9",
+  "sample": false
+ },
+ {
+  "id": "nekozame",
+  "name": "ネコザメ",
+  "fam": "ネコザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": true
+ },
+ {
+  "id": "moray",
+  "name": "ドクウツボ",
+  "fam": "ウツボ科",
+  "flat": false,
+  "type": "F7",
+  "sample": true
+ },
+ {
+  "id": "gonzui",
+  "name": "ゴンズイ",
+  "fam": "ゴンズイ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "matsukasa",
+  "name": "マツカサウオ",
+  "fam": "マツカサウオ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "matoudai",
+  "name": "マトウダイ",
+  "fam": "マトウダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "itachiuo",
+  "name": "イタチウオ",
+  "fam": "アシロ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "kue",
+  "name": "クエ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "suzuki",
+  "name": "スズキ",
+  "fam": "スズキ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kihassoku",
+  "name": "キハッソク",
+  "fam": "ヌノサラシ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "isaki",
+  "name": "イサキ",
+  "fam": "イサキ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "madai",
+  "name": "マダイ",
+  "fam": "タイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "takanohadai",
+  "name": "タカノハダイ",
+  "fam": "タカノハダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "ishigakidai",
+  "name": "イシガキダイ",
+  "fam": "イシダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "knifejaw",
+  "name": "イシダイ",
+  "fam": "イシダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kasago",
+  "name": "カサゴ",
+  "fam": "メバル科",
+  "flat": false,
+  "type": "F5",
+  "sample": true
+ },
+ {
+  "id": "shirakodai",
+  "name": "シラコダイ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kagokakidai",
+  "name": "カゴカキダイ",
+  "fam": "カゴカキダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "oyabicha",
+  "name": "オヤビッチャ",
+  "fam": "スズメダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "umitanago",
+  "name": "ウミタナゴ",
+  "fam": "ウミタナゴ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "ira",
+  "name": "イラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "dekobugaraa",
+  "name": "オハグロベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kobudai",
+  "name": "コブダイ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "takabe",
+  "name": "タカベ",
+  "fam": "タカベ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "mejina",
+  "name": "メジナ",
+  "fam": "メジナ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kinubari",
+  "name": "キヌバリ",
+  "fam": "ハゼ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "soushihagi",
+  "name": "ソウシハギ",
+  "fam": "カワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kitamakura",
+  "name": "キタマクラ",
+  "fam": "フグ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "akaamadai",
+  "name": "アカアマダイ",
+  "fam": "アマダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "higedai",
+  "name": "ヒゲダイ",
+  "fam": "イサキ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "yomegochi-female",
+  "name": "ヨメゴチ（雌）",
+  "fam": "コチ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "shirowani",
+  "name": "シロワニ",
+  "fam": "オオワニザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "nitari",
+  "name": "ニタリ",
+  "fam": "オナガザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "hammerhead",
+  "name": "アカシュモクザメ",
+  "fam": "シュモクザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "madaratobiei",
+  "name": "マダラトビエイ",
+  "fam": "トビエイ科",
+  "flat": true,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "manta",
+  "name": "オニイトマキエイ",
+  "fam": "イトマキエイ科",
+  "flat": true,
+  "type": "",
+  "sample": true
+ },
+ {
+  "id": "pygmyseahorse",
+  "name": "ピグミーシーホース",
+  "fam": "ヨウジウオ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "kingyohanadai",
+  "name": "キンギョハナダイ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hanagoi",
+  "name": "ハナゴイ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "barahata",
+  "name": "バラハタ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "rurihata",
+  "name": "ルリハタ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kasumiaji",
+  "name": "カスミアジ",
+  "fam": "アジ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "gt",
+  "name": "ロウニンアジ",
+  "fam": "アジ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "umeiro",
+  "name": "ウメイロ",
+  "fam": "フエダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "sennendai",
+  "name": "センネンダイ",
+  "fam": "フエダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "bara-fuedai",
+  "name": "バラフエダイ",
+  "fam": "フエダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kasumichouchouuo",
+  "name": "カスミチョウチョウウオ",
+  "fam": "チョウチョウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kuroheriitohikibera",
+  "name": "クロヘリイトヒキベラ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "napoleon",
+  "name": "メガネモチノウオ",
+  "fam": "ベラ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "tengumodoki",
+  "name": "テングハギモドキ",
+  "fam": "ニザダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "onikamasu",
+  "name": "オニカマス",
+  "fam": "カマス科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "shikonhatatatehaze",
+  "name": "シコンハタタテハゼ",
+  "fam": "クロユリハゼ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "akamongara",
+  "name": "アカモンガラ",
+  "fam": "モンガラカワハギ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "mosasaurus",
+  "name": "モササウルス",
+  "fam": "モササウルス科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "dunkleosteus",
+  "name": "ダンクルオステウス",
+  "fam": "ダンクルオステウス科",
+  "flat": false,
+  "type": "F5",
+  "sample": false
+ },
+ {
+  "id": "whaleshark",
+  "name": "ジンベエザメ",
+  "fam": "ジンベエザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "hohojirozame",
+  "name": "ホホジロザメ",
+  "fam": "ネズミザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "yogore",
+  "name": "ヨゴレ",
+  "fam": "メジロザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "sardine",
+  "name": "マイワシ",
+  "fam": "ニシン科",
+  "flat": false,
+  "type": "F4",
+  "sample": true
+ },
+ {
+  "id": "akamanbou",
+  "name": "アカマンボウ",
+  "fam": "アカマンボウ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "basyou",
+  "name": "バショウカジキ",
+  "fam": "マカジキ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "buri",
+  "name": "ブリ",
+  "fam": "アジ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "burimodoki",
+  "name": "ブリモドキ",
+  "fam": "アジ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "kobanzame",
+  "name": "コバンザメ",
+  "fam": "コバンザメ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "shiira",
+  "name": "シイラ",
+  "fam": "シイラ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "kihada",
+  "name": "キハダ",
+  "fam": "サバ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "tuna",
+  "name": "クロマグロ",
+  "fam": "サバ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "manbou",
+  "name": "マンボウ",
+  "fam": "マンボウ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "ibodai",
+  "name": "イボダイ",
+  "fam": "イボダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "sanma",
+  "name": "サンマ",
+  "fam": "サンマ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "yokoshimasawara",
+  "name": "ヨコシマサワラ",
+  "fam": "サバ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "kooriuo",
+  "name": "コオリウオ",
+  "fam": "コオリウオ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "ainame",
+  "name": "アイナメ",
+  "fam": "アイナメ科",
+  "flat": false,
+  "type": "F2",
+  "sample": true
+ },
+ {
+  "id": "hokke",
+  "name": "ホッケ",
+  "fam": "アイナメ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "dangouo",
+  "name": "ダンゴウオ",
+  "fam": "ダンゴウオ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "ookamiuo",
+  "name": "オオカミウオ",
+  "fam": "オオカミウオ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "seiuchi",
+  "name": "セイウチ",
+  "fam": "セイウチ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "ohyou",
+  "name": "オヒョウ",
+  "fam": "カレイ科",
+  "flat": true,
+  "type": "F11",
+  "sample": false
+ },
+ {
+  "id": "nankyokukajika",
+  "name": "ナンキョクカジカ",
+  "fam": "ノトセニア科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kokuhanara",
+  "name": "コクハンアラ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "aochibiki",
+  "name": "アオチビキ",
+  "fam": "フエダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "madaratarumi",
+  "name": "マダラタルミ",
+  "fam": "フエダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "yokosimakurodai",
+  "name": "ヨコシマクロダイ",
+  "fam": "フエフキダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "tengudai",
+  "name": "テングダイ",
+  "fam": "カワビシャ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "tsubameuo",
+  "name": "ツバメウオ",
+  "fam": "マンジュウダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "isomaguro",
+  "name": "イソマグロ",
+  "fam": "サバ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "sumirenaga",
+  "name": "スミレナガハナダイ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hanagonbe",
+  "name": "ハナゴンベ",
+  "fam": "ハタ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kinmemodoki2",
+  "name": "キンメモドキ（深場）",
+  "fam": "ハタンポ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kudagonbe",
+  "name": "クダゴンベ",
+  "fam": "ゴンベ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "sukashitenjiku",
+  "name": "スカシテンジクダイ",
+  "fam": "テンジクダイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hatampo",
+  "name": "ミナミハタンポ",
+  "fam": "ハタンポ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kotohiki",
+  "name": "コトヒキ",
+  "fam": "シマイサキ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kusafugu",
+  "name": "クサフグ",
+  "fam": "フグ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "sabahi",
+  "name": "サバヒー",
+  "fam": "サバヒー科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "konoshiro",
+  "name": "コノシロ",
+  "fam": "ニシン科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "yotsumeuo",
+  "name": "ヨツメウオ",
+  "fam": "ヨツメウオ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "itoyo",
+  "name": "イトヨ",
+  "fam": "トゲウオ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "bora",
+  "name": "ボラ",
+  "fam": "ボラ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "teppouuo",
+  "name": "テッポウウオ",
+  "fam": "テッポウウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "himetsubameuo",
+  "name": "ヒメツバメウオ",
+  "fam": "ヒメツバメウオ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "ginkagami",
+  "name": "ギンカガミ",
+  "fam": "ギンカガミ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kurohoshimanjuu",
+  "name": "クロホシマンジュウダイ",
+  "fam": "クロホシマンジュウダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "maanago",
+  "name": "マアナゴ",
+  "fam": "アナゴ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "chouzame",
+  "name": "チョウザメ",
+  "fam": "チョウザメ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "amia",
+  "name": "アミア",
+  "fam": "アミア科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "elephantnose",
+  "name": "エレファントノーズフィッシュ",
+  "fam": "モルミルス科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "silverarowana",
+  "name": "シルバーアロワナ",
+  "fam": "アロワナ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "piraruku",
+  "name": "ピラルクー",
+  "fam": "アラパイマ科",
+  "flat": false,
+  "type": "F1",
+  "sample": true
+ },
+ {
+  "id": "ugui",
+  "name": "ウグイ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "gengorobuna",
+  "name": "ゲンゴロウブナ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "koi",
+  "name": "コイ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nigoi",
+  "name": "ニゴイ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "oikawa",
+  "name": "オイカワ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nishikigoi-p12",
+  "name": "ニシキゴイ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "nipponbaratanago",
+  "name": "ニッポンバラタナゴ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hakuren",
+  "name": "ハクレン",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "honmoroko",
+  "name": "ホンモロコ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "dojou",
+  "name": "ドジョウ",
+  "fam": "ドジョウ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "gigi",
+  "name": "ギギ",
+  "fam": "ギギ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "namazu",
+  "name": "ナマズ",
+  "fam": "ナマズ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "denkinamazu",
+  "name": "デンキナマズ",
+  "fam": "デンキナマズ科",
+  "flat": false,
+  "type": "F6",
+  "sample": true
+ },
+ {
+  "id": "neontetra",
+  "name": "ネオンテトラ",
+  "fam": "カラシン科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "piranha",
+  "name": "ピラニア",
+  "fam": "セルラサルムス科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "blackcolossoma",
+  "name": "ブラックコロソマ",
+  "fam": "セルラサルムス科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "blackghost",
+  "name": "ブラックゴースト",
+  "fam": "アプテロノートゥス科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "benizake",
+  "name": "ベニザケ",
+  "fam": "サケ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "nijimasu",
+  "name": "ニジマス",
+  "fam": "サケ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "yamame",
+  "name": "ヤマメ",
+  "fam": "サケ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "ayu",
+  "name": "アユ",
+  "fam": "アユ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "medaka",
+  "name": "メダカ",
+  "fam": "メダカ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "kajika",
+  "name": "カジカ",
+  "fam": "カジカ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "discus",
+  "name": "ディスカス",
+  "fam": "カワスズメ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kawayoshinobori",
+  "name": "カワヨシノボリ",
+  "fam": "ハゼ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "itou",
+  "name": "イトウ",
+  "fam": "サケ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "oyanirami",
+  "name": "オヤニラミ",
+  "fam": "ケツギョ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "kissinggourami",
+  "name": "キッシンググラミー",
+  "fam": "キッシンググラミー科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "soccerpleco",
+  "name": "サッカープレコ",
+  "fam": "ロリカリア科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "sumatra",
+  "name": "スマトラ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "flamingocichlid",
+  "name": "フラミンゴシクリッド",
+  "fam": "カワスズメ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "blackbass",
+  "name": "ブラックバス",
+  "fam": "サンフィッシュ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "bluegill",
+  "name": "ブルーギル",
+  "fam": "サンフィッシュ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "heteromorpha",
+  "name": "ラスボラ・ヘテロモルバ",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "redtailcatfish",
+  "name": "レッドテールキャットフィッシュ",
+  "fam": "ピメロドゥス科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "redtailblackshark",
+  "name": "レッドテールブラックシャーク",
+  "fam": "コイ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "wakasagi",
+  "name": "ワカサギ",
+  "fam": "キュウリウオ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "nutaunagi",
+  "name": "ヌタウナギ",
+  "fam": "ヌタウナギ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "ondenzame",
+  "name": "オンデンザメ",
+  "fam": "オンデンザメ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "rabuka",
+  "name": "ラブカ",
+  "fam": "ラブカ科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "coelacanth",
+  "name": "シーラカンス",
+  "fam": "シーラカンス科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "mizuuo",
+  "name": "ミズウオ",
+  "fam": "ミズウオ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "hadakaiwashi",
+  "name": "ハダカイワシ",
+  "fam": "ハダカイワシ科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "hounenneso",
+  "name": "ホウネンエソ",
+  "fam": "ムネエソ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "wanitokagegisu",
+  "name": "ワニトカゲギス",
+  "fam": "ワニトカゲギス科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "oarfish",
+  "name": "リュウグウノツカイ",
+  "fam": "リュウグウノツカイ科",
+  "flat": false,
+  "type": "F4",
+  "sample": false
+ },
+ {
+  "id": "ginmedai",
+  "name": "ギンメダイ",
+  "fam": "ギンメダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "kinmedai",
+  "name": "キンメダイ",
+  "fam": "キンメダイ科",
+  "flat": false,
+  "type": "F3",
+  "sample": false
+ },
+ {
+  "id": "angler",
+  "name": "チョウチンアンコウ",
+  "fam": "チョウチンアンコウ科",
+  "flat": false,
+  "type": "F8",
+  "sample": true
+ },
+ {
+  "id": "akoudai",
+  "name": "アコウダイ",
+  "fam": "メバル科",
+  "flat": false,
+  "type": "F5",
+  "sample": false
+ },
+ {
+  "id": "shinkaikusauo",
+  "name": "シンカイクサウオ",
+  "fam": "クサウオ科",
+  "flat": false,
+  "type": "F8",
+  "sample": false
+ },
+ {
+  "id": "noro",
+  "name": "ノロゲンゲ",
+  "fam": "ゲンゲ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "okieso",
+  "name": "オキエソ",
+  "fam": "エソ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "kiankou",
+  "name": "キアンコウ",
+  "fam": "アンコウ科",
+  "flat": true,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "hime",
+  "name": "ヒメ",
+  "fam": "ヒメ科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "leafyseadragon",
+  "name": "リーフィーシードラゴン",
+  "fam": "ヨウジウオ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "gar",
+  "name": "アリゲーターガー",
+  "fam": "ガー科",
+  "flat": false,
+  "type": "F12",
+  "sample": true
+ },
+ {
+  "id": "gisu",
+  "name": "ギス",
+  "fam": "ソトイワシ科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "helicoprion",
+  "name": "ヘリコプリオン",
+  "fam": "ヘリコプリオン科",
+  "flat": false,
+  "type": "F10",
+  "sample": false
+ },
+ {
+  "id": "doryaspis",
+  "name": "ドリアスピス",
+  "fam": "ドリアスピス科",
+  "flat": true,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "menadoensis",
+  "name": "ラティメリア・メナドエンシス",
+  "fam": "シーラカンス科",
+  "flat": false,
+  "type": "F2",
+  "sample": false
+ },
+ {
+  "id": "eusthenopteron",
+  "name": "ユーステノプテロン",
+  "fam": "ユーステノプテロン科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "lungfish",
+  "name": "オーストラリアハイギョ",
+  "fam": "オーストラリアハイギョ科",
+  "flat": false,
+  "type": "F7",
+  "sample": false
+ },
+ {
+  "id": "arandaspis",
+  "name": "アランダスピス",
+  "fam": "アランダスピス科",
+  "flat": false,
+  "type": "F6",
+  "sample": false
+ },
+ {
+  "id": "leedsichthys",
+  "name": "リードシクティス",
+  "fam": "パキコルムス科",
+  "flat": false,
+  "type": "F1",
+  "sample": false
+ },
+ {
+  "id": "kamairuka",
+  "name": "カマイルカ",
+  "fam": "マイルカ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "handoiruka",
+  "name": "ハンドウイルカ",
+  "fam": "マイルカ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "shiroiruka",
+  "name": "シロイルカ",
+  "fam": "イッカク科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "semikujira",
+  "name": "セミクジラ",
+  "fam": "セミクジラ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "amazonkawairuka",
+  "name": "アマゾンカワイルカ",
+  "fam": "カワイルカ科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ },
+ {
+  "id": "plesiosaurus",
+  "name": "プレシオサウルス",
+  "fam": "プレシオサウルス科",
+  "flat": false,
+  "type": "",
+  "sample": true
+ },
+ {
+  "id": "ichthyosaurus",
+  "name": "イクチオサウルス",
+  "fam": "イクチオサウルス科",
+  "flat": false,
+  "type": "",
+  "sample": false
+ }
+]

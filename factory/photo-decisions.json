@@ -1,0 +1,1265 @@
+{
+ "adeyakko": {
+  "note": "候補29件すべて側面・正面。上面写真なし",
+  "status": "none"
+ },
+ "ainame": {
+  "angle": 90,
+  "file": "in_t1.jpg",
+  "note": "岩の上の真上写真（頭が上→+90°で頭左）。マスク良好",
+  "status": "none",
+  "verify": "discarded",
+  "verify_note": "照合NG：上面写真の個体は暗褐色で大きな白斑があり背ビレに縞。素材のアイナメ（緑褐色に細かい白点）とは別種と判断【再取得試行 2026-12-21】iNaturalist追加40件を確認。真上は in2_t12 のみ候補だったが横倒しの死魚（腹側が見える）で不可。破棄した写真（obs 69134953）は追加取得でも再出現し、暗褐色まだら・尾ビレ形状からアイナメでないことを再確認。照合可能な真上写真は入手できず→上面写真なし"
+ },
+ "akaamadai": {
+  "note": "候補は側面・正面のみ",
+  "status": "none"
+ },
+ "akaei2": {
+  "note": "候補は側面と群れの遠景のみ",
+  "status": "none"
+ },
+ "akahachihaze": {
+  "note": "候補はすべて側面",
+  "status": "none"
+ },
+ "akaharayakko": {
+  "note": "候補は側面のみ（#3は小さく斜め）",
+  "status": "none"
+ },
+ "akahimeji": {
+  "note": "候補は側面・正面・群れのみ",
+  "status": "none"
+ },
+ "akakukuri-juv": {
+  "note": "候補は側面と斜め上からのみ。真上なし",
+  "status": "none"
+ },
+ "akamanbou": {
+  "note": "候補は側面・正面のみ",
+  "status": "none"
+ },
+ "akamongara": {
+  "note": "#3は斜め前方の3/4ビューで真上ではないため不採用",
+  "status": "none"
+ },
+ "akaobibera": {
+  "note": "候補はすべて側面",
+  "status": "none"
+ },
+ "akoudai": {
+  "note": "#4はピンセットで持った側面像。真上なし",
+  "status": "none"
+ },
+ "amamisuzu": {
+  "note": "候補は側面のみ（同定違いの画像も混在）",
+  "status": "none"
+ },
+ "amia": {
+  "note": "#1は尾部のみの上面接写で全身ではない。全身の真上なし",
+  "status": "none"
+ },
+ "amiaigo": {
+  "note": "#12は小さく斜め。真上なし",
+  "status": "none"
+ },
+ "amicho": {
+  "note": "候補はすべて側面",
+  "status": "none"
+ },
+ "amimebudai-juv": {
+  "note": "#13は水面からの斜め遠景。真上なし",
+  "status": "none"
+ },
+ "angler": {
+  "status": "discarded",
+  "file": "in_t4.jpg",
+  "note": "破棄（2026-12-22 バッチA、Claudeレビュー＋再確認）：緑マット上の標本を真上から撮った写真だが、個体が横倒しで写っており、口・目・鰓蓋が横向きの側面像になっている。上面写真ではないため背側の形・模様の根拠として使わない。あわせて種同定にも疑義：標本ラベルは別属名（末尾 cornus sp. と読める）で、写真の個体は皮膚が滑らかで発光器が単純な球状であり、チョウチンアンコウ属（骨質の円錐突起が散らばる皮膚・枝状突起のある発光器）と合わない。出典 iNaturalist obs 19536417 のコミュニティ同定は Himantolophus groenlandicus だが、標本写真自体の形態証拠と矛盾するため採用しない。この写真を根拠にした模様合わせ（緑色の写り込み・背の灰色のざらつき・白い反射点）は無効とし、体色は深海魚の均一な黒を基本にする",
+  "verify": "failed",
+  "verify_note": "側面像（横倒し個体）＋種同定に疑義"
+ },
+ "aobudai": {
+  "note": "候補は側面と遠景のみ",
+  "status": "none"
+ },
+ "aochibiki": {
+  "note": "候補は側面のみ（#14は横倒しの側面像）",
+  "status": "none"
+ },
+ "aonomehata": {
+  "note": "候補は側面と斜めのみ",
+  "status": "none"
+ },
+ "arandaspis": {
+  "note": "絶滅種。候補写真ゼロ件（取得自体が空）",
+  "status": "none"
+ },
+ "ayu": {
+  "note": "#1は砂利の上の側面像。真上なし",
+  "status": "none"
+ },
+ "bara-fuedai": {
+  "note": "候補はすべて側面",
+  "status": "none"
+ },
+ "barahata": {
+  "note": "#3は水中の側面像。真上なし",
+  "status": "none"
+ },
+ "benigonbe": {
+  "note": "候補はすべて側面",
+  "status": "none"
+ },
+ "benizake": {
+  "note": "#5は側面。#12は死魚の上面だが小さく変色が強いため不採用",
+  "status": "none"
+ },
+ "blackcolossoma": {
+  "note": "候補は側面のみ（#13は群れの遠景）",
+  "status": "none"
+ },
+ "blackghost": {
+  "note": "#1は測定板の上の側面像（横倒し）。真上なし",
+  "status": "none"
+ },
+ "bluegill": {
+  "note": "候補は側面・正面のみ",
+  "status": "none"
+ },
+ "bluetang": {
+  "note": "cm_t3は約30°の斜め上から。パレット模様は背を回り込むため写っているが、横位置の対応がずれるため不採用",
+  "status": "none"
+ },
+ "bora": {
+  "note": "#18は真上だが個体が小さく解像度不足のため不採用",
+  "status": "none"
+ },
+ "buri": {
+  "note": "#3は岩の上の側面像（横倒し）。真上なし",
+  "status": "none"
+ },
+ "burimodoki": {
+  "note": "#8は横倒しの側面像。真上なし",
+  "status": "none"
+ },
+ "hakofugu": {
+  "file": "fb_t15.jpg (FishBase ThumbnailsSummary ID=8129)",
+  "note": "真正面に近い上面写真。rembgで切り抜き成功。試作で背中の暗斑が実物どおり載ることを確認済み",
+  "status": "none",
+  "verify": "discarded",
+  "verify_note": "照合NG：出典は別種のFishBaseページ（ID=8129）の写真で、淡褐色のまだら模様。素材（オス：青緑の背・黄色の体側に六角模様＋青斑）と種・性別・模様が一致しない。候補14件を再確認したが、オスの真上写真は入手できず→上面写真なし"
+ },
+ "kasago": {
+  "note": "in_t1は約45°の斜め上からで、幾何対応が崩れるため不採用（試作で確認）。真上写真なし",
+  "status": "none"
+ },
+ "tuna": {
+  "note": "船上の写真は横倒しの側面像。真上写真は見つからず。背は一様な濃青で側面写真の背縁でも近似できる",
+  "status": "none"
+ },
+ "denkinamazu": {
+  "status": "discarded",
+  "file": "fb_t6.jpg (FishBase ID=2087)",
+  "note": "破棄（2026-12-22 バッチA、Claudeレビュー＋再確認）：黒背景の写真は横倒し個体の側面像（目・口・胸ビレ・側線が側面として写っている）であり、上面写真ではない。モデル上面の左右対称な斑点は脇腹模様の鏡像だった。上面の根拠として使わない（背側は側面素材ベースに戻す）",
+  "verify": "failed",
+  "verify_note": "側面像（横倒し個体）"
+ },
+ "hammerhead": {
+  "status": "none",
+  "note": "in_t4は浅瀬の真上写真だが個体が小さく体が曲がり、rembg・背景色距離とも輪郭抽出が不安定なため不採用"
+ },
+ "coelacanth": {
+  "status": "none",
+  "note": "#1は約30°の斜め上。真上なし"
+ },
+ "dangouo": {
+  "status": "none",
+  "note": "候補写真ゼロ件"
+ },
+ "dekobugaraa": {
+  "status": "none",
+  "note": "#7は測定板の上の側面像。真上なし"
+ },
+ "discus": {
+  "status": "none",
+  "note": "候補はすべて水槽の側面"
+ },
+ "dojou": {
+  "status": "none",
+  "note": "#2は泥水の真上だがコントラストが低く品質不足のため不採用"
+ },
+ "dunkleosteus": {
+  "status": "none",
+  "note": "絶滅種。候補はイラスト・化石・復元模型のみで上面の実物写真は存在しない"
+ },
+ "elephantnose": {
+  "status": "none",
+  "note": "#6は標本の側面像。真上なし"
+ },
+ "eusthenopteron": {
+  "status": "none",
+  "note": "絶滅種。候補写真ゼロ件"
+ },
+ "flamingocichlid": {
+  "status": "none",
+  "note": "候補は側面・正面のみ"
+ },
+ "fueyakko": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "futairo": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "fuurai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "gar": {
+  "status": "none",
+  "note": "#15は手で持った部分像、#21は水面の前半部のみ。全身の真上なし"
+ },
+ "gardeneel": {
+  "status": "none",
+  "note": "砂から直立する生態で、上面テクスチャの対象となる背側の広がりがない"
+ },
+ "gengorobuna": {
+  "status": "none",
+  "note": "候補は横倒しの側面像のみ"
+ },
+ "gigi": {
+  "status": "none",
+  "note": "#6はバケツ内の真上だが小さく低精細のため不採用"
+ },
+ "ginkagami": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "ginmedai": {
+  "status": "none",
+  "note": "#11は水中斜め前方。真上なし"
+ },
+ "gisu": {
+  "status": "none",
+  "note": "候補は頭部の接写のみ"
+ },
+ "gitibera": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "gomamongara": {
+  "status": "none",
+  "note": "#18・#20は斜め上から。真上なし"
+ },
+ "gonzui": {
+  "status": "none",
+  "note": "候補はケース内の側面・斜めのみ"
+ },
+ "gt": {
+  "status": "none",
+  "note": "#12は真下からのシルエット（腹側）。上面なし"
+ },
+ "hadakaiwashi": {
+  "status": "none",
+  "note": "候補は遠景の点像のみ"
+ },
+ "hagebudai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hakobera": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hakuren": {
+  "status": "none",
+  "note": "候補は手持ちの側面・部分像のみ"
+ },
+ "hanabirakuma": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hanagoi": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "basyou": {
+  "status": "none",
+  "note": "バショウカジキ。候補は側面・跳躍・保持像のみ。全身の真上なし"
+ },
+ "blackbass": {
+  "status": "none",
+  "note": "#10は布の上の側面像。真上なし"
+ },
+ "boxfish-juv": {
+  "status": "none",
+  "note": "#7は幼魚の斜め上から（約30°）。#2は成魚の上面で成長段階が違うため不採用"
+ },
+ "chouchoukoshoudai": {
+  "status": "none",
+  "file": "in_t5.jpg",
+  "angle": -120,
+  "note": "砂上の幼魚の真上写真。白斑の背側分布が写る。尾ビレはマスク外だが写像は胴部のみで問題なし",
+  "verify": "discarded",
+  "verify_note": "照合NG：上面写真は幼魚（茶色に大きな白斑）。素材は成魚（白地に細かい黒点）で成長段階が一致しない"
+ },
+ "chouchouuo": {
+  "status": "none",
+  "note": "#8は水中の上面だが小さく遠い。真上として使える解像度なし"
+ },
+ "chouhan": {
+  "status": "none",
+  "note": "候補は側面・手持ちのみ"
+ },
+ "chouzame": {
+  "status": "none",
+  "note": "#21はヘラチョウザメ（別種）の上面で種違いのため不採用。チョウザメ自体の真上なし"
+ },
+ "clownfish": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "houbou": {
+  "status": "discarded",
+  "file": "in_t2.jpg",
+  "angle": 155,
+  "note": "破棄（2026-12-22 上面写真ベイク色ずれ一斉点検）：写真を目視で再確認すると、真上写真ではなく甲板上の死魚を斜めから撮った側面寄りの像（目・口・体側が見え、胸ビレが上下に広がる）だった。個体も鮮やかな赤橙色で、素材（落ち着いた赤褐色）とは色の段階・状態が違う。現行GLB（2026-12-21 17:55構築、写真取得後のためベイク混入あり）のアトラス実測では、背側バンド平均 (112,77,60)・R-B=+52 が素材の背側縁（平均R-B≈+26）より写真側（明るさ補正後の実効色 平均R-B≈+52）に近く（距離 16.9 対 20.4）、側面写真でなくこの写真の色が背に載っていることを確認。写真を破棄し、背側は側面写真ベースに戻す（再構築で確認）。旧「照合OK」（胸ビレの色対応のみで採用）は取り消す。",
+  "verify": "discarded",
+  "verify_note": "照合NG：真上写真ではない（側面寄りの死魚像）＋素材と色段階が一致しない"
+ },
+ "hanabirautsubo": {
+  "status": "none",
+  "note": "候補は頭部接写と全身の側面（#7は湾曲した側面像）のみ"
+ },
+ "hanagonbe": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hanagurocho": {
+  "status": "none",
+  "note": "#9・#11は遠景の上面だが小さい。使える真上なし"
+ },
+ "hanahige": {
+  "status": "none",
+  "note": "#5・#6は砂上の上面だが体がS字に曲がり直線写像に合わないため不採用"
+ },
+ "hatampo": {
+  "status": "none",
+  "note": "候補は側面と死魚の横倒しのみ"
+ },
+ "hatatatedai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hatatatehaze": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "helicoprion": {
+  "status": "none",
+  "note": "絶滅種。候補写真ゼロ件"
+ },
+ "heteromorpha": {
+  "status": "none",
+  "note": "候補は水槽の側面のみ"
+ },
+ "hifukiaigo": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "higedai": {
+  "status": "none",
+  "note": "#6は板の上の横倒し側面像。真上なし"
+ },
+ "higehagi": {
+  "status": "none",
+  "note": "#2は斜め上からで背の輪郭が判別しにくいため不採用"
+ },
+ "hime": {
+  "status": "none",
+  "note": "候補は市場の山積みと稚魚のみ"
+ },
+ "himetsubameuo": {
+  "status": "none",
+  "note": "#2〜4は皿の中の幼魚を上から見たものだが小さな黒い塊で模様が読めないため不採用"
+ },
+ "hirenaga": {
+  "status": "none",
+  "note": "#11は暗い水中の斜め上から。真上なし"
+ },
+ "hohojirozame": {
+  "status": "none",
+  "note": "#2は水面の部分像。全身の真上なし"
+ },
+ "hokke": {
+  "status": "none",
+  "note": "候補は調理・手持ちのみ"
+ },
+ "hokutobera-fem": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "honmoroko": {
+  "status": "none",
+  "note": "#9はトレイ内の上面だが小さく模様のない銀色のため見送り"
+ },
+ "honsomewake": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hoshigonbe": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "hounenneso": {
+  "status": "none",
+  "note": "候補写真ゼロ件"
+ },
+ "ibodai": {
+  "status": "none",
+  "note": "候補は市場の側面像のみ"
+ },
+ "indohimeji": {
+  "status": "none",
+  "note": "#5は斜め上からの側面像（黄斑は体側）。真上なし"
+ },
+ "indokaeruuo": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "ira": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "irobudai": {
+  "status": "none",
+  "note": "候補は側面のみ（別種の混在あり）"
+ },
+ "isaki": {
+  "status": "none",
+  "note": "候補は側面と横倒しのみ"
+ },
+ "ishigakisuzu": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "isomaguro": {
+  "status": "none",
+  "note": "候補は側面と群れの遠景のみ"
+ },
+ "issentakasago": {
+  "status": "none",
+  "note": "候補は側面と群れのみ"
+ },
+ "itachiuo": {
+  "status": "none",
+  "note": "#3は赤台の上の側面像。真上なし"
+ },
+ "itohikiaji-juv": {
+  "status": "none",
+  "note": "候補は手持ち・水槽の斜めのみ（既記）"
+ },
+ "itoyo": {
+  "status": "none",
+  "note": "候補は標本の側面と手持ちのみ"
+ },
+ "ittoudai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kagamicho": {
+  "status": "none",
+  "note": "#5は正面像。真上なし"
+ },
+ "kajika": {
+  "status": "none",
+  "note": "#1は標本の側面像。真上なし"
+ },
+ "kasumiaji": {
+  "status": "none",
+  "note": "#8は砂利の上の横倒し。真上なし"
+ },
+ "kihada": {
+  "status": "none",
+  "note": "候補は群れ・側面・保持像のみ"
+ },
+ "kinmedai": {
+  "status": "none",
+  "note": "候補はすべて横倒しの側面像"
+ },
+ "knifejaw": {
+  "status": "discarded",
+  "file": "fb_t1.jpg (FishBase ID=6532)",
+  "flip": 1,
+  "note": "破棄（2026-12-22 上面写真ベイク色ずれ一斉点検）：写真を目視で再確認すると、真上写真ではなく茶色背景に横たわるイシダイの側面像（目・口・腹ビレが見える）だった。上面の根拠として使えない（ソウシハギ・デンキナマズの破棄と同じ基準）。現行GLBは写真取得（2026-12-21 13:54）より前（同日10:06）の構築でベイクは入っておらず、アトラス実測でも背側バンドは素材側に近い（素材背側縁との距離14.1、写真実効色との距離28.0）ため、GLBの直しは不要。将来の再構築で混入しないよう写真を破棄する。旧「照合OK」は取り消す。",
+  "verify": "discarded",
+  "verify_note": "照合NG：側面写真のため上面として使えない"
+ },
+ "kanmonhata": {
+  "status": "none",
+  "note": "cm_t1は真上だが体がC字に曲がり頭部が短縮して写るため、直線写像では歪みが大きいとして不採用"
+ },
+ "ishigakidai": {
+  "status": "none",
+  "note": "#2は藻場での側面像。真上なし"
+ },
+ "itou": {
+  "status": "none",
+  "note": "候補は保持した側面像のみ"
+ },
+ "kagokakidai": {
+  "status": "none",
+  "note": "候補は幼魚の側面・正面のみ"
+ },
+ "kanmuri": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kasumichouchouuo": {
+  "status": "none",
+  "note": "候補は側面のみ（#14は斜め前方）"
+ },
+ "kawayoshinobori": {
+  "status": "none",
+  "note": "候補は手持ちとケース内の小さい像のみ"
+ },
+ "kihassoku": {
+  "status": "none",
+  "note": "#1は岩際の斜め上から。真上なし"
+ },
+ "kiirohagi": {
+  "status": "none",
+  "note": "#13・#16・#17は浅瀬の上面だが小さく遠いため不採用"
+ },
+ "kinchakudai2": {
+  "status": "none",
+  "note": "候補は側面・正面のみ"
+ },
+ "kinchakuhagi": {
+  "status": "none",
+  "note": "#6は手のひらの部分像。全身の真上なし"
+ },
+ "kingyohanadai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kinmemodoki2": {
+  "status": "none",
+  "note": "候補写真ゼロ件"
+ },
+ "kinsenhaze": {
+  "status": "none",
+  "note": "#8は斜め上からで小さく、背の縞は写るが品質不足のため不採用"
+ },
+ "kinsenishimochi": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kinubari": {
+  "status": "none",
+  "note": "#3は砂上の側面像。真上なし"
+ },
+ "kirinmino": {
+  "status": "none",
+  "note": "#10は頭部の斜め接写。全身の真上なし"
+ },
+ "kissinggourami": {
+  "status": "none",
+  "note": "#7は標本の側面、#10は腹を見せた死魚。真上なし"
+ },
+ "kitamakura": {
+  "status": "none",
+  "note": "候補は手持ちの斜めのみ"
+ },
+ "kitsunebera": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kobanzame": {
+  "status": "none",
+  "note": "#7は吸盤部の頭部のみの上面で部分像のため不採用"
+ },
+ "kobudai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "koganekyusen": {
+  "status": "none",
+  "note": "#12は約30°の斜め上から。背は一様な黄色で上面写真の利得も小さいため不採用"
+ },
+ "koi": {
+  "status": "none",
+  "note": "候補はミンクに捕られた個体など使用不可"
+ },
+ "kokuhanara": {
+  "status": "none",
+  "note": "候補は側面と保持像のみ"
+ },
+ "konoshiro": {
+  "status": "none",
+  "note": "候補は側面のみ（#9は小さな上面だが解像度不足）"
+ },
+ "kooriuo": {
+  "status": "none",
+  "note": "候補は深海魚の斜め・別種混在で同定が安定しないため不採用"
+ },
+ "kotohiki": {
+  "status": "none",
+  "note": "#15は測定板の幼魚の上面だが小さいため不採用"
+ },
+ "kugibera": {
+  "status": "none",
+  "note": "#5は浅瀬の上面だが小さく暗いため不採用"
+ },
+ "kujakubera": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kuroheriitohikibera": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "kusafugu": {
+  "status": "none",
+  "note": "#6は手の中の側面像。真上なし"
+ },
+ "leedsichthys": {
+  "status": "none",
+  "note": "絶滅種。候補写真ゼロ件"
+ },
+ "lungfish": {
+  "status": "none",
+  "note": "候補は濁った水中の側面のみ"
+ },
+ "madaratarumi": {
+  "status": "none",
+  "note": "#9は網の中の側面像。真上なし"
+ },
+ "magochi": {
+  "status": "none",
+  "note": "候補はイラストと夜間の頭部部分像のみ"
+ },
+ "manbou": {
+  "status": "none",
+  "note": "#1〜3は打ち上げ個体を上から撮ったもので、写っているのは体側（側面）であるため不採用"
+ },
+ "matsukasa": {
+  "status": "none",
+  "file": "in_t4.jpg",
+  "flip": 1,
+  "note": "岩陰のマツカサウオ真上写真。網目模様が背全体に写る。マスク良好",
+  "verify": "discarded",
+  "verify_note": "照合NG：鱗の網目模様は同種だが、写真が蛍光撮影由来の緑色で素材（金黄色）と色相が一致しない"
+ },
+ "nekozame": {
+  "status": "adopted",
+  "file": "in_t4.jpg",
+  "flip": 1,
+  "note": "海底のネコザメ真上写真。横帯が背を横切る。マスク良好",
+  "verify": "verified",
+  "verify_note": "照合OK：ネコザメの暗色鞍状斑の位置（頭後・体中央・背ビレ前）が素材と対応"
+ },
+ "onidaruma": {
+  "status": "none",
+  "file": "in_t3.jpg",
+  "note": "白砂上のオニダルマオコゼを上から撮影。背の岩状の凹凸と色が写る",
+  "verify": "discarded",
+  "verify_note": "照合NG：オコゼ類の体形は合うが、写真は暗灰色で素材（赤褐色のまだら）と色彩が大きく異なり、同種・同色相と確認できない"
+ },
+ "piraruku": {
+  "status": "discarded",
+  "file": "in_t4.jpg",
+  "angle": -50,
+  "note": "破棄（2026-12-22 色ずれ対応、本人確定＋実測）：本人が「素材写真の色は合っているが、モデルの色・模様が一致していない」と確定。実測では、現行アトラスの背側バンド（上面写真から塗る領域）が全域で青紫被り（後部列で R-B>40 の画素割合が側面バンドの 0.70 に対し 0.02〜0.08）、背の尾側には写真背景の水色（シアン）までベイクされていた。この写真は斜め撮り（sidecar angle=-50）で2匹写り、使った個体も背側に赤みのない暗色の別個体であり、素材（赤い婚姻色個体）と色の段階が違う。ベイク側の補正は平均の明るさ合わせのみで色被りは直らない。写真照合の原則（同種・同段階と確認できない写真は「写真なし」として扱う）に従い、ピラルクーは上面写真なしとして背側を側面写真ベースの従来ベイクに戻す。",
+  "verify": "failed",
+  "verify_note": "別個体（色段階違い）＋斜め撮り＋背景混入。種はピラルクで合っているが、この素材個体の背側の根拠にはならない"
+ },
+ "kumadorikaeruankou": {
+  "status": "none",
+  "note": "#4は生物蛍光撮影で色が実物と異なるため不採用。他は側面・斜め"
+ },
+ "mikadocho": {
+  "status": "none",
+  "note": "#8は斜め上からで体側が見えている（真上ではない）ため不採用"
+ },
+ "murasame": {
+  "status": "none",
+  "note": "#6は真上だが淡色の頭部が切り抜きから脱落し輪郭が崩れるため不採用"
+ },
+ "kobanaji": {
+  "status": "none",
+  "note": "候補は甲板・椀の中の横倒し側面像のみ"
+ },
+ "kudagonbe": {
+  "status": "none",
+  "note": "#12はヤギの上の真上だが小さく背景が煩雑で切り抜きが不安定なため不採用"
+ },
+ "kue": {
+  "status": "none",
+  "note": "#4は水槽の側面像。真上なし"
+ },
+ "kurohoshimanjuu": {
+  "status": "none",
+  "note": "候補は標本の側面のみ（#13は幼魚で小さい）"
+ },
+ "kurosora": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "lionfish": {
+  "status": "none",
+  "note": "#15は正面像。真上なし"
+ },
+ "maanago": {
+  "status": "none",
+  "note": "候補は砂浜で曲がった個体のみ"
+ },
+ "madai": {
+  "status": "none",
+  "note": "候補はすべて側面・横倒し"
+ },
+ "majiriaigo": {
+  "status": "none",
+  "note": "候補は側面のみ"
+ },
+ "matoudai": {
+  "status": "none",
+  "note": "候補は体側標本のみ（上面ではない）"
+ },
+ "medaka": {
+  "status": "none",
+  "note": "#12はシャーレ内の稚魚群で使用不可"
+ },
+ "mejina": {
+  "status": "none",
+  "note": "#4は頭部の正面寄り。全身の真上なし"
+ },
+ "menadoensis": {
+  "status": "none",
+  "note": "候補は展示の側面2件のみ"
+ },
+ "minamiakaeso": {
+  "status": "none",
+  "note": "#1は頭部の側面接写。全身の真上なし"
+ },
+ "misuji": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "misujicho": {
+  "status": "none",
+  "note": "#6は遠景の上面で小さいため不採用"
+ },
+ "mitsuboshi": {
+  "status": "none",
+  "note": "候補はクマノミ等の別種混在と遠景のみ"
+ },
+ "mizuuo": {
+  "status": "none",
+  "note": "候補は漂着個体の側面のみ"
+ },
+ "monngara": {
+  "status": "none",
+  "note": "#8は斜め上からの3/4ビュー。真上なし"
+ },
+ "montsukihagi": {
+  "status": "none",
+  "note": "#11・#13は斜め・水面越し。真上なし"
+ },
+ "moorishidol": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "moray": {
+  "status": "none",
+  "note": "候補は頭部と岩陰のみ"
+ },
+ "munatenbera": {
+  "status": "none",
+  "note": "候補は側面と遠景のみ"
+ },
+ "musujikoshoudai": {
+  "status": "none",
+  "note": "#4は斜め前方からで背の縞は写るが幾何が崩れるため不採用"
+ },
+ "namazu": {
+  "status": "none",
+  "note": "候補は幼魚と頭部の部分像のみ"
+ },
+ "namemongara": {
+  "status": "none",
+  "note": "候補は側面と手持ちのみ"
+ },
+ "namidakurohagi": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "nankyokukajika": {
+  "status": "none",
+  "note": "候補はトレイ上の斜め・側面のみ"
+ },
+ "napoleon": {
+  "status": "none",
+  "note": "#11・#12は浅瀬の上面だが白飛びが強く模様が読めないため不採用"
+ },
+ "nejirinbou": {
+  "status": "none",
+  "note": "#4は側面像。真上なし"
+ },
+ "neontetra": {
+  "status": "none",
+  "note": "候補は水槽の側面と小さな上面のみ"
+ },
+ "nigoi": {
+  "status": "none",
+  "note": "候補は側面・保持像のみ"
+ },
+ "nijiginpo": {
+  "status": "none",
+  "note": "候補は側面と遠景のみ"
+ },
+ "nijimasu": {
+  "status": "none",
+  "note": "#16は頭部の部分像。全身の真上なし"
+ },
+ "nipponbaratanago": {
+  "status": "none",
+  "note": "候補は標本の側面のみ"
+ },
+ "nisefuurai": {
+  "status": "none",
+  "note": "候補は側面と遠景のみ"
+ },
+ "nisekurosujiginpo": {
+  "status": "none",
+  "note": "#6は縦向きの斜め像。真上なし"
+ },
+ "nisemochi": {
+  "status": "none",
+  "note": "#2は側面像。真上なし"
+ },
+ "nishikianago": {
+  "status": "none",
+  "note": "砂から直立する生態で上面テクスチャの対象にならない"
+ },
+ "nishikibera": {
+  "status": "none",
+  "note": "#7は砂利の上の死魚の上面だが退色が強いため不採用"
+ },
+ "nishikigoi-p12": {
+  "status": "none",
+  "note": "候補は標本の側面のみ"
+ },
+ "nishikiyakko": {
+  "status": "none",
+  "note": "#11は斜め上から。真上なし"
+ },
+ "nisikiteguri": {
+  "status": "none",
+  "note": "#13は側面像。候補の多くは体側の模様写真"
+ },
+ "nitari": {
+  "status": "none",
+  "note": "候補は甲板の横倒しと腹側のみ"
+ },
+ "nodogurobera": {
+  "status": "none",
+  "note": "#8は斜め上からの体側寄り。真上なし"
+ },
+ "noro": {
+  "status": "none",
+  "note": "候補は市場の切り身・束のみ"
+ },
+ "nutaunagi": {
+  "status": "none",
+  "note": "候補は市場の写真のみ"
+ },
+ "oarfish": {
+  "status": "none",
+  "note": "候補は漂着個体の部分像のみ"
+ },
+ "obibudai-male": {
+  "status": "none",
+  "note": "候補は側面と真下からの像のみ"
+ },
+ "odorihaze": {
+  "status": "none",
+  "note": "#6は共生エビの写真で魚ではない"
+ },
+ "okieso": {
+  "status": "none",
+  "note": "候補は手のひらの幼魚で小さいため不採用"
+ },
+ "okizayori": {
+  "status": "none",
+  "note": "候補はケース内の細長い側面像のみ"
+ },
+ "oofueyakkodai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "ookamiuo": {
+  "status": "none",
+  "note": "候補は横倒しと保持した部分像のみ"
+ },
+ "otomebera": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "piranha": {
+  "status": "none",
+  "note": "候補は側面と吊り下げ像のみ"
+ },
+ "redtailblackshark": {
+  "status": "none",
+  "note": "候補は水槽の側面と水面の遠景のみ"
+ },
+ "rokusen": {
+  "status": "none",
+  "note": "#17〜20は浅瀬の上面だが小さいため不採用"
+ },
+ "rurisuzu": {
+  "status": "none",
+  "note": "#8はケース内で体が曲がり小さいため不採用"
+ },
+ "nunosarashi": {
+  "status": "discarded",
+  "file": "fb_t4.jpg (FishBase ID=4925)",
+  "note": "破棄（2026-12-22 上面写真ベイク色ずれ一斉点検）：写真を目視で再確認すると、真上写真ではなくヌノサラシの側面像（目・口が見える）で、個体も黒地に白い縦縞の幼魚段階。素材は茶褐色の成魚段階（実測：素材の体側は暗い茶褐で R-B≈+44、写真の魚体は無彩色寄り (85,85,80) 前後）で成長段階・色が一致しない。現行GLBは2026-12-14構築でベイクは入っておらず、アトラス実測でも背側バンドは素材側に近い（距離14.0、写真実効色とは29.3）ため、GLBの直しは不要。将来の再構築で混入しないよう写真を破棄する。旧「照合OK」（縞が白いのは水中撮影の色変化と判断）は取り消す。",
+  "verify": "discarded",
+  "verify_note": "照合NG：側面写真のため上面として使えない＋幼魚段階で素材（成魚）と色が一致しない"
+ },
+ "soushihagi": {
+  "status": "none",
+  "file": "fb_t7.jpg (FishBase ID=4275)",
+  "note": "青台の上のソウシハギ真上写真。背の斑点が写る。マスク良好",
+  "verify": "discarded",
+  "verify_note": "照合NG：同種（ソウシハギ）の写真だが真上ではなく側面写真のため上面として使えない"
+ },
+ "ugui": {
+  "status": "none",
+  "file": "in_t1.jpg",
+  "angle": 90,
+  "note": "白トレイ内のウグイ真上写真。背の暗色帯と赤いヒレが上から見える",
+  "verify": "discarded",
+  "verify_note": "照合：一部一致（種・婚姻色は一致）が、約3/4の斜め視点で真上（約20°以内）の基準を満たさないため不採用"
+ },
+ "shimaumisuzume": {
+  "status": "adopted",
+  "file": "fb_t1.jpg",
+  "angle": 25,
+  "note": "生体のシマウミスズメを上から撮影。背の青い落書き模様が全面に写る",
+  "verify": "verified",
+  "verify_note": "照合OK：青い迷路状の線模様が素材と同型。同種の特徴と一致"
+ },
+ "nokogirihagi": {
+  "status": "none",
+  "note": "#9は2匹の側面像。真上なし"
+ },
+ "oomonhagebudai": {
+  "status": "none",
+  "note": "#7は側面像。真上なし"
+ },
+ "oyanirami": {
+  "status": "none",
+  "note": "#7は白皿の中の側面像。真上なし"
+ },
+ "redtailcatfish": {
+  "status": "none",
+  "note": "#9は尾を持たれた正面像。真上なし"
+ },
+ "rurihata": {
+  "status": "none",
+  "note": "#13は岩壁での側面像（黄帯は体側）。真上なし"
+ },
+ "sarasagonbe": {
+  "status": "none",
+  "note": "#7は側面像。真上なし"
+ },
+ "sarasahata": {
+  "status": "none",
+  "note": "#8は上面だが個体が小さく解像度不足のため不採用"
+ },
+ "sazanamifugu": {
+  "status": "none",
+  "note": "#9は砂上の側面像。真上なし"
+ },
+ "segurocho": {
+  "status": "none",
+  "note": "#5は斜め前方の像。真上なし"
+ },
+ "shichisencho": {
+  "status": "none",
+  "note": "#6はサンゴ際の側面像。真上なし"
+ },
+ "shiira": {
+  "status": "none",
+  "note": "#13は水面直下の側面像。真上なし"
+ },
+ "soccerpleco": {
+  "status": "none",
+  "note": "#8は標本の側面像。他の上面候補も解像度・角度が安定しないため見送り"
+ },
+ "sudarecho": {
+  "status": "none",
+  "note": "#6は側面像。真上なし"
+ },
+ "sumatra": {
+  "status": "none",
+  "note": "#18は白台の上の側面像。真上なし"
+ },
+ "tarekuchibera": {
+  "status": "none",
+  "note": "#12は遠景で対象が特定できないため不採用"
+ },
+ "tatejima": {
+  "status": "none",
+  "note": "#10は別種（サザナミヤッコ）の側面像。真上なし"
+ },
+ "teppouuo": {
+  "status": "none",
+  "note": "#2は水面の側面像と反射。真上なし"
+ },
+ "teresu": {
+  "status": "none",
+  "note": "#13は砂上の側面像。真上なし"
+ },
+ "tsumaguro": {
+  "status": "none",
+  "note": "#11は2匹の側面像。真上なし"
+ },
+ "yansennishikibera": {
+  "status": "none",
+  "note": "#4は標本の側面像。真上なし"
+ },
+ "yashabera": {
+  "status": "none",
+  "note": "#8は上面だが個体が小さく解像度不足のため不採用"
+ },
+ "yogore": {
+  "status": "none",
+  "note": "#3は地面の側面像。真上なし"
+ },
+ "yukatahata": {
+  "status": "none",
+  "note": "#9は側面像。真上なし"
+ },
+ "obitensu": {
+  "status": "none",
+  "note": "候補は成魚の側面と幼魚（葉状）のみ"
+ },
+ "ogurotoragisu": {
+  "status": "none",
+  "note": "候補写真ゼロ件"
+ },
+ "oikawa": {
+  "status": "none",
+  "note": "候補は書籍表紙と手持ちの部分像のみ"
+ },
+ "ondenzame": {
+  "status": "none",
+  "note": "候補は部分・死骸のみ"
+ },
+ "onihatatate": {
+  "status": "none",
+  "note": "#9は正面、#14は砂上の小さい上面で解像度不足のため不採用"
+ },
+ "onikamasu": {
+  "status": "none",
+  "note": "候補は側面標本と部分像のみ"
+ },
+ "oyabicha": {
+  "status": "none",
+  "note": "#9・#10は小さい上面だが解像度不足のため不採用"
+ },
+ "rabuka": {
+  "status": "none",
+  "note": "候補は卵のある胎仔のみで使用不可"
+ },
+ "remonsuzu": {
+  "status": "none",
+  "note": "候補は側面と小さい上面のみ"
+ },
+ "renten": {
+  "status": "none",
+  "note": "候補は側面のみ（#19・#20は横倒し標本）"
+ },
+ "ryuuguuberaginpo": {
+  "status": "none",
+  "note": "候補は細長い体の斜め像で、背は線状にしか写らないため見送り"
+ },
+ "sabahi": {
+  "status": "none",
+  "note": "候補は側面と死魚のみ"
+ },
+ "sangoaigo": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "sanma": {
+  "status": "none",
+  "note": "候補は標本の側面のみ"
+ },
+ "sardine": {
+  "status": "none",
+  "note": "候補は標本の側面と群れのみ",
+  "candidate_fix_20261222": "別角度写真の候補 fb_t2.jpg が魚体ではなく耳石の写真だったため、Wikimedia Commons のマイワシ生体水中写真（File:MaISpin.jpg、Izuzuki、CC BY-SA 3.0）に差し替え。旧ファイルは candidates/sardine/discarded/fb_t2_otolith.jpg に保管。出典は candidates/sardine/sources.json に記録"
+ },
+ "sazanamiyakko": {
+  "status": "none",
+  "note": "候補は側面のみ（幼魚の上面は小さい）"
+ },
+ "sazanamiyakko-juv": {
+  "status": "none",
+  "note": "候補は側面のみ"
+ },
+ "sennendai": {
+  "status": "none",
+  "note": "#22は後方からの像。全身の真上なし"
+ },
+ "shikonhatatatehaze": {
+  "status": "none",
+  "note": "候補は小さい側面・斜めのみ"
+ },
+ "shimahagi": {
+  "status": "none",
+  "note": "候補は群れと横倒し標本のみ"
+ },
+ "shimakinchaku": {
+  "status": "none",
+  "note": "#6は正面寄り。他は側面・斜めで真上なし"
+ },
+ "shinkaikusauo": {
+  "status": "none",
+  "note": "候補写真ゼロ件"
+ },
+ "shirakodai": {
+  "status": "none",
+  "note": "候補は側面のみ（#6は網の中の小さい個体）"
+ },
+ "shirogisu": {
+  "status": "none",
+  "note": "候補は手のひらの保持像のみ"
+ },
+ "shirowani": {
+  "status": "none",
+  "note": "#9・#12は水槽底の遠景の上面で解像度不足のため不採用"
+ },
+ "silverarowana": {
+  "status": "none",
+  "note": "#1は水面の3匹が重なり、#8は腹を見せた死魚。使える真上なし"
+ },
+ "sorasuzu": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "sukashitenjiku": {
+  "status": "none",
+  "note": "候補は小さな群れと稚魚のみ"
+ },
+ "sumirenaga": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "sumitsuki": {
+  "status": "none",
+  "note": "#3・#7は斜め上から。真上なし"
+ },
+ "suzuki": {
+  "status": "none",
+  "note": "候補は標本の側面と頭部X線図のみ"
+ },
+ "takabe": {
+  "status": "none",
+  "note": "候補は側面と群れのみ"
+ },
+ "takanohadai": {
+  "status": "none",
+  "note": "候補は吊り下げ・横倒しのみ"
+ },
+ "tengudai": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "tenguhagi": {
+  "status": "none",
+  "note": "候補はすべて側面"
+ },
+ "tengukawahagi": {
+  "status": "none",
+  "note": "#8は浅瀬の上面だが淡く輪郭が弱いため不採用"
+ },
+ "tengumodoki": {
+  "status": "none",
+  "note": "候補はケース内の小さい斜め像のみ"
+ },
+ "tsubametanabatauo": {
+  "status": "none",
+  "note": "候補は小さな青い個体の遠景のみ"
+ },
+ "tsubameuo": {
+  "status": "none",
+  "note": "候補は標本の体側像のみ（上面ではない）"
+ },
+ "tsuyubera-juv": {
+  "status": "none",
+  "note": "候補は標本の側面と岩陰のみ"
+ },
+ "umeiro": {
+  "status": "none",
+  "note": "候補は市場の保持像2件のみ"
+ },
+ "umeiromodoki": {
+  "status": "none",
+  "note": "候補は側面と指で持った小さい個体のみ"
+ },
+ "umitanago": {
+  "status": "none",
+  "note": "候補は側面標本のみ"
+ },
+ "wakasagi": {
+  "status": "none",
+  "note": "候補は手のひらの小さい個体のみ"
+ },
+ "wanitokagegisu": {
+  "status": "none",
+  "note": "候補は書籍表紙と標本2件のみ"
+ },
+ "yamame": {
+  "status": "none",
+  "note": "候補は渓流の濁った上面と死魚のみで模様が読めないため不採用"
+ },
+ "yomegochi-female": {
+  "status": "none",
+  "note": "候補写真ゼロ件"
+ },
+ "yuuzen": {
+  "status": "none",
+  "note": "#3・#4は斜め上から。真上なし"
+ },
+ "yokoshimasawara": {
+  "status": "none",
+  "note": "候補は標本の側面と死魚のみ"
+ },
+ "whaleshark": {
+  "status": "none",
+  "note": "in_t3は側面像（体側の斑点が全面に見える）。#4は浅瀬の斜め上からで小さい。真上なし"
+ },
+ "yokosimakurodai": {
+  "status": "none",
+  "note": "候補6件は側面と小さい幼魚の斜めのみ"
+ },
+ "yosujifuedai": {
+  "status": "none",
+  "note": "候補は群れと側面のみ（#12は砂上の小さい幼魚）"
+ },
+ "yotsumeuo": {
+  "status": "none",
+  "note": "#3は網の上の小さい個体。使える真上なし"
+ },
+ "zebrautsubo": {
+  "status": "none",
+  "note": "#15は砂上でとぐろを巻いた個体で直線写像に合わない。他は頭部・岩陰のみ"
+ }
+}

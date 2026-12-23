@@ -1,0 +1,22 @@
+# 素材本体（セットアップで取得する）
+refs/fish/*.png
+!refs/fish/*_nofins.png
+!refs/fish/minokasago_pect.png
+refs/fish/*_nofins_auto.png
+refs/fish/*.srchash
+top-photos/*
+!top-photos/nekozame_top.png
+!top-photos/shimaumisuzume_top.png
+!top-photos/*.json
+!top-photos/sources.csv
+
+# 作業状態と出力
+state/
+out/
+staging/
+public/fish/v2/*.glb
+logs/*
+!logs/.gitkeep
+qa-renders/
+audit-nofins-auto.json
+__pycache__/
