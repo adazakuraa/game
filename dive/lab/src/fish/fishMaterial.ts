@@ -20,7 +20,7 @@ const SH_PCLEAR = SH_PECT && !OFF.has('pectclear'); // 胸びれは色を残し�
 // 目の照り返しを控えめに（?off=eyeglare で前の版）：暗い体の魚（メバル）や上から見た目（コイ）が白く光る点・線に見えた
 const EYE_GLARE = !OFF.has('eyeglare');
 
-export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; pectAmp?: number };
+export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; photo?: boolean; vert?: boolean; pectAmp?: number };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -47,8 +47,10 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uScaleCells: { value: new THREE.Vector2(110, 240) }, // 板の縦は 3 段（体・ひれ・胸びれ）なので縦を細かく
     uBelly: { value: swim.belly ?? 0 },
     uClearFin: { value: swim.clearFin ?? 1 },
+    uPhoto: { value: swim.photo && !OFF.has('pectphoto') ? 1 : 0 }, // 胸びれの絵が素材の写真そのまま（srcfin の板）
     uTopBlur: { value: swim.flat ? 0 : OFF_ARC ? 3.2 : 1.6 }, // 背の割り当てを角度に寄せた（body.ts）ので、ぼかしは弱めでよい // 背と腹の面は板の縁の 1 行が引き伸ばされて縞になるので、ぼかした段（ミップ）を読む // 平たい魚の腹を白く（板は背の 1 枚だけなので）
     uDorsal: { value: swim.flat ? 0 : 0.5 }, // 真上を向いた面の色の倍率（1−この値）。平たい魚の背は板そのものなので 0
+    uVert: { value: swim.vert ? 1 : 0 }, // 体を上下に波打たせる種（クジラ・イルカ、カレイの仲間）
     uPectAmp: { value: swim.pectAmp ?? 1 }, // 胸びれの羽ばたきの大きさ（fishes.ts の pectAmpOf）
     uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
   };
@@ -56,7 +58,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uniforms,
     vertexHead: /* glsl */ `
       attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge; attribute vec2 aUvB;
-      varying vec2 vUvB; varying float vFin; varying float vRay; uniform float uPectAmp;
+      varying vec2 vUvB; varying float vFin; varying float vRay; uniform float uPectAmp, uVert;
       attribute vec4 iSwim; // x 尾の位相, y 振幅の倍率, z 胸びれの位相, w ひれの縁の波の位相
       attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
       uniform float uL, uZHead, uLambda, uPivot, uAmp;
@@ -81,13 +83,13 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         float th = atan(dA * sin(ph) + A * k * cos(ph));
         // 尾びれは尾柄の先で、さらに少し遅れて振れる
         if (s > 1.0) th += (s - 1.0) * 1.6 * A * k * cos(ph - 0.6);
-        return th + bendAt(s);
+        return th + bendAt(s) * (1.0 - uVert); // 上下に打つ種は、旋回の曲がりを上下に写さない
       }
       vec2 spineAt(float s) {
         float a = uPivot;
         float total = abs(s - a);
         float dir = s > a ? 1.0 : -1.0;
-        float n = ceil(total / 0.05);
+        float n = ${OFF.has('longspine') ? 'ceil(total / 0.05)' : 'min(40.0, ceil(total / 0.05))'}; // 2 体長より長い糸・尾でも最後まで積む（節を広げる）
         float ds = total / max(n, 1.0);
         vec2 p = vec2(0.0);
         for (int i = 0; i < 40; i++) {
@@ -99,11 +101,13 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         return p;
       }
       vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+      vec3 rotB(vec3 v, float a) { float c = cos(a), s = sin(a); return uVert > 0.5 ? vec3(v.x, v.y * c + v.z * s, -v.y * s + v.z * c) : rotY(v, a); }
+      vec3 spine3(vec2 p, float z) { return uVert > 0.5 ? vec3(0.0, p.x, p.y + z) : vec3(p.x, 0.0, p.y + z); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
         vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
         vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) : 0.0;
-        vBelly = uBelly * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
+        vBelly = (aKind < 0.5 ? uBelly : 0.0) * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
         if (aKind > 1.5 && aKind < 2.5) {
           // 胸びれ：付け根（ヒンジ）の縦の軸のまわりに羽ばたき、外側ほど遅れてしなる
@@ -117,9 +121,9 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           vec3 n2 = rotY(nrm, ang);
           float th = theta(sh);
           vec2 sp = spineAt(sh);
-          vec3 hb = vec3(sp.x, 0.0, sp.y + zp) + rotY(vec3(h.x, h.y, 0.0), th);
-          swimPos = hb + rotY(o, th);
-          swimNor = rotY(n2, th);
+          vec3 hb = spine3(sp, zp) + rotB(vec3(h.x, h.y, 0.0), th);
+          swimPos = hb + rotB(o, th);
+          swimNor = rotB(n2, th);
           return;
         }
         float s = aS;
@@ -140,8 +144,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         float th = theta(s);
         vec2 sp = spineAt(s);
         vec3 o = vec3(r.x, r.y, r.z - (uZHead - s * uL));
-        swimPos = vec3(sp.x, 0.0, sp.y + zp) + rotY(o, th);
-        swimNor = rotY(nrm, th);
+        swimPos = spine3(sp, zp) + rotB(o, th);
+        swimNor = rotB(nrm, th);
       }
     `,
     vertexNormal: /* glsl */ `
@@ -157,7 +161,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     fragmentHead: /* glsl */ `
       varying float vKind;
       varying float vBelly; varying float vNy; uniform float uDorsal;
-      varying vec2 vUvB; varying float vFin; varying float vUp; uniform float uClearFin; varying float vRay;
+      varying vec2 vUvB; varying float vFin; varying float vUp; uniform float uClearFin; uniform float uPhoto; varying float vRay;
       uniform float uGlint;
       uniform vec2 uScaleCells;
       vec2 hash22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
@@ -199,6 +203,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           float mx = max(fin.r, max(fin.g, fin.b)), mn = min(fin.r, min(fin.g, fin.b));
           float sat = (mx - mn) / max(mx, 1e-3);
           float pale = (1.0 - smoothstep(0.12, 0.32, sat)) * smoothstep(0.38, 0.62, lf);
+          pale *= 1.0 - 0.75 * uPhoto; // 写真の胸びれは、透けた体の色がもう絵に入っている（水の色へ寄せると貼り紙のように浮く）
           float own = mix(0.85, mix(0.6, 0.25, tip), pale);
           fin *= mix(1.0, min(1.0, (lb + 0.03) / max(lf, 1e-3)), pale);
           diffuseColor.rgb = mix(behind * 0.8, fin, own) * mix(0.92, 0.75, pale);
@@ -228,7 +233,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
             float m0 = max(own0.r, max(own0.g, own0.b)), n0 = min(own0.r, min(own0.g, own0.b));
             float sat0 = (m0 - n0) / max(m0, 1e-3);
             // 色の付いたひれは色を多く残す（透けても色を失わない）。白っぽい・灰色のひれはよく透ける
-            float keep = mix(0.25, 0.72, smoothstep(0.3, 0.6, sat0)) * mix(1.0, 0.7, tip);
+            float keep = mix(${OFF.has('pectkeep') ? '0.25, 0.72' : '0.66, 0.88'}, smoothstep(0.3, 0.6, sat0)) * mix(1.0, ${OFF.has('pectkeep') ? '0.7' : '0.85'}, tip); // 胸びれの絵は素材の写真（透けた体の色を含む）なので、色を主にする
+            keep = mix(keep, 0.96, uPhoto);
             keep = mix(keep, min(1.0, keep + 0.3), ray);
             diffuseColor.rgb = mix(back, diffuseColor.rgb, keep);
           }

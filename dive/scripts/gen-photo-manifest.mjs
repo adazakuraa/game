@@ -11,7 +11,8 @@ const dir = process.argv[2] ?? join(root, 'fish');
 const out = process.argv[3] ?? join(root, 'src', 'life', 'photoManifest.gen.ts');
 
 // 予算（暫定。設計 §2.2）
-const LIMIT = { hi: { tris: 6000, bytes: 512 * 1024 }, lo: { tris: 900, bytes: 384 * 1024 } };  // lo は P2 で 250→320KB に緩和（PM-9）、hi は胸びれ分離版の追加で 450→480KB に緩和（PM-28）、P3 で hi 480→512KB・lo 320→384KB に緩和（PM-32）
+// 2026-12-23 本人指示「上限も一旦緩める」：品質優先のため一時的に緩和（元の値は hi 6000・512KB、lo 900・384KB。この値で 80 種以上が目録から外れていた）
+const LIMIT = { hi: { tris: 12000, bytes: 768 * 1024 }, lo: { tris: 2000, bytes: 544 * 1024 } };  // lo は P2 で 250→320KB に緩和（PM-9）、hi は胸びれ分離版の追加で 450→480KB に緩和（PM-28）、P3 で hi 480→512KB・lo 320→384KB に緩和（PM-32）
 
 // ファイルサイズだけ個別に緩める種（P3 の実測：kanmonhata 567/418KB・lionfish 561/406KB・napoleon 527/381KB・onikasago 685/530KB・sujiara 579/427KB・yuuzen 591/436KB。要確認事項 PM-32）。
 // 三角形・テクスチャ寸法の上限は変えない。工場側で小さくなったら、この表から外す。
@@ -24,8 +25,8 @@ const SIZE_EXCEPT = { kanmonhata: 1, lionfish: 1, napoleon: 1, onikasago: 1, suj
 // DD-4（2026-12-13）で hanagonbe・ittenfuedai・misuji・yuuzen は工場の削減で上限内になり、この表から外した
 // 三角形数だけ緩める長体の種（Phase 12・工場報告の「長体クラス」。hi・lo。長い体を滑らかに曲げるのに必要）。容量の上限は変えない
 const TRI_EXCEPT = { hamo: 1, itachiuo: 1, shinonomesakatazame: 1, hanahige: 1, sakegashira: 1 }; // hanahige・sakegashira は 2026-12-15 のサンプル基準の適用漏れ修正で長ウナギ類の例外枠に追加（工場報告：hi ≤ 9000・lo ≤ 1300）
-const TRI_EXCEPT_MAX = { hi: 9000, lo: 1300 };
-const EXCEPT_BYTES = { hi: 704 * 1024, lo: 544 * 1024 };
+const TRI_EXCEPT_MAX = { hi: 12000, lo: 2000 };
+const EXCEPT_BYTES = { hi: 768 * 1024, lo: 544 * 1024 };
 
 const speciesIds = new Set();
 for (const f of readdirSync(join(root, 'src', 'life')).filter((f) => /^species\d*\.ts$/.test(f))) {
