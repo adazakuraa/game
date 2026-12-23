@@ -632,6 +632,8 @@ export class Flora {
   private mats: THREE.Material[] = [];
   /** rock ledges a diver can swim under (for tests and hints) */
   ledges: { x: number; z: number; bottom: number }[] = [];
+  /** lab のエリアの箱が増減したとき：箱の中の置き物を描かない／戻す */
+  refilterScatter(): void { for (const s of this.sets) s.refilter(); }
   readonly homes: Homes = { anemones: [], crevices: [], creviceR: [], reefSpots: [], rockSpots: [], coralTops: [], coralAll: [], coralKind: new Map(), underTables: [], wallSpots: [], sandSpots: [], grassSpots: [], bommieSpots: [], coldSpots: [], caveSpots: [], caveTopSpots: [], kelpSpots: [], estChannel: [], estFlat: [], mangrove: [], reed: [], riverLow: [], riverRiffle: [], riverPool: [], riverUp: [], riverStones: [], riverSand: [], riverBasin: [], riverBasinFloor: [], yagiSpots: [] };
   boat: THREE.Group;
   /** 修正バッチ2 F2 (14): ボートの錨と錨綱 */

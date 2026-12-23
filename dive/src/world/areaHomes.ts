@@ -9,6 +9,19 @@ import { localToWorld, type AreaPlace } from './areaPlace';
 type Host = { place: AreaPlace; area: Area };
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+export type HomesSnap = { lists: Map<string, THREE.Vector3[]>; crevices: THREE.Vector3[]; creviceR: number[] };
+const LIST_KEYS = ['anemones', 'reefSpots', 'rockSpots', 'coralTops', 'coralAll', 'underTables', 'wallSpots', 'sandSpots', 'grassSpots', 'bommieSpots', 'coldSpots', 'caveSpots', 'caveTopSpots', 'kelpSpots', 'estChannel', 'estFlat', 'mangrove', 'reed', 'riverLow', 'riverRiffle', 'riverPool', 'riverUp', 'riverStones', 'riverSand', 'yagiSpots'] as const;
+/** lab のエリアを置く前の住みか点を覚える（エリアを外すと戻せるように） */
+export function snapshotHomes(h: Homes): HomesSnap {
+  const lists = new Map<string, THREE.Vector3[]>();
+  for (const k of LIST_KEYS) lists.set(k, [...h[k]]);
+  return { lists, crevices: [...h.crevices], creviceR: [...h.creviceR] };
+}
+export function restoreHomes(h: Homes, snap: HomesSnap): void {
+  for (const k of LIST_KEYS) { h[k].length = 0; h[k].push(...snap.lists.get(k)!); }
+  h.crevices.length = 0; h.crevices.push(...snap.crevices); h.creviceR.length = 0; h.creviceR.push(...snap.creviceR);
+}
+
 export function rebuildHomes(h: Homes, hosts: Host[]): void {
   // 1) 箱の中の昔の点を捨てる（creviceR は crevices と並び）
   const keep = (v: THREE.Vector3) => !inReplacedBox(v.x, v.z);

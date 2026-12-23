@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { hasReplacedBoxes, inReplacedBox } from './areaHeight';
 
 /** Vertical-cylinder colliders for corals and rocks, bucketed in a coarse grid. */
 export type Collider = { x: number; z: number; r: number; y0: number; y1: number; sphere?: boolean; y?: number; roof?: boolean };
@@ -28,7 +29,9 @@ export function resolveSphere(p: THREE.Vector3, rad: number, vel?: THREE.Vector3
   const list = grid.get(key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)));
   if (!list) return false;
   let moved = false;
+  const masked = hasReplacedBoxes();
   for (const c of list) {
+    if (masked && inReplacedBox(c.x, c.z)) continue; // lab のエリアを置いた箱の中の昔の景色の当たり判定は使わない
     if (c.sphere) {
       const dx = p.x - c.x, dy = p.y - c.y!, dz = p.z - c.z;
       const d = Math.hypot(dx, dy, dz);

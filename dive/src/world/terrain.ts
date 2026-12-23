@@ -107,6 +107,15 @@ export class Terrain {
     for (let i = 0; i < 3; i++) this.materials.push(this.makeMaterial(i));
   }
 
+  /** 範囲（x0,z0〜x1,z1）にかかる地形の区画を捨てる（lab のエリアを置く・外すとき：高さが変わるので作り直す） */
+  invalidate(x0: number, z0: number, x1: number, z1: number): void {
+    for (const [k, m] of [...this.chunks]) {
+      const [cx, cz] = k.split(',').map(Number);
+      if ((cx + 1) * CHUNK < x0 || cx * CHUNK > x1 || (cz + 1) * CHUNK < z0 || cz * CHUNK > z1) continue;
+      this.group.remove(m); m.geometry.dispose(); this.chunks.delete(k);
+    }
+  }
+
   private key(cx: number, cz: number) {
     return cx + ',' + cz;
   }

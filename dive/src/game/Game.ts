@@ -20,9 +20,9 @@ import { LabWater } from '../render/labwater';
 import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
-import { LabAreas, labAreaIds, labAreasOn } from '../world/labAreas';
+import { LabAreas, areaKeysForPoint, labAreaIds, labAreasOn } from '../world/labAreas';
 import { areaAt } from '../world/areaPlace';
-import { rebuildHomes } from '../world/areaHomes';
+import { rebuildHomes, restoreHomes, snapshotHomes, type HomesSnap } from '../world/areaHomes';
 import { nominalDepth, nominalRange } from '../world/areaGame';
 import { registerDemoAreaHeight, registerDemoVolume } from '../world/demoVolume';
 import { Terrain } from '../world/terrain';
@@ -194,6 +194,8 @@ export class Game {
   private volumes = new VolumeTerrain();
   /** ?labareas=... のときだけ。lab のエリアを世界に組み込む（PR-4〜）。null なら従来の世界 */
   private labAreas: LabAreas | null = null;
+  private homesBase: HomesSnap | null = null;
+  private mobileBuild = false;
   private env: Environment;
   /** ?labwater=1 のときだけ。lab の水の描画（PR-1）。null なら従来の描画 */
   private labWater: LabWater | null = null;
@@ -393,6 +395,7 @@ export class Game {
     if (/[?&]sdfdemo=1(&|$)/.test(location.search)) registerDemoVolume(); // 検査用の立体区画（PR-2）
     if (/[?&]areademo=1(&|$)/.test(location.search)) registerDemoAreaHeight(); // 検査用のエリア高さ場の置き換え（PR-3）
     const mobile = matchMedia('(pointer: coarse)').matches;
+    this.mobileBuild = mobile;
     this.dprCap = mobile ? 1.5 : 2;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -429,7 +432,7 @@ export class Game {
     this.scene.add(this.flora.group);
     this.waterfall = new Waterfall(this.env.pointScale);
     this.scene.add(this.waterfall.group);
-    if (this.labAreas) rebuildHomes(this.flora.homes, this.labAreas.hosts); // 箱の中の住みか点を lab の床・岩から作り直す
+    this.homesBase = snapshotHomes(this.flora.homes); // lab のエリアを置く前の住みか点（エリアを入れ替えると戻す）
     this.creatures = new Creatures(this.flora.homes);
     this.flora.onHomesSynced = () => this.creatures.syncHomes(this.flora.movedHomes, this.flora.removedHomes); // 景色の GLB への差し替えで動いた・外れた住みか点に、魚の群れが追従する（CF-3）
     this.creatures.renderer = this.renderer; // draws the L2 atlas cells (PHASE8-DESIGN §1.3)
@@ -2461,6 +2464,18 @@ export class Game {
     return DIVE_AREAS.find((x) => x.id === area)?.songs[0]?.id ?? '';
   }
 
+  /** 潜るエリアの lab の地形を作って世界へ置く（ほかのエリアは外す）。潜る前のダイブログの間に呼ぶ（重いので起動時には作らない） */
+  private async prepareAreas(dp: DivePoint): Promise<void> {
+    if (!this.labAreas) return;
+    try {
+      await this.labAreas.ensure(areaKeysForPoint(dp.id, this.mobileBuild), (changed) => {
+        for (const pl of changed) { const r = pl.half + 30; this.terrain.invalidate(pl.cx - r, pl.cz - r, pl.cx + r, pl.cz + r); }
+        this.flora.refilterScatter();
+        if (this.homesBase) { restoreHomes(this.flora.homes, this.homesBase); rebuildHomes(this.flora.homes, this.labAreas!.hosts); }
+      });
+    } catch (e) { console.error('lab のエリアの準備に失敗（昔の地形で潜ります）', e); }
+  }
+
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
     if (dp.requires !== 'ads' && this.nightBlocked()) {
       $('dive-select').classList.add('hidden');
@@ -2474,7 +2489,7 @@ export class Game {
     const fade = $('fade');
     if (prologue || instant) {
       fade.classList.add('on');
-      window.setTimeout(() => this.beginDive(siteOfPoint(dp), quick, prologue, fade, Promise.resolve()), 650);
+      window.setTimeout(() => { void this.prepareAreas(dp).then(() => this.beginDive(siteOfPoint(dp), quick, prologue, fade, Promise.resolve())); }, 650);
       return;
     }
     if (this.traveling || this.dawning) return;
@@ -2482,11 +2497,13 @@ export class Game {
     // 書き込みを最低の長さ見せて、準備も終わったら出へ。演出は途中で切れない（2026-12-08）
     this.traveling = true;
     this.audio.anchor();
-    const site = siteOfPoint(dp);
+    let site = siteOfPoint(dp);
     let hold!: Promise<void>;
-    hold = this.diveLog.play(this.diveLogInfo(dp, site), () => {
+    hold = this.diveLog.play(this.diveLogInfo(dp, site), async () => {
       fade.classList.add('on');
       this.wantPreload = true;
+      await this.prepareAreas(dp); // lab のエリアを作る（開始位置が変わるので、そのあとで場所を決め直す）
+      site = siteOfPoint(dp);
       try {
         this.diveProbe.time('潜水の準備 全体（同期）', () => this.beginDive(site, quick, prologue, fade, hold));
       } catch (e) {

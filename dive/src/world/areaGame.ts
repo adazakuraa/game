@@ -13,25 +13,42 @@ function viewTarget(area: Area, name: string, dist = 10): [number, number] | nul
   return v ? [v.x - Math.sin(v.yaw) * dist, v.z - Math.cos(v.yaw) * dist] : null;
 }
 
+const undo = new Map<string, (() => void)[]>();
+/** 置き直しを元へ戻す（エリアを外すとき） */
+export function revertHostedGameplay(key: string): void {
+  for (const f of undo.get(key) ?? []) f();
+  undo.delete(key);
+}
+const saved = new Set<string>();
+function remember(key: string, tag: string, restore: () => void): void {
+  if (saved.has(key + tag)) return; // 最初の値だけ覚える
+  saved.add(key + tag);
+  const l = undo.get(key) ?? []; l.push(() => { restore(); saved.delete(key + tag); }); undo.set(key, l);
+}
+export { remember as rememberForRevert };
+
 export function applyHostedGameplay(place: AreaPlace, area: Area): void {
+  const key = place.key ?? place.id;
   const id = place.id as ZoneId;
   if (place.key) return; // 同じゾーンの 2 つ目の箱（アマゾンの川）はゲーム側の座標を持たない
   const W = (lx: number, lz: number): [number, number] => localToWorld(place, lx, lz);
   // ダイブポイント：lab の開始位置
   const dp = DIVE_POINTS.find((d) => d.id === id);
   if (dp) {
+    { const o = { x: dp.x, z: dp.z, yaw: dp.yaw, sub: dp.sub }; remember(key, 'dp' + dp.id, () => { dp.x = o.x; dp.z = o.z; dp.yaw = o.yaw; dp.sub = o.sub; }); }
     [dp.x, dp.z] = W(area.start.x, area.start.z);
     dp.yaw = place.rot ? area.start.yaw + Math.PI : area.start.yaw;
     if (id === 'cave') dp.sub = 'ブルーホールの底の横穴から入る行き止まりの洞窟（ライト必須）';
   }
-  const chest = (cid: string, lx: number, lz: number) => { const c = CHESTS.find((q) => q.id === cid); if (c) [c.x, c.z] = W(lx, lz); };
-  const spot = (sid: string, p: [number, number] | null) => { const s = SPOTS.find((q) => q.id === sid); if (s && p) { const [x, z] = W(p[0], p[1]); s.x = x; s.z = z; } };
+  const chest = (cid: string, lx: number, lz: number) => { const c = CHESTS.find((q) => q.id === cid); if (c) { const o = { x: c.x, z: c.z }; remember(key, 'c' + cid, () => { c.x = o.x; c.z = o.z; }); [c.x, c.z] = W(lx, lz); } };
+  const spot = (sid: string, p: [number, number] | null) => { const s = SPOTS.find((q) => q.id === sid); if (s && p) { const o = { x: s.x, z: s.z }; remember(key, 's' + sid, () => { s.x = o.x; s.z = o.z; }); const [x, z] = W(p[0], p[1]); s.x = x; s.z = z; } };
   if (id === 'cave') {
     chest('c_cave', 57, 53);      // 行き止まり（本線の奥）
     chest('c_cave_mid', -10, -14); // 大広間
   } else if (id === 'bluehole') {
     chest('c_bluehole', 2 + 23 * Math.cos(2.2), 6 + 23 * Math.sin(2.2));
   } else if (id === 'deep') {
+    { const o = { x: VENT.x, z: VENT.z }; remember(key, 'vent', () => { VENT.x = o.x; VENT.z = o.z; }); }
     [VENT.x, VENT.z] = W(8, 36);
     spot('vent', [8, 36]);
     spot('whalefall', [22, -34]);

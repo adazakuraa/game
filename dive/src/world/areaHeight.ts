@@ -11,6 +11,11 @@ export function registerAreaHeight(place: AreaPlace, floor: (lx: number, lz: num
   overrides.push({ place, floor });
   areaHeightRevision++;
 }
+/** 置いたエリアを外す（エリアを入れ替えるとき） */
+export function unregisterAreaHeight(place: AreaPlace): void {
+  const i = overrides.findIndex((o) => o.place === place);
+  if (i >= 0) { overrides.splice(i, 1); areaHeightRevision++; }
+}
 export function clearAreaHeights(): void {
   overrides.length = 0;
   areaHeightRevision++;
@@ -49,6 +54,13 @@ export function addReplacedBox(place: AreaPlace): void {
   boxZone.push(place.id);
   boxPlace.push(place);
   areaBoxUniform.value[boxes.length - 1].copy(b);
+}
+export function removeReplacedBox(place: AreaPlace): void {
+  const i = boxPlace.indexOf(place);
+  if (i < 0) return;
+  boxes.splice(i, 1); boxZone.splice(i, 1); boxPlace.splice(i, 1);
+  for (let k = 0; k < MAX_BOXES; k++) { if (boxes[k]) areaBoxUniform.value[k].copy(boxes[k]); else areaBoxUniform.value[k].set(0, 0, 0, 0); }
+  areaHeightRevision++;
 }
 export function inReplacedBox(x: number, z: number): boolean {
   for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x > b.x && x < b.z && z > b.y && z < b.w) return true; }
