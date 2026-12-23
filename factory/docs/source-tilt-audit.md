@@ -243,3 +243,19 @@
 - 背景が単色でない素材、体の一部が背景色に近い素材ではマスクが欠け、角度がずれる可能性がある。
 - 2°未満は生成時のばらつきの範囲として本リストでは扱っていない（全データは tilt-results.json に保存）。
 - 本監査は測定のみ。修正・再構築は行っていない。
+
+## 2026-12-23 の判定と補正（lab カタログ掲載 330 種の範囲）
+
+2°以上の 205 件のうち、掲載種は 92 種。素材を 1 種ずつ目で見て、次の 2 つに分けた。
+
+**補正した 48 種**（本当に体軸が傾いている）。角度は `factory/data/source-level.json`（プラス＝頭上がりを戻す）。`factory/tools/level_source.py` が素材・下ごしらえ・登録を同じ角度で回す。素材本体（別リポジトリ）は書き換えない。
+
+アカモンガラ（akamongara +8°）、ジンベエザメ（whaleshark +7°）、クロヘリイトヒキベラ（kuroheriitohikibera +5.5°）、ニッポンバラタナゴ（nipponbaratanago -7°）、テングカワハギ（tengukawahagi -6.5°）、アデヤッコ（adeyakko -6°）、ホシゴンベ（hoshigonbe +5°）、リードシクティス（leedsichthys -5°）、サラサゴンベ（sarasagonbe +5.5°）、オウゴンニジギンポ（nijiginpo +4°）、ホウセキキントキ（akaei2 -3.5°）、ニシキベラ（nishikibera -6°）、セイウチ（seiuchi +5°）、ユーステノプテロン（eusthenopteron -3°）、セグロチョウチョウウオ（segurocho -4.5°）、シイラ（shiira +4°）、ノコギリハギ（nokogirihagi +4°）、サザナミヤッコ（sazanamiyakko -4°）、オオモンハゲブダイ（oomonhagebudai -3.8°）、オビテンスモドキ（obitensu +3°）、タレクチベラ（tarekuchibera -4°）、スミレナガハナダイ（sumirenaga +2.5°）、クロソラスズメダイ（kurosora -3°）、オヤビッチャ（oyabicha +3.5°）、アカヒメジ（akahimeji +2.5°）、イッセンタカサゴ（issentakasago -4°）、ユカタハタ（yukatahata -3.5°）、ネジリンボウ（nejirinbou +2.5°）、クサフグ（kusafugu +2°）、ウメイロ（umeiro -4°）、テングダイ（tengudai -3°）、ダンクルオステウス（dunkleosteus -3°）、オドリハゼ（odorihaze -2.5°）、ハタタテハゼ（hatatatehaze +3°）、ブラックゴースト（blackghost -2.7°）、ソラスズメダイ（sorasuzu +2.5°）、レッドテールキャットフィッシュ（redtailcatfish +2°）、シコンハタタテハゼ（shikonhatatatehaze +2°）、フタイロカエルウオ（futairo +3°）、ヒメツバメウオ（himetsubameuo -2.4°）、ニシキテグリ（nisikiteguri +3°）、アランダスピス（arandaspis -2.5°）、インドカエルウオ（indokaeruuo +2°）、ハコベラ（hakobera +2°）、イシガキスズメダイ（ishigakisuzu +3°）、ミスジチョウチョウウオ（misujicho +2°）、ロクセンスズメダイ（rokusen +2°）、アミメブダイ（幼魚）（amimebudai-juv +3°）
+
+**補正しない 44 種**（体は水平で、ひれや体の形が重心の線を引っ張った見かけの値）。背びれが大きい・円盤形・長い首や冠・上から見た絵など。回すとかえって傾く。
+
+ピグミーシーホース（pygmyseahorse +30.1°）、マンボウ（manbou -15.3°）、イトヒキアジの幼魚（itohikiaji-juv +8.9°）、プレシオサウルス（plesiosaurus +8.8°）、ヒレナガハギ（hirenaga +7.1°）、リュウグウノツカイ（oarfish +6.5°）、ギンカガミ（ginkagami -6.1°）、マトウダイ（matoudai -5.8°）、バショウカジキ（basyou +5.1°）、チョウチンアンコウ（angler +4.9°）、ミヤコテングハギ（kinchakuhagi +4.9°）、ヒフキアイゴ（hifukiaigo +4.5°）、エレファントノーズフィッシュ（elephantnose +4.5°）、キリンミノ（kirinmino +4.2°）、オオフエヤッコダイ（oofueyakkodai +4.1°）、ホウネンエソ（hounenneso -4.1°）、ホウボウ（houbou -4.0°）、キイロハギ（kiirohagi +3.9°）、マダラトビエイ（madaratobiei +3.8°）、タカノハダイ（takanohadai +3.8°）、リーフィーシードラゴン（leafyseadragon +3.7°）、ヒメ（hime +3.7°）、タキゲンロクダイ（kinchakudai2 -3.6°）、チョウハン（chouhan +3.4°）、ニシキアナゴ（nishikianago +3.4°）、キハッソク（kihassoku +3.3°）、ルリスズメダイ（rurisuzu +3.3°）、ミツボシクロスズメダイ（mitsuboshi +3.0°）、シマウミスズメ（shimaumisuzume +2.9°）、ハタタテダイ（hatatatedai -2.8°）、ルリホシエイ（reefstingray +2.7°）、ハナヒゲウツボ（hanahige +2.7°）、オオカミウオ（ookamiuo -2.6°）、ハナゴンベ（hanagonbe +2.6°）、ギチベラ（gitibera -2.6°）、ハナミノカサゴ（lionfish -2.5°）、マダラタルミ（madaratarumi +2.5°）、マジリアイゴ（majiriaigo +2.4°）、セミクジラ（semikujira -2.3°）、クマドリカエルアンコウ（kumadorikaeruankou +2.2°）、ミスジリュウキュウスズメダイ（misuji +2.1°）、シンカイクサウオ（shinkaikusauo +2.1°）、シラコダイ（shirakodai +2.0°）、ナンヨウハギ（bluetang +2.0°）
+
+例外の 3 種：ミヤコテングハギ（kinchakuhagi）は素材が公開版より古いので GLB は触らず、lab の板だけ 8° 水平にした。ギチベラ（gitibera）とイトヒキアジ幼魚（itohikiaji-juv）は素材が公開版より古いため GLB を作り直していない。
+
+掲載していない 113 種は対象外（触っていない）。

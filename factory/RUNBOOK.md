@@ -151,10 +151,17 @@ GAME_WT=/path/to/game-wt IDS_FILE=ids.txt bash tools/bake_and_stage.sh
   Muse 側のデータ（`species-cfg.json`、`remake-20261210.json` など）と固定パスを参照する。
 - **素材の傾き監査**：`qa/run_all.py`（素材の体軸の傾きを測る。2026-12-21 の全種監査で
   2度以上が205件。結果リストは Muse 側の `lab-reef/source-tilt-audit-2026-12-21.md`）。
-  傾きの修整は素材の作り直しになるので、本人の lab コメントに基づく修整ラウンドで合わせて直すのが現行方針。
+  掲載種の補正は 2026-12-23 に実施済み（下の「足した道具」）。
 - **自動照合QA**（構築物と素材写真の同アングル照合）：`qa/README.md` の手順どおり。
   レンダー（render_qa.py）→ 目の幾何チェック → 側面照合（measure.py）の順。
   レンダーは頭が右向きに出るので、照合前に反転すること。
+
+### 2026-12-23 に足した道具
+
+- **傾きの補正**：`tools/level_source.py`＋`data/source-level.json`。素材本体は変えず、作業フォルダの写しを水平に回してから構築する。判定は `docs/source-tilt-audit.md` の末尾。素材の作り直しは要らない。
+- **並列の構築**：`tools/par_builds.py <工場> <plan.json> <hi|lo> <タグ> [並列数]`。10 種ずつ Blender を分けて回す（4 コアで 4 並列）。
+- **手作り下ごしらえ・胸びれの登録の例**：`tools/make_nofins_20261223.py`、`tools/make_pect_20261223.py`（座標は素材を見て読んだ値。胸びれの自動検出は使わない）。
+- **lab の板の仕上げ**：`bake_and_stage.sh` で焼いた後に、素材の絵から色・輪郭・ひれ・目を引き直す `dive/lab/tools/srcfin.py` を必ず掛ける（`dive/lab/README.md` の「板を素材の絵から引き直す」）。掛けずに置くと、ぼけた板に戻る。
 
 ## 6. lab への公開手順
 
