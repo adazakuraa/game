@@ -14,10 +14,10 @@ For each species:
     the operator reads the mouth corner off the head-crop images this script emits)
 
 Usage: python3 measure.py <id> [<id> ...]
-Reads : ../../fish-factory/refs/fish/<id>.png, renders/<id>_side.png,
-         ../../fish-factory/refs/fish/<id>_eye.json, eye_geometry.json (optional)
-Writes: overlays/<id>_overlay.png, overlays/<id>_head.png, overlays/<id>_eye.png,
-        metrics.json
+Reads : <factory>/refs/fish/<id>.png and <id>_eye.json,
+        $QA_DIR/<id>_side.png, $QA_DIR/eye_geometry.json (optional)
+Writes: $QA_DIR/overlays/<id>_*.png, $QA_DIR/metrics.json
+QA_DIR defaults to <factory>/qa-renders. Species without <id>_eye.json are skipped.
 """
 import json
 import os
@@ -28,7 +28,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REFS = os.path.join(HERE, "..", "..", "fish-factory", "refs", "fish")
+REFS = os.path.join(HERE, "..", "refs", "fish")
+QA_DIR = os.environ.get("QA_DIR") or os.path.join(HERE, "..", "qa-renders")
 IDS = sys.argv[1:]
 
 
@@ -114,7 +115,7 @@ def measure(sid, eye_geo):
     photo = Image.open(os.path.join(REFS, f"{sid}.png"))
     # QA renders come out head-RIGHT (camera at -Y, head is +X); the source
     # photos are head-left. Flip first, then assert the orientation via the eye.
-    render = Image.open(os.path.join(HERE, "renders", f"{sid}_side.png")).transpose(Image.FLIP_LEFT_RIGHT)
+    render = Image.open(os.path.join(QA_DIR, f"{sid}_side.png")).transpose(Image.FLIP_LEFT_RIGHT)
     pm = photo_mask(photo)
     rm = render_mask(render)
     px0, px1, py0, py1 = bbox(pm)
@@ -264,31 +265,35 @@ def measure(sid, eye_geo):
     oa[edge] = [255, 40, 40]
     ov = Image.fromarray(oa)
     crop = ov.crop((max(0, px0 - 20), max(0, py0 - 20), min(W, px1 + 21), min(H, py1 + 21)))
-    crop.save(os.path.join(HERE, "overlays", f"{sid}_overlay.png"))
+    crop.save(os.path.join(QA_DIR, "overlays", f"{sid}_overlay.png"))
     head = photo.crop((px0, py0, px0 + int(0.35 * ptl), py1 + 1))
-    head.save(os.path.join(HERE, "overlays", f"{sid}_head_photo.png"))
+    head.save(os.path.join(QA_DIR, "overlays", f"{sid}_head_photo.png"))
     hr = Image.fromarray(rcol).crop((px0, py0, px0 + int(0.35 * ptl), py1 + 1))
-    hr.save(os.path.join(HERE, "overlays", f"{sid}_head_render.png"))
+    hr.save(os.path.join(QA_DIR, "overlays", f"{sid}_head_render.png"))
     ec = photo.crop((eye["x"] - 3 * eye["r"], eye["y"] - 3 * eye["r"], eye["x"] + 3 * eye["r"], eye["y"] + 3 * eye["r"]))
     d = ImageDraw.Draw(ec)
     d.ellipse([2 * eye["r"], 2 * eye["r"], 4 * eye["r"], 4 * eye["r"]], outline=(255, 0, 0), width=3)
     ec = ec.resize((ec.width * 2, ec.height * 2), Image.NEAREST)
-    ec.save(os.path.join(HERE, "overlays", f"{sid}_eye.png"))
+    ec.save(os.path.join(QA_DIR, "overlays", f"{sid}_eye.png"))
     return res
 
 
 def main():
     eye_geo = {}
-    eg_path = os.path.join(HERE, "eye_geometry.json")
+    eg_path = os.path.join(QA_DIR, "eye_geometry.json")
     if os.path.exists(eg_path):
         for line in open(eg_path):
             rec = json.loads(line)
             eye_geo[os.path.basename(rec["glb"]).replace(".glb", "")] = rec
+    os.makedirs(os.path.join(QA_DIR, "overlays"), exist_ok=True)
     results = []
     for sid in IDS:
+        if not os.path.exists(os.path.join(REFS, f"{sid}_eye.json")):
+            print("SKIP", sid, "(no _eye.json)", flush=True)
+            continue
         results.append(measure(sid, eye_geo.get(sid)))
         print("MEASURED", sid, flush=True)
-    with open(os.path.join(HERE, "metrics.json"), "w") as f:
+    with open(os.path.join(QA_DIR, "metrics.json"), "w") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 
 

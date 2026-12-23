@@ -5,17 +5,17 @@
 ## 入力
 
 - 対象GLB：lab公開中の状態を Pages から取得する（`https://adazakuraa.github.io/game/dive/fish/<id>.glb`）。ローカルの作業コピーは公開状態とずれることがあるため使わない。
-- 素材写真：`~/workspace/fish-factory/refs/fish/<id>.png`、目登録：同 `<id>_eye.json`（虹彩の縁で測った値）。
+- 素材写真：`refs/fish/<id>.png`（工場ルートから）、目登録：同 `<id>_eye.json`（虹彩の縁で測った値）。
 - 実物写真（上面・正面・斜めの判定用）：検証済みのものがある種だけ。無い種・角度は「類推」と明記して判定対象から外す。
 
 ## 手順
 
 1. レンダー：`render_qa.py`（Blender、Cycles 16 samples、alpha-clip、film透過）
-   `blender -b --factory-startup -P render_qa.py -- <glb_dir> <out_dir> <id>...`
+   `blender -b --factory-startup -P qa/render_qa.py -- <glb_dir> qa-renders <id>...`（工場ルートで実行）
    側面・斜め・上面・正面を出す。**レンダーは頭が右向きに出る**（カメラ -Y、頭は +X）。照合は頭左向きに反転してから行うこと。反転忘れは IoU の崩壊として現れるので、必ずオーバーレイを目視してから数値を読む。
-2. 目の幾何チェック：`check_eye_geometry.py <glb>...` → `eye_geometry.json`
+2. 目の幾何チェック：`python3 qa/check_eye_geometry.py <glb>... > qa-renders/eye_geometry.json`
    GLB の `_FIN` 属性（値6＝目）から、目頂点の2クラスタ性、浮き頂点数（頭表面より 1.5mm 以上上に浮いた目頂点＝円柱化の正体である「立った板」）、眼径／体長比、目中心位置を出す。
-3. 側面照合：`measure.py <id>...` → `metrics.json` と `overlays/`
+3. 側面照合：`python3 qa/measure.py <id>...` → `qa-renders/metrics.json` と `qa-renders/overlays/`（`_eye.json` が無い種は SKIP）
    - 位置合わせ：**目アンカー方式**。拡大率はパーセンタイル全長の比、平行移動は目の中心（写真＝ eye.json、レンダー＝ 幾何チェックの比率から逆算）を一致させる。bbox 合わせはヒレの張り出し方の違いで、距離変換コア合わせは先細り体形で、それぞれ壊れることを試行で確認済み（不採用）。
    - 健全性チェックとして best-shift IoU（±3%TL の平行移動で最大の IoU）を併記する。目アンカー IoU と大きく離れていたら位置合わせを疑う。
    - 項目：シルエット IoU、体高比、列ごとの輪郭差（平均・最大とその位置）、尾ヒレ形（後縁高・中心充填・上下非対称、後端はパーセンタイル縁）、模様位置（5×3 ゾーンの平均色差 ΔE と暗色画素率。ΔE は陰影正規化版 `deltaE_norm` を主に使う＝ゾーン平均の明度を揃えてから測る。生 ΔE は QA レンダーの陰影を拾うため参考値）。
