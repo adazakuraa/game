@@ -164,7 +164,7 @@ GAME_WT=/path/to/game-wt IDS_FILE=ids.txt bash tools/bake_and_stage.sh
 - **lo の絵の縮小**：`FISH_LOD=1` の出力は絵が 2048×1280 のまま。`dive/fish/` へ置いた後に `python3 dive/scripts/shrink-lo-glb.py` で 512 幅に縮める（実行時も 512×320 までしか使わないので見た目は同じ）。対象外の種まで縮むので、触っていない種のファイルは `git checkout` で戻す。
 - **lab の板の仕上げ**：`bake_and_stage.sh` で焼いた後に、素材の絵から色・輪郭・ひれ・目を引き直す `dive/lab/tools/srcfin.py` を必ず掛ける（`dive/lab/README.md` の「板を素材の絵から引き直す」）。掛けずに置くと、ぼけた板に戻る。
 - **素材は image リポジトリが正**：下ごしらえ（`refs/fish`）を作る前に image リポジトリの最新を取り直す。手元の古い素材を使うと、直した絵が前の絵に戻る（2026-12-23 に 16 種で起きた）。2026-12-24 の 16 種の下ごしらえは `factory/tools/make_refs_20261224.py`。
-- **srcfin の後**：`finalpha.py`（ひれの透け）、続けて `fan.json` にある種だけ `fan.py`。どちらも 1 回だけ。
+- **srcfin の後**：`finalpha.py`（ひれの透け）、`touch.py`（種ごとの手直し）、`fan.json` にある種だけ `fan.py`、`pect.txt` にある種だけ `pect.py`。どれも 1 回だけ。
 
 ## 6. lab への公開手順
 

@@ -799,7 +799,7 @@ function update(dt: number) {
     // 水面より上・海底より下に出ない（大きい魚を上から見る時など）
     cam.position.y = Math.min(-0.6, Math.max(area.floor(cam.position.x, cam.position.z) + (viewDen ? 0.06 : 0.3), cam.position.y));
     cam.lookAt(showOld && !oldOnly ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
-    focusTarget = viewDist;
+    focusTarget = viewDist; pipe.keep = L * 0.65;
   }
   // 群れ
   for (const g of groups) g.update(dt);

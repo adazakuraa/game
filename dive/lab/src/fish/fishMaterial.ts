@@ -24,7 +24,7 @@ const EYE_GLARE = !OFF.has('eyeglare');
 
 export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; photo?: boolean; vert?: boolean; pectAmp?: number;
   /** 胸びれで漕ぐ */ row?: boolean; /** 背びれ・しりびれの動き [振れ, 波の数, 始まる位置, 毎秒の回数] */ med?: [number, number, number, number];
-  /** ひれだけを描く材質（finpass.ts） */ fin?: boolean; /** 板のアルファにひれの不透明度が入っている */ finop?: boolean; skin?: Skin; /** 実物の体長（m） */ size?: number };
+  /** ひれだけを描く材質（finpass.ts） */ fin?: boolean; /** 板のアルファにひれの不透明度が入っている */ finop?: boolean; skin?: Skin; /** fishes.ts の TRI */ tri?: [number, number, number, number]; /** 実物の体長（m） */ size?: number };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -64,6 +64,9 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uPectAmp: { value: swim.pectAmp ?? 1 }, // 胸びれの羽ばたきの大きさ（fishes.ts の pectAmpOf）
     uRow: { value: swim.row ? 1 : 0 },
     uMed: { value: new THREE.Vector3(...(swim.med ?? [0, 0, 0]).slice(0, 3) as [number, number, number]) },
+    uDenFade: { value: 0 }, // 岩の穴の奥へ行くほど暗く（体長比の長さ。0＝なし）
+    uTri: { value: new THREE.Vector4(...(swim.tri ?? [0, 0, 0, 0])) },
+    uTriV: { value: (map.image as HTMLCanvasElement)?.width / Math.max(1, (map.image as HTMLCanvasElement)?.height) || 1 },
     uClip: { value: 99 }, // 体のこの位置（体長比）より後ろを描かない（穴に入っている種。den.ts）
     uBendV: { value: swim.vert ? 0 : 1 }, // 旋回の曲がりを体の波と同じ面に足す
     uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
@@ -81,7 +84,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       uniform vec4 uFlap; // x 振れ, y 波の数, z 速さの比, w 翼の半分の幅（m）
       uniform float uBelly, uTopBlur;
       varying float vBelly; varying float vUp; varying float vNy;
-      varying float vKind; varying vec3 vRest;
+      varying float vKind; varying vec3 vRest; varying float vNz;
       float envA(float s) { return uAmp * max(0.0, uEnv.x + uEnv.y * s + uEnv.z * s * s); }
       float bendAt(float s) {
         float q = clamp(s, 0.0, 1.0) * 3.0;
@@ -120,7 +123,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 spine3(vec2 p, float z) { return uVert > 0.5 ? vec3(0.0, p.x, p.y + z) : vec3(p.x, 0.0, p.y + z); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
-        vRest = r / uL; vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
+        vRest = r / uL; vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNz = abs(nrm.z); vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
         vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) : 0.0;
         vBelly = (aKind < 0.5 ? uBelly : 0.0) * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
@@ -130,15 +133,19 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           float sh = (uZHead - h.z) / uL;
           vec3 o = r - h;
           vRay = atan(o.y, max(1e-5, length(o.xz))); // 付け根から見た向き（鰭条の筋に使う）
-          float ang = side * (0.32 * sin(iSwim.z) + 0.06) * uPectAmp;
+          float ang = side * ${OFF.has('pectfollow') ? '(0.32 * sin(iSwim.z) + 0.06)' : '(0.17 * sin(iSwim.z) + 0.19)'} * uPectAmp; // 内側へは回さない（体にめり込んで、くさび形の切れ端に見えた）
           float up = 0.0;
           if (uRow > 0.5) { // 漕ぐ：前へ開きながら上げ、後ろ下へ打つ（先が 8 の字を描く）
             ang = side * (0.5 + 0.42 * sin(iSwim.z)) * uPectAmp; up = side * 0.5 * cos(iSwim.z) * uPectAmp;
           }
           o = rotY(o, ang);
           o.xy = mat2(cos(up), sin(up), -sin(up), cos(up)) * o.xy;
-          o.x += side * aFin * uL * 0.12 * sin(iSwim.z - aFin * 7.0) * uPectAmp;
+          o.x += side * aFin * uL * ${OFF.has('pectfollow') ? '0.12 * sin(iSwim.z - aFin * 7.0)' : '0.06 * (1.0 + sin(iSwim.z - aFin * 7.0))'} * uPectAmp;
           vec3 n2 = rotY(nrm, ang);
+          ${OFF.has('pectfollow') ? '' : `// 体の曲がりに沿わせる：付け根から真っすぐ伸ばすと、曲がった体に半分埋まった（ヤッコ類など）
+          o.x = side * max(side * o.x, side * (r.x - h.x) + 0.02 * aFin * uL); // 漕ぐ動きで、体の内側へは入れない
+          vec3 q = h + o; float sq = (uZHead - q.z) / uL, tq = theta(sq);
+          swimPos = spine3(spineAt(sq), zp) + rotB(vec3(q.x, q.y, 0.0), tq); swimNor = rotB(n2, tq); return;`}
           float th = theta(sh);
           vec2 sp = spineAt(sh);
           vec3 hb = spine3(sp, zp) + rotB(vec3(h.x, h.y, 0.0), th);
@@ -181,7 +188,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     `,
     fragmentHead: /* glsl */ `
       ${fin ? FIN_HEAD : ''}
-      varying float vKind; varying vec3 vRest;
+      varying float vKind; varying vec3 vRest; varying float vNz; uniform float uDenFade, uTriV; uniform vec4 uTri;
       uniform float uClip, uL, uZHead; uniform float uFinop, uCells, uSize; uniform vec4 uSkin;
       float finOp = 1.0; float skinH = 0.0;
       varying float vBelly; varying float vNy; uniform float uDorsal;
@@ -245,7 +252,16 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
+        if (uTri.y > 0.0 && vKind < 0.5) {
+          // 板の幅は体長の約 1.08 倍。前を向いた面は、左右へ離れた分だけ後ろの列を取る（顔の横の模様が正面へ続く）。
+          // 上の面は（前後, 左右）で、横の絵の高さ uTri.x のあたりを写す
+          float kU = 0.92;
+          vec3 cF = texture2D(map, vec2(vMapUv.x + abs(vRest.x) * kU * uTri.w * smoothstep(0.25, 0.75, vNz), vMapUv.y)).rgb;
+          vec3 cT = texture2D(map, vec2(vMapUv.x * uTri.z + (1.0 - uTri.z) * 0.4, 1.0 - uTri.x * uTriV + vRest.x * kU * uTri.y * uTriV)).rgb;
+          sampledDiffuseColor.rgb = mix(cF, cT, smoothstep(0.45, 0.85, vNy) * (1.0 - smoothstep(0.6, 0.85, vNz)));
+        }
         diffuseColor *= sampledDiffuseColor;
+        if (uDenFade > 0.0) diffuseColor.rgb *= mix(0.02, 1.0, 1.0 - smoothstep(uClip - uDenFade, uClip - 0.04, uZHead / uL - vRest.z));
         ${fin ? `{
           // 縁は 1 画素ほどの幅でなめらかに消す。不透明度は板のアルファ（140〜255 → 0〜1）
           float al = sampledDiffuseColor.a;

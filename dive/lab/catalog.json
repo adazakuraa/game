@@ -174,7 +174,7 @@
   "id": "nunosarashi",
   "name": "ヌノサラシ",
   "grp": "HA",
-  "size": 0.3,
+  "size": 0.1,
   "depth": [
    3,
    30
@@ -291,7 +291,7 @@
   "id": "indohimeji",
   "name": "インドヒメジ",
   "grp": "SN",
-  "size": 0.35,
+  "size": 0.1,
   "depth": [
    3,
    40

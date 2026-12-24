@@ -1,0 +1,182 @@
+# 胸びれの形・長さ・色（種ごと）。pect.py が読む。2026-12-24 ユーザー指摘「胸鰭の形や大きさ、色が変」
+# id 形 長さ(体長比。0＝板のまま) 向き(度。上が＋、a＝板のまま) 色 膜の不透明度 [base=付け根の色] [tip=先の色] [edge=上の縁の色] [at=付け根x,y（板の画素。胸びれの部品が無かった種）] [grow=体に描かれた胸びれを消す範囲を広げる画素数] [cut＝体の外に描かれた胸びれを消す] [nofill＝体に描かれた胸びれを残す]
+# 形：r＝丸い扇、t＝上の条が長い三角、f＝細長く先がとがる。ここに無い種は、素材の胸びれの絵をそのまま使う
+sazanamiyakko-juv t .17 35 60,80,110 .2 at=288,385 nofill
+moorishidol t .2 30 235,235,235 .12 at=285,350 nofill
+amamisuzu t .27 12 42,34,26 .7 at=258,392
+koganekyusen t .17 -25 235,190,40 .35 at=262,200 cut
+tsuyubera-juv t .13 -20 250,190,160 .2 at=305,215 cut nofill
+munatenbera t .17 5 70,90,150 .3 at=292,245
+yashabera t .19 8 235,140,90 .4 at=305,245 nofill
+yansennishikibera t .18 5 90,130,160 .35 at=280,195
+obibudai-male t .19 30 150,40,120 .5 at=290,225
+murasame r .11 20 230,225,205 .3 at=330,395 nofill
+namemongara r .1 10 225,215,60 .4 at=270,235 nofill
+akaobibera t .17 -15 190,130,80 .35 at=295,165
+sazanamifugu r .13 0 200,185,60 .6 at=345,245
+shimakinchaku r .13 -10 225,205,190 .35 at=325,250
+hakofugu r .15 30 225,180,60 .45 at=275,315
+kitamakura r .12 0 225,200,120 .35 at=370,275
+odorihaze r .15 -50 70,45,40 .25 at=285,335 nofill
+kinsenhaze r .16 -35 215,215,215 .25 at=235,185 cut
+nodogurobera t .15 -5 190,80,50 .45 at=240,285 nofill
+hokutobera-fem t .15 -5 70,60,60 .35 at=275,265 nofill
+nisekurosujiginpo r .11 -10 230,220,170 .3 at=235,110
+okieso r .1 -5 220,200,185 .35 at=225,120
+hime t .2 -15 215,150,110 .4 at=285,268 cut
+hadakaiwashi t .13 -10 190,200,215 .2 at=225,120
+matoudai r .09 10 225,215,200 .25 at=255,300 nofill
+kagokakidai t .2 10 235,215,120 .12 at=300,440 nofill
+akaamadai t .22 -5 245,190,190 .3 at=250,225
+higedai t .24 -8 55,48,45 .9 at=350,285
+kasumiaji f .34 -14 60,110,185 .75 at=290,265
+onikamasu t .1 -10 140,145,110 .4 at=300,135
+buri t .13 -5 150,145,75 .6 at=270,190
+ibodai f .22 8 120,125,130 .7 at=215,265
+discus t .17 -3 200,130,80 .3 at=225,490 nofill
+kissinggourami r .2 0 250,225,215 .2 at=260,330
+flamingocichlid t .22 -10 250,160,110 .3 at=290,380
+bluegill t .27 10 200,160,60 .28 at=305,400
+oyanirami r .17 -10 195,150,90 .3 at=295,365
+blackbass r .14 -25 150,145,60 .5 at=290,235 cut
+sumatra t .2 -20 230,110,40 .6 at=280,480 cut nofill
+heteromorpha t .18 -8 240,130,50 .25 at=215,280
+neontetra t .13 -15 225,235,240 .12 at=195,240
+wakasagi t .14 -20 225,225,230 .2 at=225,215
+redtailblackshark t .15 -40 35,33,36 .9 at=255,325 cut
+sanma t .1 -5 150,160,175 .5 at=262,110
+silverarowana f .22 -33 170,170,160 .8 at=215,205 cut
+nijimasu t .13 -10 135,110,95 .7 at=215,250 cut
+itou t .13 -15 120,115,100 .85 at=235,225 cut
+ookamiuo r .2 -35 80,62,95 .95 at=240,215 cut
+nankyokukajika r .18 -20 165,130,85 .55 at=285,225 cut
+gar r .11 -35 110,95,45 .9 at=225,185 cut
+gisu t .11 -25 185,188,195 .35 at=225,160 cut
+yukatahata r .17 a 232,82,42 .85
+nunosarashi r .17 a 90,110,120 .08
+kinsenishimochi t .18 a 250,215,170 .12
+chouchoukoshoudai t .21 a 58,46,54 .95
+musujikoshoudai t .2 a 236,196,38 .9
+yosujifuedai f .27 a 235,215,130 .2
+issentakasago t .2 a 225,230,235 .04 grow=14 base=30,30,34
+umeiromodoki f .19 a 225,235,245 .3 grow=16 base=24,28,40
+akahimeji t .18 a 240,235,225 .15
+indohimeji t .18 a 90,60,55 .45
+benigonbe r .2 a 235,30,16 .95
+hoshigonbe r .2 a 222,160,118 .35
+amicho t .19 20 236,214,70 .08
+oofueyakkodai t .13 -20 230,232,215 .06 cut
+fueyakko t .16 20 236,226,120 .06
+kagamicho t .19 15 226,222,205 .08
+shichisencho t .18 25 226,222,205 .06
+sudarecho t .19 20 228,232,238 .06
+sumitsuki t .19 20 236,226,110 .1
+segurocho t .15 30 225,232,235 .08 base=232,190,60
+kinchakudai2 t .17 15 220,216,205 .04 grow=10
+chouchouuo t .19 15 240,206,60 .3
+chouhan t .19 15 240,190,60 .15
+nisefuurai t .19 20 230,226,215 .06
+hatatatedai t .19 15 222,226,228 .04
+hanagurocho t .19 15 232,232,230 .05
+fuurai t .19 20 236,234,220 .04
+mikadocho t .18 15 232,226,190 .08 base=190,60,40
+misujicho t .18 15 236,214,90 .1
+shirakodai t .2 20 228,224,215 .1 base=235,190,70
+kasumichouchouuo t .19 30 235,240,245 .1
+onihatatate t .17 a 235,200,30 .6 base=15,12,10
+yuuzen t .19 a 60,52,50 .5
+akaharayakko r .2 a 225,95,30 .7
+adeyakko r 0 a 240,190,20 .95
+sazanamiyakko t .2 a 110,130,90 .35
+tatejima t .17 a 34,32,60 .75
+nishikiyakko t .19 a 235,190,70 .35
+ishigakisuzu r .22 a 240,140,30 .45
+clownfish r .19 a 240,105,15 .97 tip=12,8,8
+kurosora t .24 a 45,50,60 .5
+sorasuzu t .2 a 120,180,235 .25
+hanabirakuma r .2 a 245,165,130 .45
+rurisuzu t .21 a 60,110,220 .4
+remonsuzu t .22 a 225,215,235 .25 base=235,190,40
+rokusen t .26 a 225,230,235 .2 base=24,24,28
+oyabicha t .26 a 220,230,225 .15 base=34,44,62
+obitensu r .13 a 190,60,40 .75
+kitsunebera t .16 a 245,150,130 .35
+nishikibera t .17 a 60,150,190 .5 tip=40,80,180
+nisemochi t .16 a 240,150,120 .35
+honsomewake t .15 a 225,232,240 .2
+gitibera t .21 a 235,200,60 .45 base=34,30,26
+kugibera t .16 a 200,200,195 .3
+hakobera t .17 a 230,110,150 .75 tip=50,95,190
+irobudai t .17 a 245,205,170 .5
+amimebudai-juv t .18 a 235,160,90 .35
+oomonhagebudai t .18 a 60,170,190 .8 edge=40,90,200
+hagebudai t .17 a 225,60,35 .8
+kujakubera t .18 a 250,140,90 .35
+tarekuchibera t .17 a 225,215,170 .3
+teresu r .15 a 120,170,180 .35
+ira t .19 a 250,170,150 .4 base=240,190,50
+dekobugaraa t .18 a 190,190,70 .35
+kuroheriitohikibera t .16 0 180,205,230 .3 base=50,50,100
+kiirohagi t 0 a 240,215,40 .7
+shimahagi t .22 a 240,235,220 .3
+hirenaga t .22 a 90,75,55 .55
+montsukihagi t .2 a 240,190,120 .35
+sangoaigo t 0 a 240,210,60 .5
+majiriaigo t .2 a 235,215,80 .35
+amiaigo t .18 a 205,200,170 .3
+nejirinbou r .16 a 235,230,225 .2
+akahachihaze r .17 a 225,225,215 .25
+hatatatehaze r .13 0 240,235,225 .25
+shikonhatatatehaze r .16 a 230,180,225 .15
+minamiakaeso r .11 a 225,190,175 .35
+okizayori t .09 a 150,170,190 .4
+itohikiaji-juv f .25 -10 200,205,210 .35
+gomamongara r .12 a 225,205,110 .45
+monngara r .12 a 240,225,150 .5
+tengukawahagi r .1 0 235,215,140 .25
+nokogirihagi r .1 0 235,230,190 .3
+higehagi r .1 0 225,215,195 .4
+soushihagi r .1 0 200,195,130 .3
+akamongara r .12 0 50,80,190 .7
+akakukuri-juv t 0 a 20,15,15 .95 edge=235,80,30
+shimaumisuzume r .14 20 225,185,90 .3 grow=24
+boxfish-juv r .14 20 245,205,70 .3 grow=10
+matsukasa t .22 a 245,200,80 .45
+kihassoku r 0 a 235,215,60 .8
+ishigakidai t .22 a 50,50,55 .75
+knifejaw t .22 a 70,70,75 .65
+kinubari r .2 a 235,230,225 .25
+kooriuo r .2 a 225,220,215 .45
+kusafugu r .12 0 225,215,180 .35
+teppouuo t .22 a 225,230,215 .2
+himetsubameuo t .22 a 225,228,230 .2
+ginkagami f .18 10 220,225,230 .25
+kurohoshimanjuu r .18 a 215,215,150 .35
+sardine t .13 a 215,220,225 .5
+itoyo r .15 a 235,235,230 .2
+yotsumeuo r .15 a 210,195,150 .45
+gengorobuna t .17 a 150,145,120 .8
+koi t .16 a 150,110,50 .85
+nigoi t .15 a 160,150,125 .75
+hakuren t .16 a 175,175,175 .75
+honmoroko t .14 a 215,205,180 .45
+dojou r .1 a 190,170,110 .6
+ayu t .12 a 200,195,130 .6
+kawayoshinobori r .2 a 225,180,140 .5
+piranha t .16 a 225,90,50 .8
+gigi t .14 a 120,105,60 .85
+yamame t .15 a 240,165,70 .8
+takabe t .18 a 200,215,225 .3
+shinkaikusauo r .17 a 250,200,205 .75
+medaka t .17 a 215,220,215 .1
+sukashitenjiku t .17 a 220,225,230 .06
+kinmemodoki2 t .2 a 240,215,205 .2
+hatampo t .22 a 215,190,165 .3 base=34,24,20
+nipponbaratanago t .16 a 240,190,180 .3
+tengudai t .22 a 235,215,120 .7 base=34,28,18
+tsubameuo t .18 a 120,125,130 .6
+shirogisu t .15 a 225,215,195 .25
+kingyohanadai f .22 a 235,110,120 .35 tip=175,35,125
+umeiro f .24 a 190,180,235 .2 grow=14
+sumirenaga t .2 a 250,150,130 .35
+ainame r .2 a 165,130,85 .85
