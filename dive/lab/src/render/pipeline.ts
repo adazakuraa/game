@@ -4,6 +4,7 @@
 //  3. 水中の霧（色ごとの吸収と、向きで変わる水の色）と、光の筋（視線に沿って光の柱を積分）。
 //  4. レンズのボケ（被写界深度。ピントの距離と絞り）、色の仕上げ（トーンマップ・周辺減光・粒子）。
 import * as THREE from 'three';
+import { GLASS_LAYER } from '../creatures/common';
 import { OPTICS, WATER } from '../water/optics';
 import { OFF } from '../flags';
 import { FINPASS, FIN_CLEAR, FIN_LAYER, WATER_LIGHT } from '../fish/finpass';
@@ -239,6 +240,21 @@ export class Pipeline {
     FINPASS.uBgOn.value = 0;
   }
 
+  /** 透ける体（クラゲ・イカのひれ。src/creatures）：霧の後の画面へ、奥行きを読んで順に重ねる。アルファ（距離）は書き換えない */
+  private glass(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
+    let any = false;
+    scene.traverse((o) => { if (!(o as THREE.Light).isLight && o.layers.mask === 1 << GLASS_LAYER) any = true; });
+    if (!any) return;
+    const r = this.renderer, ac = r.autoClear, sh = r.shadowMap.autoUpdate, bg = scene.background, mask = cam.layers.mask;
+    FINPASS.uScatter.value.copy(this.fogMat.uniforms.uScatter.value);
+    r.autoClear = false; r.shadowMap.autoUpdate = false; scene.background = null;
+    cam.layers.set(GLASS_LAYER);
+    r.setRenderTarget(this.rtFog);
+    r.render(scene, cam);
+    cam.layers.mask = mask;
+    r.autoClear = ac; r.shadowMap.autoUpdate = sh; scene.background = bg;
+  }
+
   /** 霧の後に足す物（水中の浮遊物）。自分で霧と奥行きの判定をする */
   overlay: THREE.Scene | null = null;
 
@@ -268,6 +284,7 @@ export class Pipeline {
     this.pass(this.fogMat, this.rtFog);
     r.autoClear = ac;
     if (FIN_CLEAR && under) this.fins(scene, cam);
+    if (under) this.glass(scene, cam);
     if (this.overlay && cam.position.y < 0) {
       const ac2 = r.autoClear;
       r.autoClear = false;

@@ -15,6 +15,7 @@ import { denOf, modeOf } from './fish/swim';
 import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
 import CATALOG from '../catalog.json';
+import { GLASS_LAYER, SPECIALS, type Creature, type Special } from './creatures';
 import HIDDEN from '../hidden.json';
 
 const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
@@ -53,8 +54,10 @@ const sc = sun.shadow.camera as THREE.OrthographicCamera;
 sc.left = sc.bottom = -22; sc.right = sc.top = 22; sc.near = 1; sc.far = 120;
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.03;
+sun.layers.enable(GLASS_LAYER);
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xa8dcff, 0x4a5058, 1.1);
+hemi.layers.enable(GLASS_LAYER);
 scene.add(hemi);
 
 function resize() {
@@ -265,6 +268,33 @@ $('bSpot').addEventListener('click', () => gotoSpot(spotIdx + 1));
 type Mode = 'dive' | 'view';
 let mode: Mode = 'dive';
 let viewGroup: FishGroup | null = null;
+// 魚の板では作れない体形（src/creatures）。観察中はこれか viewGroup のどちらか
+let viewSp: { e: Special; c: Creature; obj: THREE.Group } | null = null;
+const curEntry = (): SpeciesEntry | undefined => viewSp?.e ?? viewGroup?.sp.entry;
+function clearSpecial() { if (viewSp) { scene.remove(viewSp.obj); viewSp = null; } }
+function openSpecial(e: Special) {
+  if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
+  if (viewOld) { scene.remove(viewOld); viewOld = null; }
+  clearSpecial();
+  viewSpot(e.size);
+  if (e.floor) VIEW_AT.y = area.floor(VIEW_AT.x, VIEW_AT.z) + e.size * 0.05; // タコは床に置く
+  const c = e.build(), obj = new THREE.Group();
+  obj.add(c.group); obj.scale.setScalar(e.size); obj.position.copy(VIEW_AT);
+  scene.add(obj);
+  viewSp = { e, c, obj };
+  viewDen = false;
+  viewDist = Math.max(0.3, e.size > 2 ? e.size * 0.85 + 1 : e.size * 1.5);
+  pipe.focus = viewDist;
+  setMode('view');
+  showInfo(e);
+}
+function showInfo(e: SpeciesEntry) {
+  const ctx = listContext.some((s) => s.id === e.id) ? listContext : catalog;
+  const i = ctx.findIndex((s) => s.id === e.id);
+  $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）${i >= 0 ? `  ${i + 1} / ${ctx.length}` : ''}`;
+  ($('cmt') as HTMLTextAreaElement).value = cmts[e.id] ?? '';
+  syncUrl();
+}
 let viewOld: THREE.Object3D | null = null;
 let showOld = false;
 let oldOnly = false; // 検査用：旧モデルだけを新しい魚の位置に出す
@@ -292,6 +322,9 @@ function viewSpot(size: number) {
   VIEW_AT.set(best.x, Math.min(-size * 0.6 - 1.2, fl + Math.max(2.2, size * 0.7 + 0.8)), best.z);
 }
 async function openView(id: string) {
+  const special = SPECIALS.find((s) => s.id === id);
+  if (special) { openSpecial(special); return; }
+  clearSpecial();
   const e = allById.get(id) ?? entries.find((s) => s.id === id)!;
   let sp = loaded.get(id);
   if (!sp) { sp = await loadSpecies(PLATES, e); loaded.set(id, sp); }
@@ -313,11 +346,8 @@ async function openView(id: string) {
   viewDist = Math.max(0.16, ext > 2 ? ext * 0.85 + 1 : ext * 2.6); // 大きい魚は全身が画面に入る近さ（遠いと霧で見えない）
   pipe.focus = viewDist;
   setMode('view');
-  const ctx = listContext.some((s) => s.id === e.id) ? listContext : catalog;
-  $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${ctx.findIndex((s) => s.id === e.id) + 1} / ${ctx.length}`;
-  ($('cmt') as HTMLTextAreaElement).value = cmts[e.id] ?? '';
   if (den) { viewDist = e.size * (den.rock ? 0.85 : 1.1); pipe.focus = viewDist; }
-  syncUrl();
+  showInfo(e);
   loadOld();
 }
 function loadOld() {
@@ -359,6 +389,7 @@ function setMode(m: Mode) {
   if (m === 'dive') {
     if (viewGroup) { scene.remove(viewGroup.mesh); viewGroup = null; }
     if (viewOld) { scene.remove(viewOld); viewOld = null; }
+    clearSpecial();
     $('info').textContent = '';
   }
 }
@@ -375,14 +406,15 @@ document.querySelectorAll('#views button[data-v]').forEach((b) => b.addEventList
 // URL：?fish=<id>&v=<向き> で直接開く。観察中は URL を今の種と向きに書き換える（そのまま共有すれば同じ画面が出る）
 function syncUrl() {
   const u = new URL(location.href);
-  if (mode === 'view' && viewGroup) { u.searchParams.set('fish', viewGroup.sp.entry.id); u.searchParams.set('v', viewName); }
+  const e = curEntry();
+  if (mode === 'view' && e) { u.searchParams.set('fish', e.id); u.searchParams.set('v', viewName); }
   else { u.searchParams.delete('fish'); u.searchParams.delete('v'); }
   history.replaceState(null, '', u);
 }
 function stepSpecies(d: number) {
-  const cur = viewGroup ? listContext.findIndex((e) => e.id === viewGroup!.sp.entry.id) : -1;
-  const base = cur >= 0 ? listContext : catalog;
-  const c = viewGroup ? base.findIndex((e) => e.id === viewGroup!.sp.entry.id) : -1;
+  const id = curEntry()?.id;
+  const base = listContext.some((e) => e.id === id) ? listContext : catalog;
+  const c = id ? base.findIndex((e) => e.id === id) : -1;
   const i = (c + d + base.length) % base.length;
   openView(base[i].id);
 }
@@ -395,7 +427,7 @@ function stopTour() { tourT = -1; $('bTour').classList.remove('on'); }
 $('bTour').addEventListener('click', () => {
   if (tourT >= 0) { stopTour(); return; }
   tourT = 0; tourI = 0; $('bTour').classList.add('on');
-  if (!viewGroup) stepSpecies(1);
+  if (!curEntry()) stepSpecies(1);
   setViewName(TOUR_VIEWS[0]);
 });
 function tourStep(dt: number) {
@@ -411,7 +443,7 @@ let snapReq = false;
 $('bSnap').addEventListener('click', () => { snapReq = true; });
 function snapNow() {
   snapReq = false;
-  const name = (viewGroup ? viewGroup.sp.entry.id + '-' + viewName : 'dive') + '.png';
+  const name = (curEntry() ? curEntry()!.id + '-' + viewName : 'dive') + '.png';
   renderer.domElement.toBlob((b) => {
     if (!b) return;
     const a = document.createElement('a');
@@ -486,6 +518,12 @@ function buildExportText(): string {
     seen.add(e.id);
     parts.push(`■ ${e.name}（${e.ord ?? ''}・${e.fam ?? e.grp}）\n${c}`);
   }
+  for (const e of SPECIALS) {
+    const c = (cmts[e.id] ?? '').trim();
+    if (!c) continue;
+    seen.add(e.id);
+    parts.push(`■ ${e.name}（${e.ord}・${e.fam}）\n${c}`);
+  }
   const hiddenById = new Map((HIDDEN as unknown as SpeciesEntry[]).map((e) => [e.id, e]));
   for (const id of Object.keys(cmts)) {
     if (seen.has(id)) continue;
@@ -518,7 +556,9 @@ const AREA_LIST: { id: string; name: string; zones: string[] }[] = [
   { id: 'deep', name: '深海', zones: ['deep'] },
 ];
 let listArea: string | null = null;
-function areaSpecies(a: { zones: string[] }) { return catalog.filter((e) => a.zones.includes(e.zone ?? '')); }
+function areaSpecies(a: { zones: string[] }): SpeciesEntry[] {
+  return [...catalog.filter((e) => a.zones.includes(e.zone ?? '')), ...SPECIALS.filter((s) => s.zones.some((z) => a.zones.includes(z)))];
+}
 // 形サンプル：風船感対策（体型別）と特殊体形の代表種を、型・グループつきで選べるリスト（2026-12-22 追加）
 const SAMPLE_LIST: { id: string; label: string; sec: string }[] = [
   { id: 'piraruku', label: 'F1', sec: '通常魚（体型別サンプル）' },
@@ -617,7 +657,7 @@ $('bList').addEventListener('click', () => { $('list').classList.toggle('show');
 
 // コメントの入力・出力まわり
 ($('cmt') as HTMLTextAreaElement).addEventListener('input', (ev) => {
-  const id = viewGroup?.sp.entry.id;
+  const id = curEntry()?.id;
   if (!id) return;
   const v = (ev.target as HTMLTextAreaElement).value;
   if (v.trim()) cmts[id] = v; else delete cmts[id];
@@ -661,7 +701,7 @@ for (const evName of ['keydown', 'keyup'] as const) {
   }, true);
 }
 refreshCmtUi();
-$('bView').addEventListener('click', () => { if (!viewGroup) openView('adeyakko'); else setMode('view'); });
+$('bView').addEventListener('click', () => { if (!curEntry()) openView('adeyakko'); else setMode('view'); });
 $('bDive').addEventListener('click', () => setMode('dive'));
 
 // 設定
@@ -782,6 +822,15 @@ function update(dt: number) {
     const roll = Math.sin(t * 0.7) * 0.012 + Math.max(-0.06, Math.min(0.06, -input.moveX * 0.06));
     // 本編と同じ向きの付け方（YXZ）。lab の yaw は +Z 向きが 0 なので π を足す
     cam.rotation.set(pitch + Math.sin(t * 0.5) * 0.006, yaw + Math.PI, roll, 'YXZ');
+  } else if (viewSp) {
+    viewYaw -= lx * 1.2; viewPitch = Math.max(-1.5, Math.min(1.5, viewPitch + ly * 1.2));
+    viewSp.c.update(t * [0.15, 0.7, 1.4][viewSwim], viewSwim * 0.5);
+    viewSp.obj.rotation.y = viewTurn ? Math.sin(t * 0.5) * 0.9 : 0;
+    const dir = new THREE.Vector3(Math.sin(viewYaw) * Math.cos(viewPitch), Math.sin(viewPitch), Math.cos(viewYaw) * Math.cos(viewPitch));
+    cam.position.copy(VIEW_AT).addScaledVector(dir, viewDist);
+    cam.position.y = Math.min(-0.6, Math.max(area.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
+    cam.lookAt(VIEW_AT.x, VIEW_AT.y + (viewSp.e.floor ? viewSp.e.size * 0.12 : 0), VIEW_AT.z);
+    focusTarget = viewDist; pipe.keep = viewSp.e.size * 0.65;
   } else if (viewGroup) {
     viewYaw -= lx * 1.2; viewPitch = Math.max(-1.5, Math.min(1.5, viewPitch + ly * 1.2));
     const f = viewGroup.fish[0];
@@ -876,7 +925,7 @@ setMode('dive');
 setArea(q.get('area') && AREAS.some((d) => d.id === q.get('area')) ? q.get('area')! : 'reef', true);
 loadAll();
 // URL で種と向きが指定されていたら、その画面から始める
-if (q.get('fish') && entries.some((e) => e.id === q.get('fish'))) {
+if (q.get('fish') && (entries.some((e) => e.id === q.get('fish')) || SPECIALS.some((e) => e.id === q.get('fish')))) {
   openView(q.get('fish')!).then(() => setViewName(q.get('v') ?? 'side'));
 }
 requestAnimationFrame(frame);
@@ -884,8 +933,8 @@ requestAnimationFrame(frame);
 // 検査用（Playwright）
 (window as any).__lab = {
   groups: () => groups,
-  openView, setMode, setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
-  setView2: (y: number, p: number, k: number) => { viewYaw = y; viewPitch = p; if (k) viewDist = k * (viewGroup?.sp.entry.size ?? 1); },
+  openView, setMode, specials: () => SPECIALS.map((s) => s.id), setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
+  setView2: (y: number, p: number, k: number) => { viewYaw = y; viewPitch = p; if (k) viewDist = k * (curEntry()?.size ?? 1); },
   setCam: (x: number, y: number, z: number, yw: number, pt: number) => { cam.position.set(x, y, z); yaw = yw; pitch = pt; },
   setOld: (b: boolean) => { showOld = b; loadOld(); },
   setOldOnly: (b: boolean) => { oldOnly = b; showOld = b; loadOld(); },
