@@ -6,7 +6,15 @@
 //  4. レンズのボケ（被写界深度。ピントの距離と絞り）、色の仕上げ（トーンマップ・周辺減光・粒子）。
 import * as THREE from 'three';
 import { OPTICS, WATER } from './optics';
+import { FINPASS, FIN_LAYER } from '../../../lab/src/fish/finpass';
 const GLARE = true; // 見上げた時の眩しさを抑える（lab の既定。?off=glare は移植しない）
+
+const COPY_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tSrc;
+void main() { gl_FragColor = texture2D(tSrc, vUv); }
+`;
 
 const FS_VERT = /* glsl */ `
 varying vec2 vUv;
@@ -135,6 +143,9 @@ export class Pipeline {
   private fsScene = new THREE.Scene();
   private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   fogMat: THREE.ShaderMaterial;
+  /** ひれを描く時の「向こう側」：霧の後の画面の写し（ひれがある時だけ大きさを持つ） */
+  private rtCopy: THREE.WebGLRenderTarget;
+  private copyMat: THREE.ShaderMaterial;
   finalMat: THREE.ShaderMaterial;
   scale = 1;
   focus = 3;
@@ -149,6 +160,8 @@ export class Pipeline {
     this.rtScene.depthTexture = depth;
     this.rtFog = new THREE.WebGLRenderTarget(1, 1, opt); // 半透明物の深度判定のため、不透明物の深度を共有する
     this.rtFog.depthTexture = depth;
+    this.rtCopy = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: false });
+    this.copyMat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: COPY_FRAG, uniforms: { tSrc: { value: null as THREE.Texture | null } }, depthTest: false, depthWrite: false });
     this.fogMat = new THREE.ShaderMaterial({
       vertexShader: FS_VERT,
       fragmentShader: FOG_FRAG,
@@ -213,6 +226,28 @@ export class Pipeline {
   /** 霧の後に足す物（水中の浮遊物）。自分で霧と奥行きの判定をする */
   overlay: THREE.Scene | null = null;
 
+  private finCount = 0;
+  /** lab の魚の透けるひれ（lab/src/fish/finpass.ts）：霧の後の画面を写し、それを向こう側としてひれを混ぜる（lab の Pipeline.fins と同じ） */
+  private fins(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
+    const r = this.renderer;
+    this.rtCopy.setSize(this.rtFog.width, this.rtFog.height);
+    this.copyMat.uniforms.tSrc.value = this.rtFog.texture;
+    this.pass(this.copyMat, this.rtCopy);
+    FINPASS.uBg.value = this.rtCopy.texture;
+    FINPASS.uBgRes.value.set(this.rtFog.width, this.rtFog.height);
+    FINPASS.uBgOn.value = 1;
+    FINPASS.uBgFog.value = 1;
+    FINPASS.uScatter.value.copy(this.fogMat.uniforms.uScatter.value);
+    const sh = r.shadowMap.autoUpdate, bg = scene.background, mask = cam.layers.mask;
+    r.shadowMap.autoUpdate = false; scene.background = null;
+    cam.layers.set(FIN_LAYER);
+    r.setRenderTarget(this.rtFog);
+    r.render(scene, cam);
+    cam.layers.mask = mask;
+    r.shadowMap.autoUpdate = sh; scene.background = bg;
+    FINPASS.uBgOn.value = 0;
+  }
+
   private opaqueList: THREE.Object3D[] = [];
   private transList: THREE.Object3D[] = [];
 
@@ -220,7 +255,10 @@ export class Pipeline {
   private split(scene: THREE.Scene) {
     const o = this.opaqueList, t = this.transList;
     o.length = 0; t.length = 0;
+    this.finCount = 0;
     scene.traverseVisible((ob) => {
+      if ((ob as THREE.Light).isLight) ob.layers.enable(FIN_LAYER); // 光も層で選ばれるので、ひれの層にも入れる
+      else if (ob.layers.mask === 1 << FIN_LAYER) this.finCount++;
       const m = (ob as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
       if (!m || !((ob as THREE.Mesh).isMesh || (ob as THREE.Points).isPoints || (ob as THREE.Line).isLine || (ob as THREE.Sprite).isSprite)) return;
       const tr = Array.isArray(m) ? m.some((x) => x.transparent) : m.transparent;
@@ -252,6 +290,7 @@ export class Pipeline {
     const ac = r.autoClear;
     r.autoClear = false; // 全面を塗るので消さない（消すと rtScene と共有した深度を失う）
     this.pass(this.fogMat, this.rtFog);
+    if (this.finCount) this.fins(scene, cam);
     // 3. 半透明物（深度は不透明物の画面と共有）
     for (const ob of this.opaqueList) ob.visible = false;
     scene.background = null; // 背景は不透明物の画面にだけ描く
