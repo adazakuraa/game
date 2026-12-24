@@ -72,7 +72,7 @@ GLB から焼いた板は、色が 2 回圧縮されてぼけ、ひれが体に�
 
 ## ひれの透け・扇・泳ぎ方（2026-12-24）
 
-板を作る順（どれも 1 回だけ）：GLB → `bake-plates.mjs` → `srcfin.py` → `finalpha.py` → `touch.py`（種ごとの手直し）→ `fan.py`（`fan.json` にある種だけ）→ `pect.py`（`pect.txt` にある種だけ）→ `rim.py`（本人がコメントで挙げた種だけ）→ `touch2.py`（2026-12-25 のコメントの直し。`docs/comment-20261225.md`）→ `plates/`。
+板を作る順（どれも 1 回だけ）：GLB → `bake-plates.mjs` → `srcfin.py` → `finalpha.py` → `touch.py`（種ごとの手直し）→ `fan.py`（`fan.json` にある種だけ）→ `pect.py`（`pect.txt` にある種だけ）→ `rim.py`（本人がコメントで挙げた種だけ）→ `touch2.py`（2026-12-25 のコメントの直し。`docs/comment-20261225.md`）→ `touch3.py`（コメントの無い種の見直し。`docs/review-20261224.md`）→ `plates/`。
 
 - **ひれの透け**：`tools/finalpha.py` が、ひれの膜の透け具合を素材の色から読んで板のアルファに入れる（種ごとの扱いは `tools/finclass.json`）。描画は霧の後の別パス（`src/fish/finpass.ts`）。
 - **体の断面と厚み**：`src/fish/shapes.ts` の断面。四角い魚・厚い魚の正面は実物の写真と見比べた（写真はリポジトリに入れない）。

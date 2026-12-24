@@ -84,7 +84,7 @@ const WING_POSE: Record<string, { splay?: number; roll?: number; lift?: number; 
   // トビウオ：翼（板では体の上へ描かれた胸びれ）を、付け根（下の縁）を体高の上 1/3 に置いて、ほぼ水平に外へ広げる
   tobiuo: { splay: 0.2, roll: 1.45, lift: 0.035, up: true, dih: 0.12 },
   // ホウボウ：大きな胸びれを左右へ扇のように開く（体に沿って畳まない）
-  houbou: { splay: 0.75, roll: 1.3 },
+  houbou: { splay: 0.75, roll: 1.3, edge: 0.4 },
   // ハナミノカサゴ：扇の付け根を体に付け、横から下へ斜めに広げる（正面を向いた円盤にしない）
   lionfish: { splay: 0.35, roll: 1.15, edge: 0.4 },
 };
