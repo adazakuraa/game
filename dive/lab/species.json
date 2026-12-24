@@ -265,18 +265,6 @@
   "ord": "スズキ目"
  },
  {
-  "id": "kirinmino",
-  "name": "キリンミノ",
-  "grp": "KS",
-  "size": 0.2,
-  "depth": [
-   2,
-   70
-  ],
-  "fam": "フサカサゴ科",
-  "ord": "スズキ目"
- },
- {
   "id": "lionfish",
   "name": "ハナミノカサゴ",
   "grp": "KS",
@@ -892,7 +880,7 @@
   "id": "irobudai",
   "name": "イロブダイ",
   "grp": "BE",
-  "size": 0.4,
+  "size": 0.08,
   "depth": [
    2,
    30

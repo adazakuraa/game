@@ -1273,6 +1273,10 @@ export type Fish = {
 
 export type Habitat = { center: THREE.Vector3; radius: number; floor: (x: number, z: number) => number; top: number; /** 岩から外への向き（穴の口の向き） */ face?: number };
 
+/** ゼブラウツボの穴の出入り：[秒, 出る長さ（den.show に対する比。0＝ふだんの位置、負＝奥へ）]。この順を繰り返す */
+const DEN_PEEK: [number, number][] = [[0, 0], [7, 0.02], [10.5, 0.5], [13, 0.45], [17, 0], [18.5, 0.04], [19, -0.85], [22, -0.85], [23.8, -0.45], [26, -0.45], [30, 0]];
+const DEN_PEEK_T = DEN_PEEK[DEN_PEEK.length - 1][0];
+
 export class FishGroup {
   readonly mesh: THREE.InstancedMesh;
   readonly fish: Fish[] = [];
@@ -1377,13 +1381,28 @@ export class FishGroup {
       const k = i * 2.4 + (hash(this.sp.entry.id) % 7), w = (a: number, b: number) => Math.sin(t * a + k) * 0.6 + Math.sin(t * b + k * 1.7) * 0.4;
       // 引っ込み：ふだんは出ていて、ときどき 1〜2 秒ですっと引く
       const pull = Math.pow(Math.max(0, Math.sin(t * 0.19 + k)), 14);
-      const out = (w(0.33, 0.21) * 0.025 - pull * den.show * 0.6) * L;
-      if (den.rock) this.iBend.setXYZW(i, w(0.45, 0.27) * 0.55, w(0.4, 0.31) * 0.12, 0, 0);
+      let ext = w(0.33, 0.21) * 0.025 - pull * den.show * 0.6, look = 0, nod = 0;
+      // ゼブラウツボ：休む → 身を乗り出して左右をうかがう → ゆっくり戻る → さっと奥へ → 顔を少しのぞかせて待ち、そろそろと出る
+      const peek = this.sp.entry.id === 'zebrautsubo';
+      if (peek) {
+        const c = (t + k * 3) % DEN_PEEK_T;
+        let j = 1;
+        while (j < DEN_PEEK.length - 1 && c > DEN_PEEK[j][0]) j++;
+        const [t0, a0] = DEN_PEEK[j - 1], [t1, a1] = DEN_PEEK[j], q = THREE.MathUtils.smootherstep(c, t0, t1);
+        ext = (a0 + (a1 - a0) * q) * den.show + Math.sin(t * 0.8 + k) * 0.006;
+        look = THREE.MathUtils.smoothstep(ext, 0, den.show * 0.3) * Math.sin(t * 1.1 + k); // 乗り出している間は首を振る
+        nod = Math.sin(t * 3.6 + k) * 0.022; // えら呼吸に合わせて頭が小さく上下する
+        for (const m of [this.sp.material, this.sp.fin?.material]) {
+          const u = m?.userData.uniforms; if (u) { u.uClip.value = den.show + 0.32 + ext; u.uPivot.value = den.show + ext; }
+        }
+      }
+      const out = ext * L;
+      if (den.rock) this.iBend.setXYZW(i, w(0.45, 0.27) * (peek ? 0.3 : 0.55) + look * 0.6, w(0.4, 0.31) * 0.12 + look * 0.15, 0, 0);
       else this.iBend.setXYZW(i, -1.7 * (den.pitch / 1.42) ** 5 - w(0.9, 0.5) * 0.2, -0.25 - w(0.8, 0.6) * 0.12, 0.0, 0); // 流れてくる餌へ頭を向けて、体を鉤形に曲げる
       f.phase += dt * 1.6; f.pPhase += dt * 4; f.fPhase += dt * 3;
       this.iSwim.setXYZW(i, f.phase, den.rock ? 0.12 : 0.18, f.pPhase, f.fPhase);
-      f.yaw = f.home.yaw + w(0.23, 0.37) * 0.08;
-      this.e.set(-(den.pitch + w(0.29, 0.17) * 0.05), f.yaw, 0); this.q.setFromEuler(this.e);
+      f.yaw = f.home.yaw + w(0.23, 0.37) * 0.08 + look * 0.22;
+      this.e.set(-(den.pitch + w(0.29, 0.17) * 0.05 + nod), f.yaw, 0); this.q.setFromEuler(this.e);
       // uPivot（＝show）の所が穴の口に来るように置く
       const off = new THREE.Vector3(0, -this.denY, out - (this.sp.build.zHead - den.show * this.sp.build.length) * s).applyQuaternion(this.q);
       f.pos.copy(f.home.pos).add(off);
