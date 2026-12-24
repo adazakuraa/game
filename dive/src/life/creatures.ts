@@ -27,6 +27,9 @@ import { buildEel, paintEelExtras } from './eels';
 import { buildOdd } from './oddfish';
 import { deriveMotion, NF_PHOTO_MOTION } from './photoMotion';
 import { PHOTO, PHOTO_NO_EYE, PHOTO_PECT_FLAT, PHOTO_PROC_K, photoEnabled, photoHiExpected, photoHiSettled, photoUnderPressure, photoSizeK, setPhotoPriority, failPhoto, photoAssets, photoIdOf, releasePhoto, releasePhotoHi, requestPhoto, requestPhotoHi, type PhotoAssets, type PhotoLevel } from './photoModels';
+import { failLabFish, labFish, labFishExpected, requestLabFish } from './labFish';
+import { FIN_LAYER } from '../../lab/src/fish/finpass';
+import type { SpeciesRender } from '../../lab/src/fish/fishes';
 import { PHOTO_SWIM, SWIM, swimF0, swimFreq, swimModeOf, swimUniforms, type SwimMode } from './swim';
 
 type Group = { c: THREE.Vector3; t: THREE.Vector3; home: THREE.Vector3; v: THREE.Vector3; roam: number; timer: number; absent?: boolean;
@@ -96,6 +99,9 @@ export type SpeciesRuntime = {
   photo?: boolean;
   /** 写真風：いまのメッシュが本体（高精細）の形・画像を使っているか。false なら軽量版だけ（段階読み込み） */
   photoHi?: boolean;
+  /** lab の描画（labFish.ts）：形を全長 1・中心原点にそろえる倍率と前後のずれ、体の曲がり（iBend） */
+  lab?: { k: number; z: number };
+  labBend?: THREE.InstancedBufferAttribute;
   /** 写真風の見た目の長さの倍率（`photoSizeK`）。写真風でなければ 1。LOD の h と描画の大きさの両方に使う（組み立て時に決める） */
   sizeK?: number;
   /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
@@ -865,6 +871,7 @@ export const CARD_TOP = { enter: Math.tan((40 * Math.PI) / 180), leave: Math.tan
 /** 遠景の魚の出現数の絞り：from m より遠い小〜中型の魚は、決まった個体を keep の割合だけ描く（近景の賑わいは残す。当たり・撮影の対象にもしない） */
 export const FAR_THIN = { from: 14, keep: 0.5 }; // 2026-12-14：16 m 以遠で 70%→14 m 以遠で 50%（高精細化の相殺。ユーザー許可）
 const _qv = new THREE.Vector3();
+const _mLab = new THREE.Matrix4();
 /** 砂地の巣穴の魚（ハゼ類）：岩への埋まり防止と、撮影できる距離の窓。hide=隠れる半径(m)（旧 flee 3.2 は小型種だと撮れる距離より遠く、近づくと必ず隠れて撮れなかった） */
 const BURY_FIX = { range: 45, every: 8, rockOver: 0.12, rings: [0.6, 1.2, 2.0], hide: 1.0, minFrac: 0.015 };
 export class Creatures {
@@ -1370,6 +1377,16 @@ export class Creatures {
    * instead of for all ~375 species at start-up.
    */
   private buildMesh(rt: SpeciesRuntime): void {
+    const lab = labFishExpected(rt.def.id) ? labFish(rt.def.id) : undefined;
+    if (lab) {
+      try {
+        this.assembleLab(rt, lab);
+        return;
+      } catch (err) {
+        console.warn('lab の魚を組み立てられません:', rt.def.id, err);
+        failLabFish(rt.def.id);
+      }
+    }
     const assets = photoAssets(rt.def.id);
     if (assets) {
       try {
@@ -1487,6 +1504,59 @@ export class Creatures {
     this.writeAll(rt);
   }
 
+  /**
+   * lab の描画の魚（labFish.ts）。全距離 L0（L1・板なし）。材質は lab の魚の材質（水の光学は本編と共有）、
+   * 透けるひれは子のメッシュにして FIN_LAYER へ入れ、水の描画（labwater/pipeline.ts）が霧の後に描く。
+   */
+  private assembleLab(rt: SpeciesRuntime, sp: SpeciesRender): void {
+    const def = rt.def;
+    const geo = sp.geometry.clone();
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox!;
+    // 本編のモデルと同じ「全長 1・中心が原点」にそろえる（大きさは sizeK で本編の写真風と同じ）
+    rt.lab = { k: 1 / Math.max(1e-4, bb.max.z - bb.min.z), z: (bb.max.z + bb.min.z) / 2 };
+    const attr = () => new THREE.InstancedBufferAttribute(new Float32Array(def.count * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    rt.swimAttr = attr();
+    rt.labBend = attr();
+    geo.setAttribute('iSwim', rt.swimAttr);
+    geo.setAttribute('iBend', rt.labBend);
+    let fins: THREE.InstancedMesh | undefined;
+    if (sp.fin) {
+      geo.setIndex(sp.fin.body);
+      const fg = new THREE.BufferGeometry();
+      for (const k of Object.keys(geo.attributes)) fg.setAttribute(k, geo.attributes[k]);
+      fg.setIndex(sp.fin.fins);
+      fins = new THREE.InstancedMesh(fg, sp.fin.material, def.count);
+      fins.layers.set(FIN_LAYER);
+    }
+    const mesh = new THREE.InstancedMesh(geo, sp.material, def.count);
+    mesh.frustumCulled = false;
+    mesh.receiveShadow = true;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.name = def.id;
+    if (def.instColors) mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+    if (fins) {
+      fins.instanceMatrix = mesh.instanceMatrix;
+      fins.frustumCulled = false;
+      fins.receiveShadow = true;
+      mesh.add(fins);
+    }
+    this.group.add(mesh);
+    rt.mesh = mesh;
+    rt.photo = true;
+    rt.photoHi = true;
+    rt.sizeK = photoSizeK(def.id, def.kind);
+    rt.hR = def.fish?.H ?? 0.3;
+    rt.swimF0 = swimF0(def);
+    rt.swimGlide = false;
+    rt.swimFMin = undefined;
+    rt.swimK = 0;
+    rt.swimTail = 0;
+    rt.lastNear = this.time;
+    this.held.add(rt);
+    this.writeAll(rt);
+  }
+
   /** the shared L2 atlas and its one InstancedMesh (§1.3) */
   readonly imp: Impostors;
   /** set by the game: draws the atlas cells (without it, far individuals stay on L1) */
@@ -1521,6 +1591,13 @@ export class Creatures {
     mat.map?.dispose(); // painted texture, one per species (shared by L1)
     mat.dispose();
     mesh.geometry.dispose();
+    const fins = mesh.children[0] as THREE.InstancedMesh | undefined;
+    if (rt.lab && fins) {
+      (fins.material as THREE.MeshStandardMaterial).dispose(); // 画像は体と共有
+      fins.geometry.dispose();
+    }
+    rt.lab = undefined;
+    rt.labBend = undefined;
     mesh.dispose(); // instance matrices and colours
     if (rt.mesh1) {
       this.group.remove(rt.mesh1);
@@ -1553,6 +1630,15 @@ export class Creatures {
    * 差し替えは、その種が画面に見えていない時か、潜り始めの暗転中（buildBudgetMs を上げている間）だけ。
    */
   private photoStep(rt: SpeciesRuntime): void {
+    if (labFishExpected(rt.def.id)) {
+      if (rt.lab || !this.photoWanted(rt)) return;
+      requestLabFish(rt.def.id);
+      if (!rt.mesh || !labFish(rt.def.id)) return;
+      if (this.buildBudgetMs <= 6 && !this.hiHidden(rt) && this.onScreen(rt)) return;
+      this.disposeMesh(rt);
+      this.buildMesh(rt);
+      return;
+    }
     if (!photoIdOf(rt.def.id)) return;
     {
       // 読み込みの順番：その種の一番近い個体が近い順（近くの種を先に。遠い種で待ち行列が埋まらないように）
@@ -1631,6 +1717,10 @@ export class Creatures {
    */
   private hiGate(rt: SpeciesRuntime): 0 | 1 | 2 {
     const id = rt.def.id;
+    if (labFishExpected(id)) {
+      if (this.pin?.id === id || this.companion?.id === id || this.stage.has(id)) return 0;
+      return labFish(id) ? 1 : 2;
+    }
     if (!photoHiExpected(id) || this.pin?.id === id || this.companion?.id === id || this.stage.has(id)) return 0;
     return photoAssets(id)?.hi ? 1 : 2;
   }
@@ -1679,7 +1769,7 @@ export class Creatures {
         }
         if (!near) continue;
         need++;
-        if (rt.photoHi || photoHiSettled(rt.def.id)) got++;
+        if (rt.photoHi || (!labFishExpected(rt.def.id) && photoHiSettled(rt.def.id))) got++;
       }
       return { need, got };
     };
@@ -1878,6 +1968,8 @@ export class Creatures {
     for (const [m, n, sa] of [[rt.mesh, rt.slot, rt.swimAttr], [rt.mesh1, rt.slot1 ?? 0, rt.swimAttr1]] as const) {
       if (!m) continue;
       m.count = n;
+      const fins = m.children[0] as THREE.InstancedMesh | undefined;
+      if (fins) fins.count = n;
       if (!keepVisible) m.visible = n > 0;
       m.instanceMatrix.needsUpdate = true;
       if (sa) sa.needsUpdate = true;
@@ -2045,6 +2137,7 @@ export class Creatures {
     } else {
       _m.compose(a.p, a.q, _sc.setScalar(sv));
     }
+    if (rt.lab) _m.scale(_sc.setScalar(rt.lab.k)).multiply(_mLab.makeTranslation(0, 0, -rt.lab.z));
     if (rt.swimAttr) this.swimStep(rt, a);
     const lv = this.levelOf(rt, a, _i, d);
     if (lv === 2) {
@@ -2060,7 +2153,8 @@ export class Creatures {
       if (a.col) m.setColorAt(k, a.col);
       m.setMatrixAt(k, _m);
       const sa = lv === 1 ? rt.swimAttr1 : rt.swimAttr;
-      if (sa) this.writeSwim(sa, k, a);
+      if (rt.lab) this.writeLabSwim(rt, k, a);
+      else if (sa) this.writeSwim(sa, k, a);
     }
     if (rt.haloPos) {
       const i = (rt.slotH = (rt.slotH ?? 0) + 1) - 1;
@@ -2119,6 +2213,21 @@ export class Creatures {
     }
     a.swPh = ph; a.flPh = fph; a.ak = ak; a.gl = gl; a.gs = gs; a.tn = tn; a.cst = cst;
     a.pyaw = a.yaw;
+  }
+
+  /** lab の材質の泳ぎの値：iSwim＝(尾の位相, 振幅, 胸びれの位相, ひれの縁の位相)、iBend＝体の 4 か所の旋回の曲がり（後ろほど大きい） */
+  private writeLabSwim(rt: SpeciesRuntime, i: number, a: Agent): void {
+    const s = rt.swimAttr!.array as Float32Array, b = rt.labBend!.array as Float32Array;
+    s[i * 4] = a.swPh ?? 0;
+    s[i * 4 + 1] = a.ak ?? SWIM.ampLo;
+    s[i * 4 + 2] = a.flPh ?? 0;
+    s[i * 4 + 3] = (a.flPh ?? 0) * 1.1;
+    const tn = clamp((a.tn ?? 0) * ((a.cst ?? 0) > 0 ? SWIM.cStartTurn : 1), -1.2, 1.2);
+    b[i * 4] = 0;
+    b[i * 4 + 1] = -tn * 0.2;
+    b[i * 4 + 2] = -tn * 0.45;
+    b[i * 4 + 3] = -tn * 0.7;
+    rt.labBend!.needsUpdate = true;
   }
 
   /** (phase, ampK, turn, pectoral phase) of an individual into instance slot `i` of a swim attribute */
