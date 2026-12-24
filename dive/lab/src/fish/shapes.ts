@@ -32,7 +32,7 @@ const F = (k: number[], nTop: number, nBot: number, extra: Partial<BodyForm> = {
 export const GROUP_FORM: Record<string, BodyForm> = {
   CH: F([0.7, 0.42, 0.26, 0.22, 0.2, 0.27, 0.4], 1.45, 1.55, { maxW: 0.07 }), // チョウチョウウオ・ヤッコ：薄い円盤
   NZ: F([0.7, 0.45, 0.3, 0.25, 0.23, 0.35, 0.6], 1.6, 1.7, { maxW: 0.08 }), // ニザダイ
-  KW: F([0.65, 0.42, 0.3, 0.26, 0.25, 0.35, 0.55], 1.5, 1.6, { maxW: 0.09 }), // モンガラカワハギ
+  KW: F([0.7, 0.52, 0.4, 0.35, 0.31, 0.38, 0.55], 1.5, 1.6, { maxW: 0.105 }), // モンガラカワハギ
   SZ: F([0.8, 0.55, 0.42, 0.38, 0.34, 0.45, 0.65], 1.9, 1.9, { maxW: 0.11 }), // スズメダイ
   HN: F([0.8, 0.55, 0.42, 0.38, 0.34, 0.45, 0.65], 1.9, 1.9, { maxW: 0.1 }), // ハナダイ・ゴンベ
   TA: F([0.8, 0.58, 0.45, 0.4, 0.38, 0.5, 0.75], 1.9, 2.0, { maxW: 0.1 }), // フエダイ・イサキ
@@ -57,6 +57,8 @@ export const GROUP_FORM: Record<string, BodyForm> = {
 
 /** 種ごとの上書き（グループに入らない特別な形） */
 export const SPECIES_FORM: Record<string, BodyForm> = {
+  // ヤッコ：チョウチョウウオより厚い（正面の写真で、頭の幅は高さの約 4 割）
+  ...Object.fromEntries(['tatejima', 'kinchakudai2', 'sazanamiyakko', 'sazanamiyakko-juv', 'adeyakko', 'nishikiyakko', 'renten', 'akaharayakko'].map((k) => [k, F([0.75, 0.5, 0.35, 0.29, 0.26, 0.32, 0.45], 1.6, 1.7, { maxW: 0.09 })])),
   // 2026-12-23 全種点検：グループに入らず既定の太さ（中くらい）のままだった種を、実物の幅の比で決め直した
   gengorobuna: F([0.85, 0.6, 0.46, 0.42, 0.38, 0.45, 0.65], 1.9, 1.9, { maxW: 0.09 }),
   nipponbaratanago: F([0.85, 0.52, 0.4, 0.36, 0.33, 0.42, 0.65], 1.8, 1.8, { maxW: 0.08 }),
@@ -205,6 +207,68 @@ export function formOf(id: string, grp: string): BodyForm {
   return SPECIES_FORM[id] ?? GROUP_FORM[grp] ?? GROUP_FORM['-'];
 }
 
+/**
+ * 部位ごとの断面（2026-12-24。実物の正面・斜め前の写真と見比べて決めた）。3 つの値は 頭（s≦0.18）・胴（0.45）・尾柄（0.9）。
+ * c＝いちばん太い高さ（−1＝腹 〜 0＝真ん中 〜 1＝背）、nt / nb＝そこから背・腹への丸さ（超楕円の指数。小さいほど尖る）。
+ * gill＝えらぶたの張り出し（幅に対する比。0＝段なし）、orb＝眼窩の張り出し（目の半径に対する比）、
+ * nose＝[吻の丸みの長さ s, 吻端に残す幅の割合]。
+ * box＝箱形の断面（ハコフグ類）：[高さ v, 幅の割合] を背の正中から腹の正中まで。角の稜・へこんだ側面・ほぼ平らな腹を作る
+ */
+export type Section = { c: [number, number, number]; nt: [number, number, number]; nb: [number, number, number]; gill: number; orb: number; nose: [number, number]; box?: [number, number][] };
+const S = (c: Section['c'], nt: Section['nt'], nb: Section['nb'], gill: number, orb: number, nose: Section['nose'] = [0.07, 0.45], box?: [number, number][]): Section => ({ c, nt, nb, gill, orb, nose, ...(box ? { box } : {}) });
+const SECTION_GROUP: Record<string, Section> = {
+  CH: S([-0.4, -0.2, 0], [1.7, 1.55, 1.9], [2.2, 1.8, 1.9], 0.09, 0.3, [0.06, 0.4]),
+  NZ: S([-0.3, -0.12, 0], [1.75, 1.65, 2], [2.1, 1.8, 2], 0.07, 0.35, [0.06, 0.4]),
+  KW: S([-0.35, -0.18, 0], [1.75, 1.7, 2], [2.2, 1.9, 2], 0, 0.9, [0.07, 0.4]),
+  SZ: S([-0.28, -0.14, 0], [1.9, 1.75, 2], [2.2, 1.95, 2], 0.07, 0.3),
+  HN: S([-0.28, -0.14, 0], [1.9, 1.8, 2], [2.2, 2, 2], 0.07, 0.4),
+  TA: S([-0.28, -0.15, 0], [1.9, 1.75, 2], [2.2, 2, 2], 0.07, 0.3),
+  ME: S([-0.25, -0.12, 0], [2, 1.85, 2], [2.2, 2, 2], 0.06, 0.4),
+  BE: S([-0.3, -0.14, 0], [1.9, 1.85, 2], [2.2, 2.1, 2], 0.05, 0.4),
+  HA: S([-0.32, -0.18, 0], [2, 1.9, 2], [2.5, 2.4, 2.1], 0.07, 0.4),
+  AJ: S([-0.12, -0.05, 0], [1.9, 1.75, 2.2], [1.9, 1.75, 2.2], 0.05, 0.1),
+  SB: S([-0.08, -0.04, 0], [2, 2, 2.2], [2.1, 2.05, 2.2], 0.03, 0.05, [0.05, 0.3]),
+  IW: S([0.05, 0.12, 0], [2, 2, 2], [1.8, 1.55, 1.8], 0.05, 0.1),
+  HZ: S([-0.3, -0.2, 0], [2.1, 2, 2], [2.8, 2.6, 2.1], 0.07, 0.6),
+  KS: S([-0.35, -0.25, 0], [2, 1.95, 2], [2.7, 2.4, 2.1], 0.07, 0.7),
+  SN: S([-0.25, -0.18, 0], [2, 1.95, 2], [2.7, 2.5, 2.1], 0.05, 0.4),
+  DT: S([0, 0, 0], [2, 2, 2], [2.1, 2, 2], 0.03, 0.2, [0.02, 0.6]),
+  KO: S([-0.2, -0.12, 0], [2.1, 2, 2], [2.5, 2.2, 2], 0.05, 0.2),
+  哺乳類: S([-0.15, -0.08, 0], [2.1, 2, 2], [2.2, 2.1, 2], 0, 0.15, [0.05, 0.4]),
+  '-': S([-0.2, -0.12, 0], [2, 1.9, 2], [2.2, 2.05, 2], 0.05, 0.3),
+};
+const SHARK = S([-0.15, -0.2, 0], [2.1, 2, 2], [2.3, 2.5, 2.1], 0, 0.1, [0.05, 0.35]);
+const PUFFER = S([-0.15, -0.35, -0.05], [2.1, 1.95, 2], [2.2, 2.25, 2.1], 0, 0.6, [0.07, 0.4]);
+const EEL = S([-0.3, -0.12, 0], [2.1, 1.9, 1.8], [2.5, 2.2, 1.9], 0, 0.25, [0.035, 0.45]);
+const FROG = S([-0.3, -0.38, 0], [1.95, 1.85, 2], [2.5, 2.4, 2.1], 0, 0.4, [0.08, 0.55]);
+const EVEN = S([0, 0, 0], [2, 2, 2], [2, 2, 2], 0, 0.15, [0.03, 0.55]);
+// ハコフグ類：背は屋根のようにゆるい山、上の稜（せまい）、へこんだ側面、下の稜（いちばん広い）、ゆるく丸い腹
+const BOX: [number, number][] = [[1, 0], [0.97, 0.3], [0.88, 0.62], [0.78, 0.7], [0.55, 0.7], [0.2, 0.73], [-0.2, 0.81], [-0.5, 0.92], [-0.7, 1], [-0.8, 0.97], [-0.9, 0.72], [-0.97, 0.38], [-1, 0]];
+const COW: [number, number][] = [[1, 0], [0.93, 0.28], [0.84, 0.56], [0.76, 0.63], [0.5, 0.6], [0.1, 0.63], [-0.25, 0.74], [-0.5, 0.9], [-0.68, 1], [-0.78, 0.96], [-0.89, 0.7], [-0.97, 0.36], [-1, 0]];
+const boxS = (b: [number, number][]) => S([-0.3, -0.35, 0], [2.3, 2.4, 2], [2.4, 2.6, 2], 0, 0.45, [0.12, 0.35], b);
+const YAKKO = S([-0.42, -0.22, 0], [1.8, 1.65, 1.9], [2.3, 1.9, 1.9], 0.1, 0.3, [0.07, 0.45]);
+const each = (ids: string, s: Section) => Object.fromEntries(ids.split(' ').map((i) => [i, s]));
+export const SECTION: Record<string, Section> = {
+  ...each('hakofugu boxfish-juv boxfish', boxS(BOX)), shimaumisuzume: boxS(COW),
+  ...each('sazanamifugu kusafugu harisenbon kokutenfugu moyoufugu', PUFFER),
+  ...each('shimakinchaku kitamakura', S([-0.2, -0.32, 0], [1.75, 1.7, 2], [2.2, 2.2, 2], 0, 0.55, [0.08, 0.35])),
+  ...each('moray zebrautsubo hanahige hanabirautsubo nishikianago gardeneel maanago nutaunagi lungfish blackghost noro ookamiuo itachiuo rabuka', EEL),
+  ...each('kumadorikaeruankou kaeruanko', FROG), dangouo: S([-0.3, -0.35, 0], [2, 2, 2], [2.6, 2.6, 2.1], 0, 0.6, [0.09, 0.55]),
+  angler: S([-0.2, -0.2, 0], [2.1, 2, 2], [2.3, 2.3, 2], 0, 0.2, [0.08, 0.6]),
+  onidaruma: S([-0.5, -0.5, -0.1], [2.1, 2.05, 2], [3.2, 3.2, 2.2], 0.05, 0.7, [0.08, 0.6]),
+  manbou: S([-0.1, 0, 0], [1.75, 1.6, 1.5], [1.85, 1.65, 1.5], 0, 0.3, [0.09, 0.5]),
+  napoleon: S([-0.42, -0.16, 0], [1.75, 1.85, 2], [2.3, 2.1, 2], 0.05, 1.1, [0.09, 0.45]),
+  kobudai: S([-0.35, -0.14, 0], [1.95, 1.85, 2], [2.3, 2.1, 2], 0.05, 0.9, [0.1, 0.4]),
+  ...each('tatejima kinchakudai2 sazanamiyakko sazanamiyakko-juv adeyakko nishikiyakko renten akaharayakko', YAKKO),
+  ...each('herayagara aoyagara lagoonpipefish hekoayu gar sanma onikamasu', EVEN),
+  ...each('tsumaguro ootenjiku hammerhead whaleshark nekozame shirowani nitari ondenzame yogore hohojirozame helicoprion chouzame', SHARK),
+  ...each('mosasaurus plesiosaurus ichthyosaurus', SECTION_GROUP['哺乳類']),
+  ...each('soccerpleco kajika nankyokukajika yomegochi-female', S([-0.55, -0.45, 0], [2.1, 2, 2], [3.4, 3.2, 2.2], 0.04, 0.6, [0.07, 0.55])),
+  ...each('discus matoudai ginkagami', SECTION_GROUP.CH), ...each('ibodai bluegill kissinggourami flamingocichlid oyanirami blackbass', SECTION_GROUP.TA),
+  kobanzame: S([0.3, 0, 0], [3, 2.2, 2], [2, 2, 2], 0.03, 0.2, [0.04, 0.6]),
+};
+export const sectionOf = (id: string, grp: string): Section => SECTION[id] ?? SECTION_GROUP[grp] ?? SECTION_GROUP['-'];
+
 /** s（0〜1）での幅の比 k を、7 点からなめらかに補間する */
 export function formK(form: BodyForm, s: number): number {
   const x = Math.min(1, Math.max(0, s));
@@ -283,7 +347,9 @@ export const FIN_FRINGE: Record<string, FinFringe> = {
  * エイの盤は中央が厚く、翼の縁へ薄くなる
  */
 export const FLAT_FORM: Record<string, BodyForm> = {
-  '-': F([0.5, 0.3, 0.2, 0.17, 0.18, 0.35, 0.6], 1.35, 1.35, { maxW: 0.07 }),
+  '-': OFF.has('section') ? F([0.5, 0.3, 0.2, 0.17, 0.18, 0.35, 0.6], 1.35, 1.35, { maxW: 0.07 })
+    // カレイの仲間：頭と、背骨に沿った身が厚く、ひれの付け根へ向かって薄くなる。裏側はほぼ平ら
+    : F([0.7, 0.42, 0.27, 0.22, 0.24, 0.45, 0.8], 2.2, 2.4, { maxW: 0.062, trunk: 0.13, wing: 0.38, under: 0.6 }),
   // ?off=flatsec で前の版（断面の作り方ごと）。値は板の各 s の翼の半幅から、狙いの厚さを割って決めた
   gangiei: OFF.has('flatsec') ? F([0.45, 0.25, 0.16, 0.13, 0.14, 0.3, 0.55], 1.3, 1.5, { maxW: 0.06 })
     : F([0.5, 0.3, 0.18, 0.12, 0.12, 0.2, 1.0], 2.2, 2.0, { maxW: 0.06, trunk: 0.09, wing: 0.25, under: 0.55 }), // ガンギエイ：薄い菱形の盤、胴だけ少し厚い

@@ -3,6 +3,7 @@
 // 使い方は tools/review.mjs。
 import * as THREE from 'three';
 import { FishGroup, loadSpecies, type SpeciesEntry } from '../src/fish/fishes';
+import { FINPASS, FIN_LAYER } from '../src/fish/finpass';
 import { OPTICS } from '../src/water/optics';
 
 const H = 230;
@@ -23,7 +24,7 @@ OPTICS.uCaustic.value = white;
 
 async function reviewFish(e: SpeciesEntry, amp = 0) {
   const sp = await loadSpecies('/lab/plates/', e);
-  const g = new FishGroup(sp, 1, { center: new THREE.Vector3(0, -0.5, 0), radius: 0.01, floor: () => -100, top: 0 }, () => 0.5);
+  const g = new FishGroup(sp, 1, { center: new THREE.Vector3(0, -0.5, 0), radius: 0.01, floor: () => -100, top: 0 }, () => 0.5, false);
   g.hover = true;
   // lab の材質はアルファに距離を書く（後処理の霧用）。ここでは後処理が無いので 1 に戻す
   const prev = sp.material.onBeforeCompile;
@@ -31,6 +32,7 @@ async function reviewFish(e: SpeciesEntry, amp = 0) {
     prev(sh, r);
     sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor.a = clamp(distance(vWPos, cameraPosition) / 1000.0, 0.0, 1.0);', 'gl_FragColor.a = 1.0;');
   };
+  if (sp.fin) { FINPASS.uBgOn.value = 2; sp.fin.material.transparent = true; } // ここは後処理が無いので、ひれはふつうの半透明で
   g.update(0.001);
   const f = g.fish[0];
   f.yaw = 0; f.pitch = 0; f.pos.set(0, -0.5, 0); f.hist.fill(0);
@@ -55,6 +57,7 @@ async function reviewFish(e: SpeciesEntry, amp = 0) {
     const t = Math.tan((16 * Math.PI) / 360);
     const depth = (Math.abs(Math.cos(yaw)) * s.z + Math.abs(Math.sin(yaw)) * s.x) / 2;
     const dist = Math.max(spanH / 2 / t, spanW / 2 / t / (w / H)) * 1.1 + depth;
+    cam.layers.enable(FIN_LAYER);
     cam.near = dist * 0.05; cam.far = dist * 10; cam.updateProjectionMatrix(); // 近すぎる near だと奥行きの精度が足りず、薄い翼に裏の色がにじむ
     cam.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * dist, c.y + Math.sin(pitch) * dist, c.z + Math.cos(yaw) * Math.cos(pitch) * dist);
     if (pitch > 1.5) cam.up.set(-1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0);

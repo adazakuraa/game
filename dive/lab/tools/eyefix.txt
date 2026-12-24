@@ -53,15 +53,12 @@ koi 11.28 46.32 0.989
 kue 13.15 40.25 1.544
 kooriuo 17.35 39.29 1.446
 koganekyusen 12.01 50.31 1.074
-leafyseadragon 16.17 30.30 0.463
 madai 14.25 47.03 2.277
 matoudai 22.83 30.02 2.581
-manbou 15.67 45.96 2.204
 minamiakaeso 10.59 36.14 1.164
 misuji 12.99 38.12 2.775
 mizuuo 13.25 47.86 0.654
 moorishidol 18.31 40.68 3.312
-moray 7.91 50.67 0.439
 mitsuboshi 12.62 40.04 2.241
 munatenbera 11.82 48.56 1.880
 murasame 27.83 37.58 2.046
@@ -106,7 +103,6 @@ tuna 12.19 51.01 1.414
 ugui 9.67 46.82 1.264
 wakasagi 10.63 51.81 1.616
 umitanago 11.63 46.00 1.723
-yamame 9.14 47.91 1.392
 yansennishikibera 12.50 40.58 2.157
 yashabera 14.35 48.52 1.896
 yogore 6.63 45.47 0.441

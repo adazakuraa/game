@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { OPTICS, WATER } from '../water/optics';
 import { OFF } from '../flags';
+import { FINPASS, FIN_CLEAR, FIN_LAYER, WATER_LIGHT } from '../fish/finpass';
 const GLARE = !OFF.has('glare'); // 見上げた時の眩しさを抑える（ユーザー確認：光が眩しすぎる）
 
 const FS_VERT = /* glsl */ `
@@ -24,17 +25,7 @@ uniform float uTurb;
 uniform float uTime, uRays, uRaysOn, uCausticScale, uFogOn;
 uniform vec2 uRes;
 
-// 水の中の明るさ（散乱光）：見上げると明るく、見下ろすと暗い。深いほど暗く青い
-vec3 waterLight(vec3 dir, float depth) {
-  float up = dir.y;
-  vec3 base = uScatter * exp(-uSigma * depth * 0.55) * exp(-uTurb * depth);
-  float lift = smoothstep(-0.6, 1.0, up);
-  vec3 c = base * mix(0.3, 1.45, lift);
-  // 太陽の方向（屈折した向きの逆）に寄せて少し明るく
-  float sunA = max(0.0, dot(dir, -uSunRefr));
-  c += base * pow(sunA, 6.0) * ${GLARE ? '0.55' : '1.2'}; // 見上げた時の太陽の周りの光の輪（強すぎて眩しかった。?off=glare で前の版）
-  return c;
-}
+${WATER_LIGHT}
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 
 void main() {
@@ -153,7 +144,8 @@ export class Pipeline {
     const opt = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.rtScene = new THREE.WebGLRenderTarget(1, 1, opt);
     this.rtCopy = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: false });
-    this.rtFog = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: false });
+    this.rtFog = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: FIN_CLEAR });
+    if (FIN_CLEAR) this.rtScene.depthTexture = this.rtFog.depthTexture = new THREE.DepthTexture(1, 1); // 霧の後に描くひれが、場面の奥行きを引き継ぐ
     this.fogMat = new THREE.ShaderMaterial({
       vertexShader: FS_VERT,
       fragmentShader: FOG_FRAG,
@@ -217,6 +209,33 @@ export class Pipeline {
     this.renderer.render(this.fsScene, this.fsCam);
   }
 
+  /** ひれの膜：霧の後の画面を写し、それを向こう側としてひれを混ぜる */
+  private fins(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
+    const r = this.renderer;
+    let any = false;
+    scene.traverse((o) => { // 光も層で選ばれるので、ひれの層にも入れる
+      if ((o as THREE.Light).isLight) o.layers.enable(FIN_LAYER);
+      else if (o.visible && o.layers.mask === 1 << FIN_LAYER) any = true;
+    });
+    if (!any) return;
+    this.copyMat.uniforms.tSrc.value = this.rtFog.texture;
+    this.pass(this.copyMat, this.rtCopy);
+    this.copyMat.uniforms.tSrc.value = this.rtScene.texture;
+    FINPASS.uBg.value = this.rtCopy.texture;
+    FINPASS.uBgRes.value.set(this.rtFog.width, this.rtFog.height);
+    FINPASS.uBgOn.value = 1;
+    FINPASS.uBgFog.value = this.fogMat.uniforms.uFogOn.value;
+    FINPASS.uScatter.value.copy(this.fogMat.uniforms.uScatter.value);
+    const ac = r.autoClear, sh = r.shadowMap.autoUpdate, bg = scene.background, mask = cam.layers.mask;
+    r.autoClear = false; r.shadowMap.autoUpdate = false; scene.background = null;
+    cam.layers.set(FIN_LAYER);
+    r.setRenderTarget(this.rtFog);
+    r.render(scene, cam);
+    cam.layers.mask = mask;
+    r.autoClear = ac; r.shadowMap.autoUpdate = sh; scene.background = bg;
+    FINPASS.uBgOn.value = 0;
+  }
+
   /** 霧の後に足す物（水中の浮遊物）。自分で霧と奥行きの判定をする */
   overlay: THREE.Scene | null = null;
 
@@ -225,7 +244,12 @@ export class Pipeline {
     r.setRenderTarget(this.rtScene);
     r.setClearColor(0x000000, 1); // アルファ 1 ＝ 1000 m（何もない）
     r.clear();
+    const under = cam.position.y < 0;
+    // 水の中では、ひれは霧の後に背景と混ぜて描く（fish/finpass.ts）。水の上から見る時は場面と一緒に不透明で描く
+    FINPASS.uBgOn.value = 0;
+    if (!under) cam.layers.enable(FIN_LAYER);
     r.render(scene, cam);
+    cam.layers.disable(FIN_LAYER);
     // 水面は下の景色を読むので、コピーしてから描く（同じ画面に重ねる。深さは残す）
     this.pass(this.copyMat, this.rtCopy);
     const ac = r.autoClear;
@@ -237,7 +261,10 @@ export class Pipeline {
     u.uInvProj.value.copy(cam.projectionMatrixInverse);
     u.uCamWorld.value.copy(cam.matrixWorld);
     u.uCamPos.value.copy(cam.position);
+    r.autoClear = false; // 奥行きを消さない（rtScene と同じもの）
     this.pass(this.fogMat, this.rtFog);
+    r.autoClear = ac;
+    if (FIN_CLEAR && under) this.fins(scene, cam);
     if (this.overlay && cam.position.y < 0) {
       const ac2 = r.autoClear;
       r.autoClear = false;

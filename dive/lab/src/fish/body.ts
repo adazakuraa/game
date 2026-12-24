@@ -7,8 +7,9 @@
 // 座標：頭が +Z、上が +Y、左右が X。長さはメートル。各頂点に s（吻端 0 → 尾柄 1、尾びれは 1 より先）を持たせ、
 // シェーダの背骨（fishMaterial.ts）がこれで体を曲げる。
 import * as THREE from 'three';
+import { addFans, type FanData } from './fan';
 import { OFF } from '../flags';
-import { FIN_FRINGE, FLAT_FORM, fringeAt, formK, formOf, type BodyForm } from './shapes';
+import { FIN_FRINGE, FLAT_FORM, fringeAt, formK, formOf, sectionOf, type BodyForm } from './shapes';
 
 export type PlateData = {
   id: string;
@@ -21,6 +22,8 @@ export type PlateData = {
   pect: { x0: number; x1: number; y0: number; y1: number; hx: number; hy: number; px: [number, number, number, number] } | null;
   fins: { x0: number; x1: number; y0: number; y1: number } | null;
   swim: { freq?: number; amp?: number; lambda?: number };
+  finop?: number; // 1＝ひれのアルファに不透明度が入っている（tools/finalpha.py）
+  fan?: FanData; // 扇のように開く胸びれと、1 本ずつの棘（tools/fan.py）
   srcfin?: number; // 1＝ひれの段が素材の輪郭から作った「魚の全体」（tools/srcfin.py）
   puff?: { w: number; h: number; max: number; z: number[] }; // 曲がった体（タツノオトシゴ類）：板の格子ごとの厚さ（半分、0〜255）。輪切りのロフトの代わりに使う
 };
@@ -288,6 +291,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     if (s > sH) { const k = sm((s - sH) / (sB - sH)); t = t + (c.t - t) * k; }
     return { t, b: bR, t0: c.t, b0: c.b };
   };
+  // 部位ごとの断面（shapes.ts の SECTION。?off=section で前の版：頭から尾まで同じ断面）
+  const SEC = flat || d.puff || (FIN_FRINGE[d.id] && !d.srcfin) || OFF.has('section') ? null : sectionOf(d.id, grp);
   const rawWidth = (s: number) => {
     const { t, b } = contour(s);
     let hh = Math.max(0, (t - b) / 2);
@@ -295,6 +300,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     let w = formK(form, s) * hh;
     if (form.maxW) w = Math.min(w, form.maxW * L);
     if (form.nose && s < form.nose && !OFF.has('nose')) { const f = Math.max(0, s / form.nose); w *= 1 - (1 - f) * (1 - f); }
+    else if (SEC && !form.head && !form.hammer && s < SEC.nose[0]) { const f = 1 - Math.max(0, s / SEC.nose[0]); w *= SEC.nose[1] + (1 - SEC.nose[1]) * Math.sqrt(1 - f * f); }
     return w;
   };
   // 上から見た幅の包絡：実物の魚は体の前 1/3 で最も太く、そこから尾柄へ一様に細る。
@@ -343,12 +349,65 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const i = Math.floor(gx), j = Math.floor(gy), f = gx - i, k = gy - j, Z = (a: number, b: number) => q.z[b * (q.w + 1) + a];
     return ((Z(i, j) * (1 - f) + Z(i + 1, j) * f) * (1 - k) + (Z(i, j + 1) * (1 - f) + Z(i + 1, j + 1) * f) * k) * (q.max / 255);
   };
+  // ---- 部位ごとの断面：いちばん太い高さ c（−1＝腹 … 1＝背）と、そこから背・腹への細り方が、頭・胴・尾で変わる。
+  // 写真の正面（タテジマキンチャクダイ・ゴマモンガラ・メガネモチノウオ・サザナミフグなど）では、頭は頬とえらぶた（下 1/3）が
+  // いちばん太く、背へ向かって細る。上下対称の卵形・ひし形ではない
+  const secAt = (s: number) => {
+    const S = SEC!, m = (q: [number, number, number]) => {
+      const f = s < 0.45 ? Math.min(1, Math.max(0, (s - 0.18) / 0.27)) : Math.min(1, (s - 0.45) / 0.45), k = f * f * (3 - 2 * f);
+      return s < 0.45 ? q[0] + (q[1] - q[0]) * k : q[1] + (q[2] - q[1]) * k;
+    };
+    return { c: m(S.c), nt: m(S.nt), nb: m(S.nb) };
+  };
+  const boxK = (s: number) => {
+    if (!SEC?.box) return 0;
+    const sm = (f: number) => { const x = Math.min(1, Math.max(0, f)); return x * x * (3 - 2 * x); };
+    return sm((s - 0.02) / 0.16) * (1 - sm((s - 0.72) / 0.2));
+  };
+  const boxQ = (v: number) => { // 箱の断面：高さ v での幅の割合
+    const B = SEC!.box!;
+    for (let i = 0; i < B.length - 1; i++) if (v <= B[i][0] && v >= B[i + 1][0]) { const f = (B[i][0] - v) / Math.max(1e-6, B[i][0] - B[i + 1][0]); return B[i][1] + (B[i + 1][1] - B[i][1]) * f; }
+    return 0;
+  };
+  const boxP = (g: number) => { // 箱の断面の輪郭を長さで等分した点（g：0＝背の正中 〜 1＝腹の正中）
+    const B = SEC!.box!, len = B.slice(1).map((q, i) => Math.hypot(q[0] - B[i][0], q[1] - B[i][1])), T = len.reduce((a, q) => a + q, 0);
+    let r = g * T, i = 0;
+    while (i < len.length - 1 && r > len[i]) { r -= len[i]; i++; }
+    const f = Math.min(1, r / Math.max(1e-6, len[i]));
+    return { v: B[i][0] + (B[i + 1][0] - B[i][0]) * f, q: B[i][1] + (B[i + 1][1] - B[i][1]) * f };
+  };
+  const secQ = (s: number, v: number) => {
+    const { c, nt, nb } = secAt(s), n = v >= c ? nt : nb, f = v >= c ? (v - c) / (1 - c) : (c - v) / (1 + c);
+    const e = Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, f), n)), 1 / n), k = boxK(s);
+    return k > 0 ? e + (boxQ(v) - e) * k : e;
+  };
+  const sEye = d.eye ? sOf(d.eye.x) : -1;
+  const sGill = SEC && d.pect ? sOf(d.pect.hx) - 0.012 : -1;
+  const gillOk = !!SEC && SEC.gill > 0 && sEye > 0 && sGill > sEye + 0.05 && sGill < 0.42;
+  /** 断面の上の起伏：えらぶた（後ろの縁で一段落ちる）・眼窩のふくらみ・目の前の頬のくぼみ。戻り値は足す量（m） */
+  const relief = (s: number, y: number, v: number, w: number) => {
+    if (!SEC) return 0;
+    let o = 0;
+    if (gillOk && s < sGill + 0.03 && s > sEye) {
+      const up = Math.min(1, (s - sEye) / (sGill - sEye)), dn = s > sGill ? Math.max(0, 1 - (s - sGill) / 0.022) : 1;
+      const win = Math.max(0, 1 - Math.pow(Math.abs(v + 0.15) / 0.85, 4));
+      o += SEC.gill * w * up * up * dn * win;
+    }
+    if (d.eye && SEC.orb > 0) {
+      const r = d.eye.r, q = Math.hypot(xHead - s * L - d.eye.x, y - d.eye.y) / (r * 2.1);
+      if (q < 1) o += SEC.orb * r * (1 - q * q) ** 2;
+      const q2 = Math.hypot(xHead - s * L - (d.eye.x + r * 1.9), (y - (d.eye.y - r * 1.2)) * 0.9) / (r * 2.2);
+      if (q2 < 1 && SEC.gill > 0) o -= 0.06 * w * (1 - q2 * q2) ** 2;
+    }
+    return o;
+  };
   const latAt = (s: number, y: number) => {
     if (puff) return puffAt(xHead - s * L, y);
     const { t, b } = contour(s);
     const yc = (t + b) / 2, hh = Math.max(1e-5, (t - b) / 2);
     if (Math.abs(y - yc) >= hh) return 0;
     const w = Math.max(1e-5, halfWidth(s));
+    if (SEC) { const v = (y - yc) / hh, q = secQ(s, v); return Math.max(0, w * q + relief(s, y, v, w) * Math.min(1, q * 3)); }
     const yn = Math.abs(y - yc) / hh, n = y >= yc ? form.nTop : form.nBot;
     let lat = w * Math.pow(Math.max(0, 1 - Math.pow(yn, n)), 1 / n);
     if (fringeD) {
@@ -402,7 +461,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   const MOUTH = [-0.34, -0.12];
   const mouthU = u(form.eyeAt?.[0] ?? d.eye?.x ?? xHead), mouthV = vBody(form.eyeAt?.[1] ?? d.eye?.y ?? 0);
   // ---- 体（ロフト）
-  const NS = 56, NR = 32;
+  const NS = 56, NR = SEC?.box ? 48 : 36;
   const ring0 = A.s.length;
   const fringe = OFF.has('fringe') || d.srcfin ? undefined : FIN_FRINGE[d.id];
   const finT = 0.0025 * L; // 体に混ざったひれの所の厚さ（半分）
@@ -414,6 +473,10 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const q = i / NS;
       ss.push(q < 0.3 ? 0.3 * Math.pow(q / 0.3, 1.6) : q); // 頭の近くを細かく
     }
+    if (gillOk) ss.push(sGill - 0.004, sGill + 0.006, sGill + 0.014, sGill + 0.023);
+    if (SEC && d.eye && SEC.orb > 0 && sEye > 0) for (const q of [-1.6, -1, -0.4, 0.2, 0.8, 1.4]) { const v = sEye + (q * d.eye.r) / L; if (v > 0.004) ss.push(v); }
+    ss.sort((a, b) => a - b);
+    for (let i = ss.length - 2; i > 0; i--) if (ss[i + 1] - ss[i] < 0.0015) ss.splice(i, 1);
     if (sMax > 1) {
       const n = Math.max(2, Math.ceil((sMax - 1) * NS * 1.5));
       for (let k = 1; k <= n; k++) ss.push(1 + ((sMax - 1) * k) / n);
@@ -457,6 +520,15 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const n = c >= 0 ? form.nTop : form.nBot;
       let y = yc + hh * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
       let lat = w * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      if (SEC) {
+        const g = secAt(s), m = c >= 0 ? g.nt : g.nb;
+        let v = c >= 0 ? g.c + (1 - g.c) * Math.pow(c, 2 / m) : g.c - (1 + g.c) * Math.pow(-c, 2 / m), q = Math.pow(Math.abs(sn), 2 / m);
+        const kb = boxK(s);
+        if (kb > 0) { const e = boxP(Math.min(a, 2 * Math.PI - a) / Math.PI); v += (e.v - v) * kb; q += (e.q - q) * kb; }
+        y = yc + hh * v;
+        const sg = Math.abs(sn) < 1e-6 ? 0 : Math.sign(sn);
+        lat = sg * Math.max(0, w * q + relief(s, y, v, w) * Math.min(1, q * 3));
+      }
       if (flat && form.trunk && !OFF.has('flatsec')) {
         // 平たい魚の断面：中央の胴（幅 trunk）は厚く、翼は薄い（wing）。背（nTop）は丸く盛り上がり、腹は under の割合で低い。
         // 左右の翼は同じ形（前の版は板の上下＝左右の翼で nTop と nBot が入れ替わり、左右で厚さが違っていた）
@@ -720,7 +792,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const yc = (cH.t + cH.b) / 2, hh = Math.max(1e-5, (cH.t - cH.b) / 2);
       const yn = Math.min(0.98, Math.abs(hy - yc) / hh);
       const n = hy >= yc ? form.nTop : form.nBot;
-      const surf = wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
+      const surf = SEC ? latAt(Math.min(sMax, sH), yc + Math.sign(hy - yc) * yn * hh) : wH * Math.pow(1 - Math.pow(yn, n), 1 / n);
       // 付け根は体の表面の少し内側（隙間が見えないように、根元を体に埋める）
       const pose = OFF.has('pect-' + d.id) ? undefined : (!OFF.has('wing') && WING_POSE[d.id]) || PECT_POSE[d.id]; // ?off=pect-<id> で種ごとの姿勢を切った前の版
       const lift = (pose?.lift ?? 0) * L;
@@ -740,6 +812,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       const up = !!pose?.up;
       const edge = pose?.edge ?? 0; // 付け根の列の高さ（板の胸びれの上の縁 0 〜下の縁 1）。その上は体の側面に沿わせる
       const dih = pose?.dih ?? 0; // 後ろへ行くほど上げる（+）・下げる（−）傾き（droop を打ち消して水平に保つ）
+      // 断面が高さで変わる体（SEC）では、付け根の上の縁の所の体の表面から始める（下ぶくれの体で、上の縁が体から浮かないように）
+      const root0 = 0.96 * (SEC && pectJoin && roll > 0 && !up ? Math.min(surf, Math.max(0.3 * surf, latAt(Math.min(sMax, sH), Math.min(cH.t, p.y0 - edge * (p.y0 - p.y1))))) : surf);
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
         const x = p.x0 + (p.x1 - p.x0) * (i / GX), y = p.y0 + (p.y1 - p.y0) * (j / GY);
         // 付け根からの距離に沿って外へ回す（ヒンジは縦の軸）
@@ -771,7 +845,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         }
         // up（翼の種）：板の胸びれが付け根から上へ広がる種（トビウオ）。下の縁を付け根に残し、上の部分ほど外へ回す
         const below = up ? Math.max(0, y - p.y1) : Math.max(0, p.y0 - edge * (p.y0 - p.y1) - y); // 付け根の縁からの距離
-        let xx = hx + side * (r * Math.sin(splay) + below * span * Math.sin(roll));
+        let xx = side * root0 + side * (r * Math.sin(splay) + below * span * Math.sin(roll));
         const yy = up ? p.y1 + below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5 + r * dih
           : hy + dy + below - below * span * Math.cos(roll) - r * Math.sin(droop) * 0.5 + r * dih;
         if (pectJoin) {
@@ -783,7 +857,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           const wR = Math.pow(1 - Math.min(1, r / Math.max(1e-6, 0.3 * pectLen)), 2);
           // 体の輪郭の外（腹や背の縁より外）の点は、表面が無い（0）ので動かさない（中心へ引き込まない）
           if (surfV > 0) {
-            let ax = Math.abs(xx) + (surfV * 0.97 - surf * 0.96) * wR;
+            let ax = Math.abs(xx) + (surfV * 0.97 - root0) * wR;
             const lift = 0.004 * L * Math.min(1, r / Math.max(1e-6, 0.25 * pectLen));
             ax = Math.max(ax, surfV * 0.97 + lift);
             xx = side * ax;
@@ -809,6 +883,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     }
   }
 
+  if (d.fan) addFans(d.fan, { vert, idx: A.idx, L, plate: P, T, zOf, sOf, latAt, PECT: KIND.pect, FIN: KIND.fin });
+
   // ---- 目：体の表面から出た球の一部（左右）
   if (d.eye && !flat) { // 平たい魚の目は背の模様（両目が上を向く）として板に描かれている
     // form.eyeAt：板の json の目の位置が描かれた目とずれている種（ジンベエザメ：json は鰓のあたり、描かれた目は口の端のすぐ後ろ）
@@ -820,7 +896,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const yc = (cE.t + cE.b) / 2, hh = Math.max(1e-5, (cE.t - cE.b) / 2);
     const yn = Math.min(0.95, Math.abs(e.y + dyE - yc) / hh);
     const n = e.y + dyE >= yc ? form.nTop : form.nBot;
-    const surf = puff ? puffAt(e.x, e.y) : halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
+    const surf = puff ? puffAt(e.x, e.y) : SEC ? latAt(sE, yc + Math.sign(e.y + dyE - yc) * yn * hh) : halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
     const R = e.r * 1.08, bulge = e.r * 0.42;
     const eyeJoin = joins && !OFF.has('eyerim');
     const NA = 16, NB = 6;
