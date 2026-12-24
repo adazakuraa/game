@@ -23,6 +23,7 @@ export type PlateData = {
   pect: { x0: number; x1: number; y0: number; y1: number; hx: number; hy: number; px: [number, number, number, number] } | null;
   fins: { x0: number; x1: number; y0: number; y1: number } | null;
   swim: { freq?: number; amp?: number; lambda?: number };
+  rim?: number; // 1＝ひれと体の境目をなじませる種（tools/rim.py を掛けた板だけ。本人が挙げた種）
   finop?: number; // 1＝ひれのアルファに不透明度が入っている（tools/finalpha.py）
   touch?: number; // 1＝種ごとの手直し済み（tools/touch.py）
   nofill?: number; // 1＝胸びれの下の体を絵の側で直してある（周りの色で埋めない）
@@ -50,7 +51,7 @@ export type FishBuild = {
   bounds: THREE.Box3;
 };
 
-type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: number[]; kind: number[]; fin: number[]; hinge: number[]; idx: number[] };
+type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: number[]; kind: number[]; fin: number[]; hinge: number[]; join: number[]; idx: number[] };
 
 /**
  * alphaAt(u, v): 板のアルファ（0〜1。u,v はテクスチャ座標）。ひれの膜の透明な区画を除くのに使う
@@ -145,6 +146,19 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     return { t: cr(a.t, b.t, c.t, e.t), b: cr(a.b, b.b, c.b, e.b) };
   };
   const sts0: Sta[] = st.map(([x, t, b]) => ({ s: sOf(x), t, b }));
+  // ひれが付く範囲の輪郭のとがり・波打ちを削る（工場の部位分けでひれの付け根が体に入っていた。?off=contourfin で前の版）。
+  // 内側へ削るだけ（外へは広げない：板の体の段の外は透明）。削った所はひれの段の同じ絵が続く
+  if (d.rim && d.srcfin && d.fins && !flat && !OFF.has('contourfin')) {
+    const N = sts0.length, Hm = Math.max(...sts0.map((p) => p.t - p.b));
+    const avg = (v: number[], w: number) => v.map((_, i) => { let a = 0, n = 0; for (let k = 0; k < N; k++) { const q = (sts0[k].s - sts0[i].s) / w; if (Math.abs(q) < 3) { const g = Math.exp(-q * q / 2); a += v[k] * g; n += g; } } return a / n; });
+    for (const top of [true, false]) {
+      const y0 = sts0.map((p) => (top ? p.t : -p.b));
+      const cov = avg(sts0.map((p, i) => (p.s > 0.1 && p.s < 0.97 && alphaAt(u(st[i][0]), vFin((top ? 1 : -1) * (y0[i] + 0.025 * L))) > 0.5 ? 1 : 0)), 0.012);
+      let y = y0;
+      for (let r = 0; r < 4; r++) { const m = avg(y, 0.022); y = y.map((v, i) => Math.min(y0[i], m[i])); }
+      y.forEach((v, i) => { const q = y0[i] - Math.min(y0[i] - v, 0.14 * Hm) * cov[i]; if (top) sts0[i].t = q; else sts0[i].b = -q; });
+    }
+  }
   let sts = sts0;
   let sMax = 1; // 体（ロフト）の終わり。尾柄をひれの段から延ばした時は 1 より先
   const contour = (s: number) => interp(sts, s, sMax);
@@ -208,6 +222,17 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       // 体の段の丸く細った終わりと、ひれの段の帯の始まりの間がくびれないよう、0.85 の輪郭と帯の始まりを結ぶ線より内へ入れない
       const i0 = samp.findIndex((p) => p.fin);
       const p0 = samp[0], p1 = samp[i0];
+      if (d.rim && !OFF.has('contourfin')) {
+        // 背びれ・しりびれの後ろの端が尾柄の帯に混ざると、体の輪郭がとがる（マダイ）。いちばん細い所までを結ぶ線で切る
+        let e = i0;
+        for (let i = i0; i < samp.length; i++) if (samp[i].t - samp[i].b < samp[e].t - samp[e].b) e = i;
+        const pe = { ...samp[e] }, tol = 0.012 * L;
+        for (let i = 1; i < e; i++) {
+          const q = samp[i], f = (q.s - p0.s) / Math.max(1e-6, pe.s - p0.s), t = p0.t + (pe.t - p0.t) * f + tol * (1 - f), b = p0.b + (pe.b - p0.b) * f - tol * (1 - f);
+          if (q.t > t) { q.t = t; q.rt = Math.min(q.rt, t); }
+          if (q.b < b) { q.b = b; q.rb = Math.max(q.rb, b); }
+        }
+      }
       for (let i = 1; i < i0; i++) {
         const f = (samp[i].s - p0.s) / Math.max(1e-6, p1.s - p0.s);
         samp[i].t = Math.max(samp[i].t, p0.t + (p1.t - p0.t) * f);
@@ -452,7 +477,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
   const topIn = OFF.has('topin') ? 0 : TOP_IN[d.id] ?? 0;
   const frontS = (s: number) => (s < sF ? sF * 0.8 + 0.2 * s : s);
 
-  const A: Arrays = { pos: [], nor: [], uv: [], uvb: [], s: [], kind: [], fin: [], hinge: [], idx: [] };
+  const A: Arrays = { pos: [], nor: [], uv: [], uvb: [], s: [], kind: [], fin: [], hinge: [], join: [], idx: [] };
   const vert = (x: number, y: number, z: number, U: number, V: number, s: number, kind: number, fin = 0, h: number[] = [0, 0, 0, 0]) => {
     A.pos.push(x, y, z);
     A.nor.push(0, 0, 0);
@@ -462,6 +487,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     A.fin.push(fin);
     A.hinge.push(...h);
     A.uvb.push(U, V);
+    A.join.push(1, 0.01, 0, 0);
     return A.s.length - 1;
   };
 
@@ -947,8 +973,48 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     }
   }
 
+  // ---- 付け根のなじませ帯（aJoin）：体とひれの境目で、陰影・色・透けが線で切り替わらないようにする（?off=finjoin で前の版）
+  // x＝体の輪郭からの距離（体長比。外が正）、y＝帯の幅、z＝その列にひれがあるか（0〜1）、w＝折り返しの向き（上が正）×体長あたりの板の縦の量。尾は 0
+  if (d.rim && d.fins && !puff && !OFF.has('finjoin')) {
+    const N = 96, f = d.fins, raw: [number, number][] = [];
+    for (let i = 0; i <= N; i++) {
+      const sc = (i / N) * sMax, x = xHead - sc * L, c = contour(sc);
+      let up = 0, dn = 0;
+      for (let k = 1; k <= 48; k++) {
+        const yU = c.t + ((f.y0 - c.t) * k) / 48, yD = c.b - ((c.b - f.y1) * k) / 48;
+        if (yU <= f.y0 && yU > c.t && alphaAt(u(x), vFin(yU)) > 0.5) up = (yU - c.t) / L;
+        if (yD >= f.y1 && yD < c.b && alphaAt(u(x), vFin(yD)) > 0.5) dn = (c.b - yD) / L;
+      }
+      raw.push([up, dn]);
+    }
+    const ext = (s: number, q: 0 | 1) => { // 前後の列とならす
+      const t = (Math.min(sMax, Math.max(0, s)) / sMax) * N; let a = 0, w = 0;
+      for (let k = Math.max(0, Math.floor(t) - 3); k <= Math.min(N, Math.floor(t) + 4); k++) { const g = Math.max(0, 4 - Math.abs(k - t)); a += raw[k][q] * g; w += g; }
+      return a / Math.max(w, 1e-6);
+    };
+    const band = (e: number): [number, number] => { const g = Math.min(1, Math.max(0, (e - 0.006) / 0.02)); return [Math.min(0.055, Math.max(0.012, e * 0.42)), g * g * (3 - 2 * g)]; };
+    for (let i = 0; i < A.s.length; i++) {
+      const k = A.kind[i]; if (k !== KIND.body && k !== KIND.fin) continue;
+      const y = A.pos[i * 3 + 1], s = A.s[i]; if (s < 0) continue;
+      const c = contour(Math.min(sMax, s)), up = y > (c.t + c.b) / 2, dir = up ? 1 : -1, d0 = (up ? y - c.t : c.b - y) / L;
+      const kv = vBody(L) - vBody(0), [w, g] = band(ext(s, up ? 0 : 1));
+      let o = [d0, w, g, dir * kv];
+      if (k === KIND.fin) {
+        if (s > sMax) {
+          o = [Math.max(s - sMax, d0), 0.035, 1, 0];
+          A.uvb[i * 2] = u(xHead - (2 * sMax - s) * L); A.uvb[i * 2 + 1] = vBody(Math.min(c.t - 0.1 * (c.t - c.b), Math.max(c.b + 0.1 * (c.t - c.b), y)));
+        } else A.uvb[i * 2 + 1] = vBody(y); // 輪郭より外は、材質の側で体の模様を折り返して読む
+      } else {
+        const e = Math.max(0, sMax - s);
+        if (1 - e / 0.035 > g * (1 + d0 / w)) o = [-e, 0.035, 1, 0];
+      }
+      for (let q = 0; q < 4; q++) A.join[i * 4 + q] = o[q];
+    }
+  }
+
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3));
+  g.setAttribute('aJoin', new THREE.Float32BufferAttribute(A.join, 4));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(A.nor, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(A.uv, 2));
   g.setAttribute('aS', new THREE.Float32BufferAttribute(A.s, 1));

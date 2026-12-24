@@ -1234,7 +1234,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e), den = denOf(e);
-  const swim = { ...{ amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, vert: !OFF.has('vert') && (modeName(e) === 'cet' || FLAT_VERT.has(e.id) || (!!den && !den.rock)), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e), row: mode.row && !data.fan, med: mode.med }, skin: skinOf(e.id, e.grp), size: e.size, tri: OFF.has('tri') ? undefined : TRI[e.id] };
+  const swim = { ...{ amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, join: !!data.rim, vert: !OFF.has('vert') && (modeName(e) === 'cet' || FLAT_VERT.has(e.id) || (!!den && !den.rock)), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e), row: mode.row && !data.fan, med: mode.med }, skin: skinOf(e.id, e.grp), size: e.size, tri: OFF.has('tri') ? undefined : TRI[e.id] };
   const glint = NO_SCALES.has(e.id) ? 0 : 0.4;
   const { material } = fishMaterial(tex, build.length, build.zHead, swim, glint);
   let fin: SpeciesRender['fin'];

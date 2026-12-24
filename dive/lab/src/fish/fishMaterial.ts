@@ -24,7 +24,7 @@ const EYE_GLARE = !OFF.has('eyeglare');
 
 export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; photo?: boolean; vert?: boolean; pectAmp?: number;
   /** 胸びれで漕ぐ */ row?: boolean; /** 背びれ・しりびれの動き [振れ, 波の数, 始まる位置, 毎秒の回数] */ med?: [number, number, number, number];
-  /** ひれだけを描く材質（finpass.ts） */ fin?: boolean; /** 板のアルファにひれの不透明度が入っている */ finop?: boolean; skin?: Skin; /** fishes.ts の TRI */ tri?: [number, number, number, number]; /** 実物の体長（m） */ size?: number };
+  /** ひれだけを描く材質（finpass.ts） */ fin?: boolean; /** 付け根のなじませ（板の rim） */ join?: boolean; /** 板のアルファにひれの不透明度が入っている */ finop?: boolean; skin?: Skin; /** fishes.ts の TRI */ tri?: [number, number, number, number]; /** 実物の体長（m） */ size?: number };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -40,9 +40,11 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     roughness: 0.42,
     metalness: 0.0,
   });
+  const join = !!swim.join && !OFF.has('finjoin');
   const fin = !!swim.fin && FIN_CLEAR, skin = OFF.has('skin') ? undefined : swim.skin;
   const uniforms: Record<string, { value: any }> = {
     ...(fin ? FINPASS : {}),
+    uFlatV: { value: swim.flat ? 1 : 0 },
     uFinop: { value: fin && swim.finop ? 1 : 0 },
     uSkin: { value: new THREE.Vector4(skin?.rough ?? 0.45, skin?.spec ?? 1, skin?.bump ?? 0, skin?.grain ?? 0) },
     uCells: { value: skin?.cells ?? 0 },
@@ -75,7 +77,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
   underwater(mat, {
     uniforms,
     vertexHead: /* glsl */ `
-      attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge; attribute vec2 aUvB;
+      attribute float aS; attribute float aKind; attribute float aFin; attribute vec4 aHinge; attribute vec2 aUvB; attribute vec4 aJoin;
+      varying vec4 vJoin; varying vec3 vLat; uniform float uFlatV;
       varying vec2 vUvB; varying float vFin; varying float vRay; uniform float uPectAmp, uVert, uRow, uBendV; uniform vec3 uMed;
       attribute vec4 iSwim; // x 尾の位相, y 振幅の倍率, z 胸びれの位相, w ひれの縁の波の位相
       attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
@@ -123,8 +126,9 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 spine3(vec2 p, float z) { return uVert > 0.5 ? vec3(0.0, p.x, p.y + z) : vec3(p.x, 0.0, p.y + z); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
-        vRest = r / uL; vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNz = abs(nrm.z); vNy = -nrm.y; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
-        vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) : 0.0;
+        vLat = vec3(1.0, 0.0, 0.0);
+        vRest = r / uL; vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNz = abs(nrm.z); vNy = -nrm.y; vJoin = aJoin; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
+        vUp = aKind < 0.5 ? uTopBlur * smoothstep(0.55, 0.97, abs(nrm.y)) * (1.0 - aJoin.z * (1.0 - smoothstep(0.0, aJoin.y, -aJoin.x))) : 0.0;
         vBelly = (aKind < 0.5 ? uBelly : 0.0) * (1.0 - smoothstep(-0.008 * uL, 0.0, r.y));
         float zp = uZHead - uPivot * uL;
         if (aKind > 1.5 && aKind < 2.5) {
@@ -174,11 +178,16 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         vec3 o = vec3(r.x, r.y, r.z - (uZHead - s * uL));
         swimPos = spine3(sp, zp) + rotB(o, th);
         swimNor = rotB(nrm, th);
+        vLat = rotB(uFlatV > 0.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), th);
       }
     `,
     vertexNormal: /* glsl */ `
       swimDeform(position, normal);
       vec3 objectNormal = swimNor;
+      #ifdef USE_INSTANCING
+        vLat = mat3(instanceMatrix) * vLat;
+      #endif
+      vLat = normalize(normalMatrix * vLat);
       #ifdef USE_TANGENT
         vec3 objectTangent = vec3(tangent.xyz);
       #endif
@@ -188,7 +197,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     `,
     fragmentHead: /* glsl */ `
       ${fin ? FIN_HEAD : ''}
-      varying float vKind; varying vec3 vRest; varying float vNz; uniform float uDenFade, uTriV; uniform vec4 uTri;
+      varying float vKind; varying vec3 vRest; varying float vNz; varying vec4 vJoin; varying vec3 vLat; float jk = 0.0; uniform float uDenFade, uTriV; uniform vec4 uTri;
       uniform float uClip, uL, uZHead; uniform float uFinop, uCells, uSize; uniform vec4 uSkin;
       float finOp = 1.0; float skinH = 0.0;
       varying float vBelly; varying float vNy; uniform float uDorsal;
@@ -217,6 +226,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         vec2 f = fract(g) - 0.5;
         // うろこの丸い縁（後ろが重なる）を少し出す
         float rim = smoothstep(0.25, 0.5, length(f * vec2(1.0, 1.3)));
+        ${join ? `h *= (1.0 - smoothstep(0.15, 0.5, abs(f.x))) * (1.0 - smoothstep(0.15, 0.5, abs(f.y))) * 1.6; f *= (1.0 - smoothstep(0.3, 0.5, abs(f.x))) * (1.0 - smoothstep(0.3, 0.5, abs(f.y)));` : ''} // 升目の境で向きが飛ぶと、近くで煉瓦のように見えた
         normal = normalize(normal + (vec3(h, 0.0) * 0.28 + vec3(f.x, f.y, 0.0) * 0.2 * rim) * uGlint * fade);
       }
       if (vKind < 0.5 && (uSkin.z > 0.0 || uSkin.w > 0.0)) {
@@ -242,16 +252,32 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         float det = dot(px, R1) * faceDirection;
         normal = normalize(abs(det) * normal - sign(det) * (dH.x * R1 + dH.y * R2));
       }
+      // 付け根のなじませ帯：体の縁の丸み（上を向いた面）を、ひれと同じ横向きの面へ少しずつそろえる
+      ${!join ? '' : 'if (vKind > 0.5 && vKind < 2.5 && dot(normal, vViewPosition) < 0.0) normal = -normal; // ひれの膜は、見えている側の面として照らす'}
+      if (jk > 0.0 && vKind < 1.5) {
+        vec3 vd = normalize(vViewPosition); float fl = dot(vLat, vd);
+        normal = normalize(mix(normal, vLat * (fl < 0.0 ? -1.0 : 1.0), jk * smoothstep(0.12, 0.5, abs(fl))));
+      }
     `,
-  }, fin ? 'fishfin' : 'fish');
+  }, (fin ? 'fishfin' : 'fish') + (join ? 'J' : ''));
   // 部位ごとの質感：目はつやつや、ひれは透けて柔らかい
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
     const defs = [EYE_GLARE && 'EYE_GLARE', SH_DORSAL && 'SH_DORSAL', SH_FINTRANS && 'SH_FINTRANS', SH_FINAO && 'SH_FINAO', SH_EYE && 'SH_EYE', SH_PECT && 'SH_PECT', SH_PCLEAR && 'SH_PCLEAR'].filter(Boolean).map((d) => `#define ${d}\n`).join('');
+    if (fin && join) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      if (aKind > 0.5 && aKind < 1.5 && aJoin.z > 0.0) {
+        // ひれの付け根を体長の 3% だけ手前の奥行きで描き、体の縁の画素（水の色が混ざって細い線に見えた）を覆う。画面での位置は変えない
+        vec4 q = projectionMatrix * vec4(mvPosition.xyz * (1.0 - min(0.1, 0.03 * uL / max(1e-4, length(mvPosition.xyz)))), 1.0);
+        gl_Position.z = q.z / q.w * gl_Position.w;
+      }`);
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
+        // 付け根のなじませ帯の強さ：輪郭で 1、体の側とひれの側へ向かって 0
+        if (vKind < 1.5) jk = vJoin.z * (1.0 - smoothstep(0.0, vJoin.y, abs(vJoin.x)));
+        if (vKind > 0.5 && vKind < 1.5 && vJoin.x < 0.0 && vJoin.w != 0.0) jk = vJoin.z; // 輪郭の内側に見えるひれの面は、体の絵そのもの
+        if (vKind > 0.5 && jk > 0.0) sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, texture2D(map, vUvB - vec2(0.0, 2.0 * max(vJoin.x, 0.0) * vJoin.w), 0.5).rgb, jk);
         if (uTri.y > 0.0 && vKind < 0.5) {
           // 板の幅は体長の約 1.08 倍。前を向いた面は、左右へ離れた分だけ後ろの列を取る（顔の横の模様が正面へ続く）。
           // 上の面は（前後, 左右）で、横の絵の高さ uTri.x のあたりを写す
@@ -267,6 +293,9 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           float al = sampledDiffuseColor.a;
           if (al < 0.3) discard;
           finOp = smoothstep(0.3, 0.52, al) * mix(1.0, clamp((al - 0.55) / 0.45, 0.0, 1.0), uFinop);
+          finOp = mix(finOp, smoothstep(0.3, 0.52, al), jk); // 付け根は体の皮膚が続くので透けず、先へ向かって透ける
+          if (vKind < 1.5 && vJoin.z > 0.0) finOp *= 1.0 - smoothstep(0.003, 0.016, -vJoin.x); // 輪郭の内側へ重ねた分は、体へ溶かす
+          ${join ? 'if (vKind > 1.5) finOp *= smoothstep(0.0, 0.03, vFin);' : ''} // 胸びれの付け根は体へ溶け込ませる
           // 斜めから見た膜は、光が長く通るので濃い
           vec3 fnn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
           float fc = max(0.25, abs(dot(fnn, normalize(vViewPosition))));
@@ -331,13 +360,13 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           // 板の背がもともと濃い種（縁の色が暗い）は二重に暗くしない：明るい色ほど強く効かせる
           float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
           // （色は線形空間。明るい水色の lum が 0.3 前後）
-          float up = smoothstep(0.35, 0.92, vNy) * min(1.0, uDorsal * 2.0) * smoothstep(0.04, 0.3, lum);
+          float up = (1.0 - jk) * smoothstep(0.35, 0.92, vNy) * min(1.0, uDorsal * 2.0) * smoothstep(0.04, 0.3, lum);
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(lum), diffuseColor.rgb, 0.5), up) * (1.0 - 0.72 * up);
         }
         #endif
         #ifdef SH_FINAO
         // ひれの付け根は体の陰になってわずかに暗い（環境遮蔽）
-        if (vKind > 0.5 && vKind < 2.5) diffuseColor.rgb *= mix(0.74, 1.0, smoothstep(0.0, vKind < 1.5 ? 0.03 : 0.05, vFin));
+        if (vKind > 0.5 && vKind < 2.5) diffuseColor.rgb *= mix(mix(0.74, 1.0, smoothstep(0.0, vKind < 1.5 ? 0.03 : 0.05, vFin)), 1.0, vKind < 1.5 ? step(0.001, vJoin.z) : ${join ? '1.0' : '0.0'});
         #endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         // てかりは水面の近く（強い日差し）だけ。深いほど光が拡散して柔らかい（ユーザー確認：テカりすぎない）
@@ -348,10 +377,10 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         #else
         if (vKind > 2.5) roughnessFactor = 0.06;
         #endif
-        else if (vKind > 0.5) roughnessFactor = 0.7;
+        else if (vKind > 0.5) roughnessFactor = mix(0.7, clamp(mix(uSkin.x, max(uSkin.x, 0.68), shineDepth), 0.2, 1.0), jk);
         else roughnessFactor = clamp(mix(uSkin.x, max(uSkin.x, 0.68), shineDepth) + skinH * uSkin.w * 0.3, 0.2, 1.0);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        if (vKind < 2.5) { float sk = vKind < 0.5 ? uSkin.y : 1.0; reflectedLight.directSpecular *= sk * mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= sk * mix(0.8, 0.45, shineDepth); }
+        if (vKind < 2.5) { float sk = vKind < 0.5 ? uSkin.y : mix(1.0, uSkin.y, jk); reflectedLight.directSpecular *= sk * mix(0.8, 0.35, shineDepth); reflectedLight.indirectSpecular *= sk * mix(0.8, 0.45, shineDepth); }
         #ifdef EYE_GLARE
         else { reflectedLight.directSpecular *= mix(0.6, 0.3, shineDepth); reflectedLight.indirectSpecular *= mix(0.6, 0.35, shineDepth); }
         #endif
@@ -372,8 +401,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
         if (vKind > 0.5 && vKind < 2.5) {
           // ひれの膜は薄い所ほど光を通す：向こう側に当たった日差しと、向こうの水の明るさが透けて明るく見える。
           // 直射・環境光に足すので、後の水の吸収（深さ）で一緒に減る（深い所でひれだけ光らない）
-          float thin = smoothstep(0.004, vKind < 1.5 ? 0.07 : 0.12, vFin);
-          float tr = mix(0.12, 0.55, thin);
+          float thin = smoothstep(0.004, vKind < 1.5 ? 0.07 : 0.12, vKind < 1.5 && vJoin.z > 0.0 ? max(vFin, vJoin.x) : vFin);
+          float tr = mix(0.12, 0.55, thin) * (1.0 - jk);
           vec3 tcol = material.diffuseColor * mix(vec3(1.0), material.diffuseColor * 1.6 + 0.2, 0.35); // 膜の色で色づく
           #if NUM_DIR_LIGHTS > 0
           float back = max(0.0, -dot(geometryNormal, directionalLights[0].direction));
@@ -382,7 +411,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           #if NUM_HEMI_LIGHTS > 0
           reflectedLight.indirectDiffuse += getHemisphereLightIrradiance(hemisphereLights[0], -geometryNormal) * BRDF_Lambert(tcol) * tr;
           #endif
-          reflectedLight.indirectDiffuse += material.diffuseColor * 0.06; // 前の版の「ほのかな明るさ」も深さで減る形に
+          reflectedLight.indirectDiffuse += material.diffuseColor * 0.06 * (1.0 - jk); // 前の版の「ほのかな明るさ」も深さで減る形に
         }
         #endif
         #ifdef SH_EYE
