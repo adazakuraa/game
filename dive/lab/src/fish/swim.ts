@@ -94,6 +94,8 @@ export const modeName = (e: E) => SPECIES_MODE[e.id] ?? GROUP_MODE[e.grp] ?? 'su
 export function modeOf(e: E): Mode {
   const m = MODE[modeName(e)];
   if (!NEW) return { ...m, stay: m.rest ? 5 : 0, med: undefined, row: false, burst: 0, low: false, view: 0.6 };
+  // オトメベラ：胸びれで漕ぐだけでなく、体もくねらせる（2026-12-25 lab コメント）
+  if (e.id === 'otomebera') return { ...m, env: [0.012, -0.045, 0.125], lambda: 1.05 };
   return TAIL.has(e.id) ? { ...MODE.sub, view: 0.4, cruise: 0.5 } : LOW.has(e.id) ? { ...m, low: true } : m;
 }
 export const denOf = (e: E): Den | undefined => (NEW ? DEN[e.id] : undefined);
