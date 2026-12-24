@@ -11,6 +11,7 @@ import { Pipeline } from './render/pipeline';
 import { AREAS } from './world/areas';
 import type { Area } from './world/area';
 import { buildSnow } from './world/snow';
+import { denOf, modeOf } from './fish/swim';
 import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
 import CATALOG from '../catalog.json';
@@ -156,7 +157,20 @@ function spawn(sp: SpeciesRender) {
     center.y = Math.min(-1.5, fl + (big ? 3.5 : 1.2 + Math.random() * 1.5));
   }
   const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile ? 0.6 : 1)));
-  const g = new FishGroup(sp, n, { center, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => area.floor(x, z), top: isDeep(e) ? center.y + 5 : -1.2 });
+  const den = denOf(e); let face = 0;
+  if (den) { // 穴の種：岩のすぐ脇の床（砂の種は岩から少し離す）
+    // いくつかの岩のまわりを見て、床が平らで、口の前が開けている所を選ぶ
+    let best = 1e9; const h0 = hashStr(e.id);
+    for (let k = 0; k < 60; k++) {
+      const c = area.rocks.length ? area.rocks[(h0 + (k >> 3) * 7) % area.rocks.length] : { x: center.x, z: center.z, r: 0 };
+      const a = ((h0 + k * 45) % 360) * Math.PI / 180 + (k >> 3) * 0.3, q = c.r + e.size * (den.rock ? 0.35 : 3), x = c.x + Math.sin(a) * q, z = c.z + Math.cos(a) * q, f0 = area.floor(x, z);
+      let bad = Math.max(0, Math.abs(x) - area.half * 0.85, Math.abs(z) - area.half * 0.85) + (f0 > -2 ? 5 : 0);
+      for (let i = -2; i <= 2; i++) for (const d of [0.4, 0.9]) bad += Math.abs(area.floor(x + Math.sin(a + i * 0.5) * d * e.size, z + Math.cos(a + i * 0.5) * d * e.size) - f0);
+      if (area.rocks.some((o) => o !== c && Math.hypot(o.x - x, o.z - z) < o.r + 0.5)) bad += 1;
+      if (bad < best) { best = bad; face = a; center.set(x, f0, z); }
+    }
+  }
+  const g = new FishGroup(sp, n, { center, face, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => area.floor(x, z), top: isDeep(e) ? center.y + 5 : -1.2 });
   groups.push(g);
   scene.add(g.mesh);
 }
@@ -257,6 +271,7 @@ let oldOnly = false; // 検査用：旧モデルだけを新しい魚の位置�
 let viewYaw = Math.PI / 2, viewPitch = 0.05, viewDist = 1;
 let viewSwim = 1; // 0 止まる 1 ゆっくり 2 速く
 let viewTurn = false;
+let viewDen = false; // 穴にすむ種を見ている（「速く」で全身を出して泳ぐ）
 const VIEW_AT = new THREE.Vector3(0, 0, 0);
 function viewSpot(size: number) {
   // 岩から離れた砂地。大きい魚ほど広く深い所（カメラが岩に埋まったり水面より上に出たりしない）
@@ -284,8 +299,12 @@ async function openView(id: string) {
   // 見る大きさ：体長か、平たい魚は翼の幅（広い方）
   const ext = e.size * Math.max(1, (2 * Math.max(sp.build.bounds.max.x, -sp.build.bounds.min.x)) / sp.build.length);
   viewSpot(ext);
-  viewGroup = new FishGroup(sp, 1, { center: VIEW_AT.clone(), radius: 0.01, floor: () => -100, top: 0 });
+  const den = denOf(e), fy = area.floor(VIEW_AT.x, VIEW_AT.z);
+  if (den) VIEW_AT.y = fy + e.size * (den.rock ? 0.17 : 0.22);
+  viewGroup = new FishGroup(sp, 1, { center: VIEW_AT.clone(), radius: 0.01, floor: () => (den ? fy : -100), top: 0 }, Math.random, false);
   viewGroup.hover = true;
+  if (den) viewGroup.enterDen();
+  viewDen = !!den;
   const f = viewGroup.fish[0];
   f.pos.copy(VIEW_AT);
   f.yaw = 0;
@@ -297,6 +316,7 @@ async function openView(id: string) {
   const ctx = listContext.some((s) => s.id === e.id) ? listContext : catalog;
   $('info').textContent = `${e.name}（${e.ord ? e.ord + '・' : ''}${e.fam ?? e.grp}・${Math.round(e.size * 100)} cm）  ${ctx.findIndex((s) => s.id === e.id) + 1} / ${ctx.length}`;
   ($('cmt') as HTMLTextAreaElement).value = cmts[e.id] ?? '';
+  if (den) { viewDist = e.size * (den.rock ? 0.85 : 1.1); pipe.focus = viewDist; }
   syncUrl();
   loadOld();
 }
@@ -767,7 +787,8 @@ function update(dt: number) {
     const f = viewGroup.fish[0];
     // 泳ぎ：止まる＝ほとんど振らない、速く＝速く大きく。曲がる＝左右へ大きく旋回を繰り返す
     const L = viewGroup.sp.entry.size;
-    const target = [0.05, 0.6, 2.2][viewSwim] * L;
+    const target = [0.02, modeOf(viewGroup.sp.entry).view ?? 0.6, 2.2][viewSwim] * L;
+    if (viewDen && !!viewGroup.den === (viewSwim === 2)) viewGroup.setDen(viewSwim !== 2);
     f.speed += (target - f.speed) * Math.min(1, dt * 2);
     if (viewTurn) f.yaw = Math.sin(t * 0.9) * 0.9;
     else f.yaw *= 1 - Math.min(1, dt * 2);
@@ -776,7 +797,7 @@ function update(dt: number) {
     cam.position.copy(c).addScaledVector(dir, viewDist);
     if (showOld && !oldOnly) cam.position.x += L * 0.8;
     // 水面より上・海底より下に出ない（大きい魚を上から見る時など）
-    cam.position.y = Math.min(-0.6, Math.max(area.floor(cam.position.x, cam.position.z) + 0.3, cam.position.y));
+    cam.position.y = Math.min(-0.6, Math.max(area.floor(cam.position.x, cam.position.z) + (viewDen ? 0.06 : 0.3), cam.position.y));
     cam.lookAt(showOld && !oldOnly ? c.clone().add(new THREE.Vector3(L * 0.8, 0, 0)) : c);
     focusTarget = viewDist;
   }
@@ -862,7 +883,9 @@ requestAnimationFrame(frame);
 
 // 検査用（Playwright）
 (window as any).__lab = {
+  groups: () => groups,
   openView, setMode, setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
+  setView2: (y: number, p: number, k: number) => { viewYaw = y; viewPitch = p; if (k) viewDist = k * (viewGroup?.sp.entry.size ?? 1); },
   setCam: (x: number, y: number, z: number, yw: number, pt: number) => { cam.position.set(x, y, z); yaw = yw; pitch = pt; },
   setOld: (b: boolean) => { showOld = b; loadOld(); },
   setOldOnly: (b: boolean) => { oldOnly = b; showOld = b; loadOld(); },
