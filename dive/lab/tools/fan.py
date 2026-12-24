@@ -40,6 +40,11 @@ def main(src, out, ids):
                 edge = gap + (1 - gap) * np.clip((2 * q - (1 - 2 * f['fw'])) / (2 * f['fw']), 0, 1) ** .7  # 膜の縁は条の間でくぼむ
                 vis = (T < gap + .05 * (2 * q) ** 2) | (q < fw)
                 ray = np.exp(-(q / .16) ** 2); op = np.clip(f['op'] + (1 - f['op']) * np.maximum(ray, 1 - T / .25), 0, 1)
+                if f.get('art') == 'zebra':  # キリンミノ：淡い膜に赤褐色の斑が同心の帯に並び、条は付け根ほど暗い
+                    rng = np.random.default_rng(4); ph = np.repeat(rng.uniform(-.25, .25, n), 1)[k + near][None, :]; tt = T ** .85 * 4.6 + ph; sp3 = np.clip(np.cos(tt * 2 * np.pi) * 1.6 - .1, 0, 1) * np.clip(T / .22, 0, 1); core = np.clip(1 - np.abs(rs * 2 - 1) * 1.15, 0, 1) ** .5  # 斑は条と条の間の膜にも広がる
+                    col = np.array((236, 214, 198), np.float32) * (1 - .1 * core[..., None]); sm = (sp3 * (.35 + .65 * (1 - core)))[..., None]; col = col * (1 - sm) + np.array((150, 62, 42)) * sm
+                    rm = (np.exp(-(q / .13) ** 2) * np.clip(1.25 - T * .7, .0, 1))[..., None]; rc = np.array((92, 44, 36)) * (.4 + .6 * sp3[..., None]) + np.array((170, 120, 104)) * .6 * (1 - sp3[..., None]); col = col * (1 - rm) + rc * rm; bs = np.clip(1 - T / .2, 0, 1)[..., None] * .75; col = col * (1 - bs) + np.array((96, 44, 34)) * bs
+                    fr = free[..., None]; tipc = np.where((np.cos(tt * 2 * np.pi * 1.6) > -.1)[..., None], np.array((74, 34, 30)), np.array((240, 236, 232))); col = col * (1 - fr) + tipc * fr
                 band[:, X:X + W + 2 * PAD, :3] = col; band[:, X:X + W + 2 * PAD, 3] = np.where(vis, 140 + 115 * op, 0)
                 g = dict(px=[X + PAD, 0, W, H], n=n, root=f.get('root') or [f['base'][0], f['base'][-1]], **{k2: f[k2] for k2 in ('R', 'ang', 'tilt', 'curl', 'pleat')}, back=f.get('back', 0)); X += W + 2 * PAD + 6
             fans.append(g)
@@ -69,7 +74,8 @@ def main(src, out, ids):
         ins = (yy >= A) & (yy <= B); m = ndimage.gaussian_filter((hole & ~ins).astype(np.float32), 2.5)[..., None]; body[..., :3] = body[..., :3] * (1 - m) + fill * m
         bodyA = np.interp(xs, *zip(*c['top'])), np.interp(xs, *zip(*c['bot'])); body[..., 3] = np.where((yy > bodyA[0] - 6) & (yy < bodyA[1] + 6), 255, body[..., 3])
         for P in c['erase']: fin[poly(P), 3] = 0
-        inb = (yy > bodyA[0] + 3) & (yy < bodyA[1] - 3); fin[inb] = body[inb]  # 体の中のひれの段は体と同じ絵
+        inb = (yy > bodyA[0] + 3) & (yy < bodyA[1] - 3) & (xx >= c['top'][0][0]) & (xx <= c['top'][-1][0]);  # 尾びれの上まで体の色を塗らない
+        fin[inb] = body[inb]  # 体の中のひれの段は体と同じ絵
         st = np.unique(np.concatenate([np.linspace(c['top'][0][0], c['top'][-1][0], 81)])); f = lambda k: PchipInterpolator(*np.array(c[k], float).T)(st)
         j['stations'] = [[round(p['left'] - x * kx, 6), round(p['top'] - u * ky, 6), round(p['top'] - v * ky, 6)] for x, u, v in zip(st, f('top'), f('bot'))]
         j['snout'], j['tail'] = j['stations'][0][0], j['stations'][-1][0]; j['pect'] = None; p['ph'] = H; j['fan'] = dict(fans=fans, spines=sp)

@@ -149,9 +149,12 @@ function fixPectoral(d: PlateData, img: HTMLImageElement | HTMLCanvasElement, id
   //   ぼかすだけだと白いひれの色が平均に混ざって残り、透ける胸びれの「裏の色」が白っぽくなった（レビュー）
   //   体の段に胸びれが描かれておらず、模様（縞・うろこの網目）が続いている種は埋めない（埋めると消し跡がぼやけた斑に見えた）
   // SYNTH_PECT_AT の種も埋めない：胸びれの膜は裏の体の色を透かして見せるので、扇の模様を体に残す（埋めると無地の板になった）
-  if (pect.px[2] > 2 && pect.px[3] > 2 && !at && !(NOFILL.has(id) && !OFF.has('nofill'))) fillUnderFin(c, P, pect.px);
+  // 作り直した胸びれ（tools/pect.py）は、体に描かれた前の胸びれの型を段の下に別に持つ（fill の 5 番目＝型の始まる行）。使ったら消す
+  const f = d.fill;
+  if (f) { fillUnderFin(c, P, [f[0], f[1], f[2], f[3]], f[4]); c.clearRect(0, P.h * 2 + f[4], P.w, f[3]); }
+  else if (!d.pgen && pect.px[2] > 2 && pect.px[3] > 2 && !at && !((NOFILL.has(id) || d.nofill) && !OFF.has('nofill'))) fillUnderFin(c, P, pect.px);
   // ③ 胸びれの部品が体の皮（縞・斑点・うろこ）を切り抜いただけの種は、ひれの膜に描き直す（白い貼り紙に見えないように）
-  if (!synth && SKIN_PECT.has(id) && !OFF.has('skinpect') && pect.px[2] > 4 && pect.px[3] > 4) skinToFin(c, P, pect.px);
+  if (!synth && !d.pgen && SKIN_PECT.has(id) && !OFF.has('skinpect') && pect.px[2] > 4 && pect.px[3] > 4) skinToFin(c, P, pect.px);
   return cv;
 }
 
@@ -245,7 +248,7 @@ function skinToFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [numb
 }
 
 /** 胸びれの段のアルファを型にして、体の段のその場所を周りの色で埋める */
-function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [number, number, number, number]) {
+function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [number, number, number, number], row = 0) {
   const [fx, fy, fw, fh] = px;
   const pad = 18, grow = OFF.has("fillsmooth") ? 4 : 7; // 体に描かれたひれは段の型より少し大きい（縁の線が残った）
   const x0 = Math.max(0, fx - pad), y0 = Math.max(0, fy - pad);
@@ -253,7 +256,7 @@ function fillUnderFin(c: CanvasRenderingContext2D, P: PlateData['plate'], px: [n
   const W = x1 - x0, H = y1 - y0;
   if (W < 4 || H < 4) return;
   const body = c.getImageData(x0, y0, W, H);
-  const band = c.getImageData(0, P.h * 2, fw, fh); // 胸びれの段（左端から）
+  const band = c.getImageData(0, P.h * 2 + row, fw, fh); // 胸びれの段（左端から）
   // ひれの型（少し太らせる）
   const fin = new Uint8Array(W * H);
   for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
@@ -1119,6 +1122,7 @@ function applyTint(d: PlateData, cv: HTMLCanvasElement, id: string) {
 /** srcfin の板：体の輪郭の外へはみ出した胸びれの絵を、ひれの段から消す（胸びれは立体で別に作るので二重になる） */
 function cutPectOut(d: PlateData, cv: HTMLCanvasElement) {
   const q = d.pect?.px, P = d.plate, st = d.stations;
+  if (d.pgen) return; // 作り直した胸びれは、はみ出した絵を tools/pect.py が消してある
   if (!q || q[2] < 3 || q[3] < 3) return;
   const c = cv.getContext('2d', { willReadFrequently: true })!;
   const m = c.getImageData(0, P.h * 2, q[2], q[3]).data;
@@ -1230,7 +1234,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mode = modeOf(e), den = denOf(e);
-  const swim = { ...{ amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, vert: !OFF.has('vert') && (modeName(e) === 'cet' || FLAT_VERT.has(e.id) || (!!den && !den.rock)), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e), row: mode.row && !data.fan, med: mode.med }, skin: skinOf(e.id, e.grp), size: e.size };
+  const swim = { ...{ amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, vert: !OFF.has('vert') && (modeName(e) === 'cet' || FLAT_VERT.has(e.id) || (!!den && !den.rock)), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e), row: mode.row && !data.fan, med: mode.med }, skin: skinOf(e.id, e.grp), size: e.size, tri: OFF.has('tri') ? undefined : TRI[e.id] };
   const glint = NO_SCALES.has(e.id) ? 0 : 0.4;
   const { material } = fishMaterial(tex, build.length, build.zHead, swim, glint);
   let fin: SpeciesRender['fin'];
@@ -1242,6 +1246,9 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   // 実物の大きさにそろえる（板は GLB の大きさ。体長は e.size m）
   return { entry: e, build, material, fin, geometry: build.geometry, scale: e.size / build.length, mode, pectAmp: pectAmpOf(e) };
 }
+
+/** 上と前を向いた面の模様を、横の絵から向きごとに取る種（横からの投影だと引き伸ばされる）：[上の面に写す高さ, 左右の割合, 前後の割合, 前の面の強さ] */
+const TRI: Record<string, [number, number, number, number]> = { onidaruma: [0.125, 0.55, 0.85, 1], lionfish: [0.3, 0.7, 1, 1], kirinmino: [0.38, 0.6, 1, 1] };
 
 // ---------------- 個体の動き
 const HIST = 48; // 向きの履歴（約 1.6 秒）
@@ -1356,7 +1363,7 @@ export class FishGroup {
     for (const p of this.props) p.visible = on;
     for (const m of [this.sp.material, this.sp.fin?.material]) {
       const u = m?.userData.uniforms; if (!u) continue;
-      u.uClip.value = on ? den.show + 0.1 : 99; u.uPivot.value = on ? den.show : 0.3; u.uBendV.value = on ? 1 : u.uVert.value > 0.5 ? 0 : 1;
+      u.uClip.value = on ? den.show + (den.rock ? 0.32 : 0.1) : 99; u.uDenFade.value = on && den.rock ? 0.3 : 0; u.uPivot.value = on ? den.show : 0.3; u.uBendV.value = on ? 1 : u.uVert.value > 0.5 ? 0 : 1;
       u.uVert.value = on && !den.rock ? 1 : 0;
       if (!on) u.uBendV.value = 1;
     }

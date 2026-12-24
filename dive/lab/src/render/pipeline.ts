@@ -73,12 +73,13 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tColor;
 uniform vec2 uRes;
-uniform float uFocus, uAperture, uDofOn, uExposure, uTime, uGrain, uUnder, uFar;
+uniform float uFocus, uAperture, uDofOn, uExposure, uTime, uGrain, uUnder, uFar, uKeep;
 uniform vec3 uWB;
 // 錯乱円（画素）。薄いレンズ：c ∝ |1/焦点距離 − 1/距離|
 // 泳ぐ時（uFar=1）：手前はくっきり、遠いほど水の濁りでにじむ（空気遠近のような見え方。8 m からにじみ始め 30 m で最大）
 float coc(float d) {
   if (uFar > 0.5) return smoothstep(8.0, 30.0, d) * 3.5 * uRes.y / 720.0;
+  d = uFocus + sign(d - uFocus) * max(0.0, abs(d - uFocus) - uKeep); // 見ている魚の体の範囲はくっきり（近くで見ると、手前の顔や左右の片側だけがぼやけた）
   return clamp(uAperture * abs(1.0 / uFocus - 1.0 / max(d, 0.05)) * uRes.y * 0.02, 0.0, 14.0);
 }
 vec3 aces(vec3 x) { const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14; return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0); }
@@ -136,6 +137,7 @@ export class Pipeline {
   copyMat: THREE.ShaderMaterial;
   scale = 1;
   focus = 3;
+  keep = 0; // 焦点の前後で、ぼかさない幅（m）
   dofOn = true;
   /** 泳ぐ時の遠くだけのにじみ */
   farBlur = false;
@@ -178,6 +180,7 @@ export class Pipeline {
         uFocus: { value: 3 },
         uAperture: { value: 0.35 },
         uFar: { value: 0 },
+        uKeep: { value: 0 },
         uDofOn: { value: 1 },
         uExposure: { value: 1.25 },
         uTime: OPTICS.uTime,
@@ -274,6 +277,7 @@ export class Pipeline {
     }
     const f = this.finalMat.uniforms;
     f.uFocus.value = this.focus;
+    f.uKeep.value = this.keep;
     f.uDofOn.value = this.dofOn || this.farBlur ? 1 : 0;
     f.uFar.value = this.dofOn ? 0 : this.farBlur ? 1 : 0;
     f.uUnder.value = cam.position.y < 0 ? 1 : 0;

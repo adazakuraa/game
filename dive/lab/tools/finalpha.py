@@ -7,7 +7,7 @@
 もう一度掛けない（srcfin.py で板を作り直したら、その後に 1 回だけ）。
 
 使い方: finalpha.py <板のフォルダ> <出力> <素材フォルダ,素材フォルダ,...（先にある方を使う）> [id,id|all]
-種ごとの扱いは finclass.json：solid＝透けない（肉質・厚い皮のひれ）、floor＝種ごとの最小の不透明度、
+種ごとの扱いは finclass.json：solid＝透けない（肉質・厚い皮のひれ）、floor＝種ごとの最小の不透明度（無ければ grp＝群の既定）、
 bodyline.json：体の輪郭の直し、cap＝膜の最大の不透明度（色の濃いひれも、わずかに向こうが透ける）
 """
 import json, os, sys
@@ -17,6 +17,9 @@ from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLS = json.load(open(os.path.join(HERE, 'finclass.json')))
 LINE = json.load(open(os.path.join(HERE, 'bodyline.json')))
+CAT = {c['id']: c['grp'] for c in json.load(open(os.path.join(HERE, '..', 'catalog.json')))}
+floor = lambda i: CLS['floor'].get(i, CLS['grp'].get(CAT.get(i, '-'), .75))
+pfloor = lambda i: CLS['pect'].get(i, CLS['pgrp'].get(CAT.get(i, '-'), CLS['pgrp']['_']))
 FLAT = {c['id'] for c in json.load(open(os.path.join(HERE, '..', 'catalog.json'))) if c.get('flat')}
 A0, A1 = 140, 255
 
@@ -47,11 +50,13 @@ def bodymask(j):
     ImageDraw.Draw(im).polygon([(X(s[0]), Y(s[1])) for s in st] + [(X(s[0]), Y(s[2])) for s in st[::-1]], fill=255)
     return np.array(im) > 0, (X(st[0][0]), X(st[-1][0]))
 
-def bodyline(i, j):
+def bodyline(i, j, sil=None):
     """体の輪郭がひれの付け根まで含んでいる所を削る（ひれが厚い肉の塊になり、透けない）。
     bodyline.json：d＝背、a＝腹の線 [吻からの位置, 高さ]（体長の 1/10 が 1。高さは吻端の中心から）、end＝体の終わり（尾びれを含んでいた種）"""
     st = [list(q) for q in j['stations']]; x0, L = st[0][0], st[0][0] - st[-1][0]; ym = (st[0][1] + st[0][2]) / 2; f = LINE.get(i, {})
     s = np.array([(x0 - q[0]) / L for q in st]); t = np.array([q[1] for q in st]); b = np.array([q[2] for q in st])
+    P = j['plate']; kp = (P['left'] - P['right']) / P['w']  # D・A：板の画素 [x, y] で書いた線
+    f = dict(f); f.update({k.lower(): [[(x0 - (P['left'] - x * kp)) / L * 10, (P['top'] - y * kp - ym) / L * 10] for x, y in f[k]] for k in 'DA' if k in f})
     for k, sg in (('d', 1), ('a', -1)):
         if k in f:
             q = np.array(f[k]) / 10; y = np.interp(s, q[:, 0], q[:, 1]) * L + ym; m = (s >= q[0, 0]) & (s <= q[-1, 0])
@@ -64,7 +69,54 @@ def bodyline(i, j):
         k = int(max(np.searchsorted(s, .55), np.argmax(t))); t[k:] = np.minimum.accumulate(t[k:])
         k = int(max(np.searchsorted(s, .55), np.argmin(b))); b[k:] = np.maximum.accumulate(b[k:])
         bad = t - b < .01 * L; m = (t + b) / 2; t = np.where(bad, m + .005 * L, t); b = np.where(bad, m - .005 * L, b)
+    if sil is not None and i not in FLAT and 'nonotch' not in f: t, b = notch(j, s, t, b, sil)
     j['stations'] = [[q[0], round(float(u), 6), round(float(v), 6)] for q, u, v in zip(st, t, b)]
+
+def notch(j, s, t, b, sil):
+    """背びれ・しりびれと尾びれの間の切れ込みで、体の輪郭が魚の外へ角ばって出ている所を、実際の尾柄までなめらかに絞る（ひれの「区切れ目」に見えていた）"""
+    p = j['plate']; w, h = p['w'], p['h']; L = j['stations'][0][0] - j['stations'][-1][0]
+    X = lambda q: (p['left'] - q) / (p['left'] - p['right']) * w; Y = lambda y: (p['top'] - y) / (p['top'] - p['bottom']) * h; U = lambda v: p['top'] - v / h * (p['top'] - p['bottom'])
+    m = ndimage.binary_opening(sil, iterations=2); n = len(s); rt, rb = np.full(n, np.nan), np.full(n, np.nan)
+    xs = np.clip([int(round(X(q[0]))) for q in j['stations']], 0, w - 1); k9 = int(np.searchsorted(s, .985)) - 1; cc = float(Y((t[k9] + b[k9]) / 2))
+    col = np.flatnonzero(m[:, xs[k9]]);
+    if not len(col): return t, b
+    lab = np.split(col, np.flatnonzero(np.diff(col) > 1) + 1); run = min(lab, key=lambda q: abs((q[0] + q[-1]) / 2 - cc)); c = (run[0] + run[-1]) / 2  # 尾柄の芯
+    for q in range(n - 1, -1, -1):
+        if s[q] < .68: break
+        y = int(round(c)); cl = m[:, xs[q]]
+        if not cl[y]: break
+        u = d = y
+        while u > 0 and cl[u - 1]: u -= 1
+        while d < h - 1 and cl[d + 1]: d += 1
+        rt[q], rb[q] = U(u), U(d + 1)
+        if d - u < .3 * h: c = .7 * c + .3 * (u + d) / 2
+    def fix(v, r, sg):  # sg=1 背、-1 腹。値は外向きが正
+        v, r = v * sg, r * sg; bad = np.flatnonzero((s > .7) & (v > r + .012 * L))
+        if not len(bad): return v * sg
+        k = bad[0]; o = v.copy(); o[k:] = np.where(np.isnan(r[k:]), v[k:], np.minimum(v[k:], r[k:]))
+        e = float(np.nanmin(o[k:min(n, k + 4)])); sa = max(.5, s[k] - max(.12, min(.24, (v[k] - e) / L * 1.6))); a = int(np.searchsorted(s, sa)); g = (v[a] - v[max(0, a - 3)]) / max(1e-6, s[a] - s[max(0, a - 3)]); H = s[k] - s[a]
+        f = (s[a:k] - s[a]) / H; g = float(np.clip(g, -3 * L, 0)); ge = min(0., (e - v[a]) / H * .25)
+        o[a:k] = np.minimum(v[a:k], (2*f**3 - 3*f**2 + 1) * v[a] + (f**3 - 2*f**2 + f) * H * g + (-2*f**3 + 3*f**2) * e + (f**3 - f**2) * H * ge)
+        o[k:] = np.minimum.accumulate(np.minimum(o[k:], e)); return o * sg
+    t2, b2 = fix(t, rt, 1), fix(b, rb, -1); bad = t2 - b2 < .02 * L
+    return np.where(bad, t, t2), np.where(bad, b, b2)
+
+def cutgap(i, j, a, B):
+    """背びれ・しりびれと尾びれのすき間に残った素材の背景（無地の灰色と、角ばった埋め草）をひれの段から抜く"""
+    p = j['plate']; w, h = p['w'], p['h']; st = j['stations']; f = a[h:2 * h]; C = f[..., :3].astype(np.float32) / 255; sil = f[..., 3] > 100
+    X = lambda q: (p['left'] - q) / (p['left'] - p['right']) * w; xa, xb = X(st[0][0]), X(st[-1][0]); L = xb - xa
+    G = np.stack([ndimage.gaussian_filter(C[..., k], 1.2) for k in range(3)], -1); mu = np.stack([ndimage.uniform_filter(C[..., k], 5) for k in range(3)], -1); sq = np.stack([ndimage.uniform_filter(C[..., k] ** 2, 5) for k in range(3)], -1)
+    sd = np.sqrt(np.maximum(0, sq - mu ** 2)).max(-1); near = np.abs(G - B).max(-1)
+    cand = ((near < .055) & (sd < .022)) | ((sd < .0045) & (near < .45) & (G.max(-1) > .12))
+    xx = np.arange(w)[None, :]; cand &= sil & (xx > xa + .74 * L) & (xx < xb + .1 * L)
+    cand = ndimage.binary_opening(cand, iterations=1); grow = ndimage.binary_dilation(cand, iterations=2) & (near < .16) & sil; cand = cand | grow
+    lab, n = ndimage.label(cand | ~sil); keep = np.zeros(n + 1, bool); keep[np.unique(lab[~sil])] = True; keep[0] = False
+    cut = keep[lab] & sil; cut = ndimage.binary_dilation(cut, iterations=1) & sil & ((near < .3) | cut)
+    # 切り離された小さな破片も消す
+    rest = sil & ~cut; lab, n = ndimage.label(rest)
+    if n > 1:
+        sz = np.bincount(lab.ravel()); sz[0] = 0; small = (sz < 250) & (np.arange(n + 1) > 0); fr = small[lab] & (xx > xa + .74 * L); cut |= fr
+    f[cut, 3] = 0; return int(cut.sum())
 
 def one(i, src, out, refs):
     j = json.load(open(f'{src}/{i}.json')); a = np.array(Image.open(f'{src}/{i}.webp').convert('RGBA'))
@@ -72,8 +124,9 @@ def one(i, src, out, refs):
     if j.get('finop'): return i, 'もう掛けてある'
     if not f or not j.get('srcfin') or j.get('puff') or i in CLS['solid']:
         return i, '不透明のまま'
-    bodyline(i, j)
-    p = j['plate']; w, h = p['w'], p['h']; B = bgcolor(f); fl = CLS['floor'].get(i, CLS['floor']['_']); L = p['w'] * .8
+    if i not in FLAT and i not in CLS.get('thread', []) and i not in CLS.get('nogap', []): cutgap(i, j, a, bgcolor(f))
+    bodyline(i, j, a[j['plate']['h']:2 * j['plate']['h'], :, 3] > 100)
+    p = j['plate']; w, h = p['w'], p['h']; B = bgcolor(f); fl = floor(i); L = p['w'] * .8
     body, (xa, xb) = bodymask(j); L = xb - xa
     C = a[h:2 * h, :, :3].astype(np.float32) / 255; al = a[h:2 * h, :, 3]; m = al > 100
     if i in CLS.get('thread', []):  # 糸のように伸びるひれ：糸に囲まれた無地の背景を抜き、糸を 1 画素ずつ太らせる（遠目で途切れない）
@@ -105,7 +158,7 @@ def one(i, src, out, refs):
         yy = np.clip(np.arange(fh) + Y0, 0, h - 1); xq = np.clip(np.arange(fw) + X0, 0, w - 1); bk = bk[yy][:, xq]
         Cp = P[..., :3].astype(np.float32) / 255; Cg = np.stack([ndimage.gaussian_filter(Cp[..., k], 1) for k in range(3)], -1)
         q = minop(Cg, bk); mm = pm.astype(np.float32); sg = max(1.5, fw * .03); base = ndimage.gaussian_filter(q * mm, sg) / np.maximum(ndimage.gaussian_filter(mm, sg), 1e-3)
-        flp = CLS['pect'].get(i, max(CLS['pect']['_'], fl)); op = np.minimum(cap, shape(flp, np.clip(np.maximum(base * .9, q) * gain, 0, 1)))
+        flp = pfloor(i); op = np.minimum(cap, shape(flp, np.clip(np.maximum(base * .9, q) * gain, 0, 1)))
         rt = np.clip(1 - np.arange(fw) / max(1, fw * .22), 0, 1)[None, :]; op = np.maximum(op, rt)
         F = np.clip((Cp - (1 - op[..., None]) * bk) / np.maximum(op[..., None], .3), 0, 1)
         P[..., :3] = np.where(pm[..., None], F, Cp) * 255; P[..., 3] = np.where(pm, A0 + (A1 - A0) * op, 0); a[2 * h:2 * h + fh, :fw] = P; ps = round(float(np.median(op[pm])), 2) if pm.any() else 1

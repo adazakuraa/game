@@ -37,6 +37,7 @@ const MODE: Record<string, Mode> = {
   anb: { env: ANG, lambda: 0.7, amp: 1.0, cruise: 0.3, school: 0, fins: 0.3, glide: 0, stay: 9, rest: true, view: 0.3 }, // 底で休み、時々体をくねらせて移る（オオカミウオ・ハイギョ・アナゴ）
   shk: { env: [0.02, -0.06, 0.15], lambda: 1.0, amp: 1.0, cruise: 0.45, school: 0, fins: 0.0, glide: 0.2 }, // サメ（大きいほどゆっくり）
   pip: { env: [0.003, 0.0, 0.012], lambda: 1.6, amp: 1.0, cruise: 0.22, school: 0, fins: 1.6, glide: 0, stay: 1.5, med: [0.5, 40, 0.0, 6], view: 0.15 }, // ヨウジウオ・タツノオトシゴ・ヤガラ（体は棒のまま、小さなひれを細かく）
+  pie: { env: [0.012, 0.0, 0.04], lambda: 0.85, amp: 1.0, cruise: 0.3, school: 0, fins: 1.2, glide: 0, stay: 1, med: [0.4, 30, 0.0, 5], view: 0.25 }, // オイランヨウジ：細い体をウナギのようにくねらせる
   lea: { env: [0.002, 0.0, 0.01], lambda: 1.6, amp: 1.0, cruise: 0.12, school: 0, fins: 0.8, glide: 0, stay: 5, view: 0.08 }, // リーフィーシードラゴン（海藻のように漂う）
   bot: { env: SUB, lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.6, glide: 0, stay: 6, rest: true, view: 0.03 }, // 底に座ってじっとする（カサゴ・ハゼ・コチ・ヒラメ）
   stl: { env: SUB, lambda: 0.95, amp: 1.0, cruise: 0.0, school: 0, fins: 0.2, glide: 0, stay: 30, rest: true, view: 0.02 }, // ほとんど動かない待ち伏せ（オコゼ・アンコウ）
@@ -56,7 +57,7 @@ const SPECIES_MODE: Record<string, string> = {
   ...set('shk', 'tsumaguro shirowani nitari hammerhead whaleshark hohojirozame yogore ondenzame helicoprion mosasaurus rabuka'),
   ...set('ang', 'zebrautsubo hanahige hanabirautsubo moray gardeneel nishikianago nutaunagi'),
   ...set('anb', 'maanago ookamiuo itachiuo noro lungfish dojou nekozame'),
-  ...set('pip', 'herayagara hekoayu lagoonpipefish tatsunootoshigo pygmyseahorse'), leafyseadragon: 'lea',
+  ...set('pip', 'herayagara hekoayu tatsunootoshigo pygmyseahorse'), leafyseadragon: 'lea', lagoonpipefish: 'pie',
   ...set('stl', 'onidaruma kiankou kumadorikaeruankou dangouo denkinamazu soccerpleco'),
   ...set('bot', 'hoshigonbe sarasagonbe benigonbe kudagonbe takanohadai flounder ohyou magochi yomegochi-female nisikiteguri ogurotoragisu houbou ainame hokke kajika kawayoshinobori nankyokukajika kooriuo shinkaikusauo namazu gigi doryaspis'),
   ...set('hov', 'ittoudai akaei2 aonomehata kanmonhata sarasahata yukatahata nunosarashi kue kihassoku kokuhanara barahata rurihata kinsenishimochi sukashitenjiku hatampo kinmemodoki2 matsukasa chouchoukoshoudai musujikoshoudai tsubametanabatauo clownfish hanabirakuma oyanirami bluegill blackbass flamingocichlid coelacanth menadoensis angler tengudai higedai kasago akoudai hatatatehaze shikonhatatatehaze nejirinbou odorihaze ryuuguuberaginpo elephantnose'),
@@ -76,7 +77,7 @@ const SURFACE = new Set('yotsumeuo okizayori sanma medaka silverarowana teppouuo
 /** 尾で泳ぐのに、分類では胸びれで漕ぐ群に入っている種 */
 const TAIL = new Set('kurohoshimanjuu tsubameuo akakukuri-juv himetsubameuo ginkagami'.split(' '));
 /** 体の傾き（rad、頭上がりが +）：ヘコアユは頭を下にして泳ぐ */
-const TILT: Record<string, number> = { hekoayu: -1.4 };
+const TILT: Record<string, number> = { hekoayu: -Math.PI / 2 };
 /** 体を上下に打つ平たい魚（カレイの仲間：体を横に倒しているので、左右の波が上下になる） */
 export const FLAT_VERT = new Set(['flounder', 'ohyou']);
 /** 穴・砂から体の一部だけを出して暮らす種。show＝外に出す長さ（体長比）、pitch＝体の向き（rad、上が +）、n＝数、rock＝岩の穴 */

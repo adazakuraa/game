@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { addFans, type FanData } from './fan';
 import { OFF } from '../flags';
+import { addJaws, type JawData } from './jaw';
 import { FIN_FRINGE, FLAT_FORM, fringeAt, formK, formOf, sectionOf, type BodyForm } from './shapes';
 
 export type PlateData = {
@@ -23,6 +24,12 @@ export type PlateData = {
   fins: { x0: number; x1: number; y0: number; y1: number } | null;
   swim: { freq?: number; amp?: number; lambda?: number };
   finop?: number; // 1＝ひれのアルファに不透明度が入っている（tools/finalpha.py）
+  touch?: number; // 1＝種ごとの手直し済み（tools/touch.py）
+  nofill?: number; // 1＝胸びれの下の体を絵の側で直してある（周りの色で埋めない）
+  pgen?: number; // 1＝胸びれを作り直した板（tools/pect.py）
+  fill?: number[]; // 体に描かれた前の胸びれの型 [x, y, 幅, 高さ, 段の中の行]
+  eyeb?: number; // 目の膨らみ（目の半径に対する比。既定 0.42）
+  jaw?: JawData; // 開いた口（jaw.ts）
   fan?: FanData; // 扇のように開く胸びれと、1 本ずつの棘（tools/fan.py）
   srcfin?: number; // 1＝ひれの段が素材の輪郭から作った「魚の全体」（tools/srcfin.py）
   puff?: { w: number; h: number; max: number; z: number[] }; // 曲がった体（タツノオトシゴ類）：板の格子ごとの厚さ（半分、0〜255）。輪切りのロフトの代わりに使う
@@ -56,7 +63,7 @@ type Arrays = { pos: number[]; nor: number[]; uv: number[]; uvb: number[]; s: nu
 // lift：胸びれ全体（付け根も）を上へずらす量（体長比）。板の胸びれが体の下に離れて付いている種（ウミテング）
 // up：付け根が板の胸びれの下の縁（翼が上へ描かれた種）。dih：付け根から後ろへの長さあたりの上下（droop の打ち消し）
 // 翼・扇の胸びれの種（トビウオ・ホウボウ・ハナミノカサゴ・ウミテング・ハオコゼ）は ?off=wing で前の版
-const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number; up?: boolean; dih?: number; edge?: number }> = {
+const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number; up?: boolean; dih?: number; edge?: number; stick?: number }> = {
   tobiuo: { splay: 0.35, roll: 0.2 },
   // 胸びれが直角に突き出る・体から浮いて見えた種（レビュー）。実物は泳ぐ時に体に沿わせて斜め後ろへ寝かせている
   matsukasa: { splay: 0.14, roll: 0.1 },
@@ -65,14 +72,14 @@ const PECT_POSE: Record<string, { splay?: number; roll?: number; lift?: number; 
   nodoguro: { splay: 0.12, roll: 0.08 },
   ittoudai: { splay: 0.12, roll: 0.08 },
   barahata: { splay: 0.16, roll: 0.1 },
-  onidaruma: { splay: 0.2, roll: 0.55 }, // 付け根が低く大きい：真下へ垂れると腹の下に円盤が浮いて見えるので、下半分を横へ寝かせる
+  onidaruma: { splay: 0.16, roll: 0.5, stick: 0.45 }, // 付け根が低く大きい：真下へ垂れると腹の下に円盤が浮いて見えるので、下半分を横へ寝かせる
   onikinme: { splay: 0.14, roll: 0.1 },
   umitengu: { splay: 0.25, roll: 1.45, lift: 0.055 }, // ウミテング：翼のような胸びれを水平に広げる
   lionfish: { splay: 0.9, roll: 0.3 }, // ハナミノカサゴ：大きな扇を横へ開く
 };
 
 // 翼・扇の胸びれ（2026-12 wing3）。体の側面に付け根を食い込ませ、上・前から見ても広げた面が見えるように
-const WING_POSE: Record<string, { splay?: number; roll?: number; lift?: number; up?: boolean; dih?: number; edge?: number }> = {
+const WING_POSE: Record<string, { splay?: number; roll?: number; lift?: number; up?: boolean; dih?: number; edge?: number; stick?: number }> = {
   // トビウオ：翼（板では体の上へ描かれた胸びれ）を、付け根（下の縁）を体高の上 1/3 に置いて、ほぼ水平に外へ広げる
   tobiuo: { splay: 0.2, roll: 1.45, lift: 0.035, up: true, dih: 0.12 },
   // ホウボウ：大きな胸びれを左右へ扇のように開く（体に沿って畳まない）
@@ -87,6 +94,7 @@ const FIN_WEDGE = new Set(['kingyohanadai', 'akaei2']);
 const PELVIC: Record<string, [number, number, number]> = {
   kingyohanadai: [0.25, 0.45, 0.45],
   akaei2: [0.33, 0.55, 0.45],
+  indohimeji: [0.36, 0.56, 0.4],
 };
 
 const TOP_PROF: Record<string, [number, number][] | null> = {
@@ -504,6 +512,8 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       }
     }
   }
+  const sJaw = d.jaw ? sOf(P.left - (d.jaw.x * (P.left - P.right)) / P.w) : 0;
+  if (d.jaw) { while (rings.length && rings[0].s < sJaw + 1e-4) rings.shift(); rings.unshift({ s: sJaw, fin: false }); }
   const dupRing = rings.findIndex((r) => r.fin); // ひれの段の最初の輪（前の輪と同じ位置）
   for (const ring of rings) {
     const s = ring.s;
@@ -536,6 +546,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
         const gT = Math.exp(-(((hh * Math.abs(c)) / (form.trunk * L)) ** 2));
         const wing = form.wing ?? 0.25;
         lat = w * Math.sign(sn) * (wing + (1 - wing) * gT) * Math.pow(Math.abs(sn), 2 / (sn >= 0 ? form.nTop : form.nBot)) * (sn < 0 ? form.under ?? 1 : 1);
+        if (form.knob && sn > 0) { const [ks, ky, kr, kh] = form.knob, q = ((s - ks) ** 2 + (Math.abs(y - yc) / L - ky) ** 2) / (kr * kr); lat += kh * L * Math.exp(-q); } // 目と噴水孔の盛り上がり
       }
       if (fringe) {
         // 体の芯（ひれを除いた高さ）で断面を作り直す。芯の外は膜の厚さ
@@ -858,8 +869,10 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
           // 体の輪郭の外（腹や背の縁より外）の点は、表面が無い（0）ので動かさない（中心へ引き込まない）
           if (surfV > 0) {
             let ax = Math.abs(xx) + (surfV * 0.97 - root0) * wR;
-            const lift = 0.004 * L * Math.min(1, r / Math.max(1e-6, 0.25 * pectLen));
-            ax = Math.max(ax, surfV * 0.97 + lift);
+            if (pose?.stick) { const q = Math.min(1, r / (pose.stick * pectLen)); ax += (surfV * 0.97 - ax) * (1 - q * q * (3 - 2 * q)); } // 付け根の列を、上から下まで体の表面に付ける
+            // 体の面はふくらんでいるので、粗い格子の面が弦で横切って埋まる。後ろほど少し離して、上半分が消えないようにする（?off=pectlift）
+            const q = Math.min(1, r / Math.max(1e-6, 0.25 * pectLen)), old = OFF.has('pectlift');
+            ax = Math.max(ax, surfV * (old ? 0.97 : 0.97 + 0.04 * q) + (old ? 0.004 : 0.009) * L * q);
             xx = side * ax;
           }
         }
@@ -883,6 +896,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     }
   }
 
+  if (d.jaw) { const c = contour(sJaw); addJaws(d.jaw, { vert, idx: A.idx, L, W: P.w, h: P.h, T, k: (P.left - P.right) / P.w, t: c.t, b: c.b, w: halfWidth(sJaw), z: zOf(xHead - sJaw * L), s: sJaw }); }
   if (d.fan) addFans(d.fan, { vert, idx: A.idx, L, plate: P, T, zOf, sOf, latAt, PECT: KIND.pect, FIN: KIND.fin });
 
   // ---- 目：体の表面から出た球の一部（左右）
@@ -897,7 +911,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const yn = Math.min(0.95, Math.abs(e.y + dyE - yc) / hh);
     const n = e.y + dyE >= yc ? form.nTop : form.nBot;
     const surf = puff ? puffAt(e.x, e.y) : SEC ? latAt(sE, yc + Math.sign(e.y + dyE - yc) * yn * hh) : halfWidth(sE) * Math.pow(1 - Math.pow(yn, n), 1 / n);
-    const R = e.r * 1.08, bulge = e.r * 0.42;
+    const R = e.r * 1.08, bulge = e.r * (d.eyeb ?? 0.42);
     const eyeJoin = joins && !OFF.has('eyerim');
     const NA = 16, NB = 6;
     for (const side of [1, -1]) {

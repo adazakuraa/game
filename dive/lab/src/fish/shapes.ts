@@ -9,7 +9,7 @@ export type BodyForm = { k: number[]; nTop: number; nBot: number; maxW?: number;
   // head：平たい頭（ジンベエザメ）＝[吻端の半分の高さ, 頭の半分の高さ（÷体長）, 頭の終わりの s, 背が板の高さに戻る s]。eyeAt：目の位置 [x, y, 半径]（GLB の座標）
   head?: [number, number, number, number]; eyeAt?: [number, number, number]; pectV?: number;
   // 平たい魚（FLAT_FORM）だけ：trunk＝中央の胴の半幅 ÷ 体長、wing＝翼の厚さ（胴に対する比）、under＝腹側の厚さ（背に対する比）、vtail＝尾びれを縦に
-  trunk?: number; wing?: number; under?: number; vtail?: boolean;
+  knob?: [number, number, number, number]; /* 背の左右の目の盛り上がり [s, 中心からの距離, 半径, 高さ]（体長比） */ trunk?: number; wing?: number; under?: number; vtail?: boolean;
   // ped：尾柄の端の s を決め打ち（体の後ろにひれが混ざって板の高さが増え、尾柄が体の中ほどと測られる種。?off=pedfix で前の版）
   ped?: number;
   // boxUV：[上下の面で板の内側へ寄せる割合, 前の面として扱う s の範囲]（ハコフグ）
@@ -112,7 +112,7 @@ export const SPECIES_FORM: Record<string, BodyForm> = {
   moyoufugu: F([1.0, 1.05, 1.0, 0.95, 0.9, 0.8, 0.8], 2.1, 2.3, { maxW: 0.2 }),
   herayagara: F([1.0, 0.95, 0.85, 0.68, 0.58, 0.52, 0.5], 1.9, 2.0, { maxW: 0.025 }), // ヘラヤガラ：吻の管は丸く、胴は側扁（幅は体高の 6 割ほど）
   aoyagara: F([1.0, 1.0, 0.95, 0.95, 0.95, 1.0, 1.0], 2.0, 2.0, { maxW: 0.025 }),
-  hanabirautsubo: F([0.9, 0.95, 0.85, 0.75, 0.6, 0.45, 0.35], 2.0, 2.0, { maxW: 0.05 }), // ウツボ：尾は側扁
+  hanabirautsubo: F([0.9, 0.85, 0.66, 0.56, 0.48, 0.4, 0.3], 2.0, 2.0, { maxW: 0.037 }), // ウツボ：尾は側扁
   tsumaguro: F([0.8, 0.95, 0.95, 0.85, 0.75, 0.75, 0.9], 2.1, 2.4, { maxW: 0.09 }), // サメ：腹が平ら気味
   ootenjiku: F([1.0, 1.15, 1.1, 0.95, 0.8, 0.7, 0.8], 2.2, 3.0, { maxW: 0.1 }),
   kaeruanko: F([1.0, 1.05, 1.0, 0.85, 0.7, 0.6, 0.7], 2.0, 2.4, { maxW: 0.2 }), // カエルアンコウ：丸い
@@ -347,6 +347,10 @@ export const FIN_FRINGE: Record<string, FinFringe> = {
  * エイの盤は中央が厚く、翼の縁へ薄くなる
  */
 export const FLAT_FORM: Record<string, BodyForm> = {
+  // アカエイの仲間：目の後ろの胴がいちばん高く盛り上がり、翼は薄い。目は背の上に突き出る
+  madaraei: F([0.2, 0.34, 0.26, 0.14, 0.1, 0.3, 1.0], 2.3, 2.0, { maxW: 0.1, trunk: 0.13, wing: 0.16, under: 0.32, knob: [0.165, 0.058, 0.024, 0.02] }),
+  reefstingray: F([0.2, 0.42, 0.33, 0.2, 0.18, 0.8, 1.0], 2.3, 2.0, { maxW: 0.075, trunk: 0.105, wing: 0.16, under: 0.32, knob: [0.15, 0.047, 0.022, 0.02] }),
+  stingray: F([0.2, 0.4, 0.28, 0.13, 0.1, 0.3, 1.0], 2.3, 2.0, { maxW: 0.075, trunk: 0.12, wing: 0.16, under: 0.35 }),
   '-': OFF.has('section') ? F([0.5, 0.3, 0.2, 0.17, 0.18, 0.35, 0.6], 1.35, 1.35, { maxW: 0.07 })
     // カレイの仲間：頭と、背骨に沿った身が厚く、ひれの付け根へ向かって薄くなる。裏側はほぼ平ら
     : F([0.7, 0.42, 0.27, 0.22, 0.24, 0.45, 0.8], 2.2, 2.4, { maxW: 0.062, trunk: 0.13, wing: 0.38, under: 0.6 }),
