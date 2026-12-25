@@ -12,7 +12,7 @@ import { AREAS } from './world/areas';
 import type { Area } from './world/area';
 import { buildSnow } from './world/snow';
 import { denOf, modeOf } from './fish/swim';
-import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
+import { FishGroup, loadSpecies, schoolList, schoolSize, type SpeciesEntry, type SpeciesRender } from './fish/fishes';
 import SPECIES from '../species.json';
 import CATALOG from '../catalog.json';
 import { GLASS_LAYER, SPECIALS, type Creature, type Special } from './creatures';
@@ -143,6 +143,8 @@ function dropFar() {
     for (const m of [sp.material, sp.fin?.material]) if (m) { for (const v of Object.values(m)) if (v instanceof THREE.Texture && v !== (scene.environment as unknown)) v.dispose(); m.dispose(); }
   }
 }
+/** 「群れ」メニューで見ている群れ。g は読み込みが済むと入る */
+let watch: { id: string; g: FishGroup | null; c: THREE.Vector3; r: number; dist: number; zoom: number; scare: number } | null = null;
 let loadedCount = 0;
 let loadRun = 0;
 async function loadAll() {
@@ -151,7 +153,7 @@ async function loadAll() {
   const queue = entries.filter((e) => !loaded.has(e.id));
   const workers = Array.from({ length: 6 }, async () => {
     while (queue.length && run === loadRun) {
-      const e = queue.shift()!;
+      const e = queue.splice(Math.max(0, queue.findIndex((x) => x.id === watch?.id)), 1)[0]; // 「群れ」で選んだ種を先に
       try {
         const sp = await loadSpecies(PLATES, e);
         if (run !== loadRun) return; // 読み込み中にエリアが変わった
@@ -169,6 +171,7 @@ async function loadAll() {
   await Promise.all(workers);
 }
 
+function schoolCount(id: string) { const n = schoolSize(id); return Math.max(1, Math.round(n * (mobile && n > 3 ? 0.6 : 1))); }
 function spawn(sp: SpeciesRender) {
   // 住みか：岩の近く（底の魚は岩の根元、群れは少し上）
   const e = sp.entry;
@@ -199,7 +202,7 @@ function spawn(sp: SpeciesRender) {
       if (room > 0.7) break;
     }
   }
-  const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile && schoolSize(e.id) > 3 ? 0.6 : 1)));
+  const n = schoolCount(e.id);
   const den = denOf(e); let face = 0;
   if (den) { // 穴の種：岩のすぐ脇の床（砂の種は岩から少し離す）
     // いくつかの岩のまわりを見て、床が平らで、口の前が開けている所を選ぶ
@@ -231,7 +234,7 @@ function hashStr(s: string) {
 }
 
 // ---------------- パネルを閉じる（✕ 閉じる、または画面の何もない所をタップ）
-function closePanels() { for (const id of ['panel', 'list', 'areas']) $(id).classList.remove('show'); }
+function closePanels() { for (const id of ['panel', 'list', 'areas', 'schools']) $(id).classList.remove('show'); }
 function addClose(box: HTMLElement) {
   const b = document.createElement('button');
   b.textContent = '✕ 閉じる';
@@ -268,6 +271,7 @@ function respawnFish() {
   loadAll();
 }
 function setArea(id: string, first = false) {
+  endWatch();
   const def = AREAS.find((d) => d.id === id) ?? AREAS[0];
   if (area) { areaHolder.remove(area.group); area.dispose?.(); }
   const t0 = performance.now();
@@ -289,6 +293,7 @@ function setArea(id: string, first = false) {
   const u = new URL(location.href); u.searchParams.set('area', def.id); u.searchParams.delete('spot'); history.replaceState(null, '', u);
 }
 function gotoSpot(i: number) {
+  endWatch();
   if (!area.views.length) return;
   spotIdx = ((i % area.views.length) + area.views.length) % area.views.length;
   const v = area.views[spotIdx];
@@ -318,7 +323,7 @@ function stepArea(d: number) {
     box.appendChild(b);
   }
 }
-$('bArea').addEventListener('click', () => { $('areas').classList.toggle('show'); $('list').classList.remove('show'); $('panel').classList.remove('show'); });
+$('bArea').addEventListener('click', () => { $('schools').classList.remove('show'); $('areas').classList.toggle('show'); $('list').classList.remove('show'); $('panel').classList.remove('show'); });
 $('bAPrev').addEventListener('click', () => stepArea(-1));
 $('bANext').addEventListener('click', () => stepArea(1));
 $('bSpot').addEventListener('click', () => gotoSpot(spotIdx + 1));
@@ -440,6 +445,7 @@ function loadOld() {
 }
 
 function setMode(m: Mode) {
+  endWatch();
   mode = m;
   $('bDive').classList.toggle('on', m === 'dive');
   $('bView').classList.toggle('on', m === 'view');
@@ -761,7 +767,7 @@ function renderList() {
   refreshCmtUi();
 }
 renderList();
-$('bList').addEventListener('click', () => { $('list').classList.toggle('show'); $('panel').classList.remove('show'); });
+$('bList').addEventListener('click', () => { $('schools').classList.remove('show'); $('areas').classList.remove('show'); $('list').classList.toggle('show'); $('panel').classList.remove('show'); });
 
 // コメントの入力・出力まわり
 ($('cmt') as HTMLTextAreaElement).addEventListener('input', (ev) => {
@@ -890,7 +896,137 @@ function apply() {
 }
 panel();
 apply();
-$('bSet').addEventListener('click', () => { $('panel').classList.toggle('show'); $('list').classList.remove('show'); $('areas').classList.remove('show'); });
+$('bSet').addEventListener('click', () => { $('schools').classList.remove('show'); $('panel').classList.toggle('show'); $('list').classList.remove('show'); $('areas').classList.remove('show'); });
+
+// ---------------- 群れ：一覧から選ぶと、その群れの所へ行って追いかける
+type SchoolItem = { id: string; e: SpeciesEntry; n: number; kind: string; area: string; areaName: string };
+const KINDS: [string, string][] = [['travel', '泳ぎ回る'], ['hold', '浮かぶ'], ['pair', '2匹で連れ立つ']];
+const schoolItems: SchoolItem[] = AREA_LIST.flatMap((a) => schoolList().flatMap((s) => {
+  const e = allById.get(s.id);
+  return e && s.n > 1 && !modeOf(e).rest && a.zones.includes(e.zone ?? 'reef') ? [{ id: s.id, e, n: schoolCount(s.id), kind: s.kind, area: a.id, areaName: a.name }] : [];
+}));
+let schoolKind = 'travel';
+function renderSchools() {
+  const box = $('schools');
+  box.innerHTML = '';
+  addClose(box);
+  const tabs = document.createElement('div'); tabs.className = 'tabs'; box.appendChild(tabs);
+  for (const [k, name] of KINDS) {
+    const b = document.createElement('button');
+    b.textContent = `${name}（${schoolItems.filter((x) => x.kind === k).length}）`; b.classList.toggle('on', k === schoolKind);
+    b.addEventListener('click', () => { schoolKind = k; renderSchools(); box.scrollTop = 0; });
+    tabs.appendChild(b);
+  }
+  let cur = '', grid: HTMLElement | null = null;
+  for (const it of schoolItems.filter((x) => x.kind === schoolKind)) {
+    if (it.area !== cur) {
+      cur = it.area;
+      const h = document.createElement('div'); h.className = 'ord'; h.textContent = it.areaName; box.appendChild(h);
+      grid = document.createElement('div'); grid.className = 'grid'; box.appendChild(grid);
+    }
+    const b = document.createElement('button');
+    b.innerHTML = `${it.e.name}<small>${it.n}匹</small>`; b.dataset.s = it.id;
+    b.classList.toggle('on', watch?.id === it.id);
+    b.addEventListener('click', () => { closePanels(); watchSchool(it.id); });
+    grid!.appendChild(b);
+  }
+}
+function openSchools() { closePanels(); renderSchools(); $('schools').classList.add('show'); $('schools').querySelector('.grid .on')?.scrollIntoView({ block: 'center' }); }
+$('bSchool').addEventListener('click', () => { if ($('schools').classList.contains('show')) closePanels(); else openSchools(); });
+function watchSchool(id: string) {
+  const it = schoolItems.find((x) => x.id === id);
+  if (!it) return;
+  schoolKind = it.kind;
+  if (mode === 'view') setMode('dive');
+  const next = { id, g: null, c: new THREE.Vector3(), r: 1, dist: 3, zoom: 1, scare: 0 };
+  $('wName').textContent = `${it.e.name}　読み込み中…`;
+  $('watch').classList.add('show'); $('updown').style.display = 'none'; $('bSchool').classList.add('on');
+  watch = next;
+  if (area.id !== it.area) setTimeout(() => { // 読み込み中の表示を出してから、エリアを作る
+    if (watch !== next) return;
+    setArea(it.area);
+    watch = next; $('watch').classList.add('show'); $('updown').style.display = 'none'; $('bSchool').classList.add('on');
+  }, 60);
+}
+function endWatch() {
+  if (!watch) return;
+  watch = null;
+  $('watch').classList.remove('show'); $('bSchool').classList.remove('on');
+  $('updown').style.display = mode === 'dive' ? 'flex' : 'none';
+  unstick(area, cam.position); diverVel.set(0, 0, 0);
+}
+function stepSchool(d: number) {
+  const l = schoolItems.filter((x) => x.kind === schoolKind), i = l.findIndex((x) => x.id === watch?.id);
+  if (l.length) watchSchool(l[(i + d + l.length) % l.length].id);
+}
+$('wPrev').addEventListener('click', () => stepSchool(-1));
+$('wNext').addEventListener('click', () => stepSchool(1));
+$('wList').addEventListener('click', openSchools);
+$('wEnd').addEventListener('click', endWatch);
+$('wScare').addEventListener('click', () => { if (watch?.g) watch.scare = 0.25; });
+/** 「おどかす」：カメラに近い側の端の 1 匹のすぐそばに、少しの間だけ相手がいることにする */
+const scareV = new THREE.Vector3();
+function scareAt(): THREE.Vector3 | null {
+  if (!watch?.g || watch.scare <= 0) return null;
+  let f = watch.g.fish[0];
+  for (const o of watch.g.fish) if (o.pos.distanceToSquared(cam.position) < f.pos.distanceToSquared(cam.position)) f = o;
+  return scareV.copy(cam.position).sub(f.pos).setLength(0.4).add(f.pos);
+}
+/** 群れの中心と広がり（はぐれた 1 匹に引っぱられないよう、平均の距離から） */
+function schoolBox(g: FishGroup, c: THREE.Vector3) {
+  c.set(0, 0, 0);
+  for (const f of g.fish) c.add(f.pos);
+  c.divideScalar(g.fish.length);
+  let r = 0; for (const f of g.fish) r += f.pos.distanceTo(c);
+  return (r / g.fish.length) * 1.5 + g.sp.entry.size * 0.6;
+}
+/** c から dir の向きへ、岩や床・水面に当たらずに離れられる距離 */
+const clearP = new THREE.Vector3();
+function clearLen(c: THREE.Vector3, dir: THREE.Vector3, max: number) {
+  const N = 12, near = area.solid ? Math.min(0.25, area.solid(c.x, c.y, c.z) * 0.6) : 0;
+  for (let k = 2; k <= N; k++) {
+    clearP.copy(c).addScaledVector(dir, (max * k) / N);
+    const top = (area.ceiling ? area.ceiling(clearP.x, clearP.z) : 0) - 0.3;
+    // 床が少し高いだけなら、カメラを持ち上げて越える（watchStep）。底の群れで寄りすぎない
+    const bad = area.solid ? area.solid(clearP.x, clearP.y, clearP.z) < near || clearP.y > -0.3 : area.floor(clearP.x, clearP.z) + 0.25 > Math.max(clearP.y, c.y) + ((max * k) / N) * 0.5 || clearP.y > top;
+    if (bad) return (max * (k - 1)) / N;
+  }
+  return max;
+}
+const lookV = (y: number, p: number, v: THREE.Vector3) => v.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p));
+const watchV = new THREE.Vector3(), watchC = new THREE.Vector3();
+function watchStep(dt: number, lx: number, ly: number) {
+  const w = watch!;
+  if (!w.g) {
+    const g = groups.find((x) => x.sp.entry.id === w.id);
+    if (!g) return;
+    w.g = g; w.r = schoolBox(g, w.c);
+    const it = schoolItems.find((x) => x.id === w.id)!;
+    $('wName').textContent = `${it.e.name}　${g.fish.length}匹・${it.areaName}`;
+    // 横から見る向き。岩に近い側は避ける
+    let best = -1; const want = watchDist(w), y0 = g.fish[0].yaw;
+    for (const a of [1.35, -1.35, 0.8, -0.8, 2.2, -2.2, 0, Math.PI]) {
+      const q = clearLen(w.c, lookV(y0 + a, -0.12, watchV).negate(), want) / want + (Math.abs(a) === 1.35 ? 0.15 : 0);
+      if (q > best) { best = q; yaw = y0 + a; }
+    }
+    pitch = -0.12; w.dist = clearLen(w.c, lookV(yaw, pitch, watchV).negate(), want);
+  }
+  w.scare = Math.max(0, w.scare - dt);
+  yaw -= lx; pitch = Math.max(-1.3, Math.min(1.3, pitch - ly));
+  w.zoom = Math.max(0.35, Math.min(2.5, w.zoom * Math.exp(-input.moveY * dt * 1.2)));
+  const r = schoolBox(w.g, watchC), c = watchC;
+  w.c.lerp(c, 1 - Math.exp(-dt * 4)); w.r += (r - w.r) * Math.min(1, dt * 1.5);
+  const dir = lookV(yaw, pitch, watchV).negate(), len = clearLen(w.c, dir, watchDist(w));
+  w.dist += (len - w.dist) * Math.min(1, dt * (len < w.dist ? 8 : 2)); // 岩が間に入る時は早く寄る
+  cam.position.copy(w.c).addScaledVector(dir, w.dist);
+  if (!area.solid) cam.position.y = Math.min(-0.3, Math.max(cam.position.y, area.floor(cam.position.x, cam.position.z) + 0.25));
+  cam.rotation.set(Math.atan2(w.c.y - cam.position.y, Math.hypot(w.c.x - cam.position.x, w.c.z - cam.position.z)), yaw + Math.PI, 0, 'YXZ');
+}
+/** 群れ全体が画面に入る距離（縦持ちは横幅が狭いので遠め） */
+function watchDist(w: { r: number; zoom: number; g: FishGroup | null }) {
+  const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * Math.min(1, cam.aspect * 1.15);
+  return (w.r / (half * 0.62) + (w.g?.sp.entry.size ?? 0.2) * 0.6 + 0.25) * w.zoom;
+}
 
 // ---------------- 入力と更新
 const input = new Input(renderer.domElement, $('stick'), $('knob'));
@@ -910,7 +1046,8 @@ function update(dt: number) {
   const [lx0, ly] = input.takeLook();
   let lx = lx0;
   if (simIn) { input.moveX = simIn.mx; input.moveY = simIn.my; input.up = simIn.up; input.down = simIn.down; input.boost = simIn.boost; lx = simIn.lx; }
-  if (mode === 'dive') {
+  if (mode === 'dive' && watch) watchStep(dt, lx, ly);
+  else if (mode === 'dive') {
     // 操作は本編（Game.ts の updateDiver）と同じ：速さ 2.4 m/s（フィン 1.3 倍）、慣性（1.6/秒でなじむ）、
     // スティックの前後は水平に進み、真上・真下を見ている時だけ見ている向きへ縦にも進む。横は 0.7 倍。
     // 上下ボタンは 0.75 倍。呼吸の上下、横移動で少し傾く、ゆっくりした揺れ。
@@ -959,7 +1096,7 @@ function update(dt: number) {
     focusTarget = viewDist; pipe.keep = L * 0.65;
   }
   // 群れ
-  FishGroup.threat = mode === 'dive' ? cam.position : null;
+  FishGroup.threat = watch ? scareAt() : mode === 'dive' ? cam.position : null; // 群れを見ている間は、カメラを怖がらない
   roamers.update(dt, cam, mode === 'dive');
   for (const g of groups) g.update(dt);
   if (!OFF.has('groupcull')) cullGroups();
@@ -997,7 +1134,8 @@ function frame() {
   sun.position.copy(center).addScaledVector(sd, 60);
   surface.follow(cam);
   // ピント：観察は魚、泳ぐときは画面の中央の距離（数フレームに 1 回読む）
-  if (mode === 'dive' && frames % 6 === 0) {
+  if (mode === 'dive' && watch?.g) focusTarget = Math.min(30, watch.dist);
+  else if (mode === 'dive' && frames % 6 === 0) {
     const rt = pipe.rtScene;
     renderer.readRenderTargetPixels(rt, Math.floor(rt.width / 2), Math.floor(rt.height / 2), 1, 1, halfBuf);
     const d = THREE.DataUtils.fromHalfFloat(halfBuf[3]) * 1000;
@@ -1041,10 +1179,12 @@ loadAll();
 if (q.get('fish') && (allById.has(q.get('fish')!) || SPECIALS.some((e) => e.id === q.get('fish')))) {
   openView(q.get('fish')!).then(() => setViewName(q.get('v') ?? 'side'));
 }
+if (q.get('school')) watchSchool(q.get('school')!); // ?school=sardine でその群れから始める
 requestAnimationFrame(frame);
 
 // 検査用（Playwright）
 (window as any).__lab = {
+  watch: () => watch, watchSchool, schoolIds: () => schoolItems.map((x) => x.id + ':' + x.kind + ':' + x.area + ':' + x.n),
   groups: () => groups, roamers: () => roamers.list,
   openView, setMode, specials: () => SPECIALS.map((s) => s.id), setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
   setView2: (y: number, p: number, k: number) => { viewYaw = y; viewPitch = p; if (k) viewDist = k * (curEntry()?.size ?? 1); },
