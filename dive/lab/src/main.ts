@@ -17,6 +17,7 @@ import SPECIES from '../species.json';
 import CATALOG from '../catalog.json';
 import { GLASS_LAYER, SPECIALS, type Creature, type Special } from './creatures';
 import HIDDEN from '../hidden.json';
+import OK_IDS from '../ok.json';
 
 const PLATES = 'plates/', FLORA = '../flora/', OLDFISH = '../fish/';
 const q = new URLSearchParams(location.search);
@@ -556,8 +557,11 @@ const AREA_LIST: { id: string; name: string; zones: string[] }[] = [
   { id: 'deep', name: '深海', zones: ['deep'] },
 ];
 let listArea: string | null = null;
+// 「ok」になって本編に入れた種（ok.json）は、エリアの一覧から外して別の欄に出す
+const OK = new Set<string>(OK_IDS);
+function okSpecies() { return AREA_LIST.flatMap((a) => catalog.filter((e) => OK.has(e.id) && a.zones.includes(e.zone ?? '')).map((e) => ({ a, e }))); }
 function areaSpecies(a: { zones: string[] }): SpeciesEntry[] {
-  return [...catalog.filter((e) => a.zones.includes(e.zone ?? '')), ...SPECIALS.filter((s) => s.zones.some((z) => a.zones.includes(z)))];
+  return [...catalog.filter((e) => !OK.has(e.id) && a.zones.includes(e.zone ?? '')), ...SPECIALS.filter((s) => s.zones.some((z) => a.zones.includes(z)))];
 }
 // 形サンプル：風船感対策（体型別）と特殊体形の代表種を、型・グループつきで選べるリスト（2026-12-22 追加）
 const SAMPLE_LIST: { id: string; label: string; sec: string }[] = [
@@ -587,17 +591,63 @@ function renderList() {
   list.innerHTML = '';
   listBtns.clear();
   if (!listArea) {
-    const h = document.createElement('div'); h.className = 'grp'; h.textContent = 'エリアを選んでください'; list.appendChild(h);
+    const nh = document.createElement('div'); nh.className = 'ord'; nh.textContent = '新しく追加した種'; list.appendChild(nh);
+    const nb = document.createElement('button');
+    nb.textContent = `新しい種を見る（${SPECIALS.length}種）`;
+    nb.addEventListener('click', () => { listArea = 'new'; renderList(); });
+    list.appendChild(nb);
+    const h = document.createElement('div'); h.className = 'ord'; h.textContent = '確認中の種（エリアを選んでください）'; list.appendChild(h);
     for (const a of AREA_LIST) {
       const b = document.createElement('button');
       b.textContent = `${a.name}（${areaSpecies(a).length}種）${(areaNotes[a.id] ?? '').trim() ? ' ●' : ''}`;
       b.addEventListener('click', () => { listArea = a.id; renderList(); });
       list.appendChild(b);
     }
+    const okh = document.createElement('div'); okh.className = 'ord'; okh.textContent = 'OK の種（本編に入れた）'; list.appendChild(okh);
+    const ob = document.createElement('button');
+    ob.textContent = `OK の種を見る（${okSpecies().length}種）`;
+    ob.addEventListener('click', () => { listArea = 'ok'; renderList(); });
+    list.appendChild(ob);
+    const oh = document.createElement('div'); oh.className = 'ord'; oh.textContent = '形の見本'; list.appendChild(oh);
     const sb = document.createElement('button');
     sb.textContent = `形サンプル（${sampleSpecies().length}種）`;
     sb.addEventListener('click', () => { listArea = 'samples'; renderList(); });
     list.appendChild(sb);
+  } else if (listArea === 'new') {
+    const back = document.createElement('button');
+    back.textContent = '← 一覧の選択に戻る';
+    back.addEventListener('click', () => { listArea = null; renderList(); });
+    list.appendChild(back);
+    let cur = '';
+    for (const e of SPECIALS) {
+      if (e.ord !== cur) {
+        cur = e.ord!;
+        const h = document.createElement('div'); h.className = 'ord'; h.textContent = cur; list.appendChild(h);
+      }
+      const b = document.createElement('button');
+      b.textContent = `${e.name}（${AREA_LIST.filter((a) => e.zones.some((z) => a.zones.includes(z))).map((a) => a.name).join('・')}）`;
+      b.addEventListener('click', () => { listContext = SPECIALS; list.classList.remove('show'); openView(e.id); });
+      list.appendChild(b);
+      listBtns.set(e.id, b);
+    }
+  } else if (listArea === 'ok') {
+    const back = document.createElement('button');
+    back.textContent = '← 一覧の選択に戻る';
+    back.addEventListener('click', () => { listArea = null; renderList(); });
+    list.appendChild(back);
+    const items = okSpecies(), es = items.map((x) => x.e);
+    let cur = '';
+    for (const { a, e } of items) {
+      if (a.name !== cur) {
+        cur = a.name;
+        const h = document.createElement('div'); h.className = 'ord'; h.textContent = cur; list.appendChild(h);
+      }
+      const b = document.createElement('button');
+      b.textContent = e.name;
+      b.addEventListener('click', () => { listContext = es; list.classList.remove('show'); openView(e.id); });
+      list.appendChild(b);
+      listBtns.set(e.id, b);
+    }
   } else if (listArea === 'samples') {
     const back = document.createElement('button');
     back.textContent = '← 一覧の選択に戻る';

@@ -4,7 +4,7 @@ import { loadSpecies, type SpeciesEntry, type SpeciesRender } from '../../lab/sr
 import { LABWATER } from '../render/labwater/flag';
 import { photoEnabled } from './photoModels';
 
-/** lab/species.json・catalog.json の該当分の写し */
+/** lab/species.json・catalog.json の該当分の写し。足す時は lab/ok.json（lab の一覧の「OK」欄）にも足す */
 const ENTRIES: Record<string, SpeciesEntry> = {
   herayagara: {"id": "herayagara", "name": "ヘラヤガラ", "grp": "-", "size": 0.6, "depth": [1, 120]},
   hekoayu: {"id": "hekoayu", "name": "ヘコアユ", "grp": "-", "size": 0.14, "depth": [1, 20]},
