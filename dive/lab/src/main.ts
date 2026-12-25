@@ -122,14 +122,39 @@ let listContext: SpeciesEntry[] = entries;
 // ?audit：全種の検査用。海に魚を放さない（観察の 1 匹だけを描く。読み込みと撮影が速い）
 const AUDIT = new URLSearchParams(location.search).has('audit');
 const groups: FishGroup[] = [];
+// 海に放す種はエリアごと（2026-12-25。前はどのエリアでもサンゴ礁の種だった。?off=zonefish で前の版）。
+// 種の少ないエリアは、実際に一緒に見られる近い海の種を足す
+const EXTRA_FISH: Record<string, string[]> = { kelp: ['rocky'], ruins: ['lagoon'], bluehole: ['dropoff'] };
+let areaFish: SpeciesEntry[] = entries;
+function fishOf(id: string): SpeciesEntry[] {
+  if (OFF.has('zonefish')) return entries;
+  if (ONLY) return ONLY.map((x) => allById.get(x)!).filter(Boolean);
+  const z = [...(AREA_LIST.find((a) => a.id === id)?.zones ?? []), ...(EXTRA_FISH[id] ?? [])];
+  const list = id === 'reef' ? entries : catalog.filter((e) => z.includes(e.zone ?? ''));
+  return list.length ? list : entries;
+}
+/** 今のエリアにいない種の画像と形を片付ける（スマホのメモリ） */
+function dropFar() {
+  const keep = new Set(areaFish.map((e) => e.id));
+  for (const [id, sp] of loaded) {
+    if (keep.has(id)) continue;
+    loaded.delete(id);
+    sp.geometry.dispose();
+    for (const m of [sp.material, sp.fin?.material]) if (m) { for (const v of Object.values(m)) if (v instanceof THREE.Texture && v !== (scene.environment as unknown)) v.dispose(); m.dispose(); }
+  }
+}
 let loadedCount = 0;
+let loadRun = 0;
 async function loadAll() {
-  const queue = entries.slice();
+  const run = ++loadRun, entries = areaFish;
+  loadedCount = entries.filter((e) => loaded.has(e.id)).length;
+  const queue = entries.filter((e) => !loaded.has(e.id));
   const workers = Array.from({ length: 6 }, async () => {
-    while (queue.length) {
+    while (queue.length && run === loadRun) {
       const e = queue.shift()!;
       try {
         const sp = await loadSpecies(PLATES, e);
+        if (run !== loadRun) return; // 読み込み中にエリアが変わった
         loaded.set(e.id, sp);
         if (!AUDIT) spawn(sp);
       } catch (err) {
@@ -162,7 +187,19 @@ function spawn(sp: SpeciesRender) {
     const fl = area.floor(center.x, center.z);
     center.y = Math.min(-1.5, fl + (big ? 3.5 : 1.2 + Math.random() * 1.5));
   }
-  const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile ? 0.6 : 1)));
+  if (!OFF.has('zonefish') && !denOf(e) && area.id !== 'reef') {
+    // 出発点のまわりで、体が入る深さがあり、岩の中でない所を探す
+    let best = -1e9; const s = area.start, m = area.half * 0.82 - Math.min(10, e.size);
+    for (let k = 0; k < 40; k++) {
+      const a = Math.random() * 6.283, q = area.solid && area.id !== 'dropoff' ? 2 + Math.random() * 12 : 5 + e.size + Math.random() * 34;
+      const x = Math.max(-m, Math.min(m, s.x + Math.sin(a) * q)), z = Math.max(-m, Math.min(m, s.z + Math.cos(a) * q)), fl = area.floor(x, z);
+      const y = Math.max(area.id === 'dropoff' ? area.floor(s.x, s.z) - 12 : -1e9, Math.min(-1.3 - e.size * 0.2, fl + (big ? 1.5 + e.size * 0.5 : 0.8 + Math.random() * 2)));
+      const room = Math.min(2, y - fl - e.size * 0.25, area.solid ? area.solid(x, y, z) - e.size * 0.2 : 9);
+      if (room > best + 0.01) { best = room; center.set(x, y, z); }
+      if (room > 0.7) break;
+    }
+  }
+  const n = Math.max(1, Math.round(schoolSize(e.id) * (mobile && schoolSize(e.id) > 3 ? 0.6 : 1)));
   const den = denOf(e); let face = 0;
   if (den) { // 穴の種：岩のすぐ脇の床（砂の種は岩から少し離す）
     // いくつかの岩のまわりを見て、床が平らで、口の前が開けている所を選ぶ
@@ -176,7 +213,7 @@ function spawn(sp: SpeciesRender) {
       if (bad < best) { best = bad; face = a; center.set(x, f0, z); }
     }
   }
-  const g = new FishGroup(sp, n, { center, face, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => area.floor(x, z), top: isDeep(e) ? center.y + 5 : -1.2 });
+  const g = new FishGroup(sp, n, { center, face, radius: big ? 25 : 4 + Math.min(8, n * 0.3), floor: (x, z) => area.floor(x, z), solid: area.solid && !OFF.has('zonefish') ? (x, y, z) => area.solid!(x, y, z) : undefined, half: area.half, deep: area.id === 'dropoff' ? area.floor(area.start.x, area.start.z) - 12 : undefined, top: isDeep(e) ? center.y + 5 : -1.2 });
   groups.push(g);
   scene.add(g.mesh);
 }
@@ -210,11 +247,25 @@ let spotTimer = 0;
 // 特殊体形の生き物を海に放す（?off=roam で出さない）
 const roamers = new Roamers(scene, mobile);
 function respawnSpecials() { const z = AREA_LIST.find((a) => a.id === area.id)?.zones ?? []; roamers.reset(area, AUDIT || OFF.has('roam') ? [] : SPECIALS.filter((e) => e.zones.some((k) => z.includes(k)))); }
+// 画面の外と、水でかすんで見えない遠さの群れは描かない（匹数を増やした分の描く重さを戻す。?off=groupcull で全部描く）
+const cullF = new THREE.Frustum(), cullM = new THREE.Matrix4(), cullB = new THREE.Box3(), cullS = new THREE.Sphere();
+function cullGroups() {
+  cam.updateMatrixWorld();
+  cullF.setFromProjectionMatrix(cullM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  for (const g of groups) {
+    cullB.makeEmpty(); for (const f of g.fish) { cullB.expandByPoint(f.pos); if (f.home) cullB.expandByPoint(f.home.pos); }
+    cullB.getBoundingSphere(cullS); cullS.radius += g.sp.entry.size * 1.2 + 0.4;
+    g.mesh.visible = cullS.distanceToPoint(cam.position) < 60 && cullF.intersectsSphere(cullS);
+  }
+}
 function respawnFish() {
-  for (const g of groups) scene.remove(g.mesh);
+  for (const g of groups) { scene.remove(g.mesh); g.dispose(); }
   groups.length = 0;
   if (AUDIT) return;
+  areaFish = fishOf(area.id);
+  dropFar();
   for (const sp of loaded.values()) spawn(sp);
+  loadAll();
 }
 function setArea(id: string, first = false) {
   const def = AREAS.find((d) => d.id === id) ?? AREAS[0];
@@ -493,7 +544,7 @@ function perfStep(dt: number) {
     `fps ${(1000 / avg).toFixed(0)}  平均 ${avg.toFixed(1)} ms  最悪 ${worst.toFixed(0)} ms`,
     `描画 ${info.render.calls} 回  三角形 ${(info.render.triangles / 1000).toFixed(0)} k`,
     `画面 ${c.width}×${c.height}（倍率 ${renderer.getPixelRatio().toFixed(2)}・内部 ${pipe.scale}）`,
-    `魚 ${loadedCount} / ${entries.length} 種  群れ ${groups.length}`,
+    `魚 ${loadedCount} / ${areaFish.length} 種  群れ ${groups.length}`,
     `水深 ${Math.max(0, -cam.position.y).toFixed(1)} m  位置 ${cam.position.x.toFixed(0)}, ${cam.position.z.toFixed(0)}`,
     `GPU ${gpuName.slice(0, 48)}`,
     mobile ? 'スマホ向けの設定' : 'PC 向けの設定',
@@ -911,6 +962,7 @@ function update(dt: number) {
   FishGroup.threat = mode === 'dive' ? cam.position : null;
   roamers.update(dt, cam, mode === 'dive');
   for (const g of groups) g.update(dt);
+  if (!OFF.has('groupcull')) cullGroups();
   if (viewGroup) viewGroup.update(dt);
   // 海草を押す物：ダイバーと、近い魚
   const push = area.push;
@@ -983,9 +1035,10 @@ function frame() {
 void WATER;
 setMode('dive');
 setArea(q.get('area') && AREAS.some((d) => d.id === q.get('area')) ? q.get('area')! : 'reef', true);
+areaFish = fishOf(area.id);
 loadAll();
 // URL で種と向きが指定されていたら、その画面から始める
-if (q.get('fish') && (entries.some((e) => e.id === q.get('fish')) || SPECIALS.some((e) => e.id === q.get('fish')))) {
+if (q.get('fish') && (allById.has(q.get('fish')!) || SPECIALS.some((e) => e.id === q.get('fish')))) {
   openView(q.get('fish')!).then(() => setViewName(q.get('v') ?? 'side'));
 }
 requestAnimationFrame(frame);
@@ -1001,7 +1054,7 @@ requestAnimationFrame(frame);
   oldReady: () => !showOld || !!viewOld,
   setSwim: (s: number, turn: boolean) => { viewSwim = s; viewTurn = turn; },
   set: (k: string, v: any) => { (SET as any)[k] = v; apply(); },
-  ready: () => loadedCount >= entries.length,
+  ready: () => loadedCount >= areaFish.length,
   loaded: () => loadedCount,
   area: () => area, setArea, gotoSpot, light: LIGHT, applyLight,
   species: (id: string) => loaded.get(id),

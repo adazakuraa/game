@@ -1,5 +1,5 @@
 // 全種の点検表を作る：cd dive && node lab/tools/review.mjs <出力フォルダ> [id,id,...|all]
-//   環境変数 PER=1 枚に並べる種の数（既定 6）、AMP=泳ぎの振れ（既定 0＝まっすぐ）、BREATH=1 で口とえらを開いた姿
+//   環境変数 PER=1 枚に並べる種の数（既定 6）、AMP=泳ぎの振れ（既定 0＝まっすぐ）、FRONT=1 で正面の顔だけを大きく、BREATH=1 で口とえらを開いた姿
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ if (process.env.PLATES) await page.route('**/lab/plates/*', (r) => {
   const f = join(process.env.PLATES, new URL(r.request().url()).pathname.split('/').pop());
   return existsSync(f) ? r.fulfill({ body: readFileSync(f), contentType: f.endsWith('json') ? 'application/json' : 'image/webp' }) : r.continue();
 });
-await page.goto(server.resolvedUrls.local[0] + 'lab/tools/review.html' + (process.env.OFF ? '?off=' + process.env.OFF : ''));
+await page.goto(server.resolvedUrls.local[0] + 'lab/tools/review.html' + '?off=' + (process.env.OFF || '') + (process.env.FRONT ? '&front' : ''));
 await page.waitForFunction(() => window.reviewReady === true, null, { timeout: 60000 });
 const nums = {};
 for (let k = 0; k < ids.length; k += PER) {
