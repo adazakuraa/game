@@ -16,6 +16,8 @@ export type AreaPlace = {
   rot?: boolean;
   /** 水の見え方をゾーンの値から差し替える（川のアマゾン側など） */
   env?: import('./areaEnv').AreaEnv;
+  /** 縁の地面の色（0..1）。箱の外の今の地形を、縁に近いほどこの色へ寄せて、エリアの地面と色でもつなぐ。なければ寄せない */
+  edge?: [number, number, number];
   /** 箱の中心（世界座標） */
   cx: number; cz: number;
   /** lab の歩ける半幅（m）。lab の `Area.half` と同じ値 */
@@ -28,23 +30,25 @@ export type AreaPlace = {
 
 /** 箱の外側の接続帯の幅（m）。箱どうしのあいだは帯 2 本分（この 2 倍）以上あける */
 export const AREA_BAND = 18;
+/** lab の地面のメッシュは箱の外へ 5 m はみ出している。そこまでは lab の床の高さのまま（地面が二重にずれて見えないように） */
+export const AREA_LIP = 5;
 
 export const AREA_PLACE: AreaPlace[] = [
-  { id: 'lagoon', cx: 0, cz: 20, half: 75, kind: 'heightfield', note: '浅瀬ラグーン（DIVE_POINT (-10,40)・白い砂紋 MYSTERY (-14,95)）' },
-  { id: 'reef', cx: -60, cz: 235, half: 75, kind: 'heightfield', note: 'サンゴ礁（DIVE_POINT (-30,215)・光景 spawning (-100,240)）' },
-  { id: 'rocky', cx: 130, cz: 205, half: 70, kind: 'volume', note: '岩礁（DIVE_POINT (112,200)・アーチ ARCH (120,250)）' },
-  { id: 'kelp', cx: 330, cz: 190, half: 72, kind: 'heightfield', note: '海藻の森（KELP (330,215)・DIVE_POINT (330,120)）' },
-  { id: 'cold', cx: -330, cz: 90, half: 72, kind: 'heightfield', note: '流氷の入り江（DIVE_POINT (-300,130)・宝箱 (-390,60)）' },
-  { id: 'dropoff', cx: 0, cz: 445, half: 72, kind: 'volume', note: 'ドロップオフ（DIVE_POINT (0,470)）' },
+  { id: 'lagoon', edge: [0.64, 0.59, 0.47], cx: 0, cz: 20, half: 75, kind: 'heightfield', note: '浅瀬ラグーン（DIVE_POINT (-10,40)・白い砂紋 MYSTERY (-14,95)）' },
+  { id: 'reef', edge: [0.92, 0.87, 0.76], cx: -60, cz: 235, half: 75, kind: 'heightfield', note: 'サンゴ礁（DIVE_POINT (-30,215)・光景 spawning (-100,240)）' },
+  { id: 'rocky', edge: [0.24, 0.24, 0.19], cx: 130, cz: 205, half: 70, kind: 'volume', note: '岩礁（DIVE_POINT (112,200)・アーチ ARCH (120,250)）' },
+  { id: 'kelp', edge: [0.085, 0.085, 0.055], cx: 330, cz: 190, half: 72, kind: 'heightfield', note: '海藻の森（KELP (330,215)・DIVE_POINT (330,120)）' },
+  { id: 'cold', edge: [0.12, 0.14, 0.085], cx: -330, cz: 90, half: 72, kind: 'heightfield', note: '流氷の入り江（DIVE_POINT (-300,130)・宝箱 (-390,60)）' },
+  { id: 'dropoff', edge: [0.45, 0.47, 0.38], cx: 0, cz: 445, half: 72, kind: 'volume', note: 'ドロップオフ（DIVE_POINT (0,470)）' },
   { id: 'ruins', cx: -330, cz: 505, half: 75, kind: 'heightfield', note: '海底遺跡（RUINS (-330,505)。沈船 WRECKS_WEST は箱の外）' },
   { id: 'offshore', cx: 0, cz: 640, half: 72, kind: 'heightfield', note: '沖（lab に無い＝新規。光景 whalesleep (14,590)）' },
-  { id: 'bluehole', cx: 217, cz: 600, half: 72, kind: 'volume', note: 'ブルーホール（lab の入口の横穴の先に洞窟の箱を置くため、x=300→217 へ寄せた）' },
+  { id: 'bluehole', edge: [0.62, 0.62, 0.55], cx: 217, cz: 600, half: 72, kind: 'volume', note: 'ブルーホール（lab の入口の横穴の先に洞窟の箱を置くため、x=300→217 へ寄せた）' },
   // アマゾンの川（本人の追加要望）：lab の川の作りをそのまま使い、水を茶色く濁らせる。日本の川の西隣り（河口から西へ分かれる枝）
   { id: 'river', key: 'amazon', rot: true, cx: 70, cz: -410, half: 75, kind: 'heightfield', env: { sigma: [0.3, 0.2, 0.42], scatter: [0.26, 0.17, 0.06], turb: 0.08, sun: 1.0, hemi: 0.9, hemiColors: [0xcdbd90, 0x4a3c24], particles: 1.4 }, note: 'アマゾンの川（日本の川と同じ river ゾーンの別の枝）' },
   // 洞窟：lab の入口は箱の西端 (-75, -36.4, 0)。ブルーホールの横穴の終点（箱の中心から (44.68, 40.98)）に合わせる（矛盾点 y1rgn8-3 の回答）
   { id: 'cave', cx: 336.68, cz: 640.98, half: 75, kind: 'volume', note: '水中洞窟（行き止まり。ブルーホールの底の横穴から入る）' },
   { id: 'deep', cx: 0, cz: 930, half: 72, kind: 'heightfield', note: '深海（VENT (28,965)・鯨骨 (-32,988)）' },
-  { id: 'estuary', cx: 300, cz: -150, half: 75, kind: 'heightfield', note: '河口（ESTUARY 中心 x=300、z −300〜−60）' },
+  { id: 'estuary', edge: [0.11, 0.115, 0.065], cx: 300, cz: -150, half: 75, kind: 'heightfield', note: '河口（ESTUARY 中心 x=300、z −300〜−60）' },
   { id: 'river', rot: true, cx: 260, cz: -410, half: 75, kind: 'heightfield', note: '川（RIVER_PATH。大淵 OBUCHI (408,-478)・滝 (215,-635) は箱の外＝矛盾点 y1rgn8-4）' },
 ];
 
@@ -63,9 +67,9 @@ export function distOutside(a: AreaPlace, x: number, z: number): number {
   return Math.hypot(dx, dz);
 }
 
-/** 混ぜの重み：箱の中 1、帯の外 0、帯の中はなめらかに 1→0 */
+/** 混ぜの重み：箱の中（と縁の AREA_LIP）1、帯の外 0、帯の中はなめらかに 1→0 */
 export function areaWeight(a: AreaPlace, x: number, z: number): number {
-  const t = 1 - Math.min(1, distOutside(a, x, z) / AREA_BAND);
+  const t = 1 - Math.min(1, Math.max(0, distOutside(a, x, z) - AREA_LIP) / (AREA_BAND - AREA_LIP));
   return t * t * (3 - 2 * t);
 }
 

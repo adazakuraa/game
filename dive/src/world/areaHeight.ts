@@ -40,6 +40,9 @@ import * as THREE from 'three';
 export const MAX_BOXES = 16;
 /** (minX, minZ, maxX, maxZ)。使わない枠は 0 の箱＝何も捨てない */
 export const areaBoxUniform = { value: Array.from({ length: MAX_BOXES }, () => new THREE.Vector4()) };
+/** 縁の地面の色（rgb）と、寄せる強さ（a。0 なら寄せない。負は立体のエリア：地面の高さが合わない所があるので、まだらに混ぜない）。並びは areaBoxUniform と同じ */
+export const areaEdgeUniform = { value: Array.from({ length: MAX_BOXES }, () => new THREE.Vector4()) };
+const syncEdge = (): void => { for (let k = 0; k < MAX_BOXES; k++) { const p = boxPlace[k], e = p?.edge ?? [0, 0, 0]; if (p) areaEdgeUniform.value[k].set(e[0], e[1], e[2], (p.edge ? 1 : 0.001) * (p.kind === 'volume' ? -1 : 1)); else areaEdgeUniform.value[k].set(0, 0, 0, 0); } };
 const boxes: THREE.Vector4[] = [];
 const boxZone: string[] = [];
 const boxPlace: AreaPlace[] = [];
@@ -54,12 +57,14 @@ export function addReplacedBox(place: AreaPlace): void {
   boxZone.push(place.id);
   boxPlace.push(place);
   areaBoxUniform.value[boxes.length - 1].copy(b);
+  syncEdge();
 }
 export function removeReplacedBox(place: AreaPlace): void {
   const i = boxPlace.indexOf(place);
   if (i < 0) return;
   boxes.splice(i, 1); boxZone.splice(i, 1); boxPlace.splice(i, 1);
   for (let k = 0; k < MAX_BOXES; k++) { if (boxes[k]) areaBoxUniform.value[k].copy(boxes[k]); else areaBoxUniform.value[k].set(0, 0, 0, 0); }
+  syncEdge();
   areaHeightRevision++;
 }
 export function inReplacedBox(x: number, z: number): boolean {

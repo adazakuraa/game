@@ -17,6 +17,8 @@ import { AIR_TANK, evaluateShot, gradeOf, sAdvice, LEGACY_NEED, LEGACY_NEED_PCT,
 import { patchFogChunks, UW } from '../render/underwater';
 import { LABWATER } from '../render/labwater/flag';
 import { LabWater } from '../render/labwater';
+import { AREA_ENV } from '../world/areaEnv';
+import { areaHeightRevision } from '../world/areaHeight';
 import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
@@ -4953,7 +4955,7 @@ export class Game {
     if (this.labWater) {
       const e = this.env, depthNow = Math.max(0, -cp.y);
       const moon = e.night * Math.exp(-depthNow / NIGHTLIGHT.moonDepth) * (1 - e.shade);
-      this.labWater.update(dt, this.time, zoneAt(cp.x, cp.z), (() => { const a = areaAt(cp.x, cp.z); return a && a.w > 0.3 ? a.place.env : undefined; })(), e.sun, e.hemi, {
+      this.labWater.update(dt, this.time, cp, (x, z) => { const zone = zoneAt(x, z), a = areaAt(x, z); return { zone, env: (a && a.w > 0.3 ? a.place.env : undefined) ?? AREA_ENV[zone] }; }, areaHeightRevision, e.sun, e.hemi, {
         darkness: e.darkness, night: e.night, weatherLight: e.weatherLight,
         moonSun: NIGHTLIGHT.moonSun * moon * e.weatherLight,
         moonAmb: NIGHTLIGHT.amb * e.night * Math.exp(-depthNow / NIGHTLIGHT.ambDepth) * (1 - e.shade) * (0.6 + 0.4 * e.weatherLight),

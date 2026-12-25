@@ -1892,6 +1892,8 @@ function wrap(a: number) {
 function angLerp(a: number, b: number, t: number) {
   return a + wrap(b - a) * t;
 }
+/** 群れる種の一覧（lab の「群れ」メニュー） */
+export function schoolList() { return Object.entries(SCHOOL).map(([id, s]) => ({ id, ...s })); }
 export function schoolSize(id: string) {
   return denOf({ id, grp: '' })?.n ?? SCHOOL[id]?.n ?? 1;
 }

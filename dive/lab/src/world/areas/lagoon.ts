@@ -6,7 +6,8 @@ import { fbm, rng } from '../noise';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { underwater } from '../../water/optics';
 import type { Area, AreaCtx } from '../area';
-import { CoralKind, Field, Spot, buildCoralStock, buildMeadow, buildSand } from './reef-common';
+import { CoralKind, Field, Spot, buildCoralStock, buildSand } from './reef-common';
+import { buildSeagrass } from './seagrass';
 
 const SIZE = 160;
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -18,13 +19,15 @@ function baseGround(x: number, z: number): number {
     + fbm(x * 0.025, z * 0.025, 4, 3) * 0.9 + fbm(x * 0.1, z * 0.1, 3, 9) * 0.25;
 }
 
-/** 砂紋：場所で向きと間隔が変わる（波長 1.5〜2.5 m、高さ 3〜5 cm）。非対称。大きな緩い起伏は baseGround 側 */
+/** 砂紋：場所で向きと間隔と強さが変わる（波長 1〜1.4 m、高さ 0〜4 cm）。非対称。大きな緩い起伏は baseGround 側 */
 function ripple(x: number, z: number): number {
-  const th = 0.5 + fbm(x * 0.008 + 3, z * 0.008, 2, 4) * 2.4;
-  const lam = 1.6 + (fbm(x * 0.02, z * 0.02, 2, 5) + 0.6) * 0.9;
-  const ph = ((x * Math.cos(th) + z * Math.sin(th)) / lam) * 6.2832 + fbm(x * 0.05, z * 0.05, 3, 7) * 5;
-  const amp = 0.045 * Math.min(1, Math.max(0.15, 0.5 + fbm(x * 0.03, z * 0.03, 2, 2) * 2));
-  return amp * (Math.sin(ph) + 0.25 * Math.sin(2 * ph + 1));
+  // 向きの違う 2 組の波を、場所ごとの強さで混ぜる。強い所・消える所・枝分かれする所ができ、端から端まで同じ縞にはならない
+  const w1 = fbm(x * 0.05, z * 0.05, 3, 7) * 9 + fbm(x * 0.16 + 4, z * 0.16, 3, 27) * 6.5, w2 = fbm(x * 0.06 + 9, z * 0.06, 3, 37) * 9 + fbm(x * 0.19, z * 0.19 + 8, 3, 47) * 6;
+  const p1 = ((x * 0.83 + z * 0.56) / 1.35) * 6.2832 + w1, p2 = ((x * 0.42 + z * 0.91) / 0.95) * 6.2832 + w2;
+  const m = sm(-0.18, 0.18, fbm(x * 0.045 - 6, z * 0.045 + 2, 3, 57));
+  const amp = 0.022 * sm(-0.12, 0.35, fbm(x * 0.035, z * 0.035, 3, 2) + 0.35 * fbm(x * 0.2, z * 0.2, 2, 67));
+  const wave = (ph: number) => Math.sin(ph) + 0.25 * Math.sin(2 * ph + 1);
+  return amp * (wave(p1) * (1 - m) + wave(p2) * m * 0.8);
 }
 
 type Blob = { x: number; z: number; rx: number; rz: number; cs: number; sn: number; h: number; seed: number };
@@ -125,7 +128,6 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
   };
   const field = new Field(SIZE, ground, 0.25);
 
-  group.add(buildSand(field, [], { bright: 0.8, rubble: 0.6, ripple: 1.8, film: 0.1 }, massAt));
 
   // サンゴを置ける面（塊の表面）
   const spots: Spot[] = [];
@@ -140,26 +142,21 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     spots.push({ p: new THREE.Vector3(x, gy, z), n, s: b.rx });
   }
 
-  // ---- 海草（写真 ref-lagoon/NOTES.md 第2回に基づく）：密な絨毯（葉が一面を覆い、境は不規則、中に砂の抜け）。縁だけ疎な房（#104・#105）。岩の上と水路には生えない
-  const meadow = (x: number, z: number) => {
-    const big = fbm(x * 0.022 + 5, z * 0.022 - 3, 3, 31);
-    const hole = fbm(x * 0.11 + 9, z * 0.11 + 4, 3, 19);
+  // ---- 海草：広い群落（写真 ref-lagoon/NOTES.md）。縁は砂 → ウミヒルモ → まばらで短い株 → 密な茂み、と少しずつ変わる。岩の上と水路には生えない
+  const bed = (x: number, z: number) => {
     const chan = Math.exp(-Math.pow((x - 18 * Math.sin(z * 0.03) - 5) / 8, 2));
-    if (massHeight(x, z) > 0.02) return 0;
-    const carpet = sm(0.3, 0.35, big) * (1 - sm(0.12, 0.3, hole)) * (0.8 + 0.3 * sm(-0.3, 0.3, fbm(x * 0.7 + 2, z * 0.7 - 7, 2, 7)));
-    const fringe = 0.14 * sm(0.04, 0.16, big) * (1 - sm(0.3, 0.35, big)) * sm(-0.1, 0.2, fbm(x * 0.35, z * 0.35 + 6, 2, 23)); // 絨毯の縁の疎な房
-    return Math.min(1, carpet + fringe) * (1 - chan * 0.85);
+    return fbm(x * 0.022 + 18, z * 0.022 + 90, 3, 31) + 0.16 * fbm(x * 0.11 + 9, z * 0.11 + 4, 3, 19) + 0.07 * fbm(x * 0.5, z * 0.5, 2, 29) - chan * 0.3;
   };
+  const meadow = (x: number, z: number) => {
+    const b = bed(x, z);
+    if (b < -0.06) return 0;
+    const hole = 1 - 0.9 * sm(0.16, 0.36, fbm(x * 0.09 + 21, z * 0.09 - 8, 3, 43)); // 中の砂の抜け（縁はなめらか）
+    return Math.pow(sm(-0.06, 0.12, b), 1.6) * hole * (1 - sm(0.01, 0.08, massHeight(x, z)));
+  };
+  group.add(buildSand(field, [], { bright: 0.8, rubble: 0.6, ripple: 1.1, film: 0.1 }, massAt, (x, z) => Math.pow(meadow(x, z), 0.6)));
   const push = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0));
-  const flow = { value: 0 };
-  const grass = buildMeadow({
-    size: SIZE, mobile: ctx.mobile, seed: 21, blades: 260000, tuft: [12, 18], seg: 3, spread: 0.3,
-    density: meadow, ground: (x, z) => field.groundAt(x, z),
-    length: [0.16, 0.34], halfWidth: [0.007, 0.012], lean: [0.3, 1.0], dirFix: 0.32,
-    uniforms: { uPush: { value: push }, uFlow: flow },
-    colors: [[0.2, 0.3, 0.11], [0.5, 0.46, 0.2]], // 先は枯れて褐色
-  });
-  group.add(grass);
+  const grass = buildSeagrass({ size: SIZE, mobile: ctx.mobile, seed: 21, density: meadow, ground: (x, z) => field.floor(x, z), push });
+  group.add(grass.group);
 
   // ---- ウミヒルモ（写真 #57・#72〜#75・#87・#89：白砂に楕円の小葉が対で立つ。被度 10〜40%、5〜15 cm 間隔、絨毯にならない）
   {
@@ -167,8 +164,10 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     const mk = (tilt: number, yaw: number) => { const g = leaf.clone(); g.rotateX(tilt); g.rotateY(yaw); g.translate(0, 0.004, 0); return g; };
     const pair = mergeGeometries([mk(-0.55, 0.0), mk(-0.5, Math.PI + 0.3)]);
     const hal = (x: number, z: number) => {
-      if (massHeight(x, z) > 0.02 || meadow(x, z) > 0.03) return 0;
-      return sm(-0.05, 0.25, fbm(x * 0.045 + 11, z * 0.045 - 5, 3, 41)) * (0.35 + 0.65 * sm(-0.2, 0.3, fbm(x * 0.6, z * 0.6 + 3, 2, 17)));
+      if (massHeight(x, z) > 0.02) return 0;
+      // 群落の縁の外側に沿って帯のように生える（砂地全体に点々と散らさない）
+      const b = bed(x, z) + 0.12 * fbm(x * 0.3, z * 0.3 + 3, 2, 17);
+      return sm(-0.2, -0.05, b) * (1 - sm(0.0, 0.12, b)) * sm(-0.15, 0.2, fbm(x * 0.07 + 11, z * 0.07 - 5, 3, 41));
     };
     const N = 26000, hm = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
     underwater(hm, {}, 'halophila');
@@ -289,9 +288,9 @@ export function buildLagoonArea(ctx: AreaCtx): Area {
     floor: (x, z) => field.floor(x, z),
     rocks: blobs.filter((b) => b.rx > 1).map((b) => ({ x: b.x, z: b.z, r: Math.max(b.rx, b.rz) })),
     start: { x: views[0].x, z: views[0].z, yaw: views[0].yaw },
-    views, grass, push,
+    views, grass: grass.group, push,
     env: { sigma: [0.18, 0.04, 0.02], scatter: [0.04, 0.34, 0.45], turb: 0.01, sun: 1.05, hemi: 1.0, hemiColors: [0xc0ecff, 0xe0d6b0] },
-    update: (t) => { flow.value = t; },
+    update: (t, _dt, cam) => grass.update(t, cam),
     ready,
   };
 }

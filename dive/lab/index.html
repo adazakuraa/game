@@ -21,6 +21,19 @@
   #list.show { display: block; }
   #areas { position: fixed; top: 52px; left: 8px; width: min(340px, 92vw); max-height: 72vh; overflow: auto; background: rgba(4, 22, 32, .92); border: 1px solid rgba(160,220,240,.3); border-radius: 10px; padding: 8px; z-index: 6; display: none; }
   #areas.show { display: block; }
+  #schools { position: fixed; top: 52px; left: 8px; width: min(400px, calc(100vw - 16px)); box-sizing: border-box; max-height: 74vh; overflow: auto; background: rgba(4, 22, 32, .92); border: 1px solid rgba(160,220,240,.3); border-radius: 10px; padding: 8px; display: none; z-index: 8; }
+  #schools.show { display: block; }
+  #schools .tabs { display: flex; gap: 4px; margin: 0 0 4px; }
+  #schools .tabs button { flex: 1; padding: 9px 4px; }
+  #schools .ord { font-size: 13px; font-weight: 700; color: #9fd8ea; margin: 10px 4px 2px; }
+  #schools .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  #schools .grid button { text-align: left; min-height: 40px; }
+  #schools .grid small { opacity: .65; margin-left: 5px; }
+  #watch { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0)); width: max-content; max-width: calc(100vw - 16px); box-sizing: border-box; background: rgba(4, 22, 32, .8); border-radius: 12px; padding: 7px 10px; text-align: center; font-size: 14px; display: none; z-index: 6; }
+  #watch.show { display: block; }
+  #watch .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+  #watch .row button { min-height: 40px; }
+  #watch .hint { font-size: 11px; opacity: .65; margin-top: 5px; }
   #areas button { display: block; width: 100%; text-align: left; margin: 3px 0; }
   #areas button small { display: block; opacity: .65; font-size: 11px; margin-top: 2px; }
   #areas .vh { font-size: 11px; opacity: .7; margin: 10px 4px 2px; }
@@ -61,6 +74,7 @@
   <button id="bDive" class="on">泳ぐ</button>
   <button id="bView">観察</button>
   <button id="bAPrev">◀</button><button id="bArea">エリア</button><button id="bANext">▶</button><button id="bSpot">見どころ ▶</button>
+  <button id="bSchool">群れ</button>
   <button id="bList">魚の一覧</button>
   <button id="bExport">コメント出力</button>
   <button id="bSet">設定</button>
@@ -68,6 +82,8 @@
 </div>
 <div id="list"></div>
 <div id="areas"></div>
+<div id="schools"></div>
+<div id="watch"><div id="wName"></div><div class="row"><button id="wPrev">◀ 前</button><button id="wScare">おどかす</button><button id="wNext">次 ▶</button><button id="wList">一覧</button><button id="wEnd">泳ぐに戻る</button></div><div class="hint">ドラッグで回り込む・スティックの前後（W／S）で近づく、離れる</div></div>
 <div id="panel"></div>
 <div id="views">
   <div id="info"></div>

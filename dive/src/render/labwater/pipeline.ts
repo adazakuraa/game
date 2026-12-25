@@ -47,6 +47,7 @@ float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00
 
 void main() {
   vec4 s = texture2D(tScene, vUv);
+  if (!(dot(s.rgb, vec3(1.0)) >= 0.0 && dot(s.rgb, vec3(1.0)) < 1e4)) s.rgb = vec3(0.0); // 計算の破れた画素（ボケで黒い点に広がる）
   float dist = s.a * 1000.0;
   vec4 ndc = vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
   vec4 vp = uInvProj * ndc; vp /= vp.w;
@@ -67,18 +68,22 @@ void main() {
       float dt = tMax / float(STEPS);
       float j = ign(gl_FragCoord.xy + fract(uTime) * 61.0);
       float acc = 0.0;
-      float phase = 0.35 + ${GLARE ? '0.6' : '1.4'} * pow(max(0.0, dot(dir, -uSunRefr)), 5.0);
+      float sd = max(0.0, dot(dir, -uSunRefr));
+      float phase = 0.55 + ${GLARE ? '0.9' : '1.4'} * sd * sd * sd; // 太陽の方を見るほど強い（前方への散乱）
       for (int i = 0; i < STEPS; i++) {
         float t = (float(i) + j) * dt;
         vec3 p = uCamPos + dir * t;
         if (p.y > 0.0) break;
         vec2 sp = p.xz - uSunRefr.xz * (p.y / uSunRefr.y);
-        float c = textureLod(uCaustic, sp * uCausticScale, 4.0).r * 3.2;
-        float shaft = smoothstep(0.62, 1.6, c);
+        // 細い筋（集光模様）× 大きな束（同じ模様を数倍に広げ、ゆっくり流す）。筋が一面に並ばず、束になって差し込む
+        float c = textureLod(uCaustic, sp * uCausticScale, 3.0).r * 3.98;
+        float big = textureLod(uCaustic, mat2(0.8, 0.6, -0.6, 0.8) * sp * uCausticScale * 0.21 + vec2(uTime * 0.006, -uTime * 0.004), 3.0).r * 3.98;
+        float shaft = smoothstep(0.8, 1.7, c * (0.35 + 0.65 * big)) * smoothstep(0.75, 1.35, big);
         float down = -p.y / max(0.2, -uSunRefr.y);
-        acc += shaft * exp(-0.075 * (t + down)) * dt;
+        // 水面の近くで濃く、下へ行くほど薄れて溶ける。目のすぐ前には出さない
+        acc += shaft * exp(-0.06 * t - 0.075 * down) * smoothstep(0.5, 4.0, t) * smoothstep(0.0, 2.5, -p.y) * dt;
       }
-      col += vec3(0.55, 0.85, 0.95) * acc * uRays * phase * exp(-camDepth * 0.03);
+      col += mix(vec3(0.55, 0.85, 0.95), uScatter * 2.2, 0.6) * acc * uRays * phase * exp(-camDepth * 0.03);
     }
   }
   gl_FragColor = vec4(col, s.a);
@@ -129,7 +134,7 @@ void main() {
   col = aces(col);
   // 周辺減光
   vec2 q = vUv - 0.5;
-  col *= 1.0 - dot(q, q) * (uUnder > 0.5 ? 0.9 : 0.4);
+  col *= 1.0 - dot(q, q) * (uUnder > 0.5 ? 0.45 : 0.4);
   col = toSRGB(col);
   col += (hash(vUv * uRes + fract(uTime) * 100.0) - 0.5) * uGrain;
   gl_FragColor = vec4(col, 1.0);

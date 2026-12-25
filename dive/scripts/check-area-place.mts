@@ -6,7 +6,7 @@
  *  3. 高さ場の置き換え（areaHeight.ts）が、箱の外では今の地形と同じで、帯をまたいで連続する
  *  4. --list：ダイブポイント・写真スポット・宝箱・固定の光景が、どのエリアの箱／帯に入るか（エリア別 PR の確認表）
  */
-import { AREA_BAND, AREA_PLACE, areaAt, areaWeight, distOutside } from '../src/world/areaPlace.ts';
+import { AREA_BAND, AREA_LIP, AREA_PLACE, areaAt, areaWeight, distOutside } from '../src/world/areaPlace.ts';
 import { clearAreaHeights, registerAreaHeight } from '../src/world/areaHeight.ts';
 import { DIVE_POINTS, heightAt, heightAtBase, WORLD, zoneAt } from '../src/world/layout.ts';
 
@@ -43,7 +43,7 @@ for (const a of AREA_PLACE) {
     let prevW = areaWeight(a, a.cx + a.half - 4, a.cz);
     for (let x = a.cx + a.half - 4 + 0.25; x <= a.cx + a.half + AREA_BAND + 6; x += 0.25) {
       const w = areaWeight(a, x, a.cz);
-      if (Math.abs(w - prevW) > (1.5 / AREA_BAND) * 0.25 + 1e-9) { ng(`${a.id}: 帯の重みが跳ぶ (x=${x})`); break; }
+      if (Math.abs(w - prevW) > (1.5 / (AREA_BAND - AREA_LIP)) * 0.25 + 1e-9) { ng(`${a.id}: 帯の重みが跳ぶ (x=${x})`); break; }
       const b0 = heightAtBase(x, a.cz), want = b0 + (-12 - b0) * w;
       if (Math.abs(heightAt(x, a.cz) - want) > 1e-9) { ng(`${a.id}: 帯の高さが 今の地形＋(lab−今)×重み に一致しない (x=${x})`); break; }
       prevW = w;

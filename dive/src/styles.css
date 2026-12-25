@@ -32,7 +32,7 @@ svg { fill: currentColor; }
 #mask {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,8,14,0.55) 86%, rgba(0,4,8,0.92) 100%),
+    radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0,0,0,0) 66%, rgba(0,10,18,0.22) 88%, rgba(0,8,14,0.5) 108%),
     linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0) 18%);
   opacity: 0; transition: opacity 0.8s;
 }

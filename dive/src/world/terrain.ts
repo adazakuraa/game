@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { bottomMaterial, caveMouthGLSL, caveMouthShade, surfaceTopAt, WORLD } from './layout';
 import { PBR_FUNCS, underwaterMaterial } from '../render/underwater';
+import { LABWATER } from '../render/labwater/flag';
 import { baked, pbr } from '../render/baked';
 import { patchOverlaps } from './volumes';
-import { areaBoxUniform, MAX_BOXES } from './areaHeight';
+import { areaBoxUniform, areaEdgeUniform, MAX_BOXES } from './areaHeight';
 
 const CHUNK = 40;
+/** lab のエリアの地面と混ぜる縁の幅（m）：箱の内側・外側（lab の地面は箱の外へ 5 m はみ出しているので、それより狭く） */
+const EDGE_IN = 16, EDGE_OUT = 4.5;
 
 /** Streams heightfield chunks around the camera. Normals come from the analytic height so seams match. */
 export class Terrain {
@@ -20,7 +23,7 @@ export class Terrain {
     const P = pbr();
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, envMapIntensity: 0.25 });
     mat.defines = { HARD: String(hard) };
-    return underwaterMaterial(mat, {
+    underwaterMaterial(mat, {
       key: 'terrain-pbr',
       uniforms: {
         tSandA: { value: P.sand.a }, tSandN: { value: P.sand.n },
@@ -28,17 +31,29 @@ export class Terrain {
         tReefA: { value: P.reef.a }, tReefN: { value: P.reef.n },
         tRockA: { value: P.rock.a }, tRockN: { value: P.rock.n },
         tGrain: { value: baked().sand },
-        uAreaBox: areaBoxUniform,
+        uAreaBox: areaBoxUniform, uAreaEdge: areaEdgeUniform,
       },
       vertexHead: 'attribute float aSand;\nattribute vec3 aMat;\nvarying float vSand;\nvarying vec3 vMat;',
       vertexBody: 'vSand = aSand; vMat = aMat;',
       fragHead: `varying float vSand; varying vec3 vMat;
         ${caveMouthGLSL()}
         uniform sampler2D tSandA, tSandN, tRubA, tRubN, tReefA, tReefN, tRockA, tRockN, tGrain;
-        uniform vec4 uAreaBox[ ${MAX_BOXES} ];`,
+        uniform vec4 uAreaBox[ ${MAX_BOXES} ]; uniform vec4 uAreaEdge[ ${MAX_BOXES} ];`,
       fragFuncs: PBR_FUNCS,
       fragDiffuse: `
-  for ( int bi = 0; bi < ${MAX_BOXES}; bi ++ ) { vec4 bx = uAreaBox[ bi ]; if ( vUwPos.x > bx.x && vUwPos.x < bx.z && vUwPos.z > bx.y && vUwPos.z < bx.w ) discard; } // lab のエリアが自前の地面を持つ箱の中
+  // lab のエリアが自前の地面を持つ箱の中は描かない。箱の縁の幅 EDGE_IN〜EDGE_OUT は、まだらに混ぜて少しずつ入れ替える（まっすぐな境目を出さない）
+  vec4 edgeC = vec4( 0.0 );
+  for ( int bi = 0; bi < ${MAX_BOXES}; bi ++ ) {
+    vec4 bx = uAreaBox[ bi ];
+    float ins = min( min( vUwPos.x - bx.x, bx.z - vUwPos.x ), min( vUwPos.z - bx.y, bx.w - vUwPos.z ) );
+    if ( bx.z > bx.x && ins > -30.0 ) edgeC = vec4( uAreaEdge[ bi ].rgb, abs( uAreaEdge[ bi ].a ) * smoothstep( -45.0, -22.0, vUwPos.y ) * ( 1.0 - smoothstep( 4.0, 24.0, -ins + 8.0 * ( uwNoise( vUwPos * vec3( 0.13, 0.0, 0.13 ) ) - 0.5 ) ) ) );
+    if ( uAreaEdge[ bi ].a < 0.0 ) { if ( ins > 0.0 ) discard; }
+    else if ( bx.z > bx.x && ins > -${EDGE_OUT.toFixed(1)} ) {
+      float keep = 1.0 - smoothstep( -${EDGE_OUT.toFixed(1)}, ${EDGE_IN.toFixed(1)}, ins );
+      float nz = uwNoise( vUwPos * vec3( 0.16, 0.0, 0.16 ) + 3.0 ) * 0.5 + uwNoise( vUwPos * vec3( 0.55, 0.0, 0.55 ) ) * 0.25 + uwNoise( vUwPos * vec3( 2.3, 0.0, 2.3 ) ) * 0.15 + fract( sin( dot( floor( vUwPos.xz * 45.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) * 0.1 * ( 1.0 - smoothstep( 3.0, 9.0, distance( vUwPos, cameraPosition ) ) );
+      if ( ( nz - 0.5 ) * 1.5 + 0.5 > keep * 1.3 - 0.15 ) discard;
+    }
+  }
   if ( uwMouthCut( vUwPos ) ) discard; // F3-8: the cave mouth is an arch cut out of the cenote wall
   vec3 tN0 = normalize( vUwNrm );
   vec3 tW = pbrW( tN0 );
@@ -84,6 +99,9 @@ export class Terrain {
   vec3 tAlb = aS * wSa + aR * wRub + aH * wHard;
   vec3 terrN = normalize( nS * wSa + nR * wRub + nH * wHard );
   diffuseColor.rgb *= tAlb * 2.0;
+  ${LABWATER ? 'diffuseColor.rgb *= 1.35 + 0.75 * wSa;' : ''} // lab の水と光の下では、砂は白く、岩も読める明るさに（lab のエリアの地面と明るさをそろえる）
+  // エリアの縁：砂の粒の濃淡を残して、エリアの地面の色へ寄せる
+  diffuseColor.rgb = mix( diffuseColor.rgb, edgeC.rgb * ( 0.55 + 1.0 * dot( aS, vec3( 0.33 ) ) ), edgeC.a );
   // large-scale tonal variation
   float big = uwNoise( P * 0.045 ) * 0.6 + uwNoise( P * 0.17 ) * 0.4;
   diffuseColor.rgb *= 0.84 + big * 0.3;
@@ -98,9 +116,23 @@ export class Terrain {
     float warp = sin( p.y * 0.21 + sin( p.x * 0.13 ) * 1.7 ) * 1.6;
     float rip = sin( p.x * 2.4 + warp + sin( p.y * 0.9 ) * 0.6 );
     rip = rip * 0.5 + 0.5; rip = pow( rip, 1.6 );
+    rip *= smoothstep( 0.3, 0.7, uwNoise( vUwPos * vec3( 0.09, 0.0, 0.09 ) + 11.0 ) ); // 砂紋は強い所と消える所がある
     normal = uwBump( normal, rip * wSa * vSand * 0.035 );
   }`,
     });
+    // 縁の帯では lab の地面とほぼ同じ高さに重なる。奥行きだけ少し手前にして（画面の位置は変えない）、ちらつきと縞を防ぐ
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (sh, r) => {
+      prev(sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform vec4 uAreaBox[ ${MAX_BOXES} ]; uniform vec4 uAreaEdge[ ${MAX_BOXES} ];`)
+        .replace('#include <project_vertex>', `#include <project_vertex>
+  for ( int bi = 0; bi < ${MAX_BOXES}; bi ++ ) {
+    vec4 bx = uAreaBox[ bi ];
+    float ins = min( min( transformed.x - bx.x, bx.z - transformed.x ), min( transformed.z - bx.y, bx.w - transformed.z ) );
+    if ( bx.z > bx.x && ins > -7.0 && ( uAreaEdge[ bi ].a > 0.0 || ins < 0.5 ) ) { gl_Position.z += projectionMatrix[ 3 ][ 2 ] * 0.05; break; }
+  }`);
+    };
+    return mat;
   }
 
   constructor() {

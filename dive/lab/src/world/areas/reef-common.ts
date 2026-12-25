@@ -52,7 +52,7 @@ export type SandOpts = {
   film?: number;
 };
 
-export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt?: (x: number, z: number) => number): THREE.Mesh {
+export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt?: (x: number, z: number) => number, grassAt?: (x: number, z: number) => number): THREE.Mesh {
   const size = field.size;
   const seg = massAt ? 390 : 256;
   const g = new THREE.PlaneGeometry(size, size, seg, seg);
@@ -61,9 +61,11 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
   const ao = new Float32Array(p.count);
   const mass = new Float32Array(p.count);
   const near = new Float32Array(p.count);
+  const grass = new Float32Array(p.count); // 海草の茂り具合（下の砂は落ち葉と影で暗い緑褐色になる）
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     p.setY(i, field.groundAt(x, z));
+    if (grassAt) grass[i] = grassAt(x, z);
     if (massAt) {
       mass[i] = massAt(x, z);
       // 近くの塊の多さ（砂が岩に近い色になる度合い）。半径 3.5 m の 8 点の平均
@@ -83,6 +85,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
   g.setAttribute('aAO', new THREE.BufferAttribute(ao, 1));
   g.setAttribute('aMass', new THREE.BufferAttribute(mass, 1));
   g.setAttribute('aNear', new THREE.BufferAttribute(near, 1));
+  g.setAttribute('aGrass', new THREE.BufferAttribute(grass, 1));
   g.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ map: tex('coast_sand_01', true), normalMap: tex('coast_sand_01_r', false), roughness: 0.95 });
   const rub = tex('coral_gravel', true), rubN = tex('coral_gravel_r', false);
@@ -91,10 +94,10 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
       tRubble: { value: rub }, tRubbleN: { value: rubN }, uCur: { value: CURRENT },
       uSand: { value: new THREE.Vector4(o.bright ?? 1, o.rubble ?? 0.6, o.ripple ?? 0.7, o.film ?? 0.3) },
     },
-    vertexHead: `attribute float aAO; attribute float aMass; attribute float aNear; varying float vMass; varying float vNear; varying float vAO; varying vec3 vNW;`,
-    vertexBegin: `#include <begin_vertex>\n vMass = aMass; vNear = aNear; vAO = aAO; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
+    vertexHead: `attribute float aAO; attribute float aMass; attribute float aNear; attribute float aGrass; varying float vGrass; varying float vMass; varying float vNear; varying float vAO; varying vec3 vNW;`,
+    vertexBegin: `#include <begin_vertex>\n vMass = aMass; vNear = aNear; vGrass = aGrass; vAO = aAO; vNW = normalize((modelMatrix * vec4(normal, 0.0)).xyz);`,
     fragmentHead: /* glsl */ `
-      uniform sampler2D tRubble, tRubbleN; uniform vec2 uCur; uniform vec4 uSand; varying float vNear; varying float vMass; varying float vAO; varying vec3 vNW;
+      uniform sampler2D tRubble, tRubbleN; uniform vec2 uCur; uniform vec4 uSand; varying float vGrass; varying float vNear; varying float vMass; varying float vAO; varying vec3 vNW;
       float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
       float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x), f.y),
@@ -110,9 +113,9 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
       // 砂紋：流れに直交する波。少し曲がり、途切れる。高さの勾配を返す
       vec2 ripples(vec2 p, float pix) {
         vec2 dir = uCur; vec2 perp = vec2(-dir.y, dir.x);
-        float warp = fb(p * 0.35) * 2.5;
+        float warp = fb(p * 0.35) * 3.4 + fb(p * 0.11 + 5.0) * 7.0 + fb(p * 1.3) * 0.7; // 大きく曲がり、細かくも乱れる
         float ph = dot(p, dir) * 6.2831 / 0.55 + warp * 3.0;
-        float amp = smoothstep(0.3, 0.65, fb(p * 0.08 + 3.0)) * 0.7 + 0.3;
+        float amp = smoothstep(0.34, 0.6, fb(p * 0.16 + 3.0)) * 0.85 + 0.08; // 強い所と、ほとんど消える所
         float lod = 1.0 - smoothstep(0.08, 0.22, pix);
         float g1 = cos(ph) * amp * lod;
         float ph2 = dot(p, normalize(dir + perp * 0.4)) * 6.2831 / 0.13 + warp * 6.0;
@@ -176,6 +179,7 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
           base = mix(base, rb * 0.85 + 0.05, apron * 0.9);
           base = mix(base, cl * 0.8, cov);
         }
+        if (vGrass > 0.0) base = mix(base, vec3(0.17, 0.19, 0.09) * (0.6 + 0.8 * macro2 + 0.4 * grain), clamp(vGrass * 1.25 + (fb(wp * 1.3) - 0.45) * 0.7 * vGrass, 0.0, 0.88));
         diffuseColor.rgb *= base * uSand.x * 1.5;
         diffuseColor.rgb *= vAO;
       `)
