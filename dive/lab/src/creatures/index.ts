@@ -24,6 +24,6 @@ export const SPECIALS: Special[] = [
   S('koumoridako', 'コウモリダコ', 0.35, [600, 1200], 'コウモリダコ目', 'コウモリダコ科', ['deep'], vampireSquid),
   S('mizukurage', 'ミズクラゲ', 0.35, [0, 20], '旗口クラゲ目', 'ミズクラゲ科', ['estuary', 'lagoon'], moonJelly),
   S('akakurage', 'アカクラゲ', 0.9, [0, 30], '旗口クラゲ目', 'オキクラゲ科', ['rocky'], seaNettle),
-  S('echizenkurage', 'エチゼンクラゲ', 1.6, [0, 200], '根口クラゲ目', 'ビゼンクラゲ科', ['dropoff'], nomura),
   S('daioukurage', 'ダイオウクラゲ', 3, [300, 1000], '旗口クラゲ目', 'ミズクラゲ科', ['deep'], stygiomedusa),
+  S('echizenkurage', 'エチゼンクラゲ', 1.6, [0, 200], '根口クラゲ目', 'ビゼンクラゲ科', ['dropoff'], nomura),
 ];
