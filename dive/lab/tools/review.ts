@@ -6,9 +6,11 @@ import { FishGroup, loadSpecies, type SpeciesEntry } from '../src/fish/fishes';
 import { FINPASS, FIN_LAYER } from '../src/fish/finpass';
 import { OPTICS } from '../src/water/optics';
 
-const H = 230;
+// ?front：正面だけを大きく（顔の点検用。review.mjs では FRONT=1）
+const FRONT = new URLSearchParams(location.search).has('front');
+const H = FRONT ? 360 : 230;
 // [名前, 幅, 横の角, 縦の角]。角は lab の観察モードと同じく、カメラの向き（魚の頭は +z）
-const VIEWS: [string, number, number, number][] = [
+const VIEWS: [string, number, number, number][] = FRONT ? [['front', 360, 0, 0], ['face', 420, -0.5, 0.08]] : [
   ['side', 400, -Math.PI / 2, 0], ['front', 230, 0, 0], ['top', 400, -Math.PI / 2, 1.55], ['quarter', 330, -0.75, 0.25], ['rear', 330, -2.4, 0.35],
 ];
 const canvas = document.createElement('canvas');

@@ -21,8 +21,34 @@ const FLAP: Record<string, { a: number; k: number; f: number }> = {
   // 羽ばたき型（大きく、ゆっくり）。波の数を減らして翼全体が上下するように（前は翼の後ろだけが帆のように立って見えた。?off=mantaflap で前の版）
   manta: OFF.has('mantaflap') ? { a: 0.17, k: 1.3, f: 0.4 } : { a: 0.12, k: 0.7, f: 0.4 },
 };
-/** 群れる種（数と群れの強さ） */
-const SCHOOL: Record<string, number> = { chromis: 24, takasago: 30, sardine: 60, kasumiaji: 5, giganmeaji: 12, gonzui: 20, kingyohanadai: 18, hanagoi: 14, kinsenishimochi: 10, katsuo: 8, sorasuzu: 6, hatatatedai: 6, hekoayu: 8, kiirohagi: 6, ojisan: 4 };
+/**
+ * 群れ（種の習性ごと。2026-12-25）。?off=school で前の版（15 種だけ・群れ方は 1 種類）
+ * - travel：向きと速さをそろえて泳ぎ回る（イワシ・タカサゴ・アジ・ブリ）。前の魚が曲がり、後ろへ順に伝わる
+ * - hold：同じ場所に、流れへ頭を向けて浮かぶ（ハナダイ・スズメダイはばらけて餌をつつく、フエダイ・ヒメジ・ハタンポは密に固まる）
+ * - pair：2 匹で連れ立つ（チョウチョウウオ・アイゴ・ハゼ）
+ * gap＝仲間との間（体長比）、low＝底からの高さ（m。無ければ中層）
+ */
+export type School = { n: number; kind: 'travel' | 'hold' | 'pair'; gap: number; low?: number };
+const SCHOOL_OLD: Record<string, number> = { chromis: 24, takasago: 30, sardine: 60, kasumiaji: 5, giganmeaji: 12, gonzui: 20, kingyohanadai: 18, hanagoi: 14, kinsenishimochi: 10, katsuo: 8, sorasuzu: 6, hatatatedai: 6, hekoayu: 8, kiirohagi: 6, ojisan: 4 };
+const SCHOOL: Record<string, School> = {};
+{
+  const put = (kind: School['kind'], gap: number, list: string, low?: number) => { for (const t of list.split(' ')) { const [id, n] = t.split(':'); SCHOOL[id] = { n: n ? +n : 2, kind, gap, low }; } };
+  if (OFF.has('school')) for (const [id, n] of Object.entries(SCHOOL_OLD)) SCHOOL[id] = { n, kind: 'travel', gap: 1.1 };
+  else {
+    put('travel', 0.95, 'sardine:110 konoshiro:16 sanma:20 wakasagi:20 ginkagami:16 hadakaiwashi:16 kinmemodoki2:30');
+    put('travel', 1.5, 'takasago:30 issentakasago:20 umeiromodoki:22 umeiro:20 takabe:22 isaki:14 kasumiaji:6 giganmeaji:12 gt:3 katsuo:8 buri:9 tuna:5 kihada:5 shiira:4 burimodoki:6 ibodai:12 sabahi:8 bora:9 hokke:4 '
+      + 'neontetra:26 heteromorpha:22 sumatra:12 medaka:14 honmoroko:12 oikawa:7 ugui:8 hakuren:5 ayu:9 piranha:8 nipponbaratanago:7 himetsubameuo:12 tsubameuo:7 tengumodoki:9 kotohiki:9 kobanaji:6');
+    put('travel', 2, 'onikamasu:5 hammerhead:5 madaratobiei:3 handoiruka:4 kamairuka:4 isomaguro:3');
+    put('travel', 1.3, 'shimahagi:14 amiaigo:8 mejina:7 umitanago:6 shirogisu:7 ojisan:4 kagokakidai:6', 0.35);
+    put('travel', 0.42, 'gonzui:34', 0.12); // ゴンズイ玉
+    put('hold', 2.4, 'chromis:24 kingyohanadai:24 hanagoi:16 sumirenaga:14 rokusen:10 oyabicha:12 amamisuzu:10 mitsuboshi:8 misuji:8 rurisuzu:7 sorasuzu:8 remonsuzu:5 akamongara:7 hatatatedai:7 kiirohagi:5 bluetang:6 rurihata:4 kagamicho:4 tsubametanabatauo:4 kasumichouchouuo:14');
+    put('hold', 1.5, 'yosujifuedai:20 akahimeji:14 musujikoshoudai:5 kinsenishimochi:12 matsukasa:4', 0.5);
+    put('hold', 0.9, 'sukashitenjiku:40 hatampo:18 hekoayu:9');
+    put('pair', 1.3, 'chouchouuo chouhan segurocho sudarecho hanagurocho mikadocho misujicho shichisencho nisefuurai fuurai amicho sumitsuki shirakodai hifukiaigo sangoaigo majiriaigo nejirinbou hatatatehaze shikonhatatatehaze akahachihaze ittoudai tengukawahagi');
+  }
+}
+/** 潮の来る方（うねりと同じ軸）。浮かぶ群れは、どの種もこちらへ頭を向ける */
+const UPSTREAM = Math.atan2(-1, -0.45);
 
 /**
  * 胸びれの動き（?off=pectstill で前の版：全種が同じ大きさで羽ばたく）。多くの魚は胸びれでは泳がず、泳ぐ間は体に寄せ、
@@ -1236,6 +1262,8 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   const mode = modeOf(e), den = denOf(e);
   const swim = { ...{ amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, join: !!data.rim, vert: !OFF.has('vert') && (modeName(e) === 'cet' || FLAT_VERT.has(e.id) || (!!den && !den.rock)), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e), row: mode.row && !data.fan, med: mode.med }, skin: skinOf(e.id, e.grp), size: e.size, tri: OFF.has('tri') ? undefined : TRI[e.id] };
   if (!OFF.has('breath')) (swim as SwimParams).breath = breathOf(e, data, build);
+  if (!OFF.has('mouth')) (swim as SwimParams).mouth = mouthOf(e, data, build, canvas, (swim as SwimParams).breath);
+  if (SPOTTY.has(e.id) && data.eye && !OFF.has('facespot')) (swim as SwimParams).face = [1, (data.plate.left - data.eye.x - data.eye.r * 1.5) / (data.plate.left - data.plate.right)];
   const glint = NO_SCALES.has(e.id) ? 0 : 0.4;
   const { material } = fishMaterial(tex, build.length, build.zHead, swim, glint);
   let fin: SpeciesRender['fin'];
@@ -1261,6 +1289,46 @@ function breathOf(e: SpeciesEntry, d: PlateData, b: FishBuild): [number, number,
   for (let i = 0; i < P.count; i++) if (K.getX(i) < 0.5 && (b.zHead - P.getZ(i)) / b.length < 0.012) { lo = Math.min(lo, P.getY(i)); hi = Math.max(hi, P.getY(i)); }
   if (hi < lo) return undefined;
   return [s0, s1, (lo + hi) / 2, m === 'shk' ? 0.05 : 0.13];
+}
+
+/** 頭に斑点・まだら・鱗の模様がある種（正面で模様が同心円に伸びる）。頭を横切る帯の種は、帯の位置が大事なので入れない */
+const SPOTTY = new Set(('aonomehata kanmonhata sarasahata yukatahata chouchoukoshoudai sarasagonbe hoshigonbe obitensu nodogurobera hokutobera-fem ogurotoragisu ishigakidai kurohoshimanjuu amiaigo majiriaigo '
+  + 'gomafuazarashi hokke ainame dangouo nankyokukajika hanabirautsubo moray denkinamazu amia soccerpleco coelacanth menadoensis barahata yuuzen kusafugu gengorobuna koi higedai indokaeruuo '
+  + 'nekozame whaleshark piranha oyanirami hime noro lungfish').split(' '));
+/** 正面の口を描き足さない種：口が下や先端の筒にある・絵の口がすでに正面へ出ている種 */
+const NO_MOUTH = new Set(('elephantnose chouzame soccerpleco dangouo kumadorikaeruankou angler onidaruma lionfish kirinmino oarfish mizuuo basyou okizayori gar sanma arandaspis doryaspis nutaunagi meganeagoamadai '
+  + 'monngara gomamongara hakofugu shimaumisuzume boxfish-juv sazanamifugu shimakinchaku kitamakura kusafugu harisenbon manbou namazu gigi gonzui dojou hanahige pygmyseahorse amazonkawairuka plesiosaurus ichthyosaurus '
+  + 'mosasaurus seiuchi').split(' '));
+/**
+ * 正面の口の高さ：板の吻の近くの列から、まわりより暗い細い線（口の線）を探す。見つからなければ吻の先の芯。
+ * 横から見た絵の口と、正面に描く線がつながる
+ */
+function mouthOf(e: SpeciesEntry, d: PlateData, b: FishBuild, cv: HTMLCanvasElement, br?: [number, number, number, number]): [number, number, number, number] | undefined {
+  const m = modeName(e);
+  if (e.flat || !d.eye || ['shk', 'cet', 'ray', 'rab', 'pip', 'pie', 'lea', 'mol'].includes(m) || NO_MOUTH.has(e.id)) return undefined;
+  const P = b.geometry.getAttribute('position'), K = b.geometry.getAttribute('aKind'), L = b.length;
+  let lo = 1e9, hi = -1e9;
+  for (let i = 0; i < P.count; i++) if (K.getX(i) < 0.5 && (b.zHead - P.getZ(i)) / L < 0.012) { lo = Math.min(lo, P.getY(i)); hi = Math.max(hi, P.getY(i)); }
+  if (hi < lo) return undefined;
+  const tip = (lo + hi) / 2, p = d.plate, X = (x: number) => Math.round(((p.left - x) / (p.left - p.right)) * p.w), Y = (y: number) => ((p.top - y) / (p.top - p.bottom)) * p.ph;
+  const sEye = (b.zHead - d.eye.x) / L, x0 = X(b.zHead - 0.012 * L), x1 = Math.max(x0 + 2, X(b.zHead - Math.min(0.04, sEye * 0.45) * L));
+  const y0 = Math.max(0, Math.floor(Y(tip + 0.03 * L))), y1 = Math.min(p.ph, Math.ceil(Y(tip - 0.045 * L)));
+  let yM = tip, sure = 0;
+  if (y1 - y0 > 6) {
+    const px = cv.getContext('2d', { willReadFrequently: true })!.getImageData(x0, y0, x1 - x0, y1 - y0), W = px.width, H = px.height, r = Math.max(2, Math.round((0.008 * L * p.ph) / (p.top - p.bottom)));
+    const row = new Float32Array(H), n = new Float32Array(H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = (j * W + i) * 4; if (px.data[o + 3] < 200) continue; row[j] += px.data[o] * 0.3 + px.data[o + 1] * 0.59 + px.data[o + 2] * 0.11; n[j]++; }
+    for (let j = r; j < H - r; j++) {
+      if (n[j] < W * 0.6 || n[j - r] < W * 0.6 || n[j + r] < W * 0.6) continue;
+      const v = row[j] / n[j], nb = Math.min(row[j - r] / n[j - r], row[j + r] / n[j + r]), c = (nb - v) / Math.max(20, nb);
+      if (c > sure) { sure = c; yM = p.top - ((j + y0) / p.ph) * (p.top - p.bottom); }
+    }
+    if (sure < 0.08) yM = tip;
+  }
+  // 口の幅：目の手前の頭の幅から。吻の長い種（チョウチョウウオなど）は先が細いので小さくなる
+  const w = Math.min(b.halfWidth(Math.min(0.05, sEye * 0.5)), 0.075 * L) / L;
+  if (br) br[2] = yM;
+  return [yM, w * 0.78, Math.min(0.004, Math.max(0.0018, w * 0.07)), 0.85];
 }
 
 /** 上と前を向いた面の模様を、横の絵から向きごとに取る種（横からの投影だと引き伸ばされる）：[上の面に写す高さ, 左右の割合, 前後の割合, 前の面の強さ] */
@@ -1294,11 +1362,16 @@ export type Fish = {
   breath: number; // えら呼吸の位相
   size: number; // 大きさの個体差（倍率）
   graze: number; // 底をついばんでいる残りの秒（>0）。-1＝ついばむ場所へ向かっている、0＝ふつう
+  trip: number; // 今の目的地へ向かっている秒（着けない時は選び直す）
+  flA: number; // 前の方の床の高さ・今いる所の床の高さ（数フレームごとに測り直す）
+  flB: number;
   fear: number; // 逃げている残りの秒
+  off: THREE.Vector3; // 群れの中の居場所（半径 1 の球の中）
+  nb: Fish[]; // 近くの仲間（6 匹まで。ときどき選び直す）
   home?: { pos: THREE.Vector3; yaw: number }; // 穴の口（穴にすむ種）
 };
 
-export type Habitat = { center: THREE.Vector3; radius: number; floor: (x: number, z: number) => number; top: number; /** 岩から外への向き（穴の口の向き） */ face?: number };
+export type Habitat = { center: THREE.Vector3; radius: number; floor: (x: number, z: number) => number; top: number; /** 岩から外への向き（穴の口の向き） */ face?: number; /** 岩との距離（洞窟・穴の地形） */ solid?: (x: number, y: number, z: number) => number; /** エリアの半幅 */ half?: number; /** これより深くへは行かない（ダイバーから見えない深さ） */ deep?: number };
 
 /** ゼブラウツボの穴の出入り：[秒, 出る長さ（den.show に対する比。0＝ふだんの位置、負＝奥へ）]。この順を繰り返す */
 const DEN_PEEK: [number, number][] = [[0, 0], [7, 0.02], [10.5, 0.5], [13, 0.45], [17, 0], [18.5, 0.04], [19, -0.85], [22, -0.85], [23.8, -0.45], [26, -0.45], [30, 0]];
@@ -1358,7 +1431,8 @@ export class FishGroup {
       const f: Fish = {
         pos: p, yaw, pitch: 0, speed: L * sp.mode.cruise, target: p.clone(), phase: rnd() * 6.28, pPhase: rnd() * 6.28, fPhase: rnd() * 6.28,
         hist: new Float32Array(HIST).fill(yaw), histT: new Float32Array(HIST), head: 0, amp: 1, wait: rnd() * 3, beats: 2 + Math.floor(rnd() * 4), gliding: 0,
-        yawV: 0, prevYaw: yaw, roll: 0, breath: rnd() * 6.28, size: INDIV && inDen ? 1 + (rnd() + rnd() - 1) * 0.13 : 1, graze: 0, fear: 0,
+        yawV: 0, prevYaw: yaw, roll: 0, breath: rnd() * 6.28, size: INDIV && inDen ? 1 + (rnd() + rnd() - 1) * 0.13 : 1, graze: 0, fear: 0, trip: 0, flA: -1e9, flB: -1e9,
+        off: ballPoint(new THREE.Vector3(), rnd), nb: [],
       };
       if (INDIV && inDen) this.iVar.setXYZW(i, f.breath, (rnd() + rnd() - 1) * 0.16, (rnd() + rnd() - 1) * 0.22, 1); // 観察の 1 匹は板の色のまま
       else this.iVar.setXYZW(i, f.breath, 0, 0, 1);
@@ -1367,8 +1441,27 @@ export class FishGroup {
       if (md.rest || md.low || md.stay || atSurface(sp.entry)) { f.pos.copy(f.target); f.wait = (md.stay ?? 0) * rnd(); } // 底・水面の種は、はじめからその高さに
       this.fish.push(f);
     }
+    const sc = SCHOOL[sp.entry.id];
+    if (sc && count > 1 && !OFF.has('school')) { // はじめから群れの形で置く
+      const R = this.schoolR(sc), c = this.fish[0].pos.copy(this.fish[0].target);
+      const at = c.clone();
+      if (sc.kind === 'hold') at.y = this.schoolY(sc, at.x, at.z);
+      this.anchor.copy(at);
+      this.fish.forEach((f, i) => { if (i || sc.kind !== 'pair') f.pos.copy(f.off).multiplyScalar(R).add(at); f.yaw = f.prevYaw = sc.kind === 'hold' ? UPSTREAM : this.fish[0].yaw; f.hist.fill(f.yaw); f.wait = rnd() * 5; });
+    }
     const den = denOf(sp.entry);
     if (den && inDen) this.makeDens(den, rnd);
+  }
+
+  /** 群れの中心（hold は居場所、travel は今の重心） */
+  readonly anchor = new THREE.Vector3();
+  private frame = 0;
+  private slot = new THREE.Vector3();
+  /** 群れの半径：1 匹が gap 体長の間をとって詰まる大きさ */
+  private schoolR(s: School) { return Math.max(0.8, 0.92 * Math.cbrt(this.fish.length)) * s.gap * this.sp.entry.size; }
+  private schoolY(s: School, x: number, z: number) {
+    const h = this.hab, fl = h.floor(x, z), R = this.schoolR(s);
+    return Math.min(h.top - R * 0.4, fl + (s.low !== undefined ? s.low + R * 0.55 : Math.max(0.5, this.sp.entry.size * 2) + R * 0.7));
   }
 
   /** 観察用：穴を作って入る */
@@ -1458,7 +1551,25 @@ export class FishGroup {
     this.iVar.setX(i, f.breath); this.iVar.setW(i, 1 - 0.7 * smooth(1.2, 2.4, rel));
   }
 
+  /** 片付け（エリアを変えた時） */
+  dispose() {
+    this.mesh.geometry.dispose(); this.mesh.dispose();
+    for (const c of this.mesh.children) if (c instanceof THREE.InstancedMesh) { c.geometry.dispose(); c.dispose(); }
+  }
+
+  /** 目的地を選ぶ。陸や岩の中は選び直す */
   private pickTarget(f: Fish, rnd = Math.random, first = false) {
+    f.trip = 0;
+    const h = this.hab, L = this.sp.entry.size, m = (h.half ?? 1e9) * 0.95;
+    for (let k = 0; k < 8; k++) {
+      this.pickOnce(f, rnd, first);
+      const t = f.target;
+      if (Math.abs(t.x) < m && Math.abs(t.z) < m && h.floor(t.x, t.z) + this.restH * 0.5 < Math.min(t.y, h.top) + 0.01 && (!h.solid || this.sp.mode.rest || h.solid(t.x, t.y, t.z) > Math.min(0.5, L * 0.3))) return;
+    }
+    if (!first) f.target.copy(h.center);
+  }
+
+  private pickOnce(f: Fish, rnd: () => number, first: boolean) {
     const h = this.hab;
     const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * h.radius;
     let x = h.center.x + Math.cos(a) * r, z = h.center.z + Math.sin(a) * r;
@@ -1468,21 +1579,26 @@ export class FishGroup {
       if (Math.hypot(nx - h.center.x, nz - h.center.z) < h.radius) { x = nx; z = nz; }
     }
     const fl = h.floor(x, z);
-    const y = mode.rest ? fl + this.restH : mode.low ? Math.min(h.top, fl + Math.max(this.restH * 1.6, L * (0.3 + rnd() * 0.8))) : atSurface(this.sp.entry) ? h.top + 1 - L * 0.4 - rnd() * 0.4 : Math.min(h.top, Math.max(fl + 0.6, h.center.y + (rnd() - 0.5) * 3));
+    const y = mode.rest ? fl + this.restH : mode.low ? Math.min(h.top, fl + Math.max(this.restH * 1.6, L * (0.3 + rnd() * 0.8))) : atSurface(this.sp.entry) ? h.top + 1 - L * 0.4 - rnd() * 0.4 : Math.min(h.top, Math.max(fl + 0.6, h.deep ?? -1e9, h.center.y + (rnd() - 0.5) * 3));
     f.target.set(x, y, z);
+    const sch = SCHOOL[this.sp.entry.id];
+    if (sch?.kind === 'travel' && sch.low !== undefined) f.target.y = Math.min(h.top, this.schoolY(sch, x, z));
     // ベラ・チョウチョウウオ・スズメダイ・カワハギなど：半分ほどは底へ下りて、頭を下げてついばむ
     f.graze = 0;
-    if (LIVELY && !first && GRAZE.has(this.sp.entry.grp) && !SCHOOL[this.sp.entry.id] && !atSurface(this.sp.entry) && !mode.rest && !mode.stay && tiltOf(this.sp.entry) === 0 && L < 0.8 && h.center.y - fl < 5 && rnd() < 0.6) {
+    if (LIVELY && !first && GRAZE.has(this.sp.entry.grp) && (!sch || sch.kind === 'pair') && !atSurface(this.sp.entry) && !mode.rest && !mode.stay && tiltOf(this.sp.entry) === 0 && L < 0.8 && h.center.y - fl < 5 && rnd() < 0.6) {
       f.target.y = Math.min(h.top, fl + L * 0.55 + 0.02); f.graze = -1;
     }
   }
 
+  private frameN = 0;
   update(dt: number) {
-    this.time += dt;
+    this.time += dt; this.frameN++;
     if (this.den) { this.updateDen(this.den, dt); return; }
     const sp = this.sp, L = sp.entry.size, mode = sp.mode;
-    const n = this.fish.length;
-    const school = SCHOOL[sp.entry.id] ? 1 : 0;
+    const n = this.fish.length, h = this.hab;
+    const sch = !OFF.has('school') && n > 1 && !this.hover && !mode.rest ? SCHOOL[sp.entry.id] : undefined;
+    const school = OFF.has('school') && SCHOOL[sp.entry.id] ? 1 : 0;
+    if (sch) this.schoolStep(sch, dt);
     // 群れの中心と向き
     let cx = 0, cy = 0, cz = 0, hx = 0, hz = 0;
     if (school) for (const f of this.fish) { cx += f.pos.x; cy += f.pos.y; cz += f.pos.z; hx += Math.sin(f.yaw); hz += Math.cos(f.yaw); }
@@ -1502,9 +1618,22 @@ export class FishGroup {
           ty = lead.target.y * 0.5 + cy * 0.5 + Math.cos(i * 1.7) * L * 1.5;
           tz = lead.target.z * 0.5 + cz * 0.5 + Math.cos(i * 2.4) * L * 3;
         }
+        if (sch?.kind === 'pair' && i > 0) {
+          // 連れ：前の魚の斜め後ろへ。追いついたら向きと速さを合わせる
+          const back = L * 0.7, side = L * sch.gap * (i % 2 ? 1 : -1), a = lead.yaw;
+          tx = lead.pos.x - Math.sin(a) * back + Math.cos(a) * side; tz = lead.pos.z - Math.cos(a) * back - Math.sin(a) * side; ty = lead.pos.y + Math.sin(this.time * 0.5) * L * 0.3;
+        }
         const dx = tx - f.pos.x, dy = ty - f.pos.y, dz = tz - f.pos.z;
         const dist = Math.hypot(dx, dz);
-        if (mode.stay) {
+        const mate = sch?.kind === 'pair' && i > 0;
+        if (sch && sch.kind !== 'pair') {
+          desiredSpeed = this.want.speed[i];
+        } else if (mate) {
+          desiredSpeed = Math.min(L * 3, lead.speed * (dist < L ? 1 : 1.1) + Math.max(0, dist - L * 0.5) * 0.9);
+          if (lead.graze > 0 && f.graze <= 0 && dist < L * 1.5) { f.graze = lead.graze; f.target.y = this.hab.floor(f.pos.x, f.pos.z) + L * 0.55 + 0.02; }
+          else if (f.graze > 0) f.graze -= dt;
+          f.wait = lead.wait;
+        } else if (mode.stay) {
           // 底の魚・その場に浮く魚：じっとして、ときどき短く移る
           f.wait -= dt;
           if (f.wait > 0) desiredSpeed = 0;
@@ -1516,8 +1645,9 @@ export class FishGroup {
         } else if (dist < Math.max(L * 2, f.graze < 0 ? 0.15 : 0.4) && (!school || i === 0)) {
           if (f.graze < 0) f.graze = 2.5 + Math.random() * 4; else this.pickTarget(f);
         }
+        if (h.solid || h.half) { f.trip += dt; if (f.trip > 40 && (!sch || i === 0) && !mode.stay && f.graze <= 0) this.pickTarget(f); }
         const grazing = f.graze > 0;
-        desiredYaw = (mode.stay && f.wait > 0) || grazing ? f.yaw : Math.atan2(dx, dz);
+        desiredYaw = sch && sch.kind !== 'pair' ? this.want.yaw[i] : mate && !grazing && dist < L * 0.6 ? lead.yaw : (mode.stay && f.wait > 0 && !mate) || grazing ? f.yaw : Math.atan2(dx, dz);
         if (school) {
           const ay = Math.atan2(hx, hz);
           desiredYaw = angLerp(desiredYaw, ay, 0.35);
@@ -1530,10 +1660,15 @@ export class FishGroup {
           }
         }
         desiredPitch = Math.max(-0.5, Math.min(0.5, Math.atan2(dy, Math.max(0.1, dist)) * 0.8));
+        if (sch && sch.kind !== 'pair') desiredPitch = this.want.pitch[i];
         // 底と水面を避ける
-        const fl = this.hab.floor(f.pos.x + Math.sin(f.yaw) * L * 2, f.pos.z + Math.cos(f.yaw) * L * 2);
+        if (f.flB < -1e8 || (this.frameN + i) % (L < 0.6 ? 4 : 8) === 0) {
+          f.flA = h.floor(f.pos.x + Math.sin(f.yaw) * L * 2, f.pos.z + Math.cos(f.yaw) * L * 2);
+          f.flB = h.floor(f.pos.x, f.pos.z);
+        }
+        const fl = h.solid && !mode.rest ? -1e9 : f.flA; // 岩の距離がある地形は、下の押し戻しで避ける（庇の下では床の高さが頭の上になる）
         if (f.pos.y < fl + (mode.low ? this.restH * 1.2 : L * 0.6) && !mode.rest) desiredPitch = 0.4;
-        if (mode.stay && f.wait > 0) desiredPitch = 0;
+        if (mode.stay && f.wait > 0 && !sch) desiredPitch = 0;
         if (f.pos.y > this.hab.top) desiredPitch = -0.3;
         if (grazing) {
           // 頭を下げてその場にとどまり、2〜3 回つついては休む
@@ -1546,7 +1681,7 @@ export class FishGroup {
         if (f.fear > 0) f.fear -= dt;
         if (LIVELY && th && L < 0.6 && !(mode.stay && mode.stay > 20)) {
           const ex = f.pos.x - th.x, ez = f.pos.z - th.z, d = Math.hypot(ex, f.pos.y - th.y, ez);
-          if (d < (mode.rest ? 0.45 : 0.75) && f.fear <= 0) { f.fear = 0.9 + Math.random() * 0.5; f.graze = 0; f.wait = 0; }
+          if (d < (mode.rest ? 0.45 : sch && sch.kind !== 'pair' ? Math.min(1.6, 0.8 + L * 2) : 0.75) && f.fear <= 0) { f.fear = 0.9 + Math.random() * 0.5; f.graze = 0; f.wait = 0; }
           if (f.fear > 0) { desiredYaw = Math.atan2(ex, ez) + Math.sin(i * 5.3) * 0.5; desiredSpeed = L * 5; desiredPitch = Math.max(desiredPitch, 0); if (d > 2.5) f.fear = 0; }
         }
       }
@@ -1573,20 +1708,35 @@ export class FishGroup {
       f.speed += (desiredSpeed - f.speed) * Math.min(1, dt * (f.fear > 0 ? 9 : f.graze > 0 ? 3 : desiredSpeed > f.speed ? 1.6 : 0.8));
       if (!this.hover) {
         const cp = Math.cos(f.pitch);
+        // 浮かぶ群れ：流れに逆らって泳いだ分だけ流されるので、その場にとどまる（居場所へは少しずつ寄る）
+        if (sch?.kind === 'hold' && f.fear <= 0 && this.want.slip[i]) {
+          this.slot.copy(f.off).multiplyScalar(this.schoolR(sch)).add(this.anchor).sub(f.pos).multiplyScalar(0.9).clampLength(0, L * 0.7);
+          f.pos.addScaledVector(this.slot, dt);
+        } else {
         f.pos.x += Math.sin(f.yaw) * cp * f.speed * dt;
         f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
         f.pos.y += Math.sin(f.pitch) * f.speed * dt;
+        }
         if (LIVELY && !mode.rest && f.pos.y > -14) {
           // 浅い所は波のうねりで、近くの魚がそろって行き来する（深いほど小さい）
           const sw = Math.cos(this.time * 1.15 + f.pos.x * 0.12) * 0.075 * Math.exp(f.pos.y / 7) * dt;
           f.pos.x += sw; f.pos.z += sw * 0.45;
         }
-        if (LIVELY && !mode.rest) { // 底や岩にめり込まない（斜面・岩へ向かって泳いだ時）
-          const g = this.hab.floor(f.pos.x, f.pos.z) + this.restH;
+        if (LIVELY && !mode.rest && !h.solid) { // 底や岩にめり込まない（斜面・岩へ向かって泳いだ時）
+          const g = f.flB + this.restH;
           if (f.pos.y < g) f.pos.y = f.pos.y < g - 0.3 ? f.pos.y + (g - f.pos.y) * Math.min(1, dt * 8) : g;
         }
+        if (h.solid && !mode.rest && (i + this.frameN) % (L < 0.6 ? 6 : 4) === 0) {
+          // 洞窟・穴の岩に当たらない：近づいたら外向きへ押し戻す
+          const p = f.pos, mg = Math.min(1.5, 0.06 + L * 0.3), d = h.solid(p.x, p.y, p.z);
+          if (d < mg) {
+            const e = 0.07, S = h.solid, gx = S(p.x + e, p.y, p.z) - S(p.x - e, p.y, p.z), gy = S(p.x, p.y + e, p.z) - S(p.x, p.y - e, p.z), gz = S(p.x, p.y, p.z + e) - S(p.x, p.y, p.z - e);
+            const l = Math.max(1e-6, Math.hypot(gx, gy, gz)), k = (Math.min(0.3, mg - d) * Math.min(1, dt * 36)) / l;
+            p.x += gx * k; p.y += gy * k; p.z += gz * k; f.trip += dt * 4;
+          }
+        }
         if (mode.rest) { // 底に座る：床の高さへ下りる
-          const g = this.hab.floor(f.pos.x, f.pos.z) + this.restH + (f.speed > L * 0.3 ? L * 0.15 : 0);
+          const g = f.flB + this.restH + (f.speed > L * 0.3 ? L * 0.15 : 0);
           f.pos.y += (g - f.pos.y) * Math.min(1, dt * 3);
         } else if (mode.stay && f.wait > 0) f.pos.y += Math.sin(this.time * 0.8 + i) * L * 0.02 * dt; // 浮いている間のわずかな上下
       }
@@ -1648,6 +1798,76 @@ export class FishGroup {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 
+  /** 群れの 1 匹ずつの、行きたい向き・傾き・速さ（schoolStep が決める） */
+  private want = { yaw: [] as number[], pitch: [] as number[], speed: [] as number[], slip: [] as boolean[] };
+
+  private schoolStep(s: School, dt: number) {
+    const fish = this.fish, n = fish.length, L = this.sp.entry.size, W = this.want, D = s.gap * L, R = this.schoolR(s), c = this.anchor, t = this.time;
+    const cruise = L * Math.max(0.5, this.sp.mode.cruise);
+    this.frame++;
+    if (s.kind === 'pair') return;
+    // 近くの仲間を選び直す（1 回に 1/8 ずつ）。おびえは仲間へ少し弱まって伝わる＝波のように広がる
+    for (let i = this.frame % 8; i < n; i += 8) {
+      const f = fish[i], d: [number, Fish][] = [];
+      for (const o of fish) if (o !== f) {
+        const q = f.pos.distanceToSquared(o.pos);
+        if (d.length < 6 || q < d[d.length - 1][0]) { let k = d.length; while (k > 0 && d[k - 1][0] > q) k--; d.splice(k, 0, [q, o]); if (d.length > 6) d.pop(); }
+      }
+      f.nb = d.map((q) => q[1]);
+      if (f.fear <= 0 && L < 0.6) { let m = 0; for (const o of f.nb) if (o.fear > m) m = o.fear; if (m > 0.45) f.fear = m - 0.22; }
+    }
+    if (s.kind === 'hold') {
+      for (let i = 0; i < n; i++) {
+        const f = fish[i];
+        f.wait -= dt;
+        if (f.wait <= 0) { // 居場所を少しずつ変える（流れてきた餌をつつきに出る）
+          f.wait = (s.gap > 2 ? 1.2 : 5) + Math.random() * (s.gap > 2 ? 4 : 9);
+          ballPoint(this.slot, Math.random); const a = s.gap > 2 ? 0.35 : 0.15; f.off.lerp(this.slot, a).multiplyScalar(1 / Math.sqrt((1 - a) ** 2 + a * a)).clampLength(0, 1); // 混ぜて縮んだ分を戻す（中心に固まらない）
+        }
+        this.slot.copy(f.off).multiplyScalar(R).add(c);
+        const x = this.slot.x - f.pos.x, y = this.slot.y - f.pos.y, z = this.slot.z - f.pos.z, d = Math.hypot(x, z);
+        const far = d > (W.slip[i] ? L * 4 : L * 1.2) + D * 0.3;
+        W.slip[i] = !far;
+        const flow = UPSTREAM + Math.sin(t * 0.13 + c.x) * 0.25 + Math.sin(i * 7.3 + t * 0.31) * (s.gap > 2 ? 0.45 : 0.2);
+        // 前や横へ出る時は、行く方へ少し頭を向ける。下がる時は向きを変えずに流される
+        const lean = Math.min(1, d / (L * 1.5)) * Math.max(0, Math.cos(wrap(Math.atan2(x, z) - flow)) + 0.35);
+        W.yaw[i] = far ? Math.atan2(x, z) : angLerp(flow, Math.atan2(x, z), Math.min(0.7, lean * 0.6));
+        W.pitch[i] = Math.max(-0.45, Math.min(0.45, far ? Math.atan2(y, Math.max(0.1, d)) : (y / (L * 2)) * 0.35 + Math.sin(i * 3.1 + t * 0.4) * 0.06));
+        W.speed[i] = far ? Math.min(L * 2.2, d * 0.7 + L * 0.5) : L * (0.45 + 0.9 * lean);
+      }
+      return;
+    }
+    // travel
+    c.set(0, 0, 0); let hx = 0, hz = 0;
+    for (const f of fish) { c.add(f.pos); hx += Math.sin(f.yaw); hz += Math.cos(f.yaw); }
+    c.divideScalar(n); const hl = Math.max(1e-3, Math.hypot(hx, hz)); hx /= hl; hz /= hl;
+    const g = fish[0].target;
+    if (Math.hypot(g.x - c.x, g.z - c.z) < Math.max(R, L * 2, 0.5)) {
+      for (let k = 0; k < 6; k++) { this.pickTarget(fish[0]); if (Math.hypot(g.x - c.x, g.z - c.z) > this.hab.radius * 0.6 && (g.x - c.x) * hx + (g.z - c.z) * hz > 0) break; } // なるべく前の方へ（急に引き返さない）
+    }
+    const gd = Math.max(1e-3, g.distanceTo(c)), gx = (g.x - c.x) / gd, gy = (g.y - c.y) / gd, gz = (g.z - c.z) / gd;
+    for (let i = 0; i < n; i++) {
+      const f = fish[i], px = f.pos.x - c.x, py = f.pos.y - c.y, pz = f.pos.z - c.z;
+      const along = (px * hx + pz * hz) / R, front = Math.min(1, Math.max(0, 0.4 + along * 0.6));
+      // 行き先を知っているのは主に前の魚。後ろは隣の仲間に合わせるので、曲がり始めが後ろへ伝わる
+      let vx = gx * (0.15 + 0.75 * front), vy = gy * (0.2 + 0.5 * front), vz = gz * (0.15 + 0.75 * front), brake = 0;
+      const m = f.nb.length || 1;
+      for (const o of f.nb) {
+        const ex = f.pos.x - o.pos.x, ey = f.pos.y - o.pos.y, ez = f.pos.z - o.pos.z, d = Math.max(1e-3, Math.hypot(ex, ey * 1.5, ez)); // 上下は詰まって並ぶ
+        const near = Math.max(0, 1 - d / D), k = near * near * 5 - Math.min(0.35, Math.max(0, d / D - 1.2) * 0.3);
+        vx += (Math.sin(o.yaw) * 1.1 + (ex / d) * k) / m; vy += (Math.sin(o.pitch) * 0.8 + (ey / d) * k * 1.4) / m; vz += (Math.cos(o.yaw) * 1.1 + (ez / d) * k) / m;
+        if (near > 0.3 && ex * hx + ez * hz < 0) brake = Math.max(brake, near);
+      }
+      // はぐれた魚は群れへ戻る（進む方へは長め、横と上下は短め）
+      const side = Math.abs(px * hz - pz * hx) / R, out = Math.max(0, Math.hypot(along / 2.1, side, py / (R * 0.45)) - 0.8), pl = Math.max(1e-3, Math.hypot(px, py, pz));
+      const pull = Math.min(2.2, out * 1.3);
+      vx -= (px / pl) * pull; vy -= (py / pl) * pull; vz -= (pz / pl) * pull;
+      W.yaw[i] = Math.atan2(vx, vz) + Math.sin(t * 0.7 + i * 2.3) * 0.05;
+      W.pitch[i] = Math.max(-0.45, Math.min(0.45, Math.atan2(vy, Math.max(0.2, Math.hypot(vx, vz)))));
+      W.speed[i] = cruise * Math.min(2.2, Math.max(0.45, 1 - along * 0.16 + out * 0.5 - brake * 0.4)) * (1 + 0.1 * Math.sin(t * 0.6 + i * 1.9));
+    }
+  }
+
   private yawAt(f: Fish, t: number): number {
     for (let k = 0; k < HIST; k++) {
       const i = (f.head - k + HIST) % HIST;
@@ -1657,6 +1877,11 @@ export class FishGroup {
   }
 }
 
+/** 半径 1 の球の中の点（上下は平たく） */
+function ballPoint(v: THREE.Vector3, rnd: () => number) {
+  const a = rnd() * 6.283, u = rnd() * 2 - 1, r = Math.cbrt(rnd()), q = Math.sqrt(1 - u * u) * r;
+  return v.set(Math.cos(a) * q, u * r * 0.6, Math.sin(a) * q);
+}
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function hash(s: string) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
 function wrap(a: number) {
@@ -1668,5 +1893,5 @@ function angLerp(a: number, b: number, t: number) {
   return a + wrap(b - a) * t;
 }
 export function schoolSize(id: string) {
-  return denOf({ id, grp: '' })?.n ?? SCHOOL[id] ?? 1;
+  return denOf({ id, grp: '' })?.n ?? SCHOOL[id]?.n ?? 1;
 }

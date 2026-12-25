@@ -24,7 +24,7 @@ const EYE_GLARE = !OFF.has('eyeglare');
 
 export type SwimParams = { amp: number; env: [number, number, number]; lambda: number; pivot: number; flap?: Flap; belly?: number; flat?: boolean; clearFin?: number; photo?: boolean; vert?: boolean; pectAmp?: number;
   /** 胸びれで漕ぐ */ row?: boolean; /** 背びれ・しりびれの動き [振れ, 波の数, 始まる位置, 毎秒の回数] */ med?: [number, number, number, number];
-  /** ひれだけを描く材質（finpass.ts） */ fin?: boolean; /** 付け根のなじませ（板の rim） */ join?: boolean; /** 板のアルファにひれの不透明度が入っている */ finop?: boolean; skin?: Skin; /** fishes.ts の TRI */ tri?: [number, number, number, number]; /** 実物の体長（m） */ size?: number; /** えら呼吸 [目の後ろの縁, えらぶたの後ろの縁, 口の高さ（m）, 張り出しの割合]（s は体長比） */ breath?: [number, number, number, number] };
+  /** ひれだけを描く材質（finpass.ts） */ fin?: boolean; /** 付け根のなじませ（板の rim） */ join?: boolean; /** 板のアルファにひれの不透明度が入っている */ finop?: boolean; skin?: Skin; /** fishes.ts の TRI */ tri?: [number, number, number, number]; /** 実物の体長（m） */ size?: number; /** 正面の口 [高さ（m）, 半分の幅（体長比）, 太さ（体長比）, 濃さ] */ mouth?: [number, number, number, number]; /** 前の面の斑点を伸ばさない [強さ, 目の前の縁の u] */ face?: [number, number]; /** えら呼吸 [目の後ろの縁, えらぶたの後ろの縁, 口の高さ（m）, 張り出しの割合]（s は体長比） */ breath?: [number, number, number, number] };
 /**
  * エイの胸びれ（翼）の羽ばたき。a＝翼の先の振れ（体長あたり）、k＝体の前後に乗る波の数（rad / 体長）、f＝尾の振りに対する速さの比。
  * ガンギエイなどは翼の縁に波を何本も乗せて進む（波打ち型）。トビエイ・マンタは波が 1 本未満で、上下に大きく羽ばたく（羽ばたき型）。
@@ -70,6 +70,8 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     uTri: { value: new THREE.Vector4(...(swim.tri ?? [0, 0, 0, 0])) },
     uTriV: { value: (map.image as HTMLCanvasElement)?.width / Math.max(1, (map.image as HTMLCanvasElement)?.height) || 1 },
     uBreath: { value: new THREE.Vector4(...(swim.breath ?? [0, 0, 0, 0])) },
+    uMouth: { value: new THREE.Vector4(...(swim.mouth ?? [0, 1, 0, 0])) },
+    uFace: { value: new THREE.Vector2(...(swim.face ?? [0, 1])) },
     uClip: { value: 99 }, // 体のこの位置（体長比）より後ろを描かない（穴に入っている種。den.ts）
     uBendV: { value: swim.vert ? 0 : 1 }, // 旋回の曲がりを体の波と同じ面に足す
     uFlap: { value: new THREE.Vector4(swim.flap?.a ?? 0, swim.flap?.k ?? 0, swim.flap?.f ?? 1, Math.max(1e-4, swim.flap?.span ?? 1)) },
@@ -83,7 +85,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       varying vec2 vUvB; varying float vFin; varying float vRay; uniform float uPectAmp, uVert, uRow, uBendV; uniform vec3 uMed;
       attribute vec4 iSwim; // x 尾の位相, y 振幅の倍率, z 胸びれの位相, w ひれの縁の波の位相
       attribute vec4 iVar; // x えら呼吸の位相, y 明るさの個体差, z 色の濃さの個体差, w 呼吸の強さ
-      varying vec2 vVar; uniform vec4 uBreath;
+      varying vec3 vVar; uniform vec4 uBreath;
       attribute vec4 iBend; // 旋回の曲がり（s = 0, 1/3, 2/3, 1。rad）
       uniform float uL, uZHead, uLambda, uPivot, uAmp;
       uniform vec3 uEnv;
@@ -129,7 +131,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
       vec3 spine3(vec2 p, float z) { return uVert > 0.5 ? vec3(0.0, p.x, p.y + z) : vec3(p.x, 0.0, p.y + z); }
       vec3 swimPos; vec3 swimNor;
       void swimDeform(vec3 r, vec3 nrm) {
-        vVar = iVar.yz;
+        vVar = vec3(iVar.yz, 0.0);
         if (uBreath.w > 0.0 && aKind < 0.5) {
           // えら呼吸：口を開けて水を吸い、えらぶたが後ろの縁ほど開いて水を出す（口より少し遅れる）
           float sb = (uZHead - r.z) / uL, op = max(0.0, sin(iVar.x)), mo = max(0.0, sin(iVar.x + 1.3));
@@ -137,6 +139,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
           r.x *= 1.0 + uBreath.w * op * op * win * iVar.w;
           float jaw = 1.0 - smoothstep(0.0, max(0.02, uBreath.x * 0.6), sb);
           r.y -= 0.012 * uL * mo * mo * jaw * smoothstep(0.001, 0.012, (uBreath.z - r.y) / uL) * iVar.w;
+          vVar.z = 0.012 * mo * mo * iVar.w;
         }
         vLat = vec3(1.0, 0.0, 0.0);
         vRest = r / uL; vKind = aKind; vUvB = aUvB; vRay = 0.0; vFin = aFin; vNz = abs(nrm.z); vNy = -nrm.y; vJoin = aJoin; // 体の法線は内向き（両面描画で光は正しく当たる）なので符号を返す。曲げは縦軸まわりなので、上下の向きは曲げる前の法線で決まる
@@ -209,7 +212,7 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     `,
     fragmentHead: /* glsl */ `
       ${fin ? FIN_HEAD : ''}
-      varying vec2 vVar;
+      varying vec3 vVar; uniform vec4 uMouth; uniform vec2 uFace;
       varying float vKind; varying vec3 vRest; varying float vNz; varying vec4 vJoin; varying vec3 vLat; float jk = 0.0; uniform float uDenFade, uTriV; uniform vec4 uTri;
       uniform float uClip, uL, uZHead; uniform float uFinop, uCells, uSize; uniform vec4 uSkin;
       float finOp = 1.0; float skinH = 0.0;
@@ -287,6 +290,12 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
     sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 sampledDiffuseColor = texture2D(map, vMapUv, vUp);
+        if (uFace.x > 0.0 && vKind < 0.5) {
+          // 斑点・まだらの種：前を向いた面は、横へ離れた分だけ後ろの列を取る（横の絵が引き伸ばされて同心円になるのを防ぐ）。目の列の手前で折り返す
+          float room = max(0.012, uFace.y - vMapUv.x), q = abs(vRest.x) * 0.92 * uFace.x * smoothstep(0.3, 0.8, vNz);
+          q = abs(mod(q + room, 2.0 * room) - room);
+          sampledDiffuseColor = texture2D(map, vec2(vMapUv.x + q, vMapUv.y), vUp);
+        }
         // 付け根のなじませ帯の強さ：輪郭で 1、体の側とひれの側へ向かって 0
         if (vKind < 1.5) jk = vJoin.z * (1.0 - smoothstep(0.0, vJoin.y, abs(vJoin.x)));
         if (vKind > 0.5 && vKind < 1.5 && vJoin.x < 0.0 && vJoin.w != 0.0) jk = vJoin.z; // 輪郭の内側に見えるひれの面は、体の絵そのもの
@@ -363,6 +372,15 @@ export function fishMaterial(map: THREE.Texture, L: number, zHead: number, swim:
             diffuseColor.rgb = mix(back, diffuseColor.rgb, keep);
           }
           #endif
+        }
+        if (uMouth.w > 0.0 && vKind < 0.5) {
+          // 正面の口：吻の先を左右へ回り込む暗い線。端は少し下がる。呼吸で下あごが下がると、その分だけ開いて見える
+          float mx = abs(vRest.x) / uMouth.y, my = vRest.y - uMouth.x / uL + 0.22 * uMouth.y * mx * mx;
+          float th = uMouth.z * (1.0 - 0.6 * mx * mx), aa = fwidth(vRest.y) + 1e-5;
+          float ln = smoothstep(-th - vVar.z - aa, -th * 0.4 - vVar.z + aa, my) * (1.0 - smoothstep(th * 0.4 - aa, th + aa, my));
+          float lip = smoothstep(-th * 6.0 - vVar.z, -th - vVar.z, my) * (1.0 - smoothstep(-th * 0.4, th, my)); // 下くちびるの陰
+          float on = uMouth.w * (1.0 - smoothstep(0.8, 1.0, mx)) * smoothstep(0.35, 0.65, vNz);
+          diffuseColor.rgb *= (1.0 - 0.82 * ln * on) * (1.0 - 0.18 * lip * on);
         }
         // 個体差：明るさと色の濃さが 1 匹ずつ少し違う（群れが判で押したように見えない）
         diffuseColor.rgb = max(vec3(0.0), mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.0 + vVar.y)) * (1.0 + vVar.x);

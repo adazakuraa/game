@@ -609,7 +609,10 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
       if (uvc) yUV = (uvc.t + uvc.b) / 2 + ((yUV - yc) / hh) * ((uvc.t - uvc.b) / 2) * 0.94;
       if (s < sF && !uvc) {
         const sU = frontS(s), cU = contourB(sU);
-        vert(lat, y, zOf(x), u(xHead - sU * L), vBody(cU.b + ((yUV - b) / Math.max(1e-6, t - b)) * (cU.t - cU.b)), s, KIND.body);
+        // 高さは実際の高さのまま取る（輪ごとに列の全高を割り戻すと、色が先端へ放射状に縮んで、くさび形の模様になった。?off=facey で前の版）
+        const yN = cU.b + ((yUV - b) / Math.max(1e-6, t - b)) * (cU.t - cU.b), mg = 0.04 * (cU.t - cU.b);
+        const yR = Math.min(cU.t - mg, Math.max(cU.b + mg, yUV));
+        vert(lat, y, zOf(x), u(xHead - sU * L), vBody(OFF.has('facey') ? yN : yR), s, KIND.body);
         continue;
       }
       // 箱形の体（ハコフグ）：上の面は板の縁の内側の色を取り（縁の画素の伸びた横縞を出さない）、
@@ -644,7 +647,7 @@ export function buildFish(d: PlateData, grp: string, alphaAt: (u: number, v: num
     const uvc = end > 0 && uvRun && rings[end].fin ? uvRun(s) : null;
     // 平らな吻端（form.head）：ふさぎは少し奥に（前の面は下で横縞の格子で作る）
     const sU = end === 0 && !dark ? frontS(s) : s, cU = contourB(sU);
-    const tip = vert(0, yc, zOf(x) + (end === 0 ? (face ? -0.003 : 0.004) * L : 0), dark ? u(d.eye!.x) : sU !== s ? u(xHead - sU * L) : u(x), dark ? vBody(d.eye!.y) : uvc ? vFin((uvc.t + uvc.b) / 2) : sU !== s ? vBody((cU.t + cU.b) / 2) : vBody((t0 + b0) / 2), s, KIND.body);
+    const tip = vert(0, yc, zOf(x) + (end === 0 ? (face ? -0.003 : 0.004) * L : 0), dark ? u(d.eye!.x) : sU !== s ? u(xHead - sU * L) : u(x), dark ? vBody(d.eye!.y) : uvc ? vFin((uvc.t + uvc.b) / 2) : sU !== s ? vBody(OFF.has('facey') ? (cU.t + cU.b) / 2 : Math.min(cU.t, Math.max(cU.b, yc))) : vBody((t0 + b0) / 2), s, KIND.body);
     for (let j = 0; j < NR; j++) {
       const a = ring0 + end * NR + j, b2 = ring0 + end * NR + ((j + 1) % NR);
       end === 0 ? A.idx.push(tip, a, b2) : A.idx.push(tip, b2, a);
