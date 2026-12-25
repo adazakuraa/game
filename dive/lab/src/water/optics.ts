@@ -36,6 +36,7 @@ export const OPTICS = {
   // 粒子による色によらない減衰（1/m）。澄んだサンゴ礁の拡散減衰係数 Kd ≒ 0.04〜0.07（光合成有効放射）。深いほど暗くなる手がかり
   uTurb: { value: 0.022 }, // 水の吸収（uSigma）と合わせて、緑〜青の光の減り方が Kd ≒ 0.05〜0.07 になる量
   uTime: { value: 0 },
+  uDeep: { value: 0 }, // 1＝深海：太陽は届かず、灯りは手元のライトだけ。水深ぶんの減衰を外す（掛けると、手元の灯りまで消えて魚が真っ黒になる）
 };
 
 export function bindCaustics(c: Caustics) {
@@ -59,7 +60,7 @@ varying vec3 vWPos;
 uniform sampler2D uCaustic;
 uniform float uCausticOn, uCausticScale, uCausticMean, uCausticAmt, uAmbFloor;
 uniform vec3 uSunRefr, uSigma;
-uniform float uTurb;
+uniform float uTurb, uDeep;
 `;
 // 直射（directDiffuse / directSpecular）に集光模様と水の吸収を掛ける。環境光は深さで減らす。
 export const FRAG_LIGHT = /* glsl */ `
@@ -77,10 +78,12 @@ export const FRAG_LIGHT = /* glsl */ `
     // 深くなると模様のコントラストが下がる
     caus = mix(1.0, c, exp(-depth * 0.045) * 0.7 * uCausticAmt); // 強すぎないように（実機の確認で弱めた）
   }
+  if (uDeep > 0.5) { sunT = vec3(1.0); caus = 1.0; }
   reflectedLight.directDiffuse *= sunT * caus;
   reflectedLight.directSpecular *= sunT * caus;
   // 散乱光（空の光）も深さで色づいて減る。真っ暗にはしない
   vec3 ambT = (exp(-uSigma * depth * 0.75) * (1.0 - uAmbFloor) + uAmbFloor) * exp(-uTurb * depth);
+  if (uDeep > 0.5) ambT = vec3(1.0);
   reflectedLight.indirectDiffuse *= ambT;
   reflectedLight.indirectSpecular *= ambT;
 }

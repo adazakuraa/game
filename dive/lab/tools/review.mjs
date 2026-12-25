@@ -1,5 +1,5 @@
 // 全種の点検表を作る：cd dive && node lab/tools/review.mjs <出力フォルダ> [id,id,...|all]
-//   環境変数 PER=1 枚に並べる種の数（既定 6）、AMP=泳ぎの振れ（既定 0＝まっすぐ）
+//   環境変数 PER=1 枚に並べる種の数（既定 6）、AMP=泳ぎの振れ（既定 0＝まっすぐ）、BREATH=1 で口とえらを開いた姿
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ for (let k = 0; k < ids.length; k += PER) {
   for (const id of ids.slice(k, k + PER)) {
     const e = cat.find((c) => c.id === id);
     try {
-      const r = await page.evaluate(([e, a]) => window.reviewFish(e, a), [e, AMP]);
+      const r = await page.evaluate(([e, a, b]) => window.reviewFish(e, a, b), [e, AMP, !!process.env.BREATH]);
       nums[id] = r.hw; rows.push({ t: `${k + rows.length + 1} ${id} ${e.name} [${e.grp}] w/L ${r.hw.join(' ')}`, img: r.img });
     } catch (err) { console.error('NG', id, String(err).slice(0, 200)); }
   }

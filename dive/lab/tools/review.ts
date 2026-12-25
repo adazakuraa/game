@@ -22,7 +22,7 @@ const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 white.needsUpdate = true;
 OPTICS.uCaustic.value = white;
 
-async function reviewFish(e: SpeciesEntry, amp = 0) {
+async function reviewFish(e: SpeciesEntry, amp = 0, breath = false) {
   const sp = await loadSpecies('/lab/plates/', e);
   const g = new FishGroup(sp, 1, { center: new THREE.Vector3(0, -0.5, 0), radius: 0.01, floor: () => -100, top: 0 }, () => 0.5, false);
   g.hover = true;
@@ -39,8 +39,10 @@ async function reviewFish(e: SpeciesEntry, amp = 0) {
   g.update(0.0001);
   const sw = g.mesh.geometry.getAttribute('iSwim') as THREE.InstancedBufferAttribute;
   sw.setXYZW(0, 1.2, amp, 0, 0); sw.needsUpdate = true;
+  if (!breath) (g.mesh.geometry.getAttribute('iVar') as THREE.InstancedBufferAttribute).setXYZW(0, 0, 0, 0, 0); // 口とえらを閉じた姿
   const bd = g.mesh.geometry.getAttribute('iBend') as THREE.InstancedBufferAttribute;
   bd.setXYZW(0, 0, 0, 0, 0); bd.needsUpdate = true;
+  if (breath) { const vr = g.mesh.geometry.getAttribute('iVar') as THREE.InstancedBufferAttribute; vr.setXYZW(0, 1.2, 0, 0, 1); vr.needsUpdate = true; }
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x2f5f78);
   const sun = new THREE.DirectionalLight(0xfff3dc, 2.4); sun.position.set(-0.8, 1.6, 0.7); scene.add(sun);

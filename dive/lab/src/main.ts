@@ -16,6 +16,8 @@ import { FishGroup, loadSpecies, schoolSize, type SpeciesEntry, type SpeciesRend
 import SPECIES from '../species.json';
 import CATALOG from '../catalog.json';
 import { GLASS_LAYER, SPECIALS, type Creature, type Special } from './creatures';
+import { Roamers } from './creatures/roam';
+import { OFF } from './flags';
 import HIDDEN from '../hidden.json';
 import OK_IDS from '../ok.json';
 
@@ -205,6 +207,9 @@ renderer.domElement.addEventListener('pointerdown', closePanels);
 // ---------------- エリア
 let spotIdx = -1;
 let spotTimer = 0;
+// 特殊体形の生き物を海に放す（?off=roam で出さない）
+const roamers = new Roamers(scene, mobile);
+function respawnSpecials() { const z = AREA_LIST.find((a) => a.id === area.id)?.zones ?? []; roamers.reset(area, AUDIT || OFF.has('roam') ? [] : SPECIALS.filter((e) => e.zones.some((k) => z.includes(k)))); }
 function respawnFish() {
   for (const g of groups) scene.remove(g.mesh);
   groups.length = 0;
@@ -218,6 +223,7 @@ function setArea(id: string, first = false) {
   area = def.build({ mobile, floraBase: FLORA });
   areaHolder.add(area.group);
   console.log(`エリア ${def.id} を作った ${(performance.now() - t0).toFixed(0)} ms`);
+  OPTICS.uDeep.value = def.id === 'deep' ? 1 : 0;
   applyLight();
   apply();
   if (!first) { if (mode === 'view') setMode('dive'); respawnFish(); }
@@ -225,6 +231,7 @@ function setArea(id: string, first = false) {
   unstick(area, cam.position);
   diverVel.set(0, 0, 0);
   yaw = area.start.yaw; pitch = -0.1;
+  respawnSpecials();
   spotIdx = -1;
   $('bArea').textContent = area.name;
   document.querySelectorAll('#areas button[data-a]').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.a === def.id));
@@ -901,6 +908,8 @@ function update(dt: number) {
     focusTarget = viewDist; pipe.keep = L * 0.65;
   }
   // 群れ
+  FishGroup.threat = mode === 'dive' ? cam.position : null;
+  roamers.update(dt, cam, mode === 'dive');
   for (const g of groups) g.update(dt);
   if (viewGroup) viewGroup.update(dt);
   // 海草を押す物：ダイバーと、近い魚
@@ -917,6 +926,7 @@ function update(dt: number) {
     }
     for (; k < 8; k++) push[k].set(0, -999, 0, 0);
   }
+  cam.userData.close = mode === 'view' ? viewDist : undefined;
   area.update?.(t, dt, cam);
 }
 
@@ -982,7 +992,7 @@ requestAnimationFrame(frame);
 
 // 検査用（Playwright）
 (window as any).__lab = {
-  groups: () => groups,
+  groups: () => groups, roamers: () => roamers.list,
   openView, setMode, specials: () => SPECIALS.map((s) => s.id), setView: (v: string) => { const a = VIEWS[v]; viewYaw = a[0]; viewPitch = a[1]; },
   setView2: (y: number, p: number, k: number) => { viewYaw = y; viewPitch = p; if (k) viewDist = k * (curEntry()?.size ?? 1); },
   setCam: (x: number, y: number, z: number, yw: number, pt: number) => { cam.position.set(x, y, z); yaw = yw; pitch = pt; },

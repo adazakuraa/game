@@ -102,6 +102,8 @@ export type SpeciesRuntime = {
   /** lab の描画（labFish.ts）：形を全長 1・中心原点にそろえる倍率と前後のずれ、体の曲がり（iBend） */
   lab?: { k: number; z: number };
   labBend?: THREE.InstancedBufferAttribute;
+  /** lab の描画：えら呼吸の位相・明るさ・色の濃さの個体差・呼吸の強さ（iVar） */
+  labVar?: THREE.InstancedBufferAttribute;
   /** 写真風の見た目の長さの倍率（`photoSizeK`）。写真風でなければ 1。LOD の h と描画の大きさの両方に使う（組み立て時に決める） */
   sizeK?: number;
   /** 写真風：本体を使わなくなった（L0 に近い個体がいない）時刻。一定時間続いたら本体を捨てる */
@@ -1518,8 +1520,10 @@ export class Creatures {
     const attr = () => new THREE.InstancedBufferAttribute(new Float32Array(def.count * 4), 4).setUsage(THREE.DynamicDrawUsage);
     rt.swimAttr = attr();
     rt.labBend = attr();
+    rt.labVar = attr();
     geo.setAttribute('iSwim', rt.swimAttr);
     geo.setAttribute('iBend', rt.labBend);
+    geo.setAttribute('iVar', rt.labVar);
     let fins: THREE.InstancedMesh | undefined;
     if (sp.fin) {
       geo.setIndex(sp.fin.body);
@@ -1598,6 +1602,7 @@ export class Creatures {
     }
     rt.lab = undefined;
     rt.labBend = undefined;
+    rt.labVar = undefined;
     mesh.dispose(); // instance matrices and colours
     if (rt.mesh1) {
       this.group.remove(rt.mesh1);
@@ -2228,6 +2233,13 @@ export class Creatures {
     b[i * 4 + 2] = -tn * 0.45;
     b[i * 4 + 3] = -tn * 0.7;
     rt.labBend!.needsUpdate = true;
+    // えら呼吸（速く泳ぐほど動きは小さい）と、1 匹ずつの明るさ・色の濃さの差（大きさの差は a.s）
+    const v = rt.labVar!.array as Float32Array, h = (k: number) => ((a.ph * k) % 1) + ((a.ph * k * 1.7) % 1) - 1;
+    v[i * 4] = a.ph + this.time * 6.283 * Math.min(2, 1.05 * Math.pow(0.25 / a.s, 0.25));
+    v[i * 4 + 1] = h(5.13) * 0.08;
+    v[i * 4 + 2] = h(9.71) * 0.11;
+    v[i * 4 + 3] = 1 - 0.7 * clamp((a.v.length() / a.s - 1.2) / 1.2, 0, 1);
+    rt.labVar!.needsUpdate = true;
   }
 
   /** (phase, ampK, turn, pectoral phase) of an individual into instance slot `i` of a swim attribute */
