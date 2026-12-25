@@ -25,14 +25,15 @@ export type AreaEnv = {
 /** lab の既定（書かない欄）。lab/src/water/optics.ts の WATER と main.ts の ENV_DEFAULT */
 export const AREA_ENV_DEFAULT = { sigma: [0.3, 0.06, 0.028], scatter: [0.01, 0.13, 0.34], turb: 0.022, sun: 1, hemi: 1, hemiColors: [0xa8dcff, 0x4a5058], particles: 1 } as const;
 
+// 2026-12-25「なるべくリアルに、かつ遊びやすいようなレベルに」：岩礁と流氷は暗すぎて地形が読めないので、散乱光だけ lab の値より 2〜4 割明るくしてある（色合いは同じ）
 export const AREA_ENV: Record<ZoneId, AreaEnv> = {
   reef: { sigma: [0.2, 0.05, 0.024], scatter: [0.03, 0.3, 0.42], turb: 0.012, sun: 1.25, hemi: 1.25, hemiColors: [0xb8e8ff, 0xd8cfa8] },
   lagoon: { sigma: [0.18, 0.04, 0.02], scatter: [0.04, 0.34, 0.45], turb: 0.01, sun: 1.05, hemi: 1.0, hemiColors: [0xc0ecff, 0xe0d6b0] },
-  rocky: { sigma: [0.34, 0.075, 0.05], scatter: [0.02, 0.15, 0.22], turb: 0.03, sun: 1.2, hemi: 1.7, hemiColors: [0xa8e0e0, 0x6a6a50] },
+  rocky: { sigma: [0.34, 0.075, 0.05], scatter: [0.024, 0.18, 0.26], turb: 0.026, sun: 1.2, hemi: 1.7, hemiColors: [0xa8e0e0, 0x6a6a50] },
   dropoff: { sigma: [0.38, 0.05, 0.02], scatter: [0.0, 0.09, 0.4], turb: 0.012, sun: 1.4, hemi: 1.9, hemiColors: [0x90c4ff, 0x305078] },
   // 沖は lab に独立エリアが無い（本人決定 7：lab と同じ作り方で新規に作る）。それまでの仮置きとしてドロップオフの水を使う
   offshore: { sigma: [0.38, 0.05, 0.02], scatter: [0.0, 0.09, 0.4], turb: 0.012, sun: 1.4, hemi: 1.9, hemiColors: [0x90c4ff, 0x305078] },
-  cold: { sigma: [0.4, 0.075, 0.05], scatter: [0.006, 0.07, 0.1], turb: 0.008, sun: 0.65, hemi: 2.0, hemiColors: [0xa8d4e0, 0x4a5a60], noSurface: true, particles: 0.6 },
+  cold: { sigma: [0.4, 0.075, 0.05], scatter: [0.009, 0.1, 0.14], turb: 0.008, sun: 0.65, hemi: 2.0, hemiColors: [0xa8d4e0, 0x4a5a60], noSurface: true, particles: 0.6 },
   ruins: { sigma: [0.17, 0.04, 0.022], scatter: [0.008, 0.12, 0.34], turb: 0.006, sun: 1.15, hemi: 1.55 },
   bluehole: { sigma: [0.26, 0.046, 0.02], scatter: [0.003, 0.07, 0.25], turb: 0.008, sun: 1.1, hemi: 1.6 },
   cave: { sigma: [0.07, 0.035, 0.03], scatter: [0.0, 0.004, 0.009], turb: 0.006, sun: 0, hemi: 0.03, hemiColors: [0x203848, 0x101820], noSurface: true, particles: 0 },

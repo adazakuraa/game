@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { UW } from '../render/underwater';
+import { LABWATER } from '../render/labwater/flag';
 import { makeBubble } from '../render/textures';
 import { SHADOW } from '../game/render';
 import { CAVE_EXIT_MOUTH, caveMouthPos, heightAt, riverDist, WATERFALL, zoneAt, type ZoneId } from './layout';
@@ -497,7 +498,7 @@ export class Environment {
     this.rayMat.uniforms.uStrength.value = rayStrength;
     this.rayMat.uniforms.uCamPos.value.copy(cp);
     this.rayMat.uniforms.uColor.value.setRGB(0.45 + 0.4 * attR, 0.85, 0.95);
-    this.rays.visible = rayStrength > 0.03;
+    this.rays.visible = !LABWATER && rayStrength > 0.03; // lab の水では、霧の後処理が水中の光の筋を描く（板の光芒は下の端が四角く切れて見える）
 
     // marine snow
     const su = this.snowMat.uniforms;
