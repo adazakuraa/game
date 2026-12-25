@@ -1235,6 +1235,7 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   tex.anisotropy = 4;
   const mode = modeOf(e), den = denOf(e);
   const swim = { ...{ amp: mode.amp, env: mode.env, lambda: mode.lambda, pivot: 0.3, photo: !!data.srcfin, join: !!data.rim, vert: !OFF.has('vert') && (modeName(e) === 'cet' || FLAT_VERT.has(e.id) || (!!den && !den.rock)), flap: FLAP[e.id] ? { ...FLAP[e.id], span: Math.max(-build.bounds.min.x, build.bounds.max.x) } : undefined, belly: e.flat && e.id !== 'anko' ? 0.92 : 0, flat: !!e.flat, clearFin: e.flat || modeName(e) === 'shk' ? 0.15 : 1, pectAmp: pectAmpOf(e), row: mode.row && !data.fan, med: mode.med }, skin: skinOf(e.id, e.grp), size: e.size, tri: OFF.has('tri') ? undefined : TRI[e.id] };
+  if (!OFF.has('breath')) (swim as SwimParams).breath = breathOf(e, data, build);
   const glint = NO_SCALES.has(e.id) ? 0 : 0.4;
   const { material } = fishMaterial(tex, build.length, build.zHead, swim, glint);
   let fin: SpeciesRender['fin'];
@@ -1247,10 +1248,29 @@ export async function loadSpecies(base: string, e: SpeciesEntry): Promise<Specie
   return { entry: e, build, material, fin, geometry: build.geometry, scale: e.size / build.length, mode, pectAmp: pectAmpOf(e) };
 }
 
+/** えらで息をしない種（クジラ・アザラシ・海の爬虫類）と、泳いで口から水を通すマグロ型は動かさない。エイ・ヒラメは板が背なので対象外 */
+const NO_GILL = new Set(['mosasaurus', 'plesiosaurus', 'ichthyosaurus', 'meganeagoamadai']);
+function breathOf(e: SpeciesEntry, d: PlateData, b: FishBuild): [number, number, number, number] | undefined {
+  const m = modeName(e);
+  if (e.flat || !d.eye || ['cet', 'sea', 'thu', 'ray', 'rab'].includes(m) || NO_GILL.has(e.id)) return undefined;
+  const s0 = (b.zHead - d.eye.x + d.eye.r * 1.2) / b.length, s1 = d.pect ? (b.zHead - d.pect.hx) / b.length - 0.012 : s0 + 0.1;
+  if (!(s0 > 0.01 && s1 > s0 + 0.03 && s1 < 0.45)) return undefined;
+  // 口の高さ＝吻の先の芯
+  const P = b.geometry.getAttribute('position'), K = b.geometry.getAttribute('aKind');
+  let lo = 1e9, hi = -1e9;
+  for (let i = 0; i < P.count; i++) if (K.getX(i) < 0.5 && (b.zHead - P.getZ(i)) / b.length < 0.012) { lo = Math.min(lo, P.getY(i)); hi = Math.max(hi, P.getY(i)); }
+  if (hi < lo) return undefined;
+  return [s0, s1, (lo + hi) / 2, m === 'shk' ? 0.05 : 0.13];
+}
+
 /** 上と前を向いた面の模様を、横の絵から向きごとに取る種（横からの投影だと引き伸ばされる）：[上の面に写す高さ, 左右の割合, 前後の割合, 前の面の強さ] */
 const TRI: Record<string, [number, number, number, number]> = { onidaruma: [0.125, 0.55, 0.85, 1], lionfish: [0.3, 0.7, 1, 1], kirinmino: [0.38, 0.6, 1, 1] };
 
 // ---------------- 個体の動き
+// 動きの細部（2026-12-25）：?off=lively で前の版、?off=indiv で個体差なし、?off=breath でえら呼吸なし
+const LIVELY = !OFF.has('lively'), INDIV = !OFF.has('indiv');
+/** 底や岩をついばむ仲間（チョウチョウウオ・ニザダイ・ベラ／ブダイ・スズメダイ・カワハギ） */
+const GRAZE = new Set(['CH', 'NZ', 'BE', 'SZ', 'KW']);
 const HIST = 48; // 向きの履歴（約 1.6 秒）
 export type Fish = {
   pos: THREE.Vector3;
@@ -1268,6 +1288,13 @@ export type Fish = {
   wait: number;
   beats: number; // 続けて打つ尾の回数（打つ→滑る、の泳ぎ）
   gliding: number; // 滑っている残りの秒
+  yawV: number; // 向きの変わる速さ（rad/秒。急に始まったり止まったりしない）
+  prevYaw: number;
+  roll: number;
+  breath: number; // えら呼吸の位相
+  size: number; // 大きさの個体差（倍率）
+  graze: number; // 底をついばんでいる残りの秒（>0）。-1＝ついばむ場所へ向かっている、0＝ふつう
+  fear: number; // 逃げている残りの秒
   home?: { pos: THREE.Vector3; yaw: number }; // 穴の口（穴にすむ種）
 };
 
@@ -1282,10 +1309,14 @@ export class FishGroup {
   readonly fish: Fish[] = [];
   private iSwim: THREE.InstancedBufferAttribute;
   private iBend: THREE.InstancedBufferAttribute;
+  private iVar: THREE.InstancedBufferAttribute;
+  /** 近づくと逃げる相手（ダイバー）。main.ts が泳ぐモードの時だけ入れる */
+  static threat: THREE.Vector3 | null = null;
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private e = new THREE.Euler(0, 0, 0, 'YXZ');
   private sc = new THREE.Vector3();
+  private at = new THREE.Vector3();
   time = 0;
   /** 観察用：その場で泳ぐ（前へ進まない） */
   hover = false;
@@ -1302,6 +1333,8 @@ export class FishGroup {
     this.iBend.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('iSwim', this.iSwim);
     g.setAttribute('iBend', this.iBend);
+    this.iVar = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('iVar', this.iVar);
     this.mesh = new THREE.InstancedMesh(g, sp.material, count);
     this.mesh.castShadow = OFF.has('fishshadow'); // 魚の影はくっきり出すぎる（ユーザー指摘）ので既定では落とさない。?off=fishshadow で前の版
     this.mesh.receiveShadow = true;
@@ -1325,7 +1358,10 @@ export class FishGroup {
       const f: Fish = {
         pos: p, yaw, pitch: 0, speed: L * sp.mode.cruise, target: p.clone(), phase: rnd() * 6.28, pPhase: rnd() * 6.28, fPhase: rnd() * 6.28,
         hist: new Float32Array(HIST).fill(yaw), histT: new Float32Array(HIST), head: 0, amp: 1, wait: rnd() * 3, beats: 2 + Math.floor(rnd() * 4), gliding: 0,
+        yawV: 0, prevYaw: yaw, roll: 0, breath: rnd() * 6.28, size: INDIV && inDen ? 1 + (rnd() + rnd() - 1) * 0.13 : 1, graze: 0, fear: 0,
       };
+      if (INDIV && inDen) this.iVar.setXYZW(i, f.breath, (rnd() + rnd() - 1) * 0.16, (rnd() + rnd() - 1) * 0.22, 1); // 観察の 1 匹は板の色のまま
+      else this.iVar.setXYZW(i, f.breath, 0, 0, 1);
       this.pickTarget(f, rnd, true);
       const md = sp.mode;
       if (md.rest || md.low || md.stay || atSurface(sp.entry)) { f.pos.copy(f.target); f.wait = (md.stay ?? 0) * rnd(); } // 底・水面の種は、はじめからその高さに
@@ -1400,6 +1436,7 @@ export class FishGroup {
       if (den.rock) this.iBend.setXYZW(i, w(0.45, 0.27) * (peek ? 0.3 : 0.55) + look * 0.6, w(0.4, 0.31) * 0.12 + look * 0.15, 0, 0);
       else this.iBend.setXYZW(i, -1.7 * (den.pitch / 1.42) ** 5 - w(0.9, 0.5) * 0.2, -0.25 - w(0.8, 0.6) * 0.12, 0.0, 0); // 流れてくる餌へ頭を向けて、体を鉤形に曲げる
       f.phase += dt * 1.6; f.pPhase += dt * 4; f.fPhase += dt * 3;
+      this.breathe(i, f, dt, 0);
       this.iSwim.setXYZW(i, f.phase, den.rock ? 0.12 : 0.18, f.pPhase, f.fPhase);
       f.yaw = f.home.yaw + w(0.23, 0.37) * 0.08 + look * 0.22;
       this.e.set(-(den.pitch + w(0.29, 0.17) * 0.05 + nod), f.yaw, 0); this.q.setFromEuler(this.e);
@@ -1408,11 +1445,18 @@ export class FishGroup {
       f.pos.copy(f.home.pos).add(off);
       this.sc.set(s, s, s); this.m.compose(f.pos, this.q, this.sc); this.mesh.setMatrixAt(i, this.m);
     });
-    this.iBend.needsUpdate = true; this.iSwim.needsUpdate = true; this.mesh.instanceMatrix.needsUpdate = true;
+    this.iVar.needsUpdate = true; this.iBend.needsUpdate = true; this.iSwim.needsUpdate = true; this.mesh.instanceMatrix.needsUpdate = true;
   }
 
   /** 底に座った時の、体の中心の高さ */
   private get restH() { return Math.max(0.006, -this.sp.build.bounds.min.y * this.sp.scale * 0.92); }
+
+  /** えら呼吸を進める。大きい魚ほどゆっくり、逃げた後・速く泳ぐ時は速く。速く泳ぐ間は口を開けたまま水を通すので動きは小さい */
+  private breathe(i: number, f: Fish, dt: number, rel: number) {
+    const L = this.sp.entry.size;
+    f.breath += dt * 6.283 * Math.min(2, 1.05 * Math.pow(0.25 / L, 0.25)) * (1 + (f.fear > 0 ? 0.8 : 0) + 0.3 * Math.min(rel, 1.5));
+    this.iVar.setX(i, f.breath); this.iVar.setW(i, 1 - 0.7 * smooth(1.2, 2.4, rel));
+  }
 
   private pickTarget(f: Fish, rnd = Math.random, first = false) {
     const h = this.hab;
@@ -1426,6 +1470,11 @@ export class FishGroup {
     const fl = h.floor(x, z);
     const y = mode.rest ? fl + this.restH : mode.low ? Math.min(h.top, fl + Math.max(this.restH * 1.6, L * (0.3 + rnd() * 0.8))) : atSurface(this.sp.entry) ? h.top + 1 - L * 0.4 - rnd() * 0.4 : Math.min(h.top, Math.max(fl + 0.6, h.center.y + (rnd() - 0.5) * 3));
     f.target.set(x, y, z);
+    // ベラ・チョウチョウウオ・スズメダイ・カワハギなど：半分ほどは底へ下りて、頭を下げてついばむ
+    f.graze = 0;
+    if (LIVELY && !first && GRAZE.has(this.sp.entry.grp) && !SCHOOL[this.sp.entry.id] && !atSurface(this.sp.entry) && !mode.rest && !mode.stay && tiltOf(this.sp.entry) === 0 && L < 0.8 && h.center.y - fl < 5 && rnd() < 0.6) {
+      f.target.y = Math.min(h.top, fl + L * 0.55 + 0.02); f.graze = -1;
+    }
   }
 
   update(dt: number) {
@@ -1441,7 +1490,8 @@ export class FishGroup {
     const lead = this.fish[0];
     for (let i = 0; i < n; i++) {
       const f = this.fish[i];
-      let desiredYaw = f.yaw, desiredPitch = 0, desiredSpeed = L * Math.max(0.15, mode.cruise);
+      let desiredYaw = f.yaw, desiredPitch = 0, desiredSpeed = L * Math.max(0.15, mode.cruise), peck = 0;
+      if (LIVELY && !mode.stay) desiredSpeed *= 1 + 0.28 * Math.sin(this.time * 0.41 + i * 1.9) * Math.sin(this.time * 0.23 + i * 0.7); // 速さは一定でなく、ゆるやかに変わる
       if (this.hover) {
         desiredSpeed = f.speed; // 速さは観察の画面が決める
       } else {
@@ -1460,8 +1510,14 @@ export class FishGroup {
           if (f.wait > 0) desiredSpeed = 0;
           else if (dist < L * 0.6) { f.wait = mode.stay * (0.4 + Math.random() * 1.2); this.pickTarget(f); }
           else desiredSpeed = L * (mode.cruise > 0 ? mode.cruise * 1.5 : 1.2);
-        } else if (dist < Math.max(L * 2, 0.4) && (!school || i === 0)) this.pickTarget(f);
-        desiredYaw = mode.stay && f.wait > 0 ? f.yaw : Math.atan2(dx, dz);
+        } else if (f.graze > 0) {
+          f.graze -= dt;
+          if (f.graze <= 0) this.pickTarget(f);
+        } else if (dist < Math.max(L * 2, f.graze < 0 ? 0.15 : 0.4) && (!school || i === 0)) {
+          if (f.graze < 0) f.graze = 2.5 + Math.random() * 4; else this.pickTarget(f);
+        }
+        const grazing = f.graze > 0;
+        desiredYaw = (mode.stay && f.wait > 0) || grazing ? f.yaw : Math.atan2(dx, dz);
         if (school) {
           const ay = Math.atan2(hx, hz);
           desiredYaw = angLerp(desiredYaw, ay, 0.35);
@@ -1479,19 +1535,56 @@ export class FishGroup {
         if (f.pos.y < fl + (mode.low ? this.restH * 1.2 : L * 0.6) && !mode.rest) desiredPitch = 0.4;
         if (mode.stay && f.wait > 0) desiredPitch = 0;
         if (f.pos.y > this.hab.top) desiredPitch = -0.3;
+        if (grazing) {
+          // 頭を下げてその場にとどまり、2〜3 回つついては休む
+          desiredSpeed = 0; desiredPitch = -0.75;
+          f.pos.y += (f.target.y - f.pos.y) * Math.min(1, dt * 1.2);
+          peck = Math.pow(Math.max(0, Math.sin(this.time * 7 + i * 2.1)), 4) * (Math.sin(this.time * 1.3 + i) > -0.2 ? 1 : 0);
+        }
+        // ダイバーが近づきすぎると、身をひるがえして逃げる（大きい魚・待ち伏せの種は動じない）
+        const th = FishGroup.threat;
+        if (f.fear > 0) f.fear -= dt;
+        if (LIVELY && th && L < 0.6 && !(mode.stay && mode.stay > 20)) {
+          const ex = f.pos.x - th.x, ez = f.pos.z - th.z, d = Math.hypot(ex, f.pos.y - th.y, ez);
+          if (d < (mode.rest ? 0.45 : 0.75) && f.fear <= 0) { f.fear = 0.9 + Math.random() * 0.5; f.graze = 0; f.wait = 0; }
+          if (f.fear > 0) { desiredYaw = Math.atan2(ex, ez) + Math.sin(i * 5.3) * 0.5; desiredSpeed = L * 5; desiredPitch = Math.max(desiredPitch, 0); if (d > 2.5) f.fear = 0; }
+        }
       }
       // 向きはなめらかに（旋回の速さは体長あたりで決める：小さい魚ほど速く曲がれる）
-      const turnRate = (mode.rest ? 4 : 2.2) / Math.max(0.6, Math.sqrt(L / 0.15));
+      const turnRate = ((mode.rest ? 4 : 2.2) / Math.max(0.6, Math.sqrt(L / 0.15))) * (f.fear > 0 ? 4 : 1);
       const dyaw = wrap(desiredYaw - f.yaw);
-      const step = Math.max(-turnRate * dt, Math.min(turnRate * dt, dyaw));
+      let step = Math.max(-turnRate * dt, Math.min(turnRate * dt, dyaw));
+      if (LIVELY && !this.hover) {
+        // 向きの変わる速さにも勢いを持たせる：ゆるく曲がり始め、向き終わる前にゆるむ
+        const want = Math.max(-turnRate, Math.min(turnRate, dyaw * (f.fear > 0 ? 12 : 2.5)));
+        f.yawV += (want - f.yawV) * Math.min(1, dt * (f.fear > 0 ? 20 : 5));
+        step = f.yawV * dt;
+      }
       f.yaw = wrap(f.yaw + step);
+      const rate = wrap(f.yaw - f.prevYaw) / Math.max(1e-4, dt); // 観察の「曲がる」は外から向きを変えるので、実際の変化から測る
+      f.prevYaw = f.yaw;
+      if (LIVELY) {
+        // 旋回の内側へ体を傾ける。速く泳ぐ種（サメ・マグロ・アジ）ほど深く、胸びれで漕ぐ種・底の種は浅い
+        const k = mode.rest || tiltOf(sp.entry) !== 0 ? 0 : mode.row || mode.med ? 0.12 : 0.32;
+        const roll = Math.max(-0.5, Math.min(0.5, -rate * k * Math.min(1.4, 0.4 + f.speed / L))) + (mode.rest ? 0 : Math.sin(this.time * 0.9 + i * 2.7) * 0.025);
+        f.roll += (roll - f.roll) * Math.min(1, dt * 4);
+      }
       f.pitch += (desiredPitch - f.pitch) * Math.min(1, dt * 1.5);
-      f.speed += (desiredSpeed - f.speed) * Math.min(1, dt * (desiredSpeed > f.speed ? 1.6 : 0.8));
+      f.speed += (desiredSpeed - f.speed) * Math.min(1, dt * (f.fear > 0 ? 9 : f.graze > 0 ? 3 : desiredSpeed > f.speed ? 1.6 : 0.8));
       if (!this.hover) {
         const cp = Math.cos(f.pitch);
         f.pos.x += Math.sin(f.yaw) * cp * f.speed * dt;
         f.pos.z += Math.cos(f.yaw) * cp * f.speed * dt;
         f.pos.y += Math.sin(f.pitch) * f.speed * dt;
+        if (LIVELY && !mode.rest && f.pos.y > -14) {
+          // 浅い所は波のうねりで、近くの魚がそろって行き来する（深いほど小さい）
+          const sw = Math.cos(this.time * 1.15 + f.pos.x * 0.12) * 0.075 * Math.exp(f.pos.y / 7) * dt;
+          f.pos.x += sw; f.pos.z += sw * 0.45;
+        }
+        if (LIVELY && !mode.rest) { // 底や岩にめり込まない（斜面・岩へ向かって泳いだ時）
+          const g = this.hab.floor(f.pos.x, f.pos.z) + this.restH;
+          if (f.pos.y < g) f.pos.y = f.pos.y < g - 0.3 ? f.pos.y + (g - f.pos.y) * Math.min(1, dt * 8) : g;
+        }
         if (mode.rest) { // 底に座る：床の高さへ下りる
           const g = this.hab.floor(f.pos.x, f.pos.z) + this.restH + (f.speed > L * 0.3 ? L * 0.15 : 0);
           f.pos.y += (g - f.pos.y) * Math.min(1, dt * 3);
@@ -1500,7 +1593,7 @@ export class FishGroup {
       // 尾の振り（Bainbridge 1958：U/L ≒ 0.75 f − 1 → f ≒ (U/L + 1) / 0.75）。大きい魚ほど筋肉の収縮が遅く、
       // 同じ U/L でも打つ回数は少ない（Wardle 1975）。曲がる時は強く速く打つ
       const rel = f.speed / L;
-      const turning = Math.abs(step) / Math.max(1e-4, dt);
+      const turning = Math.min(4, Math.abs(LIVELY ? rate : step / Math.max(1e-4, dt)));
       const sizeK = Math.max(0.45, Math.min(1.3, Math.pow(0.25 / L, 0.2)));
       let freq = ((Math.min(rel, 4) + 1) / 0.75) * sizeK * 0.8 + 0.8 * turning;
       // 振れ幅は速さによらずほぼ一定（尾で全幅 0.2L）。ほとんど止まっている時だけ小さい
@@ -1540,13 +1633,16 @@ export class FishGroup {
       // 節の向き θ は「頭が通った時の向き − 今の向き」（Y 軸まわり。yaw が増える向き＝体の +X 側）
       this.iBend.setXYZW(i, b[0], b[1], b[2], b[3]);
       this.iSwim.setXYZW(i, f.phase, f.amp, f.pPhase, f.fPhase);
-      this.e.set(-(f.pitch + tiltOf(sp.entry)), f.yaw, 0);
+      this.breathe(i, f, dt, rel);
+      this.e.set(-(f.pitch + tiltOf(sp.entry)), f.yaw, f.roll);
       this.q.setFromEuler(this.e);
-      const s = sp.scale;
+      const s = sp.scale * f.size;
       this.sc.set(s, s, s);
-      this.m.compose(f.pos, this.q, this.sc);
+      if (peck > 0) this.at.set(0, 0, peck * L * 0.09).applyQuaternion(this.q).add(f.pos); else this.at.copy(f.pos);
+      this.m.compose(this.at, this.q, this.sc);
       this.mesh.setMatrixAt(i, this.m);
     }
+    this.iVar.needsUpdate = true;
     this.iBend.needsUpdate = true;
     this.iSwim.needsUpdate = true;
     this.mesh.instanceMatrix.needsUpdate = true;

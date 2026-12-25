@@ -91,7 +91,7 @@ export function moonJelly(): Creature {
 /** ダイオウクラゲ：大きな暗い赤茶の傘と、幅の広い 4 本の長い口腕。縁の触手は無い */
 export const stygiomedusa = () => jellyOf({
   R: 0.13, H: 0.11, roll: 1.05, lappet: 0.05, nLap: 20, op: 0.9, speed: 0.25, y: 0.36, inner: '#c89090',
-  bell: bellTex('#5a1f22', (g, r) => mottle(g, r, 1024, 256, ['rgba(30,6,10,0.6)', 'rgba(130,56,48,0.5)'], 700, 3, 14)),
+  bell: bellTex('#843034', (g, r) => mottle(g, r, 1024, 256, ['rgba(30,6,10,0.6)', 'rgba(130,56,48,0.5)'], 700, 3, 14)),
   oral: { n: 4, len: 0.85, w: 0.055, col: '#6e2a2a', op: 0.85, frill: 9, r0: 0.28, curl: 2.2 },
 });
 export const seaNettle = () => jellyOf({

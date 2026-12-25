@@ -246,17 +246,21 @@ export function diverLight(group: THREE.Group, opts: { spot?: number; point?: nu
   const color = opts.color ?? 0xe8f2ff;
   const spot = new THREE.SpotLight(color, opts.spot ?? 260, opts.reach ?? 70, opts.angle ?? 0.62, opts.penumbra ?? 0.65, 2);
   const point = new THREE.PointLight(color, opts.point ?? 18, 14, 2);
+  spot.layers.enableAll(); point.layers.enableAll(); // ひれ・透ける体を描く層にも灯りを当てる
   group.add(spot, spot.target, point);
-  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), base = [spot.intensity, point.intensity];
   return {
     spot, point,
     update(cam: THREE.PerspectiveCamera) {
       fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
-      tmp.set(0.25, -0.2, 0).applyQuaternion(cam.quaternion);
+      // 観察中（cam.userData.close＝見ている物までの距離 m）：近い物に当たるよう灯りを寄せ、近いほど弱くする
+      const close = (cam.userData.close as number | undefined) ?? 99, k = Math.min(1, close / 3), v = close < 99 ? 0.35 + 0.45 * k * k : 1;
+      spot.intensity = base[0] * k * k * v; point.intensity = base[1] * k * k * v;
+      tmp.set(0.25 * k, -0.2 * k, 0).applyQuaternion(cam.quaternion);
       spot.position.copy(cam.position).add(tmp);
-      spot.target.position.copy(cam.position).addScaledVector(fwd, 12);
+      spot.target.position.copy(cam.position).addScaledVector(fwd, Math.min(12, close));
       spot.target.updateMatrixWorld();
-      point.position.copy(cam.position).addScaledVector(fwd, 0.6);
+      point.position.copy(cam.position).addScaledVector(fwd, 0.6 * k);
     },
   };
 }

@@ -198,11 +198,13 @@ export function buildCaveArea(ctx: AreaCtx): Area {
   group.add(gp);
 
   const entry = new THREE.PointLight(0x7fd8ff, 1, 26, 2);
+  entry.layers.enableAll(); // ひれ・透ける体の層にも当てる
   entry.position.set(-69, -36.3, 0);
   group.add(entry);
 
   // ---- ダイバーのライト：カメラの向きの円錐。水の吸収（光学の共通部が直射に掛ける）を打ち消して白く保つ
   const lamp = new THREE.SpotLight(0xffffff, 1, 38, 0.7, 0.95, 2);
+  lamp.layers.enableAll(); // ひれ・透ける体の層にも当てる
   lamp.castShadow = !ctx.mobile;
   lamp.shadow.mapSize.set(1024, 1024);
   lamp.shadow.bias = -0.0008; lamp.shadow.normalBias = 0.03;
