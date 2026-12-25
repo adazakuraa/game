@@ -113,9 +113,9 @@ export function buildSand(field: Field, bodies: Body[], o: SandOpts = {}, massAt
       // 砂紋：流れに直交する波。少し曲がり、途切れる。高さの勾配を返す
       vec2 ripples(vec2 p, float pix) {
         vec2 dir = uCur; vec2 perp = vec2(-dir.y, dir.x);
-        float warp = fb(p * 0.35) * 2.5;
+        float warp = fb(p * 0.35) * 3.4 + fb(p * 0.11 + 5.0) * 7.0 + fb(p * 1.3) * 0.7; // 大きく曲がり、細かくも乱れる
         float ph = dot(p, dir) * 6.2831 / 0.55 + warp * 3.0;
-        float amp = smoothstep(0.3, 0.65, fb(p * 0.08 + 3.0)) * 0.7 + 0.3;
+        float amp = smoothstep(0.34, 0.6, fb(p * 0.16 + 3.0)) * 0.85 + 0.08; // 強い所と、ほとんど消える所
         float lod = 1.0 - smoothstep(0.08, 0.22, pix);
         float g1 = cos(ph) * amp * lod;
         float ph2 = dot(p, normalize(dir + perp * 0.4)) * 6.2831 / 0.13 + warp * 6.0;
