@@ -75,6 +75,14 @@ bash scripts/latest-branches.sh climb      # 1 つだけ
 - シミュレーション（数値・ルール）と描画（Three.js）を分ける。調整値は定数オブジェクトにまとめる（例: dive `PHOTO` / `SHOP`、racing `DIFFICULTY` / `DRIFT`）。
 - セーブは `localStorage`（公開 URL ごとに別保存）。キー: climb `dz8000-expedition-v1`、dive `blue-depths-save-v1`、racing `apexline.*`（`js/store.js`）。セーブ形式を変えるときは旧データからの移行か、キーの版を上げること（遊んでいるデータが消えないように）。
 
+### dive の対象種の台帳（これが正。2026-12-27 本人指示）
+
+**どの生き物を対象にするかは `factory/data/target-reconcile.json` が正。** 他の一覧（`ledger.json`・lab の一覧・`dive/docs/`・本編の種データ）と食い違う時はこの台帳に合わせる。勝手に項目を足したり消したりしない（本人が削除した種は台帳からも消す）。
+
+- 各項目の `sci` が学名。`sci_note` があるものは注記（和名との対応が未照合など）。
+- 学名を足す・直す時は、記憶で書かず、和名と学名の対応を外部の分類データ（GBIF・iNaturalist の和名など）で確かめる。
+- `status` が `new` の項目は本編にまだ無い種。
+
 ### ゲームごとの構成
 
 各ゲームのファイル構成は、そのフォルダの `CLAUDE.md` に分離した（`climb/CLAUDE.md`、`racing/CLAUDE.md`、`dive/CLAUDE.md`、`kanken/CLAUDE.md`）。作業するゲームの分だけ読むこと。
