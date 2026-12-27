@@ -630,6 +630,12 @@ export class Game {
         if (!sv.talked) sv.talked = sv.dives > 0 && sv.tutorial ? ['nightRest'] : [];
         // (117)：廃止した写真スポット（サンゴの根 'reef'）など、今は存在しないスポットの記録は読み込み時に取り除く
         if (sv.spots) sv.spots = sv.spots.filter((id) => SPOTS.some((s) => s.id === id));
+        // 本人の指示で削除した種（キリンミノ 2026-12-27 など）の記録は読み込み時に取り除く（図鑑や獲物の一覧が種の定義を引くので残すと落ちる）
+        for (const k of Object.keys(sv.found)) if (!SPECIES_BY_ID.has(k)) delete sv.found[k];
+        if (sv.cooler) sv.cooler = sv.cooler.filter((c) => SPECIES_BY_ID.has(c.id));
+        if (sv.discovered) sv.discovered = sv.discovered.filter((id) => SPECIES_BY_ID.has(id));
+        if (sv.board) sv.board = sv.board.filter((q) => !q.species || SPECIES_BY_ID.has(q.species));
+        if (sv.quests) sv.quests = sv.quests.filter((q) => !q.species || SPECIES_BY_ID.has(q.species));
         // 廃止した光景（ライトに集まるマンタ 'mantanight'）の記録・手記・ヒントも読み込み時に取り除く（図鑑の一覧が SCENES を引くので残すと落ちる）
         if (sv.scenes) for (const k of Object.keys(sv.scenes)) if (!(k in SCENES)) delete (sv.scenes as Record<string, unknown>)[k];
         if (sv.journals) sv.journals = sv.journals.filter((j) => j.scene in SCENES);

@@ -267,7 +267,6 @@ export const PHOTO_MANIFEST: Record<string, { v: string; hi: PhotoFile; lo: Phot
   'kinmemodoki2': { v: '51c94ff5', hi: { bytes: 405544, tris: 5256, tex: [2048, 1280] }, lo: { bytes: 72216, tris: 810, tex: [512, 320] } },
   'kinsenishimochi': { v: '96e5ac22', hi: { bytes: 444988, tris: 5969, tex: [2048, 1280] }, lo: { bytes: 77568, tris: 756, tex: [512, 320] } },
   'kinubari': { v: '6b71321d', hi: { bytes: 449780, tris: 6401, tex: [2048, 1280] }, lo: { bytes: 66232, tris: 713, tex: [512, 320] } },
-  'kirinmino': { v: 'dd9ecb6a', hi: { bytes: 469320, tris: 7616, tex: [2048, 1280] }, lo: { bytes: 219688, tris: 844, tex: [2048, 1280] } },
   'kitamakura': { v: 'bc4435f9', hi: { bytes: 406668, tris: 5376, tex: [2048, 1280] }, lo: { bytes: 245100, tris: 744, tex: [2048, 1280] } },
   'kitamurasakiuni': { v: 'c3ac2d65', hi: { bytes: 270008, tris: 3296, tex: [512, 355] }, lo: { bytes: 81184, tris: 880, tex: [256, 177] } },
   'kitaottosei': { v: '1fdfe196', hi: { bytes: 456940, tris: 4846, tex: [2048, 1280] }, lo: { bytes: 58336, tris: 656, tex: [512, 320] } },

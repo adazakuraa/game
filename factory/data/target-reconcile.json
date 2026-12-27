@@ -1058,16 +1058,6 @@
   "sci": "Pterois volitans"
  },
  {
-  "name": "キリンミノ",
-  "group": "カサゴ系",
-  "ids": [
-   "kirinmino"
-  ],
-  "area": "reef",
-  "status": "keep",
-  "sci": "Dendrochirus zebra"
- },
- {
   "name": "ホウボウ",
   "group": "カサゴ系",
   "ids": [
