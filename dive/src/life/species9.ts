@@ -80,7 +80,7 @@ export const SITE_SPECIES: SpeciesDef[] = [
     paint: (p) => { p.fill('rgba(240,225,205,0.9)'); dots(p, 40, 1, 2, 'rgba(180,90,60,0.8)'); },
     count: 5, groups: 3, behavior: 'drift', region: [-150, 150, 0, 120], speed: 0.1, flee: 0, swim: [1.4, 0.05, 2], spread: 1.5, photoRange: 2,
   }),
-  night(F({ id: 'shimofuritanabata', name: 'シモフリタナバタウオ', sci: 'Belonepterygion fasciolatum', zone: 'reef', d: [10, 40], size: 0.06, r: 4, body: sh('goby', { H: 0.2 }), hab: 'under', n: 3, g: 3,
+  night(F({ id: 'shimofuritanabata', name: 'シモフリタナバタウオ', sci: 'Calloplesiops altivelis', zone: 'reef', d: [10, 40], size: 0.06, r: 4, body: sh('goby', { H: 0.2 }), hab: 'under', n: 3, g: 3,
     look: { c: ['#a82a6a', '#c8408a', '#e890b8'], fin: '#d04a8a', bars: [[0.2, 0.08, '#f0e0a0'], [-0.05, 0.08, '#f0e0a0'], [-0.3, 0.07, '#f0e0a0']], iris: '#111' }, desc: '紫がかった体に細い横帯をもつ、手のひらよりずっと小さなタナバタウオの仲間。夜になると岩棚の下から出てくる。' })),
   night(F({ id: 'isokasago', name: 'イソカサゴ', sci: 'Scorpaenodes littoralis', zone: 'rocky', d: [1, 20], size: 0.1, r: 2, body: sh('scorp'), hab: 'perch', region: 'rockSpots', n: 5, g: 5,
     look: { c: ['#7a4a3a', '#a06a50', '#d8b090'], fin: '#7a4a3a', spots: [[12, 0.01, 0.025, '#e8d8c0'], [8, 0.01, 0.02, '#3a2218']] }, desc: '岩に溶け込む小さなカサゴ。夜になると岩の上でじっと待ち伏せ、通りかかった小魚や甲殻類を丸のみにする。ヒレの棘に注意。' })),

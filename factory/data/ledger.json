@@ -296,7 +296,7 @@
  {
   "game_id": "renten",
   "name_ja": "レンテンヤッコ",
-  "sci": "Centropyge tibicen",
+  "sci": "Centropyge interrupta",
   "size_m": 0.12,
   "cls": "A1",
   "status": "built",
@@ -551,7 +551,7 @@
  {
   "game_id": "issentakasago",
   "name_ja": "イッセンタカサゴ",
-  "sci": "Pterocaesio tile",
+  "sci": "Pterocaesio trilineata",
   "size_m": 0.22,
   "cls": "A1",
   "status": "built",
@@ -586,7 +586,7 @@
  {
   "game_id": "ittoudai",
   "name_ja": "ウケグチイットウダイ",
-  "sci": "Sargocentron spiniferum",
+  "sci": "Neoniphon sammara",
   "size_m": 0.35,
   "cls": "A1",
   "status": "built",
@@ -622,7 +622,7 @@
  {
   "game_id": "hatampo",
   "name_ja": "ミナミハタンポ",
-  "sci": "Pempheris oualensis",
+  "sci": "Pempheris schwenkii",
   "size_m": 0.18,
   "cls": "A1",
   "status": "built",
@@ -754,7 +754,7 @@
  {
   "game_id": "minamiakaeso",
   "name_ja": "ミナミアカエソ",
-  "sci": "Synodus variegatus",
+  "sci": "Synodus dermatogenys",
   "size_m": 0.25,
   "cls": "A1",
   "status": "built",
@@ -766,7 +766,7 @@
  {
   "game_id": "ogurotoragisu",
   "name_ja": "オグロトラギス",
-  "sci": "Parapercis sp.",
+  "sci": "Parapercis pacifica",
   "size_m": 0.22,
   "cls": "A1",
   "status": "built",
@@ -1138,7 +1138,7 @@
  {
   "game_id": "hadakaiwashi",
   "name_ja": "ハダカイワシ",
-  "sci": "Myctophidae",
+  "sci": "Diaphus watasei",
   "size_m": 0.08,
   "cls": "A1",
   "status": "built",
@@ -1186,7 +1186,7 @@
  {
   "game_id": "kagamicho",
   "name_ja": "カガミチョウチョウウオ",
-  "sci": "Chaetodon speculum",
+  "sci": "Chaetodon argentatus",
   "size_m": 0.15,
   "cls": "A1",
   "status": "built",
@@ -1210,7 +1210,7 @@
  {
   "game_id": "sudarecho",
   "name_ja": "スダレチョウチョウウオ",
-  "sci": "Chaetodon meyeri",
+  "sci": "Chaetodon ulietensis",
   "size_m": 0.18,
   "cls": "A1",
   "status": "built",
@@ -1258,7 +1258,7 @@
  {
   "game_id": "kurakakecho",
   "name_ja": "クラカケチョウチョウウオ",
-  "sci": "Chaetodon ulietensis",
+  "sci": "Chaetodon adiergastos",
   "size_m": 0.15,
   "cls": "A1",
   "status": "built",
@@ -2537,7 +2537,7 @@
  {
   "game_id": "shinkaikusauo",
   "name_ja": "シンカイクサウオ",
-  "sci": "Pseudoliparis sp.",
+  "sci": "Pseudoliparis amblystomopsis",
   "size_m": 0.25,
   "cls": "A1",
   "status": "built",
@@ -3088,7 +3088,7 @@
  {
   "game_id": "shimofuritanabata",
   "name_ja": "シモフリタナバタウオ",
-  "sci": "Belonepterygion fasciolatum",
+  "sci": "Calloplesiops altivelis",
   "size_m": 0.06,
   "cls": "A1",
   "status": "pending",
@@ -7424,7 +7424,7 @@
  {
   "game_id": "akoudai",
   "name_ja": "アコウダイ",
-  "sci": "Sebastes hubbsi",
+  "sci": "Sebastes matsubarae",
   "size_m": 0.5,
   "cls": "A1",
   "status": "built",
@@ -7545,7 +7545,7 @@
  {
   "game_id": "chouzame",
   "name_ja": "チョウザメ",
-  "sci": "Acipenser baerii",
+  "sci": "Acipenser medirostris",
   "size_m": 1.5,
   "cls": "A2",
   "status": "built",
@@ -7655,7 +7655,7 @@
  {
   "game_id": "indohimeji",
   "name_ja": "インドヒメジ",
-  "sci": "Parupeneus indicus",
+  "sci": "Parupeneus barberinoides",
   "size_m": 0.35,
   "cls": "A1",
   "status": "built",
@@ -7666,7 +7666,7 @@
  {
   "game_id": "indokaeruuo",
   "name_ja": "インドカエルウオ",
-  "sci": "Atrosalarias fuscus",
+  "sci": "Atrosalarias holomelas",
   "size_m": 0.13,
   "cls": "A1",
   "status": "built",
@@ -7765,7 +7765,7 @@
  {
   "game_id": "kuroheriitohikibera",
   "name_ja": "クロヘリイトヒキベラ",
-  "sci": "Cirrhilabrus melanomarginatus",
+  "sci": "Cirrhilabrus cyanopleura",
   "size_m": 0.12,
   "cls": "A1",
   "status": "built",
@@ -8062,7 +8062,7 @@
  {
   "game_id": "tsuyubera",
   "name_ja": "ツユベラ",
-  "sci": "Thalassoma purpureum",
+  "sci": "Coris gaimard",
   "size_m": 0.35,
   "cls": "A1",
   "status": "built",
@@ -8073,7 +8073,7 @@
  {
   "game_id": "umeiro",
   "name_ja": "ウメイロ",
-  "sci": "Paracaesio kusakarii",
+  "sci": "Paracaesio xanthura",
   "size_m": 0.6,
   "cls": "A1",
   "status": "built",
