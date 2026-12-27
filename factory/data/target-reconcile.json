@@ -3673,5 +3673,142 @@
   "status": "new",
   "image": "approved",
   "sci": "Inia geoffrensis"
+ },
+ {
+  "name": "アカウミガメ",
+  "group": "爬虫類系",
+  "ids": [
+   "akaumigame"
+  ],
+  "area": "offshore",
+  "status": "keep",
+  "sci": "Caretta caretta"
+ },
+ {
+  "name": "アオウミガメ",
+  "group": "爬虫類系",
+  "ids": [
+   "turtle"
+  ],
+  "area": "lagoon",
+  "status": "keep",
+  "sci": "Chelonia mydas"
+ },
+ {
+  "name": "オサガメ",
+  "group": "爬虫類系",
+  "ids": [
+   "osagame"
+  ],
+  "area": "offshore",
+  "status": "keep",
+  "sci": "Dermochelys coriacea"
+ },
+ {
+  "name": "エラブウミヘビ",
+  "group": "爬虫類系",
+  "ids": [
+   "erabuumihebi"
+  ],
+  "area": "reef",
+  "status": "keep",
+  "sci": "Laticauda semifasciata"
+ },
+ {
+  "name": "アオリイカ",
+  "group": "頭足類系",
+  "ids": [
+   "aoriika"
+  ],
+  "area": "reef",
+  "status": "keep",
+  "sci": "Sepioteuthis lessoniana"
+ },
+ {
+  "name": "ダイオウイカ",
+  "group": "頭足類系",
+  "ids": [
+   "giantsquid"
+  ],
+  "area": "deep",
+  "status": "keep",
+  "sci": "Architeuthis dux"
+ },
+ {
+  "name": "コブシメ",
+  "group": "頭足類系",
+  "ids": [
+   "kouika"
+  ],
+  "area": "reef",
+  "status": "keep",
+  "sci": "Sepia latimanus",
+  "sci_note": "最新の分類では Ascarosepion latimanus"
+ },
+ {
+  "name": "ミズダコ",
+  "group": "頭足類系",
+  "ids": [
+   "mizudako"
+  ],
+  "area": "cold",
+  "status": "keep",
+  "sci": "Enteroctopus dofleini"
+ },
+ {
+  "name": "ヒョウモンダコ",
+  "group": "頭足類系",
+  "ids": [
+   "hyoumondako"
+  ],
+  "area": "rocky",
+  "status": "keep",
+  "sci": "Hapalochlaena fasciata"
+ },
+ {
+  "name": "コウモリダコ",
+  "group": "頭足類系",
+  "ids": [
+   "koumoridako"
+  ],
+  "area": "deep",
+  "status": "keep",
+  "sci": "Vampyroteuthis infernalis"
+ },
+ {
+  "name": "ミズクラゲ",
+  "group": "クラゲ系",
+  "ids": [
+   "moonjelly"
+  ],
+  "area": "offshore",
+  "status": "keep",
+  "sci": "Aurelia coerulea"
+ },
+ {
+  "name": "ダイオウクラゲ",
+  "group": "クラゲ系",
+  "ids": [],
+  "area": "deep",
+  "status": "new",
+  "sci": "Stygiomedusa gigantea"
+ },
+ {
+  "name": "アカクラゲ",
+  "group": "クラゲ系",
+  "ids": [
+   "akakurage"
+  ],
+  "area": "offshore",
+  "status": "keep",
+  "sci": "Chrysaora pacifica"
+ },
+ {
+  "name": "エチゼンクラゲ",
+  "group": "クラゲ系",
+  "ids": [],
+  "area": "dropoff",
+  "status": "new",
+  "sci": "Nemopilema nomurai"
  }
 ]
