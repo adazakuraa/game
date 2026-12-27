@@ -1,4 +1,4 @@
-// lab で「ok」になった種を、本編でも lab の描画（板＋背骨の泳ぎ＋透けるひれ）で出す（2026-12-25 の lab コメントの「ok」20 種。2026-12-24 本人指示「okの種は本編に入れて」）。
+// lab で「ok」になった種を、本編でも lab の描画（板＋背骨の泳ぎ＋透けるひれ）で出す（2026-12-25 の lab コメントの「ok」20 種と、2026-12-27 の 6 種。2026-12-24 本人指示「okの種は本編に入れて」）。
 // 行動・撮影・出現は本編のまま。板は dive/lab/plates/ を読む。読めない時は今までの写真風モデル（GLB）に戻る。
 import { loadSpecies, type SpeciesEntry, type SpeciesRender } from '../../lab/src/fish/fishes';
 import { LABWATER } from '../render/labwater/flag';
@@ -26,6 +26,12 @@ const ENTRIES: Record<string, SpeciesEntry> = {
   sorasuzu: {"id": "sorasuzu", "name": "ソラスズメダイ", "grp": "SZ", "size": 0.07, "depth": [1, 20]},
   nisemochi: {"id": "nisemochi", "name": "ニセモチノウオ", "grp": "BE", "size": 0.07, "depth": [1, 35]},
   kugibera: {"id": "kugibera", "name": "クギベラ", "grp": "BE", "size": 0.25, "depth": [1, 35]},
+  zebrautsubo: {"id": "zebrautsubo", "name": "ゼブラウツボ", "grp": "-", "size": 1, "depth": [1, 40]},
+  akaei2: {"id": "akaei2", "name": "ホウセキキントキ", "grp": "ME", "size": 0.35, "depth": [10, 100]},
+  kinsenishimochi: {"id": "kinsenishimochi", "name": "キンセンイシモチ", "grp": "ME", "size": 0.09, "depth": [1, 20]},
+  indohimeji: {"id": "indohimeji", "name": "インドヒメジ", "grp": "SN", "size": 0.1, "depth": [3, 40]},
+  kinchakudai2: {"id": "kinchakudai2", "name": "タキゲンロクダイ", "grp": "CH", "size": 0.14, "depth": [5, 40]},
+  misujicho: {"id": "misujicho", "name": "ミスジチョウチョウウオ", "grp": "CH", "size": 0.13, "depth": [1, 20]},
 };
 
 const ready = new Map<string, SpeciesRender>();
