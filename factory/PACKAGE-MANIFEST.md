@@ -44,7 +44,7 @@ Claude のセッション（game リポジトリ内で作業する環境）で�
 
 ### 台帳・データ（data/）
 - `ledger.json`（工場の種台帳、722件）
-- `target-reconcile.json`（本人の採用種リスト台帳、372エントリー・学名つき。これが対象の正）
+- `target-reconcile.json`（本人の採用種リスト台帳、386エントリー・学名つき。これが対象の正）
 - `lab-catalog-targets.json`（lab カタログ330種の対象表。旧 listwide-fix12/targets.json）
 - `build-plan.json`（310種分の皮膚分類値 rough/spec。2026-12-23 の全種再構築で使った実績値）
 - `image-archive-manifest.json`（素材の正である adazakuraa/image リポジトリの収録一覧、885ファイル）
@@ -77,7 +77,7 @@ Claude のセッション（game リポジトリ内で作業する環境）で�
 
 ## 対象種と登録の過不足（付録）
 
-対象の数え方：台帳 target-reconcile.json は372エントリー（本人が削除した6エントリーとキリンミノは 2026-12-27 に台帳からも消した）。
+対象の数え方：台帳 target-reconcile.json は386エントリー（本人が削除した6エントリーとキリンミノは 2026-12-27 に台帳からも消し、ウミガメ・イカ・タコ・クラゲ・ウミヘビの 14 エントリーを足した）。
 種 id のある対象は341種（台帳270種 ＋ labカタログ側16種）。残りは名前のみで id 未割当ての新規種（100件、
 画像承認済み・id は構築時に割当て）と、モデルなし種など。
 全数の一覧は `data/registration-coverage.json`。
