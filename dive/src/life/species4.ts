@@ -22,7 +22,7 @@ export const MORE_FISH: SpeciesDef[] = [
   F({ id: 'hanagurocho', name: 'ハナグロチョウチョウウオ', sci: 'Chaetodon ornatissimus', zone: 'reef', d: [1, 35], size: 0.18, body: sh('butterfly'), hab: 'coralPick', n: 6,
     look: { c: [WH, '#fbf9f2', '#f2f0e8'], fin: Y, tail: '#2a2a2a', eyeBar: BK, lines: { n: 7, color: '#f08a30', w: 3, ang: 40 }, snout: '#2a2a2a' }, desc: '白地にオレンジ色の斜めの帯。ペアで行動し、サンゴのポリプだけを食べる。' }),
   F({ id: 'sudarecho', name: 'スダレチョウチョウウオ', sci: 'Chaetodon ulietensis', zone: 'reef', d: [2, 25], size: 0.18, body: sh('butterfly'), hab: 'coralPick', n: 5,
-    look: { c: ['#e8eef2', '#f2f6f8', '#eef2f4'], fin: Y, eyeBar: BK, lines: { n: 8, color: '#1a1a1a', w: 2.5, ang: 30 } }, desc: '白っぽい地に黒い曲線が簾のように並ぶ。縁取りは黄色。' }),
+    look: { c: ['#e8eef2', '#f2f6f8', '#eef2f4'], fin: Y, tail: Y, eyeBar: BK, bars: [[0.22, 0.008, '#5a6478'], [0.18, 0.008, '#5a6478'], [0.14, 0.008, '#5a6478'], [0.0, 0.008, '#5a6478'], [-0.04, 0.008, '#5a6478'], [-0.08, 0.008, '#5a6478'], [-0.12, 0.008, '#5a6478']], saddle: [[0.08, 0.12, '#3a4050'], [-0.2, 0.14, '#1a1a1a']] }, desc: '白い体に細い縦すじが並び、背に黒っぽい鞍のような模様が 2 つある。体の後ろと尾は黄色。' }),
   F({ id: 'segurocho', name: 'セグロチョウチョウウオ', sci: 'Chaetodon ephippium', zone: 'reef', d: [1, 30], size: 0.2, body: sh('butterfly'), hab: 'coralPick', n: 5,
     look: { c: ['#c8c4b0', '#dedad0', '#f0d860'], mid: 0.6, fin: Y, saddle: [[-0.12, 0.3, '#1a1a1a']], snout: OR }, desc: '背中後方の大きな黒い鞍状の模様と、その縁の白いラインが特徴。' }),
   F({ id: 'tsukicho', name: 'ツキチョウチョウウオ', sci: 'Chaetodon bennetti', zone: 'reef', d: [5, 30], size: 0.18, body: sh('butterfly'), hab: 'coralPick', n: 4,

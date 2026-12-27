@@ -202,7 +202,7 @@ export const MORE_SPECIES: SpeciesDef[] = [
   F({ id: 'ruriyakko', name: 'ルリヤッコ', sci: 'Centropyge bispinosa', zone: 'reef', d: [5, 45], size: 0.09, body: sh('angel', { H: 0.55 }), hab: 'under', n: 8, g: 6,
     look: { c: ['#2a2a9a', '#e86a20', '#f08a30'], mid: 0.55, fin: '#2a2a90', lines: { n: 12, color: 'rgba(40,40,140,0.6)', ang: 0 } }, desc: 'オレンジと瑠璃色のグラデーション。サンゴの隙間からほとんど離れない。' }),
   F({ id: 'renten', name: 'レンテンヤッコ', sci: 'Centropyge interrupta', zone: 'reef', d: [3, 35], size: 0.12, body: sh('angel', { H: 0.55 }), hab: 'under', n: 6, g: 6,
-    look: { c: ['#141428', '#1a1a34', '#202040'], fin: '#1a1a34', anal: Y, ocel: [[0.0, 0.1, 7, WH]] }, desc: '黒い体の側面に大きな白い斑。腹ビレが黄色い小型のヤッコ。' }),
+    look: { c: ['#2a44b8', '#3a5ac8', '#6a4aa8'], fin: '#1e34a8', front: [0.28, '#e0785a'], tail: '#f0b020' }, desc: '青紫の体に、オレンジ色の顔と黄色い尾ビレをもつ小型のヤッコ。岩陰のそばを泳ぐ。' }),
   // ============================== サンゴ礁：ハギ・アイゴ
   F({ id: 'hirenaga', name: 'ヒレナガハギ', sci: 'Zebrasoma veliferum', zone: 'reef', d: [1, 30], size: 0.3, r: 2, body: sh('sailtang'), hab: 'reefRoam', n: 6, g: 3,
     look: { c: ['#5a4a30', '#c8b070', '#d8c890'], fin: '#3a3020', tail: '#c0b060', bars: [[0.3, 0.06, '#2a2418'], [0.1, 0.08, '#3a3020'], [-0.12, 0.08, '#3a3020'], [-0.3, 0.06, '#3a3020']], spots: [[30, 0.004, 0.008, '#e8dca0']] }, desc: '帆のように大きな背ビレと尻ビレ。ヒレを広げて相手を威嚇する。' }),
@@ -281,8 +281,6 @@ export const MORE_SPECIES: SpeciesDef[] = [
   // ============================== サンゴ礁：その他
   F({ id: 'herayagara', name: 'ヘラヤガラ', sci: 'Aulostomus chinensis', zone: 'reef', d: [1, 120], size: 0.6, body: sh('cornet', { H: 0.08, W: 0.07 }), hab: 'coralPick', n: 4, g: 4, swim: [0.6, 0.01, 3],
     look: { c: ['#8a6a3a', '#a08048', '#b89060'], fin: '#a08048', lines: { n: 6, color: 'rgba(240,220,180,0.4)', ang: 0 } }, desc: '笛のような細長い体。サンゴや大きな魚に寄り添い、体を立てて獲物を待ち伏せる。' }),
-  F({ id: 'kirinmino', name: 'キリンミノ', sci: 'Dendrochirus zebra', zone: 'reef', d: [2, 70], size: 0.2, r: 2, body: sh('lion', { pect: { t: 0.7, len: 0.32, wid: 0.36, down: 0.9, out: 0.8 } }), hab: 'under', n: 4, g: 4,
-    look: { c: ['#8a3a2a', '#c86a50', '#f0d0c0'], fin: '#e8d0c0', bars: [[0.3, 0.04, '#5a1a10'], [0.15, 0.05, '#5a1a10'], [0.0, 0.05, '#5a1a10'], [-0.15, 0.05, '#5a1a10'], [-0.3, 0.04, '#5a1a10']] }, desc: '扇形の胸ビレをもつ小型のミノカサゴ。夜に狩りをして、昼は岩陰で休む。' }),
   F({ id: 'onidaruma', name: 'オニダルマオコゼ', sci: 'Synanceia verrucosa', zone: 'reef', d: [0.5, 30], size: 0.3, r: 3, body: sh('stonefish'), hab: 'perch', region: 'sandSpots', n: 3, g: 3, flee: 0,
     look: { c: ['#6a5a4a', '#7a6a58', '#8a7a64'], fin: '#6a5a4a', blotch: [60, ['rgba(140,90,70,0.6)', 'rgba(60,50,40,0.6)', 'rgba(180,160,120,0.4)']], noise: 0.3 }, desc: '世界最強クラスの毒棘をもつ。岩そっくりに擬態し、ほとんど見分けがつかない。' }),
   F({ id: 'hanabirautsubo', name: 'ハナビラウツボ', sci: 'Gymnothorax meleagris', zone: 'reef', d: [1, 40], size: 0.9, r: 2, body: sh('rattail', { H: 0.09, W: 0.08, tail: 'none', dorsal: [{ a: 0, b: 0.82, h: 0.025, sweep: 0 }], anal: [{ a: 0, b: 0.5, h: 0.02 }], pect: undefined, eyes: 0.18, eyeT: 0.93, segs: 30, rings: 8, peak: 0.6, nose: 0.6 }), hab: 'perch', behavior: 'crevice', region: 'crevices', n: 3, g: 3, swim: [0.8, 0.015, 8],
