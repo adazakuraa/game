@@ -3031,8 +3031,7 @@
   "area": "reef",
   "status": "new",
   "image": "approved",
-  "sci": "Lotilia graciliosa",
-  "sci_note": "外部データベースに和名が無く、和名との対応は未照合（学名の有効性のみ確認）"
+  "sci": "Lotilia klausewitzi"
  },
  {
   "name": "カワヨシノボリ",
@@ -3349,8 +3348,7 @@
   "area": "reef",
   "status": "new",
   "image": "approved",
-  "sci": "Xanthichthys lineopunctatus",
-  "sci_note": "外部データベースに和名が無く、和名との対応は未照合（学名の有効性のみ確認）"
+  "sci": "Xanthichthys mento"
  },
  {
   "name": "ムラサメモンガラ",
