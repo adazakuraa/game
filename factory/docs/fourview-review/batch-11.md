@@ -10,10 +10,10 @@
 
 | No. | 和名 | manifest | 台帳（正、`factory/data/target-reconcile.json`） | 扱い |
 | --- | --- | --- | --- | --- |
-| 11 | ディスカス | *Symphysodon discus* | *Symphysodon aequifasciatus*（代表種として記載） | 画像は manifest の種（ヘッケル）の模様。台帳を正として判定した |
+| 11 | ディスカス | *Symphysodon discus* | *Symphysodon aequifasciatus*（代表種として記載） | 本人確認でヘッケル（*S. discus*）に確定。台帳の記載が古い |
 | 15 | キッシンググラミー | *Helostoma temminckii* | *Helostoma temminkii* | 同じ種のつづり違い。画像の判定に影響なし |
 
-台帳は直していない。
+台帳は直していない。ディスカスの台帳の修正は、本人の確認後に依頼側が行う。
 
 ## 対象外
 
@@ -33,7 +33,7 @@
 | 08 | ayu | アユ | 合格 |
 | 09 | medaka | メダカ | 合格 |
 | 10 | kajika | カジカ | 合格 |
-| 11 | discus | ディスカス | **要修正（大・台帳の種と違う）** |
+| 11 | discus | ディスカス | 要修正（小） |
 | 12 | kawayoshinobori | カワヨシノボリ | 要修正（中） |
 | 13 | itou | イトウ | 合格 |
 | 14 | oyanirami | オヤニラミ | 要修正（小） |
@@ -133,15 +133,17 @@
 - 比較した写真: [10-1](https://www.inaturalist.org/observations/335332113)、[10-2](https://www.inaturalist.org/observations/406005963)、[10-14](https://www.inaturalist.org/observations/237616417)
 - 根拠: 大きい頭、2 つの背ビレ、扇形の大きい胸ビレ、縞のあるヒレ、体側の暗色の横帯が一致する。特に 10-14 とよく合う。
 
-## 11 discus（ディスカス）
+## 11 discus（ディスカス、ヘッケル）
 
-**判定: 要修正（大・台帳の種と違う）。**
+**判定: 要修正（小）。**
 
-- 比較した写真: 台帳の種 *S. aequifasciatus* [D-1](https://www.inaturalist.org/observations/66442405)、[D-2](https://www.inaturalist.org/observations/253824143)、[D-4](https://www.inaturalist.org/observations/22964960)、[D-12](https://www.inaturalist.org/observations/20655340)／画像の模様に近い個体 [11-9](https://www.inaturalist.org/observations/89646383)
-- 根拠: 画像は体の中央の横帯が特に太く濃い。これはヘッケルディスカス（*S. discus*）の特徴（11-9 の手前の個体）。台帳の *aequifasciatus* は、横帯がほぼ同じ太さで等間隔に並ぶ（D-1、D-2、D-12）。丸い体形、ヒレ、赤い目は合う。
-- 修正点（台帳どおりにする場合）:
-  - 中央の太い帯を他の帯と同じ細さ・濃さにし、同じような横帯を等間隔に 9 本ほど並べる。
-- 本当にヘッケルを描く意図なら、台帳の見直しが先。その場合の画像の手直しは小で、中央の帯のすぐ後ろの帯を薄くし、目を通る帯をはっきりさせる。
+**種の確定:** 本人は以前に「ディスカス＝ヘッケルディスカス（*Symphysodon discus*）」と確定している。台帳の *aequifasciatus* は古い記載が残ったもの。画像はヘッケルのままでよい。
+
+- 比較した写真: 対比用 *S. aequifasciatus* [D-1](https://www.inaturalist.org/observations/66442405)、[D-2](https://www.inaturalist.org/observations/253824143)、[D-4](https://www.inaturalist.org/observations/22964960)、[D-12](https://www.inaturalist.org/observations/20655340)／ヘッケルの模様の個体 [11-9](https://www.inaturalist.org/observations/89646383)
+- 根拠: 体の中央の太い横帯はヘッケルの特徴で、11-9 の手前の個体と合う（D の写真は帯が同じ太さで並ぶ別種）。丸い体形、ヒレ、赤い目も合う。中央の帯のすぐ後ろの帯が濃く、目を通る帯は途切れ気味。
+- 修正点:
+  - 中央の帯のすぐ後ろの帯を薄くする。
+  - 目を通る帯を、額から目の下まで途切れずはっきりさせる。
 
 ## 12 kawayoshinobori（カワヨシノボリ）
 
