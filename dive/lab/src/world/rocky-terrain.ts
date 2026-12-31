@@ -69,9 +69,9 @@ export function bed(x: number, z: number, out: BedSample): number {
   // 大きな岩塊
   vor(wx, wz, 7.2, 101, V1);
   const dx = wx - V1.cx, dz = wz - V1.cz;
-  let h = (V1.r0 - 0.5) * 1.6 * (0.45 + 0.55 * cm) + (V1.r1 - 0.5) * 0.34 * dx + (V1.r2 - 0.5) * 0.34 * dz;
+  let h = (V1.r0 - 0.5) * 1.6 * (0.45 + 0.55 * cm) + (V1.r1 - 0.5) * 0.16 * dx + (V1.r2 - 0.5) * 0.16 * dz;
   const q = V1.d1 / 4.0;
-  h -= (0.2 + V1.r3 * 0.9) * q * q; // 丸みのある岩塊（花崗岩）と平らな岩塊（板状）
+  h -= (0.3 + V1.r3 * 0.9) * q * q * q * q; // 頂は平らで肩が丸い岩塊（実写の温帯の岩礁。q² だと山形に尖る）
   const e = V1.edge;
   h -= (0.04 + V1.r4 * V1.r4 * 1.9) * (0.5 + 0.5 * cm) * (1 - smooth(0, 0.14 + 0.3 * V1.r5, e)); // 割れ目（ほとんどは浅く、まれに深い）
   h -= 0.5 * (0.5 + 0.5 * cm) * Math.pow(1 - smooth(0, 1.1, e), 2); // 角の面取り（丸い岩の肩）
@@ -86,7 +86,7 @@ export function bed(x: number, z: number, out: BedSample): number {
   }
   if (V2.r0 > 0.42) {
     const rad = 0.7 + V2.r1 * 1.0, qq = V2.d1 / rad;
-    if (qq < 1) h += (0.25 + V2.r2 * 0.75) * (1 - qq * qq) * (0.85 + 0.3 * smooth(0, 0.2, V2.edge));
+    if (qq < 1) h += (0.25 + V2.r2 * 0.65) * (1 - qq * qq * qq * qq) * (0.85 + 0.3 * smooth(0, 0.2, V2.edge));
   }
   // 棚（長い段差）・うねり・溝
   const t = fbm(x * 0.02 + 7, z * 0.02, 2, 3) * 3.2;
@@ -94,9 +94,9 @@ export function bed(x: number, z: number, out: BedSample): number {
   h += (f + smooth(0.55, 0.72, fr)) * 0.8;
   const gully = 1 - Math.abs(fbm(x * 0.024 + 3, z * 0.024, 2, 9));
   h -= 1.6 * smooth(0.9, 1.0, gully);
-  h += fbm(x * 0.75, z * 0.75, 2, 21) * 0.32 + fbm(x * 1.7, z * 1.7, 3, 7) * 0.16 + fbm(x * 6, z * 6, 2, 11) * 0.045;
-  // 稜のある細かい起伏（割れた岩の角張った肌）
-  h += (1 - Math.abs(fbm(x * 1.1 + 3, z * 1.1, 2, 51))) * 0.2 - 0.1 + (1 - Math.abs(fbm(x * 3.1, z * 3.1 + 7, 2, 53))) * 0.07;
+  h += fbm(x * 0.75, z * 0.75, 2, 21) * 0.18 + fbm(x * 1.7, z * 1.7, 3, 7) * 0.16 + fbm(x * 6, z * 6, 2, 11) * 0.045;
+  // ごく浅い稜の起伏（割れた岩の肌。強くすると岩の頂がとげ状に尖る）
+  h += (1 - Math.abs(fbm(x * 1.1 + 3, z * 1.1, 2, 51))) * 0.06 - 0.03 + (1 - Math.abs(fbm(x * 3.1, z * 3.1 + 7, 2, 53))) * 0.035;
   let hr = lv + h;
   // 特徴の足元は平らな砂の床にする
   let fw = 0;

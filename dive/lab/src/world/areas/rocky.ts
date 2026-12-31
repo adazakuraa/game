@@ -191,6 +191,37 @@ export function buildRockyArea(ctx: AreaCtx): Area {
     for (const r of rubble) if (r.list.length) { const mesh = instanceAt(r.geo, m, r.list, 0.5, 0, 0.05, false); group.add(mesh); }
   }
 
+  // ---- 海藻の株：岩の上面と肩を覆う褐藻・紅藻（伊豆の岩礁の水中写真。岩の地肌が見えるのは側面と隙間）
+  {
+    const m = swayMaterial('rocky-weed', 0.09);
+    const kinds = [
+      { geo: tuftGeo(7, 0.2, 41, 0.5), col: 0xc89a30, share: 0.45 }, // 褐藻（ホンダワラ類）
+      { geo: tuftGeo(10, 0.11, 42, 0.7), col: 0xe0707a, share: 0.3 }, // 紅藻
+      { geo: tuftGeo(8, 0.16, 43, 0.4), col: 0x8ea838, share: 0.25 }, // 緑褐色の藻
+    ];
+    const total = ctx.mobile ? 9000 : 18000;
+    for (const k of kinds) {
+      // 数株ずつの群落で置く（置き場所の点の使い回しは重なってまばらに見えるので、岩の上の任意の点を取る）
+      const pl: { p: THREE.Vector3; up: THREE.Vector3; h: number; yaw: number }[] = [];
+      const want = Math.round(total * k.share);
+      for (let t = 0; t < want && pl.length < want; t++) {
+        const cx = (R() - 0.5) * 146, cz = (R() - 0.5) * 146;
+        for (let j = 0; j < 9 && pl.length < want; j++) {
+          const x = cx + (R() - 0.5) * 1.8, z = cz + (R() - 0.5) * 1.8;
+          if (grid.sandAt(x, z) > 0.4) continue;
+          grid.normalAt(x, z, nrm);
+          if (nrm.y < 0.4) continue;
+          pl.push({ p: new THREE.Vector3(x, grid.at(x, z), z), up: nrm.clone().lerp(Y, 0.6).normalize(), h: 0.25 + R() * 0.4, yaw: R() * 6.28 });
+        }
+      }
+      const list = pl.map((l) => ({ ...l, col: new THREE.Color(k.col).multiplyScalar(0.75 + R() * 0.6) }));
+      // 32 m ごとに分けて、視界の外はまとめて描かない
+      const cells = new Map<string, typeof list>();
+      for (const l of list) { const key = `${Math.floor(l.p.x / 32)},${Math.floor(l.p.z / 32)}`; (cells.get(key) ?? cells.set(key, []).get(key)!).push(l); }
+      for (const c of cells.values()) group.add(instanceAt(k.geo, m, c, 1, 0, 0.02, false));
+    }
+  }
+
   // ---- ウニ：岩の隙間・庇の下に塊になる（写真：5〜14 個が隙間にはまる）
   {
     const geo = urchinGeo();
