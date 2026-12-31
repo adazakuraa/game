@@ -5,7 +5,7 @@ import { CHAPTERS, PROLOGUE, SCENES, TUTORIAL, TUTORIAL_AIR, TUTORIAL_POINT, typ
 import { SCENE_AT, SCENE_CLUE, Scenes } from './scenes';
 import { JOURNALS, JOURNAL_END } from './journals';
 import { SPOT, SPOTS, spotFocus, spotHintDist, spotInView, spotOpen, type SpotDef } from './spots';
-import { RENDER, LOD, FLORA_LOD } from './render';
+import { RENDER, LOD, FLORA_LOD, LOAD } from './render';
 import { setUwMobile } from '../render/underwater';
 import { Diag } from '../ui/diag';
 import { photoAssets, photoAvailable, photoIdOf, photoSetting, photoStats, setPhotoSetting } from '../life/photoModels';
@@ -305,6 +305,7 @@ export class Game {
   private diveLog!: DiveLog;
   /** 潜水の準備（シェーダの事前コンパイル。最大 RENDER.warmMaxMs）の完了。ダイブログが待つ */
   private diveWarm: Promise<unknown> = Promise.resolve();
+  private coveredTick = 0;
   /** ダイブログ中の写真風モデルの先読み（beginDive が作る。使わない入り方では解決済み） */
   private divePreload: Promise<unknown> = Promise.resolve();
   private wantPreload = false;
@@ -2538,7 +2539,10 @@ export class Game {
         return Promise.resolve();
       }
       // 景色の GLB も待つ（そろうまで手続き生成の景色は隠してある。上限を超えたら待たずに入る）
-      return Promise.all([this.diveWarm, this.divePreload, Promise.race([this.flora.modelsReady, new Promise<void>((r) => window.setTimeout(r, FLORA_LOD.waitMs))])]);
+      const flora = Promise.race([this.flora.modelsReady, new Promise<void>((r) => window.setTimeout(r, FLORA_LOD.waitMs))]);
+      void this.divePreload.then(() => this.diveProbe.mark('写真モデルの先読み 完了'));
+      void flora.then(() => this.diveProbe.mark('景色モデル 完了'));
+      return Promise.all([this.diveWarm, this.divePreload, flora]);
     });
     void hold.then(() => { this.traveling = false; });
   }
@@ -2751,12 +2755,12 @@ export class Game {
     }
   }
 
-  /** 潜水の準備の地形：半径 80m の残りを、1 コマ約 8ms ずつ作る（暗転の間。最長 6 秒で打ち切り、残りはいつもの 1 コマ 1 区画に任せる） */
+  /** 潜水の準備の地形：半径 80m の残りを、1 コマ LOAD.terrainMsPerFrame ずつ作る（暗転の間。最長 6 秒で打ち切り、残りはいつもの 1 コマ 1 区画に任せる） */
   private primeTerrainSpread(x: number, z: number): Promise<void> {
     return new Promise((resolve) => {
       const t0 = performance.now();
       const step = (): void => {
-        const left = this.terrain.update(x, z, 80, 99, 8);
+        const left = this.terrain.update(x, z, 80, 99, LOAD.terrainMsPerFrame);
         if (left <= 0 || performance.now() - t0 > 6000 || this.state !== 'diving') resolve();
         else requestAnimationFrame(step);
       };
@@ -4997,9 +5001,12 @@ export class Game {
     const deep = clamp((-cp.y - 120) / 150, 0, 1);
     this.audio.update(dt, { diving: this.state === 'diving' && !this.paused, depth: -cp.y, reef: this.state === 'diving' ? reefNear : reefNear * 0.4, whale, deep, air: this.air });
 
-    this.diag.beforeRender();
-    if (this.labWater) this.labWater.render(this.scene, this.camera); else this.renderer.render(this.scene, this.camera);
-    this.diag.afterRender(this.creatures);
+    // ダイブログが画面を覆っている間は海がほぼ見えないので、間引いて描く（潜水の準備を先に進める）。全部止めないのは、テクスチャの転送などを暗転中に済ませるため
+    if (!this.diveLog.playing || ++this.coveredTick % LOAD.coveredRenderEvery === 0) {
+      this.diag.beforeRender();
+      if (this.labWater) this.labWater.render(this.scene, this.camera); else this.renderer.render(this.scene, this.camera);
+      this.diag.afterRender(this.creatures);
+    }
     if (this.captureReq !== undefined) {
       const t = this.captureReq;
       this.captureReq = undefined;

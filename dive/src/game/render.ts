@@ -35,7 +35,7 @@ export const SHADOW = {
 };
 
 /** 【植生の遠景】§6.3-②: scatter cells and the distance where the coarse geometry takes over */
-export const FLORA_LOD = { maxCell: 35, farDist: 25, /** 2026-12-14「視界に入るものはすべて高精細」：GLB の景色が遠景の簡易形（`_far`）に落ちる距離（m）。Infinity＝落とさない（描く距離まで標準の形）。reef で三角形が約 87 万→約 180 万に増える。重い時は 25（従来）や 45（霧で見え方が 2 割以下）へ戻す。URL `?floraFar=1` で従来の距離 */ glbFarDist: Infinity, /** ダイブ開始で景色モデルの読み込みを待つ上限（ms）。超えたら待たずに入る（そろうまで手続き生成の景色は隠す） */ waitMs: 15000 };
+export const FLORA_LOD = { maxCell: 35, farDist: 25, /** 2026-12-14「視界に入るものはすべて高精細」：GLB の景色が遠景の簡易形（`_far`）に落ちる距離（m）。Infinity＝落とさない（描く距離まで標準の形）。reef で三角形が約 87 万→約 180 万に増える。重い時は 25（従来）や 45（霧で見え方が 2 割以下）へ戻す。URL `?floraFar=1` で従来の距離 */ glbFarDist: Infinity, /** ダイブ開始で景色モデルの読み込みを待つ上限（ms）。超えたら待たずに入る（そろうまで手続き生成の景色は隠す） */ waitMs: 4000 };
 
 /** 【小物の表示距離】§6.3-④: chests, finds and request boxes beyond this are not drawn */
 export const PROP_VIEW = 60;
@@ -59,3 +59,11 @@ export const LOD = { l0: 30, l2: 12, hyst: 0.15, near: 50, preload: 12, pre: 30 
 
 /** 【遠景のカード】§1.3: the shared atlas (cells of 128×64), cells drawn per frame, first capacity, card margin */
 export const IMPOSTOR = { atlasW: 2048, atlasH: 1024, cols: 16, rows: 16, supersample: 2, perFrame: 4, capacity: 1024, margin: 0.05, gain: 1.25 };
+
+/** 潜る前の読み込みを短くするための値（2026-12-31 本人指示「ロードが長すぎる」） */
+export const LOAD = {
+  /** ダイブログが覆っている間、海を何コマに 1 回描くか */
+  coveredRenderEvery: 8,
+  /** 暗転中に地形を作る 1 コマの持ち時間 ms（画面の動きは CSS なので止まって見えない） */
+  terrainMsPerFrame: 24,
+};
