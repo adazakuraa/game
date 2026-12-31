@@ -37,9 +37,8 @@ export function applyHostedGameplay(place: AreaPlace, area: Area): void {
   if (dp) {
     { const o = { x: dp.x, z: dp.z, yaw: dp.yaw, sub: dp.sub }; remember(key, 'dp' + dp.id, () => { dp.x = o.x; dp.z = o.z; dp.yaw = o.yaw; dp.sub = o.sub; }); }
     [dp.x, dp.z] = W(area.start.x, area.start.z);
-    dp.yaw = place.rot ? area.start.yaw + Math.PI : area.start.yaw;
-    // lab の yaw は +Z が 0、本編は -Z が 0。サンゴ礁と岩礁は見どころを正面にする（ほかのエリアは未対応）
-    if (id === 'reef' || id === 'rocky') dp.yaw += Math.PI;
+    // lab の yaw は +Z が 0、本編は -Z が 0。箱を 180 度回して置いたエリア（rot）は、そのままで合う
+    dp.yaw = place.rot ? area.start.yaw : area.start.yaw + Math.PI;
     if (id === 'cave') dp.sub = 'ブルーホールの底の横穴から入る行き止まりの洞窟（ライト必須）';
   }
   const chest = (cid: string, lx: number, lz: number) => { const c = CHESTS.find((q) => q.id === cid); if (c) { const o = { x: c.x, z: c.z }; remember(key, 'c' + cid, () => { c.x = o.x; c.z = o.z; }); [c.x, c.z] = W(lx, lz); } };
