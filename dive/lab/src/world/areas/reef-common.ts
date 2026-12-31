@@ -520,11 +520,14 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         }
         S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
         P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
-        // 凸凹や斜面で足元が浮かないように、根元の輪の一番低い地面まで沈める
-        const foot = k.table ? 0.45 * sc * w : Math.min(0.5, 0.3 * Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * sc * w);
-        let low = o.floor(p.x, p.z);
-        for (let a = 0; a < 6; a++) low = Math.min(low, o.floor(p.x + Math.cos(a * 1.047) * foot, p.z + Math.sin(a * 1.047) * foot));
-        P.y -= Math.max(0, p.y - low);
+        // 足元が浮かないように、すき間の分だけ沈める。傾きに沿った面で測り（斜面の下り側を丸ごと沈めると埋まる）、高さの 2 割まで
+        const foot = k.table ? 0.45 * sc * w : Math.min(0.25, 0.2 * Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * sc * w);
+        let gap = 0;
+        for (let a = 0; a < 6; a++) {
+          const dx = Math.cos(a * 1.047) * foot, dz = Math.sin(a * 1.047) * foot;
+          gap = Math.max(gap, p.y - (up.x * dx + up.z * dz) / Math.max(0.3, up.y) - o.floor(p.x + dx, p.z + dz) - 0.05);
+        }
+        P.y -= Math.min(gap, h * 0.2);
         M.compose(P, Q, S);
         const pal = PALETTE[Math.floor(R() * PALETTE.length)];
         const kt = k.tint ?? [1, 1, 1];
@@ -533,8 +536,9 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
       }
     }
     ok.forEach((sh, si) => {
-      for (const near of [true, false]) {
-        const list = per[si].filter((q) => q.near === near);
+      // 4 分割して置き、視界の外の区画は描かない
+      for (const near of [true, false]) for (let quad = 0; quad < 4; quad++) {
+        const list = per[si].filter((q) => q.near === near && (q.M.elements[12] >= 0 ? 1 : 0) + (q.M.elements[14] >= 0 ? 2 : 0) === quad);
         const geo = near && sh.hi ? sh.hi : sh.lo;
         if (!list.length) continue;
         const hiT = near && !!sh.hi && !!k.table;
@@ -545,7 +549,7 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         list.forEach((q, i) => { inst.setMatrixAt(i, q.M); inst.setColorAt(i, q.col); });
         inst.castShadow = near;
         inst.receiveShadow = true;
-        inst.frustumCulled = false;
+        inst.computeBoundingSphere();
         group.add(inst);
       }
     });
