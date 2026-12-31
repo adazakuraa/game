@@ -308,7 +308,7 @@ export function buildRiverArea(ctx: AreaCtx): Area {
   group.add(weed);
 
   // ---------------------------------------------------------------- 落ち葉（淵の縁と岩の陰に、数枚〜十数枚ずつ。i2-0121）
-  group.add(buildLeaves(grid, R));
+  group.add(buildLeaves(base, R)); // 石を載せた高さに置くと、丸い石の脇で浮く
 
   // ---------------------------------------------------------------- 倒木（シルトをかぶる。i1-0047）と細い枝
   const log = buildLog(grid, R);

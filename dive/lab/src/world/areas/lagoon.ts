@@ -15,7 +15,7 @@ const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max
 /** 砂の基本の高さ：浅い砂地、ゆるい起伏、水路 */
 function baseGround(x: number, z: number): number {
   const chan = Math.exp(-Math.pow((x - 18 * Math.sin(z * 0.03) - 5) / 7, 2)) * 1.0;
-  return -3.0 - 0.8 * (0.5 + 0.5 * Math.sin(z * 0.012 + 1)) - chan
+  return -5.6 - 1.4 * (0.5 + 0.5 * Math.sin(z * 0.012 + 1)) - chan
     + fbm(x * 0.025, z * 0.025, 4, 3) * 0.9 + fbm(x * 0.1, z * 0.1, 3, 9) * 0.25;
 }
 
