@@ -285,6 +285,37 @@ function corymboseCoral(seed: number, coarse = false): THREE.BufferGeometry {
   return mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)))!;
 }
 
+function tableCoral(coarse = false): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const tiers: [number, number, number][] = [[1, 0.85, 0], [0.62, 1.12, 0.6]];
+  for (const [rad, y, rot] of tiers) {
+    const top = new THREE.CylinderGeometry(rad, rad * 0.9, 0.07, coarse ? 12 : 30, coarse ? 1 : 2);
+    const p = top.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      const rr = Math.hypot(x, z) / rad;
+      const wob = 1 + 0.14 * simplex2(Math.atan2(z, x) * 2 + rot, 1.5) + 0.05 * simplex2(Math.atan2(z, x) * 7, rot);
+      p.setXYZ(i, x * wob, p.getY(i) + rr * rr * 0.1 * rad + 0.02 * simplex2(x * 6, z * 6), z * wob);
+    }
+    top.translate(0.1 * rot, y, 0.05 * rot);
+    parts.push(top.toNonIndexed());
+  }
+  const stalk = new THREE.CylinderGeometry(0.1, 0.2, 1.1, coarse ? 5 : 7, 1, true);
+  stalk.translate(0, 0.5, 0);
+  parts.push(stalk.toNonIndexed());
+  const g = mergeGeometries(parts.map((q) => { q.deleteAttribute('uv'); return q; }))!;
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const c = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const rr = Math.hypot(pos.getX(i), pos.getZ(i));
+    const t = Math.min(1, rr);
+    c[i * 3] = 0.6 + 0.4 * t; c[i * 3 + 1] = 0.6 + 0.4 * t; c[i * 3 + 2] = 0.55 + 0.45 * t;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 function anemoneGeometry(): THREE.BufferGeometry {
   const r = mulberry32(21);
   const parts: THREE.BufferGeometry[] = [];
@@ -853,7 +884,18 @@ export class Flora {
       bind(`branch-${vi + 1}`, headHomes);
       this.homes.reefSpots.push(...heads.map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z)));
     });
-    // テーブルサンゴは置かない（2026-12-31 本人指示。軸の見えない板が浮いて見えた）
+    const tableG = tableCoral();
+    const tables = sample(110, [-200, 200, 140, 340], reefOk, 120);
+    const tableHomes: THREE.Vector3[] = [], tableUnder: THREE.Vector3[] = [];
+    solid(tableG, coralMat, tables.map(([x, z]) => {
+      const sc = 0.9 + r() * 1.4;
+      const under = new THREE.Vector3(x, heightAt(x, z) + sc * 0.45, z);
+      this.homes.underTables.push(under);
+      tableUnder.push(under);
+      tableHomes.push(coralHome(new THREE.Vector3(x, heightAt(x, z) + sc * 0.9, z), 'table', false));
+      return { m: placeMatrix(x, z, sc, r, 0.1, 0), c: color(0.1 + r() * 0.1, 0.35, 0.55 + r() * 0.15) };
+    }), 58, 40, undefined, tableCoral(true), undefined, 'table');
+    bind('table', tableHomes, tableUnder);
     // habitat anchors: sand patches between bommies, wall face, seagrass
     for (const [x, z] of sample(160, [-200, 200, 125, 350], (x, z) => (zoneAt(x, z) === 'reef' || zoneAt(x, z) === 'dropoff') && bommieAt(x, z) < 0.4 && slopeAt(x, z) < 0.2, 20))
       this.homes.sandSpots.push(new THREE.Vector3(x, heightAt(x, z), z));

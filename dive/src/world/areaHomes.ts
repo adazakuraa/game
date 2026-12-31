@@ -47,7 +47,7 @@ export function rebuildHomes(h: Homes, hosts: Host[]): void {
     rocks.forEach((k) => { h.crevices.push(V(k.wx, k.y + 0.3, k.wz)); h.creviceR.push(Math.max(0.4, k.r * 0.4)); });
     switch (id) {
       case 'reef':
-        rocks.forEach((k) => { h.reefSpots.push(V(k.wx, k.y + 0.5, k.wz)); const c = V(k.wx, k.y + Math.min(1.2, k.r * 0.6), k.wz); h.coralTops.push(c); h.coralAll.push(c); h.coralKind.set(c, 'branch'); h.underTables.push(V(k.wx, k.y + 0.3, k.wz)); });
+        rocks.forEach((k) => { h.reefSpots.push(V(k.wx, k.y + 0.5, k.wz)); const c = V(k.wx, k.y + Math.min(1.2, k.r * 0.6), k.wz); h.coralTops.push(c); h.coralAll.push(c); h.coralKind.set(c, 'branch'); });
         grid(9, (_x, _z, y, wx, wz) => { if (slope(_x, _z) < 0.15) h.sandSpots.push(V(wx, y, wz)); });
         break;
       case 'lagoon':
