@@ -78,6 +78,11 @@ export function limeMaterial(mode: LimeMode): THREE.MeshStandardMaterial {
           c = mix(c, vec3(0.34, 0.29, 0.14) * (0.8 + 0.6 * lum), turf);
           c = mix(c, c * vec3(0.78, 0.82, 0.9), (1.0 - life) * 0.5);
         }
+        if (uCave > 0.5 && vCover.x < 0.0) {
+          vec3 hc = mix(vec3(0.30, 0.33, 0.38), vec3(0.52, 0.51, 0.46), smoothstep(0.15, 0.85, tone)) * (0.5 + lum * 1.1);
+          hc *= (0.68 + 0.32 * sin(vWPos.y * 2.3 + vn(vWPos.xz * 0.2) * 5.0)) * (0.55 + 0.9 * (vn3(vWPos * 0.35) * 0.9 + vn3(vWPos * 1.1) * 0.4));
+          c = mix(c, hc * vec3(0.89, 0.91, 0.95), clamp(-vCover.x, 0.0, 1.0));
+        }
         // 石筍・鍾乳石・石柱（vCover.x を印にした頂点）：白〜クリーム（写真 2）
         if (uCave > 0.5) {
           // 写真 2（Cuzan nah）：クリーム〜オリーブ黄で、縦のひだと濃い褐色の水平の帯。真っ白にはしない

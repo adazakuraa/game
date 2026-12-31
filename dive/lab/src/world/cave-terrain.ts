@@ -188,7 +188,8 @@ export function paintTile(geo: THREE.BufferGeometry, withAo: boolean) {
     const x = P.getX(v), y = P.getY(v), z = P.getZ(v), nx = Nn.getX(v), ny = Nn.getY(v), nz = Nn.getZ(v);
     let ao = 0;
     if (withAo) ao = Math.min(1, Math.max(0, (0.7 - sdf(x + nx * 0.7, y + ny * 0.7, z + nz * 0.7)) / 0.7));
-    cover[v * 4] = 0;
+    // 入口（ブルーホールの横穴の先）の近くは、ブルーホールの深い壁の色にする（負の値を印にする）
+    cover[v * 4] = -(1 - smooth(7, 24, Math.hypot(x + 75, y + 36.4, z)));
     cover[v * 4 + 1] = 1 - Math.abs(ny);
     cover[v * 4 + 2] = ao * 0.8;
     // 色調：天井に近い所・赤褐色の層と、暗い灰褐色の層
