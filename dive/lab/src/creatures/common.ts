@@ -47,7 +47,7 @@ export function glass(o: THREE.MeshStandardMaterialParameters) {
       .replace(/gl_FragColor\.a = clamp\(distance\(vWPos, cameraPosition\) \/ 1000\.0, 0\.0, 1\.0\);/, `{
   float dist = distance(vWPos, cameraPosition);
   vec3 dir = (vWPos - cameraPosition) / max(dist, 1e-4);
-  vec3 Tr = exp(-(uSigma + uTurb * 5.0) * dist);
+  vec3 Tr = exp(-(uSigma * uFog.x + uTurb * uFog.y) * dist);
   gl_FragColor.rgb = gl_FragColor.rgb * Tr + waterLight(dir, max(0.0, -cameraPosition.y)) * (1.0 - Tr);
   // 膜は縁（斜めから見る所）ほど濃く見える
   float rim = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));

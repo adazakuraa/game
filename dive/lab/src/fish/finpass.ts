@@ -27,7 +27,7 @@ vec3 waterLight(vec3 dir, float depth) {
   vec3 c = base * mix(0.3, 1.45, lift);
   // 太陽の方向（屈折した向きの逆）に寄せて少し明るく
   float sunA = max(0.0, dot(dir, -uSunRefr));
-  c += base * pow(sunA, 6.0) * ${!OFF.has('glare') ? '0.55' : '1.2'}; // 見上げた時の太陽の周りの光の輪（強すぎて眩しかった。?off=glare で前の版）
+  c += base * pow(sunA, 6.0) * ${!OFF.has('glare') ? 'uGlow' : '1.2'}; // 見上げた時の太陽の周りの光の輪（強すぎて眩しかった。?off=glare で前の版）
   return c;
 }
 `;
@@ -44,7 +44,7 @@ export const FIN_END = /* glsl */ `
     if (uBgOn > 0.5) {
       if (uBgFog > 0.5) {
         vec3 dir = (vWPos - cameraPosition) / max(dist, 1e-4);
-        vec3 T = exp(-(uSigma + uTurb * 5.0) * dist);
+        vec3 T = exp(-(uSigma * uFog.x + uTurb * uFog.y) * dist);
         col = col * T + waterLight(dir, max(0.0, -(cameraPosition.y + dir.y * min(dist, 30.0) * 0.5))) * (1.0 - T);
       }
       vec4 bg = texture2D(uBg, gl_FragCoord.xy / uBgRes);

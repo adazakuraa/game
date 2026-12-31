@@ -36,6 +36,7 @@ export function buildSnow(mobile: boolean) {
       uCur: { value: new THREE.Vector2(CURRENT.x, CURRENT.y) },
       uSigma: OPTICS.uSigma,
       uTurb: OPTICS.uTurb,
+      uFog: OPTICS.uFog,
       tDist: { value: null as THREE.Texture | null }, // 景色の距離（アルファ）。粒が物の後ろなら描かない
       uRes: { value: new THREE.Vector2(1, 1) },
     },
@@ -72,6 +73,7 @@ export function buildSnow(mobile: boolean) {
     fragmentShader: /* glsl */ `
       uniform vec3 uSigma;
       uniform float uTurb;
+      uniform vec2 uFog;
       uniform sampler2D tDist;
       uniform vec2 uRes;
       varying float vA;
@@ -88,7 +90,7 @@ export function buildSnow(mobile: boolean) {
         // 上から差す光を受けて白く光る。深いほど暗く青い
         vec3 c = vec3(0.75, 0.9, 1.0) * exp(-uSigma * vDepth * 0.8) * exp(-uTurb * vDepth) * 0.28; // 白い粒が目立つ（ユーザー指摘）ので前の 0.55 から半分に
         // 粒までの水で薄れる（霧の後に足すので自分で）
-        c *= exp(-(uSigma + uTurb * 5.0) * vDist);
+        c *= exp(-(uSigma * uFog.x + uTurb * uFog.y) * vDist);
         gl_FragColor = vec4(c * a, 0.0);
       }
     `,
