@@ -35,6 +35,9 @@ export const OPTICS = {
   uSigma: { value: WATER.sigma.clone() },
   // 粒子による色によらない減衰（1/m）。澄んだサンゴ礁の拡散減衰係数 Kd ≒ 0.04〜0.07（光合成有効放射）。深いほど暗くなる手がかり
   uTurb: { value: 0.022 }, // 水の吸収（uSigma）と合わせて、緑〜青の光の減り方が Kd ≒ 0.05〜0.07 になる量
+  // 見通しの霧の濃さ（x＝uSigma の倍率、y＝uTurb の倍率）と、水面を見上げた時の太陽の光の輪の強さ。本編は LabWater が弱める
+  uFog: { value: new THREE.Vector2(1, 5) },
+  uGlow: { value: 0.55 },
   uTime: { value: 0 },
   uDeep: { value: 0 }, // 1＝深海：太陽は届かず、灯りは手元のライトだけ。水深ぶんの減衰を外す（掛けると、手元の灯りまで消えて魚が真っ黒になる）
 };
@@ -61,6 +64,8 @@ uniform sampler2D uCaustic;
 uniform float uCausticOn, uCausticScale, uCausticMean, uCausticAmt, uAmbFloor;
 uniform vec3 uSunRefr, uSigma;
 uniform float uTurb, uDeep;
+uniform vec2 uFog;
+uniform float uGlow;
 `;
 // 直射（directDiffuse / directSpecular）に集光模様と水の吸収を掛ける。環境光は深さで減らす。
 export const FRAG_LIGHT = /* glsl */ `

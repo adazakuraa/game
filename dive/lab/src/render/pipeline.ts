@@ -22,7 +22,8 @@ uniform sampler2D tScene;
 uniform sampler2D uCaustic;
 uniform mat4 uInvProj, uCamWorld;
 uniform vec3 uCamPos, uSigma, uScatter, uSunRefr;
-uniform float uTurb;
+uniform float uTurb, uGlow;
+uniform vec2 uFog;
 uniform float uTime, uRays, uRaysOn, uCausticScale, uFogOn;
 uniform vec2 uRes;
 
@@ -39,7 +40,7 @@ void main() {
   if (uCamPos.y < 0.0 && uFogOn > 0.5) {
     float camDepth = -uCamPos.y;
     // 見通し：色の吸収＋粒子の散乱（見通し 25〜30 m 程度）
-    vec3 T = exp(-(uSigma + uTurb * 5.0) * dist); // 見通しは前方への散乱も含むので、光の減り方より大きい
+    vec3 T = exp(-(uSigma * uFog.x + uTurb * uFog.y) * dist); // 見通しは前方への散乱も含むので、光の減り方より大きい
     // 道のりの途中の深さで水の色を決める（下を見ると深い水の色）
     float midDepth = max(0.0, -(uCamPos.y + dir.y * min(dist, 30.0) * 0.5));
     vec3 inscat = waterLight(dir, midDepth);
@@ -161,6 +162,8 @@ export class Pipeline {
         uCamPos: { value: new THREE.Vector3() },
         uSigma: OPTICS.uSigma,
         uTurb: OPTICS.uTurb,
+        uFog: OPTICS.uFog,
+        uGlow: OPTICS.uGlow,
         uScatter: { value: new THREE.Vector3(WATER.scatter.r, WATER.scatter.g, WATER.scatter.b) },
         uSunRefr: OPTICS.uSunRefr,
         uTime: OPTICS.uTime,

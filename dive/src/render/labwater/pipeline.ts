@@ -28,7 +28,8 @@ uniform sampler2D tScene;
 uniform sampler2D uCaustic;
 uniform mat4 uInvProj, uCamWorld;
 uniform vec3 uCamPos, uSigma, uScatter, uSunRefr;
-uniform float uTurb;
+uniform float uTurb, uGlow;
+uniform vec2 uFog;
 uniform float uTime, uRays, uRaysOn, uCausticScale, uFogOn;
 uniform vec2 uRes;
 
@@ -40,7 +41,7 @@ vec3 waterLight(vec3 dir, float depth) {
   vec3 c = base * mix(0.3, 1.45, lift);
   // 太陽の方向（屈折した向きの逆）に寄せて少し明るく
   float sunA = max(0.0, dot(dir, -uSunRefr));
-  c += base * pow(sunA, 6.0) * ${GLARE ? '0.55' : '1.2'}; // 見上げた時の太陽の周りの光の輪（強すぎて眩しかった。?off=glare で前の版）
+  c += base * pow(sunA, 6.0) * ${GLARE ? 'uGlow' : '1.2'}; // 見上げた時の太陽の周りの光の輪（強すぎて眩しかった。?off=glare で前の版）
   return c;
 }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -56,7 +57,7 @@ void main() {
   if (uCamPos.y < 0.0 && uFogOn > 0.5) {
     float camDepth = -uCamPos.y;
     // 見通し：色の吸収＋粒子の散乱（見通し 25〜30 m 程度）
-    vec3 T = exp(-(uSigma + uTurb * 5.0) * dist); // 見通しは前方への散乱も含むので、光の減り方より大きい
+    vec3 T = exp(-(uSigma * uFog.x + uTurb * uFog.y) * dist); // 見通しは前方への散乱も含むので、光の減り方より大きい
     // 道のりの途中の深さで水の色を決める（下を見ると深い水の色）
     float midDepth = max(0.0, -(uCamPos.y + dir.y * min(dist, 30.0) * 0.5));
     vec3 inscat = waterLight(dir, midDepth);
@@ -69,7 +70,7 @@ void main() {
       float j = ign(gl_FragCoord.xy + fract(uTime) * 61.0);
       float acc = 0.0;
       float sd = max(0.0, dot(dir, -uSunRefr));
-      float phase = 0.55 + ${GLARE ? '0.9' : '1.4'} * sd * sd * sd; // 太陽の方を見るほど強い（前方への散乱）
+      float phase = 0.5 + ${GLARE ? '0.5' : '1.4'} * sd * sd * sd; // 太陽の方を見るほど強い（前方への散乱）
       for (int i = 0; i < STEPS; i++) {
         float t = (float(i) + j) * dt;
         vec3 p = uCamPos + dir * t;
@@ -98,9 +99,9 @@ uniform vec2 uRes;
 uniform float uFocus, uAperture, uDofOn, uExposure, uTime, uGrain, uUnder, uFar;
 uniform vec3 uWB;
 // 錯乱円（画素）。薄いレンズ：c ∝ |1/焦点距離 − 1/距離|
-// 泳ぐ時（uFar=1）：手前はくっきり、遠いほど水の濁りでにじむ（空気遠近のような見え方。8 m からにじみ始め 30 m で最大）
+// 泳ぐ時（uFar=1）：手前はくっきり、遠いほど水の濁りでにじむ（空気遠近のような見え方。18 m からにじみ始め 50 m で最大）
 float coc(float d) {
-  if (uFar > 0.5) return smoothstep(8.0, 30.0, d) * 3.5 * uRes.y / 720.0;
+  if (uFar > 0.5) return smoothstep(18.0, 50.0, d) * 1.5 * uRes.y / 720.0;
   return clamp(uAperture * abs(1.0 / uFocus - 1.0 / max(d, 0.05)) * uRes.y * 0.02, 0.0, 14.0);
 }
 vec3 aces(vec3 x) { const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14; return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0); }
@@ -179,6 +180,8 @@ export class Pipeline {
         uCamPos: { value: new THREE.Vector3() },
         uSigma: OPTICS.uSigma,
         uTurb: OPTICS.uTurb,
+        uFog: OPTICS.uFog,
+        uGlow: OPTICS.uGlow,
         uScatter: { value: new THREE.Vector3(WATER.scatter.r, WATER.scatter.g, WATER.scatter.b) },
         uSunRefr: OPTICS.uSunRefr,
         uTime: OPTICS.uTime,
@@ -200,7 +203,7 @@ export class Pipeline {
         uAperture: { value: 0.35 },
         uFar: { value: 0 },
         uDofOn: { value: 1 },
-        uExposure: { value: 1.25 },
+        uExposure: { value: 1.14 },
         uTime: OPTICS.uTime,
         uGrain: { value: 0.012 },
         uUnder: { value: 1 },

@@ -43,6 +43,9 @@ export class LabWater {
     this.pipeline = new Pipeline(renderer);
     this.pipeline.dofOn = false;
     this.pipeline.farBlur = true; // 泳ぐ時の遠くだけのにじみ（lab の既定）
+    // 2026-12-31 本人指示「太陽の光が強すぎる・遠くがぼやけすぎ」：lab より霧を薄く、光の輪を弱くする
+    OPTICS.uFog.value.set(0.7, 2.5);
+    OPTICS.uGlow.value = 0.3;
     bindCaustics(this.caustics);
     this.caustics.update(0);
   }
@@ -93,9 +96,9 @@ export class LabWater {
     // 光の筋：浅いほど強く、夜・屋根の下・曇りでは出ない
     const depth = Math.max(0, -pos.y);
     const fu = this.pipeline.fogMat.uniforms, day = (1 - D) * light.weatherLight * Math.min(1, c.sun) / (1 + c.turb * 14);
-    fu.uRays.value = 0.085 * day;
+    fu.uRays.value = 0.045 * day;
     // 目の慣れ：深いほど少し明るく見せる（深い所でも地形と魚が読める。上限つきなので、深さの暗さは残る）
-    const ex = 1.25 * (1 + 0.6 * (1 - Math.exp(-depth / 18)));
+    const ex = 1.14 * (1 + 0.6 * (1 - Math.exp(-depth / 18)));
     this.pipeline.finalMat.uniforms.uExposure.value += (ex - this.pipeline.finalMat.uniforms.uExposure.value) * (1 - Math.exp(-dt * 0.8));
     this.caustics.update(time, this.mobile ? 2 : 1);
   }
