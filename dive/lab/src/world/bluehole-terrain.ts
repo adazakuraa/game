@@ -26,7 +26,9 @@ export type ShelfSample = { h: number; sand: number; tone: number };
 function holeU(x: number, z: number): number { return Math.hypot(x - HC.x, z - HC.z) - rho(Math.atan2(z - HC.z, x - HC.x)); }
 export function shelf(x: number, z: number, out: ShelfSample): number {
   const u = holeU(x, z); // 縁からの距離（外が正）
-  const lv = -4.1 - smooth(0, 60, u) * 1.7 + fbm(x * 0.02, z * 0.02, 3, 5) * 0.9;
+  // 棚の外側は、区画の端に向かって深くする（周りの海底は深いので、平らな台地のまま切れると急に浅くなって見える）
+  const drop = smooth(20, 54, u + 9 * fbm(x * 0.045, z * 0.045 + 3, 3, 7)) * 15 * (1 + 0.5 * fbm(x * 0.09 + 5, z * 0.09, 2, 9));
+  const lv = -4.1 - smooth(0, 60, u) * 1.7 - drop + fbm(x * 0.02, z * 0.02, 3, 5) * 0.9;
   // 岩の塊と節理（岩礁と同じ考え：丸い塊＋割れ目）
   const blk = fbm(x * 0.34, z * 0.34, 3, 21) * 0.55 + (1 - Math.abs(fbm(x * 0.9 + 3, z * 0.9, 2, 23))) * 0.25 - 0.12;
   const joint = 1 - Math.abs(fbm(x * 0.55 + 8, z * 0.55 - 4, 2, 25) * 2.4);

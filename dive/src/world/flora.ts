@@ -1319,16 +1319,9 @@ export class Flora {
         const hgt = r() < 0.4 ? 1.5 + r() * 2 : 4 + r() * 3; // some broken
         pillars.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) - 0.3, z), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.12, r() * 6, (r() - 0.5) * 0.12)), new THREE.Vector3(1, hgt, 1)), c: color(0.1, 0.18, 0.5 + r() * 0.12) });
       }
-      // the gate on the north road
-      for (const sx of [-4.5, 4.5]) {
-        const x = RUINS.x + sx, z = RUINS.z + 52;
-        pillars.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) - 0.3, z), new THREE.Quaternion(), new THREE.Vector3(1.4, 7.5, 1.4)), c: color(0.1, 0.15, 0.55) });
-      }
       solid(pillarG, rockMat, pillars, 110, 60);
       const blockG = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2);
       const blocks: ScatterItem[] = [];
-      const gx = RUINS.x, gz = RUINS.z + 52;
-      blocks.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(gx, heightAt(gx, gz) + 7.6, gz), new THREE.Quaternion(), new THREE.Vector3(12, 1.4, 2)), c: color(0.1, 0.15, 0.55) });
       for (const [x, z] of sample(70, [RUINS.x - 60, RUINS.x + 60, RUINS.z - 55, RUINS.z + 85], (x, z) => zoneAt(x, z) === 'ruins' && Math.max(Math.abs(x - RUINS.x), Math.abs(z - RUINS.z)) >= 31, 6)) {
         const sz = 0.8 + r() * 1.8;
         blocks.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, heightAt(x, z) + sz * 0.3, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 0.5, r() * 6, r() * 0.5)), new THREE.Vector3(sz * (1 + r()), sz * 0.7, sz)), c: color(0.1, 0.16, 0.45 + r() * 0.15) });
