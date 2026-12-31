@@ -46,8 +46,12 @@ export function buildRuinsArea(ctx: AreaCtx): Area {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = i * gstep - SIZE / 2, z = j * gstep - SIZE / 2, k = j * N + i;
     const lv = level(x, z);
-    grid.h[k] = -4.6 + lv + (grid.h[k] - lv) * 0.55;
-    grid.sand[k] = Math.min(1, grid.sand[k] * 1.25 + 0.15);
+    // 起伏の強さと大きなうねりを場所で変える（同じ大きさのこぶが並ぶと規則的に見える）。遺跡の足元は高さを変えない（台の下がえぐれる）
+    const far = sm(27, 40, Math.max(Math.abs(x - CX), Math.abs(z - CZ)));
+    const amp = 0.03 + 0.4 * sm(0, 0.45, fbm(x * 0.045 + 7, z * 0.045, 3, 101));
+    grid.h[k] = -4.6 + lv + (grid.h[k] - lv) * (0.55 + (amp - 0.55) * far) + fbm(x * 0.028, z * 0.028 + 9, 3, 102) * 2.2 * far;
+    // 砂は広くかぶせ、ところどころ岩盤が出る
+    grid.sand[k] = Math.min(1, grid.sand[k] * 1.25 + 0.15 + 0.7 * (1 - sm(0.1, 0.5, amp)) - 0.5 * sm(0.05, 0.4, fbm(x * 0.09, z * 0.09, 3, 103)));
   }
   const gndAt = (x: number, z: number) => grid.at(x, z);
   let sumG = 0;
@@ -219,7 +223,10 @@ export function buildRuinsArea(ctx: AreaCtx): Area {
       const flat = sm(0.8, 0.97, ny);
       const drift = flat * (0.55 + 0.4 * sm(-0.2, 0.4, fbm(x * 0.28 + 4, z * 0.28, 2, 95)));
       const foot = 1 - sm(0.05, 1.0, h[k] - g[k]);
-      sand[k] = Math.min(1, Math.max(drift, foot * 0.92));
+      // 大階段にも砂だまりを載せる（階段だけ砂が無いと不自然）。石が出ている所も残す
+      const onStair = Math.abs(x - CX) < 4 && z - CZ > TOP_HALF && z - CZ < 42;
+      const heap = onStair ? sm(-0.15, 0.3, fbm(x * 0.5 + 2, z * 0.35, 3, 104)) * sm(0.45, 0.8, ny) : 0;
+      sand[k] = Math.min(1, Math.max(drift, foot * 0.92, heap));
       tone[k] = 0.4 + 0.15 * fbm(x * 0.12, z * 0.12, 2, 96);
       let acc = 0;
       for (const r of rings) {
