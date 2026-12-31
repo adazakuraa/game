@@ -520,6 +520,11 @@ export async function buildCoralStock(o: CoralOpts): Promise<THREE.Group> {
         }
         S.set(sc * w, sc, sc * w * (0.85 + R() * 0.3));
         P.copy(p).addScaledVector(up, -0.05 - bb.min.y * sc);
+        // 凸凹や斜面で足元が浮かないように、根元の輪の一番低い地面まで沈める
+        const foot = k.table ? 0.45 * sc * w : Math.min(0.5, 0.3 * Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * sc * w);
+        let low = o.floor(p.x, p.z);
+        for (let a = 0; a < 6; a++) low = Math.min(low, o.floor(p.x + Math.cos(a * 1.047) * foot, p.z + Math.sin(a * 1.047) * foot));
+        P.y -= Math.max(0, p.y - low);
         M.compose(P, Q, S);
         const pal = PALETTE[Math.floor(R() * PALETTE.length)];
         const kt = k.tint ?? [1, 1, 1];
