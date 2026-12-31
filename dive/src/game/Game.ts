@@ -90,7 +90,7 @@ export type Save = LandSave & {
   /** Phase 2: gear already in stock under the old dex-share (%) rule, kept in stock; and the migration mark */
   stocked?: string[]; announced?: string[]; p1?: 1; p2?: 1;
   /** Phase 3: chapters cleared whose reward has not been received yet; dive points swum into; photo spots already paid */
-  storyClaim?: number[]; visited?: string[]; spots?: string[];
+  storyClaim?: number[]; mapFix?: 1; visited?: string[]; spots?: string[];
   /** 撮った写真スポットの写真（id → 画像）。タップで見られる */
   spotPhotos?: Record<string, string>;
   /** Phase 5: treasure chests opened, and sights named by a chest's notebook page */
@@ -633,7 +633,8 @@ export class Game {
         // 本人の指示で削除した種（キリンミノ 2026-12-27 など）の記録は読み込み時に取り除く（図鑑や獲物の一覧が種の定義を引くので残すと落ちる）
         for (const k of Object.keys(sv.found)) if (!SPECIES_BY_ID.has(k)) delete sv.found[k];
         if (sv.cooler) sv.cooler = sv.cooler.filter((c) => SPECIES_BY_ID.has(c.id));
-        if (sv.discovered) sv.discovered = sv.discovered.filter((id) => SPECIES_BY_ID.has(id));
+        // discovered はダイブポイントの id（生き物の id ではない）。今は無いポイントだけ取り除く
+        if (sv.discovered) sv.discovered = sv.discovered.filter((id) => DIVE_POINTS.some((d) => d.id === id));
         if (sv.board) sv.board = sv.board.filter((q) => !q.species || SPECIES_BY_ID.has(q.species));
         if (sv.quests) sv.quests = sv.quests.filter((q) => !q.species || SPECIES_BY_ID.has(q.species));
         // 廃止した光景（ライトに集まるマンタ 'mantanight'）の記録・手記・ヒントも読み込み時に取り除く（図鑑の一覧が SCENES を引くので残すと落ちる）
@@ -688,6 +689,19 @@ export class Game {
           for (const a of GATE.areas) if (zones.has(a)) d.add(a);
           if ((sv.story ?? 0) >= 2) d.add('cave');
           if (sv.owned?.includes('ads')) { d.add('deep'); sv.talked = [...new Set([...(sv.talked ?? []), 'deepChart'])]; }
+          // 2026-12-31：読み込みのたびに発見済みエリアが消える不具合（979f5f3）の復旧。残っている記録から 1 回だけ戻す：
+          //   泳いだ場所・買った海図・読んだ話とクリアした章でもらった海図（拾っただけでまだ潜っていない海図は記録が無く、戻せない）
+          if (!sv.mapFix) {
+            const lost = [
+              'reef', // 新しいゲームの最初から分かっている場所
+              ...(sv.visited ?? []).filter((id) => id !== 'deep'), // 深海は下の大気圧潜水服で判定
+              ...SHOP.filter((g) => sv.owned?.includes(g.id)).map((g) => g.map),
+              ...STORY.slice(0, sv.story ?? 0).map((c) => c.map),
+              ...CHAPTERS.slice(0, sv.storyMain ?? 0).map((c) => c.map),
+            ];
+            for (const id of lost) if (id && DIVE_POINTS.some((p) => p.id === id)) d.add(id);
+            sv.mapFix = 1;
+          }
           if (d.size > (sv.discovered ?? ['lagoon']).length) sv.discovered = [...d];
         }
         // (41) HUD ボタン基準の改定：見た目の大きさを変えずに倍率を換算（ui.base が付いたら移行済み）
