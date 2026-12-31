@@ -80,6 +80,13 @@ export function buildReefArea(ctx: AreaCtx): Area {
     for (const q of patches) if (Math.hypot(x - q.x, z - q.z) < q.r * 1.15) return q;
     return null;
   };
+  // 沖の斜面（z 22〜70）：密集地と、ところどころの大きな岩（ここが白砂ばかりだった）
+  for (let i = 0; i < 600 && patches.filter((q) => q.z > 24).length < 40; i++) {
+    const x = (R() - 0.5) * 134, z = 27 + R() * 44, r = 4.5 + R() * 3.5;
+    if (patches.some((q) => Math.hypot(q.x - x, q.z - z) < (q.r + r) * 0.62)) continue;
+    patches.push({ x, z, r, dom: (['table', 'branch', 'massive'] as const)[Math.floor(R() * 3)] });
+  }
+  for (let i = 0; i < 220; i++) { const s = 0.9 + R() * R() * 2; addBlob((R() - 0.5) * 140, 22 + R() * 54, s * (1 + R() * 0.4), s, 0.8 + R() * 1.6); }
   for (const q of patches) {
     const n = Math.floor((Math.PI * q.r * q.r) / 5);
     for (let i = 0; i < n; i++) {
@@ -203,22 +210,22 @@ export function buildReefArea(ctx: AreaCtx): Area {
   const vT = views.filter((v) => !v.name.startsWith('リーフ')).map((v) => ({ x: v.x + Math.sin(v.yaw) * 11, z: v.z + Math.cos(v.yaw) * 11 }));
   const nearView = (s: Spot) => (vT.some((t) => Math.hypot(s.p.x - t.x, s.p.z - t.z) < 15) ? 1 : 0);
   const kinds: CoralKind[] = [
-    { names: [], branching: 3, shape: 'ginger', h: [0.3, 0.6], wide: 1.0, count: 560, onRock: 1, clump: 2, zone: (s) => (dom(s.p.x, s.p.z) === 1 ? 0.8 : 0.15) },
-    { names: [], branching: 4, shape: 'favi', h: [0.2, 0.5], wide: 1.2, count: 490, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 0 ? 0.7 : 0.2) },
+    { names: [], branching: 3, shape: 'ginger', h: [0.3, 0.6], wide: 1.0, count: 670, onRock: 1, clump: 2, zone: (s) => (dom(s.p.x, s.p.z) === 1 ? 0.8 : 0.15) },
+    { names: [], branching: 4, shape: 'favi', h: [0.2, 0.5], wide: 1.2, count: 590, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 0 ? 0.7 : 0.2) },
     { names: [], branching: 4, shape: 'massive', h: [0.12, 0.35], wide: 1.2, count: 140, onRock: 1, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 0.8 : 0.2) },
     // 形のバリエーション：葉状・軟サンゴ・藻（礁の岩の上。稲状の草のかわり）
-    { names: [], branching: 4, foli: true, h: [0.25, 0.5], wide: 1.1, count: 700, onRock: 1, clump: 3, zone: (s) => (dom(s.p.x, s.p.z) === 3 ? 1 : 0.25) },
-    { names: [], branching: 4, soft: true, h: [0.15, 0.35], wide: 1.0, count: 700, onRock: 1, clump: 4, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 1 : 0.2) },
-    { names: [], branching: 3, algae: true, h: [0.14, 0.3], wide: 1.0, count: 1260, onRock: 1, clump: 5 },
+    { names: [], branching: 4, foli: true, h: [0.25, 0.5], wide: 1.1, count: 840, onRock: 1, clump: 3, zone: (s) => (dom(s.p.x, s.p.z) === 3 ? 1 : 0.25) },
+    { names: [], branching: 4, soft: true, h: [0.15, 0.35], wide: 1.0, count: 840, onRock: 1, clump: 4, zone: (s) => (dom(s.p.x, s.p.z) === 2 ? 1 : 0.2) },
+    { names: [], branching: 3, algae: true, h: [0.14, 0.3], wide: 1.0, count: 1510, onRock: 1, clump: 5 },
     // リーフフラットの中心：テーブルが重なり、その隙間から枝状が出る。被覆が岩肌より多い
-    { names: [], branching: 5, table: true, h: [0.06, 0.3], wide: 1.0, count: 3360, onRock: 1, zone: inCore, clump: 2 },
-    { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 1540, onRock: 1, clump: 8, zone: inCore },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 1400, onRock: 1, clump: 7, zone: inCore },
-    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 1820, onRock: 1, clump: 7, zone: zone(2) },
+    { names: [], branching: 5, table: true, h: [0.06, 0.3], wide: 1.0, count: 4030, onRock: 1, zone: inCore, clump: 2 },
+    { names: [], branching: 4, h: [0.3, 0.7], wide: 1.7, count: 1850, onRock: 1, clump: 8, zone: inCore },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 1680, onRock: 1, clump: 7, zone: inCore },
+    { names: [], branching: 5, cauli: true, h: [0.12, 0.26], wide: 1.0, count: 2180, onRock: 1, clump: 7, zone: zone(2) },
     { names: [], branching: 3, fan: true, h: [0.5, 1.1], wide: 1.0, count: 120, onRock: 0.3 },
-    { names: [], branching: 5, table: true, h: [0.06, 0.3], wide: 1.0, count: 4480, onRock: 1, zone: zone(1), clump: 2 },
-    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1540, onRock: 1, clump: 8, zone: (s) => { const d = dom(s.p.x, s.p.z); return d === 0 ? 1 : d === 1 ? 0.6 : 0.07; } },
-    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 560, onRock: 0.85, clump: 8, zone: zone(0), tint: [0.97, 0.95, 1.03] },
+    { names: [], branching: 5, table: true, h: [0.06, 0.3], wide: 1.0, count: 5380, onRock: 1, zone: zone(1), clump: 2 },
+    { names: [], branching: 4, h: [0.35, 0.8], wide: 1.8, count: 1850, onRock: 1, clump: 8, zone: (s) => { const d = dom(s.p.x, s.p.z); return d === 0 ? 1 : d === 1 ? 0.6 : 0.07; } },
+    { names: [], branching: 3, h: [0.3, 0.6], wide: 1.6, count: 670, onRock: 0.85, clump: 8, zone: zone(0), tint: [0.97, 0.95, 1.03] },
     { names: ['bush', 'bush_v2', 'bush_v3', 'carpet-bush'], h: [0.3, 0.8], count: 22, onRock: 0.85, zone: zone(3) },
     { names: ['carpet-plate', 'carpet-bush_v2'], h: [0.12, 0.3], wide: 1.4, count: 80, onRock: 0.95, zone: zone(3) },
     { names: ['anemone', 'anemone_v2'], h: [0.2, 0.4], count: 24, onRock: 0.85 },
