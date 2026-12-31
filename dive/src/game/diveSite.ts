@@ -19,15 +19,17 @@ export const SITE_BEHIND = 12;
 
 /** 今の潜り方をそのまま作る（見た目と挙動を変えない） */
 export function siteOfPoint(dp: DivePoint): DiveSite {
-  const upstream = dp.yaw === 0;
+  const yaw = dp.yaw ?? Math.PI;
+  const s = Math.sin(yaw), c = Math.cos(yaw);
   return {
     area: dp.id,
     name: dp.name,
     x: dp.x,
     z: dp.z,
-    yaw: dp.yaw ?? Math.PI,
+    yaw,
     ads: dp.requires === 'ads',
-    boat: upstream ? { x: dp.x + 2, z: dp.z + 12, yaw: 0.15 } : { x: dp.x - 2, z: dp.z - 12, yaw: Math.PI + 0.15 },
+    // ボートは潜り始めの向きの後ろ（少し右）
+    boat: { x: dp.x + s * SITE_BEHIND + c * 2, z: dp.z + c * SITE_BEHIND - s * 2, yaw: yaw + 0.15 },
   };
 }
 
