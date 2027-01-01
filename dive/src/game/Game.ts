@@ -22,6 +22,7 @@ import { areaHeightRevision } from '../world/areaHeight';
 import { VolumeTerrain } from '../world/volumeTerrain';
 import { resolveVolume } from '../world/volumeMove';
 import { patchAt } from '../world/volumes';
+import type { AreaPlace } from '../world/areaPlace';
 import { LabAreas, areaKeysForPoint, labAreaIds, labAreasOn } from '../world/labAreas';
 import { areaAt } from '../world/areaPlace';
 import { rebuildHomes, restoreHomes, snapshotHomes, type HomesSnap } from '../world/areaHomes';
@@ -2491,12 +2492,35 @@ export class Game {
   private async prepareAreas(dp: DivePoint): Promise<void> {
     if (!this.labAreas) return;
     try {
-      await this.labAreas.ensure(areaKeysForPoint(dp.id, this.mobileBuild), (changed) => {
-        for (const pl of changed) { const r = pl.half + 30; this.terrain.invalidate(pl.cx - r, pl.cz - r, pl.cx + r, pl.cz + r); }
-        this.flora.refilterScatter();
-        if (this.homesBase) { restoreHomes(this.flora.homes, this.homesBase); rebuildHomes(this.flora.homes, this.labAreas!.hosts); }
-      });
+      await this.labAreas.ensure(areaKeysForPoint(dp.id, this.mobileBuild), (changed) => this.onAreasChanged(changed));
     } catch (e) { console.error('lab のエリアの準備に失敗（昔の地形で潜ります）', e); }
+  }
+
+  private onAreasChanged(changed: AreaPlace[]): void {
+    for (const pl of changed) { const r = pl.half + 30; this.terrain.invalidate(pl.cx - r, pl.cz - r, pl.cx + r, pl.cz + r); }
+    this.flora.refilterScatter();
+    if (this.homesBase) { restoreHomes(this.flora.homes, this.homesBase); rebuildHomes(this.flora.homes, this.labAreas!.hosts); }
+  }
+
+  /** 潜水中、泳いで別のエリアに近づいたら、その地形を読み込む（離れた分は外す） */
+  private streaming = false;
+  private streamAreas(): void {
+    if (!this.labAreas || this.streaming || this.traveling || this.state !== 'diving' || this.paused || this.ascent) return;
+    const p = this.camera.position;
+    const want = this.labAreas.wantedAround(p.x, p.y, p.z);
+    if (!want) return;
+    this.streaming = true;
+    const adding = want.some((k) => !this.labAreas!.keys.includes(k));
+    if (adding) this.toast('この先の地形を読み込み中…', '', 2);
+    // 作る間は画面が止まるので、先に 2 コマ描いて知らせを出す
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (this.state !== 'diving' || this.traveling) { this.streaming = false; return; }
+      this.labAreas!.ensure(want, (changed) => {
+        this.onAreasChanged(changed);
+        this.chests.reseat();
+        this.creatures.rehome(this.camera.position);
+      }).catch((e) => console.error('エリアの読み込みに失敗', e)).finally(() => { this.streaming = false; });
+    }));
   }
 
   private startDive(dp: DivePoint, quick = false, prologue = false, instant = false): void {
@@ -4964,6 +4988,7 @@ export class Game {
     if (this.state === 'result') this.terrain.update(cp.x, cp.z, this.terrain.radius, 99, RESULT_TERRAIN_MS);
     else this.terrain.update(cp.x, cp.z, this.terrain.radius, this.state === 'diving' ? 1 : 2);
     this.volumes.update(cp.x, cp.z, this.state === 'diving' ? 1 : 2);
+    if (this.frame % 20 === 0) this.streamAreas();
     this.labAreas?.update(this.time, dt, this.camera);
     // プロローグの説明中も生き物は動かす（説明を読み終えた瞬間に周りの様子が変わらないように）
     if (!this.paused || this.state === 'title' || !$('prologue').classList.contains('hidden')) {
