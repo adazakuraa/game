@@ -88,6 +88,15 @@ export class Chests {
     }
   }
 
+  /** 地形が入れ替わった（泳いで別のエリアに近づいた）あと、宝箱を今の座標と地面の高さに置き直す */
+  reseat(): void {
+    for (const it of this.items) {
+      if (it.def.wreckLocal) continue;
+      it.pos.set(it.def.x, heightAt(it.def.x, it.def.z) + 0.22, it.def.z);
+      it.mesh.position.copy(it.pos);
+    }
+  }
+
   /** Swing a chest's lid open (the contents are decided by the caller). */
   open(id: string): void {
     const it = this.items.find((i) => i.def.id === id);

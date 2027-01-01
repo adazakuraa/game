@@ -21,7 +21,7 @@ import { buildEstuaryArea } from '../../lab/src/world/areas/estuary';
 import { buildRiverArea } from '../../lab/src/world/areas/river';
 import { buildDeepArea } from '../../lab/src/world/areas/deep';
 import { allPatches, patchPrioSort, removePatchesById } from './volumes';
-import { areaWeight, AREA_PLACE_BY_ID, placeKey, worldToLocal, type AreaPlace } from './areaPlace';
+import { areaWeight, AREA_PLACE, AREA_PLACE_BY_ID, distOutside, placeKey, worldToLocal, type AreaPlace } from './areaPlace';
 import { addReplacedBox, registerAreaHeight, removeReplacedBox, unregisterAreaHeight } from './areaHeight';
 import { registerAreaVolume } from './areaVolume';
 import { applyHostedGameplay, revertHostedGameplay } from './areaGame';
@@ -70,6 +70,9 @@ export function areaKeysForPoint(id: string, mobile: boolean): string[] {
   return [id];
 }
 
+/** 泳いでいる間のエリアの出し入れ（m）。load＝箱までの距離がここより近づいたら作る、keep＝これより離れたら外す、max＝同時に置く数（洞窟は別） */
+export const STREAM = { load: 45, keep: 100, maxMobile: 3, maxPc: 5 };
+
 export class LabAreas {
   readonly group = new THREE.Group();
   readonly hosts: Host[] = [];
@@ -87,6 +90,29 @@ export class LabAreas {
 
   /** 今の箱の一覧（key） */
   get keys(): string[] { return this.hosts.map((h) => placeKey(h.place)); }
+
+  /**
+   * ダイバーの位置から、置いておくべきエリアを決める（泳いで行った先も同じ地形にする）。今と同じなら null。
+   * 新しい地面は箱の周り AREA_BAND m までしか高さを変えないので、load 以上離れて作れば足元は動かない。
+   */
+  wantedAround(x: number, y: number, z: number): string[] | null {
+    const have = this.keys;
+    const cave = AREA_PLACE_BY_ID.get('cave')!;
+    // 洞窟の箱はブルーホールの箱の外まで伸びるので、洞窟の中にいる間は両方そのまま
+    if (have.includes('cave') && distOutside(cave, x, z) === 0 && y < -20) return null;
+    const near: { key: string; d: number }[] = [];
+    for (const a of AREA_PLACE) {
+      const key = placeKey(a);
+      if (key === 'cave' || !this.allowed.has(key) || (key === 'amazon' && this.mobile)) continue;
+      const d = distOutside(a, x, z);
+      if (d < STREAM.load || (have.includes(key) && d < STREAM.keep)) near.push({ key, d });
+    }
+    near.sort((a, b) => a.d - b.d);
+    const want = near.slice(0, this.mobile ? STREAM.maxMobile : STREAM.maxPc).map((n) => n.key);
+    // 洞窟はブルーホールの深い所まで降りたら足す
+    if (want.includes('bluehole') && this.allowed.has('cave') && (have.includes('cave') || y < -20)) want.push('cave');
+    return want.length === have.length && want.every((k) => have.includes(k)) ? null : want;
+  }
 
   /** wanted のエリアだけを置く（足りない分を作り、要らない分を外す）。1 つ作るごとに 1 回、制御を返す。変わった箱を onChange に渡す */
   async ensure(wanted: string[], onChange: (changed: AreaPlace[]) => void): Promise<void> {
@@ -135,7 +161,11 @@ export class LabAreas {
     removePatchesById(h.place.id);
     revertHostedGameplay(key);
     h.area.dispose?.();
-    h.group.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
+    h.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.geometry) m.geometry.dispose();
+      for (const mt of m.material ? ([] as THREE.Material[]).concat(m.material) : []) mt.dispose();
+    });
   }
 
   /** 洞窟の箱はブルーホールの箱と重なる（横穴の先）。重なりの中の距離場は洞窟を優先。ダイブの開始は、洞窟もブルーホールの縁 */

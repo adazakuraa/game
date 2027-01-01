@@ -2323,6 +2323,29 @@ export class Creatures {
   }
   syncStats = { moved: 0, repicked: 0 };
 
+  /**
+   * 泳いでいる途中でエリアの地形が入れ替わり、住みか点が作り直された。プレイヤーから far m 以上離れた群れのうち、
+   * 住みか点がなくなったものを、いちばん近い新しい点へ移す（見えている魚は動かさない）。
+   */
+  rehome(player: THREE.Vector3, far = 50): void {
+    this.coralAllCache = null; this.coralGrid = null; this.coralCovCount.clear();
+    for (const rt of this.list) {
+      const reg = rt.def.region;
+      if (typeof reg !== 'string') continue;
+      const list = this.homeList(reg);
+      if (!list?.length) continue;
+      const have = new Set(list);
+      rt.groups.forEach((g, gi) => {
+        const src = g.src;
+        if (!src || have.has(src) || Math.hypot(g.c.x - player.x, g.c.z - player.z) < far) return;
+        let best: THREE.Vector3 | null = null, bd = 60;
+        for (const q of list) { const d = Math.hypot(q.x - src.x, q.z - src.z) + this.rnd() * 6; if (d < bd) { bd = d; best = q; } }
+        if (best) this.putGroup(rt, gi, best.clone(), best);
+      });
+    }
+    this.settleAll();
+  }
+
   /** 埋まりの寄せ直しの集計（試験用）：調べた個体・寄せた・持ち上げた・直せなかった */
   unburyStats = { checked: 0, moved: 0, lifted: 0, failed: 0 };
   /** 寄せ直しの対象にしない個体：隠れる設計（砂に潜る・岩穴・テーブルの下）・固定の置き方・川や洞窟の上など */
