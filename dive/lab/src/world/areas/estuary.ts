@@ -5,6 +5,7 @@
 // ・底は黄土〜茶の砂泥でこぶ状。林の外は淡い砂に暗い藻のまだら。海草は密なパッチ。呼吸根は 3〜5 cm 間隔・高さ 15〜25 cm。
 // ・底は岸から沖へ 2 m → 9 m ほどへ下る。林は岸から沖へ、島状に途切れながら消える。
 // 共有部品（shallow.ts）は読むだけで変えない（川エリアと共有）。海草・呼吸根・牡蠣・藻はこのファイルの専用部品。
+import { mouthBed } from '../mouth';
 import * as THREE from 'three';
 import { underwater } from '../../water/optics';
 import { fbm, rng } from '../noise';
@@ -33,7 +34,8 @@ function forest(x: number, z: number): number {
   const shore = (-6 - z) / 42;
   const pool = sm(0.5, 0.72, fbm(x * 0.09 + 4, z * 0.09, 2, 11));
   const v = n * 1.25 + shore * 0.95 + 0.14 - pool * 0.75;
-  return sm(0.12, 0.5, v) * (1 - sm(0.15, 0.6, creekW(x, z)));
+  // 川の出口の流路には木を生やさない
+  return sm(0.12, 0.5, v) * (1 - sm(0.15, 0.6, creekW(x, z))) * (z < -58 ? sm(9, 16, Math.abs(x - 9.7)) : 1);
 }
 
 /** 海草のパッチ（楕円）。密なパッチを数か所 */
@@ -68,7 +70,15 @@ function algae(x: number, z: number): number {
   return sm(0.05, 0.4, fbm(x * 0.06 + 20, z * 0.06, 3, 17) + 0.1 + sm(10, -50, z) * 0.18);
 }
 
+/** 川の出口（岸側の端）の流路の中心 */
+const MOUTH_X = 9.7;
 function ground(x: number, z: number): number {
+  const join = sm(-61, -74, z); // 岸側の端は、川と同じ幅と深さの流路と岸にする
+  const h0 = estGround(x, z);
+  if (join <= 0) return h0;
+  return h0 + (mouthBed(x - MOUTH_X, 1 + sm(-75, -61, z) * 1.2) - h0) * join;
+}
+function estGround(x: number, z: number): number {
   // 水深：岸 2.1 m → 林の外縁 4 m → 沖 9 m
   const base = -2.1 - sm(-78, -30, z) * 0.9 - sm(-30, 10, z) * 1.5 - sm(0, 75, z) * 4.6;
   const cw = creekW(x, z);

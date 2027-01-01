@@ -182,7 +182,7 @@ export class Environment {
           vec3 sky = mix(vec3(0.35,0.62,0.82), vec3(0.75,0.9,0.98), pow(max(refr.y,0.0), 3.0)) * (0.75 + 0.25 * g.x);
           float sun = pow(max(dot(normalize(refr), uSunDir), 0.0), 220.0) * 6.0 + pow(max(dot(normalize(refr), uSunDir),0.0), 12.0)*0.6;
           vec3 inside = (sky + sun) * uBright;
-          vec3 tir = fogColor * (0.7 + 0.3*g.x);
+          vec3 tir = fogColor * (1.0 + 0.3*g.x); // 周りの水より暗くしない（黒く見えないように）
           float ring = smoothstep(0.66 - edge, 0.76, sinI) * smoothstep(0.84 + edge, 0.76, sinI);
           vec3 col = mix(tir, inside, win) + ring * 0.35 * uBright * att;
           col = mix(fogColor, col, att);

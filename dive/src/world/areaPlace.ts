@@ -49,7 +49,7 @@ export const AREA_PLACE: AreaPlace[] = [
   { id: 'cave', cx: 336.68, cz: 640.98, half: 75, kind: 'volume', note: '水中洞窟（行き止まり。ブルーホールの底の横穴から入る）' },
   { id: 'deep', cx: 0, cz: 930, half: 72, kind: 'heightfield', note: '深海（VENT (28,965)・鯨骨 (-32,988)）' },
   { id: 'estuary', edge: [0.11, 0.115, 0.065], cx: 300, cz: -150, half: 75, kind: 'heightfield', note: '河口（ESTUARY 中心 x=300、z −300〜−60）' },
-  { id: 'river', rot: true, cx: 260, cz: -410, half: 75, kind: 'heightfield', note: '川（RIVER_PATH。大淵 OBUCHI (408,-478)・滝 (215,-635) は箱の外＝矛盾点 y1rgn8-4）' },
+  { id: 'river', rot: true, cx: 300, cz: -300, half: 75, kind: 'heightfield', note: '川（河口の箱の岸側にぴったり接する。つなぎ目の断面は lab/src/world/mouth.ts）' },
 ];
 
 export const placeKey = (a: AreaPlace): string => a.key ?? a.id;
