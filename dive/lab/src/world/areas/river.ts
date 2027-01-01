@@ -13,6 +13,7 @@ import { mergeGeoms, tex } from '../reef';
 import { MURK_GLSL, buildRiverStones, clamp, lowerW, sm, upperW, type RStone } from '../river-kit';
 import { buildRiverPlants } from '../river-plants';
 import type { Area, AreaCtx } from '../area';
+import { MOUTH_DEPTH, mouthBed } from '../mouth';
 
 const SIZE = 160;
 const N = 513; // 格子 0.3125 m
@@ -117,11 +118,13 @@ function bed(x: number, z: number): number {
   const r = riverDist(x, z);
   const lw = lowerW(z), uw = upperW(z);
   const f = poolF(z);
-  const Deff = r.D * lerp(1, lerp(0.62, 1.25, f), 1 - 0.7 * lw);
+  const join = sm(-45, -72, z); // 下流の端は河口の深さ・幅へ寄せる
+  const Deff = lerp(r.D * lerp(1, lerp(0.62, 1.25, f), 1 - 0.7 * lw), MOUTH_DEPTH, join);
   const th = thalweg(r.s, r.w);
   const u = r.lat - th;
   const side = u > 0 ? r.w - th : r.w + th;
-  const q = u / side, aq = Math.abs(q);
+  // 岸の線は出入りさせる（一定の幅の水路に見えないように）
+  const q = u / (side * (1 + (0.3 * fbm(x * 0.075, z * 0.075, 2, 61) + 0.16 * fbm(x * 0.28, z * 0.28, 2, 63)) * (1 - join))), aq = Math.abs(q);
   const outer = Math.sign(u) === Math.sign(th);
   let h: number;
   if (aq < 1) {
@@ -136,7 +139,7 @@ function bed(x: number, z: number): number {
     }
   } else {
     const m = (aq - 1) * side;
-    const rise = outer ? 1.2 : 3.2;
+    const rise = (outer ? 1.2 : 3.2) * (1 + 0.9 * Math.max(-0.6, fbm(x * 0.1 + 7, z * 0.1, 2, 65) * 2));
     h = 1.5 * sm(0, rise, m) + 0.2 * Math.max(0, m - rise) + fbm(x * 0.12, z * 0.12, 2, 8) * 0.5 * sm(1, 4, m);
     h = Math.min(h, 4);
   }
@@ -147,6 +150,7 @@ function bed(x: number, z: number): number {
   h += fbm(r.lat * 1.2, r.s * 0.22, 2, 21) * 0.07 * inCh; // 流れに沿った筋
   h += fbm(x * 0.07, z * 0.07, 3, 33) * 0.55 * inCh * (0.4 + 0.6 * f); // 淵のゆるい起伏
   void uw;
+  if (join > 0) h = lerp(h, mouthBed(r.lat), join);
   // 滝の崖
   const cliff = FALL.h * clamp((z - 62) / 5, 0, 1);
   if (cliff <= 0) return h;
@@ -177,11 +181,10 @@ export function buildRiverArea(ctx: AreaCtx): Area {
   const reg = (x: number, z: number, r: number) => { const key = hk(Math.floor(x / HC), Math.floor(z / HC)); (hash.get(key) ?? hash.set(key, []).get(key)!).push({ x, z, r }); };
   const palette = (): [number, number, number] => {
     const k = R(), b = 0.5 + R() * 0.65;
-    if (k < 0.36) return [b * 0.9, b * 0.9, b * 0.87]; // 灰
-    if (k < 0.58) return [b * 1.0, b * 0.72, b * 0.55]; // 赤茶（i1-0000, 0006）
-    if (k < 0.74) return [b * 0.55, b * 0.55, b * 0.58]; // 暗い灰黒
-    if (k < 0.88) return [b * 0.85, b * 0.88, b * 0.6]; // オリーブ
-    return [b * 1.15, b * 1.12, b * 1.02]; // 白っぽい
+    if (k < 0.62) return [b * 0.88, b * 0.86, b * 0.8]; // 灰
+    if (k < 0.82) return [b * 0.9, b * 0.8, b * 0.68]; // 灰茶
+    if (k < 0.93) return [b * 0.64, b * 0.64, b * 0.62]; // 暗い灰
+    return [b * 1.02, b * 1.0, b * 0.93]; // 明るい灰
   };
   const tilt = (x: number, z: number): [number, number] => {
     const gx = (base.at(x + 0.4, z) - base.at(x - 0.4, z)) / 0.8, gz = (base.at(x, z + 0.4) - base.at(x, z - 0.4)) / 0.8;
@@ -220,14 +223,15 @@ export function buildRiverArea(ctx: AreaCtx): Area {
     if (put(boulders, x, z, rad, 0.5 + R() * 0.3, 1 + R() * 0.45, -0.1)) { n++; if (rad > 0.8) rocks.push({ x, z, r: rad * 1.8 }); }
   }
   // 玉石・礫：粗さの場（上流と瀬で高い）。写真（Tara）のように、石の被覆が高い所は一層に並び、間に砂利
-  const nCob = ctx.mobile ? 1800 : 3800;
+  const nCob = ctx.mobile ? 1500 : 3200;
   for (let i = 0, n = 0; i < 160000 && n < nCob; i++) {
     const x = (R() - 0.5) * 150, z = (R() - 0.5) * 150;
     const r = riverDist(x, z);
     if (r.d > r.w + 1.5) continue;
     const c = coarse(x, z, poolF(z), Math.exp(-Math.pow((r.d - r.w) / 3, 2)));
-    if (R() > Math.min(1, c * 1.25)) continue;
-    const rad = 0.1 + Math.pow(R(), 1.6) * 0.3 * (0.6 + 0.6 * c);
+    const heap = sm(-0.12, 0.2, fbm(x * 0.11 + 4, z * 0.16, 3, 67));
+    if (R() > Math.min(1, c * 1.25) * (0.08 + 1.1 * heap)) continue;
+    const rad = 0.08 + Math.pow(R(), 2.4) * 0.5 * (0.6 + 0.6 * c);
     if (crowded(x, z, rad, 0.78)) continue;
     if (put(cobbles, x, z, rad, 0.42 + R() * 0.25, 1 + R() * 0.5, -0.3)) n++;
   }

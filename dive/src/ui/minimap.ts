@@ -1,4 +1,5 @@
 import { ARCH, bottomMaterial, chartHeightAt, DIVE_POINTS, kelpWeight, VENT, WORLD, WRECK, zoneAt } from '../world/layout';
+import { areaChartHeight } from '../world/areaChart';
 import { simplex2 } from '../utils/noise';
 
 /** F3-6：ボートで向かう演出が使う航路（transit.ts の Route）。pts=折れ線（世界座標）、len=全長 m、pos(u)=進み具合 u(0〜1) の位置、upTo(u)=出発から u までの折れ線 */
@@ -19,6 +20,9 @@ export const LANDMARKS = [
   { x: VENT.x, z: VENT.z, label: '熱水噴出孔', id: 'deep' },
 ];
 // each label belongs to a dive point; it is written on the chart once that point is known
+/** 水中洞窟の入り口はブルーホールの底。昔の座標のままのときは地図上の点を実際の場所に置く */
+const mapAt = (d: { id: string; x: number; z: number }): { x: number; z: number } => (d.id === 'cave' && d.x < 0 ? { x: 336, z: 655 } : d);
+
 const ZONE_LABELS = [
   { x: 0, z: 30, label: '浅瀬ラグーン', id: 'lagoon' },
   { x: -70, z: 235, label: 'サンゴ礁', id: 'reef' },
@@ -29,7 +33,7 @@ const ZONE_LABELS = [
   { x: -320, z: 180, label: '流氷の入り江', id: 'cold' },
   { x: -330, z: 520, label: '海底遺跡', id: 'ruins' },
   { x: 300, z: 610, label: 'ブルーホール', id: 'bluehole' },
-  { x: -330, z: 900, label: '水中洞窟', id: 'cave' },
+  { x: 336, z: 685, label: '水中洞窟', id: 'cave' },
   { x: 330, z: 220, label: '海藻の森', id: 'kelp' },
   { x: 300, z: -160, label: '河口', id: 'estuary' },
   { x: 262, z: -470, label: '川', id: 'river' },
@@ -84,7 +88,8 @@ export class Minimap {
         const x = WORLD.maxX - i * RES;
         if (z < -120 && (x < 100 || x > 500) && ((i | j) & 3)) { hts[j * WW + i] = hts[(j & ~3) * WW + (i & ~3)]; continue; } // 10 m
         if (farLand && (x < 140 || x > 460) && ((i | j) & 1)) { hts[j * WW + i] = hts[(j & ~1) * WW + (i & ~1)]; continue; }
-        hts[j * WW + i] = chartHeightAt(x, z);
+        const a = areaChartHeight(x, z);
+        hts[j * WW + i] = a && a.w >= 1 ? a.h : a ? chartHeightAt(x, z) * (1 - a.w) + a.h * a.w : chartHeightAt(x, z);
       }
     }
     const tGrid = performance.now() - t0;
@@ -363,7 +368,7 @@ export class Minimap {
     const m0 = M / RES; // the world's corner in chart pixels
     const pts: [number, number][] = [this.px(x, z)];
     if (boat) pts.push(this.px(boat.x, boat.z));
-    for (const dp of DIVE_POINTS) if (this.known.has(dp.id)) pts.push(this.px(dp.x, dp.z));
+    for (const dp of DIVE_POINTS) if (this.known.has(dp.id)) { const a = mapAt(dp); pts.push(this.px(a.x, a.z)); }
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const [mx, my] of pts) { x0 = Math.min(x0, mx); x1 = Math.max(x1, mx); y0 = Math.min(y0, my); y1 = Math.max(y1, my); }
     const PAD = 200 / RES;
@@ -397,7 +402,7 @@ export class Minimap {
     }
     for (const dp of DIVE_POINTS) {
       if (!this.known.has(dp.id)) continue;
-      const [sx, sy] = P(dp.x, dp.z);
+      const at = mapAt(dp), [sx, sy] = P(at.x, at.z);
       g.fillStyle = '#ff9a3c';
       g.beginPath();
       g.arc(sx, sy, 3.5, 0, Math.PI * 2);

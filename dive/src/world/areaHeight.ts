@@ -1,3 +1,4 @@
+import { simplex2 } from '../utils/noise';
 // エリアの高さ場の置き換え（PR-3）。lab の `floor(lx, lz)` を世界の高さ場へ、重み（areaPlace.ts）で混ぜて差し込む。
 // 登録が無ければ何もしない（既定）。layout.ts の heightAt / surfaceTopAt から呼ばれる（循環を避けるため layout は読み込まない）。
 import { type AreaPlace, areaWeight, worldToLocal } from './areaPlace';
@@ -29,7 +30,13 @@ export function blendAreaHeight(x: number, z: number, base: number): number {
     const o = overrides[i];
     const w = areaWeight(o.place, x, z);
     if (w <= 0) continue;
-    h += (o.floor(...worldToLocal(o.place, x, z)) - h) * w;
+    const d = o.floor(...worldToLocal(o.place, x, z)) - h;
+    h += d * w;
+    // 接続帯の段差が一直線の崖に見えないように、段差の大きい所ほど沢と岩棚を入れる（帯の両端では 0 なのでつながりは保つ）
+    if (w < 1) {
+      const a = Math.min(5, Math.abs(d) * 0.5) * 4 * w * (1 - w);
+      if (a > 0.05) h += a * (simplex2(x * 0.09, z * 0.09) * 0.75 + simplex2(x * 0.27 + 5, z * 0.27) * 0.35);
+    }
   }
   return h;
 }

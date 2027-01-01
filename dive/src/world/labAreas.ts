@@ -64,7 +64,8 @@ type Host = { place: AreaPlace; area: Area; group: THREE.Group };
 /** ダイブポイント → 置くエリアの組（lab の箱の key）。洞窟はブルーホールの横穴の先なので 2 つ。川は PC ならアマゾンの枝も */
 export function areaKeysForPoint(id: string, mobile: boolean): string[] {
   if (id === 'cave') return ['bluehole', 'cave'];
-  if (id === 'river') return mobile ? ['river'] : ['river', 'amazon'];
+  if (id === 'estuary') return ['estuary', 'river']; // 川と河口はつながっているので、両方置く
+  if (id === 'river') return mobile ? ['river', 'estuary'] : ['river', 'estuary', 'amazon'];
   if (id === 'dropoff') return ['dropoff', 'offshore'];
   return [id];
 }

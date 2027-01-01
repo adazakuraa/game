@@ -95,31 +95,34 @@ export function buildKelpArea(ctx: AreaCtx): Area {
   const bushP: { x: number; z: number }[] = [];
   const wakaP: { x: number; z: number }[] = [];
 
-  // ジャイアントケルプ（#16 #17 #19 #20 #22）：茎 3 本ほどの束。葉は茎に 15〜25 cm おきに、柱を隙間なく覆う。水面に林冠のマット（#21）
-  for (let i = 0, g = 0, nG = Math.round(850 * M); i < nG && g++ < 40000;) {
+  // ジャイアントケルプ：1 つの根から茎が 6〜10 本まとまって太い柱になり、柱と柱の間は泳げる通り道になる（モントレーの水中写真と比べて）。
+  // 葉は茎から垂れ、付け根に黄金色の浮き袋。水面に林冠のマット
+  for (let i = 0, g = 0, nG = Math.round(420 * M); i < nG && g++ < 40000;) {
     const x = (R() - 0.5) * 146, z = (R() - 0.5) * 146;
     const d = dep(x, z);
     if (d < 8.0) continue;
     const dens = fbm(x * 0.05 + 9, z * 0.05 + 2, 3, 21) + 0.25 * fbm(x * 0.2, z * 0.2, 2, 23);
-    if (dens < -0.18 && R() < 0.9) continue; // 切れ間（光の柱が降りる）
+    if (dens < -0.08) continue; // 広い切れ間（光の柱が降りる）
     if (grid.sandAt(x, z) > 0.55) continue;
+    if (giantP.some((o) => Math.hypot(o.x - x, o.z - z) < 2.6)) continue;
     giantP.push({ x, z }); i++;
-    const y0 = grid.at(x, z) - 0.05, Hb = d * 1.06 + 0.9, nst = 3 + Math.floor(R() * 3);
+    const y0 = grid.at(x, z) - 0.05, Hb = d * 1.06 + 0.9, nst = 6 + Math.floor(R() * 5);
+    const lean = R() * TAU;
     for (let k = 0; k < nst; k++) {
-      const a = R() * TAU, sp = Math.sqrt(R()) * 0.16;
-      const px = x + Math.cos(a) * sp, pz = z + Math.sin(a) * sp, H = Hb * rr(0.85, 1.08), ph = R();
-      forest.stipe({ x: px, y: y0, z: pz, H, ph, w: 0.009 + R() * 0.006, pal: 0 });
+      const a = R() * TAU, sp = Math.sqrt(R()) * 0.5;
+      const px = x + Math.cos(a) * sp, pz = z + Math.sin(a) * sp, H = Hb * rr(0.8, 1.12), ph = (lean + rr(-0.4, 0.4) + TAU) / TAU % 1;
+      forest.stipe({ x: px, y: y0, z: pz, H, ph, w: 0.008 + R() * 0.006, pal: 0 });
       let th = R() * TAU;
-      for (let s = rr(0.8, 1.4); s < H - 0.3; s += rr(0.14, 0.24)) {
-        const u = s / H;
-        // 上の方は葉が疎（#17）
-        if (u > 0.6 && R() < (u - 0.6) * 1.1) continue;
-        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th, up: rr(0.12, 0.7), droop: rr(0.25, 0.75), L: rr(0.6, 1.15), W: rr(0.035, 0.065),
-          shade: rr(0.72, 1.12), seed: R() * 10, ruffle: rr(0.5, 0.95), freq: rr(6, 11), taper: 0, pal: 0 });
+      for (let s = rr(0.5, 1.4); s < H - 0.3; s += rr(0.22, 0.36)) {
+        const up = rr(0.0, 0.5);
+        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th, up, droop: rr(0.9, 1.5), L: rr(0.6, 1.1), W: rr(0.045, 0.08),
+          shade: rr(0.7, 1.1), seed: R() * 10, ruffle: rr(0.5, 0.95), freq: rr(6, 11), taper: 0, pal: 0 });
+        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th, up, droop: 0.9, L: rr(0.09, 0.14), W: rr(0.024, 0.032),
+          shade: 1, seed: R() * 10, ruffle: 0, freq: 1, taper: 1, pal: 5 });
         th += 2.4 + R() * 0.8;
       }
-      for (let s = H - 1.5; s <= H; s += rr(0.045, 0.08)) {
-        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th: R() * TAU, up: rr(0, 0.12), droop: 0, L: rr(1.3, 2.8), W: rr(0.05, 0.09),
+      for (let s = H - 1.5; s <= H; s += rr(0.07, 0.12)) {
+        forest.leaf({ x: px, y: y0, z: pz, H, ph, s, th: R() * TAU, up: rr(0, 0.12), droop: 0, L: rr(1.0, 2.4), W: rr(0.05, 0.09),
           shade: rr(0.7, 1.1), seed: R() * 10, ruffle: rr(0.6, 1.0), freq: rr(5, 9), taper: 0, pal: 1 });
       }
     }
@@ -135,6 +138,7 @@ export function buildKelpArea(ctx: AreaCtx): Area {
     const lightK = Math.min(1, Math.max(0.65, (15.5 - d) / 8));
     if (R() > dens * lightK) continue;
     const y0 = grid.at(x, z) - 0.04, kind = R();
+    if (giantP.some((o) => Math.hypot(o.x - x, o.z - z) < 0.6)) continue;
     if (kind < 0.36) {
       // 掌状／ヤシ型
       const H = rr(0.7, 1.35), ph = R(), n = 7 + Math.floor(R() * 5), th0 = R() * TAU;
